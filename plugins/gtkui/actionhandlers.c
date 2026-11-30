@@ -488,6 +488,9 @@ playlist_title_from_file (const char *fname) {
 
 // The file a playlist tab was loaded from or last saved to, which Save Playlist writes back to
 #define PLAYLIST_FILE_META "gui.playlist_file"
+// A fingerprint of the track list the file holds, taken when the tab was loaded or saved. Comparing it with the
+// tab's current tracks tells whether there are unsaved changes, and an undo that restores the tracks makes them match.
+#define PLAYLIST_FILE_FINGERPRINT_META "gui.playlist_file_fingerprint"
 
 // Call with pl_lock held
 static void
@@ -498,6 +501,38 @@ delete_playlist_meta (ddb_playlist_t *plt, const char *key) {
             break;
         }
     }
+}
+
+// FNV-1a
+static uint64_t
+fingerprint_add (uint64_t hash, const void *data, size_t size) {
+    const uint8_t *bytes = data;
+    for (size_t i = 0; i < size; i++) {
+        hash ^= bytes[i];
+        hash *= 0x100000001b3ULL;
+    }
+    return hash;
+}
+
+// Fingerprints which tracks the playlist has and in what order. A track is its file plus its sample range, which
+// tells apart the tracks of a CUE sheet or a multi-track file. Writes 16 hex digits and a terminating 0 to out.
+// Call with pl_lock held.
+static void
+playlist_fingerprint_locked (ddb_playlist_t *plt, char out[17]) {
+    uint64_t hash = 0xcbf29ce484222325ULL;
+    ddb_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    while (it) {
+        const char *uri = deadbeef->pl_find_meta (it, ":URI");
+        if (uri) {
+            hash = fingerprint_add (hash, uri, strlen (uri));
+        }
+        int64_t range[2] = { deadbeef->pl_item_get_startsample (it), deadbeef->pl_item_get_endsample (it) };
+        hash = fingerprint_add (hash, range, sizeof (range));
+        ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        deadbeef->pl_item_unref (it);
+        it = next;
+    }
+    snprintf (out, 17, "%016llx", (unsigned long long)hash);
 }
 
 // Returns a copy of the tab's file path (free with free), or NULL if it has none
@@ -518,17 +553,33 @@ playlist_has_file (ddb_playlist_t *plt) {
     return res;
 }
 
-// Points the tab at fname, or at no file when fname is NULL
+// Points the tab at fname, or at no file when fname is NULL, and counts its current tracks as saved
 static void
 playlist_file_set (ddb_playlist_t *plt, const char *fname) {
     deadbeef->pl_lock ();
     if (fname) {
+        char fingerprint[17];
+        playlist_fingerprint_locked (plt, fingerprint);
         deadbeef->plt_replace_meta (plt, PLAYLIST_FILE_META, fname);
+        deadbeef->plt_replace_meta (plt, PLAYLIST_FILE_FINGERPRINT_META, fingerprint);
     }
     else {
         delete_playlist_meta (plt, PLAYLIST_FILE_META);
+        delete_playlist_meta (plt, PLAYLIST_FILE_FINGERPRINT_META);
     }
     deadbeef->pl_unlock ();
+}
+
+// Returns 1 if the tab's tracks differ from what was loaded from or saved to its file
+static int
+playlist_file_is_modified (ddb_playlist_t *plt) {
+    deadbeef->pl_lock ();
+    const char *saved = deadbeef->plt_find_meta (plt, PLAYLIST_FILE_FINGERPRINT_META);
+    char current[17];
+    playlist_fingerprint_locked (plt, current);
+    int res = !saved || strcmp (saved, current);
+    deadbeef->pl_unlock ();
+    return res;
 }
 
 typedef struct {
@@ -550,10 +601,11 @@ load_playlist_thread (void *data) {
             deadbeef->plt_set_title (plt, title);
             g_free (title);
         }
+        // may sort the playlist, so the contents only match the file after it
+        deadbeef->plt_add_files_end (plt, 0);
         // The old contents are gone, so a failed load must not leave Save pointing at the old file
         playlist_file_set (plt, last ? info->fname : NULL);
         deadbeef->plt_save_config (plt);
-        deadbeef->plt_add_files_end (plt, 0);
     }
     deadbeef->plt_unref (plt);
     g_free (info->fname);
@@ -708,10 +760,11 @@ confirm_playlist_format (ddb_playlist_t *plt, const char *fname) {
 }
 
 // Writes the playlist to fname and makes it the tab's file. Shows an error message on failure.
-static void
+// Returns 0 on success, -1 if it failed or the user cancelled.
+static int
 save_playlist_to_file (ddb_playlist_t *plt, const char *fname) {
     if (!confirm_playlist_format (plt, fname)) {
-        return;
+        return -1;
     }
     if (deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL) < 0) {
         GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
@@ -720,15 +773,17 @@ save_playlist_to_file (ddb_playlist_t *plt, const char *fname) {
         gtk_window_set_title (GTK_WINDOW (dlg), _("Error"));
         gtk_dialog_run (GTK_DIALOG (dlg));
         gtk_widget_destroy (dlg);
-        return;
+        return -1;
     }
     playlist_file_set (plt, fname);
     // plt_save marks the playlist as saved, which would skip it at exit; store it now to keep the file path
     deadbeef->plt_save_config (plt);
+    return 0;
 }
 
-// Asks where to save, suggesting the tab's file, or "<tab name>.dbpl" in the last playlist folder
-static void
+// Asks where to save, suggesting the tab's file, or "<tab name>.dbpl" in the last playlist folder.
+// Returns 0 on success, -1 if it failed or the user cancelled.
+static int
 save_playlist_with_dialog (ddb_playlist_t *plt) {
     char *path = playlist_file_get (plt);
     gchar *folder = NULL;
@@ -747,12 +802,63 @@ save_playlist_with_dialog (ddb_playlist_t *plt) {
     }
 
     gchar *fname = show_save_playlist_chooser (_("Save Playlist As"), folder, name);
+    int res = -1;
     if (fname) {
-        save_playlist_to_file (plt, fname);
+        res = save_playlist_to_file (plt, fname);
         g_free (fname);
     }
     g_free (folder);
     g_free (name);
+    return res;
+}
+
+int
+gtkui_confirm_close_playlist (ddb_playlist_t *plt) {
+    char *fname = playlist_file_get (plt);
+    // nothing to lose: the file has the same tracks, or the tab is empty
+    if (fname ? !playlist_file_is_modified (plt) : !deadbeef->plt_get_item_count (plt, PL_MAIN)) {
+        free (fname);
+        return 0;
+    }
+
+    char title[500];
+    deadbeef->plt_get_title (plt, title, sizeof (title));
+    GtkWidget *dlg;
+    if (fname) {
+        dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_NONE,
+                                      _("Save changes to the playlist \"%s\" before closing?"), title);
+        gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg),
+                                                  _("If you don't save, your changes to %s will be lost."), fname);
+    }
+    else {
+        dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_NONE,
+                                      _("Save the playlist \"%s\" before closing?"), title);
+        gtk_message_dialog_format_secondary_text (
+            GTK_MESSAGE_DIALOG (dlg),
+            _("This playlist hasn't been saved to a file. If you don't save it, its tracks will be lost."));
+    }
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Close Without Saving"), GTK_RESPONSE_NO);
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Cancel"), GTK_RESPONSE_CANCEL);
+    gtk_dialog_add_button (GTK_DIALOG (dlg), fname ? _("Save") : _("Save As..."), GTK_RESPONSE_YES);
+    gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_YES);
+#if GTK_CHECK_VERSION(3,0,0)
+    GtkWidget *btn = gtk_dialog_get_widget_for_response (GTK_DIALOG (dlg), GTK_RESPONSE_NO);
+    gtk_style_context_add_class (gtk_widget_get_style_context (btn), "destructive-action");
+#endif
+    int response = gtk_dialog_run (GTK_DIALOG (dlg));
+    gtk_widget_destroy (dlg);
+
+    // the tab stays open if the user cancels, or the save fails or is cancelled
+    int res = -1;
+    if (response == GTK_RESPONSE_NO) {
+        res = 0;
+    }
+    else if (response == GTK_RESPONSE_YES) {
+        res = fname ? save_playlist_to_file (plt, fname) : save_playlist_with_dialog (plt);
+    }
+    free (fname);
+    return res;
 }
 
 gboolean
