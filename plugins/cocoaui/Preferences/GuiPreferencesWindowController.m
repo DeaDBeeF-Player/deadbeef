@@ -18,6 +18,7 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) BOOL enableShiftJISDetection;
 @property (nonatomic) BOOL enableCP1251Detection;
 @property (nonatomic) BOOL enableCP936Detection;
+@property (nonatomic) BOOL id3v2TPE2AlbumArtist;
 @property (nonatomic) NSString *titlebarPlaying;
 @property (nonatomic) NSString *titlebarStopped;
 @property (nonatomic) BOOL displaySelectionTimeInStatusBar;
@@ -49,6 +50,7 @@ extern DB_functions_t *deadbeef;
     _enableShiftJISDetection =  deadbeef->conf_get_int ("junk.enable_shift_jis_detection", 0) ? YES : NO;
     _enableCP1251Detection =  deadbeef->conf_get_int ("junk.enable_cp1251_detection", 0) ? YES : NO;
     _enableCP936Detection =  deadbeef->conf_get_int ("junk.enable_cp936_detection", 0) ? YES : NO;
+    _id3v2TPE2AlbumArtist = deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 1) ? YES : NO;
     _titlebarPlaying = conf_get_nsstr ("cocoaui.titlebar_playing", DEFAULT_TITLEBAR_PLAYING_VALUE);
     _titlebarStopped = conf_get_nsstr ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_STOPPED_VALUE);
     _displaySelectionTimeInStatusBar = deadbeef->conf_get_int ("cocoaui.statusbar_seltime", 0) ? YES : NO;
@@ -85,6 +87,12 @@ extern DB_functions_t *deadbeef;
 - (void)setEnableCP936Detection:(BOOL)enableCP936Detection {
     _enableCP936Detection = enableCP936Detection;
     deadbeef->conf_set_int ("junk.enable_cp936_detection", enableCP936Detection);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+
+- (void)setId3v2TPE2AlbumArtist:(BOOL)id3v2TPE2AlbumArtist {
+    _id3v2TPE2AlbumArtist = id3v2TPE2AlbumArtist;
+    deadbeef->conf_set_int ("junk.id3v2_tpe2_album_artist", id3v2TPE2AlbumArtist);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
