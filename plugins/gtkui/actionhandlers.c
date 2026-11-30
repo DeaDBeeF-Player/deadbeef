@@ -475,16 +475,15 @@ action_cursor_follows_playback_handler (DB_plugin_action_t *act, ddb_action_cont
     return 0;
 }
 
-// Names the playlist after the loaded file, without its extension ("Road Trip.m3u8" -> "Road Trip")
-static void
-set_playlist_title_from_file (ddb_playlist_t *plt, const char *fname) {
+// Returns the file's name without its extension ("Road Trip.m3u8" -> "Road Trip"); free with g_free
+static char *
+playlist_title_from_file (const char *fname) {
     char *title = g_path_get_basename (fname);
     char *ext = strrchr (title, '.');
     if (ext && ext != title) {
         *ext = 0;
     }
-    deadbeef->plt_set_title (plt, title);
-    g_free (title);
+    return title;
 }
 
 // The file a playlist tab was loaded from or last saved to, which Save Playlist writes back to
@@ -511,6 +510,14 @@ playlist_file_get (ddb_playlist_t *plt) {
     return res;
 }
 
+static int
+playlist_has_file (ddb_playlist_t *plt) {
+    deadbeef->pl_lock ();
+    int res = deadbeef->plt_find_meta (plt, PLAYLIST_FILE_META) != NULL;
+    deadbeef->pl_unlock ();
+    return res;
+}
+
 // Points the tab at fname, or at no file when fname is NULL
 static void
 playlist_file_set (ddb_playlist_t *plt, const char *fname) {
@@ -524,27 +531,92 @@ playlist_file_set (ddb_playlist_t *plt, const char *fname) {
     deadbeef->pl_unlock ();
 }
 
+typedef struct {
+    char *fname;
+    ddb_playlist_t *plt;
+    int set_title;
+} load_playlist_info_t;
+
 static void
 load_playlist_thread (void *data) {
-    char *fname = data;
-    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (plt) {
-        if (!deadbeef->plt_add_files_begin (plt, 0)) {
-            deadbeef->plt_clear (plt);
-            int abort = 0;
-            ddb_playItem_t *last = deadbeef->plt_load2 (0, plt, NULL, fname, &abort, NULL, NULL);
-            if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
-                set_playlist_title_from_file (plt, fname);
-            }
-            // The old contents are gone, so a failed load must not leave Save pointing at the old file
-            playlist_file_set (plt, last ? fname : NULL);
-            deadbeef->plt_save_config (plt);
-            deadbeef->plt_add_files_end (plt, 0);
+    load_playlist_info_t *info = data;
+    ddb_playlist_t *plt = info->plt;
+    if (!deadbeef->plt_add_files_begin (plt, 0)) {
+        deadbeef->plt_clear (plt);
+        int abort = 0;
+        ddb_playItem_t *last = deadbeef->plt_load2 (0, plt, NULL, info->fname, &abort, NULL, NULL);
+        if (last && info->set_title) {
+            char *title = playlist_title_from_file (info->fname);
+            deadbeef->plt_set_title (plt, title);
+            g_free (title);
+        }
+        // The old contents are gone, so a failed load must not leave Save pointing at the old file
+        playlist_file_set (plt, last ? info->fname : NULL);
+        deadbeef->plt_save_config (plt);
+        deadbeef->plt_add_files_end (plt, 0);
+    }
+    deadbeef->plt_unref (plt);
+    g_free (info->fname);
+    free (info);
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+}
+
+// Returns the index of the tab whose file is fname, or -1
+static int
+find_playlist_with_file (const char *fname) {
+    int res = -1;
+    deadbeef->pl_lock ();
+    int count = deadbeef->plt_get_count ();
+    for (int i = 0; i < count && res == -1; i++) {
+        ddb_playlist_t *plt = deadbeef->plt_get_for_idx (i);
+        const char *path = deadbeef->plt_find_meta (plt, PLAYLIST_FILE_META);
+        if (path && !strcmp (path, fname)) {
+            res = i;
         }
         deadbeef->plt_unref (plt);
     }
-    g_free (fname);
-    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+    deadbeef->pl_unlock ();
+    return res;
+}
+
+// Opens the playlist file in its own tab. If a tab already has this file, it switches to that tab instead, so two
+// tabs never save to the same file. An empty current tab with no file of its own is reused.
+static void
+load_playlist (const char *fname) {
+    int idx = find_playlist_with_file (fname);
+    if (idx != -1) {
+        deadbeef->plt_set_curr_idx (idx);
+        return;
+    }
+
+    load_playlist_info_t *info = calloc (1, sizeof (load_playlist_info_t));
+    ddb_playlist_t *curr = deadbeef->plt_get_curr ();
+    if (curr && !deadbeef->plt_get_item_count (curr, PL_MAIN) && !playlist_has_file (curr)) {
+        info->plt = curr;
+        // the user may have named this tab already
+        info->set_title = deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1);
+    }
+    else {
+        if (curr) {
+            deadbeef->plt_unref (curr);
+        }
+        char *title = playlist_title_from_file (fname);
+        idx = deadbeef->plt_add2 (deadbeef->plt_get_count (), title);
+        g_free (title);
+        if (idx == -1) {
+            free (info);
+            return;
+        }
+        deadbeef->plt_set_curr_idx (idx);
+        info->plt = deadbeef->plt_get_for_idx (idx);
+        if (!info->plt) {
+            free (info);
+            return;
+        }
+    }
+    info->fname = g_strdup (fname);
+    uintptr_t tid = deadbeef->thread_start (load_playlist_thread, info);
+    deadbeef->thread_detach (tid);
 }
 
 gboolean
@@ -555,8 +627,8 @@ action_load_playlist_handler_cb (void *data) {
     {
         gchar *fname = g_slist_nth_data (lst, 0);
         if (fname) {
-            uintptr_t tid = deadbeef->thread_start (load_playlist_thread, fname);
-            deadbeef->thread_detach (tid);
+            load_playlist (fname);
+            g_free (fname);
         }
         g_slist_free(lst);
     }
