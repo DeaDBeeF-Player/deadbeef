@@ -4272,7 +4272,7 @@ junk_id3v2_add_year (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, const char *sb_c
     int month, day;
     if (_id3v2_is_plain_year (year) && _id3v2_find_tdat (id3v2_tag, sb_charset, &month, &day)) {
         char date[11];
-        snprintf (date, sizeof (date), "%s-%02d-%02d", year, month, day);
+        snprintf (date, sizeof (date), "%.4s-%02d-%02d", year, month, day);
         pl_append_meta (it, "year", date);
     }
     else {
