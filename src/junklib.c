@@ -63,9 +63,14 @@ uint16_t sj_to_unicode[] = {
 #include "plugins.h"
 #include "conf.h"
 
-int enable_cp1251_detection = 1;
-int enable_cp936_detection = 0;
-int enable_shift_jis_detection = 0;
+static int enable_cp1251_detection = 1;
+static int enable_cp936_detection = 0;
+static int enable_shift_jis_detection = 0;
+
+// When enabled, the ID3v2 TPE2 frame is read and written as "album artist", and "band" goes to TXXX:BAND.
+// This is what foobar2000 (by default), iTunes, MusicBrainz Picard, Mp3tag and kid3 do.
+// When disabled, TPE2 is "band", and "album artist" goes to TXXX, which is the old foobar2000 layout.
+static int junk_tpe2_is_album_artist = 1;
 
 #define MAX_TEXT_FRAME_SIZE 10000
 #define MAX_CUESHEET_FRAME_SIZE 10000
@@ -153,11 +158,6 @@ static const char *frame_mapping[] = {
     "DISCSUBTITLE", "TSST", "TSST", NULL, "DiscSubtitle",
     NULL
 };
-
-// When enabled, the ID3v2 TPE2 frame is read and written as "album artist", and "band" goes to TXXX:BAND.
-// This is what foobar2000 (by default), iTunes, MusicBrainz Picard, Mp3tag and kid3 do.
-// When disabled, TPE2 is "band", and "album artist" goes to TXXX, which is the old foobar2000 layout.
-static int junk_tpe2_is_album_artist = 1;
 
 // Returns the deadbeef metadata key of the given frame_mapping row
 static const char *
