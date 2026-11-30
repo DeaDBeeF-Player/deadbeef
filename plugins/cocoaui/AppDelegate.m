@@ -1051,7 +1051,14 @@ main_cleanup_and_quit (void);
             deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
             if (!deadbeef->plt_add_files_begin (plt_curr, 0)) {
                 int abort = 0;
-                deadbeef->plt_load2 (0, plt, NULL, fname.UTF8String, &abort, NULL, NULL);
+                ddb_playItem_t *last = deadbeef->plt_load2 (0, plt, NULL, fname.UTF8String, &abort, NULL, NULL);
+                if (last != NULL && deadbeef->conf_get_int ("cocoaui.name_playlist_from_folder", 1)) {
+                    // Name the playlist after the loaded file, without its extension ("Road Trip.m3u8" -> "Road Trip")
+                    NSString *title = fname.lastPathComponent.stringByDeletingPathExtension;
+                    if (title.length > 0) {
+                        deadbeef->plt_set_title (plt_curr, title.UTF8String);
+                    }
+                }
                 if (!abort) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         deadbeef->plt_move_all_items(plt_curr, plt, NULL);
