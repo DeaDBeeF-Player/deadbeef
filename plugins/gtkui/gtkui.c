@@ -788,6 +788,11 @@ outputchanged_cb (gpointer nothing) {
 
 void
 save_playlist_as (void) {
+    gdk_threads_add_idle (action_save_playlist_as_handler_cb, NULL);
+}
+
+void
+on_playlist_save_activate (GtkMenuItem *menuitem, gpointer user_data) {
     gdk_threads_add_idle (action_save_playlist_handler_cb, NULL);
 }
 
@@ -2151,11 +2156,17 @@ static DB_plugin_action_t action_remove_from_playlist = { .title = "Edit/Remove 
                                                           .callback2 = action_remove_from_playlist_handler,
                                                           .next = &action_crop_selected };
 
+static DB_plugin_action_t action_save_playlist_as = { .title = "File/Save Playlist As",
+                                                      .name = "save_playlist_as",
+                                                      .flags = DB_ACTION_COMMON,
+                                                      .callback2 = action_save_playlist_as_handler,
+                                                      .next = &action_remove_from_playlist };
+
 static DB_plugin_action_t action_save_playlist = { .title = "File/Save Playlist",
                                                    .name = "save_playlist",
                                                    .flags = DB_ACTION_COMMON,
                                                    .callback2 = action_save_playlist_handler,
-                                                   .next = &action_remove_from_playlist };
+                                                   .next = &action_save_playlist_as };
 
 static DB_plugin_action_t action_load_playlist = { .title = "File/Load Playlist",
                                                    .name = "load_playlist",

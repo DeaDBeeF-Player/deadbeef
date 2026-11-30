@@ -601,8 +601,13 @@ set_file_filter_loadplaylist(GtkFileChooser *dlg)
 
 #endif //USE_GTK_NATIVE_FILE_CHOOSER
 
+// Adds a filter per writable playlist format, and selects the one matching the extension of fname
 static void
-set_file_filter_saveplaylist (GtkFileChooser *dlg) {
+set_file_filter_saveplaylist (GtkFileChooser *dlg, const char *fname) {
+    const char *ext = fname ? strrchr (fname, '.') : NULL;
+    if (ext) {
+        ext++;
+    }
     GtkFileFilter* flt;
     flt = gtk_file_filter_new ();
     gtk_file_filter_set_name (flt, _("DeaDBeeF playlist files (*.dbpl)"));
@@ -620,6 +625,9 @@ set_file_filter_saveplaylist (GtkFileChooser *dlg) {
                     snprintf (s, sizeof (s), "*.%s", exts[e]);
                     gtk_file_filter_add_pattern (flt, s);
                     gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (dlg), flt);
+                    if (ext && !strcasecmp (exts[e], ext)) {
+                        gtk_file_chooser_set_filter (GTK_FILE_CHOOSER (dlg), flt);
+                    }
                 }
             }
         }
@@ -686,11 +694,10 @@ destroy_file_chooser(GtkFileChooser *dlg)
 }
 
 
-GSList *
-show_file_chooser (const gchar          *title,
-                   enum GtkuiFileChooserType type,
-                   gboolean             select_multiple)
-{
+// initial_folder and initial_name, when set, are the folder and file name a save dialog starts with
+static GSList *
+show_file_chooser_with_name (const gchar *title, enum GtkuiFileChooserType type, gboolean select_multiple,
+                             const char *initial_folder, const char *initial_name) {
     GtkFileChooserAction action;
     switch (type) {
     case GTKUI_FILECHOOSER_OPENFOLDER:
@@ -716,8 +723,8 @@ show_file_chooser (const gchar          *title,
         break;
     case GTKUI_FILECHOOSER_SAVEPLAYLIST:
         gtk_file_chooser_set_do_overwrite_confirmation (GTK_FILE_CHOOSER (dlg), TRUE);
-        gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dlg), "untitled.dbpl");
-        set_file_filter_saveplaylist(dlg);
+        gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dlg), initial_name ? initial_name : "untitled.dbpl");
+        set_file_filter_saveplaylist (dlg, initial_name);
         break;
     case GTKUI_FILECHOOSER_OPENFOLDER:
         break;
@@ -735,10 +742,12 @@ show_file_chooser (const gchar          *title,
         break;
     }
 
-    // restore folder
-    deadbeef->conf_lock ();
-    gtk_file_chooser_set_current_folder_uri (GTK_FILE_CHOOSER (dlg), deadbeef->conf_get_str_fast (conf_lastdir, ""));
-    deadbeef->conf_unlock ();
+    // restore folder, unless the caller asked for one that still exists
+    if (!initial_folder || !gtk_file_chooser_set_current_folder (GTK_FILE_CHOOSER (dlg), initial_folder)) {
+        deadbeef->conf_lock ();
+        gtk_file_chooser_set_current_folder_uri (GTK_FILE_CHOOSER (dlg), deadbeef->conf_get_str_fast (conf_lastdir, ""));
+        deadbeef->conf_unlock ();
+    }
 
     int response = run_file_chooser(dlg);
 
@@ -760,6 +769,26 @@ show_file_chooser (const gchar          *title,
 
     destroy_file_chooser (dlg);
     return lst;
+}
+
+GSList *
+show_file_chooser (const gchar          *title,
+                   enum GtkuiFileChooserType type,
+                   gboolean             select_multiple)
+{
+    return show_file_chooser_with_name (title, type, select_multiple, NULL, NULL);
+}
+
+gchar *
+show_save_playlist_chooser (const gchar *title, const char *folder, const char *name) {
+    GSList *lst = show_file_chooser_with_name (title, GTKUI_FILECHOOSER_SAVEPLAYLIST, FALSE, folder, name);
+    if (!lst) {
+        return NULL;
+    }
+    // a save dialog returns a single file
+    gchar *fname = lst->data;
+    g_slist_free (lst);
+    return fname;
 }
 
 char *

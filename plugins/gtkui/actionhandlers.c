@@ -487,6 +487,43 @@ set_playlist_title_from_file (ddb_playlist_t *plt, const char *fname) {
     g_free (title);
 }
 
+// The file a playlist tab was loaded from or last saved to, which Save Playlist writes back to
+#define PLAYLIST_FILE_META "gui.playlist_file"
+
+// Call with pl_lock held
+static void
+delete_playlist_meta (ddb_playlist_t *plt, const char *key) {
+    for (DB_metaInfo_t *m = deadbeef->plt_get_metadata_head (plt); m; m = m->next) {
+        if (!strcasecmp (m->key, key)) {
+            deadbeef->plt_delete_metadata (plt, m);
+            break;
+        }
+    }
+}
+
+// Returns a copy of the tab's file path (free with free), or NULL if it has none
+static char *
+playlist_file_get (ddb_playlist_t *plt) {
+    deadbeef->pl_lock ();
+    const char *path = deadbeef->plt_find_meta (plt, PLAYLIST_FILE_META);
+    char *res = path ? strdup (path) : NULL;
+    deadbeef->pl_unlock ();
+    return res;
+}
+
+// Points the tab at fname, or at no file when fname is NULL
+static void
+playlist_file_set (ddb_playlist_t *plt, const char *fname) {
+    deadbeef->pl_lock ();
+    if (fname) {
+        deadbeef->plt_replace_meta (plt, PLAYLIST_FILE_META, fname);
+    }
+    else {
+        delete_playlist_meta (plt, PLAYLIST_FILE_META);
+    }
+    deadbeef->pl_unlock ();
+}
+
 static void
 load_playlist_thread (void *data) {
     char *fname = data;
@@ -499,6 +536,8 @@ load_playlist_thread (void *data) {
             if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
                 set_playlist_title_from_file (plt, fname);
             }
+            // The old contents are gone, so a failed load must not leave Save pointing at the old file
+            playlist_file_set (plt, last ? fname : NULL);
             deadbeef->plt_save_config (plt);
             deadbeef->plt_add_files_end (plt, 0);
         }
@@ -530,34 +569,158 @@ action_load_playlist_handler (DB_plugin_action_t *act, ddb_action_context_t ctx)
     return 0;
 }
 
-gboolean
-action_save_playlist_handler_cb (void *data) {
-    GSList *lst = show_file_chooser(_("Save Playlist As"), GTKUI_FILECHOOSER_SAVEPLAYLIST, FALSE);
-
-
-    if (lst)
-    {
-        gchar *fname = g_slist_nth_data (lst, 0);
-
-        if (fname) {
-            ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-            if (plt) {
-                int res = deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL);
-                if (res >= 0 && strlen (fname) < 1024) {
-                    deadbeef->conf_set_str ("gtkui.last_playlist_save_name", fname);
+// Returns 1 if fname's extension selects the DeaDBeeF format, which plt_save uses unless a playlist plugin claims it
+static int
+is_dbpl_file (const char *fname) {
+    const char *ext = strrchr (fname, '.');
+    if (!ext) {
+        return 1;
+    }
+    DB_playlist_t **plug = deadbeef->plug_get_playlist_list ();
+    for (int i = 0; plug[i]; i++) {
+        if (plug[i]->extensions && plug[i]->load && plug[i]->save) {
+            for (int e = 0; plug[i]->extensions[e]; e++) {
+                if (!strcasecmp (plug[i]->extensions[e], ext + 1)) {
+                    return 0;
                 }
-                deadbeef->plt_unref (plt);
             }
-            g_free (fname);
-            g_slist_free(lst);
         }
     }
+    return 1;
+}
+
+static int
+count_subtracks (ddb_playlist_t *plt) {
+    int count = 0;
+    deadbeef->pl_lock ();
+    ddb_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    while (it) {
+        if (deadbeef->pl_get_item_flags (it) & DDB_IS_SUBTRACK) {
+            count++;
+        }
+        ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        deadbeef->pl_item_unref (it);
+        it = next;
+    }
+    deadbeef->pl_unlock ();
+    return count;
+}
+
+// The m3u and pls writers skip tracks that are part of a CUE sheet or a multi-track file.
+// Returns 1 if saving can go ahead: nothing would be lost, or the user agreed to leave those tracks out.
+static int
+confirm_playlist_format (ddb_playlist_t *plt, const char *fname) {
+    if (is_dbpl_file (fname)) {
+        return 1;
+    }
+    int count = count_subtracks (plt);
+    if (!count) {
+        return 1;
+    }
+
+    char *name = g_path_get_basename (fname);
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING,
+                                             GTK_BUTTONS_NONE, _("Some tracks can't be saved to \"%s\""), name);
+    g_free (name);
+    gtk_message_dialog_format_secondary_text (
+        GTK_MESSAGE_DIALOG (dlg),
+        _("%d track(s) in this playlist come from CUE sheets or files with several tracks. This playlist format "
+          "can't store them, so they will be left out. To keep them, save the playlist as .dbpl instead."),
+        count);
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Cancel"), GTK_RESPONSE_NO);
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Save Anyway"), GTK_RESPONSE_YES);
+    int response = gtk_dialog_run (GTK_DIALOG (dlg));
+    gtk_widget_destroy (dlg);
+    return response == GTK_RESPONSE_YES;
+}
+
+// Writes the playlist to fname and makes it the tab's file. Shows an error message on failure.
+static void
+save_playlist_to_file (ddb_playlist_t *plt, const char *fname) {
+    if (!confirm_playlist_format (plt, fname)) {
+        return;
+    }
+    if (deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL) < 0) {
+        GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
+                                                 GTK_BUTTONS_OK, _("Failed to save the playlist"));
+        gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("Couldn't write to %s"), fname);
+        gtk_window_set_title (GTK_WINDOW (dlg), _("Error"));
+        gtk_dialog_run (GTK_DIALOG (dlg));
+        gtk_widget_destroy (dlg);
+        return;
+    }
+    playlist_file_set (plt, fname);
+    // plt_save marks the playlist as saved, which would skip it at exit; store it now to keep the file path
+    deadbeef->plt_save_config (plt);
+}
+
+// Asks where to save, suggesting the tab's file, or "<tab name>.dbpl" in the last playlist folder
+static void
+save_playlist_with_dialog (ddb_playlist_t *plt) {
+    char *path = playlist_file_get (plt);
+    gchar *folder = NULL;
+    gchar *name = NULL;
+    if (path) {
+        folder = g_path_get_dirname (path);
+        name = g_path_get_basename (path);
+        free (path);
+    }
+    else {
+        char title[1000];
+        deadbeef->plt_get_title (plt, title, sizeof (title));
+        // a tab name can contain characters that aren't allowed in file names
+        g_strdelimit (title, "/\\:*?\"<>|", '_');
+        name = g_strdup_printf ("%s.dbpl", *title ? title : "untitled");
+    }
+
+    gchar *fname = show_save_playlist_chooser (_("Save Playlist As"), folder, name);
+    if (fname) {
+        save_playlist_to_file (plt, fname);
+        g_free (fname);
+    }
+    g_free (folder);
+    g_free (name);
+}
+
+gboolean
+action_save_playlist_handler_cb (void *data) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return FALSE;
+    }
+    char *fname = playlist_file_get (plt);
+    if (fname) {
+        save_playlist_to_file (plt, fname);
+        free (fname);
+    }
+    else {
+        save_playlist_with_dialog (plt);
+    }
+    deadbeef->plt_unref (plt);
     return FALSE;
 }
 
 int
 action_save_playlist_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
     gdk_threads_add_idle (action_save_playlist_handler_cb, NULL);
+    return 0;
+}
+
+gboolean
+action_save_playlist_as_handler_cb (void *data) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return FALSE;
+    }
+    save_playlist_with_dialog (plt);
+    deadbeef->plt_unref (plt);
+    return FALSE;
+}
+
+int
+action_save_playlist_as_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
+    gdk_threads_add_idle (action_save_playlist_as_handler_cb, NULL);
     return 0;
 }
 
