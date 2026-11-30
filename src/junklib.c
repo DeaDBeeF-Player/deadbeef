@@ -2393,6 +2393,69 @@ junk_id3v2_add_txxx_frame (DB_id3v2_tag_t *tag, const char *key, const char *val
     return f;
 }
 
+// Returns 1 if the string is exactly a 4-digit year
+static int
+_id3v2_is_plain_year (const char *s) {
+    for (int i = 0; i < 4; i++) {
+        if (!isdigit ((unsigned char)s[i])) {
+            return 0;
+        }
+    }
+    return s[4] == 0;
+}
+
+// Parses the text of an ID3v2.2 TDA / ID3v2.3 TDAT frame.
+// The spec defines the format as DDMM, but some taggers (including older deadbeef versions) wrote MMDD.
+// The MMDD reading is used only when the DDMM reading isn't a valid date.
+// Returns 1 on success.
+static int
+_id3v2_parse_tdat (const char *text, int *month, int *day) {
+    if (strlen (text) != 4) {
+        return 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (!isdigit ((unsigned char)text[i])) {
+            return 0;
+        }
+    }
+    int a = (text[0] - '0') * 10 + (text[1] - '0');
+    int b = (text[2] - '0') * 10 + (text[3] - '0');
+    if (a >= 1 && a <= 31 && b >= 1 && b <= 12) {
+        *day = a;
+        *month = b;
+        return 1;
+    }
+    if (a >= 1 && a <= 12 && b >= 1 && b <= 31) {
+        *month = a;
+        *day = b;
+        return 1;
+    }
+    return 0;
+}
+
+// Finds the TDA (2.2) / TDAT (2.3) frame in the tag, and parses it.
+// Returns 1 on success.
+static int
+_id3v2_find_tdat (DB_id3v2_tag_t *tag, const char *sb_charset, int *month, int *day) {
+    int version_major = tag->version[0];
+    const char *frame_id = version_major == 2 ? "TDA" : "TDAT";
+    for (DB_id3v2_frame_t *f = tag->frames; f; f = f->next) {
+        if (strcmp (f->id, frame_id) || f->size < 2) {
+            continue;
+        }
+        char *text = convstr_id3v2 (sb_charset, version_major, f->data[0], f->data + 1, f->size - 1, NULL);
+        if (!text) {
+            continue;
+        }
+        int res = _id3v2_parse_tdat (text, month, day);
+        free (text);
+        if (res) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // TODO: some non-Txxx frames might still need charset conversion
 // TODO: 2.4 TDTG frame (tagging time) should not be converted, but might be useful to create it
 int
@@ -2568,7 +2631,7 @@ junk_id3v2_convert_24_to_23 (DB_id3v2_tag_t *tag24, DB_id3v2_tag_t *tag23) {
                 }
                 if (c == 3) {
                     char s[5];
-                    snprintf (s, sizeof (s), "%02d%02d", month, day);
+                    snprintf (s, sizeof (s), "%02d%02d", day, month); // TDAT is DDMM
                     f23 = junk_id3v2_add_text_frame (tag23, "TDAT", s);
                     if (f23) {
                         tail = f23;
@@ -2663,8 +2726,13 @@ junk_id3v2_convert_23_to_24 (DB_id3v2_tag_t *tag23, DB_id3v2_tag_t *tag24) {
     // TODO: "TIPL" IPLS with conversion to non-text format
 
     const char *text_frames[] = {
-        "TALB", "TBPM", "TCOM", "TCON", "TCOP", "TDLY", "TENC", "TEXT", "TFLT", "TIT1", "TIT2", "TIT3", "TKEY", "TLAN", "TLEN", "TMED", "TOAL", "TOFN", "TOLY", "TOPE", "TOWN", "TPE1", "TPE2", "TPE3", "TPE4", "TPOS", "TPUB", "TRCK", "TRSN", "TRSO", "TSRC", "TSSE", "TXXX", "TDRC", NULL
+        "TALB", "TBPM", "TCOM", "TCON", "TCOP", "TDLY", "TENC", "TEXT", "TFLT", "TIT1", "TIT2", "TIT3", "TKEY", "TLAN", "TLEN", "TMED", "TOAL", "TOFN", "TOLY", "TOPE", "TOWN", "TPE1", "TPE2", "TPE3", "TPE4", "TPOS", "TPUB", "TRCK", "TRSN", "TRSO", "TSRC", "TSSE", "TXXX", "TYER", "TDAT", "TORY", NULL
     };
+
+    // TYER and TDAT are combined into TDRC after all frames are converted
+    char *tyer = NULL;
+    int tdat_month = 0;
+    int tdat_day = 0;
 
     for (f23 = tag23->frames; f23; f23 = f23->next) {
         // we are altering the tag, so check for tag alter preservation
@@ -2743,30 +2811,16 @@ junk_id3v2_convert_23_to_24 (DB_id3v2_tag_t *tag23, DB_id3v2_tag_t *tag24) {
                 trace ("junk_id3v2_convert_23_to_24: failed to decode text frame %s\n", f23->id);
                 continue; // failed, discard it
             }
-            if (!strcmp (f23->id, "TDRC")) {
-                trace ("junk_id3v2_convert_23_to_24: TDRC text: %s\n", decoded);
-                int year, month, day;
-                int c = sscanf (decoded, "%4d-%2d-%2d", &year, &month, &day);
-                if (c >= 1) {
-                    char s[5];
-                    snprintf (s, sizeof (s), "%04d", year);
-                    f24 = junk_id3v2_add_text_frame (tag24, "TYER", s);
-                    if (f24) {
-                        tail = f24;
-                        f24 = NULL;
-                    }
+            if (!strcmp (f23->id, "TYER")) {
+                trace ("junk_id3v2_convert_23_to_24: TYER text: %s\n", decoded);
+                if (!tyer) {
+                    tyer = strdup (decoded);
                 }
-                if (c == 3) {
-                    char s[5];
-                    snprintf (s, sizeof (s), "%02d%02d", month, day);
-                    f24 = junk_id3v2_add_text_frame (tag24, "TDAT", s);
-                    if (f24) {
-                        tail = f24;
-                        f24 = NULL;
-                    }
-                }
-                else {
-                    trace ("junk_id3v2_add_text_frame: 2.4 TDRC doesn't have month/day info; discarded\n");
+            }
+            else if (!strcmp (f23->id, "TDAT")) {
+                trace ("junk_id3v2_convert_23_to_24: TDAT text: %s\n", decoded);
+                if (!_id3v2_parse_tdat (decoded, &tdat_month, &tdat_day)) {
+                    trace ("junk_id3v2_convert_23_to_24: invalid TDAT; discarded\n");
                 }
             }
             else if (!strcmp (f23->id, "TORY")) {
@@ -2826,6 +2880,19 @@ junk_id3v2_convert_23_to_24 (DB_id3v2_tag_t *tag23, DB_id3v2_tag_t *tag24) {
             }
             tail = f24;
         }
+    }
+
+    if (tyer) {
+        char tdrc[100];
+        tdrc[0] = 0;
+        if (_id3v2_is_plain_year (tyer) && tdat_month > 0) {
+            junk_make_tdrc_string (tdrc, sizeof (tdrc), atoi (tyer), tdat_month, tdat_day, -1, -1);
+        }
+        DB_id3v2_frame_t *f24 = junk_id3v2_add_text_frame (tag24, "TDRC", tdrc[0] ? tdrc : tyer);
+        if (f24) {
+            tail = f24;
+        }
+        free (tyer);
     }
 
     // convert tag header
@@ -3010,7 +3077,9 @@ junk_id3v2_convert_22_to_24 (DB_id3v2_tag_t *tag22, DB_id3v2_tag_t *tag24) {
         else if (!strcmp (f22->id, "TDA")) {
             char *decoded = convstr_id3v2 (NULL, 2, f22->data[0], f22->data+1, f22->size-1, NULL);
             if (decoded) {
-                sscanf (decoded, "%02d%02d", &month, &day);
+                if (!_id3v2_parse_tdat (decoded, &month, &day)) {
+                    month = day = 0;
+                }
                 free (decoded);
             }
         }
@@ -3035,6 +3104,9 @@ junk_id3v2_convert_22_to_24 (DB_id3v2_tag_t *tag22, DB_id3v2_tag_t *tag24) {
     char tdrc[100];
     tdrc[0] = 0;
     junk_make_tdrc_string(tdrc, sizeof (tdrc), year, month, day, hour, minute);
+    if (!tdrc[0] && year > 0) {
+        snprintf (tdrc, sizeof (tdrc), "%04d", year);
+    }
 
     if (tdrc[0]) {
         DB_id3v2_frame_t *f24 = junk_id3v2_add_text_frame (tag24, "TDRC", tdrc);
@@ -4194,6 +4266,20 @@ _id3v2_ddb_key_for_text_frame (DB_id3v2_tag_t *id3v2_tag, int idx, const char *s
     return _frame_mapping_ddb_key (idx);
 }
 
+// Adds the year from a 2.2 TYE / 2.3 TYER frame, combined with the day and month from the TDA / TDAT frame if present
+static void
+junk_id3v2_add_year (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, const char *sb_charset, const char *year) {
+    int month, day;
+    if (_id3v2_is_plain_year (year) && _id3v2_find_tdat (id3v2_tag, sb_charset, &month, &day)) {
+        char date[11];
+        snprintf (date, sizeof (date), "%s-%02d-%02d", year, month, day);
+        pl_append_meta (it, "year", date);
+    }
+    else {
+        pl_append_meta (it, "year", year);
+    }
+}
+
 static int
 junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, DB_id3v2_frame_t *frame, const char *sb_charset, int *found_wmp_popm) {
     int added = 0;
@@ -4240,6 +4326,9 @@ junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, D
                         }
                         else if (!strcmp (frameid, "TCON")) {
                             junk_id3v2_add_genre (it, text, text_size, version_major);
+                        }
+                        else if (version_major == 3 && !strcmp (frameid, "TYER")) {
+                            junk_id3v2_add_year (it, id3v2_tag, sb_charset, text);
                         }
                         else {
                             const char *key = _id3v2_ddb_key_for_text_frame (id3v2_tag, f, sb_charset, text);
@@ -4336,6 +4425,9 @@ junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, D
                         }
                         else if (!strcmp (frameid, "TCO")) {
                             junk_id3v2_add_genre (it, text, text_size, version_major);
+                        }
+                        else if (!strcmp (frameid, "TYE")) {
+                            junk_id3v2_add_year (it, id3v2_tag, sb_charset, text);
                         }
                         else {
                             const char *key = _id3v2_ddb_key_for_text_frame (id3v2_tag, f, sb_charset, text);
@@ -5152,6 +5244,23 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
             else if (disc) {
                 junk_id3v2_remove_frames (&id3v2, "TPOS");
                 junk_id3v2_add_text_frame (&id3v2, "TPOS", disc);
+            }
+
+            // 2.3 stores the full date as TYER (YYYY) + TDAT (DDMM)
+            if (id3v2.version[0] == 3) {
+                junk_id3v2_remove_frames (&id3v2, "TDAT");
+                const char *year = pl_find_meta (it, "year");
+                int y, m, d;
+                char tail;
+                if (year && strlen (year) == 10 && sscanf (year, "%4d-%2d-%2d%c", &y, &m, &d, &tail) == 3
+                    && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                    char s[5];
+                    snprintf (s, sizeof (s), "%04d", y);
+                    junk_id3v2_remove_frames (&id3v2, "TYER");
+                    junk_id3v2_add_text_frame (&id3v2, "TYER", s);
+                    snprintf (s, sizeof (s), "%02d%02d", d, m);
+                    junk_id3v2_add_text_frame (&id3v2, "TDAT", s);
+                }
             }
         }
         pl_unlock ();

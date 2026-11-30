@@ -475,3 +475,126 @@ TEST_F(JunklibTPE2Tests, test_rewriteOldLayout_tpe2IsAlbumArtist_convertsToNewLa
     EXPECT_EQ(frameValue ("TXXX", "BAND"), "Band Value");
     EXPECT_EQ(frameValue ("TXXX", "album artist"), "");
 }
+
+class JunklibID3v2DateTests: public JunklibTPE2Tests {
+protected:
+    // Replaces the first occurrence of the given bytes in the test file with other bytes of the same length
+    void patchFile (const std::string &from, const std::string &to) {
+        std::fstream f (TPE2_TESTFILE, std::ios::binary | std::ios::in | std::ios::out);
+        std::string data ((std::istreambuf_iterator<char> (f)), std::istreambuf_iterator<char> ());
+        size_t pos = data.find (from);
+        ASSERT_NE(pos, std::string::npos);
+        f.seekp (pos);
+        f.write (to.data (), to.size ());
+    }
+
+    // Returns the value of the given text frame of the tag, as an ASCII string
+    static std::string tagFrameValue (DB_id3v2_tag_t *tag, const char *frame_id) {
+        for (DB_id3v2_frame_t *f = tag->frames; f; f = f->next) {
+            if (!strcmp (f->id, frame_id)) {
+                const char *text = (const char *)f->data + 1;
+                return std::string (text, strnlen (text, f->size - 1));
+            }
+        }
+        return "";
+    }
+
+    std::string readYear () {
+        playItem_t *read = readTags ();
+        const char *year = pl_find_meta (read, "year");
+        std::string res = year ? year : "";
+        pl_item_unref (read);
+        return res;
+    }
+};
+
+TEST_F(JunklibID3v2DateTests, test_writeFullDate_id3v23_writesTYERAndDDMMTDAT) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+
+    EXPECT_EQ(frameValue ("TYER"), "2026");
+    EXPECT_EQ(frameValue ("TDAT"), "1311");
+}
+
+TEST_F(JunklibID3v2DateTests, test_readTYERAndTDAT_id3v23_readsFullDate) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+
+    EXPECT_EQ(readYear (), "2026-11-13");
+}
+
+TEST_F(JunklibID3v2DateTests, test_readTDATWrittenAsMMDD_id3v23_readsFullDate) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+    patchFile ("1311", "1113");
+
+    EXPECT_EQ(readYear (), "2026-11-13");
+}
+
+TEST_F(JunklibID3v2DateTests, test_readInvalidTDAT_id3v23_readsYearOnly) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+    patchFile ("1311", "1399");
+
+    EXPECT_EQ(readYear (), "2026");
+}
+
+TEST_F(JunklibID3v2DateTests, test_rewriteYearOnly_id3v23_removesTDAT) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+    pl_replace_meta (it, "year", "2025");
+    writeTags (3);
+
+    EXPECT_EQ(frameValue ("TYER"), "2025");
+    EXPECT_EQ(frameValue ("TDAT"), "");
+    EXPECT_EQ(readYear (), "2025");
+}
+
+TEST_F(JunklibID3v2DateTests, test_convert23To24_TYERAndTDAT_combinedIntoTDRC) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+
+    DB_id3v2_tag_t tag23, tag24;
+    memset (&tag23, 0, sizeof (tag23));
+    memset (&tag24, 0, sizeof (tag24));
+    DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+    junk_id3v2_read_full (NULL, &tag23, fp);
+    vfs_fclose (fp);
+    junk_id3v2_convert_23_to_24 (&tag23, &tag24);
+
+    EXPECT_EQ(tagFrameValue (&tag24, "TDRC"), "2026-11-13");
+    EXPECT_EQ(tagFrameValue (&tag24, "TYER"), "");
+    EXPECT_EQ(tagFrameValue (&tag24, "TDAT"), "");
+    junk_id3v2_free (&tag23);
+    junk_id3v2_free (&tag24);
+}
+
+TEST_F(JunklibID3v2DateTests, test_convert24To23_TDRC_splitIntoTYERAndDDMMTDAT) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (4);
+
+    DB_id3v2_tag_t tag24, tag23;
+    memset (&tag24, 0, sizeof (tag24));
+    memset (&tag23, 0, sizeof (tag23));
+    DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+    junk_id3v2_read_full (NULL, &tag24, fp);
+    vfs_fclose (fp);
+    junk_id3v2_convert_24_to_23 (&tag24, &tag23);
+
+    EXPECT_EQ(tagFrameValue (&tag23, "TYER"), "2026");
+    EXPECT_EQ(tagFrameValue (&tag23, "TDAT"), "1311");
+    junk_id3v2_free (&tag24);
+    junk_id3v2_free (&tag23);
+}
+
+TEST_F(JunklibID3v2DateTests, test_rewrite23As24_TYERAndTDAT_writesFullTDRC) {
+    pl_add_meta (it, "year", "2026-11-13");
+    writeTags (3);
+    pl_item_unref (it);
+    it = readTags ();
+    writeTags (4);
+
+    EXPECT_EQ(frameValue ("TDRC"), "2026-11-13");
+    EXPECT_EQ(frameValue ("TYER"), "");
+    EXPECT_EQ(frameValue ("TDAT"), "");
+}
