@@ -47,4 +47,22 @@
     ]];
 }
 
+- (void)scrollWheel:(NSEvent *)event {
+    CGFloat delta = event.scrollingDeltaY;
+    if (delta == 0) {
+        [super scrollWheel:event];
+        return;
+    }
+
+    double range = self.maxValue - self.minValue;
+    double change = event.hasPreciseScrollingDeltas
+        ? delta * range / MAX(1, NSWidth(self.bounds))
+        : copysign(range * 0.05, delta);
+    double value = MIN(self.maxValue, MAX(self.minValue, self.doubleValue + change));
+    if (value != self.doubleValue) {
+        self.doubleValue = value;
+        [self sendAction:self.action to:self.target];
+    }
+}
+
 @end
