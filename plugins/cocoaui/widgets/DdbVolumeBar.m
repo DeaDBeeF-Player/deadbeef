@@ -48,10 +48,20 @@
 }
 
 - (void)scrollWheel:(NSEvent *)event {
+    // Ignore trackpad inertia, so that the volume stops changing when the fingers are lifted
+    if (event.momentumPhase != NSEventPhaseNone) {
+        return;
+    }
+
     CGFloat delta = event.scrollingDeltaY;
     if (delta == 0) {
         [super scrollWheel:event];
         return;
+    }
+
+    // Scrolling up should always increase the volume, regardless of the natural scrolling setting
+    if (event.isDirectionInvertedFromDevice) {
+        delta = -delta;
     }
 
     double range = self.maxValue - self.minValue;
