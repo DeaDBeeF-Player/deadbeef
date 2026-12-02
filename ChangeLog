@@ -1,3 +1,66 @@
+version 1.10.4
+	Fixed: Deadlocks when opening preferences in GTKUI
+	Fixed: Aligned memory deallocation in APE decoder on Windows (Jakub Wasylków)
+	Fixed: Previous or Restart action interval increased to 10 seconds
+	Fixed: ReplayGain fallback behavior (Lasagnenator)
+	Fixed: Crash in CD audio plugin
+	Fixed: Writing tmpo, cpil and pcst MP4 tags as integers, so that iTunes / Music can read them (Nick Shaforostoff)
+	Fixed: Reading large APEv2 tag frames (Framebuffer)
+	Fixed: Handling of zero-sized values in ID3v2 text frames
+	Fixed: Persisting per-playlist scroll position in CocoaUI
+	Fixed: Selection playtime after drag and drop in GTKUI
+	Fixed: Random layout corruption on startup in CocoaUI
+	Fixed: Buffer overflow and wrong channel data in spectrum analyzer
+	Fixed: Network streams inserted at the wrong position when adding files
+	Fixed: Output devices with identical names in CoreAudio plugin
+	Fixed: Use-after-free crash in MPRIS plugin
+	Fixed: Crash when playlist widget is destroyed in GTKUI
+	Fixed: Converter ignoring the copy-if-same-format option for cue tracks
+	Fixed: Playback not finishing when no plugin supports the stream URL
+	Fixed: Widgets and medialib not refreshing on artwork settings change in GTKUI
+	Fixed: Layout not being saved after changing tabs, splitters and widget settings in GTKUI
+	Fixed: Crashes and overflows on malformed ALAC, WMA and SHN files (Tristan)
+	Fixed: Autosort of newly added files (stephen)
+	Fixed: MPRIS reporting CanGoNext when repeat is enabled
+	Fixed: Opus bitrate display
+	Fixed: Slow media library tree population, and lost selection and expanded state (Willie Maddox)
+	Fixed: Ambiguous middle-mouse playlist close option labels
+	Fixed: Case of custom tag field names not preserved when writing ID3v2 tags
+	Fixed: Naming the playlist after the loaded file (Willie Maddox)
+	Fixed: Reading, writing and converting the ID3v2.2/2.3 date (pavethem)
+	Added: Performing plugin actions via command line (--actions, --perform-action)
+	Added: Medialib refresh action in GTKUI
+	Added: Georgian translation (NorwayFun)
+	Added: Optional playback of network streams and HLS via ffmpeg plugin
+	Added: -q4 parameter to MP3 (lame) converter presets
+	Added: SID clock speed option - Auto, PAL, NTSC (fshimizu)
+	Added: Option to show/hide album art in media library
+	Added: Native DSD DoP output in WavPack plugin (tyristori)
+	Added: Copying and dragging tracks into other apps in CocoaUI (Nick Shaforostoff)
+	Added: Enqueue incoming files by default option (Nick Shaforostoff)
+	Added: Lyrics plugin falls back to unsynced lyrics (Nick Shaforostoff)
+	Added: Lyrics plugin option to search lyrics in specific fields (hupikus)
+	Added: Language override preference on Windows and Linux (Windrill)
+	Added: QuickLook when pressing space in CocoaUI
+	Added: 32-bit ALAC support
+	Added: Clear buttons in media library and playlist search fields
+	Added: AAC encoder presets using afconvert on macOS
+	Added: Album art in Control Center media player widget in CocoaUI
+	Added: Artwork tab in track properties, showing all embedded covers
+	Added: Support for multiple embedded covers in FLAC, Ogg, Opus, APEv2 and MP4 tags
+	Added: Incoming files playlist preference, and unique names for new playlists
+	Added: Widget plugin API in CocoaUI
+	Added: Selectable UI layout presets
+	Added: Liquid Glass look in CocoaUI
+	Added: Undo/redo for layout editing in design mode
+	Added: AAC codec profile in track properties
+	Added: ALAC chapters support
+	Added: Scope and spectrum analyzer color preferences in GTKUI
+	Added: Album art on tracks in media library (DZO)
+	Added: Track Cover Art playlist column (DZO)
+	Added: Option to read and write ID3v2 TPE2 as album artist (pavethem)
+	Added: Volume control with mouse wheel in CocoaUI (superheher)
+
 version 1.10.3
 	Fixed: Update mpg123 to 1.33.6, to fix a CVE
 
