@@ -7,8 +7,8 @@ CC=clang
 CXX=clang++
 
 ORIGIN=$(shell pwd)
-STATIC_DEPS:=$(ORIGIN)/static-deps
-STATIC_ROOT:=$(STATIC_DEPS)/lib-x86-64
+STATIC_DEPS?=$(ORIGIN)/static-deps/lib-x86-64
+STATIC_ROOT:=$(STATIC_DEPS)
 INCLUDE=-I external/googletest/googletest \
 	-I external/googletest/googletest/include \
 	-I external/googletest/googlemock/include \
@@ -42,6 +42,7 @@ LDFLAGS=-L$(STATIC_ROOT)/lib -L$(STATIC_ROOT)/lib/x86_64-linux-gnu
 TEST_C_SOURCES=$(wildcard \
 	external/mp4p/src/*.c \
 	external/wcwidth/*.c \
+	plugins/gtkui/layoutmanager.c \
 	plugins/libparser/*.c \
 	plugins/m3u/*.c \
 	plugins/mp3/*.c \
@@ -49,6 +50,7 @@ TEST_C_SOURCES=$(wildcard \
 	plugins/shellexec/*.c \
 	plugins/vfs_curl/*.c \
 	shared/*.c \
+	shared/analyzer/*.c \
 	shared/scriptable/*.c \
 	shared/undo/*.c \
 	shared/filereader/*.c \
@@ -81,19 +83,21 @@ VPATH=src \
 	$(addprefix plugins/,libparser m3u mp3 nullout shellexec vfs_curl) \
 	$(addprefix external/,mp4p/src wcwidth googletest/googletest/src) \
 	shared \
+	shared/analyzer \
 	shared/scriptable \
 	shared/undo \
 	shared/filereader \
-	Tests
+	Tests \
+	plugins/gtkui
 
 $(BUILD)/%.o: %.c
 	$(CC) -std=c99 $(CFLAGS) -c $< -o $@
 
 $(BUILD)/%.o: %.cpp
-	$(CXX) -std=c++14 $(CFLAGS) -c $< -o $@
+	$(CXX) -std=c++17 $(CFLAGS) -c $< -o $@
 
 $(BUILD)/%.o: %.cc
-	$(CXX) -std=c++14 $(CFLAGS) -c $< -o $@
+	$(CXX) -std=c++17 $(CFLAGS) -c $< -o $@
 
 $(BUILD)/runtests: $(TEST_C_OBJS) $(GOOGLE_TEST_OBJS) $(TEST_CPP_OBJS)
 	$(CXX) $(LDFLAGS) $(TEST_C_OBJS) $(GOOGLE_TEST_OBJS) $(TEST_CPP_OBJS) $(LIBRARIES) -o $@

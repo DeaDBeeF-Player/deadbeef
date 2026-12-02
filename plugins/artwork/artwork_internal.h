@@ -26,6 +26,7 @@
 
 #include <limits.h>
 #include <deadbeef/deadbeef.h>
+#include "artwork.h"
 
 #define min(x,y) ((x)<(y)?(x):(y))
 #define max(x,y) ((x)>(y)?(x):(y))
@@ -40,6 +41,10 @@ struct ddb_cover_info_priv_s {
     char artist[1000];
     char title[1000];
     int is_compilation;
+    int cover_index; // requested cover index, only valid with @c DDB_ARTWORK_FLAG_USE_COVER_INDEX
+    // the @c DDB_ARTWORK_FLAG_ONLY_EMBEDDED, @c DDB_ARTWORK_FLAG_USE_COVER_INDEX,
+    // and @c DDB_ARTWORK_FLAG_SKIP_CACHE flags, if requested
+    uint32_t query_flags;
 
     char track_cache_path[PATH_MAX];
     char album_cache_path[PATH_MAX];
@@ -55,6 +60,16 @@ struct ddb_cover_info_priv_s {
     struct ddb_cover_info_s *prev;
     struct ddb_cover_info_s *next;
 };
+
+// Returns the cover type for the picture type used by ID3v2 APIC, FLAC PICTURE, and Vorbis METADATA_BLOCK_PICTURE.
+static inline ddb_artwork_cover_type_t
+artwork_cover_type_for_picture_type (int picture_type) {
+    if (picture_type < 0 || picture_type > 20) {
+        return DDB_ARTWORK_COVER_TYPE_OTHER;
+    }
+    // The cover types are in the same order as the picture types, starting with DDB_ARTWORK_COVER_TYPE_OTHER
+    return (ddb_artwork_cover_type_t)(DDB_ARTWORK_COVER_TYPE_OTHER + picture_type);
+}
 
 size_t artwork_http_request(const char *url, char *buffer, const size_t max_bytes);
 

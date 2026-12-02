@@ -89,6 +89,7 @@
 #include "tf.h"
 #include "logger.h"
 #include "metacache.h"
+#include "actionhelp.h"
 
 #include "scriptable/scriptable.h"
 #include "scriptable/scriptable_dsp.h"
@@ -178,10 +179,16 @@ print_help (void) {
         _ ("                      The NUM parameter can be specified in percents (absolute value or increment/decrement)\n"));
     fprintf (stdout, _ ("                      or in dB [-50, 0] (if with suffix).\n"));
     fprintf (stdout, _ ("                      Examples: --volume 80, --volume +10, --volume -5 or --volume -20dB\n"));
+
+    fprintf (stdout, _ ("   --actions          List all available actions.\n"));
+
+    fprintf (stdout, _ ("   --perform-action   Perform an action.\n"));
+    fprintf (stdout, _ ("                      Example: --perform-action=skip_to_next_album.\n"));
+
     fprintf (
         stdout,
         _ ("   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to send commands to deadbeef itself.\n"));
-    fprintf (stdout, _ ("                      To get plugin specific commands use --plugin=[PLUG] --help\n"));
+    fprintf (stdout, _ ("                      To get plugin-specific commands use --plugin=[PLUG] --help\n"));
     fprintf (
         stdout,
         _ ("   --plugin-list      List all available plugins including indication for plugins that support commands.\n"));
@@ -263,6 +270,29 @@ _append_response (ddb_response_t *response, char *buffer, size_t size) {
     return 0;
 }
 
+static DB_plugin_action_t *
+find_action_by_name (const char *command) {
+    // find action with this name, and add to list
+    DB_plugin_action_t *actions = NULL;
+    DB_plugin_t **plugins = deadbeef->plug_get_list ();
+    for (int i = 0; plugins[i]; i++) {
+        DB_plugin_t *p = plugins[i];
+        if (p->get_actions) {
+            actions = p->get_actions (NULL);
+            while (actions) {
+                if (actions->name && actions->title && !strcasecmp (actions->name, command)) {
+                    break; // found
+                }
+                actions = actions->next;
+            }
+            if (actions) {
+                break;
+            }
+        }
+    }
+    return actions;
+}
+
 // this function executes server-side commands only
 // must be called only from within server
 // -1 error, program must exit with error code -1
@@ -277,7 +307,9 @@ server_exec_command_line (const char *cmdline, int len, char *sendback, int sbsi
     }
     const char *parg = cmdline;
     const char *pend = cmdline + len;
-    int queue = 0;
+    // files passed without --queue (e.g. opened from a file manager) replace the playlist contents,
+    // unless the "Enqueue incoming files by default" option is enabled
+    int queue = conf_get_int ("cli_enqueue_incoming_files", 0);
     while (parg < pend) {
         if (strlen (parg) >= 2 && parg[0] == '-' && parg[1] != '-') {
             parg += strlen (parg);
@@ -435,6 +467,37 @@ server_exec_command_line (const char *cmdline, int len, char *sendback, int sbsi
             }
             return 0;
         }
+        else if (!strcmp(parg, "--actions")) {
+            char *output = build_actions_string ();
+            if (output == NULL) {
+                return 0;
+            }
+            if (sendback) {
+                snprintf (sendback, sbsize, "\1%s", output);
+            } else {
+                puts(output);
+            }
+            free (output);
+            return 1;
+        }
+        else if (!strncmp (parg, "--perform-action=", strlen ("--perform-action="))) {
+            if (sendback == NULL) {
+                puts ("DeaDBeeF must be running in order to perform an action");
+                return 1;
+            }
+            const char *action_name = parg + strlen ("--perform-action=");
+            DB_plugin_action_t *action = find_action_by_name (action_name);
+
+            if (action != NULL && action->callback2 != NULL) {
+                action->callback2 (action, DDB_ACTION_CTX_MAIN);
+                deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+            } else {
+                snprintf (sendback, sbsize, _("Failed to perform action \"%s\"\n"), action_name);
+            }
+
+            parg += strlen(parg) + 1;
+            return 1;
+        }
         else if (!strncmp (parg, "--plugin=", strlen ("--plugin="))) {
             if (!strcmp (parg + strlen ("--plugin="), "main")) {
                 parg += strlen (parg) + 1;
@@ -525,12 +588,23 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
     const char *parg = paths;
     const char *pend = paths + len;
 
-    if (conf_get_int ("cli_add_to_specific_playlist", 1)) {
+    char incoming_mode[20];
+    conf_get_str ("cli_incoming_playlist", "default", incoming_mode, sizeof (incoming_mode));
+    int new_playlist = !strcmp (incoming_mode, "new");
+
+    if (new_playlist) {
+        // every open operation goes to its own new playlist
+        int idx = plt_add2 (plt_get_count (), NULL);
+        if (idx >= 0) {
+            plt_set_curr_idx (idx);
+        }
+    }
+    else if (conf_get_int ("cli_add_to_specific_playlist", 1)) {
         char str[200];
         conf_get_str ("cli_add_playlist_name", "Default", str, sizeof (str));
         int idx = plt_find (str);
         if (idx < 0) {
-            idx = plt_add (plt_get_count (), str);
+            idx = plt_add2 (plt_get_count (), str);
         }
         if (idx >= 0) {
             plt_set_curr_idx (idx);
@@ -546,7 +620,7 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
         return 1;
     }
     // add files
-    if (!queue) {
+    if (!queue && !new_playlist) {
         plt_clear (curr_plt);
         messagepump_push (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
         plt_reset_cursor (curr_plt);
@@ -779,14 +853,16 @@ server_update (void) {
     else if (s2 != -1) {
         int size = -1;
         char *buf = read_entire_message (s2, &size);
-        char sendback[1024] = "";
+        size_t sendback_size = 128000;
+        char *sendback = calloc(sendback_size, 1);
+
         if (size > 0) {
             if (size == 1 && buf[0] == 0) {
                 // FIXME: that should be called right after activation of gui plugin
                 messagepump_push (DB_EV_ACTIVATED, 0, 0, 0);
             }
             else {
-                server_exec_command_line (buf, size, sendback, sizeof (sendback));
+                server_exec_command_line (buf, size, sendback, (int)sendback_size);
             }
         }
         if (sendback[0]) {
@@ -797,6 +873,7 @@ server_update (void) {
             send (s2, "", 1, 0);
         }
         db_socket_close (s2);
+        free (sendback);
 
         if (buf) {
             free (buf);
@@ -1617,6 +1694,23 @@ main (int argc, char *argv[]) {
     pl_init ();
     conf_init ();
     conf_load (); // required by some plugins at startup
+
+    // override the primary language: override language should occur after config_load() and before plug_load_all()
+    if (conf_get_int ("gtkui.override_language", 0)) {
+        const char *lang = conf_get_str_fast ("gtkui.language", NULL);
+        if (lang && *lang) {
+#ifdef _WIN32
+            _putenv_s ("LANGUAGE", lang);
+#else
+            setenv ("LANGUAGE", lang, 1);
+
+            // LC_MESSAGES needs a locale if one doesn't exist
+            if (!setlocale (LC_MESSAGES, lang)) {
+                setlocale (LC_MESSAGES, "en_US.UTF-8");
+            }
+#endif
+        }
+    }
 
     if (use_gui_plugin[0]) {
         conf_set_str ("gui_plugin", use_gui_plugin);

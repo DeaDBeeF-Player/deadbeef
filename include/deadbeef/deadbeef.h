@@ -74,6 +74,7 @@ extern "C" {
 // that there's a better replacement in the newer deadbeef versions.
 
 // API version history:
+// 1.20 -- deadbeef-1.10.4
 // 1.19 -- deadbeef-1.10.1
 // 1.18 -- deadbeef-1.10.0
 // 1.17 -- deadbeef-1.9.6
@@ -106,7 +107,7 @@ extern "C" {
 // 0.1 -- deadbeef-0.2.0
 
 #define DB_API_VERSION_MAJOR 1
-#define DB_API_VERSION_MINOR 19
+#define DB_API_VERSION_MINOR 20
 
 #if defined(__clang__)
 
@@ -141,6 +142,12 @@ extern "C" {
 
 #ifndef DDB_API_LEVEL
 #define DDB_API_LEVEL DB_API_VERSION_MINOR
+#endif
+
+#if (DDB_WARN_DEPRECATED && DDB_API_LEVEL >= 20)
+#define DEPRECATED_120 DDB_DEPRECATED("since deadbeef API 1.20")
+#else
+#define DEPRECATED_120
 #endif
 
 #if (DDB_WARN_DEPRECATED && DDB_API_LEVEL >= 19)
@@ -280,7 +287,7 @@ extern "C" {
 // default values for some common config variables should go here
 
 // network.ctmapping : content-type to plugin mapping
-#define DDB_DEFAULT_CTMAPPING "audio/mpeg {stdmpg ffmpeg} audio/x-mpeg {stdmpg ffmpeg} application/ogg {stdogg opus stdflac ffmpeg} audio/ogg {stdogg opus stdflac ffmpeg} audio/aac {aac ffmpeg} audio/aacp {aac ffmpeg} audio/x-m4a {aac ffmpeg} audio/wma {wma ffmpeg}"
+#define DDB_DEFAULT_CTMAPPING "audio/mpeg {stdmpg ffmpeg} audio/x-mpeg {stdmpg ffmpeg} application/ogg {stdogg opus stdflac ffmpeg} audio/ogg {stdogg opus stdflac ffmpeg} audio/aac {aac ffmpeg} audio/aacp {aac ffmpeg} audio/x-m4a {aac ffmpeg} audio/wma {wma ffmpeg} application/vnd.apple.mpegurl {ffmpeg}"
 
 ////////////////////////////
 // playlist structures
@@ -332,6 +339,13 @@ typedef struct DB_metaInfo_s {
 
 #if (DDB_API_LEVEL >= 10)
     int valuesize;
+#endif
+
+#if (DDB_API_LEVEL >= 20)
+    /// Key as originally provided (case preserved), or NULL if equal to `key`.
+    /// `key` is always lowercase (except for keys starting with ':'), use this field
+    /// when the key needs to be shown to the user, or written to a tag as a custom field name.
+    const char *original_key;
 #endif
 } DB_metaInfo_t;
 
@@ -585,7 +599,10 @@ enum pl_column_t {
     DB_COLUMN_PLAYING = 1,
     DB_COLUMN_ALBUM_ART = 8,
 #if (DDB_API_LEVEL >= 10)
-    DB_COLUMN_CUSTOM = 9
+    DB_COLUMN_CUSTOM = 9,
+#endif
+#if (DDB_API_LEVEL >= 20)
+    DB_COLUMN_TRACK_ART = 10,
 #endif
 };
 
@@ -864,6 +881,13 @@ typedef struct {
     void (*set_action_name)(const char *action_name);
     void (*free_buffer)(struct ddb_undobuffer_s *undobuffer);
     void (*execute_buffer)(struct ddb_undobuffer_s *undobuffer);
+
+    /// Append a custom operation to the current undo buffer, to be sent to the UI plugin by @c undo_process.
+    /// When the buffer is executed (undo or redo), @c perform is called with @c ctx.
+    /// It is expected to restore the previous state, and to append the opposite operation using this function.
+    /// @c deinit is called with @c ctx when the operation is freed, whether or not it was executed. Can be NULL.
+    /// To be called on main thread.
+    void (*append_custom_operation)(void *ctx, void (*perform)(void *ctx), void (*deinit)(void *ctx));
 } ddb_undo_interface_t;
 
 typedef struct {
@@ -957,7 +981,8 @@ typedef struct {
 
     // add new playlist into position before nr. 'before', with title='title'
     // returns index of new playlist
-    int (*plt_add) (int before, const char *title);
+    // deprecated since API 1.20, use plt_add2
+    int (*plt_add) (int before, const char *title) DEPRECATED_120;
 
     // remove playlist nr. plt
     void (*plt_remove) (int plt);
@@ -1824,6 +1849,13 @@ typedef struct {
     /// append zero-divided multivalue data to existing data
     /// skip duplicates
     void (*pl_append_meta_full) (ddb_playItem_t *it, const char *key, const char *value, int size);
+#endif
+
+#if (DDB_API_LEVEL >= 20)
+    /// Same as plt_add, but if title is NULL, a unique title is generated
+    /// ("New Playlist", "New Playlist (1)", ...).
+    /// Returns index of new playlist.
+    int (*plt_add2) (int before, const char *title);
 #endif
 } DB_functions_t;
 

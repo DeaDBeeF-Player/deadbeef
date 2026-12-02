@@ -53,37 +53,9 @@ enum
     COL_DURATION,
 };
 
-// copied from gtkui.c
 static int
 add_new_playlist (void) {
-    int cnt = deadbeef->plt_get_count ();
-    int i;
-    int idx = 0;
-    for (;;) {
-        char name[100];
-        if (!idx) {
-            strcpy (name, _("New Playlist"));
-        }
-        else {
-            snprintf (name, sizeof (name), _("New Playlist (%d)"), idx);
-        }
-        deadbeef->pl_lock ();
-        for (i = 0; i < cnt; i++) {
-            char t[100];
-            ddb_playlist_t *plt = deadbeef->plt_get_for_idx (i);
-            deadbeef->plt_get_title (plt, t, sizeof (t));
-            deadbeef->plt_unref (plt);
-            if (!strcasecmp (t, name)) {
-                break;
-            }
-        }
-        deadbeef->pl_unlock ();
-        if (i == cnt) {
-            return deadbeef->plt_add (cnt, name);
-        }
-        idx++;
-    }
-    return -1;
+    return deadbeef->plt_add2 (deadbeef->plt_get_count (), NULL);
 }
 
 static int
@@ -926,7 +898,7 @@ pltbrowser_disconnect (void) {
 }
 
 static const char pltbrowser_settings_dlg[] =
-    "property \"Close playlists with middle mouse button\" checkbox gtkui.pltbrowser.mmb_delete_playlist 0;\n"
+    "property \"Close playlists with middle mouse button in the Playlist Browser\" checkbox gtkui.pltbrowser.mmb_delete_playlist 0;\n"
     "property \"Highlight current playlist\" checkbox gtkui.pltbrowser.highlight_curr_plt 0;\n"
     "property \"Play on double-click\" checkbox gtkui.pltbrowser.play_on_double_click 1;\n"
 ;

@@ -27,9 +27,11 @@
 #include <limits.h>
 #include <assert.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "mp4tagutil.h"
 #include <mp4p/mp4p.h>
 #include <deadbeef/strdupa.h>
+#include <deadbeef/common.h>
 
 #ifndef __linux__
 #define off64_t off_t
@@ -76,6 +78,27 @@ static const char *_mp4_atom_map[] = {
 
     NULL, NULL
 };
+
+// Atoms which iTunes stores as big-endian integers, and their size in bytes
+static const struct {
+    const char *type;
+    uint32_t size;
+} _mp4_int_atoms[] = {
+    { "tmpo", 2 },
+    { "cpil", 1 },
+    { "pcst", 1 },
+    { NULL, 0 }
+};
+
+static uint32_t
+_mp4_int_atom_size (const char *type) {
+    for (int i = 0; _mp4_int_atoms[i].type; i++) {
+        if (!strcmp (_mp4_int_atoms[i].type, type)) {
+            return _mp4_int_atoms[i].size;
+        }
+    }
+    return 0;
+}
 
 /* For writing:
  * Load/get the existing udta atom
@@ -207,8 +230,57 @@ _mp4tagutil_file_editable (mp4p_atom_t *mp4file) {
 //    }
 //}
 
+// Names of the existing custom text fields, to preserve their case when rewriting
+typedef struct {
+    char **names;
+    int count;
+} _mp4_field_names_t;
+
 static void
-_mp4tagutil_add_metadata_fields(mp4p_atom_t *ilst, DB_playItem_t *it) {
+_mp4_field_names_collect (mp4p_atom_t *ilst, _mp4_field_names_t *list) {
+    for (mp4p_atom_t *meta_atom = ilst->subatoms; meta_atom; meta_atom = meta_atom->next) {
+        mp4p_ilst_meta_t *meta = meta_atom->data;
+        if (!meta || !meta->custom || meta->data_version_flags != 1 || !meta->name) {
+            continue;
+        }
+        char **names = realloc (list->names, sizeof (char *) * (list->count + 1));
+        if (!names) {
+            return;
+        }
+        list->names = names;
+        char *copy = strdup (meta->name);
+        if (!copy) {
+            return;
+        }
+        list->names[list->count++] = copy;
+    }
+}
+
+static void
+_mp4_field_names_free (_mp4_field_names_t *list) {
+    for (int i = 0; i < list->count; i++) {
+        free (list->names[i]);
+    }
+    free (list->names);
+    memset (list, 0, sizeof (_mp4_field_names_t));
+}
+
+// The explicitly set original key wins, then the case of the existing field with the same name (full length match)
+static const char *
+_mp4_custom_field_name (const _mp4_field_names_t *existing, const DB_metaInfo_t *m) {
+    if (m->original_key) {
+        return m->original_key;
+    }
+    for (int i = 0; i < existing->count; i++) {
+        if (!strcasecmp (existing->names[i], m->key)) {
+            return existing->names[i];
+        }
+    }
+    return m->key;
+}
+
+static void
+_mp4tagutil_add_metadata_fields(mp4p_atom_t *ilst, DB_playItem_t *it, const _mp4_field_names_t *existing) {
     deadbeef->pl_lock ();
     DB_metaInfo_t *m = deadbeef->pl_get_metadata_head (it);
     while (m) {
@@ -235,8 +307,15 @@ _mp4tagutil_add_metadata_fields(mp4p_atom_t *ilst, DB_playItem_t *it) {
         const char *value = m->value;
         const char *end = m->value + m->valuesize;
         while (value < end) {
-            if (!_mp4_atom_map[i] || strlen (_mp4_atom_map[i]) != 4) {
-                mp4p_atom_append(ilst, mp4p_ilst_create_custom(_mp4_atom_map[i] ? _mp4_atom_map[i] : m->key, value));
+            uint32_t int_size = _mp4_atom_map[i] ? _mp4_int_atom_size (_mp4_atom_map[i]) : 0;
+            char *numend = NULL;
+            double num = int_size ? strtod (value, &numend) : 0;
+            if (int_size && numend != value && num >= 0 && num <= (int_size == 1 ? INT8_MAX : INT16_MAX)) {
+                // iTunes only recognizes these atoms when stored as integers
+                mp4p_atom_append(ilst, mp4p_ilst_create_int(_mp4_atom_map[i], (int32_t)(num + 0.5), int_size));
+            }
+            else if (!_mp4_atom_map[i] || strlen (_mp4_atom_map[i]) != 4) {
+                mp4p_atom_append(ilst, mp4p_ilst_create_custom(_mp4_atom_map[i] ? _mp4_atom_map[i] : _mp4_custom_field_name (existing, m), value));
             }
             else {
                 mp4p_atom_append(ilst, mp4p_ilst_create_text(_mp4_atom_map[i], value));
@@ -329,6 +408,8 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it) {
 
     mp4p_atom_t *meta = NULL;
     mp4p_atom_t *ilst = NULL;
+    _mp4_field_names_t existing_names;
+    memset (&existing_names, 0, sizeof (existing_names));
 
     mp4p_atom_t *moov = mp4p_atom_find(mp4file, "moov");
     mp4p_atom_t *mdat = mp4p_atom_find(mp4file, "mdat");
@@ -364,10 +445,12 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it) {
     }
     else {
         // cleanup the pre-existing keyvalue list
+        _mp4_field_names_collect (ilst, &existing_names);
         _remove_known_fields (ilst);
     }
 
-    _mp4tagutil_add_metadata_fields(ilst, it);
+    _mp4tagutil_add_metadata_fields(ilst, it, &existing_names);
+    _mp4_field_names_free (&existing_names);
 
     // find first padding, if present
     mp4p_atom_t *padding = mp4p_atom_find(mp4file, "free");
@@ -560,6 +643,18 @@ mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
                     if (meta->text) {
                         deadbeef->pl_append_meta (it, _mp4_atom_map[i+1], meta->text);
                     }
+                    else if (meta->blob
+                             && (meta->data_version_flags & 0xff) == MP4P_ILST_DATA_TYPE_BE_SIGNED_INT
+                             && meta->data_size >= 1 && meta->data_size <= 8) {
+                        // big-endian signed integer, e.g. tmpo written by iTunes
+                        int64_t value = (int8_t)meta->blob[0];
+                        for (uint32_t n = 1; n < meta->data_size; n++) {
+                            value = (int64_t)((uint64_t)value << 8) | meta->blob[n];
+                        }
+                        char s[30];
+                        snprintf (s, sizeof (s), "%lld", (long long)value);
+                        deadbeef->pl_replace_meta (it, _mp4_atom_map[i+1], s);
+                    }
                     else if (meta->values) {
                         if (!memcmp (meta_atom->type, "trkn", 4)) {
                             if (meta->data_size >= 6) { // leading + idx + total
@@ -703,4 +798,159 @@ mp4_get_cover_atom (mp4p_atom_t *mp4file) {
         }
     }
     return NULL;
+}
+
+static mp4p_atom_t *
+_find_chapter_trak (mp4p_atom_t *mp4file, uint32_t track_id) {
+    for (mp4p_atom_t *trak_atom = mp4p_atom_find (mp4file, "moov/trak"); trak_atom; trak_atom = trak_atom->next) {
+        if (mp4p_atom_type_compare (trak_atom, "trak") || !mp4p_trak_has_chapters (trak_atom)) {
+            continue;
+        }
+        mp4p_atom_t *text_atom = mp4p_atom_find (trak_atom, "trak/mdia/minf/stbl/stsd/text");
+        mp4p_atom_t *tkhd_atom = mp4p_atom_find (trak_atom, "trak/tkhd");
+        if (text_atom && tkhd_atom) {
+            mp4p_tkhd_t *tkhd = tkhd_atom->data;
+            if (tkhd->track_id == track_id) {
+                return trak_atom;
+            }
+        }
+    }
+    return NULL;
+}
+
+mp4_chapter_t *
+mp4_load_chapters (mp4p_atom_t *mp4file, mp4p_atom_t *trak, DB_FILE *fp, int junk, int samplerate, int *num_chapters) {
+    *num_chapters = 0;
+
+    mp4p_atom_t *chap_atom = mp4p_atom_find (trak, "trak/tref/chap");
+    if (!chap_atom) {
+        return NULL;
+    }
+    mp4p_chap_t *chap = chap_atom->data;
+
+    for (int i = 0; i < chap->number_of_entries; i++) {
+        mp4p_atom_t *trak_atom = _find_chapter_trak (mp4file, chap->entries[i]);
+        if (!trak_atom) {
+            continue;
+        }
+
+        mp4p_atom_t *stts_atom = mp4p_atom_find (trak_atom, "trak/mdia/minf/stbl/stts");
+        mp4p_atom_t *mdhd_atom = mp4p_atom_find (trak_atom, "trak/mdia/mdhd");
+        mp4p_atom_t *stbl_atom = mp4p_atom_find (trak_atom, "trak/mdia/minf/stbl");
+        mp4p_atom_t *stsz_atom = mp4p_atom_find (stbl_atom, "stbl/stsz");
+        if (stts_atom == NULL || mdhd_atom == NULL || stbl_atom == NULL || stsz_atom == NULL) {
+            return NULL;
+        }
+
+        mp4p_mdhd_t *mdhd = mdhd_atom->data;
+        mp4p_stsz_t *stsz = stsz_atom->data;
+
+        if (mdhd->time_scale == 0 || stsz->number_of_entries == 0) {
+            return NULL;
+        }
+
+        mp4_chapter_t *chapters = calloc (stsz->number_of_entries, sizeof (mp4_chapter_t));
+        if (!chapters) {
+            return NULL;
+        }
+
+        int64_t curr_sample = 0;
+        for (uint32_t sample = 0; sample < stsz->number_of_entries; sample++) {
+            uint64_t offs = mp4p_sample_offset (stbl_atom, sample);
+            uint32_t size = mp4p_sample_size (stbl_atom, sample);
+
+            mp4_chapter_t *ch = &chapters[*num_chapters];
+
+            // chapter text sample: 16-bit big endian length, followed by the text
+            uint8_t *buffer = size >= 2 ? malloc (size) : NULL;
+            if (buffer) {
+                deadbeef->fseek (fp, offs + junk, SEEK_SET);
+                if (size == deadbeef->fread (buffer, 1, size, fp)) {
+                    int len = (buffer[0] << 8) | buffer[1];
+                    len = min (len, (int)size - 2);
+                    if (len > 0) {
+                        ch->title = strndup ((const char *)&buffer[2], len);
+                    }
+                }
+                free (buffer);
+            }
+
+            ch->startsample = curr_sample;
+            uint64_t duration = mp4p_stts_sample_duration (stts_atom, sample);
+            curr_sample += (int64_t)(duration * samplerate / mdhd->time_scale);
+            ch->endsample = curr_sample - 1;
+            (*num_chapters)++;
+        }
+        return chapters;
+    }
+    return NULL;
+}
+
+void
+mp4_chapters_free (mp4_chapter_t *chapters, int num_chapters) {
+    if (!chapters) {
+        return;
+    }
+    for (int i = 0; i < num_chapters; i++) {
+        free (chapters[i].title);
+    }
+    free (chapters);
+}
+
+DB_playItem_t *
+mp4_insert_with_chapters (
+    ddb_playlist_t *plt,
+    DB_playItem_t *after,
+    DB_playItem_t *origin,
+    const mp4_chapter_t *chapters,
+    int num_chapters,
+    const char *filetype,
+    int samplerate) {
+    deadbeef->pl_lock ();
+    DB_playItem_t *ins = after;
+    int untitled_count = 0; // only chapters without a (valid) title consume a number
+    for (int i = 0; i < num_chapters; i++) {
+        const char *uri = deadbeef->pl_find_meta_raw (origin, ":URI");
+        const char *dec = deadbeef->pl_find_meta_raw (origin, ":DECODER");
+        DB_playItem_t *it = deadbeef->pl_item_alloc_init (uri, dec);
+        deadbeef->pl_set_meta_int (it, ":TRACKNUM", i);
+        deadbeef->pl_set_meta_int (it, "TRACK", i);
+        // poor-man utf8 check
+        if (!chapters[i].title || deadbeef->junk_detect_charset (chapters[i].title)) {
+            char s[1000];
+            snprintf (s, sizeof (s), "Chapter %d", ++untitled_count);
+            deadbeef->pl_add_meta (it, "title", s);
+        }
+        else {
+            deadbeef->pl_add_meta (it, "title", chapters[i].title);
+        }
+        deadbeef->pl_item_set_startsample (it, chapters[i].startsample);
+        deadbeef->pl_item_set_endsample (it, chapters[i].endsample);
+        deadbeef->pl_replace_meta (it, ":FILETYPE", filetype);
+        float duration = (float)(chapters[i].endsample - chapters[i].startsample + 1) / samplerate;
+        deadbeef->plt_set_item_duration (plt, it, duration);
+        after = deadbeef->plt_insert_item (plt, after, it);
+        deadbeef->pl_item_unref (it);
+    }
+    deadbeef->pl_item_ref (after);
+
+    DB_playItem_t *first = deadbeef->pl_get_next (ins, PL_MAIN);
+
+    if (!first) {
+        first = deadbeef->plt_get_first (plt, PL_MAIN);
+    }
+
+    if (!first) {
+        deadbeef->pl_unlock ();
+        return NULL;
+    }
+    // copy metadata from embedded tags
+    uint32_t f = deadbeef->pl_get_item_flags (origin);
+    f |= DDB_IS_SUBTRACK;
+    deadbeef->pl_set_item_flags (origin, f);
+    deadbeef->pl_items_copy_junk (origin, first, after);
+    deadbeef->pl_item_unref (first);
+
+    deadbeef->pl_unlock ();
+    return after;
 }

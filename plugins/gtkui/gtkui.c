@@ -65,8 +65,26 @@
 #include "support.h"
 #include "trkproperties.h"
 #include "widgets.h"
+#include "widgets/w_box.h"
+#include "widgets/w_button.h"
+#include "widgets/w_ctvoices.h"
+#include "widgets/w_dummy.h"
+#include "widgets/w_hvbox.h"
+#include "widgets/w_logviewer.h"
+#include "widgets/w_placeholder.h"
+#include "widgets/w_playlist.h"
+#include "widgets/w_playtb.h"
+#include "widgets/w_scope.h"
+#include "widgets/w_seekbar.h"
+#include "widgets/w_spectrum.h"
+#include "widgets/w_splitter.h"
+#include "widgets/w_tabbed_playlist.h"
+#include "widgets/w_tabs.h"
+#include "widgets/w_tabstrip.h"
+#include "widgets/w_volumebar.h"
 #include "wingeom.h"
 #include "plmenu.h"
+#include "layoutmenu.h"
 #include "covermanager/albumartwidget.h"
 #include "selpropertieswidget.h"
 #include "undostack.h"
@@ -790,34 +808,7 @@ on_add_location_activate (GtkMenuItem *menuitem, gpointer user_data) {
 
 int
 gtkui_add_new_playlist (void) {
-    int cnt = deadbeef->plt_get_count ();
-    int i;
-    int idx = 0;
-    for (;;) {
-        char name[100];
-        if (!idx) {
-            strcpy (name, _ ("New Playlist"));
-        }
-        else {
-            snprintf (name, sizeof (name), _ ("New Playlist (%d)"), idx);
-        }
-        deadbeef->pl_lock ();
-        for (i = 0; i < cnt; i++) {
-            char t[100];
-            ddb_playlist_t *plt = deadbeef->plt_get_for_idx (i);
-            deadbeef->plt_get_title (plt, t, sizeof (t));
-            deadbeef->plt_unref (plt);
-            if (!strcasecmp (t, name)) {
-                break;
-            }
-        }
-        deadbeef->pl_unlock ();
-        if (i == cnt) {
-            return deadbeef->plt_add (cnt, name);
-        }
-        idx++;
-    }
-    return -1;
+    return deadbeef->plt_add2 (deadbeef->plt_get_count (), NULL);
 }
 
 int
@@ -1272,6 +1263,7 @@ init_widget_layout (void) {
         abort (); // could not recover
     }
     w_append (rootwidget, w);
+    w_reset_undo_snapshot ();
 }
 
 static DB_plugin_t *supereq_plugin;
@@ -1515,8 +1507,8 @@ gtkui_mainwin_drag_data_received (
 void
 gtkui_mainwin_init (void) {
     // register widget types
-    w_reg_widget (_ ("Playlist with tabs"), DDB_WF_SINGLE_INSTANCE, w_tabbed_playlist_create, "tabbed_playlist", NULL);
-    w_reg_widget (_ ("Playlist"), DDB_WF_SINGLE_INSTANCE, w_playlist_create, "playlist", NULL);
+    w_reg_widget (_ ("Playlist with tabs"), 0, w_tabbed_playlist_create, "tabbed_playlist", NULL);
+    w_reg_widget (_ ("Playlist"), 0, w_playlist_create, "playlist", NULL);
     w_reg_widget (NULL, 0, w_box_create, "box", NULL);
     w_reg_widget (NULL, 0, w_dummy_create, "dummy", NULL);
     w_reg_widget (_ ("Splitter (top and bottom)"), 0, w_vsplitter_create, "vsplitter", NULL);
@@ -1545,6 +1537,7 @@ gtkui_mainwin_init (void) {
 
     mainwin = create_mainwin ();
     refresh_undo_redo_menu ();
+    layoutmenu_init ();
 
 #if GTK_CHECK_VERSION(3, 10, 0) && USE_GTK_APPLICATION
     // This must be called before window is shown
@@ -1670,6 +1663,7 @@ gtkui_mainwin_free (void) {
     deadbeef->unlisten_file_add_beginend (fileadd_beginend_listener_id);
 
     w_free ();
+    layoutmenu_free ();
 
     if (refresh_timeout) {
         g_source_remove (refresh_timeout);
@@ -1936,12 +1930,20 @@ gtkui_get_mainwin (void) {
     return mainwin;
 }
 
+static DB_plugin_action_t action_ml_refresh = {
+    .title = "Refresh Media Library",
+    .name = "medialib_refresh",
+    .flags = DB_ACTION_COMMON,
+    .callback2 = action_ml_refresh_handler,
+    .next = NULL
+};
+
 static DB_plugin_action_t action_rg_remove_info = { .title = "ReplayGain/Remove ReplayGain Information",
                                                     .name = "rg_remove_info",
                                                     .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS |
                                                              DB_ACTION_ADD_MENU,
                                                     .callback2 = action_rg_remove_info_handler,
-                                                    .next = NULL };
+                                                    .next = &action_ml_refresh };
 
 static DB_plugin_action_t action_rg_scan_selection_as_albums = {
     .title = "ReplayGain/Scan Selection As Albums (By Tags)",
@@ -2285,7 +2287,8 @@ static const char settings_dlg[] =
     "property \"Misc:\" label l;\n"
     "property \"Add separators between plugin context menu items\" checkbox gtkui.action_separators 0;\n"
     "property \"Use unicode chars instead of images for track state\" checkbox gtkui.unicode_playstate 0;\n"
-    "property \"Disable seekbar overlay text\" checkbox gtkui.disable_seekbar_overlay 0;\n";
+    "property \"Disable seekbar overlay text\" checkbox gtkui.disable_seekbar_overlay 0;\n"
+    "property \"Show album art in media library\" select[4] gtkui.show_medialib_covers 1 \"None\" \"Folders\" \"Tracks\" \"Folders and tracks\";\n";
 
 #pragma mark - Obsolete cover art API stubs
 

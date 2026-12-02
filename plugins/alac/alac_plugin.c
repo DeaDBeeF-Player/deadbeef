@@ -64,7 +64,7 @@ int host_bigendian = 1;
 int host_bigendian = 0;
 #endif
 
-#define BUFFER_SIZE (1024*24)
+#define BUFFER_SIZE (1024*32)
 #define IN_BUFFER_SIZE (1024*80)
 
 typedef struct {
@@ -117,7 +117,7 @@ alacplug_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 
     info->mp4reader.ptrhandle = info->file;
     mp4_init_ddb_file_callbacks (&info->mp4reader);
-    info->mp4file = mp4p_open(&info->mp4reader);
+    info->mp4file = mp4p_open_ex (&info->mp4reader, MP4P_OPEN_PLAYBACK_ONLY);
 
     // iterate over tracks, find the ALAC one
     info->trak = mp4p_atom_find (info->mp4file, "moov/trak");
@@ -167,7 +167,9 @@ alacplug_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     _info->fmt.bps = bps;
 
     info->_alac = create_alac (bps, channels);
-    alac_set_info (info->_alac, (char *)alac->asc);
+    if (alac_set_info (info->_alac, (char *)alac->asc) < 0) {
+        return -1;
+    }
 
     if (!info->file->vfs->is_streaming ()) {
         int64_t endsample = deadbeef->pl_item_get_endsample(it);
@@ -409,6 +411,10 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     (void)deadbeef->junk_id3v1_read (it, fp);
 
     int64_t fsize = deadbeef->fgetlength (fp);
+
+    int num_chapters = 0;
+    mp4_chapter_t *chapters = mp4_load_chapters (info.mp4file, info.trak, fp, info.junk, samplerate, &num_chapters);
+
     deadbeef->fclose (fp);
 
     char s[100];
@@ -422,6 +428,21 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     int br = (int)roundf(fsize / duration * 8 / 1000);
     snprintf (s, sizeof (s), "%d", br);
     deadbeef->pl_add_meta (it, ":BITRATE", s);
+
+    // embedded chapters
+    if (chapters && num_chapters > 0) {
+        mp4_load_tags (info.mp4file, it);
+        DB_playItem_t *chapter_last = mp4_insert_with_chapters (plt, after, it, chapters, num_chapters, ftype, samplerate);
+        mp4_chapters_free (chapters, num_chapters);
+        chapters = NULL;
+        if (chapter_last) {
+            mp4p_atom_free_list (info.mp4file);
+            deadbeef->pl_item_unref (it);
+            deadbeef->pl_item_unref (chapter_last);
+            return chapter_last;
+        }
+    }
+    mp4_chapters_free (chapters, num_chapters);
 
     // embedded cue
     const char *cuesheet = deadbeef->pl_find_meta (it, "cuesheet");

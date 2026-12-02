@@ -63,13 +63,18 @@ uint16_t sj_to_unicode[] = {
 #include "plugins.h"
 #include "conf.h"
 
-int enable_cp1251_detection = 1;
-int enable_cp936_detection = 0;
-int enable_shift_jis_detection = 0;
+static int enable_cp1251_detection = 1;
+static int enable_cp936_detection = 0;
+static int enable_shift_jis_detection = 0;
+
+// When enabled, the ID3v2 TPE2 frame is read and written as "album artist", and "band" goes to TXXX:BAND.
+// This is what foobar2000 (by default), iTunes, MusicBrainz Picard, Mp3tag and kid3 do.
+// When disabled, TPE2 is "band", and "album artist" goes to TXXX, which is the old foobar2000 layout.
+static int junk_tpe2_is_album_artist = 1;
 
 #define MAX_TEXT_FRAME_SIZE 10000
 #define MAX_CUESHEET_FRAME_SIZE 10000
-#define MAX_APEV2_FRAME_SIZE 2000000
+#define MAX_APEV2_FRAME_SIZE (16 * 1024 * 1024)
 #define MAX_ID3V2_FRAME_SIZE 100000
 
 #define UTF8_STR "utf-8"
@@ -153,6 +158,15 @@ static const char *frame_mapping[] = {
     "DISCSUBTITLE", "TSST", "TSST", NULL, "DiscSubtitle",
     NULL
 };
+
+// Returns the deadbeef metadata key of the given frame_mapping row
+static const char *
+_frame_mapping_ddb_key (int idx) {
+    if (junk_tpe2_is_album_artist && !strcmp (frame_mapping[idx + MAP_DDB], "BAND")) {
+        return "album artist";
+    }
+    return frame_mapping[idx + MAP_DDB];
+}
 
 // replaygain key names in both id3v2.3+ TXX and APEv2
 static const char *tag_rg_names[] = {
@@ -2230,6 +2244,75 @@ junk_id3v2_remove_txxx_frame (DB_id3v2_tag_t *tag, const char *key) {
     return 0;
 }
 
+// A list of field names as they exist in a tag that is about to be rewritten.
+// Used for preserving the case of custom field names, when the item only has the lowercase key.
+typedef struct {
+    char **names;
+    int count;
+} junk_field_names_t;
+
+static void
+junk_field_names_add (junk_field_names_t *list, const char *name) {
+    char **names = realloc (list->names, sizeof (char *) * (list->count + 1));
+    if (!names) {
+        return;
+    }
+    list->names = names;
+    char *copy = strdup (name);
+    if (!copy) {
+        return;
+    }
+    list->names[list->count++] = copy;
+}
+
+static void
+junk_field_names_free (junk_field_names_t *list) {
+    for (int i = 0; i < list->count; i++) {
+        free (list->names[i]);
+    }
+    free (list->names);
+    memset (list, 0, sizeof (junk_field_names_t));
+}
+
+// Returns the name in the list, which is equal to the key ignoring case (full length match), or NULL
+static const char *
+junk_field_names_find (const junk_field_names_t *list, const char *key) {
+    for (int i = 0; i < list->count; i++) {
+        if (!strcasecmp (list->names[i], key)) {
+            return list->names[i];
+        }
+    }
+    return NULL;
+}
+
+// Returns the name to write for a custom field:
+// the explicitly set original key, or the case used in the existing tag, or the original key as it is
+static const char *
+junk_custom_field_name (const junk_field_names_t *existing, const DB_metaInfo_t *meta) {
+    if (!meta->original_key) {
+        const char *name = junk_field_names_find (existing, meta->key);
+        if (name) {
+            return name;
+        }
+    }
+    return pl_meta_original_key (meta);
+}
+
+static void
+junk_id3v2_collect_txxx_descriptions (DB_id3v2_tag_t *tag, junk_field_names_t *list) {
+    for (DB_id3v2_frame_t *f = tag->frames; f; f = f->next) {
+        if (strcmp (f->id, "TXXX") || f->size < 2) {
+            continue;
+        }
+        char *txx = convstr_id3v2 (NULL, tag->version[0], f->data[0], f->data + 1, f->size - 1, NULL);
+        if (txx) {
+            // the description is terminated by the first zero byte
+            junk_field_names_add (list, txx);
+            free (txx);
+        }
+    }
+}
+
 int
 junk_id3v2_remove_all_txxx_frames (DB_id3v2_tag_t *tag) {
     DB_id3v2_frame_t *prev = NULL;
@@ -2308,6 +2391,69 @@ junk_id3v2_add_txxx_frame (DB_id3v2_tag_t *tag, const char *key, const char *val
     free (out);
 
     return f;
+}
+
+// Returns 1 if the string is exactly a 4-digit year
+static int
+_id3v2_is_plain_year (const char *s) {
+    for (int i = 0; i < 4; i++) {
+        if (!isdigit ((unsigned char)s[i])) {
+            return 0;
+        }
+    }
+    return s[4] == 0;
+}
+
+// Parses the text of an ID3v2.2 TDA / ID3v2.3 TDAT frame.
+// The spec defines the format as DDMM, but some taggers (including older deadbeef versions) wrote MMDD.
+// The MMDD reading is used only when the DDMM reading isn't a valid date.
+// Returns 1 on success.
+static int
+_id3v2_parse_tdat (const char *text, int *month, int *day) {
+    if (strlen (text) != 4) {
+        return 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (!isdigit ((unsigned char)text[i])) {
+            return 0;
+        }
+    }
+    int a = (text[0] - '0') * 10 + (text[1] - '0');
+    int b = (text[2] - '0') * 10 + (text[3] - '0');
+    if (a >= 1 && a <= 31 && b >= 1 && b <= 12) {
+        *day = a;
+        *month = b;
+        return 1;
+    }
+    if (a >= 1 && a <= 12 && b >= 1 && b <= 31) {
+        *month = a;
+        *day = b;
+        return 1;
+    }
+    return 0;
+}
+
+// Finds the TDA (2.2) / TDAT (2.3) frame in the tag, and parses it.
+// Returns 1 on success.
+static int
+_id3v2_find_tdat (DB_id3v2_tag_t *tag, const char *sb_charset, int *month, int *day) {
+    int version_major = tag->version[0];
+    const char *frame_id = version_major == 2 ? "TDA" : "TDAT";
+    for (DB_id3v2_frame_t *f = tag->frames; f; f = f->next) {
+        if (strcmp (f->id, frame_id) || f->size < 2) {
+            continue;
+        }
+        char *text = convstr_id3v2 (sb_charset, version_major, f->data[0], f->data + 1, f->size - 1, NULL);
+        if (!text) {
+            continue;
+        }
+        int res = _id3v2_parse_tdat (text, month, day);
+        free (text);
+        if (res) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // TODO: some non-Txxx frames might still need charset conversion
@@ -2485,7 +2631,7 @@ junk_id3v2_convert_24_to_23 (DB_id3v2_tag_t *tag24, DB_id3v2_tag_t *tag23) {
                 }
                 if (c == 3) {
                     char s[5];
-                    snprintf (s, sizeof (s), "%02d%02d", month, day);
+                    snprintf (s, sizeof (s), "%02d%02d", day, month); // TDAT is DDMM
                     f23 = junk_id3v2_add_text_frame (tag23, "TDAT", s);
                     if (f23) {
                         tail = f23;
@@ -2580,8 +2726,13 @@ junk_id3v2_convert_23_to_24 (DB_id3v2_tag_t *tag23, DB_id3v2_tag_t *tag24) {
     // TODO: "TIPL" IPLS with conversion to non-text format
 
     const char *text_frames[] = {
-        "TALB", "TBPM", "TCOM", "TCON", "TCOP", "TDLY", "TENC", "TEXT", "TFLT", "TIT1", "TIT2", "TIT3", "TKEY", "TLAN", "TLEN", "TMED", "TOAL", "TOFN", "TOLY", "TOPE", "TOWN", "TPE1", "TPE2", "TPE3", "TPE4", "TPOS", "TPUB", "TRCK", "TRSN", "TRSO", "TSRC", "TSSE", "TXXX", "TDRC", NULL
+        "TALB", "TBPM", "TCOM", "TCON", "TCOP", "TDLY", "TENC", "TEXT", "TFLT", "TIT1", "TIT2", "TIT3", "TKEY", "TLAN", "TLEN", "TMED", "TOAL", "TOFN", "TOLY", "TOPE", "TOWN", "TPE1", "TPE2", "TPE3", "TPE4", "TPOS", "TPUB", "TRCK", "TRSN", "TRSO", "TSRC", "TSSE", "TXXX", "TYER", "TDAT", "TORY", NULL
     };
+
+    // TYER and TDAT are combined into TDRC after all frames are converted
+    char *tyer = NULL;
+    int tdat_month = 0;
+    int tdat_day = 0;
 
     for (f23 = tag23->frames; f23; f23 = f23->next) {
         // we are altering the tag, so check for tag alter preservation
@@ -2660,30 +2811,16 @@ junk_id3v2_convert_23_to_24 (DB_id3v2_tag_t *tag23, DB_id3v2_tag_t *tag24) {
                 trace ("junk_id3v2_convert_23_to_24: failed to decode text frame %s\n", f23->id);
                 continue; // failed, discard it
             }
-            if (!strcmp (f23->id, "TDRC")) {
-                trace ("junk_id3v2_convert_23_to_24: TDRC text: %s\n", decoded);
-                int year, month, day;
-                int c = sscanf (decoded, "%4d-%2d-%2d", &year, &month, &day);
-                if (c >= 1) {
-                    char s[5];
-                    snprintf (s, sizeof (s), "%04d", year);
-                    f24 = junk_id3v2_add_text_frame (tag24, "TYER", s);
-                    if (f24) {
-                        tail = f24;
-                        f24 = NULL;
-                    }
+            if (!strcmp (f23->id, "TYER")) {
+                trace ("junk_id3v2_convert_23_to_24: TYER text: %s\n", decoded);
+                if (!tyer) {
+                    tyer = strdup (decoded);
                 }
-                if (c == 3) {
-                    char s[5];
-                    snprintf (s, sizeof (s), "%02d%02d", month, day);
-                    f24 = junk_id3v2_add_text_frame (tag24, "TDAT", s);
-                    if (f24) {
-                        tail = f24;
-                        f24 = NULL;
-                    }
-                }
-                else {
-                    trace ("junk_id3v2_add_text_frame: 2.4 TDRC doesn't have month/day info; discarded\n");
+            }
+            else if (!strcmp (f23->id, "TDAT")) {
+                trace ("junk_id3v2_convert_23_to_24: TDAT text: %s\n", decoded);
+                if (!_id3v2_parse_tdat (decoded, &tdat_month, &tdat_day)) {
+                    trace ("junk_id3v2_convert_23_to_24: invalid TDAT; discarded\n");
                 }
             }
             else if (!strcmp (f23->id, "TORY")) {
@@ -2743,6 +2880,19 @@ junk_id3v2_convert_23_to_24 (DB_id3v2_tag_t *tag23, DB_id3v2_tag_t *tag24) {
             }
             tail = f24;
         }
+    }
+
+    if (tyer) {
+        char tdrc[100];
+        tdrc[0] = 0;
+        if (_id3v2_is_plain_year (tyer) && tdat_month > 0) {
+            junk_make_tdrc_string (tdrc, sizeof (tdrc), atoi (tyer), tdat_month, tdat_day, -1, -1);
+        }
+        DB_id3v2_frame_t *f24 = junk_id3v2_add_text_frame (tag24, "TDRC", tdrc[0] ? tdrc : tyer);
+        if (f24) {
+            tail = f24;
+        }
+        free (tyer);
     }
 
     // convert tag header
@@ -2927,7 +3077,9 @@ junk_id3v2_convert_22_to_24 (DB_id3v2_tag_t *tag22, DB_id3v2_tag_t *tag24) {
         else if (!strcmp (f22->id, "TDA")) {
             char *decoded = convstr_id3v2 (NULL, 2, f22->data[0], f22->data+1, f22->size-1, NULL);
             if (decoded) {
-                sscanf (decoded, "%02d%02d", &month, &day);
+                if (!_id3v2_parse_tdat (decoded, &month, &day)) {
+                    month = day = 0;
+                }
                 free (decoded);
             }
         }
@@ -2952,6 +3104,9 @@ junk_id3v2_convert_22_to_24 (DB_id3v2_tag_t *tag22, DB_id3v2_tag_t *tag24) {
     char tdrc[100];
     tdrc[0] = 0;
     junk_make_tdrc_string(tdrc, sizeof (tdrc), year, month, day, hour, minute);
+    if (!tdrc[0] && year > 0) {
+        snprintf (tdrc, sizeof (tdrc), "%04d", year);
+    }
 
     if (tdrc[0]) {
         DB_id3v2_frame_t *f24 = junk_id3v2_add_text_frame (tag24, "TDRC", tdrc);
@@ -3966,7 +4121,7 @@ junk_id3v2_load_txx (const char *sb_charset, int version_major, playItem_t *it, 
         }
     }
 
-    if (val) {
+    if (val && synched_size > 0) {
         // skip utf8 BOM (can be produced by iconv FEFF/FFFE)
         size_t l = strlen (val);
         uint8_t bom[] = { 0xEF, 0xBB, 0xBF };
@@ -4064,6 +4219,67 @@ junk_id3v2_add_genre (playItem_t *it, char *genre, int text_size, int version_ma
 }
 
 
+// Returns 1 if the tag has a TXXX "ALBUM ARTIST" frame with a value different from the given one.
+// When this is the case for TPE2, the tag was written in the old layout (by an earlier deadbeef, or by foobar2000 with
+// TPE2 as band), so TPE2 holds the band.
+static int
+_id3v2_has_different_txxx_album_artist (DB_id3v2_tag_t *id3v2_tag, const char *sb_charset, const char *value) {
+    int version_major = id3v2_tag->version[0];
+    const char *txxx_id = version_major == 2 ? "TXX" : "TXXX";
+    int res = 0;
+
+    for (DB_id3v2_frame_t *f = id3v2_tag->frames; f && !res; f = f->next) {
+        if (strcmp (f->id, txxx_id) || f->size < 2) {
+            continue;
+        }
+
+        int decoded_size;
+        char *txx = convstr_id3v2 (sb_charset, version_major, f->data[0], f->data + 1, f->size - 1, &decoded_size);
+        if (!txx) {
+            continue;
+        }
+
+        size_t desc_len = strlen (txx);
+        if (desc_len < (size_t)decoded_size && !strcasecmp (txx, "album artist")) {
+            const char *val = txx + desc_len + 1;
+            // skip utf8 BOM, same as junk_id3v2_load_txx
+            if (strlen (val) >= 3 && !memcmp (val, "\xEF\xBB\xBF", 3)) {
+                val += 3;
+            }
+            if (*val && strcmp (val, value)) {
+                res = 1;
+            }
+        }
+        free (txx);
+    }
+
+    return res;
+}
+
+// Returns the metadata key for a text frame mapped by the given frame_mapping row
+static const char *
+_id3v2_ddb_key_for_text_frame (DB_id3v2_tag_t *id3v2_tag, int idx, const char *sb_charset, const char *text) {
+    if (junk_tpe2_is_album_artist && !strcmp (frame_mapping[idx + MAP_DDB], "BAND")
+        && _id3v2_has_different_txxx_album_artist (id3v2_tag, sb_charset, text)) {
+        return "band";
+    }
+    return _frame_mapping_ddb_key (idx);
+}
+
+// Adds the year from a 2.2 TYE / 2.3 TYER frame, combined with the day and month from the TDA / TDAT frame if present
+static void
+junk_id3v2_add_year (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, const char *sb_charset, const char *year) {
+    int month, day;
+    if (_id3v2_is_plain_year (year) && _id3v2_find_tdat (id3v2_tag, sb_charset, &month, &day)) {
+        char date[11];
+        snprintf (date, sizeof (date), "%.4s-%02d-%02d", year, month, day);
+        pl_append_meta (it, "year", date);
+    }
+    else {
+        pl_append_meta (it, "year", year);
+    }
+}
+
 static int
 junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, DB_id3v2_frame_t *frame, const char *sb_charset, int *found_wmp_popm) {
     int added = 0;
@@ -4088,6 +4304,10 @@ junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, D
                         trace ("frame %s is too big, discard\n", frameid);
                         break;
                     }
+                    if (synched_size <= 0) {
+                        trace ("frame %s has zero or negative size, discard\n", frameid);
+                        break;
+                    }
 
                     int text_size;
                     char *text = convstr_id3v2 (sb_charset, version_major, readptr[0], readptr+1, synched_size-1, &text_size);
@@ -4107,11 +4327,15 @@ junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, D
                         else if (!strcmp (frameid, "TCON")) {
                             junk_id3v2_add_genre (it, text, text_size, version_major);
                         }
+                        else if (version_major == 3 && !strcmp (frameid, "TYER")) {
+                            junk_id3v2_add_year (it, id3v2_tag, sb_charset, text);
+                        }
                         else {
-                            if (version_major == 3 && _is_multivalue_field (frame_mapping[f+MAP_DDB])) {
+                            const char *key = _id3v2_ddb_key_for_text_frame (id3v2_tag, f, sb_charset, text);
+                            if (version_major == 3 && _is_multivalue_field (key)) {
                                 _split_multivalue (text, text_size+1);
                             }
-                            pl_append_meta_full (it, frame_mapping[f+MAP_DDB], text, text_size+1);
+                            pl_append_meta_full (it, key, text, text_size+1);
                         }
                         //                                if (text) {
                         //                                    trace ("%s = %s\n", frameid, text);
@@ -4202,11 +4426,15 @@ junk_id3v2_set_metadata_from_frame (playItem_t *it, DB_id3v2_tag_t *id3v2_tag, D
                         else if (!strcmp (frameid, "TCO")) {
                             junk_id3v2_add_genre (it, text, text_size, version_major);
                         }
+                        else if (!strcmp (frameid, "TYE")) {
+                            junk_id3v2_add_year (it, id3v2_tag, sb_charset, text);
+                        }
                         else {
-                            if (_is_multivalue_field (frame_mapping[f+MAP_DDB])) {
+                            const char *key = _id3v2_ddb_key_for_text_frame (id3v2_tag, f, sb_charset, text);
+                            if (_is_multivalue_field (key)) {
                                 _split_multivalue (text, text_size);
                             }
-                            pl_append_meta_full(it, frame_mapping[f+MAP_DDB], text, text_size+1);
+                            pl_append_meta_full(it, key, text, text_size+1);
                         }
                         free (text);
                     }
@@ -4253,7 +4481,7 @@ junk_id3v2_detect_charset (DB_id3v2_tag_t *id3v2_tag) {
     char *p = buf;
 
     for (DB_id3v2_frame_t *frm = id3v2_tag->frames; frm; frm = frm->next) {
-        if (frm->id[0] == 'T' && sz >= frm->size && frm->data[0] == 0) {
+        if (frm->id[0] == 'T' && sz >= frm->size && frm->size > 0 && frm->data[0] == 0) {
             memcpy (p, frm->data+1, frm->size-1);
             p += frm->size-1;
             sz -= frm->size-1;
@@ -4830,6 +5058,11 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
             }
         }
 
+        // remember the field names of the existing TXXX frames, to preserve their case
+        junk_field_names_t existing_txxx;
+        memset (&existing_txxx, 0, sizeof (existing_txxx));
+        junk_id3v2_collect_txxx_descriptions (&id3v2, &existing_txxx);
+
         junk_id3v2_remove_all_txxx_frames (&id3v2);
 
         pl_lock ();
@@ -4909,7 +5142,7 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
             int noremap = 0;
             int mapidx = -1;
             for (int i = 0; frame_mapping[i]; i += FRAME_MAPPINGS) {
-                if (!strcasecmp (meta->key, frame_mapping[i+MAP_DDB])) {
+                if (!strcasecmp (meta->key, _frame_mapping_ddb_key (i))) {
                     const char *frm_name = id3v2_version == 3 ? frame_mapping[i+MAP_ID3V23] : frame_mapping[i+MAP_ID3V24];
                     if (frm_name) {
                         // field is known and supported for this tag version
@@ -4966,9 +5199,12 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
                 if (mapidx >= 0) {
                     trace ("remapping unsupported text frame to TXXX %s=%s\n", key, tag_value);
                     key = frame_mapping[mapidx];
+                } else if (junk_tpe2_is_album_artist && !strcasecmp (meta->key, "band")) {
+                    // TPE2 is used for album artist
+                    key = "BAND";
                 } else {
                     trace ("adding unknown/custom text frame as TXXX %s=%s\n", key, tag_value);
-                    key = meta->key;
+                    key = junk_custom_field_name (&existing_txxx, meta);
                 }
 
                 junk_id3v2_remove_txxx_frame (&id3v2, key);
@@ -4979,6 +5215,7 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
             }
             meta = meta->next;
         }
+        junk_field_names_free (&existing_txxx);
 
         pl_lock ();
         {
@@ -5007,6 +5244,23 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
             else if (disc) {
                 junk_id3v2_remove_frames (&id3v2, "TPOS");
                 junk_id3v2_add_text_frame (&id3v2, "TPOS", disc);
+            }
+
+            // 2.3 stores the full date as TYER (YYYY) + TDAT (DDMM)
+            if (id3v2.version[0] == 3) {
+                junk_id3v2_remove_frames (&id3v2, "TDAT");
+                const char *year = pl_find_meta (it, "year");
+                int y, m, d;
+                char tail;
+                if (year && strlen (year) == 10 && sscanf (year, "%4d-%2d-%2d%c", &y, &m, &d, &tail) == 3
+                    && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                    char s[5];
+                    snprintf (s, sizeof (s), "%04d", y);
+                    junk_id3v2_remove_frames (&id3v2, "TYER");
+                    junk_id3v2_add_text_frame (&id3v2, "TYER", s);
+                    snprintf (s, sizeof (s), "%02d%02d", d, m);
+                    junk_id3v2_add_text_frame (&id3v2, "TDAT", s);
+                }
             }
         }
         pl_unlock ();
@@ -5096,6 +5350,15 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
             memset (&apev2, 0, sizeof (apev2));
         }
 
+        // remember the field names of the existing text frames, to preserve their case
+        junk_field_names_t existing_apev2;
+        memset (&existing_apev2, 0, sizeof (existing_apev2));
+        for (DB_apev2_frame_t *f = apev2.frames; f; f = f->next) {
+            if (((f->flags >> 1) & 3) == 0) {
+                junk_field_names_add (&existing_apev2, f->key);
+            }
+        }
+
         // remove all text frames
         junk_apev2_remove_all_text_frames (&apev2);
 
@@ -5125,13 +5388,14 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
                     && strcasecmp (meta->key, "numdiscs")
                ) {
                 if (key == NULL) {
-                    key = meta->key;
+                    key = junk_custom_field_name (&existing_apev2, meta);
                 }
                 trace ("apev2 writing unknown field: %s=%s\n", key, meta->value);
                 _apev2_append_combined_text_frame_from_meta (&apev2, key, meta);
             }
             meta = meta->next;
         }
+        junk_field_names_free (&existing_apev2);
 
         {
             pl_lock ();
@@ -5280,6 +5544,7 @@ junk_configchanged (void) {
     int cp936 = conf_get_int ("junk.enable_cp936_detection", 0);
     int shift_jis = conf_get_int ("junk.enable_shift_jis_detection", 0);
     conf_get_str("junk.multivalue_fields", DEFAULT_MULTIVALUE_FIELDS, junk_multivalue_fields, sizeof (junk_multivalue_fields));
+    junk_tpe2_is_album_artist = conf_get_int ("junk.id3v2_tpe2_album_artist", 1);
     junk_enable_cp1251_detection (cp1251);
     junk_enable_cp936_detection (cp936);
     junk_enable_shift_jis_detection (shift_jis);

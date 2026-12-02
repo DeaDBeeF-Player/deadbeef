@@ -46,6 +46,7 @@
 #include "trkproperties.h"
 #include "wingeom.h"
 #include "undostack.h"
+#include "medialib/medialibmanager.h"
 
 // disable custom title function, until we have new title formatting (0.7)
 #define DISABLE_CUSTOM_TITLE
@@ -474,6 +475,18 @@ action_cursor_follows_playback_handler (DB_plugin_action_t *act, ddb_action_cont
     return 0;
 }
 
+// Names the playlist after the loaded file, without its extension ("Road Trip.m3u8" -> "Road Trip")
+static void
+set_playlist_title_from_file (ddb_playlist_t *plt, const char *fname) {
+    char *title = g_path_get_basename (fname);
+    char *ext = strrchr (title, '.');
+    if (ext && ext != title) {
+        *ext = 0;
+    }
+    deadbeef->plt_set_title (plt, title);
+    g_free (title);
+}
+
 static void
 load_playlist_thread (void *data) {
     char *fname = data;
@@ -482,7 +495,10 @@ load_playlist_thread (void *data) {
         if (!deadbeef->plt_add_files_begin (plt, 0)) {
             deadbeef->plt_clear (plt);
             int abort = 0;
-            (void)deadbeef->plt_load2 (0, plt, NULL, fname, &abort, NULL, NULL);
+            ddb_playItem_t *last = deadbeef->plt_load2 (0, plt, NULL, fname, &abort, NULL, NULL);
+            if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
+                set_playlist_title_from_file (plt, fname);
+            }
             deadbeef->plt_save_config (plt);
             deadbeef->plt_add_files_end (plt, 0);
         }
@@ -880,5 +896,11 @@ action_undo(DB_plugin_action_t *act, ddb_action_context_t ctx) {
 int
 action_redo(DB_plugin_action_t *act, ddb_action_context_t ctx) {
     gtkui_undostack_perform_redo();
+    return 0;
+}
+
+int
+action_ml_refresh_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
+    gtkui_medialib_refresh ();
     return 0;
 }

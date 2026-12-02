@@ -1610,9 +1610,14 @@ create_prefwin (void)
   GtkWidget *global_preamp;
   GtkWidget *label126a;
   GtkWidget *label162;
+  GtkWidget *hbox152;
+  GtkWidget *label189;
+  GtkWidget *combobox_cli_incoming_playlist;
   GtkWidget *hbox66;
   GtkWidget *cli_add_to_playlist;
   GtkWidget *cli_playlist_name;
+  GtkWidget *enqueue_incoming_files_by_default;
+  GtkWidget *hseparator8;
   GtkWidget *resume_last_session;
   GtkWidget *resume_always_paused;
   GtkWidget *ignore_archives;
@@ -1632,6 +1637,11 @@ create_prefwin (void)
   GtkWidget *enable_shift_jis_recoding;
   GtkWidget *enable_cp1251_recoding;
   GtkWidget *enable_cp936_recoding;
+  GtkWidget *id3v2_tpe2_album_artist;
+  GtkWidget *enable_language_override;
+  GtkWidget *hbox_language_override;
+  GtkWidget *label_language_override;
+  GtkWidget *language_override_combo;
   GtkWidget *hbox102;
   GtkWidget *label129;
   GtkWidget *gui_fps;
@@ -2128,11 +2138,25 @@ create_prefwin (void)
   gtk_frame_set_label_widget (GTK_FRAME (frame14), label162);
   gtk_label_set_use_markup (GTK_LABEL (label162), TRUE);
 
+  hbox152 = gtk_hbox_new (FALSE, 8);
+  gtk_widget_show (hbox152);
+  gtk_box_pack_start (GTK_BOX (vbox8), hbox152, FALSE, FALSE, 0);
+
+  label189 = gtk_label_new (_("Incoming files playlist:"));
+  gtk_widget_show (label189);
+  gtk_box_pack_start (GTK_BOX (hbox152), label189, FALSE, FALSE, 0);
+
+  combobox_cli_incoming_playlist = gtk_combo_box_text_new ();
+  gtk_widget_show (combobox_cli_incoming_playlist);
+  gtk_box_pack_start (GTK_BOX (hbox152), combobox_cli_incoming_playlist, TRUE, TRUE, 0);
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combobox_cli_incoming_playlist), _("Default playlist specified below"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combobox_cli_incoming_playlist), _("Create new playlist each time"));
+
   hbox66 = gtk_hbox_new (FALSE, 8);
   gtk_widget_show (hbox66);
   gtk_box_pack_start (GTK_BOX (vbox8), hbox66, FALSE, FALSE, 0);
 
-  cli_add_to_playlist = gtk_check_button_new_with_mnemonic (_("Add files from command line (or file manager) to this playlist:"));
+  cli_add_to_playlist = gtk_check_button_new_with_mnemonic (_("Default playlist name:"));
   gtk_widget_show (cli_add_to_playlist);
   gtk_box_pack_start (GTK_BOX (hbox66), cli_add_to_playlist, FALSE, FALSE, 0);
 
@@ -2140,6 +2164,14 @@ create_prefwin (void)
   gtk_widget_show (cli_playlist_name);
   gtk_box_pack_start (GTK_BOX (hbox66), cli_playlist_name, TRUE, TRUE, 0);
   gtk_entry_set_invisible_char (GTK_ENTRY (cli_playlist_name), 9679);
+
+  enqueue_incoming_files_by_default = gtk_check_button_new_with_mnemonic (_("Enqueue incoming files by default"));
+  gtk_widget_show (enqueue_incoming_files_by_default);
+  gtk_box_pack_start (GTK_BOX (vbox8), enqueue_incoming_files_by_default, FALSE, FALSE, 0);
+
+  hseparator8 = gtk_hseparator_new ();
+  gtk_widget_show (hseparator8);
+  gtk_box_pack_start (GTK_BOX (vbox8), hseparator8, FALSE, TRUE, 0);
 
   resume_last_session = gtk_check_button_new_with_mnemonic (_("Resume previous session on startup"));
   gtk_widget_show (resume_last_session);
@@ -2220,6 +2252,26 @@ create_prefwin (void)
   gtk_widget_show (enable_cp936_recoding);
   gtk_box_pack_start (GTK_BOX (vbox9), enable_cp936_recoding, FALSE, FALSE, 0);
 
+  id3v2_tpe2_album_artist = gtk_check_button_new_with_mnemonic (_("Treat ID3v2 TPE2 frame as album artist instead of band"));
+  gtk_widget_show (id3v2_tpe2_album_artist);
+  gtk_box_pack_start (GTK_BOX (vbox9), id3v2_tpe2_album_artist, FALSE, FALSE, 0);
+
+  enable_language_override = gtk_check_button_new_with_mnemonic (_("Override language"));
+  gtk_widget_show (enable_language_override);
+  gtk_box_pack_start (GTK_BOX (vbox9), enable_language_override, FALSE, FALSE, 0);
+
+  hbox_language_override = gtk_hbox_new (FALSE, 8);
+  gtk_widget_show (hbox_language_override);
+  gtk_box_pack_start (GTK_BOX (vbox9), hbox_language_override, FALSE, FALSE, 0);
+
+  label_language_override = gtk_label_new (_("Language:"));
+  gtk_widget_show (label_language_override);
+  gtk_box_pack_start (GTK_BOX (hbox_language_override), label_language_override, FALSE, FALSE, 0);
+
+  language_override_combo = gtk_combo_box_text_new ();
+  gtk_widget_show (language_override_combo);
+  gtk_box_pack_start (GTK_BOX (hbox_language_override), language_override_combo, TRUE, TRUE, 0);
+
   hbox102 = gtk_hbox_new (FALSE, 8);
   gtk_widget_show (hbox102);
   gtk_box_pack_start (GTK_BOX (vbox9), hbox102, FALSE, FALSE, 0);
@@ -2287,7 +2339,7 @@ create_prefwin (void)
   gtk_container_add (GTK_CONTAINER (notebook5), vbox44);
   gtk_container_set_border_width (GTK_CONTAINER (vbox44), 12);
 
-  mmb_delete_playlist = gtk_check_button_new_with_mnemonic (_("Close playlists with middle mouse button"));
+  mmb_delete_playlist = gtk_check_button_new_with_mnemonic (_("Close playlist tabs with middle mouse button"));
   gtk_widget_show (mmb_delete_playlist);
   gtk_box_pack_start (GTK_BOX (vbox44), mmb_delete_playlist, FALSE, FALSE, 0);
 
@@ -3322,11 +3374,17 @@ create_prefwin (void)
   g_signal_connect ((gpointer) global_preamp, "value_changed",
                     G_CALLBACK (on_global_preamp_value_changed),
                     NULL);
+  g_signal_connect ((gpointer) combobox_cli_incoming_playlist, "changed",
+                    G_CALLBACK (on_combobox_cli_incoming_playlist_changed),
+                    NULL);
   g_signal_connect ((gpointer) cli_add_to_playlist, "toggled",
                     G_CALLBACK (on_cli_add_to_playlist_toggled),
                     NULL);
   g_signal_connect ((gpointer) cli_playlist_name, "changed",
                     G_CALLBACK (on_cli_playlist_name_changed),
+                    NULL);
+  g_signal_connect ((gpointer) enqueue_incoming_files_by_default, "toggled",
+                    G_CALLBACK (on_enqueue_incoming_files_by_default_toggled),
                     NULL);
   g_signal_connect ((gpointer) resume_last_session, "toggled",
                     G_CALLBACK (on_resume_last_session_toggled),
@@ -3366,6 +3424,15 @@ create_prefwin (void)
                     NULL);
   g_signal_connect ((gpointer) enable_cp936_recoding, "toggled",
                     G_CALLBACK (on_enable_cp936_recoding_toggled),
+                    NULL);
+  g_signal_connect ((gpointer) id3v2_tpe2_album_artist, "toggled",
+                    G_CALLBACK (on_id3v2_tpe2_album_artist_toggled),
+                    NULL);
+  g_signal_connect ((gpointer) enable_language_override, "toggled",
+                    G_CALLBACK (on_enable_language_override_toggled),
+                    NULL);
+  g_signal_connect ((gpointer) language_override_combo, "changed",
+                    G_CALLBACK (on_language_override_changed),
                     NULL);
   g_signal_connect ((gpointer) gui_fps, "value_changed",
                     G_CALLBACK (on_gui_fps_value_changed),
@@ -3643,9 +3710,14 @@ create_prefwin (void)
   GLADE_HOOKUP_OBJECT (prefwin, global_preamp, "global_preamp");
   GLADE_HOOKUP_OBJECT (prefwin, label126a, "label126a");
   GLADE_HOOKUP_OBJECT (prefwin, label162, "label162");
+  GLADE_HOOKUP_OBJECT (prefwin, hbox152, "hbox152");
+  GLADE_HOOKUP_OBJECT (prefwin, label189, "label189");
+  GLADE_HOOKUP_OBJECT (prefwin, combobox_cli_incoming_playlist, "combobox_cli_incoming_playlist");
   GLADE_HOOKUP_OBJECT (prefwin, hbox66, "hbox66");
   GLADE_HOOKUP_OBJECT (prefwin, cli_add_to_playlist, "cli_add_to_playlist");
   GLADE_HOOKUP_OBJECT (prefwin, cli_playlist_name, "cli_playlist_name");
+  GLADE_HOOKUP_OBJECT (prefwin, enqueue_incoming_files_by_default, "enqueue_incoming_files_by_default");
+  GLADE_HOOKUP_OBJECT (prefwin, hseparator8, "hseparator8");
   GLADE_HOOKUP_OBJECT (prefwin, resume_last_session, "resume_last_session");
   GLADE_HOOKUP_OBJECT (prefwin, resume_always_paused, "resume_always_paused");
   GLADE_HOOKUP_OBJECT (prefwin, ignore_archives, "ignore_archives");
@@ -3665,6 +3737,11 @@ create_prefwin (void)
   GLADE_HOOKUP_OBJECT (prefwin, enable_shift_jis_recoding, "enable_shift_jis_recoding");
   GLADE_HOOKUP_OBJECT (prefwin, enable_cp1251_recoding, "enable_cp1251_recoding");
   GLADE_HOOKUP_OBJECT (prefwin, enable_cp936_recoding, "enable_cp936_recoding");
+  GLADE_HOOKUP_OBJECT (prefwin, id3v2_tpe2_album_artist, "id3v2_tpe2_album_artist");
+  GLADE_HOOKUP_OBJECT (prefwin, enable_language_override, "enable_language_override");
+  GLADE_HOOKUP_OBJECT (prefwin, hbox_language_override, "hbox_language_override");
+  GLADE_HOOKUP_OBJECT (prefwin, label_language_override, "label_language_override");
+  GLADE_HOOKUP_OBJECT (prefwin, language_override_combo, "language_override_combo");
   GLADE_HOOKUP_OBJECT (prefwin, hbox102, "hbox102");
   GLADE_HOOKUP_OBJECT (prefwin, label129, "label129");
   GLADE_HOOKUP_OBJECT (prefwin, gui_fps, "gui_fps");

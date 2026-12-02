@@ -27,6 +27,13 @@
 #include <deadbeef/deadbeef.h>
 #include "artwork.h"
 
+/// Quickly checks if the comment is a METADATA_BLOCK_PICTURE with a supported image type.
+/// It only decodes the beginning of the picture block, so it's cheap to use for counting the pictures.
+/// Returns 1 if it is.
+int
+ogg_artwork_comment_is_picture (const char *comment, int comment_length);
+
+/// Decodes a METADATA_BLOCK_PICTURE comment into @c cover. Returns 0 on success.
 int
 ogg_parse_artwork_comment (const char *comment, int comment_length, ddb_cover_info_t *cover);
 

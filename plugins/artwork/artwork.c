@@ -32,6 +32,7 @@
 #include <fnmatch.h>
 #include <libgen.h>
 #include <limits.h>
+#include <stddef.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -461,8 +462,15 @@ id3v2_skip_str (int enc, const uint8_t *ptr, const uint8_t *end) {
     }
 }
 
+// Returns the pointer to the image data in the APIC/PIC frame.
+// If @c wanted_picture_type is not -1, only the frames of this ID3v2 picture type are accepted.
+// If @c out_picture_type is not NULL, it receives the ID3v2 picture type of the frame.
 static const uint8_t *
-id3v2_artwork (const DB_id3v2_frame_t *f, int minor_version, int type) {
+id3v2_artwork (
+    const DB_id3v2_frame_t *f,
+    int minor_version,
+    int wanted_picture_type,
+    int *out_picture_type) {
     if ((minor_version > 2 && strcmp (f->id, "APIC")) || (minor_version == 2 && strcmp (f->id, "PIC"))) {
         return NULL;
     }
@@ -488,15 +496,18 @@ id3v2_artwork (const DB_id3v2_frame_t *f, int minor_version, int type) {
             trace ("artwork: corrupted id3v2 APIC frame\n");
             return NULL;
         }
-        if (type == -1 || *mime_end == type) {
-            trace ("artwork: picture type=%d\n", *mime_end);
-            return NULL;
-        }
-        trace ("artwork: mime-type=%s, picture type: %d\n", data, *mime_end);
         data = mime_end;
     }
     else {
         data += 3; // image format
+    }
+    const int picture_type = *data;
+    trace ("artwork: picture type: %d\n", picture_type);
+    if (wanted_picture_type != -1 && picture_type != wanted_picture_type) {
+        return NULL;
+    }
+    if (out_picture_type != NULL) {
+        *out_picture_type = picture_type;
     }
     data++; // picture type
     data = id3v2_skip_str (enc, data, end); // description
@@ -508,10 +519,52 @@ id3v2_artwork (const DB_id3v2_frame_t *f, int minor_version, int type) {
     return data;
 }
 
+// The names in the parentheses of the "Cover Art (...)" APEv2 item keys, in the order of the ID3v2 picture types.
+static const char *apev2_cover_names[] = {
+    "other", "icon", "other icon", "front", "back", "leaflet", "media", "lead artist", "artist", "conductor", "band",
+    "composer", "lyricist", "recording location", "during recording", "during performance", "video screen capture",
+    "fish", "illustration", "band logo", "publisher logo",
+};
+
+static ddb_artwork_cover_type_t
+apev2_cover_type_for_key (const char *key) {
+    // key is "Cover Art (name)"
+    static const char prefix[] = "cover art (";
+    if (strncasecmp (key, prefix, sizeof (prefix) - 1)) {
+        return DDB_ARTWORK_COVER_TYPE_OTHER;
+    }
+    const char *name = key + sizeof (prefix) - 1;
+    const size_t len = strlen (name);
+    if (!strcasecmp (name, "disc)")) {
+        return DDB_ARTWORK_COVER_TYPE_MEDIA;
+    }
+    if (len > 0 && name[len - 1] == ')') {
+        for (size_t i = 0; i < sizeof (apev2_cover_names) / sizeof (apev2_cover_names[0]); i++) {
+            if (strlen (apev2_cover_names[i]) == len - 1 && !strncasecmp (name, apev2_cover_names[i], len - 1)) {
+                return artwork_cover_type_for_picture_type ((int)i);
+            }
+        }
+    }
+    return DDB_ARTWORK_COVER_TYPE_OTHER;
+}
+
+// Returns the pointer to the image data in the "Cover Art" item.
+// Only the front cover is accepted, unless @c all_covers is set.
+// If @c out_type is not NULL, it receives the cover type.
 static const uint8_t *
-apev2_artwork (const DB_apev2_frame_t *f) {
-    if (strcasecmp (f->key, "cover art (front)")) {
+apev2_artwork (const DB_apev2_frame_t *f, int all_covers, ddb_artwork_cover_type_t *out_type) {
+    ddb_artwork_cover_type_t type;
+    if (!strcasecmp (f->key, "cover art (front)")) {
+        type = DDB_ARTWORK_COVER_TYPE_FRONT;
+    }
+    else if (all_covers && !strncasecmp (f->key, "cover art (", strlen ("cover art ("))) {
+        type = apev2_cover_type_for_key (f->key);
+    }
+    else {
         return NULL;
+    }
+    if (out_type != NULL) {
+        *out_type = type;
     }
 
     const uint8_t *data = f->data;
@@ -541,16 +594,28 @@ id3_extract_art (ddb_cover_info_t *cover) {
     DB_FILE *id3v2_fp = deadbeef->fopen (cover->priv->filepath);
     if (id3v2_fp && !deadbeef->junk_id3v2_read_full (NULL, &id3v2_tag, id3v2_fp)) {
         int minor_version = id3v2_tag.version[0];
-        DB_id3v2_frame_t *fprev = NULL;
-        for (DB_id3v2_frame_t *f = id3v2_tag.frames; f; f = f->next) {
-            const uint8_t *image_data = id3v2_artwork (f, minor_version, 3);
-            if (!image_data) {
-                // try any cover if front is not available
-                image_data = id3v2_artwork (f, minor_version, 0);
-            }
-            if (image_data) {
+
+        // Index of the cover to load, or -1 to prefer the front cover, and fall back to any cover.
+        const int use_cover_index = (cover->priv->query_flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX) != 0;
+        const int cover_index = cover->priv->cover_index;
+        // Without the index, prefer the front cover (picture type 3), and fall back to any cover.
+        const int passes[2] = { use_cover_index ? -1 : 3, -1 };
+        const int num_passes = use_cover_index ? 1 : 2;
+
+        for (int pass = 0; pass < num_passes && err != 0; pass++) {
+            int index = 0;
+            DB_id3v2_frame_t *fprev = NULL;
+            for (DB_id3v2_frame_t *f = id3v2_tag.frames; f; fprev = f, f = f->next) {
+                int picture_type = 0;
+                const uint8_t *image_data = id3v2_artwork (f, minor_version, passes[pass], &picture_type);
+                if (!image_data) {
+                    continue;
+                }
                 const size_t sz = f->size - (image_data - f->data);
                 if (sz <= 0) {
+                    continue;
+                }
+                if (use_cover_index && index++ != cover_index) {
                     continue;
                 }
                 // steal the frame memory from DB_id3v2_tag_t
@@ -565,10 +630,10 @@ id3_extract_art (ddb_cover_info_t *cover) {
                 cover->priv->blob_size = f->size;
                 cover->priv->blob_image_offset = (uint64_t)((char *)image_data - (char *)cover->priv->blob);
                 cover->priv->blob_image_size = sz;
+                cover->cover_type = artwork_cover_type_for_picture_type (picture_type);
                 err = 0;
                 break;
             }
-            fprev = f;
         }
     }
     deadbeef->junk_id3v2_free (&id3v2_tag);
@@ -579,18 +644,47 @@ id3_extract_art (ddb_cover_info_t *cover) {
 }
 
 static int
+id3_cover_count (const char *path) {
+    int count = 0;
+    DB_id3v2_tag_t id3v2_tag;
+    memset (&id3v2_tag, 0, sizeof (id3v2_tag));
+    DB_FILE *fp = deadbeef->fopen (path);
+    if (fp != NULL) {
+        if (!deadbeef->junk_id3v2_read_full (NULL, &id3v2_tag, fp)) {
+            int minor_version = id3v2_tag.version[0];
+            for (DB_id3v2_frame_t *f = id3v2_tag.frames; f; f = f->next) {
+                // Count the same frames, which id3_extract_art can load
+                const uint8_t *image_data = id3v2_artwork (f, minor_version, -1, NULL);
+                if (image_data != NULL && image_data < f->data + f->size) {
+                    count++;
+                }
+            }
+        }
+        deadbeef->junk_id3v2_free (&id3v2_tag);
+        deadbeef->fclose (fp);
+    }
+    return count;
+}
+
+static int
 apev2_extract_art (ddb_cover_info_t *cover) {
     int err = -1;
     DB_apev2_tag_t apev2_tag;
     memset (&apev2_tag, 0, sizeof (apev2_tag));
     DB_FILE *apev2_fp = deadbeef->fopen (cover->priv->filepath);
     if (apev2_fp && !deadbeef->junk_apev2_read_full (NULL, &apev2_tag, apev2_fp)) {
+        const int use_cover_index = (cover->priv->query_flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX) != 0;
+        int index = 0;
         DB_apev2_frame_t *fprev = NULL;
-        for (DB_apev2_frame_t *f = apev2_tag.frames; f; f = f->next) {
-            const uint8_t *image_data = apev2_artwork (f);
+        for (DB_apev2_frame_t *f = apev2_tag.frames; f; fprev = f, f = f->next) {
+            ddb_artwork_cover_type_t type = DDB_ARTWORK_COVER_TYPE_DEFAULT;
+            const uint8_t *image_data = apev2_artwork (f, use_cover_index, &type);
             if (image_data) {
                 const size_t sz = f->size - (image_data - f->data);
                 if (sz <= 0) {
+                    continue;
+                }
+                if (use_cover_index && index++ != cover->priv->cover_index) {
                     continue;
                 }
                 // steal the frame memory from DB_id3v2_tag_t
@@ -605,10 +699,10 @@ apev2_extract_art (ddb_cover_info_t *cover) {
                 cover->priv->blob_size = f->size;
                 cover->priv->blob_image_offset = (uint64_t)((char *)image_data - (char *)cover->priv->blob);
                 cover->priv->blob_image_size = sz;
+                cover->cover_type = type;
                 err = 0;
                 break;
             }
-            fprev = f;
         }
     }
     deadbeef->junk_apev2_free (&apev2_tag);
@@ -616,6 +710,28 @@ apev2_extract_art (ddb_cover_info_t *cover) {
         deadbeef->fclose (apev2_fp);
     }
     return err;
+}
+
+static int
+apev2_cover_count (const char *path) {
+    int count = 0;
+    DB_apev2_tag_t apev2_tag;
+    memset (&apev2_tag, 0, sizeof (apev2_tag));
+    DB_FILE *fp = deadbeef->fopen (path);
+    if (fp != NULL) {
+        if (!deadbeef->junk_apev2_read_full (NULL, &apev2_tag, fp)) {
+            for (DB_apev2_frame_t *f = apev2_tag.frames; f; f = f->next) {
+                // Count the same items, which apev2_extract_art can load
+                const uint8_t *image_data = apev2_artwork (f, 1, NULL);
+                if (image_data != NULL && image_data < f->data + f->size) {
+                    count++;
+                }
+            }
+        }
+        deadbeef->junk_apev2_free (&apev2_tag);
+        deadbeef->fclose (fp);
+    }
+    return count;
 }
 
 static int
@@ -688,12 +804,112 @@ error:
     return ret;
 }
 
+
+static uint32_t
+mp4_read_be32 (const uint8_t *p) {
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
+}
+
+// The mp4p library only loads the first `data` subatom of the `covr` atom, so the images are read from the file here:
+// every `data` subatom of every `covr` atom in `ilst` is a cover.
+// If @c cover is NULL: returns the number of covers, or -1 on failure.
+// Otherwise: loads the cover at @c index into @c cover, and returns 0 on success, or -1 on failure.
+static int
+mp4_scan_covers (const char *path, ddb_cover_info_t *cover, int index) {
+    if (!strcasestr (path, ".mp4") && !strcasestr (path, ".m4a") && !strcasestr (path, ".m4b")) {
+        return -1;
+    }
+
+    int result = -1;
+    int count = 0;
+    mp4p_atom_t *mp4file = NULL;
+    uint8_t *image_blob = NULL;
+
+    DB_FILE *fp = deadbeef->fopen (path);
+    if (!fp) {
+        return -1;
+    }
+
+    mp4p_file_callbacks_t callbacks = { 0 };
+    callbacks.ptrhandle = fp;
+    mp4_init_ddb_file_callbacks (&callbacks);
+    mp4file = mp4p_open (&callbacks);
+    if (!mp4file) {
+        goto error;
+    }
+
+    int found = 0;
+    for (mp4p_atom_t *covr = mp4_get_cover_atom (mp4file); covr && !found; covr = covr->next) {
+        if (mp4p_atom_type_compare (covr, "covr")) {
+            continue;
+        }
+
+        uint64_t offs = covr->pos + 8;
+        const uint64_t end = covr->pos + covr->size;
+        while (offs + 16 <= end) {
+            // `data` subatom: size, "data", version and flags, locale
+            uint8_t header[16];
+            if (deadbeef->fseek (fp, offs, SEEK_SET) != 0 || deadbeef->fread (header, 1, sizeof (header), fp) != sizeof (header)) {
+                break;
+            }
+            const uint32_t box_size = mp4_read_be32 (header);
+            if (box_size < 16 || offs + box_size > end) {
+                break;
+            }
+            const uint32_t image_size = box_size - 16;
+            if (!memcmp (header + 4, "data", 4) && image_size > 0) {
+                if (cover != NULL && count == index) {
+                    image_blob = malloc (image_size);
+                    if (image_blob == NULL || deadbeef->fread (image_blob, 1, image_size, fp) != image_size) {
+                        goto error;
+                    }
+                    cover->priv->blob = (char *)image_blob;
+                    image_blob = NULL;
+                    cover->priv->blob_size = image_size;
+                    cover->priv->blob_image_size = image_size;
+                    found = 1;
+                    break;
+                }
+                count++;
+            }
+            offs += box_size;
+        }
+    }
+
+    if (cover != NULL) {
+        result = found ? 0 : -1;
+    }
+    else {
+        result = count;
+    }
+
+error:
+    free (image_blob);
+    if (mp4file) {
+        mp4p_atom_free_list (mp4file);
+    }
+    deadbeef->fclose (fp);
+    return result;
+}
+
+static int
+mp4_extract_art_at_index (ddb_cover_info_t *cover, int index) {
+    return mp4_scan_covers (cover->priv->filepath, cover, index);
+}
+
+static int
+mp4_cover_count (const char *path) {
+    int count = mp4_scan_covers (path, NULL, 0);
+    return count < 0 ? 0 : count;
+}
+
+
+#ifdef USE_VFS_CURL
 static int
 web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
     if (!cache_path) {
         return -1;
     }
-#ifdef USE_VFS_CURL
     if (artwork_enable_lfm) {
         if (!fetch_from_lastfm (cover->priv->artist, cover->priv->album, cache_path)) {
             cover->image_filename = strdup (cache_path);
@@ -727,10 +943,10 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
         }
     }
 #    endif
-#endif
 
     return -1;
 }
+#endif
 
 static char *
 vfs_path (const char *fname) {
@@ -792,6 +1008,7 @@ recheck_missing_artwork (const char *input_fname, const time_t cache_mtime) {
     return res;
 }
 
+#ifdef USE_VFS_CURL
 static void
 _touch (const char *path) {
     struct stat stat_struct;
@@ -809,6 +1026,7 @@ _touch (const char *path) {
 #endif
     }
 }
+#endif
 
 static void
 _free_blob (ddb_cover_info_t *cover) {
@@ -817,6 +1035,17 @@ _free_blob (ddb_cover_info_t *cover) {
     cover->priv->blob_size = 0;
     cover->priv->blob_image_offset = 0;
     cover->priv->blob_image_size = 0;
+}
+
+// Makes the blob image available to the caller via @c image_data, without writing it anywhere.
+// The blob is freed with the cover.
+static void
+_expose_blob (ddb_cover_info_t *cover) {
+    if (cover->image_filename != NULL || cover->priv->blob == NULL) {
+        return;
+    }
+    cover->image_data = cover->priv->blob + cover->priv->blob_image_offset;
+    cover->image_data_size = cover->priv->blob_image_size;
 }
 
 static void
@@ -832,6 +1061,267 @@ _consume_blob (ddb_cover_info_t *cover, const char *cache_path) {
     }
 }
 
+typedef enum {
+    EMBEDDED_FORMAT_NONE,
+    EMBEDDED_FORMAT_FLAC,
+    EMBEDDED_FORMAT_ID3V2,
+    EMBEDDED_FORMAT_APEV2,
+    EMBEDDED_FORMAT_MP4,
+    EMBEDDED_FORMAT_OGG,
+    EMBEDDED_FORMAT_OPUS,
+} embedded_format_t;
+
+// Returns the number of covers in the file, and the tag format they're in.
+// If there are covers in multiple tag formats, the covers of the first format in this order are used:
+// FLAC, ID3v2, APEv2, MP4, Ogg Vorbis, Opus.
+static int
+embedded_cover_count (const char *path, embedded_format_t *out_format) {
+    embedded_format_t format = EMBEDDED_FORMAT_NONE;
+    int count = 0;
+#ifdef USE_METAFLAC
+    if (count == 0 && (count = flac_cover_count (path)) > 0) {
+        format = EMBEDDED_FORMAT_FLAC;
+    }
+#endif
+    if (count == 0 && (count = id3_cover_count (path)) > 0) {
+        format = EMBEDDED_FORMAT_ID3V2;
+    }
+    if (count == 0 && (count = apev2_cover_count (path)) > 0) {
+        format = EMBEDDED_FORMAT_APEV2;
+    }
+    if (count == 0 && (count = mp4_cover_count (path)) > 0) {
+        format = EMBEDDED_FORMAT_MP4;
+    }
+#ifdef USE_OGG
+    if (count == 0 && (count = ogg_cover_count (path)) > 0) {
+        format = EMBEDDED_FORMAT_OGG;
+    }
+#endif
+#ifdef USE_OPUS
+    if (count == 0 && (count = opus_cover_count (path)) > 0) {
+        format = EMBEDDED_FORMAT_OPUS;
+    }
+#endif
+    if (out_format != NULL) {
+        *out_format = format;
+    }
+    return count;
+}
+
+static int
+artwork_cover_count_in_track (ddb_playItem_t *track) {
+    if (track == NULL) {
+        return 0;
+    }
+
+    char *path = NULL;
+    deadbeef->pl_lock ();
+    const char *uri = deadbeef->pl_find_meta (track, ":URI");
+    if (uri != NULL) {
+        path = strdup (uri);
+    }
+    deadbeef->pl_unlock ();
+
+    if (path == NULL) {
+        return 0;
+    }
+
+    int count = 0;
+    if (deadbeef->is_local_file (path)) {
+        count = embedded_cover_count (path, NULL);
+    }
+
+    free (path);
+    return count;
+}
+
+// Loads the embedded cover at the @c cover_index of the @c cover.
+// Returns 0 on success: the image is then in the @c blob.
+static int
+extract_embedded_art_at_index (ddb_cover_info_t *cover) {
+    embedded_format_t format;
+    int count = embedded_cover_count (cover->priv->filepath, &format);
+    if (cover->priv->cover_index >= count) {
+        return -1;
+    }
+
+    switch (format) {
+#ifdef USE_METAFLAC
+    case EMBEDDED_FORMAT_FLAC:
+        return flac_extract_art_at_index (cover, cover->priv->cover_index);
+#endif
+    case EMBEDDED_FORMAT_ID3V2:
+        return id3_extract_art (cover);
+    case EMBEDDED_FORMAT_APEV2:
+        return apev2_extract_art (cover);
+    case EMBEDDED_FORMAT_MP4:
+        return mp4_extract_art_at_index (cover, cover->priv->cover_index);
+#ifdef USE_OGG
+    case EMBEDDED_FORMAT_OGG:
+        return ogg_extract_art_at_index (cover, cover->priv->cover_index);
+#endif
+#ifdef USE_OPUS
+    case EMBEDDED_FORMAT_OPUS:
+        return opus_extract_art_at_index (cover, cover->priv->cover_index);
+#endif
+    default:
+        return -1;
+    }
+}
+
+// Tries to extract the embedded cover from all supported tag formats, in order.
+// Returns 0 on success: the image is then in the @c blob, or in @c image_filename.
+static int
+extract_embedded_art (ddb_cover_info_t *cover) {
+#ifdef USE_METAFLAC
+    // try to load embedded from flac metadata
+    trace ("trying to load artwork from Flac tag for %s\n", cover->priv->filepath);
+    if (!flac_extract_art (cover)) {
+        return 0;
+    }
+#endif
+
+    // try to load embedded from id3v2
+    trace ("trying to load artwork from id3v2 tag for %s\n", cover->priv->filepath);
+    if (!id3_extract_art (cover)) {
+        return 0;
+    }
+
+    // try to load embedded from apev2
+    trace ("trying to load artwork from apev2 tag for %s\n", cover->priv->filepath);
+    if (!apev2_extract_art (cover)) {
+        return 0;
+    }
+
+    // try to load embedded from mp4
+    trace ("trying to load artwork from mp4 tag for %s\n", cover->priv->filepath);
+    if (!mp4_extract_art (cover)) {
+        return 0;
+    }
+
+#ifdef USE_OGG
+    trace ("trying to load artwork from ogg tag for %s\n", cover->priv->filepath);
+    if (!ogg_extract_art (cover)) {
+        return 0;
+    }
+#endif
+
+#ifdef USE_OPUS
+    trace ("trying to load artwork from opus tag for %s\n", cover->priv->filepath);
+    if (!opus_extract_art (cover)) {
+        return 0;
+    }
+#endif
+
+    return -1;
+}
+
+// Cover files for the queries with @c DDB_ARTWORK_FLAG_ONLY_EMBEDDED and/or a cover index are kept separately,
+// so that they don't replace the regular cached covers.
+static int
+make_embedded_cache_path (ddb_cover_info_t *cover, char *outpath, size_t outsize) {
+    const char *base = cover->priv->track_cache_path[0] ? cover->priv->track_cache_path : cover->priv->album_cache_path;
+    size_t len = strlen (base);
+    if (len == 0) {
+        return -1;
+    }
+    if (len > 4 && !strcmp (base + len - 4, ".jpg")) {
+        len -= 4;
+    }
+    if (!(cover->priv->query_flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX)) {
+        snprintf (outpath, outsize, "%.*s.embedded.jpg", (int)len, base);
+    }
+    else {
+        snprintf (outpath, outsize, "%.*s.embedded-%d.jpg", (int)len, base, cover->priv->cover_index);
+    }
+    return 0;
+}
+
+// Handles queries which request a cover by index, or only the embedded cover.
+// Never touches the regular caches, local files, or online services.
+static void
+process_embedded_query (ddb_cover_info_t *cover) {
+    if (!deadbeef->is_local_file (cover->priv->filepath)) {
+        return;
+    }
+
+    const int skip_cache = (cover->priv->query_flags & DDB_ARTWORK_FLAG_SKIP_CACHE) != 0;
+
+    char cache_path[PATH_MAX];
+    if (!skip_cache && make_embedded_cache_path (cover, cache_path, sizeof (cache_path)) < 0) {
+        return;
+    }
+
+    int err;
+    if (cover->priv->query_flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX) {
+        err = extract_embedded_art_at_index (cover);
+    }
+    else {
+        err = extract_embedded_art (cover);
+    }
+
+    if (err) {
+        return;
+    }
+
+    if (skip_cache) {
+        _expose_blob (cover);
+        cover->cover_found = cover->image_filename != NULL || cover->image_data != NULL;
+    }
+    else {
+        _consume_blob (cover, cache_path);
+        cover->cover_found = cover->image_filename != NULL;
+    }
+}
+
+// Searches for a cover image file in the local folders, and inside the scannable VFS containers.
+// Returns 0 if found: the file name is then in @c image_filename.
+static int
+find_local_cover (ddb_cover_info_t *cover) {
+    char *fname_copy = strdup (cover->priv->filepath);
+    if (!fname_copy) {
+        return -1;
+    }
+
+    char *vfs_fname = vfs_path (fname_copy);
+    if (vfs_fname) {
+        /* Search inside scannable VFS containers */
+        DB_vfs_t *plugin = scandir_plug (vfs_fname);
+        if (plugin && !local_image_file (vfs_fname, fname_copy, plugin, cover)) {
+            free (fname_copy);
+            return 0;
+        }
+    }
+
+    /* Search in file directory */
+    if (!local_image_file (dirname (vfs_fname ? vfs_fname : fname_copy), NULL, NULL, cover)) {
+        free (fname_copy);
+        return 0;
+    }
+
+    free (fname_copy);
+    return -1;
+}
+
+// Handles the regular queries with @c DDB_ARTWORK_FLAG_SKIP_CACHE: local files and embedded covers only,
+// nothing is read from or written to the cache.
+static void
+process_uncached_query (ddb_cover_info_t *cover) {
+    if (!deadbeef->is_local_file (cover->priv->filepath)) {
+        return;
+    }
+
+    if (artwork_enable_local && !find_local_cover (cover)) {
+        cover->cover_found = 1;
+        return;
+    }
+
+    if (artwork_enable_embedded && !extract_embedded_art (cover)) {
+        _expose_blob (cover);
+        cover->cover_found = cover->image_filename != NULL || cover->image_data != NULL;
+    }
+}
+
 // Behavior:
 // Found in cache: сache path is returned
 // Local cover: save to cache & return path
@@ -839,9 +1329,20 @@ _consume_blob (ddb_cover_info_t *cover, const char *cache_path) {
 // Web cover: save_to_local ? save_to_local&return_path : save_to_cache&return_path
 static void
 process_query (ddb_cover_info_t *cover) {
+    if (cover->priv->query_flags & (DDB_ARTWORK_FLAG_USE_COVER_INDEX | DDB_ARTWORK_FLAG_ONLY_EMBEDDED)) {
+        process_embedded_query (cover);
+        return;
+    }
+
+    if (cover->priv->query_flags & DDB_ARTWORK_FLAG_SKIP_CACHE) {
+        process_uncached_query (cover);
+        return;
+    }
+
     // If all sources are off: just return / do nothing.
     if (!artwork_enable_local
         && !artwork_enable_embedded
+#ifdef USE_VFS_CURL
         && !artwork_enable_lfm
         && !artwork_enable_wos
 #    if ENABLE_MUSICBRAINZ
@@ -850,6 +1351,7 @@ process_query (ddb_cover_info_t *cover) {
 #   if ENABLE_ALBUMART_ORG
         && !artwork_enable_aao
 #   endif
+#endif
         ) {
         return;
     }
@@ -889,85 +1391,18 @@ process_query (ddb_cover_info_t *cover) {
         }
     }
 
-    if (artwork_enable_local && islocal) {
-        char *fname_copy = strdup (cover->priv->filepath);
-        if (fname_copy) {
-            char *vfs_fname = vfs_path (fname_copy);
-            if (vfs_fname) {
-                /* Search inside scannable VFS containers */
-                DB_vfs_t *plugin = scandir_plug (vfs_fname);
-                if (plugin && !local_image_file (vfs_fname, fname_copy, plugin, cover)) {
-                    free (fname_copy);
-                    copy_file (cover->image_filename, cover->priv->album_cache_path);
-                    cover->cover_found = 1;
-                    return;
-                }
-            }
-
-            /* Search in file directory */
-            if (!local_image_file (dirname (vfs_fname ? vfs_fname : fname_copy), NULL, NULL, cover)) {
-                free (fname_copy);
-                copy_file (cover->image_filename, cover->priv->album_cache_path);
-                cover->cover_found = 1;
-                return;
-            }
-
-            free (fname_copy);
-        }
+    if (artwork_enable_local && islocal && !find_local_cover (cover)) {
+        copy_file (cover->image_filename, cover->priv->album_cache_path);
+        cover->cover_found = 1;
+        return;
     }
 
     if (artwork_enable_embedded && islocal) {
-#ifdef USE_METAFLAC
-        // try to load embedded from flac metadata
-        trace ("trying to load artwork from Flac tag for %s\n", cover->priv->filepath);
-        if (!flac_extract_art (cover)) {
+        if (!extract_embedded_art (cover)) {
             _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
             cover->cover_found = 1;
             return;
         }
-#endif
-
-        // try to load embedded from id3v2
-        trace ("trying to load artwork from id3v2 tag for %s\n", cover->priv->filepath);
-        if (!id3_extract_art (cover)) {
-            _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            cover->cover_found = 1;
-            return;
-        }
-
-        // try to load embedded from apev2
-        trace ("trying to load artwork from apev2 tag for %s\n", cover->priv->filepath);
-        if (!apev2_extract_art (cover)) {
-            _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            cover->cover_found = 1;
-            return;
-        }
-
-        // try to load embedded from mp4
-        trace ("trying to load artwork from mp4 tag for %s\n", cover->priv->filepath);
-        if (!mp4_extract_art (cover)) {
-            _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            cover->cover_found = 1;
-            return;
-        }
-
-#ifdef USE_OGG
-        trace ("trying to load artwork from ogg tag for %s\n", cover->priv->filepath);
-        if (!ogg_extract_art (cover)) {
-            _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            cover->cover_found = 1;
-            return;
-        }
-#endif
-
-#ifdef USE_OPUS
-        trace ("trying to load artwork from opus tag for %s\n", cover->priv->filepath);
-        if (!opus_extract_art (cover)) {
-            _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            cover->cover_found = 1;
-            return;
-        }
-#endif
     }
 
 #ifdef USE_VFS_CURL
@@ -1111,7 +1546,9 @@ cover_cache_find (ddb_cover_info_t *cover) {
 
         ddb_cover_info_t *cached_cover = cover_cache[i];
 
-        if (!strcmp (cover->priv->filepath, cached_cover->priv->filepath)) {
+        if (!strcmp (cover->priv->filepath, cached_cover->priv->filepath)
+            && cover->priv->cover_index == cached_cover->priv->cover_index
+            && cover->priv->query_flags == cached_cover->priv->query_flags) {
             return cached_cover;
         }
     }
@@ -1131,7 +1568,6 @@ cover_cache_remove (ddb_cover_info_t *cover) {
         if (!strcmp (cover->priv->filepath, cached_cover->priv->filepath)) {
             cover_info_release (cached_cover);
             cover_cache[i] = NULL;
-            break;
         }
     }
 }
@@ -1324,7 +1760,7 @@ _execute_callback (ddb_cover_callback_t callback, ddb_cover_info_t *cover, ddb_c
 
     // Make all the callbacks (and free the chain), with data if a file was written
     if (cover_found) {
-        trace ("artwork fetcher: cover art file found: %s\n", cover->image_filename);
+        trace ("artwork fetcher: cover art found: %s\n", cover->image_filename ? cover->image_filename : "(in memory)");
         sync_cover_info_ref (cover);
         _end_query (query, callback, 0, cover);
     }
@@ -1336,9 +1772,30 @@ _execute_callback (ddb_cover_callback_t callback, ddb_cover_info_t *cover, ddb_c
 
 #pragma mark - Squashing multiple similar queries into one
 
+// The @c cover_index field was added in API 2.1, older clients may pass a smaller struct.
+// Returns the index of the cover to load, if @c DDB_ARTWORK_FLAG_USE_COVER_INDEX is set, and the index is valid.
+// Returns -1 if the index is invalid, or 0 if the flag is not set (the index is not used then).
+static int
+query_cover_index (const ddb_cover_query_t *query) {
+    if (!(query->flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX)) {
+        return 0;
+    }
+    if (query->_size < offsetof (ddb_cover_query_t, cover_index) + sizeof (query->cover_index)) {
+        return -1;
+    }
+    if (query->cover_index < 0) {
+        return -1;
+    }
+    return query->cover_index;
+}
+
 static int
 queries_squashable (ddb_cover_query_t *query1, ddb_cover_query_t *query2) {
     if (query1->flags != query2->flags) {
+        return 0;
+    }
+
+    if (query_cover_index (query1) != query_cover_index (query2)) {
         return 0;
     }
 
@@ -1351,6 +1808,12 @@ queries_squashable (ddb_cover_query_t *query1, ddb_cover_query_t *query2) {
 
     if (uri1 == uri2) {
         return 1;
+    }
+
+    // These queries are about the covers embedded in one specific file,
+    // they can't be shared with another file, even if the metadata is the same.
+    if (query1->flags & (DDB_ARTWORK_FLAG_ONLY_EMBEDDED | DDB_ARTWORK_FLAG_USE_COVER_INDEX)) {
+        return uri1 != NULL && uri2 != NULL && !strcmp (uri1, uri2);
     }
 
     // if all metadata is defined -- compare tracknr, title, album, artist
@@ -1407,7 +1870,9 @@ static void
 callback_and_free_squashed (ddb_cover_info_t *cover, ddb_cover_query_t *query) {
     __block artwork_query_t *squashed_queries = NULL;
     dispatch_sync (sync_queue, ^{
-        cover_update_cache (cover);
+        if (!(cover->priv->query_flags & DDB_ARTWORK_FLAG_SKIP_CACHE)) {
+            cover_update_cache (cover);
+        }
         // find & remove from the queries list
         artwork_query_t *q = query_head;
         artwork_query_t *prev = NULL;
@@ -1513,7 +1978,7 @@ cover_get (ddb_cover_query_t *query, ddb_cover_callback_t callback) {
 #endif
 
     dispatch_async (process_queue, ^{
-        if (!query->track) {
+        if (!query->track || query_cover_index (query) < 0) {
             _end_query (query, callback, -1, NULL);
             return;
         }
@@ -1522,6 +1987,9 @@ cover_get (ddb_cover_query_t *query, ddb_cover_callback_t callback) {
         __block ddb_cover_info_t *cover = sync_cover_info_alloc ();
 
         _init_cover_metadata (cover, query->track);
+        cover->priv->cover_index = query_cover_index (query);
+        cover->priv->query_flags = query->flags
+            & (DDB_ARTWORK_FLAG_ONLY_EMBEDDED | DDB_ARTWORK_FLAG_USE_COVER_INDEX | DDB_ARTWORK_FLAG_SKIP_CACHE);
 
         __block int cancel_job = 0;
         dispatch_sync (sync_queue, ^{
@@ -1538,7 +2006,8 @@ cover_get (ddb_cover_query_t *query, ddb_cover_callback_t callback) {
         // check the cache
         __block int found_in_cache = 0;
         dispatch_sync (sync_queue, ^{
-            ddb_cover_info_t *cached_cover = cover_cache_find (cover);
+            ddb_cover_info_t *cached_cover =
+                (cover->priv->query_flags & DDB_ARTWORK_FLAG_SKIP_CACHE) ? NULL : cover_cache_find (cover);
             if (cached_cover) {
                 found_in_cache = 1;
                 cached_cover->priv->timestamp = time (NULL);
@@ -1839,10 +2308,8 @@ invalidate_playitem_cache (DB_plugin_action_t *action, ddb_action_context_t ctx)
             if (deadbeef->pl_is_selected (it)) {
                 ddb_cover_info_t *cover = sync_cover_info_alloc ();
                 _init_cover_metadata (cover, it);
-                ddb_cover_info_t *cached_cover = cover_cache_find (cover);
-                if (cached_cover) {
-                    cover_cache_remove (cover);
-                }
+                // removes all cached variants (cover types) of this file
+                cover_cache_remove (cover);
 
                 if (cover->priv->album_cache_path[0]) {
                     remove_cache_item (cover->priv->album_cache_path);
@@ -2053,6 +2520,7 @@ ddb_artwork_plugin_t plugin = {
     .default_image_path = artwork_default_image_path,
     .allocate_source_id = artwork_allocate_source_id,
     .cancel_queries_with_source_id = artwork_cancel_queries_with_source_id,
+    .cover_count_in_track = artwork_cover_count_in_track,
 };
 
 DB_plugin_t *

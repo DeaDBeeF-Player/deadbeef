@@ -1,6 +1,7 @@
 EXTRA_DIST = deadbeef.glade\
 	gtkui.gresources.xml\
-	gtk/menus.ui
+	gtk/menus.ui\
+	ui_layouts
 
 GTKUI_SOURCES = \
     ../../src/utf8.c\
@@ -19,6 +20,8 @@ GTKUI_SOURCES = \
 	fileman.c\
 	gtkui.c gtkui.h\
 	gtkui_deletefromdisk.c gtkui_deletefromdisk.h\
+	layoutmanager.c layoutmanager.h\
+	layoutmenu.c layoutmenu.h\
 	plmenu.c plmenu.h\
 	pluginconf.c pluginconf.h\
 	progress.c progress.h\
@@ -26,6 +29,7 @@ GTKUI_SOURCES = \
 	search.c search.h\
 	tagwritersettings.c tagwritersettings.h\
 	trkproperties.c trkproperties.h\
+	trkproperties_artwork.c trkproperties_artwork.h\
 	widgets.c widgets.h\
 	selpropertieswidget.c selpropertieswidget.h\
 	wingeom.c wingeom.h\
@@ -54,7 +58,7 @@ GTKUI_SOURCES = \
 	prefwin/prefwin.c prefwin/prefwin.h\
 	prefwin/prefwinappearance.c prefwin/prefwinappearance.h\
 	prefwin/prefwinmedialib.c prefwin/prefwinmedialib.h\
-	prefwin/prefwinmisc.c prefwin/prefwinmisc.h\
+	prefwin/prefwinmisc.c prefwin/prefwinmisc.h langnames.h\
 	prefwin/prefwinnetwork.c prefwin/prefwinnetwork.h\
 	prefwin/prefwinplayback.c prefwin/prefwinplayback.h\
 	prefwin/prefwinplugins.c prefwin/prefwinplugins.h\
@@ -65,6 +69,23 @@ GTKUI_SOURCES = \
 	scriptable/gtkScriptableListEditViewController.c scriptable/gtkScriptableListEditViewController.h\
 	scriptable/gtkScriptableListEditWindowController.c scriptable/gtkScriptableListEditWindowController.h\
 	scriptable/gtkScriptableSelectViewController.c scriptable/gtkScriptableSelectViewController.h\
+	widgets/w_box.c widgets/w_box.h\
+	widgets/w_button.c widgets/w_button.h\
+	widgets/w_ctvoices.c widgets/w_ctvoices.h\
+	widgets/w_dummy.c widgets/w_dummy.h\
+	widgets/w_hvbox.c widgets/w_hvbox.h\
+	widgets/w_logviewer.c widgets/w_logviewer.h\
+	widgets/w_placeholder.c widgets/w_placeholder.h\
+	widgets/w_playlist.c widgets/w_playlist.h\
+	widgets/w_playtb.c widgets/w_playtb.h\
+	widgets/w_scope.c widgets/w_scope.h\
+	widgets/w_seekbar.c widgets/w_seekbar.h\
+	widgets/w_spectrum.c widgets/w_spectrum.h\
+	widgets/w_splitter.c widgets/w_splitter.h\
+	widgets/w_tabbed_playlist.c widgets/w_tabbed_playlist.h\
+	widgets/w_tabs.c widgets/w_tabs.h\
+	widgets/w_tabstrip.c widgets/w_tabstrip.h\
+	widgets/w_volumebar.c widgets/w_volumebar.h\
 	undostack.c undostack.h\
 	undointegration.c undointegration.h
 
@@ -136,3 +157,33 @@ gtkui-gresources.c: $(resource_files)
 
 endif
 
+# Built-in UI layouts. Everything matching ui_layouts/*.ddblayout is installed,
+# only if at least one GTK UI is built.
+if HAVE_GTK2
+GTKUI_INSTALL_UI_LAYOUTS = yes
+else
+if HAVE_GTK3
+GTKUI_INSTALL_UI_LAYOUTS = yes
+endif
+endif
+
+uilayoutsdir = $(libdir)/deadbeef/ui_layouts
+
+install-data-local:
+	@if test -n "$(GTKUI_INSTALL_UI_LAYOUTS)"; then \
+	  $(MKDIR_P) "$(DESTDIR)$(uilayoutsdir)" || exit 1; \
+	  for f in $(srcdir)/ui_layouts/*.ddblayout; do \
+	    test -f "$$f" || continue; \
+	    echo " $(INSTALL_DATA) '$$f' '$(DESTDIR)$(uilayoutsdir)'"; \
+	    $(INSTALL_DATA) "$$f" "$(DESTDIR)$(uilayoutsdir)" || exit 1; \
+	  done; \
+	fi
+
+uninstall-local:
+	@if test -n "$(GTKUI_INSTALL_UI_LAYOUTS)"; then \
+	  for f in $(srcdir)/ui_layouts/*.ddblayout; do \
+	    test -f "$$f" || continue; \
+	    echo " rm -f '$(DESTDIR)$(uilayoutsdir)/'`basename \"$$f\"`"; \
+	    rm -f "$(DESTDIR)$(uilayoutsdir)/"`basename "$$f"`; \
+	  done; \
+	fi

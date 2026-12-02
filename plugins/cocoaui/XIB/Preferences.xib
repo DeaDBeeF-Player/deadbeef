@@ -109,20 +109,20 @@
         </window>
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <customView identifier="GUI_Misc" id="MUz-8x-xuE" userLabel="Gui View">
-            <rect key="frame" x="0.0" y="0.0" width="520" height="255"/>
+            <rect key="frame" x="0.0" y="0.0" width="520" height="275"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
                 <tabView translatesAutoresizingMaskIntoConstraints="NO" id="Kew-j7-aa9">
-                    <rect key="frame" x="13" y="10" width="494" height="231"/>
+                    <rect key="frame" x="13" y="10" width="494" height="251"/>
                     <font key="font" metaFont="system"/>
                     <tabViewItems>
                         <tabViewItem label="Player" identifier="1" id="0mG-vg-fx3">
                             <view key="view" id="oqj-Ho-G5W">
-                                <rect key="frame" x="10" y="33" width="474" height="185"/>
+                                <rect key="frame" x="10" y="33" width="474" height="205"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <subviews>
                                     <button translatesAutoresizingMaskIntoConstraints="NO" id="zMC-Ss-j3s">
-                                        <rect key="frame" x="20" y="165" width="434" height="16"/>
+                                        <rect key="frame" x="20" y="185" width="434" height="16"/>
                                         <buttonCell key="cell" type="check" title="Recode Japanese SHIFT-JIS" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="j3e-m3-cZP">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
@@ -132,7 +132,7 @@
                                         </connections>
                                     </button>
                                     <button translatesAutoresizingMaskIntoConstraints="NO" id="nXp-DV-5XR">
-                                        <rect key="frame" x="20" y="145" width="434" height="16"/>
+                                        <rect key="frame" x="20" y="165" width="434" height="16"/>
                                         <buttonCell key="cell" type="check" title="Recode Cyrillic CP1251" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="FIl-Oa-w27">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
@@ -151,8 +151,18 @@
                                             <binding destination="jtP-FH-nkX" name="value" keyPath="self.enableCP936Detection" id="qIm-PO-fgA"/>
                                         </connections>
                                     </button>
+                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="tP2-Al-bA1">
+                                        <rect key="frame" x="20" y="145" width="434" height="16"/>
+                                        <buttonCell key="cell" type="check" title="Treat ID3v2 TPE2 frame as album artist instead of band" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="tP2-Al-bA2">
+                                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                            <font key="font" metaFont="system"/>
+                                        </buttonCell>
+                                        <connections>
+                                            <binding destination="jtP-FH-nkX" name="value" keyPath="self.id3v2TPE2AlbumArtist" id="tP2-Al-bA3"/>
+                                        </connections>
+                                    </button>
                                     <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Eg9-UN-hyh">
-                                        <rect key="frame" x="18" y="97" width="169" height="16"/>
+                                        <rect key="frame" x="18" y="117" width="169" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Titlebar text while playing:" id="z67-mO-2Ni">
                                             <font key="font" metaFont="system"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -160,7 +170,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="3Ja-ME-qNM">
-                                        <rect key="frame" x="18" y="73" width="169" height="16"/>
+                                        <rect key="frame" x="18" y="93" width="169" height="16"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Titlebar text while stopped:" id="AcN-7j-3DA">
                                             <font key="font" metaFont="system"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -168,7 +178,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pSK-4V-QiQ">
-                                        <rect key="frame" x="193" y="93" width="261" height="24"/>
+                                        <rect key="frame" x="193" y="113" width="261" height="24"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="6KN-Vg-1d6">
                                             <font key="font" metaFont="system"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -179,7 +189,7 @@
                                         </connections>
                                     </textField>
                                     <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="usM-X5-aNf">
-                                        <rect key="frame" x="193" y="69" width="261" height="24"/>
+                                        <rect key="frame" x="193" y="89" width="261" height="24"/>
                                         <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="PeB-76-5XW">
                                             <font key="font" metaFont="system"/>
                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -189,8 +199,52 @@
                                             <binding destination="jtP-FH-nkX" name="value" keyPath="self.titlebarStopped" id="FZM-rT-URR"/>
                                         </connections>
                                     </textField>
+                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="sT1-Sb-aR1">
+                                        <rect key="frame" x="20" y="65" width="434" height="16"/>
+                                        <buttonCell key="cell" type="check" title="Display selection playback time in status bar" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="sT2-Sb-aR2">
+                                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                            <font key="font" metaFont="system"/>
+                                        </buttonCell>
+                                        <connections>
+                                            <binding destination="jtP-FH-nkX" name="value" keyPath="self.displaySelectionTimeInStatusBar" id="sT3-Sb-aR3"/>
+                                        </connections>
+                                    </button>
+                                    <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mlC-Sb-aR1">
+                                        <rect key="frame" x="18" y="45" width="190" height="16"/>
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Show album art in media library:" id="mlC-Sb-aR2">
+                                            <font key="font" metaFont="system"/>
+                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                    </textField>
+                                    <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mlC-Sb-pU1">
+                                        <rect key="frame" x="212" y="40" width="160" height="25"/>
+                                        <popUpButtonCell key="cell" type="push" title="Folders" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="mlC-Sb-mi2" id="mlC-Sb-pU2">
+                                            <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                            <font key="font" metaFont="message"/>
+                                            <menu key="menu" id="mlC-Sb-mn1">
+                                                <items>
+                                                    <menuItem title="None" id="mlC-Sb-mi1"/>
+                                                    <menuItem title="Folders" state="on" id="mlC-Sb-mi2"/>
+                                                    <menuItem title="Tracks" id="mlC-Sb-mi3"/>
+                                                    <menuItem title="Folders and tracks" id="mlC-Sb-mi4"/>
+                                                </items>
+                                            </menu>
+                                        </popUpButtonCell>
+                                        <connections>
+                                            <binding destination="jtP-FH-nkX" name="selectedIndex" keyPath="self.showMedialibCovers" id="mlC-Sb-aR3"/>
+                                        </connections>
+                                    </popUpButton>
                                 </subviews>
                                 <constraints>
+                                    <constraint firstItem="sT1-Sb-aR1" firstAttribute="leading" secondItem="zMC-Ss-j3s" secondAttribute="leading" id="sT4-Sb-aR4"/>
+                                    <constraint firstItem="mlC-Sb-aR1" firstAttribute="leading" secondItem="zMC-Ss-j3s" secondAttribute="leading" id="mlC-Sb-aR4"/>
+                                    <constraint firstItem="mlC-Sb-pU1" firstAttribute="leading" secondItem="mlC-Sb-aR1" secondAttribute="trailing" constant="8" id="mlC-Sb-aR5"/>
+                                    <constraint firstItem="mlC-Sb-pU1" firstAttribute="firstBaseline" secondItem="mlC-Sb-aR1" secondAttribute="firstBaseline" id="mlC-Sb-aR7"/>
+                                    <constraint firstItem="mlC-Sb-pU1" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="zMC-Ss-j3s" secondAttribute="trailing" id="mlC-Sb-aR8"/>
+                                    <constraint firstItem="mlC-Sb-aR1" firstAttribute="top" secondItem="sT1-Sb-aR1" secondAttribute="bottom" constant="10" id="mlC-Sb-aR6"/>
+                                    <constraint firstItem="sT1-Sb-aR1" firstAttribute="trailing" secondItem="zMC-Ss-j3s" secondAttribute="trailing" id="sT5-Sb-aR5"/>
+                                    <constraint firstItem="sT1-Sb-aR1" firstAttribute="top" secondItem="usM-X5-aNf" secondAttribute="bottom" constant="8" id="sT6-Sb-aR6"/>
                                     <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="usM-X5-aNf" secondAttribute="bottom" constant="20" id="7fz-wl-9F6"/>
                                     <constraint firstItem="nXp-DV-5XR" firstAttribute="firstBaseline" secondItem="zMC-Ss-j3s" secondAttribute="baseline" constant="20" id="Fku-BC-yem"/>
                                     <constraint firstItem="3Ja-ME-qNM" firstAttribute="firstBaseline" secondItem="usM-X5-aNf" secondAttribute="firstBaseline" id="Lu8-tG-ZZr"/>
@@ -207,7 +261,10 @@
                                     <constraint firstItem="nXp-DV-5XR" firstAttribute="leading" secondItem="zMC-Ss-j3s" secondAttribute="leading" id="cMl-rh-zw2"/>
                                     <constraint firstItem="zMC-Ss-j3s" firstAttribute="top" secondItem="oqj-Ho-G5W" secondAttribute="top" constant="4" id="dGz-U1-ioJ"/>
                                     <constraint firstItem="nXp-DV-5XR" firstAttribute="trailing" secondItem="zMC-Ss-j3s" secondAttribute="trailing" id="exb-Gr-xmE"/>
-                                    <constraint firstItem="pSK-4V-QiQ" firstAttribute="top" secondItem="0RD-fs-B31" secondAttribute="bottom" constant="8" id="o5f-vS-zL4"/>
+                                    <constraint firstItem="pSK-4V-QiQ" firstAttribute="top" secondItem="tP2-Al-bA1" secondAttribute="bottom" constant="8" id="o5f-vS-zL4"/>
+                                    <constraint firstItem="tP2-Al-bA1" firstAttribute="leading" secondItem="0RD-fs-B31" secondAttribute="leading" id="tP2-Al-bA4"/>
+                                    <constraint firstItem="tP2-Al-bA1" firstAttribute="trailing" secondItem="0RD-fs-B31" secondAttribute="trailing" id="tP2-Al-bA5"/>
+                                    <constraint firstItem="tP2-Al-bA1" firstAttribute="firstBaseline" secondItem="0RD-fs-B31" secondAttribute="baseline" constant="20" id="tP2-Al-bA6"/>
                                     <constraint firstAttribute="trailing" secondItem="zMC-Ss-j3s" secondAttribute="trailing" constant="20" id="spf-oD-oPq"/>
                                     <constraint firstItem="3Ja-ME-qNM" firstAttribute="trailing" secondItem="Eg9-UN-hyh" secondAttribute="trailing" id="v3z-Iq-pUV"/>
                                     <constraint firstItem="3Ja-ME-qNM" firstAttribute="leading" secondItem="Eg9-UN-hyh" secondAttribute="leading" id="wdC-4N-joI"/>
@@ -222,7 +279,7 @@
                                 <subviews>
                                     <button translatesAutoresizingMaskIntoConstraints="NO" id="mQR-r2-hgB">
                                         <rect key="frame" x="18" y="164" width="436" height="18"/>
-                                        <buttonCell key="cell" type="check" title="Close playlists with middle mouse button" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="vbQ-dU-f2J">
+                                        <buttonCell key="cell" type="check" title="Close playlist tabs with middle mouse button" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="vbQ-dU-f2J">
                                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                             <font key="font" metaFont="system"/>
                                         </buttonCell>
@@ -338,11 +395,35 @@
             <point key="canvasLocation" x="145" y="862"/>
         </customView>
         <customView identifier="Playback" id="Zmc-ua-enY" userLabel="Playback View">
-            <rect key="frame" x="0.0" y="0.0" width="520" height="378"/>
+            <rect key="frame" x="0.0" y="0.0" width="520" height="405"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Ipl-Lb-3Xc">
+                    <rect key="frame" x="18" y="219" width="150" height="16"/>
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Incoming files playlist:" id="Ipl-Lc-4Xd">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Ipl-Pu-5Xe">
+                    <rect key="frame" x="174" y="215" width="326" height="24"/>
+                    <popUpButtonCell key="cell" type="push" title="Default playlist specified below" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="Ipl-It-6Xf" id="Ipl-Pc-7Xg">
+                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="message"/>
+                        <menu key="menu" id="Ipl-Mn-8Xh">
+                            <items>
+                                <menuItem title="Default playlist specified below" state="on" id="Ipl-It-6Xf"/>
+                                <menuItem title="Create new playlist each time" id="Ipl-It-9Xi"/>
+                            </items>
+                        </menu>
+                    </popUpButtonCell>
+                    <connections>
+                        <binding destination="YqN-ZP-2eU" name="selectedIndex" keyPath="self.cliIncomingPlaylistIdx" id="Ipl-Bd-0Xj"/>
+                    </connections>
+                </popUpButton>
                 <textField focusRingType="none" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="ySk-s8-tM7">
-                    <rect key="frame" x="181" y="190" width="319" height="24"/>
+                    <rect key="frame" x="181" y="217" width="319" height="24"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="YV9-Zx-yEt">
                         <font key="font" metaFont="system"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -350,6 +431,7 @@
                     </textFieldCell>
                     <connections>
                         <binding destination="YqN-ZP-2eU" name="value" keyPath="self.cliSpecificPlaylist" id="lLR-Iy-Ucz"/>
+                        <binding destination="YqN-ZP-2eU" name="enabled" keyPath="self.cliSpecificPlaylistEnabled" id="Ipl-Bd-1Xa"/>
                     </connections>
                 </textField>
                 <button verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="elV-fL-38G">
@@ -363,13 +445,14 @@
                     </connections>
                 </button>
                 <button translatesAutoresizingMaskIntoConstraints="NO" id="Rqu-qW-OA7">
-                    <rect key="frame" x="20" y="194" width="153" height="16"/>
+                    <rect key="frame" x="20" y="221" width="153" height="16"/>
                     <buttonCell key="cell" type="check" title="Default playlist name:" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="cZj-Ac-CB1">
                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                         <font key="font" metaFont="system"/>
                     </buttonCell>
                     <connections>
                         <binding destination="YqN-ZP-2eU" name="value" keyPath="self.cliAddToSpecificPlaylist" id="5ux-xH-mT9"/>
+                        <binding destination="YqN-ZP-2eU" name="enabled" keyPath="self.cliSpecificPlaylistEnabled" id="Ipl-Bd-2Xb"/>
                     </connections>
                 </button>
                 <button translatesAutoresizingMaskIntoConstraints="NO" id="zCE-Xa-7cL">
@@ -393,7 +476,7 @@
                     </connections>
                 </button>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jCD-pm-VFD">
-                    <rect key="frame" x="34" y="314" width="89" height="16"/>
+                    <rect key="frame" x="34" y="341" width="89" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Source mode:" id="gnG-qq-c4U">
                         <font key="font" metaFont="system"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -401,7 +484,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="OHh-mq-dNT">
-                    <rect key="frame" x="129" y="310" width="371" height="24"/>
+                    <rect key="frame" x="129" y="337" width="371" height="24"/>
                     <popUpButtonCell key="cell" type="push" title="By Playback Order" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="TkV-9B-QR1" id="E92-Zt-t0u">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
                         <font key="font" metaFont="message"/>
@@ -420,7 +503,7 @@
                     </connections>
                 </popUpButton>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="WcI-yT-RjC">
-                    <rect key="frame" x="34" y="283" width="75" height="16"/>
+                    <rect key="frame" x="34" y="310" width="75" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Processing:" id="eON-pt-Eg0">
                         <font key="font" metaFont="system"/>
                         <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -428,7 +511,7 @@
                     </textFieldCell>
                 </textField>
                 <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="78i-nx-GgZ">
-                    <rect key="frame" x="115" y="279" width="385" height="24"/>
+                    <rect key="frame" x="115" y="306" width="385" height="24"/>
                     <popUpButtonCell key="cell" type="push" title="None" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="VPT-9h-S6N" id="kHx-5R-lmz">
                         <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
                         <font key="font" metaFont="message"/>
@@ -448,14 +531,14 @@
                     </connections>
                 </popUpButton>
                 <slider verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="arn-tx-1Aq">
-                    <rect key="frame" x="191" y="255" width="278" height="16"/>
+                    <rect key="frame" x="191" y="282" width="278" height="16"/>
                     <sliderCell key="cell" continuous="YES" state="on" alignment="left" minValue="-12" maxValue="12" tickMarkPosition="below" numberOfTickMarks="25" sliderType="linear" id="Evm-9c-G7T"/>
                     <connections>
                         <binding destination="YqN-ZP-2eU" name="value" keyPath="self.rgPreampWithRg" id="FKU-Do-7dT"/>
                     </connections>
                 </slider>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="50R-70-80x">
-                    <rect key="frame" x="469" y="254" width="33" height="14"/>
+                    <rect key="frame" x="469" y="281" width="33" height="14"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="+0dB" id="JHv-qd-TUt">
                         <font key="font" metaFont="label" size="11"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -466,14 +549,14 @@
                     </connections>
                 </textField>
                 <slider verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="zKw-Aq-JuH">
-                    <rect key="frame" x="191" y="231" width="278" height="16"/>
+                    <rect key="frame" x="191" y="258" width="278" height="16"/>
                     <sliderCell key="cell" continuous="YES" state="on" alignment="left" minValue="-12" maxValue="12" tickMarkPosition="below" numberOfTickMarks="25" sliderType="linear" id="fjS-kS-bqN"/>
                     <connections>
                         <binding destination="YqN-ZP-2eU" name="value" keyPath="self.rgPreampWithoutRg" id="eyP-P2-uhb"/>
                     </connections>
                 </slider>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="UVS-UD-Ivp">
-                    <rect key="frame" x="34" y="254" width="151" height="16"/>
+                    <rect key="frame" x="34" y="281" width="151" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Preamp with RG info:" id="ht1-sb-ufq">
                         <font key="font" metaFont="system"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -481,7 +564,7 @@
                     </textFieldCell>
                 </textField>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="pUH-bn-6Sk">
-                    <rect key="frame" x="34" y="230" width="151" height="16"/>
+                    <rect key="frame" x="34" y="257" width="151" height="16"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Preamp without RG info:" id="aGB-Jo-lpu">
                         <font key="font" metaFont="system"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -489,7 +572,7 @@
                     </textFieldCell>
                 </textField>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="dBd-wH-v4A">
-                    <rect key="frame" x="469" y="230" width="33" height="14"/>
+                    <rect key="frame" x="469" y="257" width="33" height="14"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="+0dB" id="cCa-sk-iJw">
                         <font key="font" metaFont="label" size="11"/>
                         <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -500,7 +583,7 @@
                     </connections>
                 </textField>
                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="2WW-3v-yct">
-                    <rect key="frame" x="18" y="342" width="77" height="16"/>
+                    <rect key="frame" x="18" y="369" width="77" height="16"/>
                     <textFieldCell key="cell" lineBreakMode="clipping" title="ReplayGain" id="iy0-pC-6J0">
                         <font key="font" metaFont="systemBold"/>
                         <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -508,7 +591,7 @@
                     </textFieldCell>
                 </textField>
                 <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="o57-76-gIf">
-                    <rect key="frame" x="8" y="220" width="504" height="5"/>
+                    <rect key="frame" x="8" y="247" width="504" height="5"/>
                 </box>
                 <button verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="vaP-mG-6h4">
                     <rect key="frame" x="20" y="85" width="480" height="16"/>
@@ -557,6 +640,19 @@
                     </buttonCell>
                     <connections>
                         <binding destination="YqN-ZP-2eU" name="value" keyPath="self.alwaysResumeSessionPaused" id="Vex-aX-ACI"/>
+                    </connections>
+                </button>
+                <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="Ipl-Bx-1Xp">
+                    <rect key="frame" x="8" y="180" width="504" height="5"/>
+                </box>
+                <button translatesAutoresizingMaskIntoConstraints="NO" id="eQf-3a-Nqb">
+                    <rect key="frame" x="20" y="193" width="480" height="16"/>
+                    <buttonCell key="cell" type="check" title="Enqueue incoming files by default" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="Qk7-Wd-2Hs">
+                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <binding destination="YqN-ZP-2eU" name="value" keyPath="self.enqueueIncomingFiles" id="Tn4-bL-8vX"/>
                     </connections>
                 </button>
             </subviews>
@@ -611,14 +707,25 @@
                 <constraint firstItem="ySk-s8-tM7" firstAttribute="baseline" secondItem="Rqu-qW-OA7" secondAttribute="baseline" id="hPk-Id-tyt"/>
                 <constraint firstItem="o57-76-gIf" firstAttribute="leading" secondItem="Zmc-ua-enY" secondAttribute="leading" constant="8" id="l2x-8I-eYC"/>
                 <constraint firstItem="UVS-UD-Ivp" firstAttribute="leading" secondItem="WcI-yT-RjC" secondAttribute="leading" id="lP4-bo-VSj"/>
-                <constraint firstItem="ySk-s8-tM7" firstAttribute="top" secondItem="o57-76-gIf" secondAttribute="bottom" constant="8" id="nY4-QT-QUH"/>
+                <constraint firstItem="ySk-s8-tM7" firstAttribute="top" secondItem="Ipl-Pu-5Xe" secondAttribute="bottom" constant="8" id="nY4-QT-QUH"/>
+                <constraint firstItem="Ipl-Pu-5Xe" firstAttribute="top" secondItem="o57-76-gIf" secondAttribute="bottom" constant="8" id="Ipl-Cn-1Xk"/>
+                <constraint firstItem="Ipl-Pu-5Xe" firstAttribute="leading" secondItem="Ipl-Lb-3Xc" secondAttribute="trailing" constant="8" id="Ipl-Cn-2Xl"/>
+                <constraint firstItem="Ipl-Pu-5Xe" firstAttribute="trailing" secondItem="OHh-mq-dNT" secondAttribute="trailing" id="Ipl-Cn-3Xm"/>
+                <constraint firstItem="Ipl-Lb-3Xc" firstAttribute="firstBaseline" secondItem="Ipl-Pu-5Xe" secondAttribute="firstBaseline" id="Ipl-Cn-4Xn"/>
+                <constraint firstItem="Ipl-Lb-3Xc" firstAttribute="leading" secondItem="2WW-3v-yct" secondAttribute="leading" id="Ipl-Cn-5Xo"/>
                 <constraint firstItem="vaP-mG-6h4" firstAttribute="leading" secondItem="2WW-3v-yct" secondAttribute="leading" id="oj7-pg-2xN"/>
                 <constraint firstItem="ySk-s8-tM7" firstAttribute="leading" secondItem="Rqu-qW-OA7" secondAttribute="trailing" constant="8" symbolic="YES" id="p9U-95-d02"/>
                 <constraint firstAttribute="trailing" secondItem="OHh-mq-dNT" secondAttribute="trailing" constant="20" id="q3e-KC-kgM"/>
                 <constraint firstItem="arn-tx-1Aq" firstAttribute="firstBaseline" secondItem="50R-70-80x" secondAttribute="firstBaseline" id="qTT-Xa-GhM"/>
                 <constraint firstItem="OHh-mq-dNT" firstAttribute="firstBaseline" secondItem="jCD-pm-VFD" secondAttribute="baseline" id="rW2-6i-Rj6"/>
                 <constraint firstItem="9H9-w2-zUI" firstAttribute="trailing" secondItem="Ypp-Lr-7tH" secondAttribute="trailing" id="sdA-0R-cHc"/>
-                <constraint firstItem="elV-fL-38G" firstAttribute="top" secondItem="ySk-s8-tM7" secondAttribute="bottom" constant="8" id="spV-4L-z5P"/>
+                <constraint firstItem="elV-fL-38G" firstAttribute="top" secondItem="Ipl-Bx-1Xp" secondAttribute="bottom" constant="8" id="spV-4L-z5P"/>
+                <constraint firstItem="Ipl-Bx-1Xp" firstAttribute="top" secondItem="eQf-3a-Nqb" secondAttribute="bottom" constant="8" id="Ipl-Cn-6Xq"/>
+                <constraint firstItem="Ipl-Bx-1Xp" firstAttribute="leading" secondItem="o57-76-gIf" secondAttribute="leading" id="Ipl-Cn-7Xr"/>
+                <constraint firstItem="Ipl-Bx-1Xp" firstAttribute="trailing" secondItem="o57-76-gIf" secondAttribute="trailing" id="Ipl-Cn-8Xs"/>
+                <constraint firstItem="eQf-3a-Nqb" firstAttribute="top" secondItem="ySk-s8-tM7" secondAttribute="bottom" constant="8" id="Ra9-Mc-5Ye"/>
+                <constraint firstItem="eQf-3a-Nqb" firstAttribute="leading" secondItem="elV-fL-38G" secondAttribute="leading" id="Lp2-Xg-6Fh"/>
+                <constraint firstItem="eQf-3a-Nqb" firstAttribute="trailing" secondItem="elV-fL-38G" secondAttribute="trailing" id="Vc8-Hj-3Kd"/>
                 <constraint firstItem="zKw-Aq-JuH" firstAttribute="top" secondItem="arn-tx-1Aq" secondAttribute="bottom" constant="8" id="u9y-kZ-b5G"/>
                 <constraint firstItem="pUH-bn-6Sk" firstAttribute="firstBaseline" secondItem="zKw-Aq-JuH" secondAttribute="firstBaseline" id="vXP-Gx-oug"/>
                 <constraint firstItem="WcI-yT-RjC" firstAttribute="firstBaseline" secondItem="78i-nx-GgZ" secondAttribute="firstBaseline" id="vgV-GT-Qp6"/>

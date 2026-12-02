@@ -25,6 +25,23 @@ extern DB_functions_t *deadbeef;
 
 static void *kPresetCtx = &kPresetCtx;
 
+// Values of the cocoaui.show_medialib_covers setting
+typedef NS_ENUM(int, MediaLibraryAlbumArtMode) {
+    MediaLibraryAlbumArtModeNone = 0,
+    MediaLibraryAlbumArtModeFolders = 1,
+    MediaLibraryAlbumArtModeTracks = 2,
+    MediaLibraryAlbumArtModeFoldersAndTracks = 3,
+};
+
+static MediaLibraryAlbumArtMode
+_album_art_mode_from_conf (void) {
+    int mode = deadbeef->conf_get_int ("cocoaui.show_medialib_covers", MediaLibraryAlbumArtModeFolders);
+    if (mode < MediaLibraryAlbumArtModeNone || mode > MediaLibraryAlbumArtModeFoldersAndTracks) {
+        return MediaLibraryAlbumArtModeFolders;
+    }
+    return (MediaLibraryAlbumArtMode)mode;
+}
+
 @interface MediaLibraryOutlineViewController() <NSOutlineViewDataSource,MediaLibraryOutlineViewDelegate,TrackContextMenuDelegate,TrackPropertiesWindowControllerDelegate> {
     int64_t _modelListenerId;
 }
@@ -55,6 +72,11 @@ static void *kPresetCtx = &kPresetCtx;
 @property (nonatomic) NSMutableDictionary<NSString *,NSImage *> *albumArtCache;
 
 @property (nonatomic) NSImage *folderImage;
+
+@property (nonatomic) MediaLibraryAlbumArtMode albumArtMode;
+
+// Incremented whenever the cover state is reset, so that the results of the requests made before it can be ignored
+@property (nonatomic) NSInteger artworkGeneration;
 
 @property (nonatomic) BOOL hasChangedSelection;
 
@@ -104,6 +126,12 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
     self.searchField.target = self;
     self.searchField.action = @selector(searchFieldAction:);
 
+    // Show the standard clear button; NSSearchFieldCell displays it only while the field is non-empty.
+    NSSearchFieldCell *searchCell = self.searchField.cell;
+    if (searchCell.cancelButtonCell == nil) {
+        searchCell.cancelButtonCell = [NSSearchFieldCell new].cancelButtonCell;
+    }
+
     self.medialibPlugin = (DB_mediasource_t *)deadbeef->plug_get_for_id ("medialib");
     self.artworkPlugin = (ddb_artwork_plugin_t *)deadbeef->plug_get_for_id ("artwork2");
 
@@ -129,6 +157,7 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
     self.outlineView.target = self;
 
     self.albumArtCache = [NSMutableDictionary new];
+    self.albumArtMode = _album_art_mode_from_conf ();
 
     self.selectedItems = [NSMutableArray new];
 
@@ -203,6 +232,12 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 }
 
 - (void)initializeTreeView {
+    // Keep the selection across the reload, the same as refreshMediasource does
+    if (self.medialibRootItem != nil && self.hasChangedSelection) {
+        self.hasChangedSelection = NO;
+        [self saveSelectionStateWithItem:self.medialibRootItem];
+    }
+
     if (self.medialibItemTree) {
         self.medialibPlugin->free_item_tree (self.medialibSource, self.medialibItemTree);
         self.medialibItemTree = NULL;
@@ -251,19 +286,21 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     [self.outlineView endUpdates];
 }
 
-- (void)saveSelectionStateWithItem:(MediaLibraryItem *)item rowIndex:(NSInteger)rowIndex {
+- (void)saveSelectionStateWithItem:(MediaLibraryItem *)item {
     const ddb_medialib_item_t *medialibItem = item.medialibItem;
     if (medialibItem == NULL) {
         return;
     }
 
-    BOOL selected = [self.outlineView isRowSelected:rowIndex];
+    // Rows hidden below a collapsed row have no row index (-1), and can't be selected.
+    NSInteger rowIndex = [self.outlineView rowForItem:item];
+    BOOL selected = rowIndex != -1 && [self.outlineView isRowSelected:rowIndex];
     BOOL expanded = [self.outlineView isItemExpanded:item];
     self.medialibPlugin->set_tree_item_selected (self.medialibSource, medialibItem, selected ? 1 : 0);
     self.medialibPlugin->set_tree_item_expanded (self.medialibSource, medialibItem, expanded ? 1 : 0);
 
     for (NSUInteger i = 0; i < item.numberOfChildren; i++) {
-        [self saveSelectionStateWithItem:item.children[i] rowIndex:i];
+        [self saveSelectionStateWithItem:item.children[i]];
     }
 }
 
@@ -288,6 +325,12 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
         if (rowIndex != -1) {
             [selectedRows addIndex:rowIndex];
         }
+    }
+
+    // Rows below a collapsed row can't be expanded or selected in the view.
+    // The root is always expanded by filterChanged.
+    if (!expanded && item != self.medialibRootItem) {
+        return;
     }
 
     for (NSUInteger i = 0; i < item.numberOfChildren; i++) {
@@ -328,6 +371,14 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     [self updateMedialibStatusForView:view];
 }
 
+- (BOOL)showsAlbumArtOnFolders {
+    return self.albumArtMode == MediaLibraryAlbumArtModeFolders || self.albumArtMode == MediaLibraryAlbumArtModeFoldersAndTracks;
+}
+
+- (BOOL)showsAlbumArtOnTracks {
+    return self.albumArtMode == MediaLibraryAlbumArtModeTracks || self.albumArtMode == MediaLibraryAlbumArtModeFoldersAndTracks;
+}
+
 - (void)resetArtworkForItem:(MediaLibraryItem *)item {
     item.coverImage = nil;
     item.coverObtained = NO;
@@ -336,9 +387,14 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
 }
 
+- (void)invalidateArtwork {
+    self.artworkGeneration += 1;
+    [self resetArtworkForItem:self.medialibRootItem];
+}
+
 - (void)artworkEvent:(ddb_artwork_listener_event_t)event {
     if (event == DDB_ARTWORK_SETTINGS_DID_CHANGE) {
-        [self resetArtworkForItem:self.medialibRootItem];
+        [self invalidateArtwork];
         [self.albumArtCache removeAllObjects];
         [self.outlineView reloadData];
     }
@@ -375,7 +431,13 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     return curr_plt;
 }
 
-- (int)addSelectionToPlaylist:(ddb_playlist_t *)plt {
+- (int)addSelectionToPlaylist:(ddb_playlist_t *)plt replace:(BOOL)replace {
+    if (deadbeef->plt_add_files_begin (plt, -1) < 0) {
+        return 0;
+    }
+    if (replace) {
+        deadbeef->plt_clear (plt);
+    }
     MediaLibraryItem *item = [self selectedItem];
     NSMutableArray<MediaLibraryItem *> *items = [NSMutableArray new];
     [self arrayOfPlayableItemsForItem:item outputArray:items];
@@ -407,6 +469,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
     prev = NULL;
 
+    deadbeef->plt_add_files_end (plt, -1);
     deadbeef->plt_save_config (plt);
 
     return count;
@@ -424,9 +487,8 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
 
     deadbeef->plt_set_curr (curr_plt);
-    deadbeef->plt_clear(curr_plt);
 
-    int count = [self addSelectionToPlaylist:curr_plt];
+    int count = [self addSelectionToPlaylist:curr_plt replace:YES];
 
     deadbeef->plt_unref (curr_plt);
 
@@ -454,6 +516,17 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 }
 
 - (int)widgetMessage:(int)_id ctx:(uint64_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {
+    if (_id == DB_EV_CONFIGCHANGED) {
+        MediaLibraryAlbumArtMode albumArtMode = _album_art_mode_from_conf ();
+        dispatch_async (dispatch_get_main_queue (), ^{
+            if (albumArtMode != self.albumArtMode) {
+                self.albumArtMode = albumArtMode;
+                // Items which were requested under the previous mode may have no cover
+                [self invalidateArtwork];
+                [self.outlineView reloadData];
+            }
+        });
+    }
     return 0;
 }
 
@@ -600,19 +673,49 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
     return image;
 }
 
+// Returns the first track of the album which the given track item belongs to, so that all the tracks of an album
+// request the same cover, instead of each track requesting its own.
+- (ddb_playItem_t *)firstTrackOfAlbumForItem:(MediaLibraryItem *)item {
+    ddb_playItem_t *track = item.playItem;
+    id parent = [self.outlineView parentForItem:item];
+    if (track == NULL || ![parent isKindOfClass:MediaLibraryItem.class]) {
+        return track;
+    }
+    MediaLibraryItem *parentItem = parent;
+    if (parentItem == self.medialibRootItem || parentItem.numberOfChildren == 0) {
+        return track;
+    }
+    ddb_playItem_t *firstTrack = [parentItem childAtIndex:0].playItem;
+    if (firstTrack == NULL || firstTrack == track) {
+        return track;
+    }
+    deadbeef->pl_lock ();
+    const char *album = deadbeef->pl_find_meta (track, "album");
+    const char *firstAlbum = deadbeef->pl_find_meta (firstTrack, "album");
+    BOOL sameAlbum = album != NULL && firstAlbum != NULL && !strcmp (album, firstAlbum);
+    deadbeef->pl_unlock ();
+    return sameAlbum ? firstTrack : track;
+}
+
 - (void)updateCoverForItem:(MediaLibraryItem *)item track:(ddb_playItem_t *)track {
+    NSInteger generation = self.artworkGeneration;
     void (^completionBlock)(ddb_cover_query_t *query, ddb_cover_info_t *cover, int error) = ^(ddb_cover_query_t *query, ddb_cover_info_t *cover, int error) {
         NSImage *image = [self getImage:query coverInfo:cover error:error];
 
         weakify(self);
         dispatch_async(dispatch_get_main_queue(), ^{
             strongify(self);
-            if (image != nil) {
+            BOOL isStale = self == nil || generation != self.artworkGeneration;
+            if (image != nil && !isStale) {
                 NSString *key = [self albumArtCacheKeyForTrack:query->track];
                 self.albumArtCache[key] = image;
             }
             deadbeef->pl_item_unref (query->track);
             free (query);
+            if (isStale) {
+                // The artwork settings have changed since the request, the item has requested the cover again
+                return;
+            }
             NSInteger row = [self.outlineView rowForItem:item];
             if (row == -1) {
                 return;
@@ -643,11 +746,14 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
     NSTableCellView *view;
     if ([item isKindOfClass:MediaLibraryItem.class]) {
         MediaLibraryItem *mlItem = item;
-        ddb_playItem_t *it = NULL;
-        if (mlItem.numberOfChildren) {
-            it = [mlItem childAtIndex:0].playItem;
+        BOOL isFolder = mlItem.numberOfChildren != 0;
+        BOOL showArt = NO;
+        if (item != self.medialibRootItem) {
+            showArt = isFolder ? [self showsAlbumArtOnFolders] : [self showsAlbumArtOnTracks];
         }
-        if (item == self.medialibRootItem) {
+
+        // Without album art use the text-only cell, so that no space is reserved for the image
+        if (!showArt) {
             view = [outlineView makeViewWithIdentifier:@"TextCell" owner:self];
         }
         else {
@@ -658,10 +764,24 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
         }
         else {
             view.textField.stringValue = mlItem.stringValue;
+
+            if (!showArt) {
+                return view;
+            }
+
             view.imageView.image = nil;
 
-            if (mlItem.coverImage == nil && mlItem.children.count != 0) {
+            if (mlItem.coverImage == nil && isFolder) {
                 view.imageView.image = self.folderImage;
+            }
+
+            // Folders get the cover of their first child, tracks get the cover of their album
+            ddb_playItem_t *it = NULL;
+            if (isFolder) {
+                it = [mlItem childAtIndex:0].playItem;
+            }
+            else {
+                it = [self firstTrackOfAlbumForItem:mlItem];
             }
 
             if (it) {
@@ -694,7 +814,7 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
 - (void)refreshMediasource {
     if (self.hasChangedSelection) {
         self.hasChangedSelection = NO;
-        [self saveSelectionStateWithItem:self.medialibRootItem rowIndex: 0];
+        [self saveSelectionStateWithItem:self.medialibRootItem];
     }
     self.medialibPlugin->refresh(self.medialibSource);
 }
@@ -741,7 +861,7 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
 
     deadbeef->plt_set_curr (curr_plt);
 
-    [self addSelectionToPlaylist:curr_plt];
+    [self addSelectionToPlaylist:curr_plt replace:NO];
 
     deadbeef->plt_unref (curr_plt);
 

@@ -401,13 +401,42 @@ plt_alloc (const char *title) {
     return plt;
 }
 
+// must be called with the playlist lock held
+static int
+_plt_title_exists (const char *title) {
+    for (playlist_t *p = _playlists_head; p; p = p->next) {
+        if (!strcasecmp (p->title, title)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int
 plt_add (int before, const char *title) {
+    return plt_add2 (before, title);
+}
+
+int
+plt_add2 (int before, const char *title) {
     assert (before >= 0);
-    playlist_t *plt = plt_alloc (title);
-    plt_modified (plt);
 
     LOCK;
+    playlist_t *plt;
+    if (title) {
+        plt = plt_alloc (title);
+    }
+    else {
+        // generate a unique title: "New Playlist", "New Playlist (1)", ...
+        char name[100];
+        snprintf (name, sizeof (name), "%s", _ ("New Playlist"));
+        for (int idx = 1; _plt_title_exists (name); idx++) {
+            snprintf (name, sizeof (name), _ ("New Playlist (%d)"), idx);
+        }
+        plt = plt_alloc (name);
+    }
+    plt_modified (plt);
+
     playlist_t *p_before = NULL;
     playlist_t *p_after = _playlists_head;
 
@@ -1110,7 +1139,7 @@ plt_insert_file_int (
 
             playItem_t *it = pl_item_alloc_init (fname, NULL);
             pl_replace_meta (it, ":FILETYPE", "content");
-            after = plt_insert_item (addfiles_playlist ? addfiles_playlist : plt, after, it);
+            after = plt_insert_item (plt, after, it);
             pl_item_unref (it);
             if (callback_with_result) {
                 callback_with_result (DDB_INSERT_FILE_RESULT_SUCCESS, fname, user_data);
@@ -1854,6 +1883,7 @@ plt_insert_item (playlist_t *playlist, playItem_t *after, playItem_t *it) {
         }
     }
     it->in_playlist = 1;
+    it->added = playlist->files_adding;
 
     playlist->count[PL_MAIN]++;
 
@@ -1871,6 +1901,11 @@ plt_insert_item (playlist_t *playlist, playItem_t *after, playItem_t *it) {
     float dur = pl_get_item_duration (it);
     if (dur > 0) {
         playlist->totaltime += dur;
+    }
+
+    // the item may be inserted already selected (e.g. moved from another playlist, or copied)
+    if (it->selected) {
+        playlist->recalc_seltime = 1;
     }
 
     plt_modified (playlist);
@@ -1931,6 +1966,9 @@ pl_item_free (playItem_t *it) {
             pl_meta_free_values (it->meta);
             DB_metaInfo_t *m = it->meta;
             it->meta = m->next;
+            if (m->original_key) {
+                metacache_remove_string (m->original_key);
+            }
             free (m);
         }
 
@@ -3836,8 +3874,12 @@ plt_move_items (playlist_t *to, int iter, playlist_t *from, playItem_t *drop_bef
             if (drop_after == it) {
                 drop_after = it->prev[PL_MAIN];
             }
+            int was_added = it->added;
             plt_remove_item (from, it);
             plt_insert_item (to, drop_after, it);
+            if (to == from) {
+                it->added = was_added;
+            }
             pl_item_unref (it);
             drop_after = it;
             processed++;
@@ -4442,7 +4484,11 @@ plt_add_files_end (playlist_t *plt, int visibility) {
     }
     addfiles_playlist = NULL;
     messagepump_push (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+    plt_autosort (plt);
     plt->files_adding = 0;
+    for (playItem_t *it = plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
+        it->added = 0;
+    }
     pl_unlock ();
     ddb_fileadd_data_t d;
     memset (&d, 0, sizeof (d));
@@ -4452,8 +4498,6 @@ plt_add_files_end (playlist_t *plt, int visibility) {
         l->callback_end (&d, l->user_data);
     }
     background_job_decrement ();
-
-    plt_autosort (plt);
 }
 
 void

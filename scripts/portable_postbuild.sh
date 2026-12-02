@@ -1,12 +1,19 @@
 #!/bin/bash
 set -e
-set -x
+
+echo "portable_postbuild.sh for arch $ARCH..."
+
 VERSION=$(<"build_data/VERSION")
 OSTYPE=`uname -s`
 if [[ "$ARCH" == "i686" ]]; then
     echo arch: $ARCH
+    STATIC_DEPS=static-deps/lib-i686
 elif [[ "$ARCH" == "x86_64" ]]; then
     echo arch: $ARCH
+    STATIC_DEPS=static-deps/lib-x86-64
+elif [[ "$ARCH" == "aarch64" ]]; then
+    echo arch: $ARCH
+    STATIC_DEPS=static-deps/lib-aarch64
 else
     echo unknown arch $ARCH
     exit -1
@@ -103,6 +110,10 @@ cp ./icons/32x32/deadbeef.png $OUTDIR/
 # converter presets
 cp -r plugins/converter/convpresets $OUTDIR/plugins/
 
+# gtkui built-in ui layouts
+mkdir -p $OUTDIR/plugins/ui_layouts
+cp plugins/gtkui/ui_layouts/*.ddblayout $OUTDIR/plugins/ui_layouts/
+
 # sc68data
 cp -r plugins/sc68/.libs/in_sc68.so $OUTDIR/plugins/
 mkdir -p  $OUTDIR/plugins/data68/Replay
@@ -110,10 +121,10 @@ cp -r plugins/sc68/libsc68/file68/data68/Replay/*.bin $OUTDIR/plugins/data68/Rep
 
 # dynamic libs
 mkdir -p $OUTDIR/lib
-cp -r static-deps/lib-x86-64/lib/libBlocksRuntime.so* $OUTDIR/lib/
-cp -r static-deps/lib-x86-64/lib/libdispatch.so* $OUTDIR/lib/
-cp -r static-deps/lib-x86-64/lib/libcurl.so* $OUTDIR/lib/
-cp -r static-deps/lib-x86-64/lib/libmbed*.so* $OUTDIR/lib/
+cp -r $STATIC_DEPS/lib/libBlocksRuntime.so* $OUTDIR/lib/
+cp -r $STATIC_DEPS/lib/libdispatch.so* $OUTDIR/lib/
+cp -r $STATIC_DEPS/lib/libcurl.so* $OUTDIR/lib/
+cp -r $STATIC_DEPS/lib/libmbed*.so* $OUTDIR/lib/
 
 # translations
 mkdir -p $OUTDIR/locale

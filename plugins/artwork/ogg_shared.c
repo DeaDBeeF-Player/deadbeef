@@ -53,12 +53,53 @@ static const char key[] = "METADATA_BLOCK_PICTURE=";
 
 #define READ_BUF(buf, size)               \
     {                                     \
-        if (buffer_size < size)           \
+        if (buffer_size < 0 || (size_t)buffer_size < (size_t)(size)) \
             goto error; \
         memcpy (buf, buffer, size);       \
         buffer += size;                   \
         buffer_size -= size;              \
     }
+
+int
+ogg_artwork_comment_is_picture (const char *comment, int comment_length) {
+    const size_t key_length = sizeof (key) - 1;
+    if (comment_length < 0 || (size_t)comment_length <= key_length || strncasecmp (comment, key, key_length)) {
+        return 0;
+    }
+
+    // Decode only the beginning of the picture block, which has the picture type, and the mime type:
+    // 4 bytes picture type, 4 bytes mime type size, followed by the mime type string.
+    // The base64 text is cut at the multiple of 4 characters, so that it can be decoded on its own.
+    char prefix[257];
+    size_t prefix_length = (size_t)comment_length - key_length;
+    if (prefix_length > sizeof (prefix) - 1) {
+        prefix_length = sizeof (prefix) - 1;
+    }
+    prefix_length &= ~(size_t)3;
+    if (prefix_length < 16) {
+        return 0;
+    }
+    memcpy (prefix, comment + key_length, prefix_length);
+    prefix[prefix_length] = 0;
+
+    uint8_t decoded[sizeof (prefix)];
+    const int decoded_size = Base64decode ((char *)decoded, prefix);
+    if (decoded_size < 8) {
+        return 0;
+    }
+
+    const uint32_t mime_size = (uint32_t)decoded[4] << 24 | (uint32_t)decoded[5] << 16 | (uint32_t)decoded[6] << 8 | decoded[7];
+    if (mime_size >= 16 || 8 + mime_size > (uint32_t)decoded_size) {
+        return 0;
+    }
+
+    char mime_type[16];
+    memcpy (mime_type, decoded + 8, mime_size);
+    mime_type[mime_size] = 0;
+
+    return !strcasecmp (mime_type, "image/") || !strcasecmp (mime_type, "image/png")
+        || !strcasecmp (mime_type, "image/jpeg");
+}
 
 int
 ogg_parse_artwork_comment (const char *comment, int comment_length, ddb_cover_info_t *cover) {
@@ -89,9 +130,16 @@ ogg_parse_artwork_comment (const char *comment, int comment_length, ddb_cover_in
     uint8_t *buffer = decoded_blob;
     int buffer_size = decoded_size;
 
-    /*int32_t picture_type = */ READ_UINT32 ();
-    int32_t mime_size = READ_UINT32 ();
-    mime_type = calloc (1, mime_size + 1);
+    int32_t picture_type = READ_UINT32 ();
+    // The sizes are unsigned: a corrupt size must not become negative, and pass the bounds checks
+    uint32_t mime_size = READ_UINT32 ();
+    if (mime_size > (uint32_t)buffer_size) {
+        goto error;
+    }
+    mime_type = calloc (1, (size_t)mime_size + 1);
+    if (mime_type == NULL) {
+        goto error;
+    }
     READ_BUF (mime_type, mime_size);
     mime_type[mime_size] = 0;
 
@@ -103,8 +151,14 @@ ogg_parse_artwork_comment (const char *comment, int comment_length, ddb_cover_in
 
     free (mime_type);
     mime_type = NULL;
-    int32_t descr_size = READ_UINT32 ();
-    descr = calloc (1, descr_size + 1);
+    uint32_t descr_size = READ_UINT32 ();
+    if (descr_size > (uint32_t)buffer_size) {
+        goto error;
+    }
+    descr = calloc (1, (size_t)descr_size + 1);
+    if (descr == NULL) {
+        goto error;
+    }
     READ_BUF (descr, descr_size);
     descr[descr_size] = 0;
     free (descr);
@@ -114,11 +168,15 @@ ogg_parse_artwork_comment (const char *comment, int comment_length, ddb_cover_in
     /*uint32_t depth = */ READ_UINT32 ();
     /*uint32_t palette_size = */ READ_UINT32 ();
     uint32_t picture_data_len = READ_UINT32 ();
+    if (picture_data_len > (uint32_t)buffer_size) {
+        goto error; // truncated picture data
+    }
 
     cover->priv->blob_size = picture_data_len;
     cover->priv->blob_image_size = picture_data_len;
     cover->priv->blob = (char *)decoded_blob;
     cover->priv->blob_image_offset = buffer - decoded_blob;
+    cover->cover_type = artwork_cover_type_for_picture_type (picture_type);
     return 0;
 
 error:

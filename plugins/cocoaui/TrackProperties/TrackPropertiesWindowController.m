@@ -31,6 +31,7 @@
 #import "TrackPropertiesSingleLineFormatter.h"
 #import "TrackPropertiesWindowController.h"
 #include <deadbeef/deadbeef.h>
+#include "../../../plugins/artwork/artwork.h"
 #include "utf8.h"
 #include "trkproperties_shared.h"
 
@@ -46,6 +47,17 @@ extern DB_functions_t *deadbeef;
 
 @property (weak) IBOutlet NSView *metadataTableContainerView;
 @property (weak) IBOutlet NSView *propertiesTableContainerView;
+
+// artwork tab (created in code)
+@property (nonatomic) NSScrollView *artworkScrollView;
+@property (nonatomic) NSTableView *artworkTableView;
+@property (nonatomic) NSTextField *artworkMessageLabel;
+@property (nonatomic) NSProgressIndicator *artworkProgressIndicator;
+// Rows of the artwork table: dictionaries with @"name" and @"image" keys
+@property (nonatomic) NSArray<NSDictionary *> *artworkItems;
+@property (nonatomic) NSUInteger artworkGeneration;
+// Identifies the artwork queries of this window, so that they can be cancelled in bulk
+@property (nonatomic) int64_t artworkSourceId;
 
 @property (nonatomic) ddb_playlist_t *playlist;
 @property (nonatomic) ddb_action_context_t context;
@@ -153,6 +165,431 @@ extern DB_functions_t *deadbeef;
         [self.propertiesListViewController.view.topAnchor constraintEqualToAnchor:self.propertiesTableContainerView.topAnchor],
         [self.propertiesListViewController.view.bottomAnchor constraintEqualToAnchor:self.propertiesTableContainerView.bottomAnchor],
     ]];
+
+    [self setupArtworkTab];
+}
+
+#pragma mark - Artwork tab
+
+static void
+artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *cover);
+
+static ddb_artwork_plugin_t *
+artworkPlugin (void) {
+    return (ddb_artwork_plugin_t *)deadbeef->plug_get_for_id ("artwork2");
+}
+
+static void
+cancelArtworkQueries (int64_t sourceId) {
+    if (sourceId == 0) {
+        return;
+    }
+    ddb_artwork_plugin_t *plugin = artworkPlugin ();
+    if (plugin != NULL) {
+        plugin->cancel_queries_with_source_id (sourceId);
+    }
+}
+
+static NSString *const ArtworkNameColumnID = @"Name";
+static NSString *const ArtworkPictureColumnID = @"Picture";
+
+- (NSTabView *)findTabView {
+    for (NSView *view in self.window.contentView.subviews) {
+        if ([view isKindOfClass:NSTabView.class]) {
+            return (NSTabView *)view;
+        }
+    }
+    return nil;
+}
+
+- (void)setupArtworkTab {
+    // Without the artwork plugin (or with the one which can't list the embedded covers), the tab would be useless
+    ddb_artwork_plugin_t *plugin = artworkPlugin ();
+    if (plugin == NULL || plugin->plugin.plugin.version_minor < 1) {
+        return;
+    }
+
+    NSTabView *tabView = [self findTabView];
+    if (tabView == nil) {
+        return;
+    }
+
+    NSView *container = [[NSView alloc] initWithFrame:NSZeroRect];
+
+    NSTableView *tableView = [[NSTableView alloc] initWithFrame:NSZeroRect];
+    tableView.allowsMultipleSelection = NO;
+    tableView.allowsEmptySelection = YES;
+    tableView.rowHeight = 96;
+    tableView.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+
+    NSTableColumn *nameColumn = [[NSTableColumn alloc] initWithIdentifier:ArtworkNameColumnID];
+    nameColumn.title = @"Name";
+    nameColumn.width = 150;
+    nameColumn.minWidth = 40;
+    [tableView addTableColumn:nameColumn];
+
+    NSTableColumn *pictureColumn = [[NSTableColumn alloc] initWithIdentifier:ArtworkPictureColumnID];
+    pictureColumn.title = @"Picture";
+    pictureColumn.width = 280;
+    pictureColumn.minWidth = 40;
+    [tableView addTableColumn:pictureColumn];
+
+    tableView.dataSource = self;
+    tableView.delegate = self;
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSZeroRect];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+    scrollView.borderType = NSNoBorder;
+    scrollView.documentView = tableView;
+    scrollView.hidden = YES;
+    [container addSubview:scrollView];
+
+    NSTextField *label = [NSTextField wrappingLabelWithString:@""];
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    label.alignment = NSTextAlignmentCenter;
+    label.textColor = NSColor.secondaryLabelColor;
+    label.hidden = YES;
+    [container addSubview:label];
+
+    NSProgressIndicator *progressIndicator = [[NSProgressIndicator alloc] initWithFrame:NSZeroRect];
+    progressIndicator.translatesAutoresizingMaskIntoConstraints = NO;
+    progressIndicator.style = NSProgressIndicatorStyleSpinning;
+    progressIndicator.indeterminate = YES;
+    progressIndicator.displayedWhenStopped = NO;
+    [container addSubview:progressIndicator];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [progressIndicator.centerXAnchor constraintEqualToAnchor:container.centerXAnchor],
+        [progressIndicator.centerYAnchor constraintEqualToAnchor:container.centerYAnchor],
+        [scrollView.leadingAnchor constraintEqualToAnchor:container.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:container.trailingAnchor],
+        [scrollView.topAnchor constraintEqualToAnchor:container.topAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:container.bottomAnchor],
+        [label.centerXAnchor constraintEqualToAnchor:container.centerXAnchor],
+        [label.centerYAnchor constraintEqualToAnchor:container.centerYAnchor],
+        [label.leadingAnchor constraintGreaterThanOrEqualToAnchor:container.leadingAnchor constant:8],
+        [label.trailingAnchor constraintLessThanOrEqualToAnchor:container.trailingAnchor constant:-8],
+    ]];
+
+    NSTabViewItem *item = [[NSTabViewItem alloc] initWithIdentifier:@"3"];
+    item.label = @"Artwork";
+    item.view = container;
+    [tabView addTabViewItem:item];
+
+    self.artworkScrollView = scrollView;
+    self.artworkTableView = tableView;
+    self.artworkMessageLabel = label;
+    self.artworkProgressIndicator = progressIndicator;
+}
+
+static NSString *
+artworkNameForCoverType (ddb_artwork_cover_type_t coverType) {
+    switch (coverType) {
+    case DDB_ARTWORK_COVER_TYPE_OTHER:
+        return @"Other";
+    case DDB_ARTWORK_COVER_TYPE_FILE_ICON:
+        return @"File Icon (32x32 PNG)";
+    case DDB_ARTWORK_COVER_TYPE_OTHER_FILE_ICON:
+        return @"Other File Icon";
+    case DDB_ARTWORK_COVER_TYPE_FRONT:
+        return @"Front Cover";
+    case DDB_ARTWORK_COVER_TYPE_BACK:
+        return @"Back Cover";
+    case DDB_ARTWORK_COVER_TYPE_LEAFLET_PAGE:
+        return @"Leaflet Page";
+    case DDB_ARTWORK_COVER_TYPE_MEDIA:
+        return @"Media";
+    case DDB_ARTWORK_COVER_TYPE_LEAD_ARTIST:
+        return @"Lead Artist";
+    case DDB_ARTWORK_COVER_TYPE_ARTIST:
+        return @"Artist";
+    case DDB_ARTWORK_COVER_TYPE_CONDUCTOR:
+        return @"Conductor";
+    case DDB_ARTWORK_COVER_TYPE_BAND:
+        return @"Band / Orchestra";
+    case DDB_ARTWORK_COVER_TYPE_COMPOSER:
+        return @"Composer";
+    case DDB_ARTWORK_COVER_TYPE_LYRICIST:
+        return @"Lyricist";
+    case DDB_ARTWORK_COVER_TYPE_RECORDING_LOCATION:
+        return @"Recording Location";
+    case DDB_ARTWORK_COVER_TYPE_DURING_RECORDING:
+        return @"During Recording";
+    case DDB_ARTWORK_COVER_TYPE_DURING_PERFORMANCE:
+        return @"During Performance";
+    case DDB_ARTWORK_COVER_TYPE_VIDEO_SCREEN_CAPTURE:
+        return @"Video Screen Capture";
+    case DDB_ARTWORK_COVER_TYPE_BRIGHT_FISH:
+        return @"A Bright Coloured Fish";
+    case DDB_ARTWORK_COVER_TYPE_ILLUSTRATION:
+        return @"Illustration";
+    case DDB_ARTWORK_COVER_TYPE_BAND_LOGO:
+        return @"Band / Artist Logotype";
+    case DDB_ARTWORK_COVER_TYPE_PUBLISHER_LOGO:
+        return @"Publisher / Studio Logotype";
+    case DDB_ARTWORK_COVER_TYPE_DEFAULT:
+        break;
+    }
+    return @"Cover";
+}
+
+// Shows either the message (if non-nil) or the table with the artwork (if there are items to show).
+- (void)showArtworkMessage:(NSString *)message {
+    [self.artworkProgressIndicator stopAnimation:nil];
+    self.artworkMessageLabel.stringValue = message ?: @"";
+    self.artworkMessageLabel.hidden = message == nil;
+    self.artworkScrollView.hidden = message != nil || self.artworkItems.count == 0;
+    [self.artworkTableView reloadData];
+}
+
+- (void)requestArtworkForTrack:(DB_playItem_t *)track
+                        plugin:(ddb_artwork_plugin_t *)plugin
+                    coverIndex:(int)coverIndex
+                         flags:(uint32_t)flags
+                    completion:(void (^)(NSImage *image, ddb_artwork_cover_type_t coverType))completion {
+    ddb_cover_query_t *query = calloc (1, sizeof (ddb_cover_query_t));
+    query->_size = sizeof (ddb_cover_query_t);
+    query->track = track;
+    query->flags = flags;
+    query->source_id = self.artworkSourceId;
+    query->cover_index = coverIndex;
+    deadbeef->pl_item_ref (track);
+    query->user_data = (void *)CFBridgingRetain (completion);
+    plugin->cover_get (query, artwork_cover_callback);
+}
+
+// Cancels the queued artwork queries, and makes the results of the running ones to be ignored.
+// The queries which are already being processed by the artwork plugin can't be interrupted.
+- (void)cancelArtworkLoading {
+    self.artworkGeneration++;
+    cancelArtworkQueries (self.artworkSourceId);
+    [self.artworkProgressIndicator stopAnimation:nil];
+}
+
+- (void)windowWillClose:(NSNotification *)notification {
+    [self cancelArtworkLoading];
+}
+
+- (void)dealloc {
+    cancelArtworkQueries (_artworkSourceId);
+}
+
+- (void)reloadArtwork {
+    if (self.artworkTableView == nil) {
+        return;
+    }
+
+    // Cancel and invalidate any pending load
+    [self cancelArtworkLoading];
+    self.artworkItems = nil;
+
+    int numtracks = self.metadataListViewController.numtracks;
+    if (numtracks > 1) {
+        [self showArtworkMessage:@"Artwork can't be shown for multiple tracks. Select a single track."];
+        return;
+    }
+
+    ddb_artwork_plugin_t *plugin = artworkPlugin ();
+    if (numtracks != 1 || plugin == NULL) {
+        [self showArtworkMessage:@"No artwork found."];
+        return;
+    }
+
+    if (self.artworkSourceId == 0) {
+        self.artworkSourceId = plugin->allocate_source_id ();
+    }
+
+    // Loading: show the progress indicator until all the results arrive
+    self.artworkMessageLabel.hidden = YES;
+    self.artworkScrollView.hidden = YES;
+    [self.artworkTableView reloadData];
+    [self.artworkProgressIndicator startAnimation:nil];
+
+    DB_playItem_t *track = self.metadataListViewController.tracks[0];
+    NSUInteger generation = self.artworkGeneration;
+    __weak TrackPropertiesWindowController *weakSelf = self;
+
+    // Counting the covers reads the file, so it's done in the background.
+    // The track is referenced, because the track list can be replaced in the meantime.
+    deadbeef->pl_item_ref (track);
+    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        int count = 0;
+        if (plugin->plugin.plugin.version_minor >= 1) {
+            count = plugin->cover_count_in_track (track);
+        }
+
+        dispatch_async (dispatch_get_main_queue (), ^{
+            TrackPropertiesWindowController *strongSelf = weakSelf;
+            if (strongSelf != nil && strongSelf.artworkGeneration == generation) {
+                [strongSelf requestArtworkForTrack:track plugin:plugin coverCount:count generation:generation];
+            }
+            // the queries hold their own references
+            deadbeef->pl_item_unref (track);
+        });
+    });
+}
+
+// Loads every cover embedded in the file (@c count of them), one query per cover.
+// Only the covers embedded in the file are shown: the queries don't search local folders or online services,
+// and don't use the cache, so that the images are returned in memory.
+- (void)requestArtworkForTrack:(DB_playItem_t *)track
+                        plugin:(ddb_artwork_plugin_t *)plugin
+                    coverCount:(int)count
+                    generation:(NSUInteger)generation {
+    __weak TrackPropertiesWindowController *weakSelf = self;
+    if (count <= 0) {
+        [self showArtworkMessage:@"No artwork found."];
+        return;
+    }
+    NSUInteger numRequests = count;
+
+    // Accessed on the main thread only
+    NSMutableArray *results = [NSMutableArray new];
+    for (NSUInteger i = 0; i < numRequests; i++) {
+        [results addObject:NSNull.null];
+    }
+    __block NSUInteger pending = numRequests;
+
+    for (NSUInteger i = 0; i < numRequests; i++) {
+        void (^completion)(NSImage *, ddb_artwork_cover_type_t) = ^(NSImage *image, ddb_artwork_cover_type_t coverType) {
+            TrackPropertiesWindowController *strongSelf = weakSelf;
+            if (strongSelf == nil || strongSelf.artworkGeneration != generation) {
+                return;
+            }
+            if (image != nil) {
+                results[i] = @{ @"name": artworkNameForCoverType (coverType), @"image": image };
+            }
+            pending--;
+            if (pending != 0) {
+                return;
+            }
+
+            NSMutableArray<NSDictionary *> *items = [NSMutableArray new];
+            for (id result in results) {
+                if (result != NSNull.null) {
+                    [items addObject:result];
+                }
+            }
+            strongSelf.artworkItems = items;
+            [strongSelf showArtworkMessage:items.count != 0 ? nil : @"No artwork found."];
+        };
+
+        [self requestArtworkForTrack:track
+                              plugin:plugin
+                          coverIndex:(int)i
+                               flags:DDB_ARTWORK_FLAG_ONLY_EMBEDDED
+                                   | DDB_ARTWORK_FLAG_USE_COVER_INDEX
+                                   | DDB_ARTWORK_FLAG_SKIP_CACHE
+                          completion:completion];
+    }
+}
+
+// Called by the artwork plugin on a non-main thread.
+static void
+artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *cover) {
+    void (^completion)(NSImage *, ddb_artwork_cover_type_t) =
+        (void (^)(NSImage *, ddb_artwork_cover_type_t))CFBridgingRelease (query->user_data);
+    BOOL cancelled = (query->flags & DDB_ARTWORK_FLAG_CANCELLED) != 0;
+    NSString *path = nil;
+    NSData *memoryData = nil;
+    ddb_artwork_cover_type_t coverType = DDB_ARTWORK_COVER_TYPE_DEFAULT;
+    if (!cancelled && error == 0 && cover != NULL && cover->cover_found) {
+        // cover_type, image_data and image_data_size were added in API 2.1
+        if (cover->image_filename != NULL) {
+            path = @(cover->image_filename);
+        }
+        else if (
+            cover->_size >= offsetof (ddb_cover_info_t, image_data_size) + sizeof (cover->image_data_size)
+            && cover->image_data != NULL) {
+            // the covers loaded with DDB_ARTWORK_FLAG_SKIP_CACHE are in memory
+            memoryData = [NSData dataWithBytes:cover->image_data length:cover->image_data_size];
+        }
+        if (cover->_size >= offsetof (ddb_cover_info_t, cover_type) + sizeof (cover->cover_type)) {
+            coverType = cover->cover_type;
+        }
+    }
+    deadbeef->pl_item_unref (query->track);
+    free (query);
+
+    // Load the image in the background, and release the cover only after that
+    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        NSImage *image = nil;
+        NSData *data = memoryData;
+        if (path != nil) {
+            data = [NSData dataWithContentsOfFile:path];
+        }
+        if (data != nil) {
+            image = [[NSImage alloc] initWithData:data];
+        }
+        if (cover != NULL) {
+            ddb_artwork_plugin_t *plugin = artworkPlugin ();
+            if (plugin != NULL) {
+                plugin->cover_info_release (cover);
+            }
+        }
+        dispatch_async (dispatch_get_main_queue (), ^{
+            completion (cancelled ? nil : image, coverType);
+        });
+    });
+}
+
+#pragma mark - NSTableViewDataSource / NSTableViewDelegate (artwork table)
+
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+    if (tableView != self.artworkTableView) {
+        return 0;
+    }
+    return self.artworkItems.count;
+}
+
+- (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
+    if (tableView != self.artworkTableView) {
+        return nil;
+    }
+
+    NSTableCellView *cell = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
+    if (cell == nil) {
+        cell = [[NSTableCellView alloc] initWithFrame:NSZeroRect];
+        cell.identifier = tableColumn.identifier;
+
+        if ([tableColumn.identifier isEqualToString:ArtworkPictureColumnID]) {
+            NSImageView *imageView = [NSImageView new];
+            imageView.translatesAutoresizingMaskIntoConstraints = NO;
+            imageView.imageScaling = NSImageScaleProportionallyUpOrDown;
+            imageView.imageAlignment = NSImageAlignLeft;
+            [cell addSubview:imageView];
+            cell.imageView = imageView;
+            [NSLayoutConstraint activateConstraints:@[
+                [imageView.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:2],
+                [imageView.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-2],
+                [imageView.topAnchor constraintEqualToAnchor:cell.topAnchor constant:2],
+                [imageView.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-2],
+            ]];
+        }
+        else {
+            NSTextField *textField = [NSTextField labelWithString:@""];
+            textField.translatesAutoresizingMaskIntoConstraints = NO;
+            textField.lineBreakMode = NSLineBreakByTruncatingTail;
+            [cell addSubview:textField];
+            cell.textField = textField;
+            [NSLayoutConstraint activateConstraints:@[
+                [textField.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:2],
+                [textField.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-2],
+                [textField.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor],
+            ]];
+        }
+    }
+
+    NSDictionary *item = self.artworkItems[row];
+    if ([tableColumn.identifier isEqualToString:ArtworkPictureColumnID]) {
+        cell.imageView.image = item[@"image"];
+    }
+    else {
+        cell.textField.stringValue = item[@"name"];
+    }
+    return cell;
 }
 
 - (void)reloadContent {
@@ -188,6 +625,8 @@ extern DB_functions_t *deadbeef;
     if (self.filename) {
         self.filename.stringValue = fname;
     }
+
+    [self reloadArtwork];
 }
 
 - (NSSet<NSString *> *)specialFields {

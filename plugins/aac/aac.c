@@ -123,8 +123,11 @@ aac_open (uint32_t hints) {
     return (DB_fileinfo_t *)info;
 }
 
+static const char *
+_aac_profile_name (unsigned object_type);
+
 static int64_t
-parse_aac_stream(DB_FILE *fp, int *psamplerate, int *pchannels, float *pduration, int64_t *ptotalsamples)
+parse_aac_stream(DB_FILE *fp, int *psamplerate, int *pchannels, float *pduration, int64_t *ptotalsamples, const char **pprofile)
 {
     size_t framepos = deadbeef->ftell (fp);
     int64_t firstframepos = -1;
@@ -175,6 +178,10 @@ parse_aac_stream(DB_FILE *fp, int *psamplerate, int *pchannels, float *pduration
             }
             if (firstframepos == -1) {
                 firstframepos = framepos;
+                // ADTS profile is the object type minus 1
+                if (pprofile) {
+                    *pprofile = _aac_profile_name (((buf[2] & 0xC0) >> 6) + 1);
+                }
             }
 //            if (fp->vfs->streaming) {
 //                *psamplerate = stream_sr;
@@ -217,7 +224,7 @@ parse_aac_stream(DB_FILE *fp, int *psamplerate, int *pchannels, float *pduration
 
 // returns -1 for error, 0 for aac
 static int
-aac_probe (DB_FILE *fp, float *duration, int *samplerate, int *channels, int64_t *totalsamples) {
+aac_probe (DB_FILE *fp, float *duration, int *samplerate, int *channels, int64_t *totalsamples, const char **profile) {
     deadbeef->rewind (fp);
     if (!fp->vfs->is_streaming ()) {
         int skip = deadbeef->junk_get_leading_size (fp);
@@ -226,10 +233,70 @@ aac_probe (DB_FILE *fp, float *duration, int *samplerate, int *channels, int64_t
         }
     }
 
-    if (parse_aac_stream (fp, samplerate, channels, duration, totalsamples) == -1) {
+    if (parse_aac_stream (fp, samplerate, channels, duration, totalsamples, profile) == -1) {
         return -1;
     }
     return 0;
+}
+
+// Returns the profile name for an MPEG-4 audio object type, or NULL if unknown.
+static const char *
+_aac_profile_name (unsigned object_type) {
+    switch (object_type) {
+    case 1:
+        return "AAC Main";
+    case 2:
+        return "AAC LC";
+    case 3:
+        return "AAC SSR";
+    case 4:
+        return "AAC LTP";
+    case 5:
+        return "HE-AAC";
+    case 17:
+        return "ER AAC LC";
+    case 19:
+        return "ER AAC LTP";
+    case 23:
+        return "ER AAC LD";
+    case 29:
+        return "HE-AAC v2";
+    case 39:
+        return "ER AAC ELD";
+    case 42:
+        return "USAC";
+    }
+    return NULL;
+}
+
+// Returns the AAC profile name for the esds atom, or NULL if unknown.
+// Only explicitly signalled profiles are detected, implicit HE-AAC (SBR/PS signalled as LC) is reported as LC.
+static const char *
+_mp4_aac_profile (const mp4p_esds_t *esds) {
+    unsigned object_type = 0;
+    if (esds->asc && esds->asc_size >= 1) {
+        const uint8_t *asc = (const uint8_t *)esds->asc;
+        object_type = asc[0] >> 3;
+        if (object_type == 31 && esds->asc_size >= 2) {
+            object_type = 32 + (((asc[0] & 0x7) << 3) | (asc[1] >> 5));
+        }
+    }
+    else {
+        // fall back to the MPEG-2 object type indication
+        switch (esds->dc_audiotype) {
+        case 0x66:
+            object_type = 1;
+            break;
+        case 0x67:
+            object_type = 2;
+            break;
+        case 0x68:
+            object_type = 3;
+            break;
+        }
+    }
+
+    return _aac_profile_name (object_type);
 }
 
 static int
@@ -260,7 +327,7 @@ aac_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 
     info->mp4reader.ptrhandle = info->file;
     mp4_init_ddb_file_callbacks (&info->mp4reader);
-    info->mp4file = mp4p_open(&info->mp4reader);
+    info->mp4file = mp4p_open_ex (&info->mp4reader, MP4P_OPEN_PLAYBACK_ONLY);
 
     int64_t totalsamples = -1;
     float duration = -1;
@@ -314,6 +381,11 @@ aac_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 
         _info->fmt.samplerate = samplerate;
         _info->fmt.channels = channels;
+
+        const char *profile = _mp4_aac_profile (esds);
+        if (profile) {
+            deadbeef->pl_replace_meta (it, ":CODEC_PROFILE", profile);
+        }
     }
     else if (info->mp4file) {
         return -1; // mp4 but not aac
@@ -321,6 +393,7 @@ aac_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     else {
         int samplerate = -1;
         int channels = -1;
+        const char *profile = NULL;
         int64_t offs;
         if (!info->file->vfs->is_streaming ()) {
             if (info->junk >= 0) {
@@ -329,10 +402,10 @@ aac_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
             else {
                 deadbeef->rewind (info->file);
             }
-            offs = parse_aac_stream (info->file, &samplerate, &channels, &duration, &totalsamples);
+            offs = parse_aac_stream (info->file, &samplerate, &channels, &duration, &totalsamples, &profile);
         }
         else {
-            offs = parse_aac_stream (info->file, &samplerate, &channels, &duration, NULL);
+            offs = parse_aac_stream (info->file, &samplerate, &channels, &duration, NULL, &profile);
         }
         if (offs == -1) {
             return -1;
@@ -368,6 +441,9 @@ aac_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
         }
         _info->fmt.samplerate = usamplerate;
         _info->fmt.channels = uchannels;
+        if (profile) {
+            deadbeef->pl_replace_meta (it, ":CODEC_PROFILE", profile);
+        }
     }
 
     _info->fmt.bps = 16;
@@ -761,143 +837,6 @@ aac_seek (DB_fileinfo_t *_info, float t) {
     return aac_seek_sample64 (_info, (float)((double)t * (int64_t)_info->fmt.samplerate));
 }
 
-typedef struct {
-    char *title;
-    int64_t startsample;
-    int64_t endsample;
-} aac_chapter_t;
-
-static aac_chapter_t *
-aac_load_itunes_chapters (aac_info_t *info, mp4p_chap_t *chap, /* out */ int *num_chapters, int samplerate) {
-    *num_chapters = 0;
-
-    mp4p_atom_t *mp4 = info->mp4file;
-
-    for (int i = 0; i < chap->number_of_entries; i++)
-    {
-        mp4p_atom_t *text_atom = NULL;
-        mp4p_atom_t *trak_atom = mp4p_atom_find(mp4, "moov/trak");
-        while (trak_atom) {
-            text_atom = NULL;
-            if (!mp4p_atom_type_compare(trak_atom, "trak") && mp4p_trak_has_chapters(trak_atom)) {
-                text_atom = mp4p_atom_find(trak_atom, "trak/mdia/minf/stbl/stsd/text");
-                mp4p_atom_t *tkhd_atom = mp4p_atom_find(trak_atom, "trak/tkhd");
-                if (text_atom && tkhd_atom) {
-                    mp4p_tkhd_t *tkhd = tkhd_atom->data;
-                    if (tkhd->track_id == chap->entries[i]) {
-                        break;
-                    }
-                }
-            }
-            trak_atom = trak_atom->next;
-        }
-
-        if (!text_atom) {
-            continue;
-        }
-
-        mp4p_atom_t *stts_atom = mp4p_atom_find(trak_atom, "trak/mdia/minf/stbl/stts");
-        mp4p_atom_t *mdhd_atom = mp4p_atom_find(trak_atom, "trak/mdia/mdhd");
-        mp4p_atom_t *stbl_atom = mp4p_atom_find(trak_atom, "trak/mdia/minf/stbl");
-        mp4p_atom_t *stsz_atom = mp4p_atom_find(stbl_atom, "stbl/stsz");
-        if (stts_atom == NULL || mdhd_atom == NULL || stbl_atom == NULL || stsz_atom == NULL) {
-            return NULL;
-        }
-
-        mp4p_mdhd_t *mdhd = mdhd_atom->data;
-        mp4p_stsz_t *stsz = stsz_atom->data;
-
-        if (mdhd->time_scale == 0) {
-            return NULL;
-        }
-
-        aac_chapter_t *chapters = calloc (stsz->number_of_entries, sizeof (aac_chapter_t));
-        *num_chapters = 0;
-
-        int64_t curr_sample = 0;
-        for (int sample = 0; sample < stsz->number_of_entries; sample++)
-        {
-            unsigned char *buffer = NULL;
-
-            uint64_t offs = mp4p_sample_offset (stbl_atom, sample);
-            uint32_t size = mp4p_sample_size (stbl_atom, sample);
-
-            buffer = malloc (size);
-            deadbeef->fseek (info->file, offs+info->junk, SEEK_SET);
-            if (size != deadbeef->fread (buffer, 1, size, info->file)) {
-                free (buffer);
-                continue;
-            }
-            int len = (buffer[0] << 8) | buffer[1];
-            len = min (len, size - 2);
-            if (len > 0) {
-                chapters[*num_chapters].title = strndup ((const char *)&buffer[2], len);
-            }
-            chapters[*num_chapters].startsample = (int)curr_sample;
-            uint64_t samplecount = mp4p_stts_sample_duration(stts_atom, sample) / mdhd->time_scale * samplerate;
-            curr_sample += samplecount;
-            chapters[*num_chapters].endsample = (int)curr_sample - 1;
-            free (buffer);
-            (*num_chapters)++;
-        }
-        return chapters;
-    }
-    return NULL;
-}
-
-static DB_playItem_t *
-aac_insert_with_chapters (ddb_playlist_t *plt, DB_playItem_t *after, DB_playItem_t *origin, aac_chapter_t *chapters, int num_chapters, int64_t totalsamples, int samplerate) {
-    deadbeef->pl_lock ();
-    DB_playItem_t *ins = after;
-    for (int i = 0; i < num_chapters; i++) {
-        const char *uri = deadbeef->pl_find_meta_raw (origin, ":URI");
-        const char *dec = deadbeef->pl_find_meta_raw (origin, ":DECODER");
-        const char *ftype= "MP4 AAC";//pl_find_meta_raw (origin, ":FILETYPE");
-
-        DB_playItem_t *it = deadbeef->pl_item_alloc_init (uri, dec);
-        deadbeef->pl_set_meta_int (it, ":TRACKNUM", i);
-        deadbeef->pl_set_meta_int (it, "TRACK", i);
-        // poor-man utf8 check
-        if (!chapters[i].title || deadbeef->junk_detect_charset (chapters[i].title)) {
-            char s[1000];
-            snprintf (s, sizeof (s), "chapter %d", i+1);
-            deadbeef->pl_add_meta (it, "title", s);
-        }
-        else {
-            deadbeef->pl_add_meta (it, "title", chapters[i].title);
-        }
-        deadbeef->pl_item_set_startsample (it, chapters[i].startsample);
-        deadbeef->pl_item_set_endsample (it, chapters[i].endsample);
-        deadbeef->pl_replace_meta (it, ":FILETYPE", ftype);
-        float duration = (float)(chapters[i].endsample - chapters[i].startsample + 1) / samplerate;
-        deadbeef->plt_set_item_duration (plt, it, duration);
-        after = deadbeef->plt_insert_item (plt, after, it);
-        deadbeef->pl_item_unref (it);
-    }
-    deadbeef->pl_item_ref (after);
-    
-    DB_playItem_t *first = deadbeef->pl_get_next (ins, PL_MAIN);
-    
-    if (!first) {
-        first = deadbeef->plt_get_first (plt, PL_MAIN);
-    }
-
-    if (!first) {
-        deadbeef->pl_unlock ();
-        return NULL;
-    }
-    // copy metadata from embedded tags
-    uint32_t f = deadbeef->pl_get_item_flags (origin);
-    f |= DDB_IS_SUBTRACK;
-    deadbeef->pl_set_item_flags (origin, f);
-    deadbeef->pl_items_copy_junk (origin, first, after);
-    deadbeef->pl_item_unref (first);
-
-    deadbeef->pl_unlock ();
-    return after;
-}
-
-
 static int
 _mp4_insert(DB_playItem_t **after, const char *fname, DB_FILE *fp, ddb_playlist_t *plt) {
     mp4p_atom_t *mp4 = NULL;
@@ -995,28 +934,19 @@ _mp4_insert(DB_playItem_t **after, const char *fname, DB_FILE *fp, ddb_playlist_
     int br = (int)roundf(fsize / duration * 8 / 1000);
     snprintf (s, sizeof (s), "%d", br);
     deadbeef->pl_add_meta (it, ":BITRATE", s);
+    const char *profile = _mp4_aac_profile (esds);
+    if (profile) {
+        deadbeef->pl_add_meta (it, ":CODEC_PROFILE", profile);
+    }
 
     int num_chapters = 0;
-    aac_chapter_t *chapters = NULL;
-
-    mp4p_atom_t *chap_atom = mp4p_atom_find(info.trak, "trak/tref/chap");
-    if (chap_atom) {
-        mp4p_chap_t *chap = chap_atom->data;
-        if (chap->number_of_entries > 0) {
-            chapters = aac_load_itunes_chapters (&info, chap, &num_chapters, info.info.fmt.samplerate);
-        }
-    }
+    mp4_chapter_t *chapters = mp4_load_chapters (info.mp4file, info.trak, fp, info.junk, info.info.fmt.samplerate, &num_chapters);
 
     // embedded chapters
     deadbeef->pl_lock (); // FIXME: the lock can be eliminated, if subtracks are first appended "locally", and only appended to the real playlist at the end
     if (chapters && num_chapters > 0) {
-        DB_playItem_t *cue = aac_insert_with_chapters (plt, *after, it, chapters, num_chapters, totalsamples, info.info.fmt.samplerate);
-        for (int n = 0; n < num_chapters; n++) {
-            if (chapters[n].title) {
-                free (chapters[n].title);
-            }
-        }
-        free (chapters);
+        DB_playItem_t *cue = mp4_insert_with_chapters (plt, *after, it, chapters, num_chapters, ftype, info.info.fmt.samplerate);
+        mp4_chapters_free (chapters, num_chapters);
         chapters = NULL;
         if (cue) {
             mp4p_atom_free_list(info.mp4file);
@@ -1027,7 +957,7 @@ _mp4_insert(DB_playItem_t **after, const char *fname, DB_FILE *fp, ddb_playlist_
             return 0;
         }
     }
-    free (chapters);
+    mp4_chapters_free (chapters, num_chapters);
     chapters = NULL;
     deadbeef->pl_unlock ();
 
@@ -1087,7 +1017,8 @@ aac_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     int channels = 0;
     float duration = -1;
     int64_t totalsamples = 0;
-    int res = aac_probe (fp, &duration, &samplerate, &channels, &totalsamples);
+    const char *profile = NULL;
+    int res = aac_probe (fp, &duration, &samplerate, &channels, &totalsamples, &profile);
     if (res == -1) {
         deadbeef->fclose (fp);
         return NULL;
@@ -1117,6 +1048,9 @@ aac_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
         int br = (int)roundf(fsize / duration * 8 / 1000);
         snprintf (s, sizeof (s), "%d", br);
         deadbeef->pl_add_meta (it, ":BITRATE", s);
+        if (profile) {
+            deadbeef->pl_add_meta (it, ":CODEC_PROFILE", profile);
+        }
         // embedded cue
         deadbeef->pl_lock ();
         const char *cuesheet = deadbeef->pl_find_meta (it, "cuesheet");

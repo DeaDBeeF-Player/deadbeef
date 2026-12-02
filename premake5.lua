@@ -877,6 +877,7 @@ project "ddb_gui_GTK2"
     "plugins/gtkui/covermanager/*.c",
     "plugins/gtkui/playlist/*.c",
     "plugins/gtkui/scriptable/*.c",
+    "plugins/gtkui/widgets/*.c",
     "shared/eqpreset.c",
     "shared/trkproperties_shared.c",
     "shared/analyzer/analyzer.c",
@@ -909,6 +910,7 @@ project "ddb_gui_GTK3"
     "plugins/gtkui/covermanager/*.c",
     "plugins/gtkui/playlist/*.c",
     "plugins/gtkui/scriptable/*.c",
+    "plugins/gtkui/widgets/*.c",
     "shared/eqpreset.c",
     "shared/trkproperties_shared.c",
     "shared/analyzer/analyzer.c",
@@ -1328,6 +1330,8 @@ project "resources"
       "cp pixmaps/*.png bin/%{cfg.buildcfg}/pixmaps/",
       "mkdir -p bin/%{cfg.buildcfg}/plugins/convpresets",
       "cp -r plugins/converter/convpresets bin/%{cfg.buildcfg}/plugins/",
+      "mkdir -p bin/%{cfg.buildcfg}/plugins/ui_layouts",
+      "cp plugins/gtkui/ui_layouts/*.ddblayout bin/%{cfg.buildcfg}/plugins/ui_layouts/",
     }
     buildoutputs {'%{file.directory}/%{file.basename}.c_fake'}
 

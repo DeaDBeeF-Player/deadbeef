@@ -8,11 +8,15 @@
 
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/common.h>
+#include "conf.h"
+#include "logger.h"
 #include "messagepump.h"
 #include "plmeta.h"
 #include "pltmeta.h"
 #include "plugins.h"
 #include "sort.h"
+#include <string.h>
+#include <string>
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
@@ -134,6 +138,218 @@ TEST(PlaylistTests, test_PlaylistAutosort) {
     plt_unref(plt);
 }
 
+class PlaylistAutosortTests: public ::testing::Test {
+protected:
+    playlist_t *plt;
+
+    void SetUp() override {
+        messagepump_init();
+        plt = plt_alloc("test");
+        plt_add_meta(plt, "autosort_mode", "tf");
+        plt_add_meta(plt, "autosort_tf", "%path%");
+        plt_set_meta_int(plt, "autosort_ascending", 1);
+        appendTrack(plt, "/music/D");
+        appendTrack(plt, "/music/B");
+    }
+
+    void TearDown() override {
+        plt_unref(plt);
+    }
+
+    void appendTrack(playlist_t *playlist, const char *path) {
+        playItem_t *it = pl_item_alloc();
+        pl_add_meta(it, ":URI", path);
+        plt_insert_item(playlist, playlist->tail[PL_MAIN], it);
+        pl_item_unref(it);
+    }
+
+    std::string order() {
+        std::string result;
+        for (playItem_t *it = plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
+            result += strrchr(pl_find_meta_raw(it, ":URI"), '/')[1];
+        }
+        return result;
+    }
+};
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortOffByDefault_PreservesInsertionOrder) {
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DBCA", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortDisabled_PreservesInsertionOrder) {
+    plt_set_meta_int(plt, "autosort_enabled", 0);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DBCA", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortEnabled_SortsOnlyAddedTracks) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DBAC", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_DescendingAutosort_SortsOnlyAddedTracks) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    plt_set_meta_int(plt, "autosort_ascending", 0);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/A");
+    appendTrack(plt, "/music/C");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DBCA", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_MoveIncomingItemsDuringAddition_SortsIncomingTracks) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    playlist_t *incoming = plt_alloc("incoming");
+    appendTrack(incoming, "/music/C");
+    appendTrack(incoming, "/music/A");
+    plt_move_all_items(plt, incoming, plt->tail[PL_MAIN]);
+    plt_add_files_end(plt, 0);
+    plt_unref(incoming);
+
+    EXPECT_EQ("DBAC", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_MoveExistingTrackDuringAddition_DoesNotIncludeItInAutosort) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    uint32_t indices[] = {0};
+    plt_move_items(plt, PL_MAIN, plt, NULL, indices, 1);
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("BDAC", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_MoveItems_AutosortEnabled_DoesNotSortPlaylist) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    appendTrack(plt, "/music/C");
+    uint32_t indices[] = {1};
+    plt_move_items(plt, PL_MAIN, plt, NULL, indices, 1);
+
+    EXPECT_EQ("DCB", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_AfterPreviousAddition_SortsOnlyLatestBatch) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/F");
+    appendTrack(plt, "/music/0");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DBAC0F", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_Autosort_AfterAddition_SortsEntirePlaylist) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+
+    plt_autosort(plt);
+
+    EXPECT_EQ("ABCD", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_ExplicitSort_DuringAddition_SortsEntirePlaylist) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+
+    plt_sort_v2(plt, PL_MAIN, -1, "%path%", DDB_SORT_DESCENDING);
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DCBA", order());
+}
+
+TEST(PlaylistTests, test_MoveSelectedItemsToAnotherPlaylist_SelectionPlaybackTimeIsPreserved) {
+    messagepump_init();
+
+    playlist_t *from = plt_alloc("from");
+    playlist_t *to = plt_alloc("to");
+
+    playItem_t *it_A = pl_item_alloc();
+    playItem_t *it_B = pl_item_alloc();
+
+    playItem_t *tail = plt_insert_item(from, NULL, it_A);
+    plt_set_item_duration(from, it_A, 10);
+    tail = plt_insert_item(from, tail, it_B);
+    plt_set_item_duration(from, it_B, 20);
+
+    plt_select_all(from);
+    EXPECT_EQ(30, plt_get_selection_playback_time(from));
+    EXPECT_EQ(0, plt_get_selection_playback_time(to));
+
+    uint32_t indexes[] = {0, 1};
+    plt_move_items(to, PL_MAIN, from, NULL, indexes, 2);
+
+    EXPECT_EQ(0, plt_get_selection_playback_time(from));
+    EXPECT_EQ(30, plt_get_selection_playback_time(to));
+
+    pl_item_unref(it_A);
+    pl_item_unref(it_B);
+
+    plt_unref(from);
+    plt_unref(to);
+}
+
+class PlaylistAddFilesTests: public ::testing::Test {
+protected:
+    void SetUp() override {
+        ddb_logger_init ();
+        conf_init ();
+        conf_enable_saving (0);
+    }
+
+    void TearDown() override {
+        conf_free ();
+        ddb_logger_free ();
+    }
+};
+
+TEST_F(PlaylistAddFilesTests, test_InsertStreamUrlWhileAddingFiles_GoesToTargetPlaylistNotAddFilesPlaylist) {
+    messagepump_init();
+
+    playlist_t *curr = plt_alloc("curr");
+    playlist_t *scratch = plt_alloc("scratch");
+
+    EXPECT_EQ(0, plt_add_files_begin(curr, 0));
+
+    int abort = 0;
+    playItem_t *it = plt_insert_file2(0, scratch, NULL, "http://example.com/stream", &abort, NULL, NULL);
+    EXPECT_NE(nullptr, it);
+
+    plt_add_files_end(curr, 0);
+
+    EXPECT_EQ(1, plt_get_item_count(scratch, PL_MAIN));
+    EXPECT_EQ(0, plt_get_item_count(curr, PL_MAIN));
+
+    plt_unref(scratch);
+    plt_unref(curr);
+}
+
 TEST (PlaylistTests, test_LoadDBPLWithRelativepaths) {
     using ::testing::StartsWith;
     ddb_playlist_t *plt = deadbeef->plt_alloc ("test");
@@ -252,4 +468,77 @@ TEST(PlaylistTests, test_IsRelativePathWin32_RelativeWithFoldersPath_True) {
 TEST(PlaylistTests, test_IsRelativePathWin32_WeirdPath_True) {
     int res = is_relative_path_win32 ("something:something");
     EXPECT_TRUE(res);
+}
+
+class PlaylistAddTests: public ::testing::Test {
+protected:
+    void SetUp() override {
+        ddb_logger_init ();
+        conf_init ();
+        conf_enable_saving (0);
+        messagepump_init ();
+        // plt_remove never removes the last remaining playlist, make sure there's one to keep
+        if (plt_get_count () == 0) {
+            plt_add2 (0, "Baseline");
+        }
+        _initialCount = plt_get_count ();
+    }
+
+    void TearDown() override {
+        // remove all playlists added by the test
+        while (plt_get_count () > _initialCount) {
+            int count = plt_get_count ();
+            plt_remove (count - 1);
+            if (plt_get_count () == count) {
+                break;
+            }
+        }
+        conf_free ();
+        ddb_logger_free ();
+    }
+
+    int _initialCount = 0;
+
+    static std::string
+    TitleAt (int idx) {
+        playlist_t *plt = plt_get_for_idx (idx);
+        char title[100];
+        plt_get_title (plt, title, sizeof (title));
+        plt_unref (plt);
+        return title;
+    }
+};
+
+TEST_F(PlaylistAddTests, test_AddWithTitle_UsesTitleAsIs) {
+    int idx = plt_add2 (plt_get_count (), "My Playlist");
+    EXPECT_EQ ("My Playlist", TitleAt (idx));
+
+    int idx2 = plt_add2 (plt_get_count (), "My Playlist");
+    EXPECT_EQ ("My Playlist", TitleAt (idx2));
+}
+
+TEST_F(PlaylistAddTests, test_AddWithNullTitle_GeneratesUniqueTitles) {
+    int idx1 = plt_add2 (plt_get_count (), NULL);
+    int idx2 = plt_add2 (plt_get_count (), NULL);
+    int idx3 = plt_add2 (plt_get_count (), NULL);
+
+    EXPECT_EQ ("New Playlist", TitleAt (idx1));
+    EXPECT_EQ ("New Playlist (1)", TitleAt (idx2));
+    EXPECT_EQ ("New Playlist (2)", TitleAt (idx3));
+}
+
+TEST_F(PlaylistAddTests, test_AddWithNullTitle_ExistingTitleDiffersByCase_GeneratesUniqueTitle) {
+    plt_add2 (plt_get_count (), "new playlist");
+    int idx = plt_add2 (plt_get_count (), NULL);
+
+    EXPECT_EQ ("New Playlist (1)", TitleAt (idx));
+}
+
+TEST_F(PlaylistAddTests, test_AddWithNullTitle_FreedTitleIsReused) {
+    plt_add2 (plt_get_count (), NULL);
+    int idx2 = plt_add2 (plt_get_count (), NULL);
+    plt_remove (idx2);
+
+    int idx3 = plt_add2 (plt_get_count (), NULL);
+    EXPECT_EQ ("New Playlist (1)", TitleAt (idx3));
 }

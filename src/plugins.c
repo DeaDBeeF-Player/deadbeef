@@ -187,6 +187,38 @@ _undo_execute_buffer (struct ddb_undobuffer_s *undobuffer) {
     ddb_undobuffer_execute (undobuffer, ddb_undomanager_get_buffer(ddb_undomanager_shared()));
 }
 
+typedef struct {
+    ddb_undo_operation_t _super;
+    void *ctx;
+    void (*perform)(void *ctx);
+    void (*deinit)(void *ctx);
+} _undo_custom_operation_t;
+
+static void
+_undo_custom_operation_perform (ddb_undobuffer_t *undobuffer, ddb_undo_operation_t *_op) {
+    _undo_custom_operation_t *op = (_undo_custom_operation_t *)_op;
+    op->perform (op->ctx);
+}
+
+static void
+_undo_custom_operation_deinit (ddb_undo_operation_t *_op) {
+    _undo_custom_operation_t *op = (_undo_custom_operation_t *)_op;
+    if (op->deinit != NULL) {
+        op->deinit (op->ctx);
+    }
+}
+
+static void
+_undo_append_custom_operation (void *ctx, void (*perform)(void *ctx), void (*deinit)(void *ctx)) {
+    _undo_custom_operation_t *op = calloc (1, sizeof (_undo_custom_operation_t));
+    op->_super.perform = _undo_custom_operation_perform;
+    op->_super.deinit = _undo_custom_operation_deinit;
+    op->ctx = ctx;
+    op->perform = perform;
+    op->deinit = deinit;
+    ddb_undobuffer_append_operation (ddb_undomanager_get_buffer (ddb_undomanager_shared ()), &op->_super);
+}
+
 static ddb_undo_interface_t _undo_interface = {
     ._size = sizeof (_undo_interface),
     .group_begin = _undo_group_begin,
@@ -194,6 +226,7 @@ static ddb_undo_interface_t _undo_interface = {
     .set_action_name = _undo_set_action_name,
     .free_buffer = _undo_free_buffer,
     .execute_buffer = _undo_execute_buffer,
+    .append_custom_operation = _undo_append_custom_operation,
 };
 
 static void
@@ -271,6 +304,7 @@ static DB_functions_t deadbeef_api = {
     .plt_get_head = (DB_playItem_t * (*) (int plt))plt_get_head,
     .plt_get_sel_count = plt_get_sel_count,
     .plt_add = plt_add,
+    .plt_add2 = plt_add2,
     .plt_remove = plt_remove,
     .plt_clear = (void (*)(ddb_playlist_t *))plt_clear,
     .pl_clear = pl_clear,
@@ -870,7 +904,7 @@ plug_remove_plugin (void *p) {
 // d_name must be writable w/o sideeffects; contain valid .so name
 // l must be strlen(d_name)
 static int
-load_plugin (const char *plugdir, char *d_name, int l) {
+load_plugin (const char *plugdir, const char *d_name, int l) {
     // hack for osx to skip *.0.so files
     if (strstr (d_name, ".0.so")) {
         return -1;
@@ -911,30 +945,40 @@ load_plugin (const char *plugdir, char *d_name, int l) {
         }
 #endif
     }
-    d_name[l-sizeof (PLUGINEXT)+1] = 0;
-    strcat (d_name, "_load");
-#ifndef ANDROID
-    DB_plugin_t *(*plug_load)(DB_functions_t *api) = dlsym (handle, d_name);
-#else
-    DB_plugin_t *(*plug_load)(DB_functions_t *api) = dlsym (handle, d_name+3);
+
+    char *d_name_copy = calloc(strlen(d_name) + 20, 1);
+    strcpy(d_name_copy, d_name);
+    d_name_copy[l-sizeof (PLUGINEXT)+1] = 0;
+    strcat (d_name_copy, "_load");
+
+    const char *load_name = d_name_copy;
+
+#ifdef ANDROID
+    load_name += 3;
 #endif
+
+    DB_plugin_t *(*plug_load)(DB_functions_t *api) = dlsym (handle, load_name);
     if (!plug_load) {
+        int err = 0;
         int android = 0;
 #ifdef ANDROID
         android = 1;
 #endif
-        dlclose (handle);
         // don't error after failing to load plugins starting with "lib",
         // e.g. attempting to load a plugin from "libmp4ff.so",
         // except android, where all plugins have lib prefix
         if (android || !has_lib_prefix) {
-            trace ("dlsym error: %s (%s)\n", dlerror (), d_name + 3);
-            return -1;
+            trace ("dlsym error: %s (%s)\n", dlerror (), load_name);
+            free (d_name_copy);
+            d_name_copy = NULL;
+            err = -1;
         }
-        return 0;
+        dlclose (handle);
+        return err;
     }
+    free (d_name_copy);
+    d_name_copy = NULL;
     if (plug_init_plugin (plug_load, handle) < 0) {
-        d_name[l-sizeof (PLUGINEXT)+1] = 0;
         dlclose (handle);
         return -1;
     }

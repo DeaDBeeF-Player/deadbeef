@@ -28,6 +28,24 @@
 extern DB_functions_t *deadbeef;
 static DB_mediasource_t *plugin;
 
+// values of the gtkui.show_medialib_covers setting
+enum {
+    MEDIALIB_ART_NONE = 0,
+    MEDIALIB_ART_FOLDERS = 1,
+    MEDIALIB_ART_TRACKS = 2,
+    MEDIALIB_ART_FOLDERS_AND_TRACKS = 3,
+};
+
+static int
+_art_mode_shows_folders (int mode) {
+    return mode == MEDIALIB_ART_FOLDERS || mode == MEDIALIB_ART_FOLDERS_AND_TRACKS;
+}
+
+static int
+_art_mode_shows_tracks (int mode) {
+    return mode == MEDIALIB_ART_TRACKS || mode == MEDIALIB_ART_FOLDERS_AND_TRACKS;
+}
+
 typedef struct {
     ddb_gtkui_widget_t base;
     gtkScriptableSelectViewController_t *selectViewController;
@@ -44,11 +62,18 @@ typedef struct {
     gboolean is_reloading;
     gboolean has_changed_selection;
     MlCellRendererPixbufDelegate pixbuf_cell_delegate;
+    GtkTreeViewColumn *column;
 
     GdkPixbuf *folder_icon;
     int reload_index;
     int64_t artwork_source_id;
     dispatch_queue_t background_queue;
+
+    int art_mode;
+
+    // Rows which already requested artwork since the last reload, including those without any,
+    // so redrawing doesn't query the artwork plugin again.
+    GHashTable *art_requested;
 } w_medialib_viewer_t;
 
 enum {
@@ -61,9 +86,20 @@ enum {
 
 static void
 _restore_selected_expanded_state_for_iter (w_medialib_viewer_t *mlv, GtkTreeStore *store, GtkTreeIter *iter);
-
 static void
-_add_items (w_medialib_viewer_t *mlv, GtkTreeIter *iter, const ddb_medialib_item_t *item, GtkTreePath *parent_path) {
+_setup_columns (w_medialib_viewer_t *mlv);
+static void
+_covermanager_did_reset (void *user_data);
+
+// With fill_later, each group only gets an empty placeholder row, and its rows are added when it's
+// expanded, in _treeview_test_expand_row.
+static void
+_add_items (
+    w_medialib_viewer_t *mlv,
+    GtkTreeIter *iter,
+    const ddb_medialib_item_t *item,
+    GtkTreePath *parent_path,
+    gboolean fill_later) {
     if (item == NULL) {
         return;
     }
@@ -73,34 +109,47 @@ _add_items (w_medialib_viewer_t *mlv, GtkTreeIter *iter, const ddb_medialib_item
     int index = 0;
     while (child_item != NULL) {
         GtkTreeIter child;
-        gtk_tree_store_append (store, &child, iter);
-        int child_numchildren = plugin->tree_item_get_children_count (child_item);
-        const char *item_text = plugin->tree_item_get_text (child_item);
-        if (child_numchildren > 0) {
-            size_t len = strlen (item_text) + 20;
-            char *text = malloc (len + 20);
-            snprintf (text, len, "%s (%d)", item_text, child_numchildren);
-            gtk_tree_store_set (store, &child, COL_TITLE, text, -1);
-            free (text);
-        }
-        else {
-            gtk_tree_store_set (store, &child, COL_TITLE, item_text, -1);
-        }
-
-        ddb_playItem_t *track = plugin->tree_item_get_track (child_item);
-        gtk_tree_store_set (store, &child, COL_TRACK, track, -1);
-        gtk_tree_store_set (store, &child, COL_ITEM, child_item, -1);
-
         GtkTreePath *path = gtk_tree_path_copy (parent_path);
         gtk_tree_path_append_index (path, index++);
 
+        int child_numchildren = plugin->tree_item_get_children_count (child_item);
+        const char *item_text = plugin->tree_item_get_text (child_item);
+        char *text = NULL;
+        if (child_numchildren > 0) {
+            size_t len = strlen (item_text) + 20;
+            text = malloc (len);
+            snprintf (text, len, "%s (%d)", item_text, child_numchildren);
+        }
         gchar *strpath = gtk_tree_path_to_string (path);
-        gtk_tree_store_set (store, &child, COL_PATH, strpath, -1);
+
+        // Set all columns in one call: each change signal makes GtkTreeStore compute the row's path,
+        // which walks the preceding siblings of the row and of each of its ancestors.
+        gtk_tree_store_insert_with_values (
+            store,
+            &child,
+            iter,
+            -1,
+            COL_TITLE,
+            text != NULL ? text : item_text,
+            COL_TRACK,
+            plugin->tree_item_get_track (child_item),
+            COL_ITEM,
+            child_item,
+            COL_PATH,
+            strpath,
+            -1);
+        free (text);
         g_free (strpath);
 
         const ddb_medialib_item_t *child_children = plugin->tree_item_get_children (child_item);
         if (child_children != NULL) {
-            _add_items (mlv, &child, child_item, path);
+            if (fill_later) {
+                GtkTreeIter placeholder;
+                gtk_tree_store_append (store, &placeholder, &child);
+            }
+            else {
+                _add_items (mlv, &child, child_item, path, FALSE);
+            }
         }
 
         gtk_tree_path_free (path);
@@ -151,6 +200,7 @@ static void
 _reload_content (w_medialib_viewer_t *mlv) {
     // populate the tree
     mlv->reload_index++;
+    g_hash_table_remove_all (mlv->art_requested);
 
     GtkTreeStore *store = mlv->store;
 
@@ -185,7 +235,9 @@ _reload_content (w_medialib_viewer_t *mlv) {
     }
 
     GtkTreePath *root_path = gtk_tree_path_new_from_indices (0, -1);
-    _add_items (mlv, &mlv->root_iter, mlv->item_tree, root_path);
+    // Search results are expanded with open_all below, which doesn't emit test-expand-row for the
+    // rows it expands, so add all their rows now.
+    _add_items (mlv, &mlv->root_iter, mlv->item_tree, root_path, mlv->search_text == NULL);
 
     gtk_tree_view_expand_row (mlv->tree, root_path, mlv->search_text != NULL);
     gtk_tree_path_free (root_path);
@@ -282,9 +334,10 @@ _restore_selected_expanded_state_for_iter (w_medialib_viewer_t *mlv, GtkTreeStor
     ddb_medialib_item_t *medialibItem = g_value_get_pointer (&value);
     g_value_unset (&value);
 
+    int expanded = 1; // the root row has no item, and is always expanded
     if (medialibItem != NULL) {
         int selected = plugin->is_tree_item_selected (mlv->source, medialibItem);
-        int expanded = plugin->is_tree_item_expanded (mlv->source, medialibItem);
+        expanded = plugin->is_tree_item_expanded (mlv->source, medialibItem);
 
         GtkTreePath *path = gtk_tree_model_get_path (model, iter);
         if (expanded) {
@@ -298,6 +351,11 @@ _restore_selected_expanded_state_for_iter (w_medialib_viewer_t *mlv, GtkTreeStor
         if (selected) {
             gtk_tree_selection_select_iter (selection, iter);
         }
+    }
+
+    // Rows below a collapsed row can't be expanded or selected in the view
+    if (!expanded) {
+        return;
     }
 
     GtkTreeIter child;
@@ -398,6 +456,7 @@ w_medialib_viewer_init (struct ddb_gtkui_widget_s *w) {
 static void
 w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
     w_medialib_viewer_t *mlv = (w_medialib_viewer_t *)w;
+    covermanager_remove_listener (covermanager_shared (), _covermanager_did_reset, mlv);
     if (mlv->background_queue != NULL) {
         dispatch_release (mlv->background_queue);
         mlv->background_queue = NULL;
@@ -414,6 +473,10 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
     }
     free (mlv->search_text);
     mlv->search_text = NULL;
+    if (mlv->art_requested != NULL) {
+        g_hash_table_destroy (mlv->art_requested);
+        mlv->art_requested = NULL;
+    }
     if (mlv->folder_icon) {
         g_object_unref (mlv->folder_icon);
         mlv->folder_icon = NULL;
@@ -422,6 +485,22 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
 
 static int
 w_medialib_viewer_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
+    w_medialib_viewer_t *mlv = (w_medialib_viewer_t *)w;
+    switch (id) {
+    case DB_EV_CONFIGCHANGED:
+        {
+            int new_value = deadbeef->conf_get_int ("gtkui.show_medialib_covers", MEDIALIB_ART_FOLDERS);
+            gtkui_dispatch_on_main (^{
+                if (new_value != mlv->art_mode) {
+                    mlv->art_mode = new_value;
+                    _setup_columns (mlv);
+                    // Drop the loaded thumbnails, the visible cells request the ones for the new mode again
+                    _covermanager_did_reset (mlv);
+                }
+            });
+        }
+        break;
+    }
     return 0;
 }
 
@@ -437,7 +516,74 @@ _search_text_did_change (GtkEditable *editable, gpointer user_data) {
         mlv->search_text = strdup (text);
     }
 
+    // show the clear icon only while the entry is non-empty
+    gtk_entry_set_icon_from_icon_name (
+        mlv->search_entry,
+        GTK_ENTRY_ICON_SECONDARY,
+        *text ? "edit-clear-symbolic" : NULL);
+
     _reload_content (mlv);
+}
+
+static void
+_search_icon_pressed (GtkEntry *entry, GtkEntryIconPosition icon_pos, GdkEvent *event, gpointer user_data) {
+    if (icon_pos == GTK_ENTRY_ICON_SECONDARY) {
+        // triggers "changed", which updates the search and hides the icon
+        gtk_entry_set_text (entry, "");
+    }
+}
+
+// Replaces the placeholder row of a group that is about to be expanded with the group's rows.
+// All of the group's rows are added, so expanding it with open_all doesn't show placeholders.
+static gboolean
+_treeview_test_expand_row (GtkTreeView *tree_view, GtkTreeIter *iter, GtkTreePath *path, gpointer user_data) {
+    w_medialib_viewer_t *mlv = user_data;
+    GtkTreeModel *model = GTK_TREE_MODEL (mlv->store);
+
+    GtkTreeIter placeholder;
+    if (!gtk_tree_model_iter_children (model, &placeholder, iter)) {
+        return FALSE;
+    }
+
+    GValue value = { 0 };
+    gtk_tree_model_get_value (model, &placeholder, COL_ITEM, &value);
+    ddb_medialib_item_t *first_child_item = g_value_get_pointer (&value);
+    g_value_unset (&value);
+    if (first_child_item != NULL) {
+        return FALSE; // the rows were already added
+    }
+
+    gtk_tree_model_get_value (model, iter, COL_ITEM, &value);
+    ddb_medialib_item_t *item = g_value_get_pointer (&value);
+    g_value_unset (&value);
+    if (item == NULL) {
+        return FALSE;
+    }
+
+    // The rows are added after the placeholder, so their COL_PATH is right once it's removed
+    _add_items (mlv, iter, item, path, FALSE);
+    gtk_tree_store_remove (mlv->store, &placeholder);
+    return FALSE;
+}
+
+static int
+_collect_tracks_from_item (const ddb_medialib_item_t *item, ddb_playItem_t **tracks, int append_position) {
+    ddb_playItem_t *track = plugin->tree_item_get_track (item);
+    if (track) {
+        if (tracks != NULL) {
+            ddb_playItem_t *it = deadbeef->pl_item_alloc ();
+            deadbeef->pl_item_copy (it, track);
+            tracks[append_position] = it;
+        }
+        return 1;
+    }
+
+    int count = 0;
+    for (const ddb_medialib_item_t *child = plugin->tree_item_get_children (item); child != NULL;
+         child = plugin->tree_item_get_next (child)) {
+        count += _collect_tracks_from_item (child, tracks, append_position + count);
+    }
+    return count;
 }
 
 static int
@@ -455,6 +601,14 @@ _collect_tracks_from_iter (GtkTreeModel *model, GtkTreeIter *iter, ddb_playItem_
             tracks[append_position] = it;
         }
         return 1;
+    }
+
+    // A collapsed group may only have a placeholder row, so take its tracks from the medialib tree
+    gtk_tree_model_get_value (model, iter, COL_ITEM, &value);
+    ddb_medialib_item_t *item = g_value_get_pointer (&value);
+    g_value_unset (&value);
+    if (item != NULL) {
+        return _collect_tracks_from_item (item, tracks, append_position);
     }
 
     int count = 0;
@@ -499,8 +653,14 @@ _collect_selected_tracks (
     return count;
 }
 
-static void
-_append_tracks_to_playlist (ddb_playItem_t **tracks, int count, ddb_playlist_t *plt) {
+static int
+_append_tracks_to_playlist (ddb_playItem_t **tracks, int count, ddb_playlist_t *plt, int replace) {
+    if (deadbeef->plt_add_files_begin (plt, -1) < 0) {
+        return 0;
+    }
+    if (replace) {
+        deadbeef->plt_clear (plt);
+    }
     ddb_undo->group_begin ();
 
     ddb_playItem_t *prev = deadbeef->plt_get_tail_item (plt, PL_MAIN);
@@ -521,6 +681,8 @@ _append_tracks_to_playlist (ddb_playItem_t **tracks, int count, ddb_playlist_t *
         deadbeef->pl_item_unref (prev);
     }
     prev = NULL;
+    deadbeef->plt_add_files_end (plt, -1);
+    return count;
 }
 
 static ddb_playlist_t *
@@ -553,7 +715,6 @@ _treeview_row_did_activate (GtkTreeView *self, GtkTreePath *path, GtkTreeViewCol
     }
 
     deadbeef->plt_set_curr (curr_plt);
-    deadbeef->plt_clear (curr_plt);
 
     GtkTreeSelection *selection = gtk_tree_view_get_selection (self);
 
@@ -566,7 +727,7 @@ _treeview_row_did_activate (GtkTreeView *self, GtkTreePath *path, GtkTreeViewCol
         tracks = calloc (count, sizeof (ddb_playItem_t *));
         _collect_selected_tracks (model, selection, tracks, 0);
 
-        _append_tracks_to_playlist (tracks, count, curr_plt);
+        int added = _append_tracks_to_playlist (tracks, count, curr_plt, 1);
 
         for (int i = 0; i < count; i++) {
             deadbeef->pl_item_unref (tracks[i]);
@@ -574,8 +735,13 @@ _treeview_row_did_activate (GtkTreeView *self, GtkTreePath *path, GtkTreeViewCol
 
         free (tracks);
 
-        deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-        deadbeef->sendmessage (DB_EV_PLAY_NUM, 0, 0, 0);
+        if (added > 0) {
+            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+            deadbeef->sendmessage (DB_EV_PLAY_NUM, 0, 0, 0);
+        }
+    }
+    else {
+        _append_tracks_to_playlist (NULL, 0, curr_plt, 1);
     }
 
     deadbeef->plt_unref (curr_plt);
@@ -685,7 +851,7 @@ _treeview_row_mousedown (GtkWidget *self, GdkEventButton *event, gpointer user_d
         ddb_playlist_t *curr_plt = _get_target_playlist ();
         if (curr_plt != NULL) {
             deadbeef->plt_set_curr (curr_plt);
-            _append_tracks_to_playlist (tracks, count, curr_plt);
+            _append_tracks_to_playlist (tracks, count, curr_plt, 0);
             deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
         }
     }
@@ -726,8 +892,29 @@ _drag_data_get (GtkWidget *widget, GdkDragContext *context, GtkSelectionData *se
     tracks = NULL;
 }
 
+static gboolean
+_reset_icon (GtkTreeModel *model, GtkTreePath *path, GtkTreeIter *iter, gpointer data) {
+    gtk_tree_store_set (GTK_TREE_STORE (model), iter, COL_ICON, NULL, -1);
+    return FALSE;
+}
+
+// Called on the main thread, after the covermanager has dropped its cached covers.
+static void
+_covermanager_did_reset (void *user_data) {
+    w_medialib_viewer_t *mlv = user_data;
+
+    // Ignore the covers which are still being loaded or scaled with the old settings
+    mlv->reload_index++;
+    g_hash_table_remove_all (mlv->art_requested);
+
+    // The cells request the covers again when they become visible
+    gtk_tree_model_foreach (GTK_TREE_MODEL (mlv->store), _reset_icon, NULL);
+    gtk_widget_queue_draw (GTK_WIDGET (mlv->tree));
+}
+
 static void
 _receive_cover (w_medialib_viewer_t *mlv, GtkTreePath *path, GdkPixbuf *img) {
+    int reload_index = mlv->reload_index;
     g_object_ref (img);
     dispatch_async (mlv->background_queue, ^{
         // scale
@@ -742,13 +929,38 @@ _receive_cover (w_medialib_viewer_t *mlv, GtkTreePath *path, GdkPixbuf *img) {
             GtkTreeStore *store = mlv->store;
             GtkTreeIter iter;
             GtkTreeModel *model = GTK_TREE_MODEL (mlv->store);
-            gtk_tree_model_get_iter (model, &iter, path);
-            gtk_tree_store_set (store, &iter, COL_ICON, scaled_img, -1);
+            // The tree was reloaded, or the covers were reset, while the cover was being scaled
+            if (reload_index == mlv->reload_index && gtk_tree_model_get_iter (model, &iter, path)) {
+                gtk_tree_store_set (store, &iter, COL_ICON, scaled_img, -1);
+            }
             g_object_unref (scaled_img);
             gtk_tree_path_free (path);
             g_object_unref (img);
         });
     });
+}
+
+// Returns the first track of the album that the given track belongs to, so that all tracks of an album
+// request the same cover and the cover manager loads the image once per album instead of once per track.
+static ddb_playItem_t *
+_first_track_for_any_album_track (GtkTreeModel *model, GtkTreeIter *leaf, ddb_playItem_t *track) {
+    GtkTreeIter parent, first;
+    if (!gtk_tree_model_iter_parent (model, &parent, leaf) || !gtk_tree_model_iter_children (model, &first, &parent)) {
+        return track;
+    }
+    GValue value = { 0 };
+    gtk_tree_model_get_value (model, &first, COL_TRACK, &value);
+    ddb_playItem_t *first_track = g_value_get_pointer (&value);
+    g_value_unset (&value);
+    if (first_track == NULL || first_track == track) {
+        return track;
+    }
+    deadbeef->pl_lock ();
+    const char *a = deadbeef->pl_find_meta (track, "album");
+    const char *b = deadbeef->pl_find_meta (first_track, "album");
+    int same = a != NULL && b != NULL && !strcmp (a, b);
+    deadbeef->pl_unlock ();
+    return same ? first_track : track;
 }
 
 static GdkPixbuf *
@@ -763,36 +975,61 @@ _pixbuf_cell_did_become_visible (void *ctx, const char *pathstr) {
 
     w_medialib_viewer_t *mlv = ctx;
     if (mlv->is_reloading) {
+        gtk_tree_path_free (path);
         return NULL;
     }
     GtkTreeModel *model = GTK_TREE_MODEL (mlv->store);
 
     GtkTreeIter iter;
-    gtk_tree_model_get_iter (model, &iter, path);
-    if (!gtk_tree_model_iter_has_child (model, &iter)) {
+    if (!gtk_tree_model_get_iter (model, &iter, path)) {
+        gtk_tree_path_free (path);
+        return NULL;
+    }
+    gboolean is_folder = gtk_tree_model_iter_has_child (model, &iter);
+    ddb_playItem_t *folder_track = NULL;
+    if (is_folder) {
+        if (!_art_mode_shows_folders (mlv->art_mode)) {
+            gtk_tree_path_free (path);
+            return mlv->folder_icon;
+        }
+        // The folder's first child row may be a placeholder, so take the first child from the medialib tree
+        GValue value = { 0 };
+        gtk_tree_model_get_value (model, &iter, COL_ITEM, &value);
+        ddb_medialib_item_t *item = g_value_get_pointer (&value);
+        g_value_unset (&value);
+        const ddb_medialib_item_t *first_child = item != NULL ? plugin->tree_item_get_children (item) : NULL;
+        if (first_child != NULL) {
+            folder_track = plugin->tree_item_get_track (first_child);
+        }
+    }
+    else if (!_art_mode_shows_tracks (mlv->art_mode)) {
+        gtk_tree_path_free (path);
         return NULL; // leaf
     }
 
-    // get first child
-    GtkTreePath *child_path = gtk_tree_path_copy (path);
-    gtk_tree_path_append_index (child_path, 0);
-    gtk_tree_model_get_iter (model, &iter, child_path);
-    gtk_tree_path_free (child_path);
-    child_path = NULL;
+    if (g_hash_table_lookup (mlv->art_requested, pathstr) != NULL) {
+        gtk_tree_path_free (path);
+        return is_folder ? mlv->folder_icon : NULL;
+    }
+    g_hash_table_insert (mlv->art_requested, g_strdup (pathstr), GINT_TO_POINTER (1));
 
-    GValue value = { 0 };
-    gtk_tree_model_get_value (model, &iter, COL_TRACK, &value);
-    ddb_playItem_t *track = g_value_get_pointer (&value);
-    g_value_unset (&value);
-
-    if (track == NULL) {
-        return mlv->folder_icon;
+    ddb_playItem_t *track = folder_track;
+    if (!is_folder) {
+        GValue value = { 0 };
+        gtk_tree_model_get_value (model, &iter, COL_TRACK, &value);
+        track = g_value_get_pointer (&value);
+        g_value_unset (&value);
+        if (track != NULL) {
+            track = _first_track_for_any_album_track (model, &iter, track);
+        }
     }
 
-    if (mlv->artwork_source_id == 0) {
-        return mlv->folder_icon;
+    if (track == NULL || mlv->artwork_source_id == 0) {
+        gtk_tree_path_free (path);
+        return is_folder ? mlv->folder_icon : NULL;
     }
 
+    // The path is owned by the completion block, and is freed by it, or by _receive_cover.
     int64_t reload_index = mlv->reload_index;
     GdkPixbuf *cached_cover = covermanager_cover_for_track_no_default (
         covermanager_shared (),
@@ -802,12 +1039,42 @@ _pixbuf_cell_did_become_visible (void *ctx, const char *pathstr) {
             if (reload_index == mlv->reload_index && img != NULL) {
                 _receive_cover (mlv, path, img);
             }
+            else {
+                gtk_tree_path_free (path);
+            }
         });
 
     if (cached_cover != NULL) {
+        // The completion block won't be called, and the cover is returned retained
         _receive_cover (mlv, path, cached_cover);
+        g_object_unref (cached_cover);
     }
-    return mlv->folder_icon;
+    return is_folder ? mlv->folder_icon : NULL;
+}
+
+static void
+_setup_columns (w_medialib_viewer_t *mlv) {
+    if (mlv->column != NULL) {
+        gtk_tree_view_remove_column (mlv->tree, mlv->column);
+        mlv->column = NULL;
+    }
+
+    GtkCellRenderer *rend_text = gtk_cell_renderer_text_new ();
+
+    GtkTreeViewColumn *col = gtk_tree_view_column_new ();
+    mlv->column = col;
+    gtk_tree_view_append_column (mlv->tree, col);
+    gtk_tree_view_column_set_sizing (col, GTK_TREE_VIEW_COLUMN_AUTOSIZE);
+    if (mlv->art_mode != MEDIALIB_ART_NONE) {
+        GtkCellRenderer *rend_pixbuf = GTK_CELL_RENDERER (ml_cell_renderer_pixbuf_new (&mlv->pixbuf_cell_delegate));
+        gtk_tree_view_column_pack_start (col, rend_pixbuf, FALSE);
+        gtk_tree_view_column_add_attribute (col, rend_pixbuf, "path", COL_PATH);
+        gtk_tree_view_column_add_attribute (col, rend_pixbuf, "pixbuf", COL_ICON);
+    }
+
+    gtk_tree_view_column_pack_start (col, rend_text, FALSE);
+    gtk_tree_view_column_add_attribute (col, rend_text, "text", COL_TITLE);
+
 }
 
 ddb_gtkui_widget_t *
@@ -818,6 +1085,9 @@ w_medialib_viewer_create (void) {
     w->base.init = w_medialib_viewer_init;
     w->base.destroy = w_medialib_viewer_destroy;
     w->base.message = w_medialib_viewer_message;
+
+    w->art_mode = deadbeef->conf_get_int ("gtkui.show_medialib_covers", MEDIALIB_ART_FOLDERS);
+    w->art_requested = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
     gtk_widget_set_can_focus (w->base.widget, FALSE);
 
@@ -889,6 +1159,7 @@ w_medialib_viewer_create (void) {
     if (artwork_plugin != NULL) {
         w->artwork_source_id = artwork_plugin->allocate_source_id ();
     }
+    covermanager_add_listener (covermanager_shared (), _covermanager_did_reset, w);
     w->pixbuf_cell_delegate.ctx = w;
     w->pixbuf_cell_delegate.cell_did_became_visible = _pixbuf_cell_did_become_visible;
     w->background_queue = dispatch_queue_create ("MedialibBackgroundQueue", NULL);
@@ -906,18 +1177,8 @@ w_medialib_viewer_create (void) {
     gtk_tree_view_set_model (GTK_TREE_VIEW (w->tree), GTK_TREE_MODEL (store));
 
     gtk_tree_view_set_rules_hint (GTK_TREE_VIEW (w->tree), TRUE);
-    GtkCellRenderer *rend_pixbuf = GTK_CELL_RENDERER (ml_cell_renderer_pixbuf_new (&w->pixbuf_cell_delegate));
-    GtkCellRenderer *rend_text = gtk_cell_renderer_text_new ();
 
-    GtkTreeViewColumn *col = gtk_tree_view_column_new ();
-    gtk_tree_view_append_column (w->tree, col);
-    gtk_tree_view_column_set_sizing (col, GTK_TREE_VIEW_COLUMN_AUTOSIZE);
-    gtk_tree_view_column_pack_start (col, rend_pixbuf, FALSE);
-    gtk_tree_view_column_pack_start (col, rend_text, FALSE);
-
-    gtk_tree_view_column_add_attribute (col, rend_pixbuf, "path", COL_PATH);
-    gtk_tree_view_column_add_attribute (col, rend_pixbuf, "pixbuf", COL_ICON);
-    gtk_tree_view_column_add_attribute (col, rend_text, "text", COL_TITLE);
+    _setup_columns (w);
 
     gtk_tree_view_set_headers_clickable (GTK_TREE_VIEW (w->tree), FALSE);
     gtk_tree_view_set_headers_visible (GTK_TREE_VIEW (w->tree), FALSE);
@@ -926,7 +1187,9 @@ w_medialib_viewer_create (void) {
     gtk_tree_selection_set_mode (selection, GTK_SELECTION_MULTIPLE);
 
     g_signal_connect ((gpointer)w->search_entry, "changed", G_CALLBACK (_search_text_did_change), w);
+    g_signal_connect ((gpointer)w->search_entry, "icon-press", G_CALLBACK (_search_icon_pressed), w);
     g_signal_connect ((gpointer)w->tree, "row-activated", G_CALLBACK (_treeview_row_did_activate), w);
+    g_signal_connect ((gpointer)w->tree, "test-expand-row", G_CALLBACK (_treeview_test_expand_row), w);
     g_signal_connect ((gpointer)w->tree, "button_press_event", G_CALLBACK (_treeview_row_mousedown), w);
     g_signal_connect ((gpointer)configure_button, "clicked", G_CALLBACK (_configure_did_activate), w);
 
