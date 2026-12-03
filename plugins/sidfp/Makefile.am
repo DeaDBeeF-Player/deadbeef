@@ -191,9 +191,9 @@ sidfp_la_SOURCES = plugin.c csid.cpp csid.h\
     $(sidpath)/EventCallback.h\
     $(sidpath)/sidcxx11.h
 
-sidfp_la_LDFLAGS = -module -avoid-version
+sidfp_la_LDFLAGS = -module -avoid-version -lm
 
-sidfp_la_CFLAGS = $(CFLAGS) -std=c99 -I$(sidpath) -fPIC
-sidfp_la_CXXFLAGS = $(CXXFLAGS) -std=c++11 -DHAVE_UNIX -I$(sidpath) -I$(sidpath)/builders/residfp-builder/residfp  -I$(sidpath)/builders/resid-builder -DHAVE_CXX11 -DHAVE_DLFCN_H -DPACKAGE_URL=\"\"
+sidfp_la_CFLAGS = $(CFLAGS) -std=c99 -I$(sidpath) -fPIC -I@top_srcdir@/include
+sidfp_la_CXXFLAGS = $(CXXFLAGS) -std=c++11 -DHAVE_UNIX -I$(sidpath) -I$(sidpath)/builders/residfp-builder/residfp  -I$(sidpath)/builders/resid-builder -DHAVE_CXX11 -DHAVE_DLFCN_H -DPACKAGE_URL=\"\" -I@top_srcdir@/include
 
 endif
