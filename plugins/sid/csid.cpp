@@ -287,10 +287,34 @@ csid_open (uint32_t hints) {
     return &info->info;
 }
 
+// Apply the chip.voices mask (set from the chiptune voices UI) to the voices of all SID chips.
+// Muting is not applied when the raw signal is requested.
+// With force=0, does nothing if the mask didn't change since the last call.
+// Must be called with force=1 after sidplayfp::load, which re-creates the emulated chips.
+static void
+csid_mute_voices (sid_info_t *info, int force) {
+    if (info->rawsignal) {
+        return;
+    }
+    int chip_voices = deadbeef->conf_get_int ("chip.voices", 0xff);
+    if (!force && chip_voices == info->chip_voices) {
+        return;
+    }
+    info->chip_voices = chip_voices;
+
+    const unsigned int maxsids = info->sidplay->info ().maxsids ();
+    for (unsigned int k = 0; k < maxsids; k++) {
+        for (unsigned int i = 0; i < 3; i++) {
+            // NOTE: contrary to its documentation, sidplayfp::mute mutes the voice when the last argument is true
+            info->sidplay->mute (k, i, (chip_voices & (1 << i)) == 0);
+        }
+    }
+}
+
 int
 csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     sid_info_t *info = (sid_info_t *)_info;
-    
+
     // libsidplay crashes if file doesn't exist
     // so i have to check it here
     deadbeef->pl_lock ();
@@ -337,6 +361,7 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     conf.sidEmulation = info->builder;
     info->sidplay->config (conf);
     info->sidplay->load (info->tune);
+    csid_mute_voices (info, 1);
 
     _info->plugin = &sid_plugin;
     _info->fmt.channels = conf.playback == SidConfig::STEREO ? 2 : 1;
@@ -366,6 +391,8 @@ csid_read (DB_fileinfo_t *_info, char *bytes, int size) {
         return 0;
     }
 
+    csid_mute_voices (info, 0);
+
     int rd = info->sidplay->play ((short *)bytes, size/2);
 
     int samplesize = (_info->fmt.bps>>3) * _info->fmt.channels;
@@ -383,6 +410,7 @@ csid_seek (DB_fileinfo_t *_info, float time) {
     if (t < _info->readpos) {
         // reinit
         info->sidplay->load (info->tune);
+        csid_mute_voices (info, 1);
     }
     else {
         t -= _info->readpos;
