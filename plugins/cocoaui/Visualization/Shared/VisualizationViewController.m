@@ -15,6 +15,10 @@ extern DB_functions_t *deadbeef;
 static NSString * const kWindowIsVisibleKey = @"view.window.isVisible";
 static void *kIsVisibleContext = &kIsVisibleContext;
 
+/// Number of timer ticks to keep updating the visualization after playback stops or pauses (3 seconds at 30 fps),
+/// to let it fall off smoothly.
+static const int kCoolDownTicks = 90;
+
 @interface VisualizationViewController () {
     int _coolDown;
 }
@@ -26,6 +30,7 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 @implementation VisualizationViewController
 
 - (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
     [self removeObserver:self forKeyPath:kWindowIsVisibleKey];
     [self.tickTimer invalidate];
 }
@@ -36,10 +41,44 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 - (void)viewDidLoad {
     [super viewDidLoad];
     [self addObserver:self forKeyPath:kWindowIsVisibleKey options:NSKeyValueObservingOptionInitial context:kIsVisibleContext];
+
+    // Window close, minimize, app hide, moving to another space and full occlusion all change the occlusion state.
+    // KVO on isVisible is not reliable for these.
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(windowDidChangeOcclusionState:) name:NSWindowDidChangeOcclusionStateNotification object:nil];
+}
+
+- (void)windowDidChangeOcclusionState:(NSNotification *)notification {
+    if (notification.object == self.view.window) {
+        [self visibilityDidChange];
+    }
+}
+
+- (BOOL)isVisualizationVisible {
+    NSWindow *window = self.view.window;
+    return window != nil
+        && window.isVisible
+        && (window.occlusionState & NSWindowOcclusionStateVisible) != 0
+        && !self.view.isHiddenOrHasHiddenAncestor;
+}
+
+- (BOOL)isVisDataNeeded {
+    if (!self.isVisualizationVisible) {
+        return NO;
+    }
+    // Keep listening during the cool down after playback stops (while the timer is running):
+    // the final data (silence) is delivered after the stop.
+    return self.tickTimer != nil || deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_PLAYING;
+}
+
+- (void)updateVisListening {
 }
 
 - (void)visibilityDidChange {
-    if (!self.view.window.isVisible) {
+    // Must happen before the early returns: the draw timer may not be running,
+    // e.g. when the view was hidden while playback was stopped.
+    [self updateVisListening];
+
+    if (!self.isVisualizationVisible) {
         return;
     }
 
@@ -52,17 +91,19 @@ static void *kIsVisibleContext = &kIsVisibleContext;
         return;
     }
 
-    _coolDown = 60;
+    _coolDown = kCoolDownTicks;
 
     self.tickTimer = [NSTimer timerWithTimeInterval:1/30.0 repeats:YES block:^(NSTimer * _Nonnull timer) {
         strongify(self);
-        if (!self.view.window.isVisible) {
+        if (!self.isVisualizationVisible) {
             [self.tickTimer invalidate];
             self.tickTimer = nil;
+            [self updateVisListening];
+            return;
         }
 
         if (deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_PLAYING) {
-            self->_coolDown = 60;
+            self->_coolDown = kCoolDownTicks;
         }
         else if (self->_coolDown > 0) {
             self->_coolDown -= 1;
@@ -71,6 +112,7 @@ static void *kIsVisibleContext = &kIsVisibleContext;
         if (self->_coolDown <= 0) {
             [self.tickTimer invalidate];
             self.tickTimer = nil;
+            [self updateVisListening];
             return;
         }
 
@@ -90,6 +132,13 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 }
 
 - (void)viewDidAppear {
+    [super viewDidAppear];
+    [self visibilityDidChange];
+}
+
+- (void)viewDidDisappear {
+    [super viewDidDisappear];
+    // e.g. switching to another tab removes the view from the window
     [self visibilityDidChange];
 }
 
