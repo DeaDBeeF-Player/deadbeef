@@ -49,7 +49,7 @@ DB_functions_t *deadbeef;
 typedef struct {
     DB_fileinfo_t info;
     sidplayfp *sidplay;
-    sidbuilder *builder; // ReSIDfpBuilder or ReSIDBuilder, according to sidfp.engine
+    sidbuilder *builder; // ReSIDfpBuilder or ReSIDBuilder, according to sid.engine
     SidTune *tune;
     float duration; // of the current song
     int chip_voices;
@@ -304,7 +304,7 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 
     info->sidplay = new sidplayfp;
     // 0: reSIDfp (accurate, slower), 1: reSID (faster, less accurate)
-    const int is_resid = deadbeef->conf_get_int ("sidfp.engine", 0) == 1;
+    const int is_resid = deadbeef->conf_get_int ("sid.engine", 0) == 1;
     if (is_resid) {
         info->builder = new ReSIDBuilder ("reSID");
     }
