@@ -232,9 +232,13 @@ viz_process (char * restrict _bytes, int _bytes_size, DB_output_t *output, int f
 
         // Pass to async queue for processing and callbacks
         dispatch_async (process_queue, ^{
-            for (wavedata_listener_t *l = waveform_listeners; l; l = l->next) {
-                l->callback (l->ctx, waveform_data);
-            }
+            // The listener list must be accessed on the sync queue: listeners may be removed concurrently,
+            // and after viz_waveform_unlisten returns, the callback must not be called anymore.
+            dispatch_sync (sync_queue, ^{
+                for (wavedata_listener_t *l = waveform_listeners; l; l = l->next) {
+                    l->callback (l->ctx, waveform_data);
+                }
+            });
 
             free (data);
             free (out_fmt);
