@@ -975,37 +975,42 @@ end
 
 if option ("plugin-sid") then
 project "sid"
+  cppdialect "C++11"
   includedirs {
-    "plugins/sid/sidplay-libs/libsidplay/include",
-    "plugins/sid/sidplay-libs/builders/resid-builder/include",
-    "plugins/sid/sidplay-libs",
-    "plugins/sid/sidplay-libs/unix",
-    "plugins/sid/sidplay-libs/libsidplay",
-    "plugins/sid/sidplay-libs/libsidplay/include",
-    "plugins/sid/sidplay-libs/libsidplay/include/sidplay",
-    "plugins/sid/sidplay-libs/libsidutils/include/sidplay/utils",
-    "plugins/sid/sidplay-libs/builders/resid-builder/include/sidplay/builders",
-    "plugins/sid/sidplay-libs/builders/resid-builder/include"
+    "external/libsidplayfp/src",
+    "external/libsidplayfp/src/builders/residfp-builder/residfp",
+    "external/libsidplayfp/src/builders/resid-builder"
   }
   defines {
-    "HAVE_STRCASECMP=1",
-    "HAVE_STRNCASECMP=1",
-    "PACKAGE=\"libsidplay2\""
+    "HAVE_CXX11",
+    "PACKAGE=\"libsidplayfp\"",
+    "PACKAGE_URL=\"\""
   }
   files {
     "plugins/sid/*.c",
     "plugins/sid/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/*.c",
-    "plugins/sid/sidplay-libs/builders/resid-builder/src/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/c64/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/mos6510/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/mos6526/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/mos656x/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/sid6526/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/sidtune/*.cpp",
-    "plugins/sid/sidplay-libs/libsidplay/src/xsid/*.cpp",
-    "plugins/sid/sidplay-libs/resid/*.cpp"
+    "external/libsidplayfp/src/*.cpp",
+    "external/libsidplayfp/src/c64/*.cpp",
+    "external/libsidplayfp/src/c64/CIA/*.cpp",
+    "external/libsidplayfp/src/c64/CPU/*.cpp",
+    "external/libsidplayfp/src/c64/VIC_II/*.cpp",
+    "external/libsidplayfp/src/sidplayfp/*.cpp",
+    "external/libsidplayfp/src/sidtune/*.cpp",
+    "external/libsidplayfp/src/utils/*.cpp",
+    "external/libsidplayfp/src/utils/MD5/*.cpp",
+    "external/libsidplayfp/src/utils/STILview/*.cpp",
+    "external/libsidplayfp/src/builders/resid-builder/*.cpp",
+    "external/libsidplayfp/src/builders/resid-builder/resid/*.cc",
+    "external/libsidplayfp/src/builders/residfp-builder/*.cpp",
+    "external/libsidplayfp/src/builders/residfp-builder/residfp/*.cpp",
+    "external/libsidplayfp/src/builders/residfp-builder/residfp/*.cc",
+    "external/libsidplayfp/src/builders/residfp-builder/residfp/resample/*.cpp"
+  }
+  removefiles {
+    -- superseded by filter8580new.cc (NEW_8580_FILTER)
+    "external/libsidplayfp/src/builders/resid-builder/resid/filter.cc",
+    -- standalone test program
+    "external/libsidplayfp/src/builders/residfp-builder/residfp/resample/test.cpp"
   }
   links {"stdc++"}
 end

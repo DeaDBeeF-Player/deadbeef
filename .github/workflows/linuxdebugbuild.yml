@@ -17,7 +17,7 @@ jobs:
     - name: Checkout for Linux
       uses: actions/checkout@v4
       with:
-        submodules: true
+        submodules: recursive
 #    - name: Fetch static-deps
 #      run: ci_scripts/download-linux-static-deps.sh
     - name: Fetch static-deps

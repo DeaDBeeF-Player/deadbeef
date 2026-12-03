@@ -8,7 +8,7 @@ jobs:
     - name: Checkout for Windows
       uses: actions/checkout@v2
       with:
-        submodules: true
+        submodules: recursive
     - name: Install Inno Setup
       run: choco install -y innosetup
     - name: Install msys2
