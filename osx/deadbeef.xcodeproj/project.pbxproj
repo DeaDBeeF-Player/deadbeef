@@ -2777,6 +2777,8 @@
 		2DF16CC01DCB6335007D7F05 /* supereq.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF16CBB1DCB6335007D7F05 /* supereq.c */; };
 		2DF1ED691DAA376B00E23298 /* decomp.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF1ED671DAA376B00E23298 /* decomp.h */; };
 		2DF1ED6A1DAA376B00E23298 /* alac.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF1ED681DAA376B00E23298 /* alac.c */; };
+		2DF489A830C1FC4700955F39 /* musicbrainz.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FBE1CD92CC500EB6D22 /* musicbrainz.c */; };
+		2DF489A930C1FC4700955F39 /* musicbrainz.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FBF1CD92CC500EB6D22 /* musicbrainz.h */; };
 		2DF55C292270F415002C44DC /* ScriptableSelectViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF55C272270F415002C44DC /* ScriptableSelectViewController.h */; };
 		2DF55C2A2270F415002C44DC /* ScriptableSelectViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C282270F415002C44DC /* ScriptableSelectViewController.m */; };
 		2DF55C3F2270FCB9002C44DC /* ScriptableNodeEditorViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF55C3D2270FCB9002C44DC /* ScriptableNodeEditorViewController.h */; };
@@ -14570,6 +14572,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2DA63F6F2DE8609E007B87B5 /* artwork_opus.h in Headers */,
+				2DF489A930C1FC4700955F39 /* musicbrainz.h in Headers */,
 				2DA63F7A2DE862D3007B87B5 /* ogg_shared.h in Headers */,
 				2D621FD51CD92CCA00EB6D22 /* escape.h in Headers */,
 				2D621FD31CD92CCA00EB6D22 /* cache.h in Headers */,
@@ -18428,6 +18431,7 @@
 				2DAF900526A4533600C1CA25 /* coverinfo.c in Sources */,
 				2D621FD71CD92CCA00EB6D22 /* lastfm.c in Sources */,
 				2D92D31129B92F8000218F1D /* mp4tagutil.c in Sources */,
+				2DF489A830C1FC4700955F39 /* musicbrainz.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

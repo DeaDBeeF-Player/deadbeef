@@ -50,12 +50,15 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
     char *artist_url = uri_escape(artist, 0);
     char *album_url = uri_escape(album, 0);
     if (!artist_url || !album_url) {
+        free(artist_url);
+        free(album_url);
         return -1;
     }
 
-    char *id_url = malloc(sizeof(MB_ID_URL) + strlen(artist_url) + strlen(album_url));
+    size_t id_url_size = sizeof(MB_ID_URL) + strlen(artist_url) + strlen(album_url) + 1;
+    char *id_url = malloc(id_url_size);
     if (id_url) {
-        sprintf(id_url, MB_ID_URL, artist_url, album_url);
+        snprintf(id_url, id_url_size, MB_ID_URL, artist_url, album_url);
     }
     free(artist_url);
     free(album_url);
@@ -66,40 +69,43 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
     trace("fetch_from_musicbrainz: search for release group MBID %s\n", id_url);
     char buffer[MB_BUFFER_LENGTH+1];
     const size_t id_size = artwork_http_request(id_url, buffer, sizeof(buffer));
+    free(id_url);
     if (!id_size) {
-        trace("fetch_from_musicbrainz: failed to read (%d)\n", id_size);
+        trace("fetch_from_musicbrainz: failed to read (%zu)\n", id_size);
         return -1;
     }
 
     char *mbid = strstr(buffer, MB_ID_STRING);
     if (!mbid || mbid+sizeof(MB_ID_STRING)+MB_ID_LENGTH > buffer+id_size) {
-        trace("fetch_from_musicbrainz: release-group ID not found in response (%d bytes)\n", id_size);
+        trace("fetch_from_musicbrainz: release-group ID not found in response (%zu bytes)\n", id_size);
         return -1;
     }
 
     mbid += sizeof(MB_ID_STRING)-1;
     *(mbid + MB_ID_LENGTH) = '\0';
     char art_url[sizeof(MB_ART_URL) + MB_ID_LENGTH];
-    sprintf(art_url, MB_ART_URL, mbid);
+    snprintf(art_url, sizeof(art_url), MB_ART_URL, mbid);
 
     trace("fetch_from_musicbrainz: get art list for the MBID %s\n", art_url);
     const size_t art_size = artwork_http_request(art_url, buffer, sizeof(buffer));
     if (!art_size) {
-        trace("fetch_from_musicbrainz: failed to read (%d)\n", art_size);
+        trace("fetch_from_musicbrainz: failed to read (%zu)\n", art_size);
         return -1;
     }
 
     char *image_url = strstr(buffer, MB_ART_STRING);
     if (!image_url) {
-        trace("fetch_from_musicbrainz: large thumb not found in response (%d bytes)\n", art_size);
+        trace("fetch_from_musicbrainz: large thumb not found in response (%zu bytes)\n", art_size);
         return -1;
     }
 
     image_url += sizeof(MB_ART_STRING)-1;
     char *image_url_end = strchr(image_url, '"');
-    if (image_url_end) {
-        *image_url_end = '\0';
+    if (!image_url_end) {
+        trace("fetch_from_musicbrainz: large thumb URL is truncated in response (%zu bytes)\n", art_size);
+        return -1;
     }
+    *image_url_end = '\0';
 
     trace("fetch_from_musicbrainz: download image %s\n", image_url);
     return copy_file(image_url, dest);

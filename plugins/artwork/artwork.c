@@ -75,7 +75,7 @@
 #    define DISPATCH_QUEUE_CONCURRENT NULL
 #endif
 
-#define ENABLE_MUSICBRAINZ 0
+#define ENABLE_MUSICBRAINZ 1
 #define ENABLE_ALBUMART_ORG 0
 
 #define trace(...) \
@@ -922,7 +922,7 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
 #    if ENABLE_MUSICBRAINZ
     // Albumart.org and Musicbrainz have either changed their APIs, or are broken in general -- therefore disabled.
     if (artwork_enable_mb) {
-        if (!fetch_from_musicbrainz (cover->artist, cover->album, cache_path)) {
+        if (!fetch_from_musicbrainz (cover->priv->artist, cover->priv->album, cache_path)) {
             cover->image_filename = strdup (cache_path);
             return 1;
         }
@@ -934,7 +934,7 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
 
 #    if ENABLE_ALBUMART_ORG
     if (artwork_enable_aao) {
-        if (!fetch_from_albumart_org (cover->artist, cover->album, cache_path)) {
+        if (!fetch_from_albumart_org (cover->priv->artist, cover->priv->album, cache_path)) {
             cover->image_filename = strdup (cache_path);
             return 1;
         }
