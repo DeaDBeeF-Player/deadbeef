@@ -28,6 +28,7 @@
 #include "sidplayfp/SidTune.h"
 #include "sidplayfp/SidTuneInfo.h"
 #include "builders/residfp-builder/residfp.h"
+#include "builders/resid-builder/resid.h"
 //#include "md5.h"
 // #include "sidplay/sidendian.h"
 
@@ -48,7 +49,7 @@ DB_functions_t *deadbeef;
 typedef struct {
     DB_fileinfo_t info;
     sidplayfp *sidplay;
-    ReSIDfpBuilder *resid;
+    sidbuilder *builder; // ReSIDfpBuilder or ReSIDBuilder, according to sidfp.engine
     SidTune *tune;
     float duration; // of the current song
     int chip_voices;
@@ -302,9 +303,16 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     deadbeef->fclose (fp);
 
     info->sidplay = new sidplayfp;
-    info->resid = new ReSIDfpBuilder ("wtf");
-    info->resid->create (info->sidplay->info ().maxsids());
-    info->resid->filter (true);
+    // 0: reSIDfp (accurate, slower), 1: reSID (faster, less accurate)
+    const int is_resid = deadbeef->conf_get_int ("sidfp.engine", 0) == 1;
+    if (is_resid) {
+        info->builder = new ReSIDBuilder ("reSID");
+    }
+    else {
+        info->builder = new ReSIDfpBuilder ("reSIDfp");
+    }
+    info->builder->create (info->sidplay->info ().maxsids());
+    info->builder->filter (true);
 
     int samplerate = deadbeef->conf_get_int ("sid.samplerate", 44100);
     int bps = deadbeef->conf_get_int ("sid.bps", 16);
@@ -321,10 +329,12 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     SidConfig conf = info->sidplay->config();
     conf.frequency = samplerate;
     conf.samplingMethod = SidConfig::INTERPOLATE;
-    conf.fastSampling = false;
+    // For reSID, fast sampling selects SAMPLE_FAST, which clocks the chip in batches instead of every cycle,
+    // like the old sid plugin. reSIDfp ignores it.
+    conf.fastSampling = is_resid;
 
     conf.playback = deadbeef->conf_get_int ("sid.mono", 0) ? SidConfig::MONO : SidConfig::STEREO;
-    conf.sidEmulation = info->resid;
+    conf.sidEmulation = info->builder;
     info->sidplay->config (conf);
     info->sidplay->load (info->tune);
 
@@ -343,7 +353,7 @@ csid_free (DB_fileinfo_t *_info) {
     sid_info_t *info = (sid_info_t *)_info;
     if (info) {
         delete info->sidplay;
-        delete info->resid;
+        delete info->builder;
         delete info->tune;
         free (info);
     }
@@ -378,7 +388,7 @@ csid_seek (DB_fileinfo_t *_info, float time) {
         t -= _info->readpos;
     }
 
-    info->resid->filter (false);
+    info->builder->filter (false);
     info->sidplay->setIsMuted(true);
     // sidplayfp::play counts 16-bit samples (one per channel), not bytes
     int samples = (int)(t * _info->fmt.samplerate) * _info->fmt.channels;
@@ -396,7 +406,7 @@ csid_seek (DB_fileinfo_t *_info, float time) {
         samples -= done;
     }
     info->sidplay->setIsMuted(false);
-    info->resid->filter (true);
+    info->builder->filter (true);
     if (res == 0) {
         _info->readpos = time;
     }
