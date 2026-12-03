@@ -380,23 +380,28 @@ csid_seek (DB_fileinfo_t *_info, float time) {
 
     info->resid->filter (false);
     info->sidplay->setIsMuted(true);
-    int samples = t * _info->fmt.samplerate;
-    samples *= (_info->fmt.bps>>3) * _info->fmt.channels;
-    uint16_t buffer[2048 * _info->fmt.channels];
+    // sidplayfp::play counts 16-bit samples (one per channel), not bytes
+    int samples = (int)(t * _info->fmt.samplerate) * _info->fmt.channels;
+    const int buffer_size = 2048 * _info->fmt.channels;
+    short buffer[buffer_size];
+    int res = 0;
     while (samples > 0) {
-        int n = min (samples, 2048) * _info->fmt.channels;
-        int done = info->sidplay->play ((short *)buffer, n);
+        int n = min (samples, buffer_size);
+        int done = info->sidplay->play (buffer, n);
         if (done < n) {
             trace ("sid seek failure\n");
-            return -1;
+            res = -1;
+            break;
         }
         samples -= done;
     }
     info->sidplay->setIsMuted(false);
     info->resid->filter (true);
-    _info->readpos = time;
+    if (res == 0) {
+        _info->readpos = time;
+    }
 
-    return 0;
+    return res;
 }
 
 static const char *
