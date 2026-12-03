@@ -358,6 +358,24 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     conf.fastSampling = is_resid;
 
     conf.playback = deadbeef->conf_get_int ("sid.mono", 0) ? SidConfig::MONO : SidConfig::STEREO;
+
+    // 0 = Auto (use whatever the tune itself specifies, PAL if unknown), 1 = force PAL, 2 = force NTSC
+    int clockmode = deadbeef->conf_get_int ("sid.clock", 0);
+    switch (clockmode) {
+    case 1:
+        conf.defaultC64Model = SidConfig::PAL;
+        conf.forceC64Model = true;
+        break;
+    case 2:
+        conf.defaultC64Model = SidConfig::NTSC;
+        conf.forceC64Model = true;
+        break;
+    default:
+        conf.defaultC64Model = SidConfig::PAL;
+        conf.forceC64Model = false;
+        break;
+    }
+
     conf.sidEmulation = info->builder;
     info->sidplay->config (conf);
     info->sidplay->load (info->tune);
