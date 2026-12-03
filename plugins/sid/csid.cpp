@@ -23,8 +23,12 @@
 #ifdef HAVE_CONFIG_H
 #  include <config.h>
 #endif
-#include "sidplay/sidplay2.h"
-#include "sidplay/builders/resid.h"
+#include "sidplayfp/sidplayfp.h"
+#include "sidplayfp/SidInfo.h"
+#include "sidplayfp/SidTune.h"
+#include "sidplayfp/SidTuneInfo.h"
+#include "builders/residfp-builder/residfp.h"
+#include "builders/resid-builder/resid.h"
 //#include "md5.h"
 // #include "sidplay/sidendian.h"
 
@@ -44,22 +48,19 @@ DB_functions_t *deadbeef;
 
 typedef struct {
     DB_fileinfo_t info;
-    sidplay2 *sidplay;
-    ReSIDBuilder *resid;
+    sidplayfp *sidplay;
+    sidbuilder *builder; // ReSIDfpBuilder or ReSIDBuilder, according to sidfp.engine
     SidTune *tune;
     float duration; // of the current song
     int chip_voices;
-    int can_loop;
     int rawsignal;
 } sid_info_t;
 
-static int conf_play_forever = 0;
-
-static inline void
-le_int16 (int16_t in, unsigned char *out) {
-    out[0] = in&0xff;
-    out[1] = (in&0xff00)>>8;
-}
+//static inline void
+//le_int16 (int16_t in, unsigned char *out) {
+//    out[0] = in&0xff;
+//    out[1] = (in&0xff00)>>8;
+//}
 
 // NOTE: we know that current SLDB is larger than that, but we want the code to go into realloc path
 #define SLDB_PREALLOC_ITEMS 50000
@@ -281,37 +282,9 @@ sldb_find (const uint8_t *digest) {
 DB_fileinfo_t *
 csid_open (uint32_t hints) {
     sid_info_t *info = (sid_info_t *)calloc (1, sizeof (sid_info_t));
-    info->can_loop = hints & DDB_DECODER_HINT_CAN_LOOP;
     info->rawsignal = hints & DDB_DECODER_HINT_RAW_SIGNAL;
     info->chip_voices = 0xff;
     return &info->info;
-}
-
-static void
-csid_mute_voices (sid_info_t *info, int chip_voices) {
-    int maxsids = info->sidplay->info ().maxsids;
-    for (int k = 0; k < maxsids; k++) {
-        sidemu *emu = info->resid->getsidemu (k);
-        if (emu) {
-            for (int i = 0; i < 3; i++) {
-                bool mute = chip_voices & (1 << i) ? false : true;
-
-                if (maxsids == 2) {
-                    // in stereo mode, sid0 has voices 0 and 2 muted, and sid1 has voice 1 muted
-                    // (libsidplay2 config.cpp:217)
-                    if (k == 0 && i != 1) {
-                        mute = true;
-                    }
-                    else if (k == 1 && i == 1) {
-                        mute = true;
-                    }
-                }
-
-                // volume parameter is ignored, pass 0
-                emu->voice (i, 0, mute);
-            }
-        }
-    }
 }
 
 int
@@ -329,10 +302,17 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     }
     deadbeef->fclose (fp);
 
-    info->sidplay = new sidplay2;
-    info->resid = new ReSIDBuilder ("wtf");
-    info->resid->create (info->sidplay->info ().maxsids);
-    info->resid->filter (true);
+    info->sidplay = new sidplayfp;
+    // 0: reSIDfp (accurate, slower), 1: reSID (faster, less accurate)
+    const int is_resid = deadbeef->conf_get_int ("sidfp.engine", 0) == 1;
+    if (is_resid) {
+        info->builder = new ReSIDBuilder ("reSID");
+    }
+    else {
+        info->builder = new ReSIDfpBuilder ("reSIDfp");
+    }
+    info->builder->create (info->sidplay->info ().maxsids());
+    info->builder->filter (true);
 
     int samplerate = deadbeef->conf_get_int ("sid.samplerate", 44100);
     int bps = deadbeef->conf_get_int ("sid.bps", 16);
@@ -340,43 +320,26 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
         bps = 16;
     }
 
-    info->resid->sampling (samplerate);
     info->duration = deadbeef->pl_get_item_duration (it);
     deadbeef->pl_lock ();
     info->tune = new SidTune (deadbeef->pl_find_meta (it, ":URI"));
     deadbeef->pl_unlock ();
 
     info->tune->selectSong (deadbeef->pl_find_meta_int (it, ":TRACKNUM", 0)+1);
-    sid2_config_t conf;
-    conf = info->sidplay->config ();
+    SidConfig conf = info->sidplay->config();
     conf.frequency = samplerate;
-    conf.precision = bps;
+    conf.samplingMethod = SidConfig::INTERPOLATE;
+    // For reSID, fast sampling selects SAMPLE_FAST, which clocks the chip in batches instead of every cycle,
+    // like the old sid plugin. reSIDfp ignores it.
+    conf.fastSampling = is_resid;
 
-    conf.playback = deadbeef->conf_get_int ("sid.mono", 0) ? sid2_mono : sid2_stereo;
-    conf.sidEmulation = info->resid;
-    conf.optimisation = 0;
-
-    // 0 = Auto (use whatever the tune itself specifies), 1 = force PAL, 2 = force NTSC
-    int clockmode = deadbeef->conf_get_int ("sid.clock", 0);
-    switch (clockmode) {
-    case 1:
-        conf.clockSpeed = SID2_CLOCK_PAL;
-        conf.clockForced = true;
-        break;
-    case 2:
-        conf.clockSpeed = SID2_CLOCK_NTSC;
-        conf.clockForced = true;
-        break;
-    default:
-        conf.clockSpeed = SID2_CLOCK_CORRECT;
-        conf.clockForced = false;
-        break;
-    }
+    conf.playback = deadbeef->conf_get_int ("sid.mono", 0) ? SidConfig::MONO : SidConfig::STEREO;
+    conf.sidEmulation = info->builder;
     info->sidplay->config (conf);
     info->sidplay->load (info->tune);
 
     _info->plugin = &sid_plugin;
-    _info->fmt.channels = conf.playback == sid2_stereo ? 2 : 1;
+    _info->fmt.channels = conf.playback == SidConfig::STEREO ? 2 : 1;
     _info->fmt.bps = bps;
     _info->fmt.samplerate = conf.frequency;
     _info->fmt.channelmask = _info->fmt.channels == 1 ? DDB_SPEAKER_FRONT_LEFT : (DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT);
@@ -390,39 +353,24 @@ csid_free (DB_fileinfo_t *_info) {
     sid_info_t *info = (sid_info_t *)_info;
     if (info) {
         delete info->sidplay;
-        delete info->resid;
+        delete info->builder;
         delete info->tune;
         free (info);
-    }
-}
-
-static void
-_mute_voices(sid_info_t *info) {
-    if (!info->rawsignal) {
-        int chip_voices = deadbeef->conf_get_int ("chip.voices", 0xff);
-        if (chip_voices != info->chip_voices) {
-            info->chip_voices = chip_voices;
-            csid_mute_voices (info, chip_voices);
-        }
     }
 }
 
 int
 csid_read (DB_fileinfo_t *_info, char *bytes, int size) {
     sid_info_t *info = (sid_info_t *)_info;
-    int playForever = conf_play_forever && info->can_loop;
-
-    if (!playForever && _info->readpos > info->duration) {
+    if (_info->readpos > info->duration) {
         return 0;
     }
 
-    _mute_voices(info);
-
-    int rd = info->sidplay->play (bytes, size);
+    int rd = info->sidplay->play ((short *)bytes, size/2);
 
     int samplesize = (_info->fmt.bps>>3) * _info->fmt.channels;
 
-    _info->readpos += rd / samplesize / (float)_info->fmt.samplerate;
+    _info->readpos += rd * 2 / samplesize / (float)_info->fmt.samplerate;
 
     return size;
 
@@ -435,28 +383,35 @@ csid_seek (DB_fileinfo_t *_info, float time) {
     if (t < _info->readpos) {
         // reinit
         info->sidplay->load (info->tune);
-        _mute_voices(info);
     }
     else {
         t -= _info->readpos;
     }
-    info->resid->filter (false);
-    int samples = t * _info->fmt.samplerate;
-    samples *= (_info->fmt.bps>>3) * _info->fmt.channels;
-    uint16_t buffer[2048 * _info->fmt.channels];
+
+    info->builder->filter (false);
+    info->sidplay->setIsMuted(true);
+    // sidplayfp::play counts 16-bit samples (one per channel), not bytes
+    int samples = (int)(t * _info->fmt.samplerate) * _info->fmt.channels;
+    const int buffer_size = 2048 * _info->fmt.channels;
+    short buffer[buffer_size];
+    int res = 0;
     while (samples > 0) {
-        int n = min (samples, 2048) * _info->fmt.channels;
+        int n = min (samples, buffer_size);
         int done = info->sidplay->play (buffer, n);
         if (done < n) {
             trace ("sid seek failure\n");
-            return -1;
+            res = -1;
+            break;
         }
         samples -= done;
     }
-    info->resid->filter (true);
-    _info->readpos = time;
+    info->sidplay->setIsMuted(false);
+    info->builder->filter (true);
+    if (res == 0) {
+        _info->readpos = time;
+    }
 
-    return 0;
+    return res;
 }
 
 static const char *
@@ -513,35 +468,43 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     SidTune *tune;
     trace ("new SidTune\n");
     tune = new SidTune (fname);
-    int tunes = tune->getInfo ().songs;
-    trace ("subtunes: %d\n", tunes);
-    uint8_t sig[16];
-    unsigned char tmp[2];
-    trace ("calculating md5\n");
-    DB_md5_t md5;
-    deadbeef->md5_init (&md5);
+    int tunes = tune->getInfo ()->songs();
+//    trace ("subtunes: %d\n", tunes);
+//    uint8_t sig[16];
+//    unsigned char tmp[2];
+//    trace ("calculating md5\n");
+//    DB_md5_t md5;
+//    deadbeef->md5_init (&md5);
+//    if (sldb_legacy) {
+//        deadbeef->md5_append (&md5, (const uint8_t *)tune->cache.get () + tune->fileOffset, tune->getInfo ()->c64dataLen());
+//        le_int16 (tune->getInfo ()->initAddr(), tmp);
+//        deadbeef->md5_append (&md5, tmp, 2);
+//        le_int16 (tune->getInfo ()->playAddr(), tmp);
+//        deadbeef->md5_append (&md5, tmp, 2);
+//        le_int16 (tune->getInfo ()->songs(), tmp);
+//        deadbeef->md5_append (&md5, tmp, 2);
+//        for (int s = 1; s <= tunes; s++)
+//        {
+//            tune->selectSong (s);
+//            // songspeed is uint8_t, so no need for byteswap
+//            deadbeef->md5_append (&md5, &tune->getInfo ().songSpeed, 1);
+//        }
+//        if (tune->getInfo ().clockSpeed == SIDTUNE_CLOCK_NTSC) {
+//            deadbeef->md5_append (&md5, &tune->getInfo ().clockSpeed, sizeof (tune->getInfo ().clockSpeed));
+//        }
+//    }
+//    else {
+//        deadbeef->md5_append (&md5, (const uint8_t *)tune->cache.get (), tune->getInfo ().dataFileLen);
+//    }
+//    deadbeef->md5_finish (&md5, sig);
+
+    uint8_t sig[32+1];
     if (sldb_legacy) {
-        deadbeef->md5_append (&md5, (const uint8_t *)tune->cache.get () + tune->fileOffset, tune->getInfo ().c64dataLen);
-        le_int16 (tune->getInfo ().initAddr, tmp);
-        deadbeef->md5_append (&md5, tmp, 2);
-        le_int16 (tune->getInfo ().playAddr, tmp);
-        deadbeef->md5_append (&md5, tmp, 2);
-        le_int16 (tune->getInfo ().songs, tmp);
-        deadbeef->md5_append (&md5, tmp, 2);
-        for (int s = 1; s <= tunes; s++)
-        {
-            tune->selectSong (s);
-            // songspeed is uint8_t, so no need for byteswap
-            deadbeef->md5_append (&md5, &tune->getInfo ().songSpeed, 1);
-        }
-        if (tune->getInfo ().clockSpeed == SIDTUNE_CLOCK_NTSC) {
-            deadbeef->md5_append (&md5, &tune->getInfo ().clockSpeed, sizeof (tune->getInfo ().clockSpeed));
-        }
+        tune->createMD5((char *)sig);
     }
     else {
-        deadbeef->md5_append (&md5, (const uint8_t *)tune->cache.get (), tune->getInfo ().dataFileLen);
+        tune->createMD5New((char *)sig);
     }
-    deadbeef->md5_finish (&md5, sig);
 
     int song = -1;
     if (sldb_loaded) {
@@ -554,34 +517,33 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
         if (tune->selectSong (s+1)) {
             DB_playItem_t *it = deadbeef->pl_item_alloc_init (fname, sid_plugin.plugin.id);
             deadbeef->pl_set_meta_int (it, ":TRACKNUM", s);
-            SidTuneInfo sidinfo;
-            tune->getInfo (sidinfo);
-            int i = sidinfo.numberOfInfoStrings;
+            const SidTuneInfo *sidinfo = tune->getInfo ();
+            int i = sidinfo->numberOfInfoStrings();
             int title_added = 0;
             trace ("set %d metainfo...\n", s);
             char temp[2048];
-            if (i >= 1 && sidinfo.infoString[0] && sidinfo.infoString[0][0]) {
+            if (i >= 1 && sidinfo->infoString(0) && sidinfo->infoString(0)[0]) {
                 const char *meta;
-                if (sidinfo.songs > 1) {
+                if (sidinfo->songs() > 1) {
                     meta = "album";
                 }
                 else {
                     meta = "title";
                     title_added = 1;
                 }
-                deadbeef->pl_add_meta (it, meta, convstr (sidinfo.infoString[0], (int)strlen (sidinfo.infoString[0]), temp, sizeof (temp)));
+                deadbeef->pl_add_meta (it, meta, convstr (sidinfo->infoString(0), (int)strlen (sidinfo->infoString(0)), temp, sizeof (temp)));
             }
-            if (i >= 2 && sidinfo.infoString[1] && sidinfo.infoString[1][0]) {
-                deadbeef->pl_add_meta (it, "artist", convstr (sidinfo.infoString[1], (int)strlen (sidinfo.infoString[1]), temp, sizeof (temp)));
+            if (i >= 2 && sidinfo->infoString(1) && sidinfo->infoString(1)[0]) {
+                deadbeef->pl_add_meta (it, "artist", convstr (sidinfo->infoString(1), (int)strlen (sidinfo->infoString(1)), temp, sizeof (temp)));
             }
-            if (i >= 3 && sidinfo.infoString[2] && sidinfo.infoString[2][0]) {
-                deadbeef->pl_add_meta (it, "copyright", convstr (sidinfo.infoString[2], (int)strlen (sidinfo.infoString[2]), temp, sizeof (temp)));
+            if (i >= 3 && sidinfo->infoString(2) && sidinfo->infoString(2)[0]) {
+                deadbeef->pl_add_meta (it, "copyright", convstr (sidinfo->infoString(2), (int)strlen (sidinfo->infoString(2)), temp, sizeof (temp)));
             }
 
             for (int j = 3; j < i; j++)
             {
-                if (sidinfo.infoString[j] && sidinfo.infoString[j][0]) {
-                    deadbeef->pl_add_meta (it, "info", convstr (sidinfo.infoString[j], (int)strlen (sidinfo.infoString[j]), temp, sizeof (temp)));
+                if (sidinfo->infoString(j) && sidinfo->infoString(j)[0]) {
+                    deadbeef->pl_add_meta (it, "info", convstr (sidinfo->infoString(j), (int)strlen (sidinfo->infoString(j)), temp, sizeof (temp)));
                 }
             }
             char trk[10];
@@ -634,8 +596,6 @@ sid_configchanged (void) {
     // pick up new sldb filename in case it was changed
     sldb_free ();
 
-    conf_play_forever = deadbeef->streamer_get_repeat () == DDB_REPEAT_SINGLE;
-
     return 0;
 }
 
@@ -651,6 +611,7 @@ sid_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
 
 int
 csid_start (void) {
+    sid_configchanged ();
     return 0;
 }
 

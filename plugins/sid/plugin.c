@@ -1,5 +1,5 @@
 /*
-    SID plugin for DeaDBeeF Player
+    SIDFP plugin for DeaDBeeF Player
     Copyright (C) 2009-2014 Oleksiy Yakovenko <waker@users.sourceforge.net>
 
     This program is free software: you can redistribute it and/or modify
@@ -26,21 +26,21 @@ static const char settings_dlg[] =
     "property \"Bits per sample\" select[2] sid.bps 0 16 8;\n"
     "property \"Default song length (sec)\" entry sid.defaultlength 180;\n"
     "property \"Mono synth\" checkbox sid.mono 0;\n"
-    "property \"Clock speed\" select[3] sid.clock 0 Auto PAL NTSC;\n"
+    "property \"Emulation engine\" select[2] sidfp.engine 0 \"reSIDfp (accurate)\" \"reSID (faster)\";\n"
 ;
 
 // define plugin interface
 DB_decoder_t sid_plugin = {
     DDB_PLUGIN_SET_API_VERSION
     .plugin.type = DB_PLUGIN_DECODER,
-    .plugin.version_major = 1,
+    .plugin.version_major = 2,
     .plugin.version_minor = 0,
     .plugin.name = "SID player",
     .plugin.id = "sidplay2",
-    .plugin.descr = "SID player based on libsidplay2",
+    .plugin.descr = "SID player based on libsidplayfp",
     .plugin.copyright = 
-        "SID plugin for DeaDBeeF Player\n"
-        "Copyright (C) 2009-2014 Oleksiy Yakovenko <waker@users.sourceforge.net>\n"
+        "SIDFP plugin for DeaDBeeF Player\n"
+        "Copyright (C) 2009-2026 Oleksiy Yakovenko <waker@users.sourceforge.net>\n"
         "\n"
         "This program is free software: you can redistribute it and/or modify\n"
         "it under the terms of the GNU General Public License as published by\n"

@@ -1,5 +1,5 @@
-SID plugin for DeaDBeeF Player
-Copyright (C) 2009-2014 Oleksiy Yakovenko <waker@users.sourceforge.net>
+SIDFP plugin for DeaDBeeF Player
+Copyright (C) 2009-2026 Oleksiy Yakovenko <waker@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -16,5 +16,73 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
 
-Uses libsidplay2 with modifications.
-The modifications (C) 2009-2014 Oleksiy Yakovenko.
+The plugin uses the following libraries, with modifications
+(C) 2023-2026 Oleksiy Yakovenko:
+
+
+libsidplayfp (external/libsidplayfp)
+------------------------------------
+
+Copyright (C) 2000 Simon White
+Copyright (C) 2007-2010 Antti Lankila
+Copyright (C) 2010-2022 Leandro Nini
+
+Includes contributed or derived work by Dag Lem, Michael Schwendt,
+LaLa (STILview), Andre Fachat (reloc65), Jarno Paananen and Thibaut Varene.
+VIC II, CIA and cpu-port emulation is based on VICE code.
+
+License: GNU General Public License, version 2 or (at your option) any later
+version. The full license text is in external/libsidplayfp/COPYING.
+
+
+reSIDfp (external/libsidplayfp/src/builders/residfp-builder/residfp)
+---------------------------------------------------------------------
+
+Copyright (C) 2004 Dag Lem
+Copyright (C) 2007-2010 Antti Lankila
+Copyright (C) 2011-2016 Leandro Nini
+
+License: GNU General Public License, version 2 or (at your option) any later
+version.
+
+
+reSID (external/libsidplayfp/src/builders/resid-builder/resid)
+---------------------------------------------------------------
+
+Copyright (C) 2004, 2010 Dag Lem
+
+License: GNU General Public License, version 2 or (at your option) any later
+version.
+
+
+exSID driver (external/libsidplayfp/src/builders/exsid-builder/driver)
+-----------------------------------------------------------------------
+
+Copyright (C) 2015 Thibaut Varene
+
+License: GNU General Public License, version 2 only.
+
+
+MD5 (external/libsidplayfp/src/utils/MD5)
+-----------------------------------------
+
+Derived by Michael Schwendt from original work by L. Peter Deutsch.
+Original code Copyright (C) 1999 Aladdin Enterprises. All rights reserved.
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+L. Peter Deutsch

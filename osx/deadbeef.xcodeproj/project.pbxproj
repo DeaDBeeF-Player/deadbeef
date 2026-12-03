@@ -589,89 +589,6 @@
 		2D00F99D24353551000FC130 /* resampler.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00F85124353550000FC130 /* resampler.h */; };
 		2D00F99E24353551000FC130 /* VGMPlay.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D00F85324353550000FC130 /* VGMPlay.c */; };
 		2D00F99F24353551000FC130 /* gmewrap.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00F85C24353550000FC130 /* gmewrap.h */; };
-		2D00FC082435381E000FC130 /* resid.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB1C2435381E000FC130 /* resid.h */; };
-		2D00FC092435381E000FC130 /* resid-emu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB292435381E000FC130 /* resid-emu.h */; };
-		2D00FC0A2435381E000FC130 /* resid-builder.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB2A2435381E000FC130 /* resid-builder.cpp */; };
-		2D00FC0B2435381E000FC130 /* resid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB2B2435381E000FC130 /* resid.cpp */; };
-		2D00FC0C2435381E000FC130 /* voice.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB2E2435381E000FC130 /* voice.cpp */; };
-		2D00FC0D2435381E000FC130 /* wave8580_PST.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB302435381E000FC130 /* wave8580_PST.cpp */; };
-		2D00FC0E2435381E000FC130 /* siddefs.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB312435381E000FC130 /* siddefs.h */; };
-		2D00FC0F2435381E000FC130 /* extfilt.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB322435381E000FC130 /* extfilt.h */; };
-		2D00FC102435381E000FC130 /* spline.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB382435381E000FC130 /* spline.h */; };
-		2D00FC112435381E000FC130 /* wave6581_P_T.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB3B2435381E000FC130 /* wave6581_P_T.cpp */; };
-		2D00FC122435381E000FC130 /* wave.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB3C2435381E000FC130 /* wave.cpp */; };
-		2D00FC132435381E000FC130 /* version.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB3D2435381E000FC130 /* version.cpp */; };
-		2D00FC142435381E000FC130 /* wave6581_PS_.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB3E2435381E000FC130 /* wave6581_PS_.cpp */; };
-		2D00FC152435381E000FC130 /* pot.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB402435381E000FC130 /* pot.cpp */; };
-		2D00FC162435381E000FC130 /* sid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB412435381E000FC130 /* sid.cpp */; };
-		2D00FC172435381E000FC130 /* wave6581__ST.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB442435381E000FC130 /* wave6581__ST.cpp */; };
-		2D00FC182435381E000FC130 /* filter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB462435381E000FC130 /* filter.cpp */; };
-		2D00FC192435381E000FC130 /* wave8580_PS_.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB4B2435381E000FC130 /* wave8580_PS_.cpp */; };
-		2D00FC1A2435381E000FC130 /* wave8580__ST.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB4F2435381E000FC130 /* wave8580__ST.cpp */; };
-		2D00FC1B2435381E000FC130 /* pot.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB502435381E000FC130 /* pot.h */; };
-		2D00FC1C2435381E000FC130 /* voice.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB522435381E000FC130 /* voice.h */; };
-		2D00FC1D2435381E000FC130 /* envelope.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB532435381E000FC130 /* envelope.h */; };
-		2D00FC1E2435381E000FC130 /* wave6581_PST.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB552435381E000FC130 /* wave6581_PST.cpp */; };
-		2D00FC1F2435381E000FC130 /* wave.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB572435381E000FC130 /* wave.h */; };
-		2D00FC202435381E000FC130 /* sid.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB5A2435381E000FC130 /* sid.h */; };
-		2D00FC212435381E000FC130 /* extfilt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB5B2435381E000FC130 /* extfilt.cpp */; };
-		2D00FC222435381E000FC130 /* filter.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB5C2435381E000FC130 /* filter.h */; };
-		2D00FC232435381E000FC130 /* wave8580_P_T.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB5E2435381E000FC130 /* wave8580_P_T.cpp */; };
-		2D00FC242435381E000FC130 /* envelope.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB5F2435381E000FC130 /* envelope.cpp */; };
-		2D00FC292435381E000FC130 /* sidtypes.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB702435381E000FC130 /* sidtypes.h */; };
-		2D00FC2A2435381E000FC130 /* sidbuilder.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB712435381E000FC130 /* sidbuilder.h */; };
-		2D00FC2B2435381E000FC130 /* SidTune.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB722435381E000FC130 /* SidTune.h */; };
-		2D00FC2C2435381E000FC130 /* event.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB732435381E000FC130 /* event.h */; };
-		2D00FC2D2435381E000FC130 /* sidplay2.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB742435381E000FC130 /* sidplay2.h */; };
-		2D00FC2E2435381E000FC130 /* SmartPtr.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB752435381E000FC130 /* SmartPtr.h */; };
-		2D00FC2F2435381E000FC130 /* Buffer.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB762435381E000FC130 /* Buffer.h */; };
-		2D00FC302435381E000FC130 /* sidconfig.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB772435381E000FC130 /* sidconfig.h */; };
-		2D00FC312435381E000FC130 /* c64env.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB782435381E000FC130 /* c64env.h */; };
-		2D00FC322435381E000FC130 /* component.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB792435381E000FC130 /* component.h */; };
-		2D00FC332435381E000FC130 /* sidint.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB7A2435381E000FC130 /* sidint.h */; };
-		2D00FC342435381E000FC130 /* sidusage.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB7B2435381E000FC130 /* sidusage.h */; };
-		2D00FC352435381E000FC130 /* sid2types.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB7C2435381E000FC130 /* sid2types.h */; };
-		2D00FC362435381E000FC130 /* sidendian.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB7D2435381E000FC130 /* sidendian.h */; };
-		2D00FC372435381E000FC130 /* sidenv.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB7E2435381E000FC130 /* sidenv.h */; };
-		2D00FC382435381E000FC130 /* sidconfig.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB8B2435381E000FC130 /* sidconfig.h */; };
-		2D00FC392435381E000FC130 /* sidint.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB8D2435381E000FC130 /* sidint.h */; };
-		2D00FC3A2435381E000FC130 /* psiddrv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB932435381E000FC130 /* psiddrv.cpp */; };
-		2D00FC3B2435381E000FC130 /* c64vic.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB952435381E000FC130 /* c64vic.h */; };
-		2D00FC3C2435381E000FC130 /* c64cia.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB962435381E000FC130 /* c64cia.h */; };
-		2D00FC3D2435381E000FC130 /* c64xsid.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB972435381E000FC130 /* c64xsid.h */; };
-		2D00FC3E2435381E000FC130 /* player.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB992435381E000FC130 /* player.cpp */; };
-		2D00FC3F2435381E000FC130 /* PP20.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FB9C2435381E000FC130 /* PP20.cpp */; };
-		2D00FC402435381E000FC130 /* PP20.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB9D2435381E000FC130 /* PP20.h */; };
-		2D00FC412435381E000FC130 /* SidTuneCfg.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB9E2435381E000FC130 /* SidTuneCfg.h */; };
-		2D00FC422435381E000FC130 /* SidTuneTools.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FB9F2435381E000FC130 /* SidTuneTools.h */; };
-		2D00FC432435381E000FC130 /* PP20_Defs.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBA02435381E000FC130 /* PP20_Defs.h */; };
-		2D00FC442435381E000FC130 /* InfoFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA12435381E000FC130 /* InfoFile.cpp */; };
-		2D00FC452435381E000FC130 /* PSID.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA22435381E000FC130 /* PSID.cpp */; };
-		2D00FC462435381E000FC130 /* MUS.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA32435381E000FC130 /* MUS.cpp */; };
-		2D00FC472435381E000FC130 /* SidTune.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA42435381E000FC130 /* SidTune.cpp */; };
-		2D00FC482435381E000FC130 /* SidTuneTools.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA52435381E000FC130 /* SidTuneTools.cpp */; };
-		2D00FC492435381E000FC130 /* IconInfo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA62435381E000FC130 /* IconInfo.cpp */; };
-		2D00FC4A2435381F000FC130 /* mixer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBA72435381E000FC130 /* mixer.cpp */; };
-		2D00FC4B2435381F000FC130 /* player.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBA82435381E000FC130 /* player.h */; };
-		2D00FC4C2435381F000FC130 /* mos656x.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBAA2435381E000FC130 /* mos656x.h */; };
-		2D00FC4D2435381F000FC130 /* mos656x.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBAB2435381E000FC130 /* mos656x.cpp */; };
-		2D00FC4E2435381F000FC130 /* nullsid.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBAC2435381E000FC130 /* nullsid.h */; };
-		2D00FC4F2435381F000FC130 /* mos6510.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBAF2435381E000FC130 /* mos6510.cpp */; };
-		2D00FC512435381F000FC130 /* sid6510c.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBB22435381E000FC130 /* sid6510c.h */; };
-		2D00FC522435381F000FC130 /* mos6510c.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBB32435381E000FC130 /* mos6510c.h */; };
-		2D00FC542435381F000FC130 /* opcodes.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBB52435381E000FC130 /* opcodes.h */; };
-		2D00FC552435381F000FC130 /* mos6510.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBB62435381E000FC130 /* mos6510.h */; };
-		2D00FC562435381F000FC130 /* conf6510.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBB72435381E000FC130 /* conf6510.h */; };
-		2D00FC572435381F000FC130 /* mos6526.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBB92435381E000FC130 /* mos6526.h */; };
-		2D00FC582435381F000FC130 /* mos6526.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBBA2435381E000FC130 /* mos6526.cpp */; };
-		2D00FC592435381F000FC130 /* sidplay2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBBB2435381E000FC130 /* sidplay2.cpp */; };
-		2D00FC5A2435381F000FC130 /* config.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBBC2435381E000FC130 /* config.cpp */; };
-		2D00FC5B2435381F000FC130 /* sid6526.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBBE2435381E000FC130 /* sid6526.h */; };
-		2D00FC5C2435381F000FC130 /* sid6526.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBBF2435381E000FC130 /* sid6526.cpp */; };
-		2D00FC5D2435381F000FC130 /* xsid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBC12435381E000FC130 /* xsid.cpp */; };
-		2D00FC5E2435381F000FC130 /* xsid.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D00FBC22435381E000FC130 /* xsid.h */; };
-		2D00FC5F2435381F000FC130 /* event.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBC32435381E000FC130 /* event.cpp */; };
-		2D00FC602435381F000FC130 /* reloc65.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D00FBC42435381E000FC130 /* reloc65.c */; };
 		2D00FE93243539AA000FC130 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D8C8D3F1C43116A008ACE29 /* libz.tbd */; };
 		2D01D7CF1AB2219C00BCD3C4 /* ConvertUTF.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3ED81837EC44003E6066 /* ConvertUTF.c */; };
 		2D01D7D01AB2219C00BCD3C4 /* md5.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F871837EC44003E6066 /* md5.c */; };
@@ -837,10 +754,6 @@
 		2D2092502A9A82E600CDBB2B /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2D20D12423F099F4008ACBE6 /* NSImage+Additions.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D20D12223F099F4008ACBE6 /* NSImage+Additions.h */; };
 		2D20D12523F099F4008ACBE6 /* NSImage+Additions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D20D12323F099F4008ACBE6 /* NSImage+Additions.m */; };
-		2D22F75919E13850009C631E /* csid.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D22F6F719E137A6009C631E /* csid.h */; };
-		2D22F75A19E13850009C631E /* plugin.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D22F6F819E137A6009C631E /* plugin.c */; };
-		2D22F75B19E13850009C631E /* csid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D22F6F919E137A6009C631E /* csid.cpp */; };
-		2D22F76119E13AD7009C631E /* liblibsidplay2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D22F70319E1382C009C631E /* liblibsidplay2.a */; };
 		2D2351211B138F1100A62936 /* converter.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D23511B1B138ECB00A62936 /* converter.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D2351251B138F3200A62936 /* converter.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D2351231B138F3200A62936 /* converter.c */; };
 		2D2351281B13922400A62936 /* Converter.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2D2351271B13922400A62936 /* Converter.xib */; };
@@ -1075,7 +988,6 @@
 		2D48DC162269B731002CACFD /* alac.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D91773F1A0E8966004BC222 /* alac.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D48DC172269B731002CACFD /* m3u.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DCB281419E86162008E9DF6 /* m3u.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D48DC192269B731002CACFD /* vfs_curl.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DA24B4B19E724C200E34920 /* vfs_curl.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		2D48DC1B2269B731002CACFD /* sid.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D22F75519E1384B009C631E /* sid.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D48DC1D2269B731002CACFD /* ddb_dumb.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D44E66E19B7530A00F780FC /* ddb_dumb.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D48DC1E2269B731002CACFD /* gme.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D2A135A19B647CF00AD1EB7 /* gme.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D48DC1F2269B731002CACFD /* dsp_libsrc.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DB96A8019ABB47C00E318A8 /* dsp_libsrc.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -1514,7 +1426,6 @@
 		2D74926D1CCFF9AE00D3A59E /* dsp_libsrc.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 2DB96A8019ABB47C00E318A8 /* dsp_libsrc.dylib */; };
 		2D74926E1CCFF9AE00D3A59E /* gme.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 2D2A135A19B647CF00AD1EB7 /* gme.dylib */; };
 		2D74926F1CCFF9AE00D3A59E /* ddb_dumb.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 4D44E66E19B7530A00F780FC /* ddb_dumb.dylib */; };
-		2D7492701CCFF9AE00D3A59E /* sid.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 2D22F75519E1384B009C631E /* sid.dylib */; };
 		2D7492711CCFF9AE00D3A59E /* vfs_curl.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 2DA24B4B19E724C200E34920 /* vfs_curl.dylib */; };
 		2D7492721CCFF9AE00D3A59E /* m3u.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 2DCB281419E86162008E9DF6 /* m3u.dylib */; };
 		2D7492731CCFF9AE00D3A59E /* alac.dylib in Resources */ = {isa = PBXBuildFile; fileRef = 2D91773F1A0E8966004BC222 /* alac.dylib */; };
@@ -2387,7 +2298,6 @@
 		2DC6576D274428F200583E14 /* alac.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D91773F1A0E8966004BC222 /* alac.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC6576E274428F200583E14 /* m3u.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DCB281419E86162008E9DF6 /* m3u.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC6576F274428F200583E14 /* vfs_curl.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DA24B4B19E724C200E34920 /* vfs_curl.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		2DC65770274428F200583E14 /* sid.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D22F75519E1384B009C631E /* sid.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC65771274428F200583E14 /* ddb_dumb.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D44E66E19B7530A00F780FC /* ddb_dumb.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC65772274428F200583E14 /* gme.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D2A135A19B647CF00AD1EB7 /* gme.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC65773274428F200583E14 /* dsp_libsrc.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DB96A8019ABB47C00E318A8 /* dsp_libsrc.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -2464,7 +2374,7 @@
 		2DC6C64E294E1CB400A63CEB /* gtest-all.cc in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6C64D294E1CB300A63CEB /* gtest-all.cc */; };
 		2DC6C64F294E5E7900A63CEB /* AlbumArtImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D9FD9E22607C68500F406D1 /* AlbumArtImageView.m */; };
 		2DC6C65A29539AAE00A63CEB /* ddb_dsp_libretro.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DC6C6552953996000A63CEB /* ddb_dsp_libretro.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		2DC6C8AA29570D0900A63CEB /* sidfp.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DC6C891295707E300A63CEB /* sidfp.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2DC6C8AA29570D0900A63CEB /* sid.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DC6C891295707E300A63CEB /* sid.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC8263F24A7438A00DB756B /* ffmpeg.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D026D891CAC5BBF00E27961 /* ffmpeg.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DC91D2A2EC28A4600594A63 /* SelectionPropertiesWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC91D292EC28A4600594A63 /* SelectionPropertiesWidget.m */; };
 		2DC91D2B2EC28A4600594A63 /* SelectionPropertiesWidget.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC91D282EC28A4600594A63 /* SelectionPropertiesWidget.h */; };
@@ -3527,20 +3437,6 @@
 			remoteGlobalIDString = 2D1DC0951DCB39EC00441A08;
 			remoteInfo = ddb_mono2stereo;
 		};
-		2D22F75C19E1385A009C631E /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2D22F75419E1384B009C631E;
-			remoteInfo = sid;
-		};
-		2D22F75F19E13AD0009C631E /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2D22F70219E1382C009C631E;
-			remoteInfo = libsidplay2;
-		};
 		2D23511F1B138EFC00A62936 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -3799,13 +3695,6 @@
 			proxyType = 1;
 			remoteGlobalIDString = 2DA24B4A19E724C200E34920;
 			remoteInfo = vfs_curl;
-		};
-		2D48DBBB2269B731002CACFD /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2D22F75419E1384B009C631E;
-			remoteInfo = sid;
 		};
 		2D48DBBD2269B731002CACFD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -4325,13 +4214,6 @@
 			remoteGlobalIDString = 2DA24B4A19E724C200E34920;
 			remoteInfo = vfs_curl;
 		};
-		2DC65722274428F200583E14 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2D22F75419E1384B009C631E;
-			remoteInfo = sid;
-		};
 		2DC65724274428F200583E14 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -4411,17 +4293,17 @@
 		};
 		2DC6C890295707E300A63CEB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 2DC6C88C295707E200A63CEB /* sidfp.xcodeproj */;
+			containerPortal = 2DC6C88C295707E200A63CEB /* sid.xcodeproj */;
 			proxyType = 2;
 			remoteGlobalIDString = 2DC6C885295707C400A63CEB;
-			remoteInfo = sidfp;
+			remoteInfo = sid;
 		};
 		2DC6C8A829570CFA00A63CEB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 2DC6C88C295707E200A63CEB /* sidfp.xcodeproj */;
+			containerPortal = 2DC6C88C295707E200A63CEB /* sid.xcodeproj */;
 			proxyType = 1;
 			remoteGlobalIDString = 2DC6C884295707C400A63CEB;
-			remoteInfo = sidfp;
+			remoteInfo = sid;
 		};
 		2DC8263C24A7432700DB756B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -4700,7 +4582,6 @@
 				2DC6576D274428F200583E14 /* alac.dylib in Copy Plugins */,
 				2DC6576E274428F200583E14 /* m3u.dylib in Copy Plugins */,
 				2DC6576F274428F200583E14 /* vfs_curl.dylib in Copy Plugins */,
-				2DC65770274428F200583E14 /* sid.dylib in Copy Plugins */,
 				2DC65771274428F200583E14 /* ddb_dumb.dylib in Copy Plugins */,
 				2DC65772274428F200583E14 /* gme.dylib in Copy Plugins */,
 				2DC65773274428F200583E14 /* dsp_libsrc.dylib in Copy Plugins */,
@@ -4822,7 +4703,7 @@
 			files = (
 				2D9B2A6A2B17D70F006F058D /* wildmidi.dylib in Copy Plugins */,
 				2D8DDA6729571BEA0015D3B5 /* libsidplayfp.dylib in Copy Plugins */,
-				2DC6C8AA29570D0900A63CEB /* sidfp.dylib in Copy Plugins */,
+				2DC6C8AA29570D0900A63CEB /* sid.dylib in Copy Plugins */,
 				2DC6C65A29539AAE00A63CEB /* ddb_dsp_libretro.dylib in Copy Plugins */,
 				2DD376FF2739B865007AD315 /* libavcodec.62.dylib in Copy Plugins */,
 				2DD377002739B867007AD315 /* libavformat.62.dylib in Copy Plugins */,
@@ -4933,7 +4814,6 @@
 				2D48DC162269B731002CACFD /* alac.dylib in Copy Plugins */,
 				2D48DC172269B731002CACFD /* m3u.dylib in Copy Plugins */,
 				2D48DC192269B731002CACFD /* vfs_curl.dylib in Copy Plugins */,
-				2D48DC1B2269B731002CACFD /* sid.dylib in Copy Plugins */,
 				2D48DC1D2269B731002CACFD /* ddb_dumb.dylib in Copy Plugins */,
 				2D48DC1E2269B731002CACFD /* gme.dylib in Copy Plugins */,
 				2D48DC1F2269B731002CACFD /* dsp_libsrc.dylib in Copy Plugins */,
@@ -5533,135 +5413,6 @@
 		2D00F85124353550000FC130 /* resampler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = resampler.h; sourceTree = "<group>"; };
 		2D00F85324353550000FC130 /* VGMPlay.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = VGMPlay.c; sourceTree = "<group>"; };
 		2D00F85C24353550000FC130 /* gmewrap.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = gmewrap.h; sourceTree = "<group>"; };
-		2D00FB112435381E000FC130 /* acinclude.m4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = acinclude.m4; sourceTree = "<group>"; };
-		2D00FB122435381E000FC130 /* configure.ac */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = configure.ac; sourceTree = "<group>"; };
-		2D00FB132435381E000FC130 /* configure */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = configure; sourceTree = "<group>"; };
-		2D00FB172435381E000FC130 /* resid_builder.dsp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = resid_builder.dsp; sourceTree = "<group>"; };
-		2D00FB1C2435381E000FC130 /* resid.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = resid.h; sourceTree = "<group>"; };
-		2D00FB1E2435381E000FC130 /* install-sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = "install-sh"; sourceTree = "<group>"; };
-		2D00FB1F2435381E000FC130 /* ltmain.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = ltmain.sh; sourceTree = "<group>"; };
-		2D00FB202435381E000FC130 /* config.guess */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = config.guess; sourceTree = "<group>"; };
-		2D00FB212435381E000FC130 /* depcomp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = depcomp; sourceTree = "<group>"; };
-		2D00FB222435381E000FC130 /* missing */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = missing; sourceTree = "<group>"; };
-		2D00FB232435381E000FC130 /* config.sub */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = config.sub; sourceTree = "<group>"; };
-		2D00FB242435381E000FC130 /* my_macros.m4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = my_macros.m4; sourceTree = "<group>"; };
-		2D00FB252435381E000FC130 /* mkinstalldirs */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = mkinstalldirs; sourceTree = "<group>"; };
-		2D00FB262435381E000FC130 /* sidplay2.m4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = sidplay2.m4; sourceTree = "<group>"; };
-		2D00FB272435381E000FC130 /* aclocal.m4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = aclocal.m4; sourceTree = "<group>"; };
-		2D00FB292435381E000FC130 /* resid-emu.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "resid-emu.h"; sourceTree = "<group>"; };
-		2D00FB2A2435381E000FC130 /* resid-builder.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = "resid-builder.cpp"; sourceTree = "<group>"; };
-		2D00FB2B2435381E000FC130 /* resid.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = resid.cpp; sourceTree = "<group>"; };
-		2D00FB2E2435381E000FC130 /* voice.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = voice.cpp; sourceTree = "<group>"; };
-		2D00FB2F2435381E000FC130 /* wave8580_P_T.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave8580_P_T.dat; sourceTree = "<group>"; };
-		2D00FB302435381E000FC130 /* wave8580_PST.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave8580_PST.cpp; sourceTree = "<group>"; };
-		2D00FB312435381E000FC130 /* siddefs.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = siddefs.h; sourceTree = "<group>"; };
-		2D00FB322435381E000FC130 /* extfilt.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = extfilt.h; sourceTree = "<group>"; };
-		2D00FB332435381E000FC130 /* install-sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = "install-sh"; sourceTree = "<group>"; };
-		2D00FB342435381E000FC130 /* INSTALL */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = INSTALL; sourceTree = "<group>"; };
-		2D00FB352435381E000FC130 /* ltmain.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = ltmain.sh; sourceTree = "<group>"; };
-		2D00FB362435381E000FC130 /* wave6581_PST.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave6581_PST.dat; sourceTree = "<group>"; };
-		2D00FB372435381E000FC130 /* configure */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = configure; sourceTree = "<group>"; };
-		2D00FB382435381E000FC130 /* spline.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spline.h; sourceTree = "<group>"; };
-		2D00FB392435381E000FC130 /* ChangeLog */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = ChangeLog; sourceTree = "<group>"; };
-		2D00FB3A2435381E000FC130 /* AUTHORS */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = AUTHORS; sourceTree = "<group>"; };
-		2D00FB3B2435381E000FC130 /* wave6581_P_T.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave6581_P_T.cpp; sourceTree = "<group>"; };
-		2D00FB3C2435381E000FC130 /* wave.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave.cpp; sourceTree = "<group>"; };
-		2D00FB3D2435381E000FC130 /* version.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = version.cpp; sourceTree = "<group>"; };
-		2D00FB3E2435381E000FC130 /* wave6581_PS_.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave6581_PS_.cpp; sourceTree = "<group>"; };
-		2D00FB3F2435381E000FC130 /* wave8580__ST.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave8580__ST.dat; sourceTree = "<group>"; };
-		2D00FB402435381E000FC130 /* pot.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = pot.cpp; sourceTree = "<group>"; };
-		2D00FB412435381E000FC130 /* sid.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = sid.cpp; sourceTree = "<group>"; };
-		2D00FB422435381E000FC130 /* config.guess */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = config.guess; sourceTree = "<group>"; };
-		2D00FB432435381E000FC130 /* depcomp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = depcomp; sourceTree = "<group>"; };
-		2D00FB442435381E000FC130 /* wave6581__ST.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave6581__ST.cpp; sourceTree = "<group>"; };
-		2D00FB452435381E000FC130 /* missing */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = missing; sourceTree = "<group>"; };
-		2D00FB462435381E000FC130 /* filter.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = filter.cpp; sourceTree = "<group>"; };
-		2D00FB472435381E000FC130 /* wave8580_PS_.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave8580_PS_.dat; sourceTree = "<group>"; };
-		2D00FB482435381E000FC130 /* README */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = README; sourceTree = "<group>"; };
-		2D00FB492435381E000FC130 /* TODO */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = TODO; sourceTree = "<group>"; };
-		2D00FB4A2435381E000FC130 /* config.sub */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = config.sub; sourceTree = "<group>"; };
-		2D00FB4B2435381E000FC130 /* wave8580_PS_.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave8580_PS_.cpp; sourceTree = "<group>"; };
-		2D00FB4C2435381E000FC130 /* COPYING */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = COPYING; sourceTree = "<group>"; };
-		2D00FB4D2435381E000FC130 /* wave6581__ST.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave6581__ST.dat; sourceTree = "<group>"; };
-		2D00FB4E2435381E000FC130 /* NEWS */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = NEWS; sourceTree = "<group>"; };
-		2D00FB4F2435381E000FC130 /* wave8580__ST.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave8580__ST.cpp; sourceTree = "<group>"; };
-		2D00FB502435381E000FC130 /* pot.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pot.h; sourceTree = "<group>"; };
-		2D00FB512435381E000FC130 /* wave6581_PS_.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave6581_PS_.dat; sourceTree = "<group>"; };
-		2D00FB522435381E000FC130 /* voice.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = voice.h; sourceTree = "<group>"; };
-		2D00FB532435381E000FC130 /* envelope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = envelope.h; sourceTree = "<group>"; };
-		2D00FB542435381E000FC130 /* THANKS */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = THANKS; sourceTree = "<group>"; };
-		2D00FB552435381E000FC130 /* wave6581_PST.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave6581_PST.cpp; sourceTree = "<group>"; };
-		2D00FB562435381E000FC130 /* wave6581_P_T.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave6581_P_T.dat; sourceTree = "<group>"; };
-		2D00FB572435381E000FC130 /* wave.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wave.h; sourceTree = "<group>"; };
-		2D00FB582435381E000FC130 /* mkinstalldirs */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = mkinstalldirs; sourceTree = "<group>"; };
-		2D00FB592435381E000FC130 /* samp2src.pl */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.perl; path = samp2src.pl; sourceTree = "<group>"; };
-		2D00FB5A2435381E000FC130 /* sid.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sid.h; sourceTree = "<group>"; };
-		2D00FB5B2435381E000FC130 /* extfilt.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = extfilt.cpp; sourceTree = "<group>"; };
-		2D00FB5C2435381E000FC130 /* filter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = filter.h; sourceTree = "<group>"; };
-		2D00FB5D2435381E000FC130 /* aclocal.m4 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = aclocal.m4; sourceTree = "<group>"; };
-		2D00FB5E2435381E000FC130 /* wave8580_P_T.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wave8580_P_T.cpp; sourceTree = "<group>"; };
-		2D00FB5F2435381E000FC130 /* envelope.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = envelope.cpp; sourceTree = "<group>"; };
-		2D00FB602435381E000FC130 /* wave8580_PST.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = wave8580_PST.dat; sourceTree = "<group>"; };
-		2D00FB702435381E000FC130 /* sidtypes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidtypes.h; sourceTree = "<group>"; };
-		2D00FB712435381E000FC130 /* sidbuilder.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidbuilder.h; sourceTree = "<group>"; };
-		2D00FB722435381E000FC130 /* SidTune.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SidTune.h; sourceTree = "<group>"; };
-		2D00FB732435381E000FC130 /* event.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = event.h; sourceTree = "<group>"; };
-		2D00FB742435381E000FC130 /* sidplay2.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidplay2.h; sourceTree = "<group>"; };
-		2D00FB752435381E000FC130 /* SmartPtr.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SmartPtr.h; sourceTree = "<group>"; };
-		2D00FB762435381E000FC130 /* Buffer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Buffer.h; sourceTree = "<group>"; };
-		2D00FB772435381E000FC130 /* sidconfig.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidconfig.h; sourceTree = "<group>"; };
-		2D00FB782435381E000FC130 /* c64env.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = c64env.h; sourceTree = "<group>"; };
-		2D00FB792435381E000FC130 /* component.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = component.h; sourceTree = "<group>"; };
-		2D00FB7A2435381E000FC130 /* sidint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidint.h; sourceTree = "<group>"; };
-		2D00FB7B2435381E000FC130 /* sidusage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidusage.h; sourceTree = "<group>"; };
-		2D00FB7C2435381E000FC130 /* sid2types.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sid2types.h; sourceTree = "<group>"; };
-		2D00FB7D2435381E000FC130 /* sidendian.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidendian.h; sourceTree = "<group>"; };
-		2D00FB7E2435381E000FC130 /* sidenv.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidenv.h; sourceTree = "<group>"; };
-		2D00FB8B2435381E000FC130 /* sidconfig.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidconfig.h; sourceTree = "<group>"; };
-		2D00FB8D2435381E000FC130 /* sidint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sidint.h; sourceTree = "<group>"; };
-		2D00FB922435381E000FC130 /* psiddrv.a65 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = psiddrv.a65; sourceTree = "<group>"; };
-		2D00FB932435381E000FC130 /* psiddrv.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = psiddrv.cpp; sourceTree = "<group>"; };
-		2D00FB952435381E000FC130 /* c64vic.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = c64vic.h; sourceTree = "<group>"; };
-		2D00FB962435381E000FC130 /* c64cia.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = c64cia.h; sourceTree = "<group>"; };
-		2D00FB972435381E000FC130 /* c64xsid.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = c64xsid.h; sourceTree = "<group>"; };
-		2D00FB982435381E000FC130 /* kernal.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = kernal.bin; sourceTree = "<group>"; };
-		2D00FB992435381E000FC130 /* player.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = player.cpp; sourceTree = "<group>"; };
-		2D00FB9A2435381E000FC130 /* poweron.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = poweron.bin; sourceTree = "<group>"; };
-		2D00FB9C2435381E000FC130 /* PP20.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PP20.cpp; sourceTree = "<group>"; };
-		2D00FB9D2435381E000FC130 /* PP20.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PP20.h; sourceTree = "<group>"; };
-		2D00FB9E2435381E000FC130 /* SidTuneCfg.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SidTuneCfg.h; sourceTree = "<group>"; };
-		2D00FB9F2435381E000FC130 /* SidTuneTools.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SidTuneTools.h; sourceTree = "<group>"; };
-		2D00FBA02435381E000FC130 /* PP20_Defs.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PP20_Defs.h; sourceTree = "<group>"; };
-		2D00FBA12435381E000FC130 /* InfoFile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = InfoFile.cpp; sourceTree = "<group>"; };
-		2D00FBA22435381E000FC130 /* PSID.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PSID.cpp; sourceTree = "<group>"; };
-		2D00FBA32435381E000FC130 /* MUS.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MUS.cpp; sourceTree = "<group>"; };
-		2D00FBA42435381E000FC130 /* SidTune.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SidTune.cpp; sourceTree = "<group>"; };
-		2D00FBA52435381E000FC130 /* SidTuneTools.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SidTuneTools.cpp; sourceTree = "<group>"; };
-		2D00FBA62435381E000FC130 /* IconInfo.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = IconInfo.cpp; sourceTree = "<group>"; };
-		2D00FBA72435381E000FC130 /* mixer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = mixer.cpp; sourceTree = "<group>"; };
-		2D00FBA82435381E000FC130 /* player.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = player.h; sourceTree = "<group>"; };
-		2D00FBAA2435381E000FC130 /* mos656x.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mos656x.h; sourceTree = "<group>"; };
-		2D00FBAB2435381E000FC130 /* mos656x.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = mos656x.cpp; sourceTree = "<group>"; };
-		2D00FBAC2435381E000FC130 /* nullsid.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = nullsid.h; sourceTree = "<group>"; };
-		2D00FBAD2435381E000FC130 /* psiddrv.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = psiddrv.bin; sourceTree = "<group>"; };
-		2D00FBAF2435381E000FC130 /* mos6510.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = mos6510.cpp; sourceTree = "<group>"; };
-		2D00FBB12435381E000FC130 /* sid6510c.i */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c.preprocessed; path = sid6510c.i; sourceTree = "<group>"; };
-		2D00FBB22435381E000FC130 /* sid6510c.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sid6510c.h; sourceTree = "<group>"; };
-		2D00FBB32435381E000FC130 /* mos6510c.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mos6510c.h; sourceTree = "<group>"; };
-		2D00FBB42435381E000FC130 /* mos6510c.i */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c.preprocessed; path = mos6510c.i; sourceTree = "<group>"; };
-		2D00FBB52435381E000FC130 /* opcodes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = opcodes.h; sourceTree = "<group>"; };
-		2D00FBB62435381E000FC130 /* mos6510.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mos6510.h; sourceTree = "<group>"; };
-		2D00FBB72435381E000FC130 /* conf6510.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = conf6510.h; sourceTree = "<group>"; };
-		2D00FBB92435381E000FC130 /* mos6526.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mos6526.h; sourceTree = "<group>"; };
-		2D00FBBA2435381E000FC130 /* mos6526.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = mos6526.cpp; sourceTree = "<group>"; };
-		2D00FBBB2435381E000FC130 /* sidplay2.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = sidplay2.cpp; sourceTree = "<group>"; };
-		2D00FBBC2435381E000FC130 /* config.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = config.cpp; sourceTree = "<group>"; };
-		2D00FBBE2435381E000FC130 /* sid6526.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = sid6526.h; sourceTree = "<group>"; };
-		2D00FBBF2435381E000FC130 /* sid6526.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = sid6526.cpp; sourceTree = "<group>"; };
-		2D00FBC12435381E000FC130 /* xsid.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = xsid.cpp; sourceTree = "<group>"; };
-		2D00FBC22435381E000FC130 /* xsid.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = xsid.h; sourceTree = "<group>"; };
-		2D00FBC32435381E000FC130 /* event.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = event.cpp; sourceTree = "<group>"; };
-		2D00FBC42435381E000FC130 /* reloc65.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = reloc65.c; sourceTree = "<group>"; };
 		2D01D7CA1AB2216900BCD3C4 /* libddbcore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libddbcore.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D01D7F01AB2238600BCD3C4 /* testbootstrap.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = testbootstrap.c; sourceTree = "<group>"; };
 		2D0212712D9AFB1F00BAEA12 /* lyrics_gtk3.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = lyrics_gtk3.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -5769,11 +5520,6 @@
 		2D20924D2A9A077800CDBB2B /* scriptable_tfquery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable_tfquery.c; sourceTree = "<group>"; };
 		2D20D12223F099F4008ACBE6 /* NSImage+Additions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSImage+Additions.h"; sourceTree = "<group>"; };
 		2D20D12323F099F4008ACBE6 /* NSImage+Additions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "NSImage+Additions.m"; sourceTree = "<group>"; };
-		2D22F6F719E137A6009C631E /* csid.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = csid.h; sourceTree = "<group>"; };
-		2D22F6F819E137A6009C631E /* plugin.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = plugin.c; sourceTree = "<group>"; };
-		2D22F6F919E137A6009C631E /* csid.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = csid.cpp; sourceTree = "<group>"; };
-		2D22F70319E1382C009C631E /* liblibsidplay2.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = liblibsidplay2.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		2D22F75519E1384B009C631E /* sid.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = sid.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D23511B1B138ECB00A62936 /* converter.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = converter.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D2351231B138F3200A62936 /* converter.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = converter.c; sourceTree = "<group>"; usesTabs = 0; };
 		2D2351241B138F3200A62936 /* converter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = converter.h; sourceTree = "<group>"; };
@@ -7177,7 +6923,7 @@
 		2DC6C620294DE70E00A63CEB /* GTMGoogleTestRunner.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = GTMGoogleTestRunner.mm; sourceTree = "<group>"; };
 		2DC6C64D294E1CB300A63CEB /* gtest-all.cc */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "gtest-all.cc"; path = "googletest/googletest/src/gtest-all.cc"; sourceTree = "<group>"; };
 		2DC6C6502953995F00A63CEB /* ddb_dsp_libretro.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = ddb_dsp_libretro.xcodeproj; path = ddb_dsp_libretro/Xcode/ddb_dsp_libretro/ddb_dsp_libretro.xcodeproj; sourceTree = "<group>"; };
-		2DC6C88C295707E200A63CEB /* sidfp.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = sidfp.xcodeproj; path = plugins/sidfp/sidfp.xcodeproj; sourceTree = "<group>"; };
+		2DC6C88C295707E200A63CEB /* sid.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = sid.xcodeproj; path = plugins/sid/sid.xcodeproj; sourceTree = "<group>"; };
 		2DC91D282EC28A4600594A63 /* SelectionPropertiesWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SelectionPropertiesWidget.h; sourceTree = "<group>"; };
 		2DC91D292EC28A4600594A63 /* SelectionPropertiesWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SelectionPropertiesWidget.m; sourceTree = "<group>"; };
 		2DCB18362515F9530054BD06 /* help.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = help.txt; path = ../../help.txt; sourceTree = "<group>"; };
@@ -8213,21 +7959,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2D22F70019E1382C009C631E /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2D22F75219E1384B009C631E /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2D22F76119E13AD7009C631E /* liblibsidplay2.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -9529,326 +9260,6 @@
 			path = chips;
 			sourceTree = "<group>";
 		};
-		2D00FB0D2435381E000FC130 /* sidplay-libs */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB0F2435381E000FC130 /* builders */,
-				2D00FB2D2435381E000FC130 /* resid */,
-				2D00FB612435381E000FC130 /* libsidplay */,
-			);
-			path = "sidplay-libs";
-			sourceTree = "<group>";
-		};
-		2D00FB0F2435381E000FC130 /* builders */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB102435381E000FC130 /* resid-builder */,
-			);
-			path = builders;
-			sourceTree = "<group>";
-		};
-		2D00FB102435381E000FC130 /* resid-builder */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB112435381E000FC130 /* acinclude.m4 */,
-				2D00FB122435381E000FC130 /* configure.ac */,
-				2D00FB132435381E000FC130 /* configure */,
-				2D00FB142435381E000FC130 /* win */,
-				2D00FB182435381E000FC130 /* include */,
-				2D00FB1D2435381E000FC130 /* unix */,
-				2D00FB272435381E000FC130 /* aclocal.m4 */,
-				2D00FB282435381E000FC130 /* src */,
-			);
-			path = "resid-builder";
-			sourceTree = "<group>";
-		};
-		2D00FB142435381E000FC130 /* win */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB152435381E000FC130 /* VC */,
-			);
-			path = win;
-			sourceTree = "<group>";
-		};
-		2D00FB152435381E000FC130 /* VC */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB172435381E000FC130 /* resid_builder.dsp */,
-			);
-			path = VC;
-			sourceTree = "<group>";
-		};
-		2D00FB182435381E000FC130 /* include */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB1A2435381E000FC130 /* sidplay */,
-			);
-			path = include;
-			sourceTree = "<group>";
-		};
-		2D00FB1A2435381E000FC130 /* sidplay */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB1B2435381E000FC130 /* builders */,
-			);
-			path = sidplay;
-			sourceTree = "<group>";
-		};
-		2D00FB1B2435381E000FC130 /* builders */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB1C2435381E000FC130 /* resid.h */,
-			);
-			path = builders;
-			sourceTree = "<group>";
-		};
-		2D00FB1D2435381E000FC130 /* unix */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB1E2435381E000FC130 /* install-sh */,
-				2D00FB1F2435381E000FC130 /* ltmain.sh */,
-				2D00FB202435381E000FC130 /* config.guess */,
-				2D00FB212435381E000FC130 /* depcomp */,
-				2D00FB222435381E000FC130 /* missing */,
-				2D00FB232435381E000FC130 /* config.sub */,
-				2D00FB242435381E000FC130 /* my_macros.m4 */,
-				2D00FB252435381E000FC130 /* mkinstalldirs */,
-				2D00FB262435381E000FC130 /* sidplay2.m4 */,
-			);
-			path = unix;
-			sourceTree = "<group>";
-		};
-		2D00FB282435381E000FC130 /* src */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB292435381E000FC130 /* resid-emu.h */,
-				2D00FB2A2435381E000FC130 /* resid-builder.cpp */,
-				2D00FB2B2435381E000FC130 /* resid.cpp */,
-			);
-			path = src;
-			sourceTree = "<group>";
-		};
-		2D00FB2D2435381E000FC130 /* resid */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB2E2435381E000FC130 /* voice.cpp */,
-				2D00FB2F2435381E000FC130 /* wave8580_P_T.dat */,
-				2D00FB302435381E000FC130 /* wave8580_PST.cpp */,
-				2D00FB312435381E000FC130 /* siddefs.h */,
-				2D00FB322435381E000FC130 /* extfilt.h */,
-				2D00FB332435381E000FC130 /* install-sh */,
-				2D00FB342435381E000FC130 /* INSTALL */,
-				2D00FB352435381E000FC130 /* ltmain.sh */,
-				2D00FB362435381E000FC130 /* wave6581_PST.dat */,
-				2D00FB372435381E000FC130 /* configure */,
-				2D00FB382435381E000FC130 /* spline.h */,
-				2D00FB392435381E000FC130 /* ChangeLog */,
-				2D00FB3A2435381E000FC130 /* AUTHORS */,
-				2D00FB3B2435381E000FC130 /* wave6581_P_T.cpp */,
-				2D00FB3C2435381E000FC130 /* wave.cpp */,
-				2D00FB3D2435381E000FC130 /* version.cpp */,
-				2D00FB3E2435381E000FC130 /* wave6581_PS_.cpp */,
-				2D00FB3F2435381E000FC130 /* wave8580__ST.dat */,
-				2D00FB402435381E000FC130 /* pot.cpp */,
-				2D00FB412435381E000FC130 /* sid.cpp */,
-				2D00FB422435381E000FC130 /* config.guess */,
-				2D00FB432435381E000FC130 /* depcomp */,
-				2D00FB442435381E000FC130 /* wave6581__ST.cpp */,
-				2D00FB452435381E000FC130 /* missing */,
-				2D00FB462435381E000FC130 /* filter.cpp */,
-				2D00FB472435381E000FC130 /* wave8580_PS_.dat */,
-				2D00FB482435381E000FC130 /* README */,
-				2D00FB492435381E000FC130 /* TODO */,
-				2D00FB4A2435381E000FC130 /* config.sub */,
-				2D00FB4B2435381E000FC130 /* wave8580_PS_.cpp */,
-				2D00FB4C2435381E000FC130 /* COPYING */,
-				2D00FB4D2435381E000FC130 /* wave6581__ST.dat */,
-				2D00FB4E2435381E000FC130 /* NEWS */,
-				2D00FB4F2435381E000FC130 /* wave8580__ST.cpp */,
-				2D00FB502435381E000FC130 /* pot.h */,
-				2D00FB512435381E000FC130 /* wave6581_PS_.dat */,
-				2D00FB522435381E000FC130 /* voice.h */,
-				2D00FB532435381E000FC130 /* envelope.h */,
-				2D00FB542435381E000FC130 /* THANKS */,
-				2D00FB552435381E000FC130 /* wave6581_PST.cpp */,
-				2D00FB562435381E000FC130 /* wave6581_P_T.dat */,
-				2D00FB572435381E000FC130 /* wave.h */,
-				2D00FB582435381E000FC130 /* mkinstalldirs */,
-				2D00FB592435381E000FC130 /* samp2src.pl */,
-				2D00FB5A2435381E000FC130 /* sid.h */,
-				2D00FB5B2435381E000FC130 /* extfilt.cpp */,
-				2D00FB5C2435381E000FC130 /* filter.h */,
-				2D00FB5D2435381E000FC130 /* aclocal.m4 */,
-				2D00FB5E2435381E000FC130 /* wave8580_P_T.cpp */,
-				2D00FB5F2435381E000FC130 /* envelope.cpp */,
-				2D00FB602435381E000FC130 /* wave8580_PST.dat */,
-			);
-			path = resid;
-			sourceTree = "<group>";
-		};
-		2D00FB612435381E000FC130 /* libsidplay */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB6D2435381E000FC130 /* include */,
-				2D00FB812435381E000FC130 /* unix */,
-				2D00FB912435381E000FC130 /* src */,
-			);
-			path = libsidplay;
-			sourceTree = "<group>";
-		};
-		2D00FB6D2435381E000FC130 /* include */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB6F2435381E000FC130 /* sidplay */,
-				2D00FB7E2435381E000FC130 /* sidenv.h */,
-			);
-			path = include;
-			sourceTree = "<group>";
-		};
-		2D00FB6F2435381E000FC130 /* sidplay */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB702435381E000FC130 /* sidtypes.h */,
-				2D00FB712435381E000FC130 /* sidbuilder.h */,
-				2D00FB722435381E000FC130 /* SidTune.h */,
-				2D00FB732435381E000FC130 /* event.h */,
-				2D00FB742435381E000FC130 /* sidplay2.h */,
-				2D00FB752435381E000FC130 /* SmartPtr.h */,
-				2D00FB762435381E000FC130 /* Buffer.h */,
-				2D00FB772435381E000FC130 /* sidconfig.h */,
-				2D00FB782435381E000FC130 /* c64env.h */,
-				2D00FB792435381E000FC130 /* component.h */,
-				2D00FB7A2435381E000FC130 /* sidint.h */,
-				2D00FB7B2435381E000FC130 /* sidusage.h */,
-				2D00FB7C2435381E000FC130 /* sid2types.h */,
-				2D00FB7D2435381E000FC130 /* sidendian.h */,
-			);
-			path = sidplay;
-			sourceTree = "<group>";
-		};
-		2D00FB812435381E000FC130 /* unix */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB8B2435381E000FC130 /* sidconfig.h */,
-				2D00FB8D2435381E000FC130 /* sidint.h */,
-			);
-			path = unix;
-			sourceTree = "<group>";
-		};
-		2D00FB912435381E000FC130 /* src */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB922435381E000FC130 /* psiddrv.a65 */,
-				2D00FB932435381E000FC130 /* psiddrv.cpp */,
-				2D00FB942435381E000FC130 /* c64 */,
-				2D00FB982435381E000FC130 /* kernal.bin */,
-				2D00FB992435381E000FC130 /* player.cpp */,
-				2D00FB9A2435381E000FC130 /* poweron.bin */,
-				2D00FB9B2435381E000FC130 /* sidtune */,
-				2D00FBA72435381E000FC130 /* mixer.cpp */,
-				2D00FBA82435381E000FC130 /* player.h */,
-				2D00FBA92435381E000FC130 /* mos656x */,
-				2D00FBAC2435381E000FC130 /* nullsid.h */,
-				2D00FBAD2435381E000FC130 /* psiddrv.bin */,
-				2D00FBAE2435381E000FC130 /* mos6510 */,
-				2D00FBB82435381E000FC130 /* mos6526 */,
-				2D00FBBB2435381E000FC130 /* sidplay2.cpp */,
-				2D00FBBC2435381E000FC130 /* config.cpp */,
-				2D00FBBD2435381E000FC130 /* sid6526 */,
-				2D00FBC02435381E000FC130 /* xsid */,
-				2D00FBC32435381E000FC130 /* event.cpp */,
-				2D00FBC42435381E000FC130 /* reloc65.c */,
-			);
-			path = src;
-			sourceTree = "<group>";
-		};
-		2D00FB942435381E000FC130 /* c64 */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB952435381E000FC130 /* c64vic.h */,
-				2D00FB962435381E000FC130 /* c64cia.h */,
-				2D00FB972435381E000FC130 /* c64xsid.h */,
-			);
-			path = c64;
-			sourceTree = "<group>";
-		};
-		2D00FB9B2435381E000FC130 /* sidtune */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FB9C2435381E000FC130 /* PP20.cpp */,
-				2D00FB9D2435381E000FC130 /* PP20.h */,
-				2D00FB9E2435381E000FC130 /* SidTuneCfg.h */,
-				2D00FB9F2435381E000FC130 /* SidTuneTools.h */,
-				2D00FBA02435381E000FC130 /* PP20_Defs.h */,
-				2D00FBA12435381E000FC130 /* InfoFile.cpp */,
-				2D00FBA22435381E000FC130 /* PSID.cpp */,
-				2D00FBA32435381E000FC130 /* MUS.cpp */,
-				2D00FBA42435381E000FC130 /* SidTune.cpp */,
-				2D00FBA52435381E000FC130 /* SidTuneTools.cpp */,
-				2D00FBA62435381E000FC130 /* IconInfo.cpp */,
-			);
-			path = sidtune;
-			sourceTree = "<group>";
-		};
-		2D00FBA92435381E000FC130 /* mos656x */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FBAA2435381E000FC130 /* mos656x.h */,
-				2D00FBAB2435381E000FC130 /* mos656x.cpp */,
-			);
-			path = mos656x;
-			sourceTree = "<group>";
-		};
-		2D00FBAE2435381E000FC130 /* mos6510 */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FBAF2435381E000FC130 /* mos6510.cpp */,
-				2D00FBB02435381E000FC130 /* cycle_based */,
-				2D00FBB52435381E000FC130 /* opcodes.h */,
-				2D00FBB62435381E000FC130 /* mos6510.h */,
-				2D00FBB72435381E000FC130 /* conf6510.h */,
-			);
-			path = mos6510;
-			sourceTree = "<group>";
-		};
-		2D00FBB02435381E000FC130 /* cycle_based */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FBB12435381E000FC130 /* sid6510c.i */,
-				2D00FBB22435381E000FC130 /* sid6510c.h */,
-				2D00FBB32435381E000FC130 /* mos6510c.h */,
-				2D00FBB42435381E000FC130 /* mos6510c.i */,
-			);
-			path = cycle_based;
-			sourceTree = "<group>";
-		};
-		2D00FBB82435381E000FC130 /* mos6526 */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FBB92435381E000FC130 /* mos6526.h */,
-				2D00FBBA2435381E000FC130 /* mos6526.cpp */,
-			);
-			path = mos6526;
-			sourceTree = "<group>";
-		};
-		2D00FBBD2435381E000FC130 /* sid6526 */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FBBE2435381E000FC130 /* sid6526.h */,
-				2D00FBBF2435381E000FC130 /* sid6526.cpp */,
-			);
-			path = sid6526;
-			sourceTree = "<group>";
-		};
-		2D00FBC02435381E000FC130 /* xsid */ = {
-			isa = PBXGroup;
-			children = (
-				2D00FBC12435381E000FC130 /* xsid.cpp */,
-				2D00FBC22435381E000FC130 /* xsid.h */,
-			);
-			path = xsid;
-			sourceTree = "<group>";
-		};
 		2D00FC7A243538BA000FC130 /* libsndfile-1.0.28 */ = {
 			isa = PBXGroup;
 			children = (
@@ -9984,19 +9395,6 @@
 				2D2556A62E476F3400DA3757 /* scriptable_shared.c */,
 			);
 			path = scriptable;
-			sourceTree = "<group>";
-		};
-		2D22F5AB19E13621009C631E /* sid */ = {
-			isa = PBXGroup;
-			children = (
-				2D34335B2DFE0D7A00DFEFA3 /* libsidplay2_config */,
-				2D00FB0D2435381E000FC130 /* sidplay-libs */,
-				2D22F6F719E137A6009C631E /* csid.h */,
-				2D22F6F819E137A6009C631E /* plugin.c */,
-				2D22F6F919E137A6009C631E /* csid.cpp */,
-			);
-			name = sid;
-			path = plugins/sid;
 			sourceTree = "<group>";
 		};
 		2D2351221B138F1700A62936 /* converter */ = {
@@ -10201,13 +9599,6 @@
 			);
 			path = DesignMode;
 			sourceTree = "<group>";
-		};
-		2D34335B2DFE0D7A00DFEFA3 /* libsidplay2_config */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = libsidplay2_config;
-			sourceTree = SOURCE_ROOT;
 		};
 		2D35A24E2B74DD28006D9356 /* filereader */ = {
 			isa = PBXGroup;
@@ -12519,7 +11910,7 @@
 		2DC6C88D295707E200A63CEB /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				2DC6C891295707E300A63CEB /* sidfp.dylib */,
+				2DC6C891295707E300A63CEB /* sid.dylib */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -13230,8 +12621,6 @@
 				2DB96A8A19ABB4C600E318A8 /* libsamplerate.a */,
 				2D2A135A19B647CF00AD1EB7 /* gme.dylib */,
 				4D44E66E19B7530A00F780FC /* ddb_dumb.dylib */,
-				2D22F70319E1382C009C631E /* liblibsidplay2.a */,
-				2D22F75519E1384B009C631E /* sid.dylib */,
 				2DA2499E19E71FEB00E34920 /* libcurl.a */,
 				2DA24B4B19E724C200E34920 /* vfs_curl.dylib */,
 				2DCB281419E86162008E9DF6 /* m3u.dylib */,
@@ -13379,7 +12768,7 @@
 		4D1B514C1837EF7C003E6066 /* plugins */ = {
 			isa = PBXGroup;
 			children = (
-				2DC6C88C295707E200A63CEB /* sidfp.xcodeproj */,
+				2DC6C88C295707E200A63CEB /* sid.xcodeproj */,
 				4D9C5D6D1FDEBCB000D83CEF /* opuslib */,
 				2D28F02F1C283B1F004A6E7B /* aac */,
 				2D652FDD1CE79ED400163808 /* adplug */,
@@ -13421,7 +12810,6 @@
 				2DA04E9223B6A4370070AC01 /* shellexec */,
 				2DA04EA123B6A49A0070AC01 /* shellexecui */,
 				07765D8D1C27A13A00F5F4BC /* shn */,
-				2D22F5AB19E13621009C631E /* sid */,
 				2D05A8351B4BE5C4004C913D /* sndfile */,
 				2D00F2552434DE87000FC130 /* soundtouch */,
 				2DF16CAB1DCB62B6007D7F05 /* supereq */,
@@ -14240,67 +13628,6 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2D22F70119E1382C009C631E /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2D00FC5E2435381F000FC130 /* xsid.h in Headers */,
-				2D00FC382435381E000FC130 /* sidconfig.h in Headers */,
-				2D00FC572435381F000FC130 /* mos6526.h in Headers */,
-				2D00FC302435381E000FC130 /* sidconfig.h in Headers */,
-				2D00FC562435381F000FC130 /* conf6510.h in Headers */,
-				2D00FC2F2435381E000FC130 /* Buffer.h in Headers */,
-				2D00FC1D2435381E000FC130 /* envelope.h in Headers */,
-				2D00FC352435381E000FC130 /* sid2types.h in Headers */,
-				2D00FC522435381F000FC130 /* mos6510c.h in Headers */,
-				2D00FC542435381F000FC130 /* opcodes.h in Headers */,
-				2D00FC4E2435381F000FC130 /* nullsid.h in Headers */,
-				2D00FC402435381E000FC130 /* PP20.h in Headers */,
-				2D00FC2D2435381E000FC130 /* sidplay2.h in Headers */,
-				2D00FC332435381E000FC130 /* sidint.h in Headers */,
-				2D00FC412435381E000FC130 /* SidTuneCfg.h in Headers */,
-				2D00FC3C2435381E000FC130 /* c64cia.h in Headers */,
-				2D00FC4B2435381F000FC130 /* player.h in Headers */,
-				2D00FC432435381E000FC130 /* PP20_Defs.h in Headers */,
-				2D00FC372435381E000FC130 /* sidenv.h in Headers */,
-				2D00FC092435381E000FC130 /* resid-emu.h in Headers */,
-				2D00FC2C2435381E000FC130 /* event.h in Headers */,
-				2D00FC0F2435381E000FC130 /* extfilt.h in Headers */,
-				2D00FC202435381E000FC130 /* sid.h in Headers */,
-				2D00FC392435381E000FC130 /* sidint.h in Headers */,
-				2D00FC422435381E000FC130 /* SidTuneTools.h in Headers */,
-				2D00FC292435381E000FC130 /* sidtypes.h in Headers */,
-				2D00FC0E2435381E000FC130 /* siddefs.h in Headers */,
-				2D00FC1C2435381E000FC130 /* voice.h in Headers */,
-				2D00FC5B2435381F000FC130 /* sid6526.h in Headers */,
-				2D00FC552435381F000FC130 /* mos6510.h in Headers */,
-				2D00FC312435381E000FC130 /* c64env.h in Headers */,
-				2D00FC342435381E000FC130 /* sidusage.h in Headers */,
-				2D00FC2E2435381E000FC130 /* SmartPtr.h in Headers */,
-				2D00FC512435381F000FC130 /* sid6510c.h in Headers */,
-				2D00FC082435381E000FC130 /* resid.h in Headers */,
-				2D00FC3D2435381E000FC130 /* c64xsid.h in Headers */,
-				2D00FC362435381E000FC130 /* sidendian.h in Headers */,
-				2D00FC102435381E000FC130 /* spline.h in Headers */,
-				2D00FC222435381E000FC130 /* filter.h in Headers */,
-				2D00FC2B2435381E000FC130 /* SidTune.h in Headers */,
-				2D00FC1B2435381E000FC130 /* pot.h in Headers */,
-				2D00FC1F2435381E000FC130 /* wave.h in Headers */,
-				2D00FC322435381E000FC130 /* component.h in Headers */,
-				2D00FC3B2435381E000FC130 /* c64vic.h in Headers */,
-				2D00FC2A2435381E000FC130 /* sidbuilder.h in Headers */,
-				2D00FC4C2435381F000FC130 /* mos656x.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2D22F75319E1384B009C631E /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2D22F75919E13850009C631E /* csid.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -16019,41 +15346,6 @@
 			productReference = 2D1DC0961DCB39EC00441A08 /* ddb_mono2stereo.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};
-		2D22F70219E1382C009C631E /* libsidplay2 */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2D22F70419E1382C009C631E /* Build configuration list for PBXNativeTarget "libsidplay2" */;
-			buildPhases = (
-				2D22F6FF19E1382C009C631E /* Sources */,
-				2D22F70019E1382C009C631E /* Frameworks */,
-				2D22F70119E1382C009C631E /* Headers */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = libsidplay2;
-			productName = libsidplay2;
-			productReference = 2D22F70319E1382C009C631E /* liblibsidplay2.a */;
-			productType = "com.apple.product-type.library.static";
-		};
-		2D22F75419E1384B009C631E /* sid */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2D22F75619E1384B009C631E /* Build configuration list for PBXNativeTarget "sid" */;
-			buildPhases = (
-				2D22F75119E1384B009C631E /* Sources */,
-				2D22F75219E1384B009C631E /* Frameworks */,
-				2D22F75319E1384B009C631E /* Headers */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				2D22F76019E13AD0009C631E /* PBXTargetDependency */,
-			);
-			name = sid;
-			productName = sid;
-			productReference = 2D22F75519E1384B009C631E /* sid.dylib */;
-			productType = "com.apple.product-type.library.dynamic";
-		};
 		2D23511A1B138ECB00A62936 /* converter */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2D23511E1B138ECB00A62936 /* Build configuration list for PBXNativeTarget "converter" */;
@@ -16235,7 +15527,6 @@
 				2D48DBB42269B731002CACFD /* PBXTargetDependency */,
 				2D48DBB62269B731002CACFD /* PBXTargetDependency */,
 				2D48DBB82269B731002CACFD /* PBXTargetDependency */,
-				2D48DBBA2269B731002CACFD /* PBXTargetDependency */,
 				2D48DBBC2269B731002CACFD /* PBXTargetDependency */,
 				2D48DBBE2269B731002CACFD /* PBXTargetDependency */,
 				2D48DBC02269B731002CACFD /* PBXTargetDependency */,
@@ -16695,7 +15986,6 @@
 				2DC6571B274428F200583E14 /* PBXTargetDependency */,
 				2DC6571D274428F200583E14 /* PBXTargetDependency */,
 				2DC6571F274428F200583E14 /* PBXTargetDependency */,
-				2DC65721274428F200583E14 /* PBXTargetDependency */,
 				2DC65723274428F200583E14 /* PBXTargetDependency */,
 				2DC65725274428F200583E14 /* PBXTargetDependency */,
 				2DC65727274428F200583E14 /* PBXTargetDependency */,
@@ -16933,7 +16223,6 @@
 				2D9177411A0E89B8004BC222 /* PBXTargetDependency */,
 				2DCB281C19E8618D008E9DF6 /* PBXTargetDependency */,
 				2DA24BA219E72A0000E34920 /* PBXTargetDependency */,
-				2D22F75D19E1385A009C631E /* PBXTargetDependency */,
 				4D44E70719B753AD00F780FC /* PBXTargetDependency */,
 				2D2A14B919B6484100AD1EB7 /* PBXTargetDependency */,
 				2DB96AA719ABB51300E318A8 /* PBXTargetDependency */,
@@ -17174,12 +16463,6 @@
 						CreatedOnToolsVersion = 8.1;
 						ProvisioningStyle = Automatic;
 					};
-					2D22F70219E1382C009C631E = {
-						CreatedOnToolsVersion = 6.0.1;
-					};
-					2D22F75419E1384B009C631E = {
-						CreatedOnToolsVersion = 6.0.1;
-					};
 					2D23511A1B138ECB00A62936 = {
 						CreatedOnToolsVersion = 6.3.1;
 					};
@@ -17353,7 +16636,7 @@
 				},
 				{
 					ProductGroup = 2DC6C88D295707E200A63CEB /* Products */;
-					ProjectRef = 2DC6C88C295707E200A63CEB /* sidfp.xcodeproj */;
+					ProjectRef = 2DC6C88C295707E200A63CEB /* sid.xcodeproj */;
 				},
 				{
 					ProductGroup = 2D8DDA5A295719C90015D3B5 /* Products */;
@@ -17396,7 +16679,6 @@
 				2DA0ABE01AA71055007EDD43 /* in_sc68 */,
 				2D621FE71CD92FA400EB6D22 /* jpeg */,
 				2D5D213F1A4033B0001D5A79 /* lastfm */,
-				2D22F70219E1382C009C631E /* libsidplay2 */,
 				2D0212972D9B07E600BAEA12 /* lyrics_gtk2 */,
 				2D0212702D9AFB1F00BAEA12 /* lyrics_gtk3 */,
 				2DCB281319E86162008E9DF6 /* m3u */,
@@ -17419,7 +16701,6 @@
 				2DB96A8919ABB4C600E318A8 /* samplerate */,
 				2DA04E8023B6A4320070AC01 /* shellexec */,
 				2DA04E9C23B6A4960070AC01 /* shellexecui_gtk3 */,
-				2D22F75419E1384B009C631E /* sid */,
 				2D05A8281B4BE59D004C913D /* sndfile */,
 				2D05A8301B4BE5BC004C913D /* sndfilelib */,
 				2DF16CAF1DCB62D9007D7F05 /* supereq */,
@@ -17546,10 +16827,10 @@
 			remoteRef = 2DC6C6542953996000A63CEB /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		2DC6C891295707E300A63CEB /* sidfp.dylib */ = {
+		2DC6C891295707E300A63CEB /* sid.dylib */ = {
 			isa = PBXReferenceProxy;
 			fileType = "compiled.mach-o.dylib";
-			path = sidfp.dylib;
+			path = sid.dylib;
 			remoteRef = 2DC6C890295707E300A63CEB /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
@@ -17594,7 +16875,6 @@
 				2D74926D1CCFF9AE00D3A59E /* dsp_libsrc.dylib in Resources */,
 				2D74926E1CCFF9AE00D3A59E /* gme.dylib in Resources */,
 				2D74926F1CCFF9AE00D3A59E /* ddb_dumb.dylib in Resources */,
-				2D7492701CCFF9AE00D3A59E /* sid.dylib in Resources */,
 				4D9272D0214156E300E7B4D0 /* PresetManagerData in Resources */,
 				2D7492711CCFF9AE00D3A59E /* vfs_curl.dylib in Resources */,
 				2D7492721CCFF9AE00D3A59E /* m3u.dylib in Resources */,
@@ -18144,59 +17424,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				2D00F33324353195000FC130 /* mono2stereo.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2D22F6FF19E1382C009C631E /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2D00FC3F2435381E000FC130 /* PP20.cpp in Sources */,
-				2D00FC1E2435381E000FC130 /* wave6581_PST.cpp in Sources */,
-				2D00FC192435381E000FC130 /* wave8580_PS_.cpp in Sources */,
-				2D00FC4A2435381F000FC130 /* mixer.cpp in Sources */,
-				2D00FC582435381F000FC130 /* mos6526.cpp in Sources */,
-				2D00FC162435381E000FC130 /* sid.cpp in Sources */,
-				2D00FC5F2435381F000FC130 /* event.cpp in Sources */,
-				2D00FC242435381E000FC130 /* envelope.cpp in Sources */,
-				2D00FC3A2435381E000FC130 /* psiddrv.cpp in Sources */,
-				2D00FC182435381E000FC130 /* filter.cpp in Sources */,
-				2D00FC5A2435381F000FC130 /* config.cpp in Sources */,
-				2D00FC452435381E000FC130 /* PSID.cpp in Sources */,
-				2D00FC5C2435381F000FC130 /* sid6526.cpp in Sources */,
-				2D00FC112435381E000FC130 /* wave6581_P_T.cpp in Sources */,
-				2D00FC142435381E000FC130 /* wave6581_PS_.cpp in Sources */,
-				2D00FC232435381E000FC130 /* wave8580_P_T.cpp in Sources */,
-				2D00FC0C2435381E000FC130 /* voice.cpp in Sources */,
-				2D00FC492435381E000FC130 /* IconInfo.cpp in Sources */,
-				2D00FC442435381E000FC130 /* InfoFile.cpp in Sources */,
-				2D00FC472435381E000FC130 /* SidTune.cpp in Sources */,
-				2D00FC4D2435381F000FC130 /* mos656x.cpp in Sources */,
-				2D00FC172435381E000FC130 /* wave6581__ST.cpp in Sources */,
-				2D00FC132435381E000FC130 /* version.cpp in Sources */,
-				2D00FC1A2435381E000FC130 /* wave8580__ST.cpp in Sources */,
-				2D00FC5D2435381F000FC130 /* xsid.cpp in Sources */,
-				2D00FC592435381F000FC130 /* sidplay2.cpp in Sources */,
-				2D00FC122435381E000FC130 /* wave.cpp in Sources */,
-				2D00FC602435381F000FC130 /* reloc65.c in Sources */,
-				2D00FC0A2435381E000FC130 /* resid-builder.cpp in Sources */,
-				2D00FC212435381E000FC130 /* extfilt.cpp in Sources */,
-				2D00FC482435381E000FC130 /* SidTuneTools.cpp in Sources */,
-				2D00FC3E2435381E000FC130 /* player.cpp in Sources */,
-				2D00FC4F2435381F000FC130 /* mos6510.cpp in Sources */,
-				2D00FC152435381E000FC130 /* pot.cpp in Sources */,
-				2D00FC462435381E000FC130 /* MUS.cpp in Sources */,
-				2D00FC0B2435381E000FC130 /* resid.cpp in Sources */,
-				2D00FC0D2435381E000FC130 /* wave8580_PST.cpp in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2D22F75119E1384B009C631E /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2D22F75B19E13850009C631E /* csid.cpp in Sources */,
-				2D22F75A19E13850009C631E /* plugin.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -20093,16 +19320,6 @@
 			target = 2D1DC0951DCB39EC00441A08 /* ddb_mono2stereo */;
 			targetProxy = 2D1DC09A1DCB3A1000441A08 /* PBXContainerItemProxy */;
 		};
-		2D22F75D19E1385A009C631E /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2D22F75419E1384B009C631E /* sid */;
-			targetProxy = 2D22F75C19E1385A009C631E /* PBXContainerItemProxy */;
-		};
-		2D22F76019E13AD0009C631E /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2D22F70219E1382C009C631E /* libsidplay2 */;
-			targetProxy = 2D22F75F19E13AD0009C631E /* PBXContainerItemProxy */;
-		};
 		2D2351201B138EFC00A62936 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2D23511A1B138ECB00A62936 /* converter */;
@@ -20287,11 +19504,6 @@
 			isa = PBXTargetDependency;
 			target = 2DA24B4A19E724C200E34920 /* vfs_curl */;
 			targetProxy = 2D48DBB92269B731002CACFD /* PBXContainerItemProxy */;
-		};
-		2D48DBBA2269B731002CACFD /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2D22F75419E1384B009C631E /* sid */;
-			targetProxy = 2D48DBBB2269B731002CACFD /* PBXContainerItemProxy */;
 		};
 		2D48DBBC2269B731002CACFD /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -20643,11 +19855,6 @@
 			target = 2DA24B4A19E724C200E34920 /* vfs_curl */;
 			targetProxy = 2DC65720274428F200583E14 /* PBXContainerItemProxy */;
 		};
-		2DC65721274428F200583E14 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2D22F75419E1384B009C631E /* sid */;
-			targetProxy = 2DC65722274428F200583E14 /* PBXContainerItemProxy */;
-		};
 		2DC65723274428F200583E14 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 4D44E66D19B7530A00F780FC /* ddb_dumb */;
@@ -20700,7 +19907,7 @@
 		};
 		2DC6C8A929570CFA00A63CEB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = sidfp;
+			name = sid;
 			targetProxy = 2DC6C8A829570CFA00A63CEB /* PBXContainerItemProxy */;
 		};
 		2DC8263D24A7432700DB756B /* PBXTargetDependency */ = {
@@ -22155,132 +21362,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RUN_CLANG_STATIC_ANALYZER = NO;
 				SDKROOT = macosx;
-			};
-			name = Release;
-		};
-		2D22F70519E1382C009C631E /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++98";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				DEAD_CODE_STRIPPING = YES;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXECUTABLE_PREFIX = lib;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"HAVE_STRCASECMP=1",
-					"HAVE_STRNCASECMP=1",
-					"HAVE_UNIX=1",
-					"HAVE_LOCAL_RESID=1",
-				);
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
-				GCC_WARN_MISSING_PARENTHESES = NO;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_VARIABLE = NO;
-				HEADER_SEARCH_PATHS = (
-					"\"$(SRCROOT)/libsidplay2_config\"",
-					"$(SRCROOT)",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/libsidplay/include\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/builders/resid-builder/include/sidplay/builders\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs\"",
-				);
-				MTL_ENABLE_DEBUG_INFO = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				WARNING_CFLAGS = "-Wno-undefined-bool-conversion";
-			};
-			name = Debug;
-		};
-		2D22F70619E1382C009C631E /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++98";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				DEAD_CODE_STRIPPING = YES;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXECUTABLE_PREFIX = lib;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"HAVE_STRCASECMP=1",
-					"HAVE_STRNCASECMP=1",
-					"HAVE_UNIX=1",
-					"HAVE_LOCAL_RESID=1",
-				);
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
-				GCC_WARN_MISSING_PARENTHESES = NO;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_VARIABLE = NO;
-				HEADER_SEARCH_PATHS = (
-					"\"$(SRCROOT)/libsidplay2_config\"",
-					"$(SRCROOT)",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/libsidplay/include\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/builders/resid-builder/include/sidplay/builders\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs\"",
-				);
-				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				WARNING_CFLAGS = "-Wno-undefined-bool-conversion";
-			};
-			name = Release;
-		};
-		2D22F75719E1384B009C631E /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++98";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXECUTABLE_PREFIX = "";
-				GCC_PREPROCESSOR_DEFINITIONS = "";
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				HEADER_SEARCH_PATHS = (
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/libsidplay/include\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/builders/resid-builder/include\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/builders/resid-builder/include/sidplay/builders\"",
-					"\"$(SRCROOT)/../include\"",
-				);
-				MTL_ENABLE_DEBUG_INFO = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				WARNING_CFLAGS = "-Wno-undefined-bool-conversion";
-			};
-			name = Debug;
-		};
-		2D22F75819E1384B009C631E /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++98";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXECUTABLE_PREFIX = "";
-				GCC_PREPROCESSOR_DEFINITIONS = "";
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				HEADER_SEARCH_PATHS = (
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/libsidplay/include\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/builders/resid-builder/include\"",
-					"\"$(SRCROOT)/../plugins/sid/sidplay-libs/builders/resid-builder/include/sidplay/builders\"",
-					"\"$(SRCROOT)/../include\"",
-				);
-				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				WARNING_CFLAGS = "-Wno-undefined-bool-conversion";
 			};
 			name = Release;
 		};
@@ -26354,24 +25435,6 @@
 			buildConfigurations = (
 				2D1DC0981DCB39EC00441A08 /* Debug */,
 				2D1DC0991DCB39EC00441A08 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		2D22F70419E1382C009C631E /* Build configuration list for PBXNativeTarget "libsidplay2" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2D22F70519E1382C009C631E /* Debug */,
-				2D22F70619E1382C009C631E /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		2D22F75619E1384B009C631E /* Build configuration list for PBXNativeTarget "sid" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2D22F75719E1384B009C631E /* Debug */,
-				2D22F75819E1384B009C631E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
