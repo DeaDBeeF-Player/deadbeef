@@ -28,6 +28,10 @@ version 1.10.4
 	Fixed: Case of custom tag field names not preserved when writing ID3v2 tags
 	Fixed: Naming the playlist after the loaded file (Willie Maddox)
 	Fixed: Reading, writing and converting the ID3v2.2/2.3 date (pavethem)
+	Fixed: Use-after-free crash when a waveform listener is removed
+	Fixed: Crash when media library is disconnected twice in CocoaUI
+	Fixed: Visualizations consuming CPU when not visible or not playing in CocoaUI
+	Fixed: Scope not drawing the zero signal line when there is no data or playback is stopped
 	Added: Performing plugin actions via command line (--actions, --perform-action)
 	Added: Medialib refresh action in GTKUI
 	Added: Georgian translation (NorwayFun)
@@ -60,6 +64,7 @@ version 1.10.4
 	Added: Track Cover Art playlist column (DZO)
 	Added: Option to read and write ID3v2 TPE2 as album artist (pavethem)
 	Added: Volume control with mouse wheel in CocoaUI (superheher)
+	Added: MusicBrainz cover art source re-enabled
 
 version 1.10.3
 	Fixed: Update mpg123 to 1.33.6, to fix a CVE
