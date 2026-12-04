@@ -182,9 +182,14 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
 }
 
 - (void)disconnect {
-    scriptableModel_t *model = self.mediaLibraryManager.model;
-    scriptableModelGetAPI(model)->remove_listener(model, _modelListenerId);
-    _modelListenerId = 0;
+    // NOTE: called both on applicationWillQuit and in dealloc, so it must be safe to call more than once.
+    if (_modelListenerId != 0) {
+        scriptableModel_t *model = self.mediaLibraryManager.model;
+        if (model != NULL) {
+            scriptableModelGetAPI(model)->remove_listener(model, _modelListenerId);
+        }
+        _modelListenerId = 0;
+    }
 
     if (self.medialibPlugin == NULL) {
         return;

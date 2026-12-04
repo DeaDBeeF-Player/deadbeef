@@ -12,8 +12,22 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface VisualizationViewController : NSViewController
 
+/// YES when the view is in a visible window, not fully occluded, and not hidden (e.g. in an inactive tab).
+/// Must be called on the main thread.
+@property (nonatomic, readonly) BOOL isVisualizationVisible;
+
+/// YES when the visualization should listen to the vis data: when it's visible, and playing,
+/// or during the few seconds of cool down after playback stops, so the visualization can fall off.
+/// Becomes NO immediately when the visualization is not visible.
+/// Must be called on the main thread.
+@property (nonatomic, readonly) BOOL isVisDataNeeded;
+
 // Override to draw the content
 - (void)draw;
+
+// Override to start / stop listening to the visualization data, according to isVisDataNeeded.
+// Called on the main thread whenever the visibility or the playback state may have changed.
+- (void)updateVisListening;
 - (void)message:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 NS_REQUIRES_SUPER;
 
 @end

@@ -1,7 +1,7 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# 
+#
 # Translators:
 # Algimantas <margevicius.algimantas@mail.ru>, 2012
 # Algimantas Margevičius <margevicius.algimantas@gmail.com>, 2012
@@ -12,15 +12,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-14 14:03+0100\n"
+"POT-Creation-Date: 2026-12-02 20:43+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Moo, 2023-2026\n"
-"Language-Team: Lithuanian (http://app.transifex.com/deadbeef-player/deadbeef-player/language/lt/)\n"
+"Language-Team: Lithuanian (http://app.transifex.com/deadbeef-player/deadbeef-"
+"player/language/lt/)\n"
+"Language: lt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: lt\n"
-"Plural-Forms: nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < "
+"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? "
+"1 : n % 1 != 0 ? 2: 3);\n"
 
 #: ../plugins/converter/converter.glade.h:1
 #: ../plugins/converter/interface.c:103
@@ -58,7 +61,10 @@ msgstr "Išvesties failo pavadinimas:"
 msgid ""
 "Extension (e.g. .mp3) will be appended automatically.\n"
 "Leave the field empty for default ([%tracknumber%. ][%artist% - ]%title%)."
-msgstr "Prievardis (pvz., .mp3) bus pridėtas automatiškai.\nPalikite lauką tuščią, kad būtų naudojami numatytieji ([%tracknumber%. ][%artist% - ]%title%)."
+msgstr ""
+"Prievardis (pvz., .mp3) bus pridėtas automatiškai.\n"
+"Palikite lauką tuščią, kad būtų naudojami numatytieji ([%tracknumber%. ]"
+"[%artist% - ]%title%)."
 
 #: ../plugins/converter/converter.glade.h:10
 #: ../plugins/converter/interface.c:164
@@ -88,7 +94,13 @@ msgid ""
 "24 bit signed int\n"
 "32 bit signed int\n"
 "32 bit float"
-msgstr "Išlaikyti šaltinio formatą\n8 bit signed int\n16 bit signed int\n24 bit signed int\n32 bit signed int\n32 bit float"
+msgstr ""
+"Išlaikyti šaltinio formatą\n"
+"8 bit signed int\n"
+"16 bit signed int\n"
+"24 bit signed int\n"
+"32 bit signed int\n"
+"32 bit float"
 
 #: ../plugins/converter/converter.glade.h:20
 #: ../plugins/converter/interface.c:242
@@ -100,7 +112,10 @@ msgid ""
 "Skip\n"
 "Prompt\n"
 "Overwrite"
-msgstr "Praleisti\nKlausti\nPerrašyti"
+msgstr ""
+"Praleisti\n"
+"Klausti\n"
+"Perrašyti"
 
 #: ../plugins/converter/converter.glade.h:24
 #: ../plugins/converter/interface.c:402
@@ -109,8 +124,8 @@ msgstr "Taisyti koduotuvo išankstinę parinktį"
 
 #: ../plugins/converter/converter.glade.h:25
 #: ../plugins/converter/interface.c:418 ../plugins/gtkui/deadbeef.glade.h:73
-#: ../plugins/gtkui/gtkui.c:609 ../plugins/gtkui/interface.c:1367
-#: ../plugins/gtkui/interface.c:3917 ../plugins/gtkui/widgets.c:1690
+#: ../plugins/gtkui/gtkui.c:627 ../plugins/gtkui/interface.c:1367
+#: ../plugins/gtkui/interface.c:3994 ../plugins/gtkui/widgets/w_tabs.c:190
 #: ../plugins/shellexecui/interface.c:163
 #: ../plugins/shellexecui/shellexec.glade.h:7
 msgid "Title:"
@@ -142,7 +157,9 @@ msgstr "Komandų eilutė:"
 msgid ""
 "Example: lame - %o\n"
 "%i for input file, %o for output file, - for stdin"
-msgstr "Pavyzdys: lame - %o\n%i įvesties failui, %o išvesties failui, - skirta stdin"
+msgstr ""
+"Pavyzdys: lame - %o\n"
+"%i įvesties failui, %o išvesties failui, - skirta stdin"
 
 #: ../plugins/converter/converter.glade.h:34
 #: ../plugins/converter/interface.c:469
@@ -150,7 +167,9 @@ msgstr "Pavyzdys: lame - %o\n%i įvesties failui, %o išvesties failui, - skirta
 msgid ""
 "<small>%o - output file name\n"
 "%i - temporary input file name</small>"
-msgstr "<small>%o - išvesties failo pavadinimas\n%i - laikinojo įvesties failo pavadinimas</small>"
+msgstr ""
+"<small>%o - išvesties failo pavadinimas\n"
+"%i - laikinojo įvesties failo pavadinimas</small>"
 
 #: ../plugins/converter/converter.glade.h:36
 #: ../plugins/converter/interface.c:478
@@ -162,7 +181,10 @@ msgid ""
 "Pipe\n"
 "Temp File\n"
 "Source File"
-msgstr "Kanalas\nLaikinasis failas\nŠaltinio failas"
+msgstr ""
+"Kanalas\n"
+"Laikinasis failas\n"
+"Šaltinio failas"
 
 #: ../plugins/converter/converter.glade.h:40
 #: ../plugins/converter/interface.c:504
@@ -208,11 +230,11 @@ msgstr "DSP išankstinių parinkčių redaktorius"
 #: ../plugins/converter/convgui.c:1195 ../plugins/converter/convgui.c:1763
 #: ../plugins/converter/interface.c:653 ../plugins/gtkui/deadbeef.glade.h:20
 #: ../plugins/gtkui/interface.c:273
-#: ../plugins/gtkui/playlist/mainplaylist.c:238
-#: ../plugins/gtkui/playlist/plcommon.c:79
+#: ../plugins/gtkui/playlist/mainplaylist.c:243
+#: ../plugins/gtkui/playlist/plcommon.c:80
 #: ../plugins/gtkui/playlist/searchplaylist.c:193
 #: ../plugins/gtkui/prefwin/prefwinplugins.c:275
-#: ../plugins/shellexecui/shellexecui.c:324
+#: ../plugins/shellexecui/shellexecui.c:324 ../src/actionhelp.c:66
 msgid "Title"
 msgstr "Pavadinimas"
 
@@ -229,7 +251,7 @@ msgstr "Pridėti"
 
 #: ../plugins/converter/converter.glade.h:51
 #: ../plugins/converter/interface.c:676 ../plugins/gtkui/deadbeef.glade.h:16
-#: ../plugins/gtkui/interface.c:250 ../plugins/gtkui/interface.c:5333
+#: ../plugins/gtkui/interface.c:250 ../plugins/gtkui/interface.c:5410
 #: ../plugins/gtkui/plmenu.c:609 ../plugins/shellexecui/interface.c:66
 #: ../plugins/shellexecui/shellexec.glade.h:4
 msgid "Remove"
@@ -237,19 +259,19 @@ msgstr "Šalinti"
 
 #: ../plugins/converter/converter.glade.h:52
 #: ../plugins/converter/interface.c:680
-#: ../plugins/gtkui/medialib/medialibwidget.c:853
+#: ../plugins/gtkui/medialib/medialibwidget.c:1123
 msgid "Configure"
 msgstr "Konfigūruoti"
 
 #: ../plugins/converter/converter.glade.h:53
-#: ../plugins/converter/interface.c:781 ../plugins/gtkui/deadbeef.glade.h:211
-#: ../plugins/gtkui/interface.c:4389
+#: ../plugins/converter/interface.c:781 ../plugins/gtkui/deadbeef.glade.h:218
+#: ../plugins/gtkui/interface.c:4466
 msgid "Select DSP Plugin"
 msgstr "Pasirinkti DSP įskeipį"
 
 #: ../plugins/converter/converter.glade.h:54
 #: ../plugins/converter/convgui.c:1499 ../plugins/converter/interface.c:797
-#: ../plugins/gtkui/deadbeef.glade.h:212 ../plugins/gtkui/interface.c:4405
+#: ../plugins/gtkui/deadbeef.glade.h:219 ../plugins/gtkui/interface.c:4482
 msgid "Plugin"
 msgstr "Įskiepis"
 
@@ -295,11 +317,14 @@ msgstr "Nepavyko įrašyti koduotuvo išankstinės parinkties"
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
-msgstr "Patikrinkite išankstinių parinkčių aplanko leidimus, pabandykite kitą pavadinimą ar atlaisvinkite vietą diske"
+msgstr ""
+"Patikrinkite išankstinių parinkčių aplanko leidimus, pabandykite kitą "
+"pavadinimą ar atlaisvinkite vietą diske"
 
 #: ../plugins/converter/convgui.c:971 ../plugins/converter/convgui.c:1542
 msgid "Preset with the same name already exists. Try to pick another title."
-msgstr "Išankstinė parinktis tokiu pavadinimu jau yra. Pasirinkite kitą pavadinimą."
+msgstr ""
+"Išankstinė parinktis tokiu pavadinimu jau yra. Pasirinkite kitą pavadinimą."
 
 #: ../plugins/converter/convgui.c:972 ../plugins/converter/convgui.c:1543
 #: ../plugins/gtkui/ctmapping.c:203 ../plugins/gtkui/ctmapping.c:231
@@ -324,9 +349,9 @@ msgid "This action will delete the selected preset. Are you sure?"
 msgstr "Šis veiksmas ištrins pasirinktą išankstinę parinktį. Ar jūs įsitikinę?"
 
 #: ../plugins/converter/convgui.c:1091 ../plugins/converter/convgui.c:1687
-#: ../plugins/gtkui/gtkui.c:644 ../plugins/gtkui/gtkui.c:1782
+#: ../plugins/gtkui/gtkui.c:662 ../plugins/gtkui/gtkui.c:1776
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:71
-#: ../plugins/gtkui/prefwin/prefwin.c:141 ../plugins/gtkui/trkproperties.c:120
+#: ../plugins/gtkui/prefwin/prefwin.c:141 ../plugins/gtkui/trkproperties.c:121
 msgid "Warning"
 msgstr "Įspėjimas"
 
@@ -355,9 +380,9 @@ msgid "DSP Presets"
 msgstr "DSP išankstinės parinktys"
 
 #: ../plugins/converter/convgui.c:1792 ../plugins/converter/convgui.c:1800
-#: ../plugins/gtkui/actionhandlers.c:310 ../plugins/gtkui/callbacks.c:561
+#: ../plugins/gtkui/actionhandlers.c:311 ../plugins/gtkui/callbacks.c:569
 #: ../plugins/gtkui/deadbeef.glade.h:63 ../plugins/gtkui/interface.c:1008
-#: ../translation/plugins.c:320
+#: ../translation/plugins.c:195
 #, no-c-format
 msgid "Help"
 msgstr "Žinynas"
@@ -382,7 +407,7 @@ msgstr "24 bit signed int"
 msgid "32 bit signed int"
 msgstr "32 bit signed int"
 
-#: ../plugins/converter/interface.c:236 ../plugins/gtkui/interface.c:1915
+#: ../plugins/converter/interface.c:236 ../plugins/gtkui/interface.c:1925
 msgid "32 bit float"
 msgstr "32 bit float"
 
@@ -417,28 +442,28 @@ msgstr "Šaltinio failas"
 msgid "Couldn't find pixmap file: %s"
 msgstr "Nepavyko rasti taškinio failo: %s"
 
-#: ../plugins/gtkui/actionhandlers.c:60
+#: ../plugins/gtkui/actionhandlers.c:61
 msgid "Open file(s)..."
 msgstr "Atverti failą(-us)..."
 
-#: ../plugins/gtkui/actionhandlers.c:75
+#: ../plugins/gtkui/actionhandlers.c:76
 msgid "Add file(s) to playlist..."
 msgstr "Pridėti failą(-us) į grojaraštį..."
 
-#: ../plugins/gtkui/actionhandlers.c:90
+#: ../plugins/gtkui/actionhandlers.c:91
 msgid "Add folder(s) to playlist..."
 msgstr "Pridėti aplanką(-us) į grojaraštį..."
 
-#: ../plugins/gtkui/actionhandlers.c:309
+#: ../plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
 msgstr "žinynas.txt"
 
-#: ../plugins/gtkui/actionhandlers.c:497 ../translation/plugins.c:366
+#: ../plugins/gtkui/actionhandlers.c:513 ../translation/plugins.c:243
 #, no-c-format
 msgid "Load Playlist"
 msgstr "Įkelti grojaraštį"
 
-#: ../plugins/gtkui/actionhandlers.c:519
+#: ../plugins/gtkui/actionhandlers.c:535
 msgid "Save Playlist As"
 msgstr "Įrašyti grojaraštį kaip"
 
@@ -452,20 +477,20 @@ msgstr "Apie DeaDBeeF %s"
 msgid "DeaDBeeF %s ChangeLog"
 msgstr "DeaDBeeF %s keitinių žurnalas"
 
-#: ../plugins/gtkui/callbacks.c:551
+#: ../plugins/gtkui/callbacks.c:559
 #, c-format
 msgid "DeaDBeeF Translators"
 msgstr "DeaDBeeF vertėjai"
 
-#: ../plugins/gtkui/covermanager/albumartwidget.c:391
+#: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
 msgstr "Atkuriamas takelis"
 
-#: ../plugins/gtkui/covermanager/albumartwidget.c:395
+#: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
 msgstr "Pasirinktas takelis"
 
-#: ../plugins/gtkui/covermanager/albumartwidget.c:399
+#: ../plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
 msgstr ""
 
@@ -473,8 +498,8 @@ msgstr ""
 msgid "Content-Type"
 msgstr "Turinio tipas"
 
-#: ../plugins/gtkui/ctmapping.c:132 ../plugins/gtkui/deadbeef.glade.h:203
-#: ../plugins/gtkui/interface.c:3263
+#: ../plugins/gtkui/ctmapping.c:132 ../plugins/gtkui/deadbeef.glade.h:210
+#: ../plugins/gtkui/interface.c:3315
 msgid "Plugins"
 msgstr "Įskiepiai"
 
@@ -484,13 +509,21 @@ msgstr "Netinkama reikšmė(-s)."
 
 #: ../plugins/gtkui/ctmapping.c:201
 msgid ""
-"Content-type and Plugins fields must be non-empty, and comply with the rules.\n"
+"Content-type and Plugins fields must be non-empty, and comply with the "
+"rules.\n"
 "Example content-type: 'audio/mpeg'.\n"
 "Example plugin ids: 'stdmpg ffmpeg'.\n"
 "Spaces must be used as separators in plugin ids list.\n"
 "Content type should be only letters, numbers and '-' sign.\n"
 "Plugin id can contain only letters and numbers."
-msgstr "Content-type ir Įskiepių laukai privalo būti ne tušti ir laikytis taisyklių.\nTurinio tipo pavyzdys: 'audio/mpeg'.\nĮskiepių id pavyzdys: 'stdmpg ffmpeg'.\nTarpai įskiepių id sąraše privalo būti naudojami kaip skirtukai.\nTurinio tipe turėtų būti tik raidės, skaičiai ir \"-\" ženklas.\nĮskiepio id gali būti tik raidės ir skaičiai."
+msgstr ""
+"Content-type ir Įskiepių laukai privalo būti ne tušti ir laikytis "
+"taisyklių.\n"
+"Turinio tipo pavyzdys: 'audio/mpeg'.\n"
+"Įskiepių id pavyzdys: 'stdmpg ffmpeg'.\n"
+"Tarpai įskiepių id sąraše privalo būti naudojami kaip skirtukai.\n"
+"Turinio tipe turėtų būti tik raidės, skaičiai ir \"-\" ženklas.\n"
+"Įskiepio id gali būti tik raidės ir skaičiai."
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
@@ -513,7 +546,7 @@ msgid "Add folder(s)"
 msgstr "Pridėti aplanką(-us)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:5 ../plugins/gtkui/interface.c:174
-#: ../plugins/gtkui/interface.c:4020
+#: ../plugins/gtkui/interface.c:4097
 msgid "Add location"
 msgstr "Pridėti vietą"
 
@@ -558,7 +591,7 @@ msgid "Selection"
 msgstr "Žymėjimas"
 
 #: ../plugins/gtkui/deadbeef.glade.h:17 ../plugins/gtkui/interface.c:258
-#: ../plugins/gtkui/interface.c:5337
+#: ../plugins/gtkui/interface.c:5414
 msgid "Crop"
 msgstr "Apkirpti"
 
@@ -575,15 +608,16 @@ msgid "Track number"
 msgstr "Takelio numeris"
 
 #: ../plugins/gtkui/deadbeef.glade.h:22 ../plugins/gtkui/interface.c:281
-#: ../plugins/gtkui/interface.c:2047 ../plugins/gtkui/playlist/plcommon.c:78
+#: ../plugins/gtkui/interface.c:2057 ../plugins/gtkui/playlist/plcommon.c:79
 #: ../translation/extra.c:6
 msgid "Album"
 msgstr "Albumas"
 
 #. Track properties dialog
 #: ../plugins/gtkui/deadbeef.glade.h:23 ../plugins/gtkui/interface.c:285
-#: ../plugins/gtkui/playlist/plcommon.c:77
-#: ../plugins/gtkui/playlist/plcommon.c:904 ../translation/extra.c:2
+#: ../plugins/gtkui/playlist/plcommon.c:78
+#: ../plugins/gtkui/playlist/plcommon.c:907
+#: ../plugins/gtkui/trkproperties_artwork.c:109 ../translation/extra.c:2
 msgid "Artist"
 msgstr "Atlikėjas"
 
@@ -597,13 +631,14 @@ msgid "Random"
 msgstr "Atsitiktinė tvarka"
 
 #: ../plugins/gtkui/deadbeef.glade.h:26 ../plugins/gtkui/interface.c:297
-#: ../plugins/gtkui/playlist/plcommon.c:86
-#: ../plugins/gtkui/playlist/plcommon.c:908
+#: ../plugins/gtkui/playlist/plcommon.c:87
+#: ../plugins/gtkui/playlist/plcommon.c:911
 msgid "Custom"
 msgstr "Tinkinta"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
-#: ../plugins/gtkui/interface.c:1846 ../translation/plugins.c:354
+#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:699
+#: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
 msgstr "Nuostatos"
@@ -642,6 +677,8 @@ msgid "Off"
 msgstr "Išjungta"
 
 #: ../plugins/gtkui/deadbeef.glade.h:36 ../plugins/gtkui/interface.c:353
+#: ../translation/plugins.c:291
+#, no-c-format
 msgid "Tracks"
 msgstr "Takeliai"
 
@@ -715,18 +752,18 @@ msgid "_Translators"
 msgstr "_Vertėjai"
 
 #: ../plugins/gtkui/deadbeef.glade.h:54 ../plugins/gtkui/interface.c:754
-#: ../plugins/gtkui/medialib/medialibwidget.c:863
+#: ../plugins/gtkui/medialib/medialibwidget.c:1133
 msgid "Search"
 msgstr "Ieškoti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:55 ../plugins/gtkui/interface.c:826
-#: ../translation/plugins.c:91
+#: ../translation/plugins.c:542
 #, no-c-format
 msgid "Stop"
 msgstr "Stabdyti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:56 ../plugins/gtkui/interface.c:834
-#: ../translation/plugins.c:89
+#: ../translation/plugins.c:540
 #, no-c-format
 msgid "Play"
 msgstr "Atkurti"
@@ -736,19 +773,19 @@ msgid "Pause"
 msgstr "Pristabdyti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:58 ../plugins/gtkui/interface.c:850
-#: ../translation/plugins.c:93
+#: ../translation/plugins.c:544
 #, no-c-format
 msgid "Previous"
 msgstr "Ankstesnis"
 
 #: ../plugins/gtkui/deadbeef.glade.h:59 ../plugins/gtkui/interface.c:858
-#: ../translation/plugins.c:95
+#: ../translation/plugins.c:546
 #, no-c-format
 msgid "Next"
 msgstr "Kitas"
 
 #: ../plugins/gtkui/deadbeef.glade.h:60 ../plugins/gtkui/interface.c:866
-#: ../translation/plugins.c:107
+#: ../translation/plugins.c:558
 #, no-c-format
 msgid "Play Random"
 msgstr "Atsitiktinis grojimas"
@@ -758,13 +795,13 @@ msgid "About"
 msgstr "Apie"
 
 #: ../plugins/gtkui/deadbeef.glade.h:62 ../plugins/gtkui/interface.c:888
-#: ../translation/plugins.c:306
+#: ../translation/plugins.c:181
 #, no-c-format
 msgid "Quit"
 msgstr "Išeiti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:64 ../plugins/gtkui/interface.c:1081
-#: ../plugins/gtkui/plmenu.c:656 ../translation/plugins.c:318
+#: ../plugins/gtkui/plmenu.c:656 ../translation/plugins.c:193
 #, no-c-format
 msgid "Track Properties"
 msgstr "Takelio savybės"
@@ -783,6 +820,7 @@ msgstr "T_aikyti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:68 ../plugins/gtkui/interface.c:1187
 #: ../plugins/gtkui/interface.c:1233
+#: ../plugins/gtkui/trkproperties_artwork.c:549
 msgid "_Close"
 msgstr "_Užverti"
 
@@ -799,14 +837,14 @@ msgid "Properties"
 msgstr "Savybės"
 
 #: ../plugins/gtkui/deadbeef.glade.h:71 ../plugins/gtkui/interface.c:1483
-#: ../plugins/gtkui/interface.c:3948 ../plugins/gtkui/interface.c:4079
-#: ../plugins/gtkui/interface.c:4209
+#: ../plugins/gtkui/interface.c:4025 ../plugins/gtkui/interface.c:4156
+#: ../plugins/gtkui/interface.c:4286
 msgid "_Cancel"
 msgstr "_Atsisakyti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:72 ../plugins/gtkui/interface.c:1504
-#: ../plugins/gtkui/interface.c:3969 ../plugins/gtkui/interface.c:4100
-#: ../plugins/gtkui/interface.c:4230
+#: ../plugins/gtkui/interface.c:4046 ../plugins/gtkui/interface.c:4177
+#: ../plugins/gtkui/interface.c:4307
 msgid "_OK"
 msgstr "_Gerai"
 
@@ -819,7 +857,7 @@ msgid "Type:"
 msgstr "Tipas:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:76 ../plugins/gtkui/interface.c:1396
-#: ../plugins/gtkui/interface.c:4168
+#: ../plugins/gtkui/interface.c:4245
 msgid "Format:"
 msgstr "Formatas:"
 
@@ -840,30 +878,33 @@ msgid ""
 "Left\n"
 "Right\n"
 "Center"
-msgstr "Kairė\nDešinė\nCentras"
+msgstr ""
+"Kairė\n"
+"Dešinė\n"
+"Centras"
 
 #: ../plugins/gtkui/deadbeef.glade.h:83 ../plugins/gtkui/interface.c:1454
-#: ../plugins/gtkui/interface.c:5080
+#: ../plugins/gtkui/interface.c:5157
 msgid "Text color:"
 msgstr "Teksto spalva:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:84 ../plugins/gtkui/interface.c:1868
+#: ../plugins/gtkui/deadbeef.glade.h:84 ../plugins/gtkui/interface.c:1878
 msgid "Output plugin:"
 msgstr "Išvesties įskiepis:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:85 ../plugins/gtkui/interface.c:1882
+#: ../plugins/gtkui/deadbeef.glade.h:85 ../plugins/gtkui/interface.c:1892
 msgid "Output device:"
 msgstr "Išvesties įrenginys:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:86 ../plugins/gtkui/interface.c:1891
+#: ../plugins/gtkui/deadbeef.glade.h:86 ../plugins/gtkui/interface.c:1901
 msgid "Always convert 8 bit audio to 16 bit"
 msgstr "8 bitų garsą visada konvertuoti į 16 bitų"
 
-#: ../plugins/gtkui/deadbeef.glade.h:87 ../plugins/gtkui/interface.c:1895
+#: ../plugins/gtkui/deadbeef.glade.h:87 ../plugins/gtkui/interface.c:1905
 msgid "Always convert 16 bit audio to 24 bit"
 msgstr "16 bitų garsą visada konvertuoti į 24 bitų"
 
-#: ../plugins/gtkui/deadbeef.glade.h:88 ../plugins/gtkui/interface.c:1903
+#: ../plugins/gtkui/deadbeef.glade.h:88 ../plugins/gtkui/interface.c:1913
 msgid "Override bit depth:"
 msgstr ""
 
@@ -877,31 +918,31 @@ msgid ""
 "32 bit float"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:95 ../plugins/gtkui/interface.c:1934
+#: ../plugins/gtkui/deadbeef.glade.h:95 ../plugins/gtkui/interface.c:1944
 msgid "Target samplerate:"
 msgstr "Paskirties skaitmeninimo dažnis:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:96 ../plugins/gtkui/interface.c:1967
+#: ../plugins/gtkui/deadbeef.glade.h:96 ../plugins/gtkui/interface.c:1977
 msgid "For multiples of 48KHz (96K, 192K, ...):"
 msgstr "Keletui 48KHz (96K, 192K, ...):"
 
-#: ../plugins/gtkui/deadbeef.glade.h:97 ../plugins/gtkui/interface.c:1986
+#: ../plugins/gtkui/deadbeef.glade.h:97 ../plugins/gtkui/interface.c:1996
 msgid "For multiples of 44.1KHz (88.2K, 176.4K, ...):"
 msgstr "Keletui 44.1KHz (88.2K, 176.4K, ...):"
 
-#: ../plugins/gtkui/deadbeef.glade.h:98 ../plugins/gtkui/interface.c:2001
+#: ../plugins/gtkui/deadbeef.glade.h:98 ../plugins/gtkui/interface.c:2011
 msgid "Based on input samplerate"
 msgstr "Pagrįsta įvesties skaitmeninimo dažniu"
 
-#: ../plugins/gtkui/deadbeef.glade.h:99 ../plugins/gtkui/interface.c:2005
+#: ../plugins/gtkui/deadbeef.glade.h:99 ../plugins/gtkui/interface.c:2015
 msgid "Override samplerate"
 msgstr "Nustelbti skaitmeninimo dažnį"
 
-#: ../plugins/gtkui/deadbeef.glade.h:100 ../plugins/gtkui/interface.c:2009
+#: ../plugins/gtkui/deadbeef.glade.h:100 ../plugins/gtkui/interface.c:2019
 msgid "Sound"
 msgstr "Garsas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:101 ../plugins/gtkui/interface.c:2036
+#: ../plugins/gtkui/deadbeef.glade.h:101 ../plugins/gtkui/interface.c:2046
 msgid "Source mode:"
 msgstr "Šaltinio veiksena:"
 
@@ -910,9 +951,12 @@ msgid ""
 "By playback order\n"
 "Track\n"
 "Album"
-msgstr "Pagal atkūrimo tvarką\nTakelis\nAlbumas"
+msgstr ""
+"Pagal atkūrimo tvarką\n"
+"Takelis\n"
+"Albumas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:105 ../plugins/gtkui/interface.c:2053
+#: ../plugins/gtkui/deadbeef.glade.h:105 ../plugins/gtkui/interface.c:2063
 msgid "Processing:"
 msgstr "Apdorojimas:"
 
@@ -922,636 +966,688 @@ msgid ""
 "Apply gain\n"
 "Apply gain and prevent clipping according to peak\n"
 "Only prevent clipping"
-msgstr "Nėra\nTaikyti stiprinimą\nTaikyti stiprinimą ir neleisti apkirpimo pagal maksimumą\nTik neleisti apkirpimo"
+msgstr ""
+"Nėra\n"
+"Taikyti stiprinimą\n"
+"Taikyti stiprinimą ir neleisti apkirpimo pagal maksimumą\n"
+"Tik neleisti apkirpimo"
 
-#: ../plugins/gtkui/deadbeef.glade.h:110 ../plugins/gtkui/interface.c:2078
-#: ../plugins/gtkui/interface.c:2112
+#: ../plugins/gtkui/deadbeef.glade.h:110 ../plugins/gtkui/interface.c:2088
+#: ../plugins/gtkui/interface.c:2122
 msgid "-12 dB"
 msgstr "-12 dB"
 
-#: ../plugins/gtkui/deadbeef.glade.h:111 ../plugins/gtkui/interface.c:2088
-#: ../plugins/gtkui/interface.c:2122
+#: ../plugins/gtkui/deadbeef.glade.h:111 ../plugins/gtkui/interface.c:2098
+#: ../plugins/gtkui/interface.c:2132
 msgid "+12 dB"
 msgstr "+12 dB"
 
-#: ../plugins/gtkui/deadbeef.glade.h:112 ../plugins/gtkui/interface.c:2092
+#: ../plugins/gtkui/deadbeef.glade.h:112 ../plugins/gtkui/interface.c:2102
 msgid "Preamp with RG info:"
 msgstr "Preamp su RG informacija:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:113 ../plugins/gtkui/interface.c:2099
+#: ../plugins/gtkui/deadbeef.glade.h:113 ../plugins/gtkui/interface.c:2109
 msgid "Preamp without RG info:"
 msgstr "Preamp be RG informacijos:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:114 ../plugins/gtkui/interface.c:2126
+#: ../plugins/gtkui/deadbeef.glade.h:114 ../plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
 msgstr "<b>ReplayGain</b>"
 
-#: ../plugins/gtkui/deadbeef.glade.h:115 ../plugins/gtkui/interface.c:2135
-msgid "Add files from command line (or file manager) to this playlist:"
-msgstr "Pridėti į grojaraštį failus iš komandų eilutės (ar failų tvarkytuvės):"
+#: ../plugins/gtkui/deadbeef.glade.h:115 ../plugins/gtkui/interface.c:2145
+#, fuzzy
+msgid "Incoming files playlist:"
+msgstr "Šalinamas grojaraštis"
 
-#: ../plugins/gtkui/deadbeef.glade.h:116 ../plugins/gtkui/interface.c:2144
+#: ../plugins/gtkui/deadbeef.glade.h:116
+msgid ""
+"Default playlist specified below\n"
+"Create new playlist each time"
+msgstr ""
+
+#: ../plugins/gtkui/deadbeef.glade.h:118 ../plugins/gtkui/interface.c:2159
+#, fuzzy
+msgid "Default playlist name:"
+msgstr "Dubliuoti grojaraštį"
+
+#: ../plugins/gtkui/deadbeef.glade.h:119 ../plugins/gtkui/interface.c:2168
+msgid "Enqueue incoming files by default"
+msgstr ""
+
+#: ../plugins/gtkui/deadbeef.glade.h:120 ../plugins/gtkui/interface.c:2176
 msgid "Resume previous session on startup"
 msgstr "Paleidus programą, tęsti ankstesnį seansą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:117 ../plugins/gtkui/interface.c:2148
+#: ../plugins/gtkui/deadbeef.glade.h:121 ../plugins/gtkui/interface.c:2180
 msgid "Always resume session in paused state"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:118 ../plugins/gtkui/interface.c:2152
+#: ../plugins/gtkui/deadbeef.glade.h:122 ../plugins/gtkui/interface.c:2184
 msgid "Don't add from archives when adding folders"
 msgstr "Pridedant aplankus, nepridėti failų iš archyvų"
 
-#: ../plugins/gtkui/deadbeef.glade.h:119 ../plugins/gtkui/interface.c:2156
+#: ../plugins/gtkui/deadbeef.glade.h:123 ../plugins/gtkui/interface.c:2188
 msgid "\"Stop after current track\" option will switch off after triggering"
-msgstr "Parametras \"Stabdyti po dabartinio takelio\" jam suveikus, bus išjungiamas"
+msgstr ""
+"Parametras \"Stabdyti po dabartinio takelio\" jam suveikus, bus išjungiamas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:120 ../plugins/gtkui/interface.c:2160
+#: ../plugins/gtkui/deadbeef.glade.h:124 ../plugins/gtkui/interface.c:2192
 msgid "\"Stop after queue\" option will switch off after triggering"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:121 ../plugins/gtkui/interface.c:2164
+#: ../plugins/gtkui/deadbeef.glade.h:125 ../plugins/gtkui/interface.c:2196
 msgid "\"Stop after current album\" option will switch off after triggering"
-msgstr "Parametras \"Stabdyti po dabartinio albumo\" jam suveikus, bus išjungiamas"
+msgstr ""
+"Parametras \"Stabdyti po dabartinio albumo\" jam suveikus, bus išjungiamas"
 
-#. external/ddb_dsp_libretro/coreplugin.c
-#: ../plugins/gtkui/deadbeef.glade.h:122 ../plugins/gtkui/interface.c:2168
-#: ../translation/plugins.c:3
+#: ../plugins/gtkui/deadbeef.glade.h:126 ../plugins/gtkui/interface.c:2200
+#: ../translation/plugins.c:199
 #, no-c-format
 msgid "Playback"
 msgstr "Atkūrimas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:123 ../plugins/gtkui/interface.c:2181
+#: ../plugins/gtkui/deadbeef.glade.h:127 ../plugins/gtkui/interface.c:2213
 msgid "DSP"
 msgstr "DSP"
 
-#: ../plugins/gtkui/deadbeef.glade.h:124 ../plugins/gtkui/interface.c:2195
+#: ../plugins/gtkui/deadbeef.glade.h:128 ../plugins/gtkui/interface.c:2227
 msgid "Minimize to tray on startup"
 msgstr "Paleidimo metu suskleisti į sistemos dėklą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:125 ../plugins/gtkui/interface.c:2199
+#: ../plugins/gtkui/deadbeef.glade.h:129 ../plugins/gtkui/interface.c:2231
 msgid "Close minimizes to tray"
 msgstr "Užveriant, suskleisti į sistemos dėklą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:126 ../plugins/gtkui/interface.c:2203
+#: ../plugins/gtkui/deadbeef.glade.h:130 ../plugins/gtkui/interface.c:2235
 msgid "Hide system tray icon"
 msgstr "Nerodyti sistemos dėklo piktogramos"
 
-#: ../plugins/gtkui/deadbeef.glade.h:127 ../plugins/gtkui/interface.c:2207
+#: ../plugins/gtkui/deadbeef.glade.h:131 ../plugins/gtkui/interface.c:2239
 msgid "Delete from disk should use Trash"
 msgstr "\"Ištrinti iš disko\" turėtų naudoti šiukšlinę"
 
-#: ../plugins/gtkui/deadbeef.glade.h:128 ../plugins/gtkui/interface.c:2211
+#: ../plugins/gtkui/deadbeef.glade.h:132 ../plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
 msgstr "Įjungti Japoniškos SHIFT-JIS koduotės aptikimą ir perkodavimą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:129 ../plugins/gtkui/interface.c:2215
+#: ../plugins/gtkui/deadbeef.glade.h:133 ../plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:130 ../plugins/gtkui/interface.c:2219
+#: ../plugins/gtkui/deadbeef.glade.h:134 ../plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
 msgstr "Įjungti Kinietiškos CP936 koduotės aptikimą ir perkodavimą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:131 ../plugins/gtkui/interface.c:2227
+#: ../plugins/gtkui/deadbeef.glade.h:135 ../plugins/gtkui/interface.c:2255
+msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
+msgstr ""
+
+#: ../plugins/gtkui/deadbeef.glade.h:136 ../plugins/gtkui/interface.c:2259
+#, fuzzy
+msgid "Override language"
+msgstr "Nustelbti skaitmeninimo dažnį"
+
+#: ../plugins/gtkui/deadbeef.glade.h:137 ../plugins/gtkui/interface.c:2267
+msgid "Language:"
+msgstr ""
+
+#: ../plugins/gtkui/deadbeef.glade.h:138 ../plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
 msgstr "Sąsajos atnaujinimo dažnis (kartų per sekundę):"
 
-#: ../plugins/gtkui/deadbeef.glade.h:132 ../plugins/gtkui/interface.c:2241
+#: ../plugins/gtkui/deadbeef.glade.h:139 ../plugins/gtkui/interface.c:2293
 msgid "Titlebar text while playing:"
 msgstr "Pavadinimo juostos tekstas atkuriant:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:133 ../plugins/gtkui/interface.c:2255
+#: ../plugins/gtkui/deadbeef.glade.h:140 ../plugins/gtkui/interface.c:2307
 msgid "Titlebar text while stopped:"
 msgstr "Pavadinimo juostos tekstas sustabdžius:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:134 ../plugins/gtkui/interface.c:2269
+#: ../plugins/gtkui/deadbeef.glade.h:141 ../plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
-msgstr "Grafinės sąsajos įskiepis (pakeitimams įsigalioti, reikia paleisti iš naujo):"
+msgstr ""
+"Grafinės sąsajos įskiepis (pakeitimams įsigalioti, reikia paleisti iš naujo):"
 
-#: ../plugins/gtkui/deadbeef.glade.h:135 ../plugins/gtkui/interface.c:2277
+#: ../plugins/gtkui/deadbeef.glade.h:142 ../plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
 msgstr "Rodyti žymėjimo atkūrimo laiką būsenos juostoje"
 
-#: ../plugins/gtkui/deadbeef.glade.h:136 ../plugins/gtkui/interface.c:2281
+#: ../plugins/gtkui/deadbeef.glade.h:143 ../plugins/gtkui/interface.c:2333
 msgid "Player"
 msgstr "Grotuvas"
 
-#. plugins/pltbrowser/pltbrowser.c
-#: ../plugins/gtkui/deadbeef.glade.h:137 ../plugins/gtkui/interface.c:2290
-#: ../translation/plugins.c:461
-#, no-c-format
-msgid "Close playlists with middle mouse button"
+#: ../plugins/gtkui/deadbeef.glade.h:144 ../plugins/gtkui/interface.c:2342
+#, fuzzy
+msgid "Close playlist tabs with middle mouse button"
 msgstr "Užverti grojaraščius vidurinio pelės mygtuko spustelėjimu"
 
-#: ../plugins/gtkui/deadbeef.glade.h:138 ../plugins/gtkui/interface.c:2294
+#: ../plugins/gtkui/deadbeef.glade.h:145 ../plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:139 ../plugins/gtkui/interface.c:2298
+#: ../plugins/gtkui/deadbeef.glade.h:146 ../plugins/gtkui/interface.c:2350
 msgid ""
 "Switch to the next song when the currently played one is removed from disk"
-msgstr "Perjungti į kitą dainą, kai šiuo metu atkuriama daina yra ištrinama iš disko"
+msgstr ""
+"Perjungti į kitą dainą, kai šiuo metu atkuriama daina yra ištrinama iš disko"
 
-#: ../plugins/gtkui/deadbeef.glade.h:140 ../plugins/gtkui/interface.c:2302
+#: ../plugins/gtkui/deadbeef.glade.h:147 ../plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
-msgstr "Pridedant tik vieną aplanką, automatiškai suteikti grojaraščiui pavadinimą"
+msgstr ""
+"Pridedant tik vieną aplanką, automatiškai suteikti grojaraščiui pavadinimą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:141 ../plugins/gtkui/interface.c:2306
+#: ../plugins/gtkui/deadbeef.glade.h:148 ../plugins/gtkui/interface.c:2358
 msgid "Auto-resize columns to fit the window"
 msgstr "Automatiškai keisti stulpelių dydį taip, kad jie tilptų į langą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:142 ../plugins/gtkui/interface.c:2314
+#: ../plugins/gtkui/deadbeef.glade.h:149 ../plugins/gtkui/interface.c:2366
 msgid "Group spacing:"
 msgstr "Grupės intervalai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:143 ../plugins/gtkui/interface.c:2324
+#: ../plugins/gtkui/deadbeef.glade.h:150 ../plugins/gtkui/interface.c:2376
 msgid "pixels"
 msgstr "pikselių"
 
-#: ../plugins/gtkui/deadbeef.glade.h:144 ../plugins/gtkui/gtkui.c:1519
-#: ../plugins/gtkui/interface.c:2328 ../plugins/gtkui/interface.c:2773
+#: ../plugins/gtkui/deadbeef.glade.h:151 ../plugins/gtkui/gtkui.c:1511
+#: ../plugins/gtkui/interface.c:2380 ../plugins/gtkui/interface.c:2825
 msgid "Playlist"
 msgstr "Grojaraštis"
 
-#: ../plugins/gtkui/deadbeef.glade.h:145 ../plugins/gtkui/interface.c:2332
+#: ../plugins/gtkui/deadbeef.glade.h:152 ../plugins/gtkui/interface.c:2384
 msgid "GUI/Misc"
 msgstr "Naudotojo sąsaja/Kita"
 
-#: ../plugins/gtkui/deadbeef.glade.h:146 ../plugins/gtkui/interface.c:2347
-#: ../plugins/gtkui/interface.c:2391
+#: ../plugins/gtkui/deadbeef.glade.h:153 ../plugins/gtkui/interface.c:2399
+#: ../plugins/gtkui/interface.c:2443
 msgid "Override"
 msgstr "Nustelbti"
 
-#: ../plugins/gtkui/deadbeef.glade.h:147 ../plugins/gtkui/interface.c:2356
+#: ../plugins/gtkui/deadbeef.glade.h:154 ../plugins/gtkui/interface.c:2408
 msgid "Bars"
 msgstr "Juostos"
 
-#: ../plugins/gtkui/deadbeef.glade.h:148 ../plugins/gtkui/interface.c:2363
+#: ../plugins/gtkui/deadbeef.glade.h:155 ../plugins/gtkui/interface.c:2415
 msgid "Background (EQ)"
 msgstr "Fonas (EQ)"
 
-#: ../plugins/gtkui/deadbeef.glade.h:149 ../plugins/gtkui/interface.c:2382
+#: ../plugins/gtkui/deadbeef.glade.h:156 ../plugins/gtkui/interface.c:2434
 msgid "Seekbar/Volumebar/EQ"
 msgstr "Prasukimo juosta/Garsio juosta/EQ"
 
-#: ../plugins/gtkui/deadbeef.glade.h:150 ../plugins/gtkui/interface.c:2407
+#: ../plugins/gtkui/deadbeef.glade.h:157 ../plugins/gtkui/interface.c:2459
 msgid "Base:"
 msgstr "Bazinė:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:151 ../plugins/gtkui/interface.c:2420
+#: ../plugins/gtkui/deadbeef.glade.h:158 ../plugins/gtkui/interface.c:2472
 msgid "Dark:"
 msgstr "Tamsi:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:152 ../plugins/gtkui/interface.c:2433
+#: ../plugins/gtkui/deadbeef.glade.h:159 ../plugins/gtkui/interface.c:2485
 msgid "Light:"
 msgstr "Šviesi:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:153 ../plugins/gtkui/interface.c:2446
+#: ../plugins/gtkui/deadbeef.glade.h:160 ../plugins/gtkui/interface.c:2498
 msgid "Middle:"
 msgstr "Vidutinis:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:154 ../plugins/gtkui/interface.c:2453
+#: ../plugins/gtkui/deadbeef.glade.h:161 ../plugins/gtkui/interface.c:2505
 msgid "Text:"
 msgstr "Tekstas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:155 ../plugins/gtkui/interface.c:2478
-#: ../plugins/gtkui/interface.c:2492 ../plugins/gtkui/interface.c:2749
-#: ../plugins/gtkui/interface.c:2755
+#: ../plugins/gtkui/deadbeef.glade.h:162 ../plugins/gtkui/interface.c:2530
+#: ../plugins/gtkui/interface.c:2544 ../plugins/gtkui/interface.c:2801
+#: ../plugins/gtkui/interface.c:2807
 msgid "Bold"
 msgstr "Pusjuodis"
 
-#: ../plugins/gtkui/deadbeef.glade.h:156 ../plugins/gtkui/interface.c:2482
-#: ../plugins/gtkui/interface.c:2496 ../plugins/gtkui/interface.c:2761
-#: ../plugins/gtkui/interface.c:2767
+#: ../plugins/gtkui/deadbeef.glade.h:163 ../plugins/gtkui/interface.c:2534
+#: ../plugins/gtkui/interface.c:2548 ../plugins/gtkui/interface.c:2813
+#: ../plugins/gtkui/interface.c:2819
 msgid "Italic"
 msgstr "Kursyvas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:157 ../plugins/gtkui/interface.c:2506
+#: ../plugins/gtkui/deadbeef.glade.h:164 ../plugins/gtkui/interface.c:2558
 msgid "Playing text:"
 msgstr "Atkuriamas tekstas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:158 ../plugins/gtkui/interface.c:2513
+#: ../plugins/gtkui/deadbeef.glade.h:165 ../plugins/gtkui/interface.c:2565
 msgid "Selected text:"
 msgstr "Pažymėtas tekstas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:159 ../plugins/gtkui/interface.c:2526
+#: ../plugins/gtkui/deadbeef.glade.h:166 ../plugins/gtkui/interface.c:2578
 msgid "Tab strip"
 msgstr "Kortelių juosta"
 
-#: ../plugins/gtkui/deadbeef.glade.h:160 ../plugins/gtkui/interface.c:2560
+#: ../plugins/gtkui/deadbeef.glade.h:167 ../plugins/gtkui/interface.c:2612
 msgid "Normal track(s):"
 msgstr "Normalūs takeliai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:161 ../plugins/gtkui/interface.c:2573
-#: ../plugins/gtkui/interface.c:2735
+#: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2625
+#: ../plugins/gtkui/interface.c:2787
 msgid "Playing track:"
 msgstr "Atkuriamas takelis:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:162 ../plugins/gtkui/interface.c:2586
-#: ../plugins/gtkui/interface.c:2742
+#: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2638
+#: ../plugins/gtkui/interface.c:2794
 msgid "Selected track(s):"
 msgstr "Pažymėti takeliai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:163 ../plugins/gtkui/interface.c:2599
+#: ../plugins/gtkui/deadbeef.glade.h:170 ../plugins/gtkui/interface.c:2651
 msgid "Columns:"
 msgstr "Stulpeliai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:164 ../plugins/gtkui/interface.c:2618
+#: ../plugins/gtkui/deadbeef.glade.h:171 ../plugins/gtkui/interface.c:2670
 msgid "Group header:"
 msgstr "Grupės antraštė:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:165 ../plugins/gtkui/interface.c:2643
+#: ../plugins/gtkui/deadbeef.glade.h:172 ../plugins/gtkui/interface.c:2695
 msgid "<b>Foreground:</b>"
 msgstr "<b>Priekinis planas:</b>"
 
-#: ../plugins/gtkui/deadbeef.glade.h:166 ../plugins/gtkui/interface.c:2668
+#: ../plugins/gtkui/deadbeef.glade.h:173 ../plugins/gtkui/interface.c:2720
 msgid "Even:"
 msgstr "Lyginiai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:167 ../plugins/gtkui/interface.c:2675
+#: ../plugins/gtkui/deadbeef.glade.h:174 ../plugins/gtkui/interface.c:2727
 msgid "Odd:"
 msgstr "Nelyginiai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2688
+#: ../plugins/gtkui/deadbeef.glade.h:175 ../plugins/gtkui/interface.c:2740
 msgid "Selected:"
 msgstr "Pažymėta:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2701
+#: ../plugins/gtkui/deadbeef.glade.h:176 ../plugins/gtkui/interface.c:2753
 msgid "Cursor:"
 msgstr "Žymeklis:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:170 ../plugins/gtkui/interface.c:2720
+#: ../plugins/gtkui/deadbeef.glade.h:177 ../plugins/gtkui/interface.c:2772
 msgid "<b>Background:</b>"
 msgstr "<b>Fonas:</b>"
 
-#: ../plugins/gtkui/deadbeef.glade.h:171 ../plugins/gtkui/interface.c:2725
+#: ../plugins/gtkui/deadbeef.glade.h:178 ../plugins/gtkui/interface.c:2777
 msgid "Override (loses GTK treeview theming, but speeds up rendering)"
-msgstr "Nustelbti (bus prarasta GTK medžio rodinio tema, tačiau pagreitės atvaizdavimas)"
+msgstr ""
+"Nustelbti (bus prarasta GTK medžio rodinio tema, tačiau pagreitės "
+"atvaizdavimas)"
 
-#: ../plugins/gtkui/deadbeef.glade.h:172 ../plugins/gtkui/interface.c:2784
+#: ../plugins/gtkui/deadbeef.glade.h:179 ../plugins/gtkui/interface.c:2836
 msgid "Custom visualization base color"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:173 ../plugins/gtkui/interface.c:2796
+#: ../plugins/gtkui/deadbeef.glade.h:180 ../plugins/gtkui/interface.c:2848
 msgid "Custom visualization background color"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:174 ../plugins/gtkui/interface.c:2808
+#: ../plugins/gtkui/deadbeef.glade.h:181 ../plugins/gtkui/interface.c:2860
 msgid "Visualizations"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:175 ../plugins/gtkui/interface.c:2812
+#: ../plugins/gtkui/deadbeef.glade.h:182 ../plugins/gtkui/interface.c:2864
 msgid "Appearance"
 msgstr "Išvaizda"
 
-#: ../plugins/gtkui/deadbeef.glade.h:176 ../plugins/gtkui/interface.c:2821
+#: ../plugins/gtkui/deadbeef.glade.h:183 ../plugins/gtkui/interface.c:2873
 msgid "Enable media library"
 msgstr "Įjungti medijos biblioteką"
 
-#: ../plugins/gtkui/deadbeef.glade.h:177 ../plugins/gtkui/interface.c:2829
+#: ../plugins/gtkui/deadbeef.glade.h:184 ../plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
 msgstr "Pridėti / šalinti muzikos aplankus"
 
-#: ../plugins/gtkui/deadbeef.glade.h:178 ../plugins/gtkui/interface.c:2871
+#: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2923
 msgid "Media Library"
 msgstr "Medijos biblioteka"
 
-#: ../plugins/gtkui/deadbeef.glade.h:179 ../plugins/gtkui/interface.c:2880
+#: ../plugins/gtkui/deadbeef.glade.h:186 ../plugins/gtkui/interface.c:2932
 msgid "Enable Proxy Server"
 msgstr "Įjungti įgaliotąjį serverį"
 
-#: ../plugins/gtkui/deadbeef.glade.h:180 ../plugins/gtkui/interface.c:2888
+#: ../plugins/gtkui/deadbeef.glade.h:187 ../plugins/gtkui/interface.c:2940
 msgid "Proxy Server Address:"
 msgstr "Įgaliotasis serveris:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:181 ../plugins/gtkui/interface.c:2902
+#: ../plugins/gtkui/deadbeef.glade.h:188 ../plugins/gtkui/interface.c:2954
 msgid "Proxy Server Port:"
 msgstr "Įgaliotojo serverio prievadas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:182 ../plugins/gtkui/interface.c:2916
+#: ../plugins/gtkui/deadbeef.glade.h:189 ../plugins/gtkui/interface.c:2968
 msgid "Proxy Type:"
 msgstr "Įgaliotojo serverio tipas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:183 ../plugins/gtkui/interface.c:2935
+#: ../plugins/gtkui/deadbeef.glade.h:190 ../plugins/gtkui/interface.c:2987
 msgid "Proxy Username:"
 msgstr "Įgaliotojo serverio naudotojo vardas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:184 ../plugins/gtkui/interface.c:2948
+#: ../plugins/gtkui/deadbeef.glade.h:191 ../plugins/gtkui/interface.c:3000
 msgid "Proxy Password:"
 msgstr "Įgaliotojo serverio slaptažodis:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2966
+#: ../plugins/gtkui/deadbeef.glade.h:192 ../plugins/gtkui/interface.c:3018
 msgid "HTTP User Agent:"
 msgstr "HTTP naudotojo agentas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:186 ../plugins/gtkui/interface.c:2979
-#: ../plugins/gtkui/interface.c:4956
+#: ../plugins/gtkui/deadbeef.glade.h:193 ../plugins/gtkui/interface.c:3031
+#: ../plugins/gtkui/interface.c:5033
 msgid "Edit Content-Type Mapping"
 msgstr "Taisyti Content-Type susiejimus"
 
-#: ../plugins/gtkui/deadbeef.glade.h:187 ../plugins/gtkui/interface.c:2983
+#: ../plugins/gtkui/deadbeef.glade.h:194 ../plugins/gtkui/interface.c:3035
 msgid "Network"
 msgstr "Tinklas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:188 ../plugins/gtkui/interface.c:2996
+#: ../plugins/gtkui/deadbeef.glade.h:195 ../plugins/gtkui/interface.c:3048
 msgid "Assigned Hotkeys:"
 msgstr "Priskirti spartieji klavišai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:189 ../plugins/gtkui/interface.c:3031
-#: ../plugins/gtkui/interface.c:5117
+#: ../plugins/gtkui/deadbeef.glade.h:196 ../plugins/gtkui/interface.c:3083
+#: ../plugins/gtkui/interface.c:5194
 msgid "Action:"
 msgstr "Veiksmas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:190 ../plugins/gtkui/interface.c:3036
-#: ../plugins/gtkui/interface.c:3049 ../plugins/gtkui/interface.c:5121
+#: ../plugins/gtkui/deadbeef.glade.h:197 ../plugins/gtkui/interface.c:3088
+#: ../plugins/gtkui/interface.c:3101 ../plugins/gtkui/interface.c:5198
 msgid "<Not set>"
 msgstr "<Nenustatyta>"
 
-#: ../plugins/gtkui/deadbeef.glade.h:191 ../plugins/gtkui/interface.c:3044
+#: ../plugins/gtkui/deadbeef.glade.h:198 ../plugins/gtkui/interface.c:3096
 msgid "Key combination:"
 msgstr "Klavišų kombinacija:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:192 ../plugins/gtkui/interface.c:3061
+#: ../plugins/gtkui/deadbeef.glade.h:199 ../plugins/gtkui/interface.c:3113
 msgid ""
 "Use the Apply button to save your changes,\n"
 "or the Revert button to undo your changes.\n"
 "The changes will NOT be saved\n"
 "if you don't press Apply."
-msgstr "Pakeitimams įrašyti naudokite mygtuką Taikyti,\no pakeitimams atšaukti - mygtuką Sugrąžinti.\nJei nepaspausite mygtuko Taikyti,\npakeitimai NEBUS įrašyti."
+msgstr ""
+"Pakeitimams įrašyti naudokite mygtuką Taikyti,\n"
+"o pakeitimams atšaukti - mygtuką Sugrąžinti.\n"
+"Jei nepaspausite mygtuko Taikyti,\n"
+"pakeitimai NEBUS įrašyti."
 
-#: ../plugins/gtkui/deadbeef.glade.h:196 ../plugins/gtkui/interface.c:3098
+#: ../plugins/gtkui/deadbeef.glade.h:203 ../plugins/gtkui/interface.c:3150
 msgid "_Defaults"
 msgstr "_Numatytieji"
 
-#: ../plugins/gtkui/deadbeef.glade.h:197 ../plugins/gtkui/interface.c:3102
+#: ../plugins/gtkui/deadbeef.glade.h:204 ../plugins/gtkui/interface.c:3154
 msgid "Hotkeys"
 msgstr "Spartieji klavišai"
 
-#: ../plugins/gtkui/deadbeef.glade.h:198 ../plugins/gtkui/interface.c:3145
-#: ../plugins/gtkui/interface.c:3199
+#: ../plugins/gtkui/deadbeef.glade.h:205 ../plugins/gtkui/interface.c:3197
+#: ../plugins/gtkui/interface.c:3251
 msgid "Configuration"
 msgstr "Konfigūracija"
 
-#: ../plugins/gtkui/deadbeef.glade.h:199 ../plugins/gtkui/interface.c:3153
-#: ../plugins/gtkui/interface.c:3243
+#: ../plugins/gtkui/deadbeef.glade.h:206 ../plugins/gtkui/interface.c:3205
+#: ../plugins/gtkui/interface.c:3295
 msgid "Info"
 msgstr "Informacija"
 
-#: ../plugins/gtkui/deadbeef.glade.h:200 ../plugins/gtkui/interface.c:3160
-#: ../plugins/gtkui/interface.c:3259
+#: ../plugins/gtkui/deadbeef.glade.h:207 ../plugins/gtkui/interface.c:3212
+#: ../plugins/gtkui/interface.c:3311
 msgid "License"
 msgstr "Licencija"
 
-#: ../plugins/gtkui/deadbeef.glade.h:201 ../plugins/gtkui/interface.c:3194
-#: ../plugins/gtkui/interface.c:4877
+#: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:3246
+#: ../plugins/gtkui/interface.c:4954
 msgid "Reset to defaults"
 msgstr "Atstatyti į numatytuosius"
 
-#: ../plugins/gtkui/deadbeef.glade.h:202 ../plugins/gtkui/interface.c:3211
+#: ../plugins/gtkui/deadbeef.glade.h:209 ../plugins/gtkui/interface.c:3263
 msgid "Version: "
 msgstr "Versija: "
 
-#: ../plugins/gtkui/deadbeef.glade.h:204 ../plugins/gtkui/interface.c:4035
+#: ../plugins/gtkui/deadbeef.glade.h:211 ../plugins/gtkui/interface.c:4112
 msgid "URL:"
 msgstr "URL:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:205 ../plugins/gtkui/interface.c:4049
-#: ../plugins/gtkui/interface.c:5247 ../plugins/gtkui/interface.c:5275
+#: ../plugins/gtkui/deadbeef.glade.h:212 ../plugins/gtkui/interface.c:4126
+#: ../plugins/gtkui/interface.c:5324 ../plugins/gtkui/interface.c:5352
 #: ../plugins/gtkui/plmenu.c:643
 msgid "Set Custom Title"
 msgstr "Nustatyti tinkintą pavadinimą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:206 ../plugins/gtkui/interface.c:4153
+#: ../plugins/gtkui/deadbeef.glade.h:213 ../plugins/gtkui/interface.c:4230
 msgid "Group By ..."
 msgstr "Grupuoti pagal ..."
 
-#: ../plugins/gtkui/deadbeef.glade.h:207 ../plugins/gtkui/interface.c:4277
+#: ../plugins/gtkui/deadbeef.glade.h:214 ../plugins/gtkui/interface.c:4354
 msgid "Sort by ..."
 msgstr "Rikiuoti pagal ..."
 
-#: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:4307
+#: ../plugins/gtkui/deadbeef.glade.h:215 ../plugins/gtkui/interface.c:4384
 msgid "<b>Format</b>"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:209
+#: ../plugins/gtkui/deadbeef.glade.h:216
 msgid ""
 "Ascending\n"
 "Descending"
-msgstr "Mažėjančiai\nDidėjančiai"
+msgstr ""
+"Mažėjančiai\n"
+"Didėjančiai"
 
-#: ../plugins/gtkui/deadbeef.glade.h:213 ../plugins/gtkui/interface.c:4490
+#: ../plugins/gtkui/deadbeef.glade.h:220 ../plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
 msgstr "Žymių rašymo nustatymai"
 
-#: ../plugins/gtkui/deadbeef.glade.h:214 ../plugins/gtkui/interface.c:4521
+#: ../plugins/gtkui/deadbeef.glade.h:221 ../plugins/gtkui/interface.c:4598
 msgid "Write ID3v2"
 msgstr "Rašyti ID3v2"
 
-#: ../plugins/gtkui/deadbeef.glade.h:215 ../plugins/gtkui/interface.c:4525
-#: ../plugins/gtkui/interface.c:4652
+#: ../plugins/gtkui/deadbeef.glade.h:222 ../plugins/gtkui/interface.c:4602
+#: ../plugins/gtkui/interface.c:4729
 msgid "Write ID3v1"
 msgstr "Rašyti ID3v1"
 
-#: ../plugins/gtkui/deadbeef.glade.h:216 ../plugins/gtkui/interface.c:4529
-#: ../plugins/gtkui/interface.c:4608 ../plugins/gtkui/interface.c:4648
+#: ../plugins/gtkui/deadbeef.glade.h:223 ../plugins/gtkui/interface.c:4606
+#: ../plugins/gtkui/interface.c:4685 ../plugins/gtkui/interface.c:4725
 msgid "Write APEv2"
 msgstr "Rašyti APEv2"
 
-#: ../plugins/gtkui/deadbeef.glade.h:217 ../plugins/gtkui/interface.c:4537
-#: ../plugins/gtkui/interface.c:4616
+#: ../plugins/gtkui/deadbeef.glade.h:224 ../plugins/gtkui/interface.c:4614
+#: ../plugins/gtkui/interface.c:4693
 msgid "Strip ID3v2"
 msgstr "Šalinti ID3v2"
 
-#: ../plugins/gtkui/deadbeef.glade.h:218 ../plugins/gtkui/interface.c:4541
-#: ../plugins/gtkui/interface.c:4664
+#: ../plugins/gtkui/deadbeef.glade.h:225 ../plugins/gtkui/interface.c:4618
+#: ../plugins/gtkui/interface.c:4741
 msgid "Strip ID3v1"
 msgstr "Šalinti ID3v1"
 
-#: ../plugins/gtkui/deadbeef.glade.h:219 ../plugins/gtkui/interface.c:4545
-#: ../plugins/gtkui/interface.c:4620 ../plugins/gtkui/interface.c:4660
+#: ../plugins/gtkui/deadbeef.glade.h:226 ../plugins/gtkui/interface.c:4622
+#: ../plugins/gtkui/interface.c:4697 ../plugins/gtkui/interface.c:4737
 msgid "Strip APEv2"
 msgstr "Šalinti APEv2"
 
-#: ../plugins/gtkui/deadbeef.glade.h:220 ../plugins/gtkui/interface.c:4553
-#: ../translation/plugins.c:548
+#: ../plugins/gtkui/deadbeef.glade.h:227 ../plugins/gtkui/interface.c:4630
+#: ../translation/plugins.c:443
 #, no-c-format
 msgid "ID3v2 version"
 msgstr "ID3v2 versija"
 
-#: ../plugins/gtkui/deadbeef.glade.h:221
+#: ../plugins/gtkui/deadbeef.glade.h:228
 msgid ""
 "2.3 (Recommended)\n"
 "2.4"
-msgstr "2.3 (Rekomenduojama)\n2.4"
+msgstr ""
+"2.3 (Rekomenduojama)\n"
+"2.4"
 
-#: ../plugins/gtkui/deadbeef.glade.h:223 ../plugins/gtkui/interface.c:4567
+#: ../plugins/gtkui/deadbeef.glade.h:230 ../plugins/gtkui/interface.c:4644
 msgid "ID3v1 character encoding (default is iso8859-1)"
 msgstr "ID3v1 simbolių koduotė (numatytoji yra iso8859-1)"
 
-#: ../plugins/gtkui/deadbeef.glade.h:224 ../plugins/gtkui/interface.c:4604
+#: ../plugins/gtkui/deadbeef.glade.h:231 ../plugins/gtkui/interface.c:4681
 msgid "Write ID3v2.4"
 msgstr "Rašyti ID3v2.4"
 
-#: ../plugins/gtkui/deadbeef.glade.h:225 ../plugins/gtkui/interface.c:4806
+#: ../plugins/gtkui/deadbeef.glade.h:232 ../plugins/gtkui/interface.c:4883
 msgid "Content-Type Mapping"
 msgstr "Content-Type susiejimai"
 
-#: ../plugins/gtkui/deadbeef.glade.h:226 ../plugins/gtkui/interface.c:4829
+#: ../plugins/gtkui/deadbeef.glade.h:233 ../plugins/gtkui/interface.c:4906
 msgid ""
 "This table defines the binding between network stream content types and "
 "DeaDBeeF decoder plugins. For example, mp3 files can have content type "
 "\"audio/x-mpeg\", and need to be decoded by DeaDBeeF's own \"stdmpg\" "
 "plugin, or \"ffmpeg\" plugin."
-msgstr "Ši lentelė apibrėžia susiejimus tarp tinklo srautų turinio tipų ir DeaDBeeF dekoderio įskiepių. Pavyzdžiui, mp3 failai gali būti \"audio/x-mpeg\" turinio tipo ir turi būti dekoduoti DeaDBeeF asmeniniu \"stdmpg\" įskiepiu arba \"ffmpeg\" įskiepiu."
+msgstr ""
+"Ši lentelė apibrėžia susiejimus tarp tinklo srautų turinio tipų ir DeaDBeeF "
+"dekoderio įskiepių. Pavyzdžiui, mp3 failai gali būti \"audio/x-mpeg\" "
+"turinio tipo ir turi būti dekoduoti DeaDBeeF asmeniniu \"stdmpg\" įskiepiu "
+"arba \"ffmpeg\" įskiepiu."
 
-#: ../plugins/gtkui/deadbeef.glade.h:227 ../plugins/gtkui/interface.c:4972
+#: ../plugins/gtkui/deadbeef.glade.h:234 ../plugins/gtkui/interface.c:5049
 msgid "Content-Type:"
 msgstr "Turinio tipas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:228 ../plugins/gtkui/interface.c:4985
+#: ../plugins/gtkui/deadbeef.glade.h:235 ../plugins/gtkui/interface.c:5062
 msgid "Plugins:"
 msgstr "Įskiepiai:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:229 ../plugins/gtkui/interface.c:5053
+#: ../plugins/gtkui/deadbeef.glade.h:236 ../plugins/gtkui/interface.c:5130
 msgid "Button properties"
 msgstr "Mygtuko savybės"
 
-#: ../plugins/gtkui/deadbeef.glade.h:230 ../plugins/gtkui/interface.c:5068
+#: ../plugins/gtkui/deadbeef.glade.h:237 ../plugins/gtkui/interface.c:5145
 msgid "Color:"
 msgstr "Spalva:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:231 ../plugins/gtkui/interface.c:5092
+#: ../plugins/gtkui/deadbeef.glade.h:238 ../plugins/gtkui/interface.c:5169
 msgid "Icon:"
 msgstr "Piktograma:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:232 ../plugins/gtkui/interface.c:5104
+#: ../plugins/gtkui/deadbeef.glade.h:239 ../plugins/gtkui/interface.c:5181
 msgid "Label:"
 msgstr "Etiketė:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:233 ../plugins/gtkui/interface.c:5185
+#: ../plugins/gtkui/deadbeef.glade.h:240 ../plugins/gtkui/interface.c:5262
 msgid "Select action"
 msgstr "Pasirinkti veiksmą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:234 ../plugins/gtkui/interface.c:5269
+#: ../plugins/gtkui/deadbeef.glade.h:241 ../plugins/gtkui/interface.c:5346
 msgid ""
 "This dialog allows setting custom title for any track. This is most useful "
-"for radio stations. An option to set the custom title is also present in the"
-" \"Add Location\" dialog. The title itself is visible in columns displaying "
+"for radio stations. An option to set the custom title is also present in the "
+"\"Add Location\" dialog. The title itself is visible in columns displaying "
 "the \"Artist\" metadata field. It should look like \"[custom] artist\" if "
 "the Artist field is present, or just \"custom\" otherwise."
-msgstr "Šis dialogas leidžia bet kuriam takeliui nustatyti tinkintą pavadinimą. Tai naudingiausia radijo stotims. Parametras, skirtas nustatyti tinkintą pavadinimą taip pat yra prieinamas \"Pridėti vietą\" dialoge. Pavadinimas yra matomas stulpeliuose, rodančiuose \"Atlikėjo\" metaduomenų lauką. Jis turėtų atrodyti taip \"[tinkinta] atlikėjas\", jeigu Atlikėjo laukas yra, o priešingu atveju, tiesiog, \"tinkinta\"."
+msgstr ""
+"Šis dialogas leidžia bet kuriam takeliui nustatyti tinkintą pavadinimą. Tai "
+"naudingiausia radijo stotims. Parametras, skirtas nustatyti tinkintą "
+"pavadinimą taip pat yra prieinamas \"Pridėti vietą\" dialoge. Pavadinimas "
+"yra matomas stulpeliuose, rodančiuose \"Atlikėjo\" metaduomenų lauką. Jis "
+"turėtų atrodyti taip \"[tinkinta] atlikėjas\", jeigu Atlikėjo laukas yra, o "
+"priešingu atveju, tiesiog, \"tinkinta\"."
 
-#: ../plugins/gtkui/deadbeef.glade.h:235 ../plugins/gtkui/interface.c:5325
+#: ../plugins/gtkui/deadbeef.glade.h:242 ../plugins/gtkui/interface.c:5402
 #: ../plugins/shellexecui/interface.c:70
-#: ../plugins/shellexecui/shellexec.glade.h:5 ../translation/plugins.c:55
+#: ../plugins/shellexecui/shellexec.glade.h:5 ../translation/plugins.c:175
 #, no-c-format
 msgid "Edit"
 msgstr "Taisyti"
 
-#: ../plugins/gtkui/deadbeef.glade.h:236 ../plugins/gtkui/interface.c:5329
+#: ../plugins/gtkui/deadbeef.glade.h:243 ../plugins/gtkui/interface.c:5406
 msgid "Edit (in place)"
 msgstr "Taisyti (vietoje)"
 
-#: ../plugins/gtkui/deadbeef.glade.h:237 ../plugins/gtkui/interface.c:5341
+#: ../plugins/gtkui/deadbeef.glade.h:244 ../plugins/gtkui/interface.c:5418
 msgid "Add new field..."
 msgstr "Pridėti naują lauką..."
 
-#: ../plugins/gtkui/deadbeef.glade.h:238 ../plugins/gtkui/interface.c:5390
+#: ../plugins/gtkui/deadbeef.glade.h:245 ../plugins/gtkui/interface.c:5467
 msgid "Edit Value"
 msgstr "Taisyti reikšmę"
 
-#: ../plugins/gtkui/deadbeef.glade.h:239 ../plugins/gtkui/interface.c:5403
+#: ../plugins/gtkui/deadbeef.glade.h:246 ../plugins/gtkui/interface.c:5480
 msgid "Field name:"
 msgstr "Lauko pavadinimas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:240 ../plugins/gtkui/interface.c:5415
+#: ../plugins/gtkui/deadbeef.glade.h:247 ../plugins/gtkui/interface.c:5492
 msgid "Field value:"
 msgstr "Lauko reikšmė:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:241 ../plugins/gtkui/interface.c:5429
-#: ../plugins/gtkui/interface.c:5783
+#: ../plugins/gtkui/deadbeef.glade.h:248 ../plugins/gtkui/interface.c:5506
+#: ../plugins/gtkui/interface.c:5860
 msgid "Use ; character to separate multiple values."
 msgstr "Naudokite simbolį ; norėdami atskirti kelias reikšmes."
 
-#: ../plugins/gtkui/deadbeef.glade.h:242 ../plugins/gtkui/interface.c:5479
+#: ../plugins/gtkui/deadbeef.glade.h:249 ../plugins/gtkui/interface.c:5556
 msgid "DeaDBeeF Log"
 msgstr "DeaDBeeF žurnalas"
 
-#: ../plugins/gtkui/deadbeef.glade.h:243 ../plugins/gtkui/interface.c:5508
+#: ../plugins/gtkui/deadbeef.glade.h:250 ../plugins/gtkui/interface.c:5585
 msgid "Auto-open this window on errors"
 msgstr "Automatiškai atverti šį langą, kai atsiranda klaidų"
 
-#: ../plugins/gtkui/deadbeef.glade.h:244 ../plugins/gtkui/interface.c:5512
+#: ../plugins/gtkui/deadbeef.glade.h:251 ../plugins/gtkui/interface.c:5589
 msgid "Clear"
 msgstr "Išvalyti"
 
-#: ../plugins/gtkui/deadbeef.glade.h:245 ../plugins/gtkui/interface.c:5553
+#: ../plugins/gtkui/deadbeef.glade.h:252 ../plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
 msgstr "ReplayGain peržiūrėjimo eiga"
 
-#: ../plugins/gtkui/deadbeef.glade.h:246 ../plugins/gtkui/interface.c:5564
+#: ../plugins/gtkui/deadbeef.glade.h:253 ../plugins/gtkui/interface.c:5641
 msgid "Current File:"
 msgstr "Dabartinis failas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:247 ../plugins/gtkui/interface.c:5582
-#: ../plugins/gtkui/interface.c:5642 ../plugins/gtkui/rg.c:310
+#: ../plugins/gtkui/deadbeef.glade.h:254 ../plugins/gtkui/interface.c:5659
+#: ../plugins/gtkui/interface.c:5719 ../plugins/gtkui/rg.c:310
 msgid "Status"
 msgstr "Būsena"
 
-#: ../plugins/gtkui/deadbeef.glade.h:248
-#: ../plugins/gtkui/gtkui_deletefromdisk.c:67
-#: ../plugins/gtkui/interface.c:5589 ../plugins/gtkui/interface.c:5653
+#: ../plugins/gtkui/deadbeef.glade.h:255
+#: ../plugins/gtkui/gtkui_deletefromdisk.c:67 ../plugins/gtkui/interface.c:5666
+#: ../plugins/gtkui/interface.c:5730
 msgid "Cancel"
 msgstr "Atsisakyti"
 
-#: ../plugins/gtkui/deadbeef.glade.h:249 ../plugins/gtkui/interface.c:5621
+#: ../plugins/gtkui/deadbeef.glade.h:256 ../plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
 msgstr "ReplayGain peržiūrėjimo rezultatai"
 
-#: ../plugins/gtkui/deadbeef.glade.h:250 ../plugins/gtkui/interface.c:5649
+#: ../plugins/gtkui/deadbeef.glade.h:257 ../plugins/gtkui/interface.c:5726
 msgid "Update File Tags"
 msgstr "Atnaujinti failų žymes"
 
-#: ../plugins/gtkui/deadbeef.glade.h:251 ../plugins/gtkui/interface.c:5680
+#: ../plugins/gtkui/deadbeef.glade.h:258 ../plugins/gtkui/interface.c:5757
 msgid "Copy report"
 msgstr "Kopijuoti ataskaitą"
 
-#: ../plugins/gtkui/deadbeef.glade.h:252 ../plugins/gtkui/interface.c:5688
+#: ../plugins/gtkui/deadbeef.glade.h:259 ../plugins/gtkui/interface.c:5765
 msgid "Only show plugins with configuration"
 msgstr "Rodyti tik įskiepius su konfigūracija"
 
-#: ../plugins/gtkui/deadbeef.glade.h:253 ../plugins/gtkui/interface.c:5729
+#: ../plugins/gtkui/deadbeef.glade.h:260 ../plugins/gtkui/interface.c:5806
 msgid "Edit Multiple Tracks"
 msgstr "Taisyti kelis takelius"
 
-#: ../plugins/gtkui/deadbeef.glade.h:254 ../plugins/gtkui/interface.c:5741
+#: ../plugins/gtkui/deadbeef.glade.h:261 ../plugins/gtkui/interface.c:5818
 msgid "Field Name:"
 msgstr "Lauko pavadinimas:"
 
-#: ../plugins/gtkui/deadbeef.glade.h:255 ../plugins/gtkui/interface.c:5766
+#: ../plugins/gtkui/deadbeef.glade.h:262 ../plugins/gtkui/interface.c:5843
 msgid "Single Value"
 msgstr ""
 
-#: ../plugins/gtkui/deadbeef.glade.h:256 ../plugins/gtkui/interface.c:5779
+#: ../plugins/gtkui/deadbeef.glade.h:263 ../plugins/gtkui/interface.c:5856
 msgid "Individual Values"
 msgstr "Atskiros reikšmės"
 
-#: ../plugins/gtkui/dspconfig.c:77
-msgid "New preset"
-msgstr ""
-
-#: ../plugins/gtkui/dspconfig.c:80 ../plugins/gtkui/trkproperties.c:1233
-msgid "Name:"
-msgstr "Pavadinimas:"
-
-#: ../plugins/gtkui/dspconfig.c:82
+#: ../plugins/gtkui/dspconfig.c:77 ../plugins/gtkui/dspconfig.c:82
 msgid "New Preset"
 msgstr ""
 
+#: ../plugins/gtkui/dspconfig.c:80 ../plugins/gtkui/trkproperties.c:1237
+msgid "Name:"
+msgstr "Pavadinimas:"
+
 #: ../plugins/gtkui/dspconfig.c:99
-msgid "Save as preset"
-msgstr ""
+#, fuzzy
+msgid "Save as Preset"
+msgstr "Įrašyti išankstinę parinktį"
 
 #: ../plugins/gtkui/dspconfig.c:196
 msgid "DSP Preset:"
@@ -1594,7 +1690,7 @@ msgid "Import Foobar2000 Preset"
 msgstr "Importuoti Foobar2000 išankstinę parinktį"
 
 #. plugins/notify/notify.c
-#: ../plugins/gtkui/eq.c:311 ../translation/plugins.c:445
+#: ../plugins/gtkui/eq.c:311 ../translation/plugins.c:333
 #, no-c-format
 msgid "Enable"
 msgstr "Įjungti"
@@ -1611,8 +1707,8 @@ msgstr "Atstatyti Preamp"
 msgid "Zero Bands"
 msgstr "Atstatyti Bands"
 
-#: ../plugins/gtkui/fileman.c:84 ../plugins/gtkui/gtkui.c:799
-#: ../plugins/pltbrowser/pltbrowser.c:65 ../translation/plugins.c:370
+#: ../plugins/gtkui/fileman.c:84 ../src/playlist.c:432
+#: ../translation/plugins.c:247
 #, no-c-format
 msgid "New Playlist"
 msgstr "Naujas grojaraštis"
@@ -1622,13 +1718,13 @@ msgid "Add Folders"
 msgstr "Pridėti aplankus"
 
 #: ../plugins/gtkui/fileman.c:137
-#: ../plugins/gtkui/medialib/medialibwidget.c:518
+#: ../plugins/gtkui/medialib/medialibwidget.c:678
 #: ../plugins/gtkui/playlist/mainplaylist.c:107
-#: ../plugins/gtkui/playlist/mainplaylist.c:138
+#: ../plugins/gtkui/playlist/mainplaylist.c:141
 msgid "Add Files"
 msgstr "Pridėti failus"
 
-#: ../plugins/gtkui/fileman.c:215 ../translation/plugins.c:310
+#: ../plugins/gtkui/fileman.c:215 ../translation/plugins.c:185
 #, no-c-format
 msgid "Add Location"
 msgstr "Pridėti vietą"
@@ -1665,143 +1761,140 @@ msgstr "DeaDBeeF grojaraščio failai (*.dbpl)"
 msgid "Follow symlinks"
 msgstr "Sekti simbolines nuorodas"
 
-#: ../plugins/gtkui/gtkui.c:176 ../src/tf.c:2943
+#: ../plugins/gtkui/gtkui.c:194 ../src/tf.c:2943
 #, c-format
 msgid "1 day %d:%02d:%02d"
 msgstr "1 diena %d:%02d:%02d"
 
-#: ../plugins/gtkui/gtkui.c:179 ../src/tf.c:2946
+#: ../plugins/gtkui/gtkui.c:197 ../src/tf.c:2946
 #, c-format
 msgid "%d days %d:%02d:%02d"
 msgstr "%d dienos %d:%02d:%02d"
 
-#: ../plugins/gtkui/gtkui.c:224
+#: ../plugins/gtkui/gtkui.c:242
 msgid "total playtime"
 msgstr "bendras atkūrimo laikas"
 
-#: ../plugins/gtkui/gtkui.c:432 ../plugins/gtkui/gtkui.c:443
+#: ../plugins/gtkui/gtkui.c:450 ../plugins/gtkui/gtkui.c:461
 msgid "Paused"
 msgstr "Pristabdyta"
 
-#: ../plugins/gtkui/gtkui.c:433 ../plugins/gtkui/gtkui.c:443
+#: ../plugins/gtkui/gtkui.c:451 ../plugins/gtkui/gtkui.c:461
 msgid "bit"
 msgstr "bitų"
 
-#: ../plugins/gtkui/gtkui.c:434 ../plugins/gtkui/gtkui.c:440
+#: ../plugins/gtkui/gtkui.c:452 ../plugins/gtkui/gtkui.c:458
 msgid "selection playtime"
 msgstr "Žymėjimo atkūrimo laikas"
 
-#: ../plugins/gtkui/gtkui.c:439 ../plugins/gtkui/gtkui.c:444
+#: ../plugins/gtkui/gtkui.c:457 ../plugins/gtkui/gtkui.c:462
 msgid "Stopped"
 msgstr "Sustabdyta"
 
-#: ../plugins/gtkui/gtkui.c:606 ../plugins/gtkui/pltmenu.c:133
+#: ../plugins/gtkui/gtkui.c:624 ../plugins/gtkui/pltmenu.c:133
 msgid "Rename Playlist"
 msgstr "Pervadinti grojaraštį"
 
-#: ../plugins/gtkui/gtkui.c:639
+#: ../plugins/gtkui/gtkui.c:657
 msgid "Removing playlist"
 msgstr "Šalinamas grojaraštis"
 
-#: ../plugins/gtkui/gtkui.c:642
+#: ../plugins/gtkui/gtkui.c:660
 #, c-format
 msgid "Do you really want to remove the playlist '%s'?"
 msgstr "Ar tikrai norite pašalinti grojaraštį \"%s\"?"
 
-#: ../plugins/gtkui/gtkui.c:802 ../plugins/pltbrowser/pltbrowser.c:68
-#, c-format
-msgid "New Playlist (%d)"
-msgstr "Naujas grojaraštis (%d)"
-
 #. register widget types
-#: ../plugins/gtkui/gtkui.c:1518
+#: ../plugins/gtkui/gtkui.c:1510
 msgid "Playlist with tabs"
 msgstr "Grojaraštis su kortelėmis"
 
-#: ../plugins/gtkui/gtkui.c:1522
+#: ../plugins/gtkui/gtkui.c:1514
 msgid "Splitter (top and bottom)"
 msgstr "Skirtukas (viršus ir apačia)"
 
-#: ../plugins/gtkui/gtkui.c:1523
+#: ../plugins/gtkui/gtkui.c:1515
 msgid "Splitter (left and right)"
 msgstr "Skirtukas (kairė ir dešinė)"
 
-#: ../plugins/gtkui/gtkui.c:1525
+#: ../plugins/gtkui/gtkui.c:1517
 msgid "Tabs"
 msgstr "Kortelės"
 
-#: ../plugins/gtkui/gtkui.c:1526
+#: ../plugins/gtkui/gtkui.c:1518
 msgid "Playlist tabs"
 msgstr "Grojaraščio kortelės"
 
-#: ../plugins/gtkui/gtkui.c:1528
+#: ../plugins/gtkui/gtkui.c:1520
 msgid "Selection properties"
 msgstr "Žymėjimo savybės"
 
-#: ../plugins/gtkui/gtkui.c:1533
+#: ../plugins/gtkui/gtkui.c:1525
 msgid "Album art display"
 msgstr "Albumo iliustracijos rodymas"
 
-#: ../plugins/gtkui/gtkui.c:1534
+#: ../plugins/gtkui/gtkui.c:1526
 msgid "Oscilloscope"
 msgstr "Osciloskopas"
 
-#: ../plugins/gtkui/gtkui.c:1535
+#: ../plugins/gtkui/gtkui.c:1527
 msgid "Spectrum"
 msgstr "Spektras"
 
-#: ../plugins/gtkui/gtkui.c:1536
+#: ../plugins/gtkui/gtkui.c:1528
 msgid "HBox"
 msgstr "HBox"
 
-#: ../plugins/gtkui/gtkui.c:1537
+#: ../plugins/gtkui/gtkui.c:1529
 msgid "VBox"
 msgstr "VBox"
 
-#: ../plugins/gtkui/gtkui.c:1538 ../plugins/gtkui/widgets.c:3835
-#: ../plugins/gtkui/widgets.c:3922
+#: ../plugins/gtkui/gtkui.c:1530 ../plugins/gtkui/widgets/w_button.c:208
+#: ../plugins/gtkui/widgets/w_button.c:295
 msgid "Button"
 msgstr "Mygtukas"
 
-#: ../plugins/gtkui/gtkui.c:1539
+#: ../plugins/gtkui/gtkui.c:1531
 msgid "Seekbar"
 msgstr "Prasukimo juosta"
 
-#: ../plugins/gtkui/gtkui.c:1540
+#: ../plugins/gtkui/gtkui.c:1532
 msgid "Playback controls"
 msgstr "Atkūrimo valdikliai"
 
-#: ../plugins/gtkui/gtkui.c:1541
+#: ../plugins/gtkui/gtkui.c:1533
 msgid "Volume bar"
 msgstr "Garsio juosta"
 
-#: ../plugins/gtkui/gtkui.c:1542
+#: ../plugins/gtkui/gtkui.c:1534
 msgid "Chiptune voices"
 msgstr "Chiptune balsai"
 
-#: ../plugins/gtkui/gtkui.c:1543
+#: ../plugins/gtkui/gtkui.c:1535
 msgid "Log viewer"
 msgstr "Žurnalų žiūryklė"
 
-#: ../plugins/gtkui/gtkui.c:1544
+#: ../plugins/gtkui/gtkui.c:1536
 msgid "Media library viewer"
 msgstr "Medijos bibliotekos žiūryklė"
 
-#: ../plugins/gtkui/gtkui.c:1751
+#: ../plugins/gtkui/gtkui.c:1745
 msgid "Failed while reading help file"
 msgstr "Klaida skaitant pagalbos failą"
 
-#: ../plugins/gtkui/gtkui.c:1761
+#: ../plugins/gtkui/gtkui.c:1755
 msgid "Failed to load help file"
 msgstr "Pagalbos failo įkelti nepavyko"
 
-#: ../plugins/gtkui/gtkui.c:1779
+#: ../plugins/gtkui/gtkui.c:1773
 msgid ""
-"The player is currently running background tasks. If you quit now, the tasks"
-" will be cancelled or interrupted. This may result in data loss."
-msgstr "Šiuo metu grotuvas vykdo fonines užduotis. Jeigu išeisite dabar, užduočių bus atsisakyta arba jos bus nutrauktos. Tai gali sukelti duomenų praradimą."
+"The player is currently running background tasks. If you quit now, the tasks "
+"will be cancelled or interrupted. This may result in data loss."
+msgstr ""
+"Šiuo metu grotuvas vykdo fonines užduotis. Jeigu išeisite dabar, užduočių "
+"bus atsisakyta arba jos bus nutrauktos. Tai gali sukelti duomenų praradimą."
 
-#: ../plugins/gtkui/gtkui.c:1781
+#: ../plugins/gtkui/gtkui.c:1775
 msgid "Do you still want to quit?"
 msgstr "Ar vis dar norite išeiti?"
 
@@ -1843,7 +1936,7 @@ msgstr "Ar tikrai norite ištrinti šiuo metu atkuriama failą?%s"
 msgid "Delete files from disk"
 msgstr "Ištrinti failus iš disko"
 
-#: ../plugins/gtkui/gtkui_deletefromdisk.c:68 ../plugins/gtkui/widgets.c:937
+#: ../plugins/gtkui/gtkui_deletefromdisk.c:68 ../plugins/gtkui/widgets.c:796
 #: ../plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
 msgstr "Ištrinti"
@@ -1860,112 +1953,212 @@ msgstr "Dešinė"
 msgid "Center"
 msgstr "Centras"
 
-#: ../plugins/gtkui/interface.c:1910
+#: ../plugins/gtkui/interface.c:1920
 msgid "Disabled"
 msgstr "Išjungta"
 
-#: ../plugins/gtkui/interface.c:1911
+#: ../plugins/gtkui/interface.c:1921
 msgid "8 bit"
 msgstr "8 bitų"
 
-#: ../plugins/gtkui/interface.c:1912
+#: ../plugins/gtkui/interface.c:1922
 msgid "16 bit"
 msgstr "16 bitų"
 
-#: ../plugins/gtkui/interface.c:1913
+#: ../plugins/gtkui/interface.c:1923
 msgid "24 bit"
 msgstr "24 bitų"
 
-#: ../plugins/gtkui/interface.c:1914
+#: ../plugins/gtkui/interface.c:1924
 msgid "32 bit"
 msgstr "32 bitų"
 
-#: ../plugins/gtkui/interface.c:2045
+#: ../plugins/gtkui/interface.c:2055
 msgid "By playback order"
 msgstr "Pagal atkūrimo tvarką"
 
-#: ../plugins/gtkui/interface.c:2046
+#: ../plugins/gtkui/interface.c:2056
 msgid "Track"
 msgstr "Takelis"
 
-#: ../plugins/gtkui/interface.c:2062 ../plugins/gtkui/playlist/plcommon.c:896
-#: ../plugins/gtkui/widgets.c:3268 ../plugins/gtkui/widgets.c:3930
-#: ../translation/plugins.c:260
+#: ../plugins/gtkui/interface.c:2072 ../plugins/gtkui/playlist/plcommon.c:899
+#: ../plugins/gtkui/widgets/w_button.c:303
+#: ../plugins/gtkui/widgets/w_spectrum.c:609 ../translation/plugins.c:129
 #, no-c-format
 msgid "None"
 msgstr "Nieką"
 
-#: ../plugins/gtkui/interface.c:2063
+#: ../plugins/gtkui/interface.c:2073
 msgid "Apply gain"
 msgstr "Taikyti stiprinimą"
 
-#: ../plugins/gtkui/interface.c:2064
+#: ../plugins/gtkui/interface.c:2074
 msgid "Apply gain and prevent clipping according to peak"
 msgstr "Taikyti stiprinimą ir neleisti apkirpimo pagal maksimumą"
 
-#: ../plugins/gtkui/interface.c:2065
+#: ../plugins/gtkui/interface.c:2075
 msgid "Only prevent clipping"
 msgstr "Tik neleisti apkirpimo"
 
-#: ../plugins/gtkui/interface.c:4329
+#: ../plugins/gtkui/interface.c:2152
+msgid "Default playlist specified below"
+msgstr ""
+
+#: ../plugins/gtkui/interface.c:2153
+msgid "Create new playlist each time"
+msgstr ""
+
+#: ../plugins/gtkui/interface.c:4406
 msgid "Ascending"
 msgstr "Didėjantis"
 
-#: ../plugins/gtkui/interface.c:4330
+#: ../plugins/gtkui/interface.c:4407
 msgid "Descending"
 msgstr "Mažėjantis"
 
-#: ../plugins/gtkui/interface.c:4560
+#: ../plugins/gtkui/interface.c:4637
 msgid "2.3 (Recommended)"
 msgstr "2.3 (Rekomenduojama)"
 
-#: ../plugins/gtkui/interface.c:4561
+#: ../plugins/gtkui/interface.c:4638
 msgid "2.4"
 msgstr "2.4"
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:126
+#: ../plugins/gtkui/layoutmenu.c:73
+msgid "The file could not be read or written."
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:75
+msgid "The file is not a DeaDBeeF layout file."
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:77
+msgid ""
+"The layout file was created by a newer version of DeaDBeeF. Please update "
+"DeaDBeeF."
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:82
+msgid "The file is not a valid layout file."
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:90
+#, fuzzy
+msgid "Failed to load the layout"
+msgstr "Pagalbos failo įkelti nepavyko"
+
+#: ../plugins/gtkui/layoutmenu.c:98
+#, fuzzy
+msgid "Failed to apply the layout"
+msgstr "Pagalbos failo įkelti nepavyko"
+
+#: ../plugins/gtkui/layoutmenu.c:98
+msgid "The layout contains invalid widgets."
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:105
+#, fuzzy
+msgid "DeaDBeeF layout files (*.ddblayout)"
+msgstr "DeaDBeeF grojaraščio failai (*.dbpl)"
+
+#: ../plugins/gtkui/layoutmenu.c:121
+msgid "Load UI Layout"
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:151
+msgid "Save UI Layout"
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:185
+#, fuzzy
+msgid "Failed to save the layout"
+msgstr "Nepavyko įrašyti DSP išankstinės parinkties"
+
+#: ../plugins/gtkui/layoutmenu.c:197
+#, fuzzy
+msgid "Failed to open the folder"
+msgstr "Pagalbos failo įkelti nepavyko"
+
+#: ../plugins/gtkui/layoutmenu.c:211
+#, fuzzy
+msgid "Failed to open the file manager"
+msgstr "Pagalbos failo įkelti nepavyko"
+
+#: ../plugins/gtkui/layoutmenu.c:262
+#, fuzzy
+msgid "No layouts found"
+msgstr "Failas nerastas"
+
+#: ../plugins/gtkui/layoutmenu.c:265
+#, fuzzy
+msgid "Built-in layouts:"
+msgstr "[Įtaisytas] %s"
+
+#: ../plugins/gtkui/layoutmenu.c:271
+msgid "User layouts:"
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:275
+msgid "Load from File..."
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:276
+#, fuzzy
+msgid "Save to File..."
+msgstr "Įrašyti į failo pavadinimą"
+
+#: ../plugins/gtkui/layoutmenu.c:277
+msgid "Browse User Layouts in File Manager"
+msgstr ""
+
+#: ../plugins/gtkui/layoutmenu.c:304
+msgid "UI Layouts"
+msgstr ""
+
+#: ../plugins/gtkui/medialib/medialibwidget.c:175
 msgid "All Music"
 msgstr "Visa muzika"
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:130
+#: ../plugins/gtkui/medialib/medialibwidget.c:179
 msgid "Media library is disabled"
 msgstr ""
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:134
+#: ../plugins/gtkui/medialib/medialibwidget.c:183
+#: ../plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading..."
 msgstr "Įkeliama..."
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:137
+#: ../plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning..."
 msgstr "Peržiūrima..."
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:140
+#: ../plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing..."
 msgstr "Indeksuojama..."
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:143
+#: ../plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving..."
 msgstr "Įrašoma..."
 
-#: ../plugins/gtkui/medialib/medialibwidget.c:826
+#: ../plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
 msgstr ""
 
-#: ../plugins/gtkui/playlist/mainplaylist.c:236
+#: ../plugins/gtkui/playlist/mainplaylist.c:241
 #: ../plugins/gtkui/playlist/searchplaylist.c:191
 msgid "Artist / Album"
 msgstr "Atlikėjas / Albumas"
 
-#: ../plugins/gtkui/playlist/mainplaylist.c:237
+#: ../plugins/gtkui/playlist/mainplaylist.c:242
 #: ../plugins/gtkui/playlist/searchplaylist.c:192
 msgid "Track No"
 msgstr "Takelio numeris"
 
-#: ../plugins/gtkui/playlist/mainplaylist.c:239
-#: ../plugins/gtkui/playlist/plcommon.c:81
+#: ../plugins/gtkui/playlist/mainplaylist.c:244
+#: ../plugins/gtkui/playlist/plcommon.c:82
 #: ../plugins/gtkui/playlist/searchplaylist.c:194
-#: ../plugins/pltbrowser/pltbrowser.c:411
-#: ../plugins/pltbrowser/pltbrowser.c:868
+#: ../plugins/pltbrowser/pltbrowser.c:383
+#: ../plugins/pltbrowser/pltbrowser.c:840
 msgid "Duration"
 msgstr "Trukmė"
 
@@ -1974,7 +2167,7 @@ msgid "Item Index"
 msgstr "Elementų rodyklė"
 
 #: ../plugins/gtkui/playlist/plcommon.c:74
-#: ../plugins/pltbrowser/pltbrowser.c:409
+#: ../plugins/pltbrowser/pltbrowser.c:381
 msgid "Playing"
 msgstr "Atkuriama"
 
@@ -1983,52 +2176,57 @@ msgid "Album Art"
 msgstr "Albumo iliustracija"
 
 #: ../plugins/gtkui/playlist/plcommon.c:76
+#, fuzzy
+msgid "Track Cover Art"
+msgstr "Iš naujo įkelti viršelio iliustraciją"
+
+#: ../plugins/gtkui/playlist/plcommon.c:77
 msgid "Artist - Album"
 msgstr "Atlikėjas - Albumas"
 
-#: ../plugins/gtkui/playlist/plcommon.c:80
+#: ../plugins/gtkui/playlist/plcommon.c:81
 msgid "Year"
 msgstr "Metai"
 
-#: ../plugins/gtkui/playlist/plcommon.c:82 ../translation/extra.c:8
+#: ../plugins/gtkui/playlist/plcommon.c:83 ../translation/extra.c:8
 msgid "Track Number"
 msgstr "Takelio numeris"
 
-#: ../plugins/gtkui/playlist/plcommon.c:83 ../translation/extra.c:5
+#: ../plugins/gtkui/playlist/plcommon.c:84 ../translation/extra.c:5
 msgid "Band / Album Artist"
 msgstr "Grupė / Albumo atlikėjas"
 
-#: ../plugins/gtkui/playlist/plcommon.c:84 ../translation/extra.c:21
+#: ../plugins/gtkui/playlist/plcommon.c:85 ../translation/extra.c:21
 msgid "Codec"
 msgstr "Kodekas"
 
-#: ../plugins/gtkui/playlist/plcommon.c:85
+#: ../plugins/gtkui/playlist/plcommon.c:86
 msgid "Bitrate"
 msgstr "Pralaidumas"
 
-#: ../plugins/gtkui/playlist/plcommon.c:722
-#: ../plugins/gtkui/playlist/plcommon.c:861
+#: ../plugins/gtkui/playlist/plcommon.c:724
+#: ../plugins/gtkui/playlist/plcommon.c:864
 msgid "Add column"
 msgstr "Pridėti stulpelį"
 
-#: ../plugins/gtkui/playlist/plcommon.c:763
-#: ../plugins/gtkui/playlist/plcommon.c:865
+#: ../plugins/gtkui/playlist/plcommon.c:766
+#: ../plugins/gtkui/playlist/plcommon.c:868
 msgid "Edit column"
 msgstr "Taisyti stulpelį"
 
-#: ../plugins/gtkui/playlist/plcommon.c:869
+#: ../plugins/gtkui/playlist/plcommon.c:872
 msgid "Remove column"
 msgstr "Šalinti stulpelį"
 
-#: ../plugins/gtkui/playlist/plcommon.c:884
+#: ../plugins/gtkui/playlist/plcommon.c:887
 msgid "Pin groups when scrolling"
 msgstr "Slenkant, prisegti grupes"
 
-#: ../plugins/gtkui/playlist/plcommon.c:889
+#: ../plugins/gtkui/playlist/plcommon.c:892
 msgid "Group by"
 msgstr "Grupuoti pagal"
 
-#: ../plugins/gtkui/playlist/plcommon.c:900
+#: ../plugins/gtkui/playlist/plcommon.c:903
 msgid "Artist/Date/Album"
 msgstr "Atlikėjas/Data/Albumas"
 
@@ -2040,12 +2238,12 @@ msgstr "Atkurti kitą"
 msgid "Play Later"
 msgstr "Atkurti vėliau"
 
-#: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:73
+#: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:524
 #, no-c-format
 msgid "Remove from Playback Queue"
 msgstr "Šalinti iš atkūrimo eilės"
 
-#: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:9
+#: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:462
 #, no-c-format
 msgid "Reload Metadata"
 msgstr "Iš naujo įkelti metaduomenis"
@@ -2062,7 +2260,7 @@ msgstr "_Kopijuoti"
 msgid "_Paste"
 msgstr "Į_dėti"
 
-#: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:308
+#: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
 msgstr "Ištrinti iš disko"
@@ -2096,7 +2294,8 @@ msgstr "Konfigūruoti %s"
 
 #: ../plugins/gtkui/prefwin/prefwin.c:138
 msgid "You modified the hotkeys settings, but didn't save your changes."
-msgstr "Jūs pakeitėte sparčiųjų klavišų nustatymus, tačiau neįrašėte pakeitimų."
+msgstr ""
+"Jūs pakeitėte sparčiųjų klavišų nustatymus, tačiau neįrašėte pakeitimų."
 
 #: ../plugins/gtkui/prefwin/prefwin.c:140
 msgid "Are you sure you want to continue without saving?"
@@ -2106,7 +2305,7 @@ msgstr "Ar tikrai norite tęsti neįrašę pakeitimų?"
 msgid "Select music folders to add"
 msgstr ""
 
-#: ../plugins/gtkui/prefwin/prefwinsound.c:69
+#: ../plugins/gtkui/prefwin/prefwinsound.c:70
 msgid "Default Audio Device"
 msgstr "Numatytasis garso įrenginys"
 
@@ -2123,7 +2322,9 @@ msgid "Updating File Tags Progress"
 msgstr "Failų žymių atnaujinimo eiga"
 
 #: ../plugins/gtkui/rg.c:309 ../plugins/gtkui/selpropertieswidget.c:330
-#: ../plugins/gtkui/trkproperties.c:462 ../plugins/pltbrowser/pltbrowser.c:854
+#: ../plugins/gtkui/trkproperties.c:466
+#: ../plugins/gtkui/trkproperties_artwork.c:498
+#: ../plugins/pltbrowser/pltbrowser.c:826 ../src/actionhelp.c:72
 msgid "Name"
 msgstr "Pavadinimas"
 
@@ -2195,79 +2396,191 @@ msgstr "Atstatyti"
 msgid "Close"
 msgstr "Užverti"
 
-#: ../plugins/gtkui/search.c:469
+#: ../plugins/gtkui/search.c:484
 msgid "Search [(%list_total% results)]"
 msgstr "Paieška [(%list_total% rezultatų)]"
 
-#: ../plugins/gtkui/selpropertieswidget.c:285 ../plugins/gtkui/widgets.c:2195
-#: ../plugins/pltbrowser/pltbrowser.c:810
+#: ../plugins/gtkui/selpropertieswidget.c:285
+#: ../plugins/gtkui/widgets/w_playlist.c:104
+#: ../plugins/pltbrowser/pltbrowser.c:782
 msgid "Show Column Headers"
 msgstr "Rodyti stulpelių antraštes"
 
 #: ../plugins/gtkui/selpropertieswidget.c:332
-#: ../plugins/gtkui/trkproperties.c:463 ../plugins/gtkui/trkproperties.c:476
+#: ../plugins/gtkui/trkproperties.c:467 ../plugins/gtkui/trkproperties.c:480
 msgid "Value"
 msgstr "Reikšmė"
 
-#: ../plugins/gtkui/selpropertieswidget.c:342 ../plugins/gtkui/widgets.c:947
+#: ../plugins/gtkui/selpropertieswidget.c:342 ../plugins/gtkui/widgets.c:806
 msgid "Copy"
 msgstr "Kopijuoti"
 
-#: ../plugins/gtkui/trkproperties.c:117
+#: ../plugins/gtkui/trkproperties.c:118
 msgid "You've modified data for this track."
 msgstr "Jūs pakeitėte šio takelio duomenis."
 
-#: ../plugins/gtkui/trkproperties.c:119
+#: ../plugins/gtkui/trkproperties.c:120
 msgid "Really close the window?"
 msgstr "Tikrai užverti šį langą?"
 
 #. get value to edit
-#: ../plugins/gtkui/trkproperties.c:281 ../plugins/gtkui/trkproperties.c:1086
+#: ../plugins/gtkui/trkproperties.c:282 ../plugins/gtkui/trkproperties.c:1090
 msgid "[Multiple values] "
 msgstr "[Keletas reikšmių]"
 
-#: ../plugins/gtkui/trkproperties.c:475
+#: ../plugins/gtkui/trkproperties.c:479
 msgid "Key"
 msgstr "Raktas"
 
-#: ../plugins/gtkui/trkproperties.c:493
+#: ../plugins/gtkui/trkproperties.c:497
 msgid "[Multiple values]"
 msgstr "[Kelios reikšmės]"
 
-#: ../plugins/gtkui/trkproperties.c:682
+#: ../plugins/gtkui/trkproperties.c:686
 msgid "Writing tags..."
 msgstr "Rašomos žymės..."
 
-#: ../plugins/gtkui/trkproperties.c:1016
+#: ../plugins/gtkui/trkproperties.c:1020
 msgid "Item"
 msgstr "Elementas"
 
-#: ../plugins/gtkui/trkproperties.c:1017
+#: ../plugins/gtkui/trkproperties.c:1021
 msgid "Field"
 msgstr "Laukas"
 
-#: ../plugins/gtkui/trkproperties.c:1230
+#: ../plugins/gtkui/trkproperties.c:1234
 msgid "Field name"
 msgstr "Lauko pavadinimas"
 
-#: ../plugins/gtkui/trkproperties.c:1246
+#: ../plugins/gtkui/trkproperties.c:1250
 msgid "Field names must not start with : or _"
 msgstr "Laukelių vardai negali prasidėti: tarpu ar _"
 
-#: ../plugins/gtkui/trkproperties.c:1247 ../plugins/gtkui/trkproperties.c:1289
+#: ../plugins/gtkui/trkproperties.c:1251 ../plugins/gtkui/trkproperties.c:1293
 msgid "Cannot add field"
 msgstr "Pridėti laukelio nepavyko"
 
-#: ../plugins/gtkui/trkproperties.c:1288
+#: ../plugins/gtkui/trkproperties.c:1292
 msgid "Field with such name already exists, please try different name."
 msgstr "Laukelis tokiu pavadinimu jau yra, pabandykite kitą pavadinimą."
+
+#: ../plugins/gtkui/trkproperties_artwork.c:93
+msgid "Other"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:95
+msgid "File Icon (32x32 PNG)"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:97
+#, fuzzy
+msgid "Other File Icon"
+msgstr "Kiti failai (*)"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:99
+msgid "Front Cover"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:101
+msgid "Back Cover"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:103
+msgid "Leaflet Page"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:105
+msgid "Media"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:107
+#, fuzzy
+msgid "Lead Artist"
+msgstr "Kitas atlikėjas"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:111
+msgid "Conductor"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:113
+msgid "Band / Orchestra"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:115 ../translation/extra.c:11
+msgid "Composer"
+msgstr "Kompozitorius"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:117
+#, fuzzy
+msgid "Lyricist"
+msgstr "Dainos žodžiai"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:119
+#, fuzzy
+msgid "Recording Location"
+msgstr "Pridėti vietą"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:121
+#, fuzzy
+msgid "During Recording"
+msgstr "Įrenginių pavadinimų koduotė"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:123
+msgid "During Performance"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:125
+msgid "Video Screen Capture"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:127
+msgid "A Bright Coloured Fish"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:129
+#, fuzzy
+msgid "Illustration"
+msgstr "Trukmė"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:131
+#, fuzzy
+msgid "Band / Artist Logotype"
+msgstr "Grupė / Albumo atlikėjas"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:133
+msgid "Publisher / Studio Logotype"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:137
+msgid "Cover"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:284
+#: ../plugins/gtkui/trkproperties_artwork.c:370
+#: ../plugins/gtkui/trkproperties_artwork.c:431
+#, fuzzy
+msgid "No artwork found."
+msgstr "Neradus jokios iliustracijos"
+
+#: ../plugins/gtkui/trkproperties_artwork.c:425
+msgid "Artwork can't be shown for multiple tracks. Select a single track."
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:507
+msgid "Picture"
+msgstr ""
+
+#: ../plugins/gtkui/trkproperties_artwork.c:559
+#, fuzzy
+msgid "Artwork"
+msgstr "Tinklas"
 
 #: ../plugins/gtkui/undointegration.c:70
 #, c-format
 msgid "Undo %s"
 msgstr "Atšaukti %s"
 
-#: ../plugins/gtkui/undointegration.c:74 ../translation/plugins.c:390
+#: ../plugins/gtkui/undointegration.c:74 ../translation/plugins.c:267
 #, no-c-format
 msgid "Undo"
 msgstr "Atšaukti"
@@ -2277,271 +2590,399 @@ msgstr "Atšaukti"
 msgid "Redo %s"
 msgstr "Grąžinti %s"
 
-#: ../plugins/gtkui/undointegration.c:81 ../translation/plugins.c:392
+#: ../plugins/gtkui/undointegration.c:81 ../translation/plugins.c:269
 #, no-c-format
 msgid "Redo"
 msgstr "Grąžinti"
 
-#: ../plugins/gtkui/widgets.c:459
+#: ../plugins/gtkui/widgets.c:224
 #, c-format
 msgid "Widget \"%s\" is not available"
 msgstr "Valdiklis \"%s\" yra neprieinamas"
 
-#: ../plugins/gtkui/widgets.c:913
+#: ../plugins/gtkui/widgets.c:548
+#, fuzzy
+msgid "Change Layout"
+msgstr "_Keitinių žurnalas"
+
+#: ../plugins/gtkui/widgets.c:594
+#, fuzzy
+msgid "Apply Layout"
+msgstr "Taikyti stiprinimą"
+
+#: ../plugins/gtkui/widgets.c:624
+#, fuzzy
+msgid "Replace Widget"
+msgstr "Kuo pakeisti..."
+
+#: ../plugins/gtkui/widgets.c:643
+#, fuzzy
+msgid "Delete Widget"
+msgstr "Ištrinti"
+
+#: ../plugins/gtkui/widgets.c:672
+msgid "Cut Widget"
+msgstr ""
+
+#: ../plugins/gtkui/widgets.c:711
+msgid "Paste Widget"
+msgstr ""
+
+#: ../plugins/gtkui/widgets.c:772
 msgid "Replace with..."
 msgstr "Kuo pakeisti..."
 
-#: ../plugins/gtkui/widgets.c:918
+#: ../plugins/gtkui/widgets.c:777
 msgid "Insert..."
 msgstr "Įterpti..."
 
-#: ../plugins/gtkui/widgets.c:942
+#: ../plugins/gtkui/widgets.c:801
 msgid "Cut"
 msgstr "Iškirpti"
 
-#: ../plugins/gtkui/widgets.c:953
+#: ../plugins/gtkui/widgets.c:812
 msgid "Paste"
 msgstr " Įdėti"
 
-#: ../plugins/gtkui/widgets.c:1000
+#: ../plugins/gtkui/widgets.c:859
 msgid "Parent"
 msgstr "Viršesnis"
 
-#: ../plugins/gtkui/widgets.c:1117
+#: ../plugins/gtkui/widgets.c:976
 msgid "Multiple widgets of this type are not supported"
 msgstr "Kelių šio tipo valdiklių atvaizdavimas vienu metu yra nepalaikomas"
 
-#: ../plugins/gtkui/widgets.c:1400
-msgid "Proportional Sizing"
-msgstr "Proporcionalus dydis"
+#: ../plugins/gtkui/widgets.c:1060
+msgid "Done"
+msgstr ""
 
-#: ../plugins/gtkui/widgets.c:1410
-msgid "Lock Top Pane Height"
-msgstr "Užrakinti viršutinio polangio aukštį"
+#: ../plugins/gtkui/widgets/w_button.c:370
+#: ../plugins/gtkui/widgets/w_button.c:383
+msgid "Configure Button"
+msgstr "Konfigūruoti mygtuką"
 
-#: ../plugins/gtkui/widgets.c:1413
-msgid "Lock Left Pane Width"
-msgstr "Užrakinti kairiojo polangio plotį"
+#: ../plugins/gtkui/widgets/w_ctvoices.c:64
+msgid "Voices:"
+msgstr "Balsai:"
 
-#: ../plugins/gtkui/widgets.c:1424
-msgid "Lock Bottom Pane Height"
-msgstr "Užrakinti apatinio polangio aukštį"
+#: ../plugins/gtkui/widgets/w_hvbox.c:211
+#, fuzzy
+msgid "Expand Box"
+msgstr "Išplėsti"
 
-#: ../plugins/gtkui/widgets.c:1427
-msgid "Lock Right Pane Width"
-msgstr "Užrakinti dešiniojo polangio plotį"
+#: ../plugins/gtkui/widgets/w_hvbox.c:227
+#, fuzzy
+msgid "Shrink Box"
+msgstr "Sutraukti langelį 1 elementu"
 
-#: ../plugins/gtkui/widgets.c:1687 ../plugins/gtkui/widgets.c:1797
-msgid "Rename Tab"
-msgstr "Pervadinti kortelę"
+#: ../plugins/gtkui/widgets/w_hvbox.c:235
+#, fuzzy
+msgid "Toggle Homogeneous"
+msgstr "Tolygus"
 
-#: ../plugins/gtkui/widgets.c:1802
-msgid "Remove Tab"
-msgstr "Šalinti kortelę"
+#: ../plugins/gtkui/widgets/w_hvbox.c:241
+msgid "Expand Box by 1 Item"
+msgstr "Išplėsti langelį 1 elementu"
 
-#: ../plugins/gtkui/widgets.c:1807 ../plugins/gtkui/widgets.c:1963
-msgid "Add New Tab"
-msgstr "Pridėti naują kortelę"
+#: ../plugins/gtkui/widgets/w_hvbox.c:246
+msgid "Shrink Box by 1 Item"
+msgstr "Sutraukti langelį 1 elementu"
 
-#: ../plugins/gtkui/widgets.c:1814
-msgid "Move Tab Left"
-msgstr "Perkelti kortelę kairėn"
+#: ../plugins/gtkui/widgets/w_hvbox.c:251
+msgid "Homogeneous"
+msgstr "Tolygus"
 
-#: ../plugins/gtkui/widgets.c:1819
-msgid "Move Tab Right"
-msgstr "Perkelti kortelę dešinėn"
+#: ../plugins/gtkui/widgets/w_hvbox.c:267
+#, fuzzy
+msgid "Toggle Expand"
+msgstr "Perjungti pristabdymą"
 
-#: ../plugins/gtkui/widgets.c:2751 ../plugins/gtkui/widgets.c:3245
+#: ../plugins/gtkui/widgets/w_hvbox.c:279
+#, fuzzy
+msgid "Toggle Fill"
+msgstr "Perjungti garso nutildymą"
+
+#: ../plugins/gtkui/widgets/w_hvbox.c:293
+msgid "Expand"
+msgstr "Išplėsti"
+
+#: ../plugins/gtkui/widgets/w_hvbox.c:299
+msgid "Fill"
+msgstr "Užpildyti"
+
+#: ../plugins/gtkui/widgets/w_playlist.c:98
+#, fuzzy
+msgid "Toggle Column Headers"
+msgstr "Rodyti stulpelių antraštes"
+
+#: ../plugins/gtkui/widgets/w_scope.c:402
+msgid "Use custom color"
+msgstr ""
+
+#: ../plugins/gtkui/widgets/w_scope.c:403
+#: ../plugins/gtkui/widgets/w_spectrum.c:382
+msgid "Use custom background color"
+msgstr ""
+
+#: ../plugins/gtkui/widgets/w_scope.c:405
+#, fuzzy
+msgid "Scope Preferences"
+msgstr "Nuostatos"
+
+#: ../plugins/gtkui/widgets/w_scope.c:457
+#, fuzzy
+msgid "Change Oscilloscope Settings"
+msgstr "Osciloskopas"
+
+#: ../plugins/gtkui/widgets/w_scope.c:638
+#: ../plugins/gtkui/widgets/w_spectrum.c:586
 msgid "Rendering Mode"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:2756
+#: ../plugins/gtkui/widgets/w_scope.c:643
 msgid "Multichannel"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:2759 ../src/playlist.c:3544
+#: ../plugins/gtkui/widgets/w_scope.c:646 ../src/playlist.c:3582
 msgid "Mono"
 msgstr "Mono"
 
-#: ../plugins/gtkui/widgets.c:2765
+#: ../plugins/gtkui/widgets/w_scope.c:652
 msgid "Scale"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:2770
+#: ../plugins/gtkui/widgets/w_scope.c:657 ../translation/plugins.c:401
+#, no-c-format
 msgid "Auto"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:2772 ../translation/plugins.c:229
+#: ../plugins/gtkui/widgets/w_scope.c:659 ../translation/plugins.c:98
 #, no-c-format
 msgid "1x"
 msgstr "1x"
 
-#: ../plugins/gtkui/widgets.c:2774 ../translation/plugins.c:231
+#: ../plugins/gtkui/widgets/w_scope.c:661 ../translation/plugins.c:100
 #, no-c-format
 msgid "2x"
 msgstr "2x"
 
-#: ../plugins/gtkui/widgets.c:2776
+#: ../plugins/gtkui/widgets/w_scope.c:663
 msgid "3x"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:2778 ../translation/plugins.c:233
+#: ../plugins/gtkui/widgets/w_scope.c:665 ../translation/plugins.c:102
 #, no-c-format
 msgid "4x"
 msgstr "4x"
 
-#: ../plugins/gtkui/widgets.c:2787
+#: ../plugins/gtkui/widgets/w_scope.c:674
 msgid "Fragment Duration"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:2792
+#: ../plugins/gtkui/widgets/w_scope.c:679
 msgid "50 ms"
 msgstr "50 ms"
 
-#: ../plugins/gtkui/widgets.c:2794
+#: ../plugins/gtkui/widgets/w_scope.c:681
 msgid "100 ms"
 msgstr "100 ms"
 
-#: ../plugins/gtkui/widgets.c:2796
+#: ../plugins/gtkui/widgets/w_scope.c:683
 msgid "200 ms"
 msgstr "200 ms"
 
-#: ../plugins/gtkui/widgets.c:2798
+#: ../plugins/gtkui/widgets/w_scope.c:685
 msgid "300 ms"
 msgstr "300 ms"
 
-#: ../plugins/gtkui/widgets.c:2800
+#: ../plugins/gtkui/widgets/w_scope.c:687
 msgid "500 ms"
 msgstr "500 ms"
 
-#: ../plugins/gtkui/widgets.c:3250
+#: ../plugins/gtkui/widgets/w_spectrum.c:380
+msgid "Use custom peak color"
+msgstr ""
+
+#: ../plugins/gtkui/widgets/w_spectrum.c:381
+msgid "Use custom bar color"
+msgstr ""
+
+#: ../plugins/gtkui/widgets/w_spectrum.c:384
+msgid "Spectrum Analyzer Preferences"
+msgstr ""
+
+#: ../plugins/gtkui/widgets/w_spectrum.c:444
+#, fuzzy
+msgid "Change Spectrum Settings"
+msgstr "Žymių rašymo nustatymai"
+
+#: ../plugins/gtkui/widgets/w_spectrum.c:591
 msgid "Discrete Frequencies"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3253
+#: ../plugins/gtkui/widgets/w_spectrum.c:594
 msgid "1/12 Octave Bands"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3256
+#: ../plugins/gtkui/widgets/w_spectrum.c:597
 msgid "1/24 Octave Bands"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3263
+#: ../plugins/gtkui/widgets/w_spectrum.c:604
 msgid "Gap Size"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3271
+#: ../plugins/gtkui/widgets/w_spectrum.c:612
 msgid "1/2 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3274
+#: ../plugins/gtkui/widgets/w_spectrum.c:615
 msgid "1/3 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3277
+#: ../plugins/gtkui/widgets/w_spectrum.c:618
 msgid "1/4 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3280
+#: ../plugins/gtkui/widgets/w_spectrum.c:621
 msgid "1/5 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3283
+#: ../plugins/gtkui/widgets/w_spectrum.c:624
 msgid "1/6 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3286
+#: ../plugins/gtkui/widgets/w_spectrum.c:627
 msgid "1/7 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3289
+#: ../plugins/gtkui/widgets/w_spectrum.c:630
 msgid "1/8 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3292
+#: ../plugins/gtkui/widgets/w_spectrum.c:633
 msgid "1/9 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3295
+#: ../plugins/gtkui/widgets/w_spectrum.c:636
 msgid "1/10 Bar"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3558
-msgid "Expand Box by 1 Item"
-msgstr "Išplėsti langelį 1 elementu"
+#: ../plugins/gtkui/widgets/w_splitter.c:122
+#: ../plugins/gtkui/widgets/w_splitter.c:133
+#: ../plugins/gtkui/widgets/w_splitter.c:143
+msgid "Change Splitter Mode"
+msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3563
-msgid "Shrink Box by 1 Item"
-msgstr "Sutraukti langelį 1 elementu"
+#: ../plugins/gtkui/widgets/w_splitter.c:149
+msgid "Move Splitter"
+msgstr ""
 
-#: ../plugins/gtkui/widgets.c:3568
-msgid "Homogeneous"
-msgstr "Tolygus"
+#: ../plugins/gtkui/widgets/w_splitter.c:159
+msgid "Proportional Sizing"
+msgstr "Proporcionalus dydis"
 
-#: ../plugins/gtkui/widgets.c:3608
-msgid "Expand"
-msgstr "Išplėsti"
+#: ../plugins/gtkui/widgets/w_splitter.c:169
+msgid "Lock Top Pane Height"
+msgstr "Užrakinti viršutinio polangio aukštį"
 
-#: ../plugins/gtkui/widgets.c:3614
-msgid "Fill"
-msgstr "Užpildyti"
+#: ../plugins/gtkui/widgets/w_splitter.c:172
+msgid "Lock Left Pane Width"
+msgstr "Užrakinti kairiojo polangio plotį"
 
-#: ../plugins/gtkui/widgets.c:4009
-msgid "Configure Button"
-msgstr "Konfigūruoti mygtuką"
+#: ../plugins/gtkui/widgets/w_splitter.c:183
+msgid "Lock Bottom Pane Height"
+msgstr "Užrakinti apatinio polangio aukštį"
 
-#: ../plugins/gtkui/widgets.c:4267
+#: ../plugins/gtkui/widgets/w_splitter.c:186
+msgid "Lock Right Pane Width"
+msgstr "Užrakinti dešiniojo polangio plotį"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:187 ../plugins/gtkui/widgets/w_tabs.c:198
+#: ../plugins/gtkui/widgets/w_tabs.c:301
+msgid "Rename Tab"
+msgstr "Pervadinti kortelę"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:207 ../plugins/gtkui/widgets/w_tabs.c:306
+msgid "Remove Tab"
+msgstr "Šalinti kortelę"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:213
+#, fuzzy
+msgid "Add Tab"
+msgstr "Pridėti naują kortelę"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:268
+#, fuzzy
+msgid "Move Tab"
+msgstr "Šalinti kortelę"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:311 ../plugins/gtkui/widgets/w_tabs.c:467
+msgid "Add New Tab"
+msgstr "Pridėti naują kortelę"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:318
+msgid "Move Tab Left"
+msgstr "Perkelti kortelę kairėn"
+
+#: ../plugins/gtkui/widgets/w_tabs.c:323
+msgid "Move Tab Right"
+msgstr "Perkelti kortelę dešinėn"
+
+#: ../plugins/gtkui/widgets/w_volumebar.c:77
+#: ../plugins/gtkui/widgets/w_volumebar.c:87
+#: ../plugins/gtkui/widgets/w_volumebar.c:97
+msgid "Change Volume Scale"
+msgstr ""
+
+#: ../plugins/gtkui/widgets/w_volumebar.c:107
 msgid "_dB Scale"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:4276
+#: ../plugins/gtkui/widgets/w_volumebar.c:116
 msgid "_Linear Scale"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:4285
+#: ../plugins/gtkui/widgets/w_volumebar.c:125
 msgid "_Cubic Scale"
 msgstr ""
 
-#: ../plugins/gtkui/widgets.c:4405
-msgid "Voices:"
-msgstr "Balsai:"
-
-#: ../plugins/lyrics/lyrics.c:57
+#: ../plugins/lyrics/lyrics.c:62
 msgid "Lyrics Not Available"
 msgstr "Dainos žodžiai neprieinami"
 
-#: ../plugins/lyrics/lyrics.c:212
+#: ../plugins/lyrics/lyrics.c:279
 msgid "Lyrics"
 msgstr "Dainos žodžiai"
 
-#: ../plugins/pltbrowser/pltbrowser.c:170
+#: ../plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
 msgstr " (pristabdyta)"
 
-#: ../plugins/pltbrowser/pltbrowser.c:173
+#: ../plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
 msgstr " (sustabdyta)"
 
-#: ../plugins/pltbrowser/pltbrowser.c:176
+#: ../plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
 msgstr " (atkuriama)"
 
 #. NOTE: localizable because of the "d" suffix for days
-#: ../plugins/pltbrowser/pltbrowser.c:217
+#: ../plugins/pltbrowser/pltbrowser.c:189
 #, c-format
 msgid "%dd %d:%02d:%02d"
 msgstr "%dd. %d:%02d:%02d"
 
-#: ../plugins/pltbrowser/pltbrowser.c:410
-#: ../plugins/pltbrowser/pltbrowser.c:863
+#: ../plugins/pltbrowser/pltbrowser.c:382
+#: ../plugins/pltbrowser/pltbrowser.c:835
 msgid "Items"
 msgstr "Elementai"
 
-#: ../plugins/pltbrowser/pltbrowser.c:857
+#: ../plugins/pltbrowser/pltbrowser.c:829
 msgid "♫"
 msgstr "♫"
 
-#: ../plugins/pltbrowser/pltbrowser.c:915
+#: ../plugins/pltbrowser/pltbrowser.c:887
 msgid "Playlist browser"
 msgstr "Grojaraščio naršyklė"
 
@@ -2567,7 +3008,9 @@ msgid ""
 "Arbitrary shell command. Will be executed in the shell context which the "
 "main application was started from. Title formatting can be used. Example: "
 "xdg-open %D"
-msgstr "Sutartinė apvalkalo komanda. Bus įvykdyta tokiam apvalkalo kontekste kokiame buvo paleista programa. Galima naudoti pavadinimo formatą. Pvz., xdg-open %D"
+msgstr ""
+"Sutartinė apvalkalo komanda. Bus įvykdyta tokiam apvalkalo kontekste kokiame "
+"buvo paleista programa. Galima naudoti pavadinimo formatą. Pvz., xdg-open %D"
 
 #: ../plugins/shellexecui/interface.c:185
 #: ../plugins/shellexecui/shellexec.glade.h:11
@@ -2584,7 +3027,9 @@ msgstr "Pavadinimas laisva forma, pavyzdžiui „Mano apvalkalo komanda“"
 msgid ""
 "Command ID, normally it should be something short, for example "
 "\"youtube_open\". It must be unique."
-msgstr "Komandos ID, tai turėtų būti kažkas trumpo, pavyzdžiui, „youtube_atverti“. Negali kartotis."
+msgstr ""
+"Komandos ID, tai turėtų būti kažkas trumpo, pavyzdžiui, „youtube_atverti“. "
+"Negali kartotis."
 
 #: ../plugins/shellexecui/interface.c:208
 #: ../plugins/shellexecui/shellexec.glade.h:15
@@ -2642,7 +3087,10 @@ msgid ""
 "<small>If you want to add the command to main menu, make sure that title "
 "contains the menu path like this: \"File/My Command\", where File is the "
 "menu name in the English version.</small>"
-msgstr "<small>Jeigu į pagrindinį meniu norite pridėti komandą, užtikrinkite, kad pavadinime būtų meniu kelias, kaip pavyzdžiui: \"File/Mano komanda\", kur File yra angliškos versijos meniu pavadinimas.</small>"
+msgstr ""
+"<small>Jeigu į pagrindinį meniu norite pridėti komandą, užtikrinkite, kad "
+"pavadinime būtų meniu kelias, kaip pavyzdžiui: \"File/Mano komanda\", kur "
+"File yra angliškos versijos meniu pavadinimas.</small>"
 
 #: ../plugins/shellexecui/shellexecui.c:96
 msgid "Add Command"
@@ -2679,201 +3127,245 @@ msgid ""
 "package, or specify path to freepats.cfg in the plugin settings.\n"
 msgstr ""
 
-#: ../src/actionhandlers.c:823
+#: ../src/actionhandlers.c:825
 #, c-format
 msgid "Copy of %s"
 msgstr "%s kopija"
 
-#: ../src/actionhandlers.c:826
+#: ../src/actionhandlers.c:828
 #, c-format
 msgid "Copy of %s (%d)"
 msgstr "%s (%d) kopija"
 
-#: ../src/main.c:139
+#: ../src/main.c:140
 #, c-format
 msgid "Usage: deadbeef [options] [--] [file(s)]\n"
 msgstr "Naudojimas: deadbeef [parametrai] [--] [file(s)]\n"
 
-#: ../src/main.c:140
+#: ../src/main.c:141
 #, c-format
 msgid "Options:\n"
 msgstr "Parametrai:\n"
 
-#: ../src/main.c:141
+#: ../src/main.c:142
 #, c-format
 msgid "   --help  or  -h     Print help (this message) and exit\n"
 msgstr "   --help  ar  -h     Parodo pagalbos langą (šį) ir išeina\n"
 
-#: ../src/main.c:142
+#: ../src/main.c:143
 #, c-format
 msgid "   --quit             Quit player\n"
 msgstr "   --quit             Užverti grotuvą\n"
 
-#: ../src/main.c:143
+#: ../src/main.c:144
 #, c-format
 msgid "   --version          Print version info and exit\n"
 msgstr "   --version     Parodyti versijos informaciją ir išeiti\n"
 
-#: ../src/main.c:144
+#: ../src/main.c:145
 #, c-format
 msgid "   --play             Start playback\n"
 msgstr "   --play             Pradėti atkūrimą\n"
 
-#: ../src/main.c:145
+#: ../src/main.c:146
 #, c-format
 msgid "   --stop             Stop playback\n"
 msgstr "   --stop             Stabdyti atkūrimą\n"
 
-#: ../src/main.c:146
+#: ../src/main.c:147
 #, c-format
 msgid "   --pause            Pause playback\n"
 msgstr "   --pause            Pristabdyti atkūrimą\n"
 
-#: ../src/main.c:147
+#: ../src/main.c:148
 #, c-format
 msgid "   --toggle-pause     Toggle pause\n"
 msgstr "   --toggle-pause     Perjungti pristabdymą\n"
 
-#: ../src/main.c:148
+#: ../src/main.c:149
 #, c-format
 msgid ""
 "   --play-pause       Start playback if stopped, toggle pause otherwise\n"
-msgstr "   --play-pause       Pradėti atkūrimą, jei sustabdyta, o kitu atveju perjungti pristabdymą\n"
+msgstr ""
+"   --play-pause       Pradėti atkūrimą, jei sustabdyta, o kitu atveju "
+"perjungti pristabdymą\n"
 
-#: ../src/main.c:149
+#: ../src/main.c:150
 #, c-format
 msgid "   --next             Next song in playlist\n"
 msgstr "   --next             Kita grojaraščio daina\n"
 
-#: ../src/main.c:150
+#: ../src/main.c:151
 #, c-format
 msgid "   --prev             Previous song in playlist\n"
 msgstr "   --prev             Ankstesnė grojaraščio daina\n"
 
-#: ../src/main.c:151
+#: ../src/main.c:152
 #, c-format
 msgid "   --random           Random song in playlist\n"
 msgstr "   --random           Atsitiktinė daina grojaraštyje\n"
 
-#: ../src/main.c:152
+#: ../src/main.c:153
 #, c-format
 msgid "   --queue            Append file(s) to existing playlist\n"
 msgstr "   --queue            Pridėti failą(-us) į esamą grojaraštį\n"
 
-#: ../src/main.c:153
+#: ../src/main.c:154
 #, c-format
-msgid "   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
+msgid ""
+"   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
 
-#: ../src/main.c:154
+#: ../src/main.c:155
 #, c-format
 msgid "   --nowplaying FMT   Print formatted track name to stdout\n"
 msgstr "   --nowplaying FMT   Nusiųsti formatuotą takelių sąrašą į stdout\n"
 
-#: ../src/main.c:157
+#: ../src/main.c:158
 #, c-format
 msgid ""
 "                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
 "                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
 "                      copy[r]ight, [e]lapsed\n"
-msgstr "                      FMT %%-sintaksė: [a]rtist, [t]itle, al[b]um,\n                      [l]ength, track[n]umber, [y]ear, [c]omment,\n                      copy[r]ight, [e]lapsed\n"
+msgstr ""
+"                      FMT %%-sintaksė: [a]rtist, [t]itle, al[b]um,\n"
+"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                      copy[r]ight, [e]lapsed\n"
 
-#: ../src/main.c:160
+#: ../src/main.c:161
 #, c-format
 msgid ""
 "                      example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
-msgstr "                      pavyzdys: --nowplaying \"%%a - %%t\" turėtų atvaizduoti \"atlikėjas - pavadinimas\"\n"
+msgstr ""
+"                      pavyzdys: --nowplaying \"%%a - %%t\" turėtų "
+"atvaizduoti \"atlikėjas - pavadinimas\"\n"
 
-#: ../src/main.c:163
+#: ../src/main.c:164
 #, c-format
 msgid "                      for more info, see %s\n"
 msgstr "                      išsamesnei informacija, žiūrėkite %s\n"
 
-#: ../src/main.c:165
+#: ../src/main.c:166
 #, c-format
 msgid "                      NOTE: --nowplaying is deprecated.\n"
 msgstr "                      PASTABA: --nowplaying yra pasenęs.\n"
 
-#: ../src/main.c:168
+#: ../src/main.c:169
 #, c-format
 msgid ""
 "   --nowplaying-tf FMT  Print formatted track name to stdout, using the new "
 "title formatting\n"
-msgstr "   --nowplaying-tf FMT  Išvesti formatuotą takelio pavadinimą į stdout, naudojant naująjį pavadinimo formatavimą\n"
+msgstr ""
+"   --nowplaying-tf FMT  Išvesti formatuotą takelio pavadinimą į stdout, "
+"naudojant naująjį pavadinimo formatavimą\n"
 
-#: ../src/main.c:171
+#: ../src/main.c:172
 #, c-format
 msgid ""
-"                      FMT syntax: http://github.com/DeaDBeeF-"
-"Player/deadbeef/wiki/Title-formatting-2.0\n"
-msgstr "                      FMT sintaksė: http://github.com/DeaDBeeF-Player/deadbeef/wiki/Title-formatting-2.0\n"
+"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
+"wiki/Title-formatting-2.0\n"
+msgstr ""
+"                      FMT sintaksė: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 
-#: ../src/main.c:174
+#: ../src/main.c:175
 #, c-format
 msgid ""
 "                      example: --nowplaying-tf \"%%artist%% - %%title%%\" "
 "should print \"artist - title\"\n"
-msgstr "                      pavyzdys: --nowplaying-tf \"%%artist%% - %%title%%\" turėtų atvaizduoti \"atlikėjas - pavadinimas\"\n"
+msgstr ""
+"                      pavyzdys: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"turėtų atvaizduoti \"atlikėjas - pavadinimas\"\n"
 
-#: ../src/main.c:175
+#: ../src/main.c:176
 #, c-format
 msgid "   --volume [NUM]     Print or set deadbeef volume level.\n"
-msgstr "   --volume [SKAIČIUS]     Parodyti ar nustatyti deadbeef garsio lygį.\n"
+msgstr ""
+"   --volume [SKAIČIUS]     Parodyti ar nustatyti deadbeef garsio lygį.\n"
 
-#: ../src/main.c:178
+#: ../src/main.c:179
 #, c-format
 msgid ""
 "                      The NUM parameter can be specified in percents "
 "(absolute value or increment/decrement)\n"
-msgstr "                      Parametras NUM gali būti nurodytas procentais (absoliučia reikšme arba padidėjimu/sumažėjimu)\n"
+msgstr ""
+"                      Parametras NUM gali būti nurodytas procentais "
+"(absoliučia reikšme arba padidėjimu/sumažėjimu)\n"
 
-#: ../src/main.c:179
+#: ../src/main.c:180
 #, c-format
 msgid "                      or in dB [-50, 0] (if with suffix).\n"
 msgstr "                      ar išreiškiant dB [-50, 0] (jei su priesaga).\n"
 
-#: ../src/main.c:180
+#: ../src/main.c:181
 #, c-format
 msgid ""
-"                      Examples: --volume 80, --volume +10, --volume -5 or "
+"                      Examples: --volume 80, --volume +10, --volume -5 or --"
+"volume -20dB\n"
+msgstr ""
+"                      Pavyzdžiai: --volume 80, --volume +10, --volume -5 ar "
 "--volume -20dB\n"
-msgstr "                      Pavyzdžiai: --volume 80, --volume +10, --volume -5 ar --volume -20dB\n"
 
 #: ../src/main.c:183
+#, c-format
+msgid "   --actions          List all available actions.\n"
+msgstr ""
+
+#: ../src/main.c:185
+#, c-format
+msgid "   --perform-action   Perform an action.\n"
+msgstr ""
+
+#: ../src/main.c:186
+#, c-format
+msgid "                      Example: --perform-action=skip_to_next_album.\n"
+msgstr ""
+
+#: ../src/main.c:190
 #, c-format
 msgid ""
 "   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
 
-#: ../src/main.c:184
+#: ../src/main.c:191
 #, c-format
 msgid ""
-"                      To get plugin specific commands use --plugin=[PLUG] "
-"--help\n"
+"                      To get plugin-specific commands use --plugin=[PLUG] --"
+"help\n"
 msgstr ""
 
-#: ../src/main.c:187
+#: ../src/main.c:194
 #, c-format
 msgid ""
 "   --plugin-list      List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
 
-#: ../src/playlist.c:527 ../src/playlist.c:2871
+#: ../src/main.c:495
+#, c-format
+msgid "Failed to perform action \"%s\"\n"
+msgstr ""
+
+#: ../src/playlist.c:434
+#, c-format
+msgid "New Playlist (%d)"
+msgstr "Naujas grojaraštis (%d)"
+
+#: ../src/playlist.c:556 ../src/playlist.c:2909
 msgid "Default"
 msgstr "Numatytasis"
 
-#: ../src/playlist.c:3544
+#: ../src/playlist.c:3582
 msgid "Stereo"
 msgstr "Stereo"
 
-#: ../src/playlist.c:4095
+#: ../src/playlist.c:4137
 msgid "Yes"
 msgstr "Taip"
 
-#: ../src/playlist.c:4095
+#: ../src/playlist.c:4137
 msgid "No"
 msgstr "Ne"
 
@@ -2900,10 +3392,6 @@ msgstr "Viso takelių"
 #: ../translation/extra.c:10
 msgid "Genre"
 msgstr "Žanras"
-
-#: ../translation/extra.c:11
-msgid "Composer"
-msgstr "Kompozitorius"
 
 #: ../translation/extra.c:12
 msgid "Disc Number"
@@ -2941,1230 +3429,1283 @@ msgstr "Žymių tipas(-ai)"
 msgid "Embedded Cuesheet"
 msgstr "Įtaisytas Cuesheet"
 
-#: ../translation/plugins.c:5
-#, no-c-format
-msgid "Previous or Restart Current Track"
-msgstr ""
-
-#: ../translation/plugins.c:7
-#, no-c-format
-msgid "Duplicate Playlist"
-msgstr "Dubliuoti grojaraštį"
-
-#: ../translation/plugins.c:11
-#, no-c-format
-msgid "Jump to Currently Playing Track"
-msgstr ""
-
-#: ../translation/plugins.c:13
-#, no-c-format
-msgid "Skip to"
-msgstr "Peršokti į"
-
-#: ../translation/plugins.c:15
-#, no-c-format
-msgid "Previous Genre"
-msgstr "Ankstesnis žanras"
-
-#: ../translation/plugins.c:17
-#, no-c-format
-msgid "Previous Composer"
-msgstr "Ankstesnis kompozitorius"
-
-#: ../translation/plugins.c:19
-#, no-c-format
-msgid "Previous Artist"
-msgstr "Ankstesnis atlikėjas"
-
-#: ../translation/plugins.c:21
-#, no-c-format
-msgid "Previous Album"
-msgstr "Ankstesnis albumas"
-
-#: ../translation/plugins.c:23
-#, no-c-format
-msgid "Next Genre"
-msgstr "Kitas žanras"
-
-#: ../translation/plugins.c:25
-#, no-c-format
-msgid "Next Composer"
-msgstr "Kitas kompozitorius"
-
-#: ../translation/plugins.c:27
-#, no-c-format
-msgid "Next Artist"
-msgstr "Kitas atlikėjas"
-
-#: ../translation/plugins.c:29
-#, no-c-format
-msgid "Next Album"
-msgstr "Kitas albumas"
-
-#: ../translation/plugins.c:31
-#, no-c-format
-msgid "Next Playlist"
-msgstr "Kitas grojaraštis"
-
-#: ../translation/plugins.c:33
-#, no-c-format
-msgid "Previous Playlist"
-msgstr "Ankstesnis grojaraštis"
-
-#: ../translation/plugins.c:35
-#, no-c-format
-msgid "Switch to Playlist 10"
-msgstr "Perjungti į grojaraštį 10"
-
-#: ../translation/plugins.c:37
-#, no-c-format
-msgid "Switch to Playlist 9"
-msgstr "Perjungti į grojaraštį 9"
-
-#: ../translation/plugins.c:39
-#, no-c-format
-msgid "Switch to Playlist 8"
-msgstr "Perjungti į grojaraštį 8"
-
-#: ../translation/plugins.c:41
-#, no-c-format
-msgid "Switch to Playlist 7"
-msgstr "Perjungti į grojaraštį 7"
-
-#: ../translation/plugins.c:43
-#, no-c-format
-msgid "Switch to Playlist 6"
-msgstr "Perjungti į grojaraštį 6"
-
-#: ../translation/plugins.c:45
-#, no-c-format
-msgid "Switch to Playlist 5"
-msgstr "Perjungti į grojaraštį 5"
-
-#: ../translation/plugins.c:47
-#, no-c-format
-msgid "Switch to Playlist 4"
-msgstr "Perjungti į grojaraštį 4"
-
-#: ../translation/plugins.c:49
-#, no-c-format
-msgid "Switch to Playlist 3"
-msgstr "Perjungti į grojaraštį 3"
-
-#: ../translation/plugins.c:51
-#, no-c-format
-msgid "Switch to Playlist 2"
-msgstr "Perjungti į grojaraštį 2"
-
-#: ../translation/plugins.c:53
-#, no-c-format
-msgid "Switch to Playlist 1"
-msgstr "Perjungti į grojaraštį 1"
-
-#: ../translation/plugins.c:57
-#, no-c-format
-msgid "Sort Randomize"
-msgstr "Atsitiktinė tvarka"
-
-#: ../translation/plugins.c:59
-#, no-c-format
-msgid "Sort by Date"
-msgstr "Rikiuoti pagal datą"
-
-#: ../translation/plugins.c:61
-#, no-c-format
-msgid "Sort by Artist"
-msgstr "Rikiuoti pagal atlikėją"
-
-#: ../translation/plugins.c:63
-#, no-c-format
-msgid "Sort by Album"
-msgstr "Rikiuoti pagal albumą"
-
-#: ../translation/plugins.c:65
-#, no-c-format
-msgid "Sort by Track Number"
-msgstr "Rikiuoti pagal takelio numerį"
-
-#: ../translation/plugins.c:67
-#, no-c-format
-msgid "Sort by Title"
-msgstr "Rikiuoti pagal pavadinimą"
-
-#: ../translation/plugins.c:69
-#, no-c-format
-msgid "Invert Selection"
-msgstr "Invertuoti žymėjimą"
-
-#: ../translation/plugins.c:71
-#, no-c-format
-msgid "Clear Playlist"
-msgstr "Išvalyti grojaraštį"
-
-#: ../translation/plugins.c:75
-#, no-c-format
-msgid "Add to Playback Queue"
-msgstr "Pridėti į atkūrimo eilę"
-
-#: ../translation/plugins.c:77
-#, no-c-format
-msgid "Add to Front of Playback Queue"
-msgstr ""
-
-#: ../translation/plugins.c:79
-#, no-c-format
-msgid "Toggle in Playback Queue"
-msgstr ""
-
-#: ../translation/plugins.c:81
-#, no-c-format
-msgid "Move"
-msgstr "Perkelti"
-
-#: ../translation/plugins.c:83
-#, no-c-format
-msgid "Move Tracks Down"
-msgstr "Nuleisti takelius"
-
-#: ../translation/plugins.c:85
-#, no-c-format
-msgid "Move Tracks Up"
-msgstr "Pakelti takelius"
-
-#: ../translation/plugins.c:87
-#, no-c-format
-msgid "Toggle Mute"
-msgstr "Perjungti garso nutildymą"
-
-#: ../translation/plugins.c:97
-#, no-c-format
-msgid "Toggle Pause"
-msgstr "Perjungti pristabdymą"
-
-#: ../translation/plugins.c:99
-#, no-c-format
-msgid "Play\\/Pause"
-msgstr "Atkurti\\/Pristabdyti"
-
-#: ../translation/plugins.c:101
-#, no-c-format
-msgid "Play Next Album"
-msgstr "Atkurti kitą albumą"
-
-#: ../translation/plugins.c:103
-#, no-c-format
-msgid "Play Previous Album"
-msgstr "Atkurti ankstesnį albumą"
-
-#: ../translation/plugins.c:105
-#, no-c-format
-msgid "Play Random Album"
-msgstr "Atkurti atsitiktinį albumą"
-
-#: ../translation/plugins.c:109
-#, no-c-format
-msgid "Seek 1s Forward"
-msgstr "Prasukti 1 sek. pirmyn"
-
-#: ../translation/plugins.c:111
-#, no-c-format
-msgid "Seek 1s Backward"
-msgstr "Prasukti 1 sek. atgal"
-
-#: ../translation/plugins.c:113
-#, no-c-format
-msgid "Seek 5s Forward"
-msgstr "Prasukti 5 sek. pirmyn"
-
-#: ../translation/plugins.c:115
-#, no-c-format
-msgid "Seek 5s Backward"
-msgstr "Prasukti 5 sek. atgal"
-
-#: ../translation/plugins.c:117
-#, no-c-format
-msgid "Seek 1% Forward"
-msgstr "Prasukti 1% pirmyn"
-
-#: ../translation/plugins.c:119
-#, no-c-format
-msgid "Seek 1% Backward"
-msgstr "Prasukti 1% atgal"
-
-#: ../translation/plugins.c:121
-#, no-c-format
-msgid "Seek 5% Forward"
-msgstr "Prasukti 5% pirmyn"
-
-#: ../translation/plugins.c:123
-#, no-c-format
-msgid "Seek 5% Backward"
-msgstr "Prasukti 5% atgal"
-
-#: ../translation/plugins.c:125
-#, no-c-format
-msgid "Volume Up"
-msgstr "Garsinti"
-
-#: ../translation/plugins.c:127
-#, no-c-format
-msgid "Volume Down"
-msgstr "Tildyti"
-
-#: ../translation/plugins.c:129
-#, no-c-format
-msgid "Toggle Stop After Current Track"
-msgstr "Stabdyti po dabartinio takelio"
-
-#: ../translation/plugins.c:131
-#, no-c-format
-msgid "Toggle Stop After Current Album"
-msgstr "Stabdyti po dabartinio albumo"
-
 #. external/ddb_output_pw/pw.c
-#: ../translation/plugins.c:134
+#: ../translation/plugins.c:3
 #, no-c-format
 msgid "PipeWire remote daemon name (empty for default)"
 msgstr ""
 
-#: ../translation/plugins.c:136
+#: ../translation/plugins.c:5
 #, no-c-format
 msgid "Custom properties (overrides existing ones):"
 msgstr "Tinkintos savybės (nustelbia esamas):"
 
-#: ../translation/plugins.c:138
+#: ../translation/plugins.c:7
 #, no-c-format
 msgid "Use PipeWire volume control"
 msgstr "Naudoti PipeWire garsio reguliavimą"
 
-#: ../translation/plugins.c:140
+#: ../translation/plugins.c:9
 #, no-c-format
 msgid "Buffer length (ms)"
 msgstr ""
 
 #. plugins/aac/aac.c
-#: ../translation/plugins.c:143
+#: ../translation/plugins.c:12
 #, no-c-format
 msgid "Ignore corrupt frames"
 msgstr ""
 
 #. plugins/adplug/plugin.c
-#: ../translation/plugins.c:146
+#: ../translation/plugins.c:15
 #, no-c-format
 msgid "Sample rate (real OPL is 49716Hz)"
 msgstr ""
 
-#: ../translation/plugins.c:148
+#: ../translation/plugins.c:17
 #, no-c-format
 msgid "Synth engine"
 msgstr ""
 
-#: ../translation/plugins.c:150
+#: ../translation/plugins.c:19
 #, no-c-format
 msgid "Nuked OPL3"
 msgstr ""
 
-#: ../translation/plugins.c:152
+#: ../translation/plugins.c:21
 #, no-c-format
 msgid "DOSBox OPL3 emulator"
 msgstr "DOSBox OPL3 emuliatorius"
 
-#: ../translation/plugins.c:154
+#: ../translation/plugins.c:23
 #, no-c-format
 msgid "Tatsuyuki Satoh's OPL2 emulator"
 msgstr "Tatsuyuki Satoh OPL2 emuliatorius"
 
-#: ../translation/plugins.c:156
+#: ../translation/plugins.c:25
 #, no-c-format
 msgid "Ken Silverman's OPL emulator"
 msgstr "Ken Silverman OPL emuliatorius"
 
-#: ../translation/plugins.c:158
+#: ../translation/plugins.c:27
 #, no-c-format
 msgid "Simon Peter's OPL emulator"
 msgstr "Simon Peter OPL emuliatorius"
 
 #. plugins/alsa/alsa.c
-#: ../translation/plugins.c:161
+#: ../translation/plugins.c:30
 #, no-c-format
 msgid "Use ALSA resampling"
 msgstr "Naudoti ALSA diskretizaciją"
 
-#: ../translation/plugins.c:163
+#: ../translation/plugins.c:32
 #, no-c-format
 msgid "Preferred buffer size"
 msgstr "Pageidaujamas buferio dydis"
 
-#: ../translation/plugins.c:165
+#: ../translation/plugins.c:34
 #, no-c-format
 msgid "Preferred period size"
 msgstr "Pageidaujamas periodo dydis"
 
 #. plugins/artwork/artwork.c
-#: ../translation/plugins.c:168
+#: ../translation/plugins.c:37
 #, no-c-format
 msgid "Refresh Cover Art"
 msgstr "Iš naujo įkelti viršelio iliustraciją"
 
-#: ../translation/plugins.c:170
+#: ../translation/plugins.c:39
 #, no-c-format
 msgid "Fetch from embedded tags"
 msgstr "Gauti iš įtaisytų žymių"
 
-#: ../translation/plugins.c:172
+#: ../translation/plugins.c:41
 #, no-c-format
 msgid "Fetch from local folder"
 msgstr "Gauti iš vietinio aplanko"
 
-#: ../translation/plugins.c:174
+#: ../translation/plugins.c:43
 #, no-c-format
 msgid "Fetch from Last.fm"
 msgstr "Gauti iš Last.fm"
 
-#: ../translation/plugins.c:176
+#: ../translation/plugins.c:45
 #, no-c-format
 msgid "Fetch from MusicBrainz"
 msgstr "Gauti iš MusicBrainz"
 
-#: ../translation/plugins.c:178
+#: ../translation/plugins.c:47
 #, no-c-format
 msgid "Fetch from Albumart.org"
 msgstr "Gauti iš Albumart.org"
 
-#: ../translation/plugins.c:180
+#: ../translation/plugins.c:49
 #, no-c-format
 msgid "Fetch from World of Spectrum (AY files)"
 msgstr ""
 
-#: ../translation/plugins.c:182
+#: ../translation/plugins.c:51
 #, no-c-format
 msgid "Save downloaded files to music folders"
 msgstr "Įrašyti atsisiųstus failus į muzikos aplankus"
 
-#: ../translation/plugins.c:184
+#: ../translation/plugins.c:53
 #, no-c-format
 msgid "When no artwork is found"
 msgstr "Neradus jokios iliustracijos"
 
-#: ../translation/plugins.c:186
+#: ../translation/plugins.c:55
 #, no-c-format
 msgid "leave blank"
 msgstr "palikti tuščią"
 
-#: ../translation/plugins.c:188
+#: ../translation/plugins.c:57
 #, no-c-format
 msgid "use DeaDBeeF default cover"
 msgstr "naudoti numatytąjį DeaDBeeF viršelį"
 
-#: ../translation/plugins.c:190
+#: ../translation/plugins.c:59
 #, no-c-format
 msgid "display custom image"
 msgstr "rodyti pasirinktiną paveikslą"
 
-#: ../translation/plugins.c:192
+#: ../translation/plugins.c:61
 #, no-c-format
 msgid "Custom image path"
 msgstr "Pasirinktino paveikslo kelias"
 
-#: ../translation/plugins.c:194
+#: ../translation/plugins.c:63
 #, no-c-format
 msgid "Save to file name"
 msgstr "Įrašyti į failo pavadinimą"
 
-#: ../translation/plugins.c:196
+#: ../translation/plugins.c:65
 #, no-c-format
 msgid "Search masks (; separated)"
 msgstr ""
 
-#: ../translation/plugins.c:198
+#: ../translation/plugins.c:67
 #, no-c-format
 msgid "Search folders (; separated)"
 msgstr ""
 
-#: ../translation/plugins.c:200
+#: ../translation/plugins.c:69
 #, no-c-format
 msgid "Cache refresh (hrs)"
 msgstr "Podėlio įkėlimas iš naujo (val)"
 
-#: ../translation/plugins.c:202
+#: ../translation/plugins.c:71
 #, no-c-format
 msgid "Simplified cache file names"
 msgstr "Supaprastinti podėlio failų pavadinimai"
 
-#: ../translation/plugins.c:204
+#: ../translation/plugins.c:73
 #, no-c-format
 msgid "Image size"
 msgstr "Paveikslo dydis"
 
 #. plugins/cdda/cdda.c
-#: ../translation/plugins.c:207
+#: ../translation/plugins.c:76
 #, no-c-format
 msgid "CD drive to load"
 msgstr "CD diskas, kurį įkelti"
 
-#: ../translation/plugins.c:209
+#: ../translation/plugins.c:78
 #, no-c-format
 msgid "Audio CD Drive"
 msgstr "Garso CD diskas"
 
-#: ../translation/plugins.c:211
+#: ../translation/plugins.c:80
 #, no-c-format
 msgid "File"
 msgstr "Failas"
 
-#: ../translation/plugins.c:213
+#: ../translation/plugins.c:82
 #, no-c-format
 msgid "Add Audio CD"
 msgstr "Pridėti garso CD"
 
-#: ../translation/plugins.c:215
+#: ../translation/plugins.c:84
 #, no-c-format
 msgid "Use CDDB/GnuDb"
 msgstr "Naudoti CDDB/GnuDb"
 
-#: ../translation/plugins.c:217
+#: ../translation/plugins.c:86
 #, no-c-format
 msgid "Prefer CD-Text over CDDB"
 msgstr "Jei įmanoma naudoti CD-tekstą, o ne CDDB"
 
-#: ../translation/plugins.c:219
+#: ../translation/plugins.c:88
 #, no-c-format
 msgid "CDDB url (e.g. 'gnudb.gnudb.org')"
 msgstr "CDDB url (pvz., „gnudb.gnudb.org“)"
 
-#: ../translation/plugins.c:221
+#: ../translation/plugins.c:90
 #, no-c-format
 msgid "CDDB port number (e.g. '8880')"
 msgstr "CDDB prievado numeris (pvz., „8880“)"
 
-#: ../translation/plugins.c:223
+#: ../translation/plugins.c:92
 #, no-c-format
 msgid "Use CDDB protocol"
 msgstr "Naudoti CDDB protokolą"
 
-#: ../translation/plugins.c:225
+#: ../translation/plugins.c:94
 #, no-c-format
 msgid "Enable NRG image support"
 msgstr "Įjungti NRG atvaizdžių palaikymą"
 
-#: ../translation/plugins.c:227
+#: ../translation/plugins.c:96
 #, no-c-format
 msgid "Drive speed for normal playback"
 msgstr "Disko greitis normaliam atkūrimui"
 
-#: ../translation/plugins.c:235
+#: ../translation/plugins.c:104
 #, no-c-format
 msgid "8x"
 msgstr "8x"
 
-#: ../translation/plugins.c:237
+#: ../translation/plugins.c:106
 #, no-c-format
 msgid "16x"
 msgstr "16x"
 
-#: ../translation/plugins.c:239
+#: ../translation/plugins.c:108
 #, no-c-format
 msgid "Max"
 msgstr "Maks."
 
-#: ../translation/plugins.c:241
+#: ../translation/plugins.c:110
 #, no-c-format
 msgid "Use cdparanoia error correction when ripping"
 msgstr "Perrašant, naudoti cdparanoia klaidų korekciją"
 
 #. plugins/converter/convgui.c
-#: ../translation/plugins.c:244
+#: ../translation/plugins.c:113
 #, no-c-format
 msgid "Convert"
 msgstr "Konvertuoti"
 
 #. plugins/dsp_libsrc/src.c
-#: ../translation/plugins.c:247
+#: ../translation/plugins.c:116
 #, no-c-format
 msgid "Autodetect samplerate from output device"
 msgstr "Automatiškai aptikti skaitmeninimo dažnį iš išvesties įrenginio"
 
-#: ../translation/plugins.c:249
+#: ../translation/plugins.c:118
 #, no-c-format
 msgid "Set samplerate directly"
 msgstr "Nustatyti skaitmeninimo dažnį tiesiogiai"
 
-#: ../translation/plugins.c:251
+#: ../translation/plugins.c:120
 #, no-c-format
 msgid "Quality / Algorithm"
 msgstr "Kokybė / Algoritmas"
 
 #. plugins/dumb/cdumb.c
-#: ../translation/plugins.c:254
+#: ../translation/plugins.c:123
 #, no-c-format
 msgid "Resampling quality"
 msgstr "Diskretizacijos kokybė"
 
-#: ../translation/plugins.c:256
+#: ../translation/plugins.c:125
 #, no-c-format
 msgid "Internal DUMB volume"
 msgstr "Vidinis DUMB garsis"
 
-#: ../translation/plugins.c:258
+#: ../translation/plugins.c:127
 #, no-c-format
 msgid "Volume ramping"
 msgstr "Garsio prieaugis"
 
-#: ../translation/plugins.c:262
+#: ../translation/plugins.c:131
 #, no-c-format
 msgid "On/Off Only"
 msgstr "Tik įjungti/išjungti"
 
-#: ../translation/plugins.c:264
+#: ../translation/plugins.c:133
 #, no-c-format
 msgid "Full"
 msgstr "Pilnas"
 
-#: ../translation/plugins.c:266
+#: ../translation/plugins.c:135
 #, no-c-format
 msgid "8-bit output"
 msgstr "8-bitų išvestis"
 
 #. plugins/ffmpeg/ffmpeg.c
-#: ../translation/plugins.c:269
+#: ../translation/plugins.c:138
 #, no-c-format
 msgid "Use all extensions supported by ffmpeg"
 msgstr "Naudoti visus ffmpeg palaikomus plėtinius"
 
-#: ../translation/plugins.c:271
+#: ../translation/plugins.c:140
 #, no-c-format
 msgid "File Extensions (separate with ';')"
 msgstr "Failų prievardžiai (atskirkite „;“)"
 
-#: ../translation/plugins.c:273
+#: ../translation/plugins.c:142
 #, no-c-format
 msgid "Enable DoP output"
 msgstr ""
 
+#: ../translation/plugins.c:144
+#, no-c-format
+msgid "Enable network streams"
+msgstr ""
+
 #. plugins/flac/flac.c
-#: ../translation/plugins.c:276
+#: ../translation/plugins.c:147
 #, no-c-format
 msgid "Ignore bad header errors"
 msgstr "Nepaisyti blogos antraštės klaidų"
 
-#: ../translation/plugins.c:278
+#: ../translation/plugins.c:149
 #, no-c-format
 msgid "Ignore unparsable stream errors"
 msgstr "Nepaisyti neišnagrinėjamo srauto klaidų"
 
 #. plugins/gme/cgme.c
-#: ../translation/plugins.c:281
+#: ../translation/plugins.c:152
 #, no-c-format
 msgid "Max song length (in minutes)"
 msgstr "Didžiausia dainos trukmė (minutėmis)"
 
-#: ../translation/plugins.c:283
+#: ../translation/plugins.c:154
 #, no-c-format
 msgid "Fadeout length (seconds)"
 msgstr "Laipsniško išnykimo trukmė (sekundėmis)"
 
-#: ../translation/plugins.c:285
+#: ../translation/plugins.c:156
 #, no-c-format
 msgid "Play loops nr. of times (if available)"
 msgstr "Kiek kartų kartoti ciklus (jei prieinama)"
 
-#: ../translation/plugins.c:287
+#: ../translation/plugins.c:158
 #, no-c-format
 msgid "ColecoVision BIOS (for SGC file format)"
 msgstr "ColecoVision BIOS (skirta SGC failo formatui)"
 
 #. plugins/gtkui/gtkui.c
-#: ../translation/plugins.c:290
+#: ../translation/plugins.c:161
+#, fuzzy, no-c-format
+msgid "Refresh Media Library"
+msgstr "Medijos biblioteka"
+
+#: ../translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
 msgstr "ReplayGain"
 
-#: ../translation/plugins.c:292
+#: ../translation/plugins.c:165
 #, no-c-format
 msgid "Remove ReplayGain Information"
 msgstr "Šalinti ReplayGain informaciją"
 
-#: ../translation/plugins.c:294
+#: ../translation/plugins.c:167
 #, no-c-format
 msgid "Scan Selection As Albums (By Tags)"
 msgstr "Peržiūrėti žymėjimą kaip albumus (pagal žymes)"
 
-#: ../translation/plugins.c:296
+#: ../translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection As Single Album"
 msgstr "Peržiūrėti žymėjimą kaip vieną albumą"
 
-#: ../translation/plugins.c:298
+#: ../translation/plugins.c:171
 #, no-c-format
 msgid "Scan Per-file Track Gain"
 msgstr "Peržiūrėti po failą takelių stiprinimą"
 
-#: ../translation/plugins.c:300
+#: ../translation/plugins.c:173
 #, no-c-format
 msgid "Scan Per-file Track Gain If Not Scanned"
 msgstr "Peržiūrėti kiekvieno failo takelių stiprinimą, jei neperžiūrėta"
 
-#: ../translation/plugins.c:302
+#: ../translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
 msgstr "Nuimti žymėjimą nuo visų"
 
-#: ../translation/plugins.c:304
+#: ../translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
 msgstr "Žymėti visus"
 
-#: ../translation/plugins.c:312
+#: ../translation/plugins.c:187
 #, no-c-format
 msgid "Add Folder(s)"
 msgstr "Pridėti aplanką(-us)"
 
-#: ../translation/plugins.c:314
+#: ../translation/plugins.c:189
 #, no-c-format
 msgid "Add File(s)"
 msgstr "Pridėti failą(-us)"
 
-#: ../translation/plugins.c:316
+#: ../translation/plugins.c:191
 #, no-c-format
 msgid "Open File(s)"
 msgstr "Atverti failą(-us)"
 
-#: ../translation/plugins.c:322
+#: ../translation/plugins.c:197
 #, no-c-format
 msgid "Show Help Page"
 msgstr "Rodyti žinyno puslapį"
 
-#: ../translation/plugins.c:324
+#: ../translation/plugins.c:201
 #, no-c-format
 msgid "Cycle Repeat Mode"
 msgstr "Perjunginėti kartojimo veikseną"
 
-#: ../translation/plugins.c:326
+#: ../translation/plugins.c:203
 #, no-c-format
 msgid "Repeat - Off"
 msgstr "Kartoti - Išjungta"
 
-#: ../translation/plugins.c:328
+#: ../translation/plugins.c:205
 #, no-c-format
 msgid "Repeat - Single Track"
 msgstr "Kartoti - Vieną takelį"
 
-#: ../translation/plugins.c:330
+#: ../translation/plugins.c:207
 #, no-c-format
 msgid "Repeat - All"
 msgstr "Kartoti - Visus"
 
-#: ../translation/plugins.c:332
+#: ../translation/plugins.c:209
 #, no-c-format
 msgid "Cycle Shuffle Mode"
 msgstr "Perjunginėti maišymo veikseną"
 
-#: ../translation/plugins.c:334
+#: ../translation/plugins.c:211
 #, no-c-format
 msgid "Shuffle - Random Tracks"
 msgstr "Maišyti - Atsitiktinius takelius"
 
-#: ../translation/plugins.c:336
+#: ../translation/plugins.c:213
 #, no-c-format
 msgid "Shuffle - Albums"
 msgstr "Maišyti - Albumus"
 
-#: ../translation/plugins.c:338
+#: ../translation/plugins.c:215
 #, no-c-format
 msgid "Shuffle - Tracks"
 msgstr "Maišyti - Takelius"
 
-#: ../translation/plugins.c:340
+#: ../translation/plugins.c:217
 #, no-c-format
 msgid "Shuffle - Off"
 msgstr "Maišyti - Išjungta"
 
-#: ../translation/plugins.c:342
+#: ../translation/plugins.c:219
 #, no-c-format
 msgid "Toggle Cursor Follows Playback"
 msgstr "Perjungti žymeklis seka atkūrimą"
 
-#: ../translation/plugins.c:344
+#: ../translation/plugins.c:221
 #, no-c-format
 msgid "Toggle Scroll Follows Playback"
 msgstr "Perjungti slinkimas seka atkūrimą"
 
-#: ../translation/plugins.c:346
+#: ../translation/plugins.c:223
 #, no-c-format
 msgid "View"
 msgstr "Rodymas"
 
-#: ../translation/plugins.c:348
+#: ../translation/plugins.c:225
 #, no-c-format
 msgid "Show\\/Hide menu"
 msgstr "Rodyti\\/slėpti meniu"
 
-#: ../translation/plugins.c:350
+#: ../translation/plugins.c:227
 #, no-c-format
 msgid "Show\\/Hide statusbar"
 msgstr "Rodyti\\/slėpti būsenos juostą"
 
-#: ../translation/plugins.c:352
+#: ../translation/plugins.c:229
 #, no-c-format
 msgid "Toggle Design Mode"
 msgstr "Perjungti dizaino veikseną"
 
-#: ../translation/plugins.c:356
+#: ../translation/plugins.c:233
 #, no-c-format
 msgid "DSP Preferences"
 msgstr ""
 
-#: ../translation/plugins.c:358
+#: ../translation/plugins.c:235
 #, no-c-format
 msgid "Sort Custom"
 msgstr "Rikiuoti pasirinktinai"
 
-#: ../translation/plugins.c:360
+#: ../translation/plugins.c:237
 #, no-c-format
 msgid "Crop Selected"
 msgstr "Iškirpti pažymėtus"
 
-#: ../translation/plugins.c:362
+#: ../translation/plugins.c:239
 #, no-c-format
 msgid "Remove Track(s) from Playlist"
 msgstr "Šalinti takelį(-ius) iš grojaraščio"
 
-#: ../translation/plugins.c:364
+#: ../translation/plugins.c:241
 #, no-c-format
 msgid "Save Playlist"
 msgstr "Įrašyti grojaraštį"
 
-#: ../translation/plugins.c:368
+#: ../translation/plugins.c:245
 #, no-c-format
 msgid "Remove Current Playlist"
 msgstr "Šalinti dabartinį grojaraštį"
 
-#: ../translation/plugins.c:372
+#: ../translation/plugins.c:249
 #, no-c-format
 msgid "Rename Current Playlist"
 msgstr "Pervadinti dabartinį grojaraštį"
 
-#: ../translation/plugins.c:374
+#: ../translation/plugins.c:251
 #, no-c-format
 msgid "Show\\/Hide Equalizer"
 msgstr "Rodyti\\/slėpti glodintuvą"
 
-#: ../translation/plugins.c:376
+#: ../translation/plugins.c:253
 #, no-c-format
 msgid "Hide Equalizer"
 msgstr "Slėpti glodintuvą"
 
-#: ../translation/plugins.c:378
+#: ../translation/plugins.c:255
 #, no-c-format
 msgid "Show Equalizer"
 msgstr "Rodyti glodintuvą"
 
-#: ../translation/plugins.c:380
+#: ../translation/plugins.c:257
 #, no-c-format
 msgid "Show\\/Hide Player Window"
 msgstr "Rodyti\\/slėpti grotuvo langą"
 
-#: ../translation/plugins.c:382
+#: ../translation/plugins.c:259
 #, no-c-format
 msgid "Hide Player Window"
 msgstr "Slėpti grotuvo langą"
 
-#: ../translation/plugins.c:384
+#: ../translation/plugins.c:261
 #, no-c-format
 msgid "Show Player Window"
 msgstr "Rodyti grotuvo langą"
 
-#: ../translation/plugins.c:386
+#: ../translation/plugins.c:263
 #, no-c-format
 msgid "Find"
 msgstr "Rasti"
 
-#: ../translation/plugins.c:388
+#: ../translation/plugins.c:265
 #, no-c-format
 msgid "Show\\/Hide Log window"
 msgstr "Rodyti\\/slėpti žurnalo langą"
 
-#: ../translation/plugins.c:394
+#: ../translation/plugins.c:271
 #, no-c-format
 msgid "Ask confirmation to delete files from disk"
 msgstr "Ištrinant failus iš disko klausti patvirtinimo"
 
-#: ../translation/plugins.c:396
+#: ../translation/plugins.c:273
 #, no-c-format
 msgid "Status icon settings:"
 msgstr "Būsenos piktogramos nustatymai:"
 
-#: ../translation/plugins.c:398
+#: ../translation/plugins.c:275
 #, no-c-format
 msgid "Status icon volume control sensitivity"
 msgstr "Būsenos piktogramos garsio valdymo jautrumas"
 
-#: ../translation/plugins.c:400
+#: ../translation/plugins.c:277
 #, no-c-format
 msgid "Custom status icon"
 msgstr "Pasirinktinė būsenos piktograma"
 
-#: ../translation/plugins.c:402
+#: ../translation/plugins.c:279
 #, no-c-format
 msgid "Misc:"
 msgstr "Įvairūs:"
 
-#: ../translation/plugins.c:404
+#: ../translation/plugins.c:281
 #, no-c-format
 msgid "Add separators between plugin context menu items"
 msgstr "Tarp įskiepio kontekstinio meniu elementų pridėti skirtukus"
 
-#: ../translation/plugins.c:406
+#: ../translation/plugins.c:283
 #, no-c-format
 msgid "Use unicode chars instead of images for track state"
 msgstr "Takelio būsenai, vietoj paveikslų, naudoti unikodo simbolius"
 
-#: ../translation/plugins.c:408
+#: ../translation/plugins.c:285
 #, no-c-format
 msgid "Disable seekbar overlay text"
 msgstr "Išjungti prasukimo juostos perdangos tekstą"
 
+#: ../translation/plugins.c:287
+#, fuzzy, no-c-format
+msgid "Show album art in media library"
+msgstr "Įjungti medijos biblioteką"
+
+#: ../translation/plugins.c:289
+#, fuzzy, no-c-format
+msgid "Folders"
+msgstr "Pridėti aplankus"
+
+#: ../translation/plugins.c:293
+#, no-c-format
+msgid "Folders and tracks"
+msgstr ""
+
 #. plugins/lastfm/lastfm.c
-#: ../translation/plugins.c:411
+#: ../translation/plugins.c:296
 #, no-c-format
 msgid "Lookup on Last.fm"
 msgstr ""
 
-#: ../translation/plugins.c:413
+#: ../translation/plugins.c:298
 #, no-c-format
 msgid "Enable scrobbler"
 msgstr "Įjungti „scrobbler“"
 
-#: ../translation/plugins.c:415
+#: ../translation/plugins.c:300
 #, no-c-format
 msgid "Disable nowplaying"
 msgstr "Išjungti „dabar atkuriama“"
 
-#: ../translation/plugins.c:417
+#: ../translation/plugins.c:302
 #, no-c-format
 msgid "Username"
 msgstr "Naudotojo vardas"
 
-#: ../translation/plugins.c:419
+#: ../translation/plugins.c:304
 #, no-c-format
 msgid "Password"
 msgstr "Slaptažodis"
 
-#: ../translation/plugins.c:421
+#: ../translation/plugins.c:306
 #, no-c-format
 msgid "Scrobble URL"
 msgstr "Scrobble URL"
 
-#: ../translation/plugins.c:423
+#: ../translation/plugins.c:308
 #, no-c-format
 msgid "Prefer Album Artist over Artist field"
 msgstr "Teikti pirmenybę albumo atlikėjo, o ne atlikėjo laukeliui"
 
-#: ../translation/plugins.c:425
+#: ../translation/plugins.c:310
 #, no-c-format
 msgid "Send MusicBrainz ID"
 msgstr "Siųsti MusicBrainz ID"
 
-#: ../translation/plugins.c:427
+#: ../translation/plugins.c:312
 #, no-c-format
 msgid "Submit tracks shorter than 30 seconds (not recommended)"
 msgstr "Pateikti trumpesnius nei 30 sekundžių takelius (nerekomenduojama)"
 
-#: ../translation/plugins.c:429
+#: ../translation/plugins.c:314
 #, no-c-format
 msgid "Enable logging"
 msgstr "Įjungti registravimą"
 
+#. plugins/lyrics/lyrics.c
+#: ../translation/plugins.c:317
+#, no-c-format
+msgid "Search in metadata fields (; separated)"
+msgstr ""
+
 #. plugins/mono2stereo/mono2stereo.c
-#: ../translation/plugins.c:432
+#: ../translation/plugins.c:320
 #, no-c-format
 msgid "Left mix"
 msgstr "Kairysis sumaišymas"
 
-#: ../translation/plugins.c:434
+#: ../translation/plugins.c:322
 #, no-c-format
 msgid "Right mix"
 msgstr "Dešinysis sumaišymas"
 
 #. plugins/mp3/mp3.c
-#: ../translation/plugins.c:437
+#: ../translation/plugins.c:325
 #, no-c-format
 msgid "Force 16 bit output"
 msgstr "Priverstinai naudoti 16 bitų išvestį"
 
-#: ../translation/plugins.c:439
+#: ../translation/plugins.c:327
 #, no-c-format
 msgid "Backend"
 msgstr "Vidinė pusė"
 
 #. plugins/mpris/mpris.c
-#: ../translation/plugins.c:442
+#: ../translation/plugins.c:330
 #, no-c-format
 msgid "Disable shuffle and repeat"
 msgstr ""
 
-#: ../translation/plugins.c:447
+#: ../translation/plugins.c:335
 #, no-c-format
 msgid "Notification title format"
 msgstr "Pranešimų pavadinimų formatas"
 
-#: ../translation/plugins.c:449
+#: ../translation/plugins.c:337
 #, no-c-format
 msgid "Notification content format"
 msgstr "Pranešimų turinio formatas"
 
-#: ../translation/plugins.c:451
+#: ../translation/plugins.c:339
 #, no-c-format
 msgid "Show album art"
 msgstr "Rodyti albumo iliustraciją"
 
-#: ../translation/plugins.c:453
+#: ../translation/plugins.c:341
 #, no-c-format
 msgid "Album art size (px)"
 msgstr "Albumo iliustracijos dydis (px)"
 
-#: ../translation/plugins.c:455
+#: ../translation/plugins.c:343
 #, no-c-format
 msgid "Don't reuse notifications (KDE quirk)"
 msgstr ""
 
 #. plugins/oss/oss.c
-#: ../translation/plugins.c:458
+#: ../translation/plugins.c:346
 #, no-c-format
 msgid "Device file"
 msgstr "Įrenginio failas"
 
-#: ../translation/plugins.c:463
+#. plugins/pltbrowser/pltbrowser.c
+#: ../translation/plugins.c:349
+#, fuzzy, no-c-format
+msgid "Close playlists with middle mouse button in the Playlist Browser"
+msgstr "Užverti grojaraščius vidurinio pelės mygtuko spustelėjimu"
+
+#: ../translation/plugins.c:351
 #, no-c-format
 msgid "Highlight current playlist"
 msgstr "Paryškinti dabartinį grojaraštį"
 
-#: ../translation/plugins.c:465
+#: ../translation/plugins.c:353
 #, no-c-format
 msgid "Play on double-click"
 msgstr "Dukart spustelėjus, pradėti atkūrimą"
 
 #. plugins/portaudio/portaudio.c
-#: ../translation/plugins.c:468
+#: ../translation/plugins.c:356
 #, no-c-format
 msgid "Buffer size (-1 to use optimal value chosen by portaudio)"
-msgstr "Buferio dydis (-1, kad būtų naudojama optimali portaudio pasirinkta reikšmė)"
+msgstr ""
+"Buferio dydis (-1, kad būtų naudojama optimali portaudio pasirinkta reikšmė)"
 
-#: ../translation/plugins.c:470
+#: ../translation/plugins.c:358
 #, no-c-format
 msgid "Device name encoding"
 msgstr "Įrenginių pavadinimų koduotė"
 
-#: ../translation/plugins.c:472
+#: ../translation/plugins.c:360
 #, no-c-format
 msgid "ASCII / UTF-8"
 msgstr "ASCII / UTF-8"
 
-#: ../translation/plugins.c:474
+#: ../translation/plugins.c:362
 #, no-c-format
 msgid "cp1250"
 msgstr "cp1250"
 
-#: ../translation/plugins.c:476
+#: ../translation/plugins.c:364
 #, no-c-format
 msgid "Defined below"
 msgstr "Apibrėžta žemiau"
 
-#: ../translation/plugins.c:478
+#: ../translation/plugins.c:366
 #, no-c-format
 msgid "Custom device name encoding"
 msgstr "Tinkinta įrenginių pavadinimų koduotė"
 
 #. plugins/pulse/pulse.c
-#: ../translation/plugins.c:481
+#: ../translation/plugins.c:369
 #, no-c-format
 msgid "PulseAudio server (leave empty for default)"
 msgstr "PulseAudio serveris (numatytajam, palikite tuščią)"
 
 #. plugins/sc68/in_sc68.c
-#: ../translation/plugins.c:484
+#: ../translation/plugins.c:372
 #, no-c-format
 msgid "Default song length (in minutes)"
 msgstr "Numatytoji dainos trukmė (minutėmis)"
 
-#: ../translation/plugins.c:486
+#: ../translation/plugins.c:374
 #, no-c-format
 msgid "Samplerate"
 msgstr "Skaitmeninimo dažnis"
 
-#: ../translation/plugins.c:488
+#: ../translation/plugins.c:376
 #, no-c-format
 msgid "Skip when shorter than (sec)"
 msgstr "Praleisti kai trumpesnė nei (sek.)"
 
 #. plugins/shellexecui/shellexecui.c
-#: ../translation/plugins.c:491
+#: ../translation/plugins.c:379
 #, no-c-format
 msgid "Configure Custom Shell Commands"
 msgstr "Konfigūruoti pasirinktines apvalkalo komandas"
 
 #. plugins/shn/shnplugin.c
-#: ../translation/plugins.c:494
+#: ../translation/plugins.c:382
 #, no-c-format
 msgid "Relative seek table path"
 msgstr "Santykinis prasukimo lentelės kelias"
 
-#: ../translation/plugins.c:496
+#: ../translation/plugins.c:384
 #, no-c-format
 msgid "Absolute seek table path"
 msgstr "Absoliutus prasukimo lentelės kelias"
 
-#: ../translation/plugins.c:498
+#: ../translation/plugins.c:386
 #, no-c-format
 msgid "Swap audio bytes (toggle if all you hear is static)"
 msgstr "Sukeisti garso bitus (perjunkite jei girdite trukdžius)"
 
 #. plugins/sid/plugin.c
-#: ../translation/plugins.c:501
+#: ../translation/plugins.c:389
 #, no-c-format
 msgid "Enable HVSC Songlength DB"
 msgstr "Įjungti HVSC dainų trukmių DB"
 
-#: ../translation/plugins.c:503
+#: ../translation/plugins.c:391
 #, no-c-format
 msgid "Full path to Songlengths.md5/.txt"
 msgstr "Pilnas kelias į Songlengths.md5/.txt"
 
-#: ../translation/plugins.c:505
+#: ../translation/plugins.c:393
 #, no-c-format
 msgid "Bits per sample"
 msgstr "Bitų per ėminį"
 
-#: ../translation/plugins.c:507
+#: ../translation/plugins.c:395
 #, no-c-format
 msgid "Default song length (sec)"
 msgstr "Numatytoji dainos trukmė (s)"
 
-#: ../translation/plugins.c:509
+#: ../translation/plugins.c:397
 #, no-c-format
 msgid "Mono synth"
 msgstr "Mono sintezatorius"
 
+#: ../translation/plugins.c:399
+#, no-c-format
+msgid "Clock speed"
+msgstr ""
+
 #. plugins/supereq/supereq.c
-#: ../translation/plugins.c:512
+#: ../translation/plugins.c:404
 #, no-c-format
 msgid "Preamp"
 msgstr "Preamp"
 
-#: ../translation/plugins.c:514
+#: ../translation/plugins.c:406
 #, no-c-format
 msgid "1.2K"
 msgstr "1.2K"
 
-#: ../translation/plugins.c:516
+#: ../translation/plugins.c:408
 #, no-c-format
 msgid "1.8K"
 msgstr "1.8K"
 
-#: ../translation/plugins.c:518
+#: ../translation/plugins.c:410
 #, no-c-format
 msgid "2.5K"
 msgstr "2.5K"
 
-#: ../translation/plugins.c:520
+#: ../translation/plugins.c:412
 #, no-c-format
 msgid "3.5K"
 msgstr "3.5K"
 
-#: ../translation/plugins.c:522
+#: ../translation/plugins.c:414
 #, no-c-format
 msgid "5K"
 msgstr "5K"
 
-#: ../translation/plugins.c:524
+#: ../translation/plugins.c:416
 #, no-c-format
 msgid "7K"
 msgstr "7K"
 
-#: ../translation/plugins.c:526
+#: ../translation/plugins.c:418
 #, no-c-format
 msgid "10K"
 msgstr "10K"
 
-#: ../translation/plugins.c:528
+#: ../translation/plugins.c:420
 #, no-c-format
 msgid "14K"
 msgstr "14K"
 
-#: ../translation/plugins.c:530
+#: ../translation/plugins.c:422
 #, no-c-format
 msgid "20K"
 msgstr "20K"
 
+#. plugins/wavpack/wavpack.c
+#: ../translation/plugins.c:425
+#, no-c-format
+msgid "Enable DoP output for DSD"
+msgstr ""
+
 #. plugins/wildmidi/wildmidiplug.c
-#: ../translation/plugins.c:533
+#: ../translation/plugins.c:428
 #, no-c-format
 msgid "Timidity++ bank configuration file"
 msgstr "Timidity++ bank konfigūracijos failas"
 
 #. shared/scriptable/scriptable_encoder.c
-#: ../translation/plugins.c:536
+#: ../translation/plugins.c:431
 #, no-c-format
 msgid "File extension"
 msgstr "Failo prievardis"
 
-#: ../translation/plugins.c:538
+#: ../translation/plugins.c:433
 #, no-c-format
 msgid "Encoder command line"
 msgstr "Koduotuvo komandų eilutė"
 
-#: ../translation/plugins.c:540
+#: ../translation/plugins.c:435
 #, no-c-format
 msgid "Data transfer method"
 msgstr ""
 
-#: ../translation/plugins.c:542
+#: ../translation/plugins.c:437
 #, no-c-format
 msgid "Pipe (stdin)"
 msgstr ""
 
-#: ../translation/plugins.c:544
+#: ../translation/plugins.c:439
 #, no-c-format
 msgid "Temporary file"
 msgstr "Laikinasis failas"
 
-#: ../translation/plugins.c:546
+#: ../translation/plugins.c:441
 #, no-c-format
 msgid "Source file"
 msgstr "Šaltinio failas"
 
-#: ../translation/plugins.c:550
+#: ../translation/plugins.c:445
 #, no-c-format
 msgid "Write ID3v2 tag"
 msgstr "Rašyti ID3v2 žymę"
 
-#: ../translation/plugins.c:552
+#: ../translation/plugins.c:447
 #, no-c-format
 msgid "Write ID3v1 tag"
 msgstr "Rašyti ID3v1 žymę"
 
-#: ../translation/plugins.c:554
+#: ../translation/plugins.c:449
 #, no-c-format
 msgid "Write APEv2 tag"
 msgstr "Rašyti APEv2 žymę"
 
-#: ../translation/plugins.c:556
+#: ../translation/plugins.c:451
 #, no-c-format
 msgid "Write FLAC tag"
 msgstr "Rašyti FLAC žymę"
 
-#: ../translation/plugins.c:558
+#: ../translation/plugins.c:453
 #, no-c-format
 msgid "Write OggVorbis tag"
 msgstr "Rašyti OggVorbis žymę"
 
-#: ../translation/plugins.c:560
+#: ../translation/plugins.c:455
 #, no-c-format
 msgid "Write MP4 tag"
 msgstr "Rašyti MP4 žymę"
 
 #. src/coreplugin.c
-#: ../translation/plugins.c:563
+#: ../translation/plugins.c:458
+#, no-c-format
+msgid "Previous or Restart Current Track"
+msgstr ""
+
+#: ../translation/plugins.c:460
+#, no-c-format
+msgid "Duplicate Playlist"
+msgstr "Dubliuoti grojaraštį"
+
+#: ../translation/plugins.c:464
+#, no-c-format
+msgid "Jump to Currently Playing Track"
+msgstr ""
+
+#: ../translation/plugins.c:466
+#, no-c-format
+msgid "Skip to"
+msgstr "Peršokti į"
+
+#: ../translation/plugins.c:468
+#, no-c-format
+msgid "Previous Genre"
+msgstr "Ankstesnis žanras"
+
+#: ../translation/plugins.c:470
+#, no-c-format
+msgid "Previous Composer"
+msgstr "Ankstesnis kompozitorius"
+
+#: ../translation/plugins.c:472
+#, no-c-format
+msgid "Previous Artist"
+msgstr "Ankstesnis atlikėjas"
+
+#: ../translation/plugins.c:474
+#, no-c-format
+msgid "Previous Album"
+msgstr "Ankstesnis albumas"
+
+#: ../translation/plugins.c:476
+#, no-c-format
+msgid "Next Genre"
+msgstr "Kitas žanras"
+
+#: ../translation/plugins.c:478
+#, no-c-format
+msgid "Next Composer"
+msgstr "Kitas kompozitorius"
+
+#: ../translation/plugins.c:480
+#, no-c-format
+msgid "Next Artist"
+msgstr "Kitas atlikėjas"
+
+#: ../translation/plugins.c:482
+#, no-c-format
+msgid "Next Album"
+msgstr "Kitas albumas"
+
+#: ../translation/plugins.c:484
+#, no-c-format
+msgid "Next Playlist"
+msgstr "Kitas grojaraštis"
+
+#: ../translation/plugins.c:486
+#, no-c-format
+msgid "Previous Playlist"
+msgstr "Ankstesnis grojaraštis"
+
+#: ../translation/plugins.c:488
+#, no-c-format
+msgid "Switch to Playlist 10"
+msgstr "Perjungti į grojaraštį 10"
+
+#: ../translation/plugins.c:490
+#, no-c-format
+msgid "Switch to Playlist 9"
+msgstr "Perjungti į grojaraštį 9"
+
+#: ../translation/plugins.c:492
+#, no-c-format
+msgid "Switch to Playlist 8"
+msgstr "Perjungti į grojaraštį 8"
+
+#: ../translation/plugins.c:494
+#, no-c-format
+msgid "Switch to Playlist 7"
+msgstr "Perjungti į grojaraštį 7"
+
+#: ../translation/plugins.c:496
+#, no-c-format
+msgid "Switch to Playlist 6"
+msgstr "Perjungti į grojaraštį 6"
+
+#: ../translation/plugins.c:498
+#, no-c-format
+msgid "Switch to Playlist 5"
+msgstr "Perjungti į grojaraštį 5"
+
+#: ../translation/plugins.c:500
+#, no-c-format
+msgid "Switch to Playlist 4"
+msgstr "Perjungti į grojaraštį 4"
+
+#: ../translation/plugins.c:502
+#, no-c-format
+msgid "Switch to Playlist 3"
+msgstr "Perjungti į grojaraštį 3"
+
+#: ../translation/plugins.c:504
+#, no-c-format
+msgid "Switch to Playlist 2"
+msgstr "Perjungti į grojaraštį 2"
+
+#: ../translation/plugins.c:506
+#, no-c-format
+msgid "Switch to Playlist 1"
+msgstr "Perjungti į grojaraštį 1"
+
+#: ../translation/plugins.c:508
+#, no-c-format
+msgid "Sort Randomize"
+msgstr "Atsitiktinė tvarka"
+
+#: ../translation/plugins.c:510
+#, no-c-format
+msgid "Sort by Date"
+msgstr "Rikiuoti pagal datą"
+
+#: ../translation/plugins.c:512
+#, no-c-format
+msgid "Sort by Artist"
+msgstr "Rikiuoti pagal atlikėją"
+
+#: ../translation/plugins.c:514
+#, no-c-format
+msgid "Sort by Album"
+msgstr "Rikiuoti pagal albumą"
+
+#: ../translation/plugins.c:516
+#, no-c-format
+msgid "Sort by Track Number"
+msgstr "Rikiuoti pagal takelio numerį"
+
+#: ../translation/plugins.c:518
+#, no-c-format
+msgid "Sort by Title"
+msgstr "Rikiuoti pagal pavadinimą"
+
+#: ../translation/plugins.c:520
+#, no-c-format
+msgid "Invert Selection"
+msgstr "Invertuoti žymėjimą"
+
+#: ../translation/plugins.c:522
+#, no-c-format
+msgid "Clear Playlist"
+msgstr "Išvalyti grojaraštį"
+
+#: ../translation/plugins.c:526
+#, no-c-format
+msgid "Add to Playback Queue"
+msgstr "Pridėti į atkūrimo eilę"
+
+#: ../translation/plugins.c:528
+#, no-c-format
+msgid "Add to Front of Playback Queue"
+msgstr ""
+
+#: ../translation/plugins.c:530
+#, no-c-format
+msgid "Toggle in Playback Queue"
+msgstr ""
+
+#: ../translation/plugins.c:532
+#, no-c-format
+msgid "Move"
+msgstr "Perkelti"
+
+#: ../translation/plugins.c:534
+#, no-c-format
+msgid "Move Tracks Down"
+msgstr "Nuleisti takelius"
+
+#: ../translation/plugins.c:536
+#, no-c-format
+msgid "Move Tracks Up"
+msgstr "Pakelti takelius"
+
+#: ../translation/plugins.c:538
+#, no-c-format
+msgid "Toggle Mute"
+msgstr "Perjungti garso nutildymą"
+
+#: ../translation/plugins.c:548
+#, no-c-format
+msgid "Toggle Pause"
+msgstr "Perjungti pristabdymą"
+
+#: ../translation/plugins.c:550
+#, no-c-format
+msgid "Play\\/Pause"
+msgstr "Atkurti\\/Pristabdyti"
+
+#: ../translation/plugins.c:552
+#, no-c-format
+msgid "Play Next Album"
+msgstr "Atkurti kitą albumą"
+
+#: ../translation/plugins.c:554
+#, no-c-format
+msgid "Play Previous Album"
+msgstr "Atkurti ankstesnį albumą"
+
+#: ../translation/plugins.c:556
+#, no-c-format
+msgid "Play Random Album"
+msgstr "Atkurti atsitiktinį albumą"
+
+#: ../translation/plugins.c:560
+#, no-c-format
+msgid "Seek 1s Forward"
+msgstr "Prasukti 1 sek. pirmyn"
+
+#: ../translation/plugins.c:562
+#, no-c-format
+msgid "Seek 1s Backward"
+msgstr "Prasukti 1 sek. atgal"
+
+#: ../translation/plugins.c:564
+#, no-c-format
+msgid "Seek 5s Forward"
+msgstr "Prasukti 5 sek. pirmyn"
+
+#: ../translation/plugins.c:566
+#, no-c-format
+msgid "Seek 5s Backward"
+msgstr "Prasukti 5 sek. atgal"
+
+#: ../translation/plugins.c:568
+#, no-c-format
+msgid "Seek 1% Forward"
+msgstr "Prasukti 1% pirmyn"
+
+#: ../translation/plugins.c:570
+#, no-c-format
+msgid "Seek 1% Backward"
+msgstr "Prasukti 1% atgal"
+
+#: ../translation/plugins.c:572
+#, no-c-format
+msgid "Seek 5% Forward"
+msgstr "Prasukti 5% pirmyn"
+
+#: ../translation/plugins.c:574
+#, no-c-format
+msgid "Seek 5% Backward"
+msgstr "Prasukti 5% atgal"
+
+#: ../translation/plugins.c:576
+#, no-c-format
+msgid "Volume Up"
+msgstr "Garsinti"
+
+#: ../translation/plugins.c:578
+#, no-c-format
+msgid "Volume Down"
+msgstr "Tildyti"
+
+#: ../translation/plugins.c:580
+#, no-c-format
+msgid "Toggle Stop After Current Track"
+msgstr "Stabdyti po dabartinio takelio"
+
+#: ../translation/plugins.c:582
 #, no-c-format
 msgid "Toggle Stop After Queue"
 msgstr ""
+
+#: ../translation/plugins.c:584
+#, no-c-format
+msgid "Toggle Stop After Current Album"
+msgstr "Stabdyti po dabartinio albumo"
+
+#~ msgid "Add files from command line (or file manager) to this playlist:"
+#~ msgstr ""
+#~ "Pridėti į grojaraštį failus iš komandų eilutės (ar failų tvarkytuvės):"

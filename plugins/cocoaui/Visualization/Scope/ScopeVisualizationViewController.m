@@ -33,8 +33,6 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 @property (nonatomic) NSColor *baseColor;
 @property (nonatomic) NSColor *backgroundColor;
 
-@property (atomic) BOOL isVisible;
-
 @property (nonatomic) MetalBufferLoop *bufferLoop;
 
 @end
@@ -134,13 +132,21 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 }
 
 - (void)updateVisListening {
-    if (!self.isListening && self.isVisible) {
+    BOOL isNeeded = self.isVisDataNeeded;
+    if (!self.isListening && isNeeded) {
         deadbeef->vis_waveform_listen((__bridge void *)(self), vis_callback);
         self.isListening = YES;
     }
-    else if (self.isListening && !self.isVisible) {
+    else if (self.isListening && !isNeeded) {
         deadbeef->vis_waveform_unlisten ((__bridge void *)(self));
         self.isListening = NO;
+
+        // Continue drawing silence
+        @synchronized (self) {
+            if (_scope.samples != NULL) {
+                memset (_scope.samples, 0, _scope.sample_count * _scope.channels * sizeof (float));
+            }
+        }
     }
 }
 
@@ -267,10 +273,9 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 }
 
 - (BOOL)updateDrawDataWithViewParams:(ShaderRendererParams)params {
-    self.isVisible = params.isVisible;
     [self updateVisListening];
 
-    if (!self.isListening) {
+    if (!self.isVisualizationVisible) {
         return NO;
     }
 

@@ -51,6 +51,15 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)updateFFTData:(const ddb_audio_data_t *)data {
     @synchronized (self) {
+        // An empty update is sent when playback stops: treat it as silence,
+        // and keep the buffer, to let the bars and peaks fall off.
+        if (data->nframes == 0) {
+            if (_input_data.data != NULL) {
+                memset (_input_data.data, 0, _input_data.nframes * _input_data.fmt->channels * sizeof (float));
+            }
+            return;
+        }
+
         // copy the input data for later consumption
         if (_input_data.nframes != data->nframes || _input_data.fmt->channels != data->fmt->channels) {
             free (_input_data.data);
@@ -112,11 +121,19 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 }
 
 - (void)updateVisListening {
-    if (self.isListening && !self.view.window.isVisible) {
+    BOOL isNeeded = self.isVisDataNeeded;
+    if (self.isListening && !isNeeded) {
         deadbeef->vis_spectrum_unlisten ((__bridge void *)(self));
         self.isListening = NO;
+
+        // Continue drawing silence, to let the bars and peaks fall off
+        @synchronized (self) {
+            if (_input_data.data != NULL) {
+                memset (_input_data.data, 0, _input_data.nframes * _input_data.fmt->channels * sizeof (float));
+            }
+        }
     }
-    else if (!self.isListening && self.view.window.isVisible) {
+    else if (!self.isListening && isNeeded) {
         deadbeef->vis_spectrum_listen2((__bridge void *)(self), vis_callback);
         self.isListening = YES;
     }
@@ -202,7 +219,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     // for some reason KVO is not triggered when the window becomes hidden
     [self updateVisListening];
 
-    if (!self.isListening || _input_data.nframes == 0) {
+    if (!self.isVisualizationVisible || _input_data.nframes == 0) {
         return NO;
     }
     CGFloat scale = self.view.window.backingScaleFactor;
