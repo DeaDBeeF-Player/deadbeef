@@ -1,5 +1,12 @@
 sidpath=@top_srcdir@/external/libsidplayfp/src
 
+# generated 6502 code, #included by psiddrv.cpp and MUS.cpp
+EXTRA_DIST = \
+    $(sidpath)/poweron.bin\
+    $(sidpath)/psiddrv.bin\
+    $(sidpath)/sidtune/sidplayer1.bin\
+    $(sidpath)/sidtune/sidplayer2.bin
+
 if HAVE_SID
 pkglib_LTLIBRARIES = sid.la
 sid_la_SOURCES = plugin.c csid.cpp csid.h\
@@ -48,7 +55,6 @@ sid_la_SOURCES = plugin.c csid.cpp csid.h\
     $(sidpath)/c64/Banks/SidBank.h\
     $(sidpath)/c64/Banks/Bank.h\
     $(sidpath)/player.cpp\
-    $(sidpath)/sidcxx14.h\
     $(sidpath)/builders/resid-builder/resid/envelope.cc\
     $(sidpath)/builders/resid-builder/resid/sid.cc\
     $(sidpath)/builders/resid-builder/resid/version.cc\
@@ -105,6 +111,7 @@ sid_la_SOURCES = plugin.c csid.cpp csid.h\
     $(sidpath)/builders/residfp-builder/residfp/OpAmp.h\
     $(sidpath)/builders/residfp-builder/residfp/Filter.cpp\
     $(sidpath)/builders/residfp-builder/residfp/Potentiometer.h\
+    $(sidpath)/builders/residfp-builder/residfp/Integrator.h\
     $(sidpath)/builders/residfp-builder/residfp/Integrator6581.h\
     $(sidpath)/builders/residfp-builder/residfp/Filter6581.cpp\
     $(sidpath)/builders/residfp-builder/residfp/FilterModelConfig6581.cpp\
@@ -151,6 +158,8 @@ sid_la_SOURCES = plugin.c csid.cpp csid.h\
     $(sidpath)/EventScheduler.h\
     $(sidpath)/sidrandom.h\
     $(sidpath)/mixer.cpp\
+    $(sidpath)/simpleMixer.cpp\
+    $(sidpath)/simpleMixer.h\
     $(sidpath)/player.h\
     $(sidpath)/utils/md5Factory.cpp\
     $(sidpath)/utils/MD5/MD5.cpp\
