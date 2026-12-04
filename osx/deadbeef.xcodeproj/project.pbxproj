@@ -17019,6 +17019,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../plugins/converter/convpresets_macos",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets",
 			);
 			name = "Copy macOS Converter Presets";
 			outputFileListPaths = (
@@ -17041,6 +17042,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../plugins/converter/convpresets_macos",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets",
 			);
 			name = "Copy macOS Converter Presets";
 			outputFileListPaths = (
@@ -17063,6 +17065,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../plugins/converter/convpresets_macos",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets",
 			);
 			name = "Copy macOS Converter Presets";
 			outputFileListPaths = (
