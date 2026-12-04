@@ -56,12 +56,6 @@ typedef struct {
     int rawsignal;
 } sid_info_t;
 
-//static inline void
-//le_int16 (int16_t in, unsigned char *out) {
-//    out[0] = in&0xff;
-//    out[1] = (in&0xff00)>>8;
-//}
-
 // NOTE: we know that current SLDB is larger than that, but we want the code to go into realloc path
 #define SLDB_PREALLOC_ITEMS 50000
 #define SLDB_PREALLOC_LENGTHS SLDB_PREALLOC_ITEMS
@@ -263,6 +257,30 @@ fail:
     sldb_disable = 1;
     fclose (fp);
     trace ("HVSC sldb loaded %d songs, %d subsongs total\n", sldb->sldb_size, sldb->sldb_poolmark);
+}
+
+// Convert a 32-character hex md5 string to a 16-byte binary digest. Returns 0 on success, -1 on invalid input.
+static int
+sldb_hex_to_digest (const char *hex, uint8_t *digest) {
+    for (int i = 0; i < 16; i++) {
+        int byte = 0;
+        for (int j = 0; j < 2; j++) {
+            char c = tolower (hex[i * 2 + j]);
+            int nibble;
+            if (c >= '0' && c <= '9') {
+                nibble = c - '0';
+            }
+            else if (c >= 'a' && c <= 'f') {
+                nibble = c - 'a' + 10;
+            }
+            else {
+                return -1;
+            }
+            byte = (byte << 4) | nibble;
+        }
+        digest[i] = (uint8_t)byte;
+    }
+    return 0;
 }
 
 static int
@@ -515,46 +533,19 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     trace ("new SidTune\n");
     tune = new SidTune (fname);
     int tunes = tune->getInfo ()->songs();
-//    trace ("subtunes: %d\n", tunes);
-//    uint8_t sig[16];
-//    unsigned char tmp[2];
-//    trace ("calculating md5\n");
-//    DB_md5_t md5;
-//    deadbeef->md5_init (&md5);
-//    if (sldb_legacy) {
-//        deadbeef->md5_append (&md5, (const uint8_t *)tune->cache.get () + tune->fileOffset, tune->getInfo ()->c64dataLen());
-//        le_int16 (tune->getInfo ()->initAddr(), tmp);
-//        deadbeef->md5_append (&md5, tmp, 2);
-//        le_int16 (tune->getInfo ()->playAddr(), tmp);
-//        deadbeef->md5_append (&md5, tmp, 2);
-//        le_int16 (tune->getInfo ()->songs(), tmp);
-//        deadbeef->md5_append (&md5, tmp, 2);
-//        for (int s = 1; s <= tunes; s++)
-//        {
-//            tune->selectSong (s);
-//            // songspeed is uint8_t, so no need for byteswap
-//            deadbeef->md5_append (&md5, &tune->getInfo ().songSpeed, 1);
-//        }
-//        if (tune->getInfo ().clockSpeed == SIDTUNE_CLOCK_NTSC) {
-//            deadbeef->md5_append (&md5, &tune->getInfo ().clockSpeed, sizeof (tune->getInfo ().clockSpeed));
-//        }
-//    }
-//    else {
-//        deadbeef->md5_append (&md5, (const uint8_t *)tune->cache.get (), tune->getInfo ().dataFileLen);
-//    }
-//    deadbeef->md5_finish (&md5, sig);
-
-    uint8_t sig[32+1];
-    if (sldb_legacy) {
-        tune->createMD5((char *)sig);
-    }
-    else {
-        tune->createMD5New((char *)sig);
-    }
+    trace ("subtunes: %d\n", tunes);
 
     int song = -1;
     if (sldb_loaded) {
-        song = sldb_find (sig);
+        // libsidplayfp returns the md5 as a hex string, while the SLDB stores binary digests.
+        // createMD5 is the legacy (Songlengths.txt) fingerprint, createMD5New is for Songlengths.md5.
+        // Both return NULL for tune formats which don't support fingerprinting (e.g. PRG, MUS).
+        char md5_hex[SidTune::MD5_LENGTH + 1];
+        const char *res = sldb_legacy ? tune->createMD5 (md5_hex) : tune->createMD5New (md5_hex);
+        uint8_t sig[16];
+        if (res && !sldb_hex_to_digest (res, sig)) {
+            song = sldb_find (sig);
+        }
     }
 
     trace ("inserting tunes...\n");
