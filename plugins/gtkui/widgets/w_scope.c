@@ -265,11 +265,12 @@ scope_draw_cairo (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     draw_rect.height *= scale_factor;
 
     deadbeef->mutex_lock (w->mutex);
-    if (w->scope.sample_count != 0) {
-
-        ddb_scope_tick (&w->scope);
-        ddb_scope_get_draw_data (&w->scope, (int)(draw_rect.width), (int)(draw_rect.height), 1, &w->draw_data);
+    // When stopped, draw zero signal, ignoring any data delivered before or during the stop
+    if (deadbeef->get_output ()->state () == DDB_PLAYBACK_STATE_STOPPED) {
+        ddb_scope_clear (&w->scope);
     }
+    ddb_scope_tick (&w->scope);
+    ddb_scope_get_draw_data (&w->scope, (int)(draw_rect.width), (int)(draw_rect.height), 1, &w->draw_data);
     deadbeef->mutex_unlock (w->mutex);
 
     if (!w->surf || cairo_image_surface_get_width (w->surf) != draw_rect.width || cairo_image_surface_get_height (w->surf) != draw_rect.height) {

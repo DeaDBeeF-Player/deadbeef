@@ -86,14 +86,61 @@ ddb_scope_tick (ddb_scope_t *restrict scope) {
 }
 
 void
-ddb_scope_get_draw_data (ddb_scope_t *restrict scope, int view_width, int view_height, int y_axis_flip, ddb_scope_draw_data_t *restrict draw_data) {
-    if (scope->mode_did_change || draw_data->point_count != view_width) {
+ddb_scope_clear (ddb_scope_t *scope) {
+    if (scope->samples != NULL) {
+        memset (scope->samples, 0, scope->sample_count * scope->channels * sizeof (float));
+    }
+}
+
+static void
+_scope_alloc_draw_data (ddb_scope_t *restrict scope, int channels, int view_width, ddb_scope_draw_data_t *restrict draw_data) {
+    if (scope->mode_did_change || draw_data->point_count != view_width || draw_data->mode != scope->mode
+        || draw_data->channels != channels) {
         free (draw_data->points);
-        int channels = scope->mode == DDB_SCOPE_MONO ? 1 : scope->channels;
-        draw_data->points = calloc (view_width * channels, sizeof (ddb_scope_point_t));
+        int output_channels = scope->mode == DDB_SCOPE_MONO ? 1 : channels;
+        draw_data->points = calloc (view_width * output_channels, sizeof (ddb_scope_point_t));
         draw_data->point_count = view_width;
         scope->mode_did_change = 0;
     }
+    draw_data->mode = scope->mode;
+    draw_data->channels = channels;
+}
+
+// No data received yet: draw flat lines at zero amplitude, as if the signal was silence.
+static void
+_scope_get_silence_draw_data (ddb_scope_t *restrict scope, int view_width, int view_height, int y_axis_flip, ddb_scope_draw_data_t *restrict draw_data) {
+    int channels = scope->channels > 0 ? scope->channels : 2;
+    _scope_alloc_draw_data (scope, channels, view_width, draw_data);
+
+    int output_channels = scope->mode == DDB_SCOPE_MONO ? 1 : channels;
+    float channel_height = view_height / output_channels;
+    float pixel_amplitude = channel_height / 2;
+
+    for (int c = 0; c < output_channels; c++) {
+        int offs;
+        if (y_axis_flip) {
+            offs = c * channel_height;
+        }
+        else {
+            offs = (output_channels - c - 1) * channel_height;
+        }
+        float y = pixel_amplitude + offs;
+        ddb_scope_point_t *restrict points = &draw_data->points[draw_data->point_count * c];
+        for (int i = 0; i < draw_data->point_count; i++) {
+            points[i].ymin = y;
+            points[i].ymax = y;
+        }
+    }
+}
+
+void
+ddb_scope_get_draw_data (ddb_scope_t *restrict scope, int view_width, int view_height, int y_axis_flip, ddb_scope_draw_data_t *restrict draw_data) {
+    if (scope->sample_count <= 0 || scope->samples == NULL || scope->channels <= 0) {
+        _scope_get_silence_draw_data (scope, view_width, view_height, y_axis_flip, draw_data);
+        return;
+    }
+
+    _scope_alloc_draw_data (scope, scope->channels, view_width, draw_data);
 
     int output_channels;
     int average_channels;
@@ -218,9 +265,6 @@ ddb_scope_get_draw_data (ddb_scope_t *restrict scope, int view_width, int view_h
     }
 
     fpu_restore (fpu);
-
-    draw_data->mode = scope->mode;
-    draw_data->channels = scope->channels;
 }
 
 void

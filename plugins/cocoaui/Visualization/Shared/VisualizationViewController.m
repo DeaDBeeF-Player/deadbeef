@@ -83,6 +83,10 @@ static const int kCoolDownTicks = 90;
     }
 
     if (deadbeef->get_output()->state() != DDB_PLAYBACK_STATE_PLAYING) {
+        // The tick timer is not running: draw one frame, so that the view shows the idle state.
+        if (self.tickTimer == nil) {
+            [self draw];
+        }
         return;
     }
 
