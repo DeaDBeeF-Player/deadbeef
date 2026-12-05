@@ -28,9 +28,9 @@
 #include <IOKit/pwr_mgt/IOPMLib.h>
 
 static DB_functions_t *deadbeef;
-static DB_output_t plugin;
+static ddb_coreaudio_output_t plugin;
 
-#define trace(...) { deadbeef->log_detailed (&plugin.plugin, DDB_LOG_LAYER_INFO, __VA_ARGS__); }
+#define trace(...) { deadbeef->log_detailed (&plugin.output.plugin, DDB_LOG_LAYER_INFO, __VA_ARGS__); }
 
 static ddb_playback_state_t state = DDB_PLAYBACK_STATE_STOPPED;
 static uint64_t mutex;
@@ -59,6 +59,63 @@ static int ca_free (void);
 static int ca_init (void);
 static int ca_play (void);
 static int ca_pause (void);
+
+static UInt32
+ca_get_device_uint32 (AudioObjectID obj, AudioObjectPropertySelector selector, AudioObjectPropertyScope scope) {
+    AudioObjectPropertyAddress addr = { selector, scope, kAudioObjectPropertyElementMain };
+    UInt32 value = 0;
+    UInt32 sz = sizeof (value);
+    if (AudioObjectGetPropertyData (obj, &addr, 0, NULL, &sz, &value) != noErr) {
+        return 0;
+    }
+    return value;
+}
+
+// Total output latency of the current device in frames:
+// device latency + safety offset + latency of the first output stream.
+// The amount differs between the devices, and between macOS versions:
+// e.g. AirPlay used to report about 2 seconds, while newer macOS versions report much less.
+static UInt32
+ca_get_output_latency_frames (void) {
+    UInt32 frames = ca_get_device_uint32 (device_id, kAudioDevicePropertyLatency, kAudioDevicePropertyScopeOutput)
+        + ca_get_device_uint32 (device_id, kAudioDevicePropertySafetyOffset, kAudioDevicePropertyScopeOutput);
+
+    AudioObjectPropertyAddress addr = {
+        kAudioDevicePropertyStreams,
+        kAudioDevicePropertyScopeOutput,
+        kAudioObjectPropertyElementMain
+    };
+    UInt32 sz = 0;
+    if (AudioObjectGetPropertyDataSize (device_id, &addr, 0, NULL, &sz) == noErr && sz >= sizeof (AudioStreamID)) {
+        AudioStreamID *streams = malloc (sz);
+        if (AudioObjectGetPropertyData (device_id, &addr, 0, NULL, &sz, streams) == noErr && sz >= sizeof (AudioStreamID)) {
+            frames += ca_get_device_uint32 (streams[0], kAudioStreamPropertyLatency, kAudioObjectPropertyScopeGlobal);
+        }
+        free (streams);
+    }
+    return frames;
+}
+
+static void
+ca_update_latency (void) {
+    int latency_ms = 0;
+    if (device_id != 0) {
+        Float64 samplerate = 0;
+        AudioObjectPropertyAddress addr = {
+            kAudioDevicePropertyNominalSampleRate,
+            kAudioObjectPropertyScopeGlobal,
+            kAudioObjectPropertyElementMain
+        };
+        UInt32 sz = sizeof (samplerate);
+        if (AudioObjectGetPropertyData (device_id, &addr, 0, NULL, &sz, &samplerate) == noErr && samplerate > 0) {
+            latency_ms = (int)(ca_get_output_latency_frames () * 1000 / samplerate);
+        }
+    }
+    if (latency_ms != plugin.latency_ms) {
+        trace ("coreaudio: output latency %d ms\n", latency_ms);
+    }
+    plugin.latency_ms = latency_ms;
+}
 
 static UInt32
 GetNumberAvailableNominalSampleRateRanges(void)
@@ -379,25 +436,6 @@ ca_init (void) {
                                    &outputDeviceAddress,
                                    &propertiesChanged, nil);
 
-    UInt32 transportType = 0;
-    sz = sizeof (transportType);
-    theAddress.mScope = kAudioDevicePropertyScopeOutput;
-    theAddress.mElement = kAudioObjectPropertyElementMain;
-    theAddress.mSelector = kAudioDevicePropertyTransportType;
-    err = AudioObjectGetPropertyData(device_id, &theAddress, 0, NULL, &sz, &transportType);
-    if (err != noErr) {
-        trace ("AudioObjectGetPropertyData kAudioDevicePropertyTransportType: %x\n", err);
-        return -1;
-    }
-
-
-    if (transportType == kAudioDeviceTransportTypeAirPlay) {
-        plugin.plugin.flags |= DDB_COREAUDIO_FLAG_AIRPLAY;
-    }
-    else {
-        plugin.plugin.flags &= ~DDB_COREAUDIO_FLAG_AIRPLAY;
-    }
-
     state = DDB_PLAYBACK_STATE_STOPPED;
 
     return 0;
@@ -528,6 +566,9 @@ ca_play (void) {
         ca_set_state(DDB_PLAYBACK_STATE_PLAYING);
     }
 
+    // The latency may change once the device is running, e.g. with AirPlay
+    ca_update_latency ();
+
     ca_prevent_sleep ();
 
     return 0;
@@ -599,15 +640,16 @@ ca_fmtchanged (AudioObjectID inObjectID, UInt32 inNumberAddresses, const AudioOb
     else {
 
 //        trace ("requested %d, obtained %d\n", (int)req_format.mSampleRate, (int)device_format.mSampleRate);
-        plugin.fmt.bps = device_format.mBitsPerChannel;
-        plugin.fmt.channels = device_format.mChannelsPerFrame;
-        plugin.fmt.is_float = 1;
-        plugin.fmt.samplerate = (int)device_format.mSampleRate;
-        plugin.fmt.channelmask = 0;
-        for (int i = 0; i < plugin.fmt.channels; i++) {
-            plugin.fmt.channelmask |= (1<<i);
+        plugin.output.fmt.bps = device_format.mBitsPerChannel;
+        plugin.output.fmt.channels = device_format.mChannelsPerFrame;
+        plugin.output.fmt.is_float = 1;
+        plugin.output.fmt.samplerate = (int)device_format.mSampleRate;
+        plugin.output.fmt.channelmask = 0;
+        for (int i = 0; i < plugin.output.fmt.channels; i++) {
+            plugin.output.fmt.channelmask |= (1<<i);
         }
     }
+    ca_update_latency ();
     deadbeef->mutex_unlock (mutex);
 
     return 0;
@@ -714,12 +756,13 @@ ca_plugin_stop (void) {
     return 0;
 }
 
-static DB_output_t plugin = {
+static ddb_coreaudio_output_t plugin = {
+    .output = {
     DDB_PLUGIN_SET_API_VERSION
     .plugin.version_major = 2,
     .plugin.version_minor = 0,
     .plugin.type = DB_PLUGIN_OUTPUT,
-    .plugin.flags = DDB_PLUGIN_FLAG_LOGGING,
+    .plugin.flags = DDB_PLUGIN_FLAG_LOGGING | DDB_COREAUDIO_FLAG_HAS_LATENCY,
     .plugin.id = "coreaudio",
     .plugin.name = "CoreAudio",
     .plugin.descr = "CoreAudio output plugin",
@@ -758,10 +801,11 @@ static DB_output_t plugin = {
     .enum_soundcards = ca_enum_soundcards,
     .plugin.start = ca_plugin_start,
     .plugin.stop = ca_plugin_stop,
+    },
 };
 
 DB_plugin_t *
 coreaudio_load (DB_functions_t *api) {
     deadbeef = api;
-    return DB_PLUGIN (&plugin);
+    return DB_PLUGIN (&plugin.output);
 }

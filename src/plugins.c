@@ -1677,6 +1677,11 @@ plug_get_output (void) {
     return &_output_proxy;
 }
 
+DB_output_t *
+plug_get_output_plugin (void) {
+    return output_plugin;
+}
+
 void
 plug_set_output (DB_output_t *out) {
     output_plugin = out;
