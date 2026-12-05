@@ -1,10 +1,13 @@
 # First-party vs third-party code
 
 Treat as **third-party (don't restyle or refactor; make only minimal, targeted fixes when really required)**:
-- Everything in `external/` (`googletest`, `jansson`, `mp4p`, `apbuild`, `ddb_output_pw`, `ddb_dsp_libretro`, `libsidplayfp`,
-  `wcwidth`). Submodules are listed in `.gitmodules`; changes there belong in their own repos.
-  `external/libsidplayfp` is DeaDBeeF's fork (used by `plugins/sid`), with nested submodules (`resid`, `exsid-driver`);
-  mark DeaDBeeF changes in it with `+deadbeef` comments.
+- Everything in `external/` (`googletest`, `jansson`, `mp4p`, `apbuild`, `ddb_output_pw`, `ddb_dsp_libretro`,
+  `libresidfp`, `libsidplayfp`, `wcwidth`). Submodules are listed in `.gitmodules`; changes there belong in their
+  own repos. `external/libsidplayfp` is DeaDBeeF's fork (used by `plugins/sid`), with nested submodules (`exsid-driver`,
+  `usbsid-driver`; neither is built by DeaDBeeF). `external/libresidfp` is DeaDBeeF's fork of the reSIDfp engine used
+  by the libsidplayfp residfp builder in `plugins/sid`. Mark DeaDBeeF changes in both with `+deadbeef` comments.
+  Both forks also commit generated files (assembled `.bin` files, headers generated from `.in` templates), so that the
+  builds don't need `xa` or the libraries' `configure`; regenerate them when updating to a new upstream version.
 - `osx/deps/` (submodule), `static-deps/` (downloaded prebuilt libs).
 - `src/md5/`, `src/ConvertUTF/`.
 - Library subdirectories bundled inside plugins (the complete list of tracked third-party subfolders under `plugins/`):
