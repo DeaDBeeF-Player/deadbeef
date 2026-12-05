@@ -98,3 +98,4 @@ build/
 dist/
 testbuild/
 .DS_Store
+/docs/plans/
