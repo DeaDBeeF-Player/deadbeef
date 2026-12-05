@@ -1,0 +1,102 @@
+# Coding guidelines
+
+## Coding style (1st-party code)
+
+`.clang-format` at the root describes the style. Match the surrounding code, and don't reformat lines you aren't changing.
+
+C / C++ / Obj-C common:
+- 4-space indentation, no tabs, 120-column limit.
+- K&R braces on the same line (functions too), `else` on a **new line** after `}`:
+  ```c
+  if (x) {
+      ...
+  }
+  else {
+      ...
+  }
+  ```
+- Always use braces, even for one-line bodies. No single-line `if`/loops/functions.
+- A space before the opening paren in C function calls and declarations: `foo (a, b)`, `sizeof (x)`, `if (`, `for (`.
+  (Older/newer code is sometimes inconsistent; follow the file you're in.)
+  Exception: gettext macros are always written without the space: `_("text")`, never `_ ("text")`, even though
+  older code in the file may use the latter.
+- Return type on its own line for top-level C function definitions and prototypes:
+  ```c
+  static int
+  pnull_play (void) {
+  ```
+- Pointer star binds to the name: `char *s`.
+- Preprocessor indent after hash: `#    define`.
+- Names are `snake_case` for C functions, variables, and types; public API types use `ddb_`/`DB_` prefixes
+  (`ddb_playItem_t`, `DB_functions_t`). Static helpers inside a plugin take the plugin prefix.
+- Prefer `static` for file-local symbols. Plugins access the core via a global `static DB_functions_t *deadbeef;`
+  (cocoaui: `extern DB_functions_t *deadbeef;`) and expose a `<name>_load (DB_functions_t *api)` entry point.
+- Debug tracing: the `//#define trace(...) { fprintf(stderr, __VA_ARGS__); }` / `#define trace(fmt,...)` pattern,
+  or `deadbeef->log_detailed` / `deadbeef->log`.
+- Memory/refcounting: playlist items and playlists are refcounted (`pl_item_ref`/`pl_item_unref`,
+  `plt_ref`/`plt_unref`). Every get/alloc must be balanced. Use `pl_lock`/`pl_unlock` around playlist traversal.
+  Metadata strings come from the metacache (`metacache_add_string`/`metacache_remove_string`) where applicable.
+- C code should stay portable (Linux/macOS/Windows via mingw). Guard platform code with `#ifdef __APPLE__`,
+  `#ifdef __linux__`, `#ifdef _WIN32`.
+- Every new 1st-party source file (C, C++, Obj-C, headers, ...) must contain the license header block from
+  `shortlicense.zlib` in the repo root, copied verbatim, and it is the only file header: remove the default Xcode-template header
+  (`//  File.m`, `//  Created by ...`) from new files. Plugins may be GPL/LGPL; check the plugin's `COPYING` and match the neighbors.
+
+Objective-C (cocoaui):
+- Existing files have the Xcode-template file header (`//  File.m`, `//  DeaDBeeF`, `//  Created by ...`, `//  Copyright © YEAR Oleksiy Yakovenko. All rights reserved.`); new files use the zlib license header instead (see above).
+- `#import` for Obj-C headers, ARC, `@property (nonatomic)` with class extensions for private state.
+- Method braces are usually on the same line: `- (void)foo {`. Early-return guard style (`if (!self) { return nil; }`).
+- UI is built from XIBs in `plugins/cocoaui/XIB` or next to their controllers; controllers are `*ViewController` /
+  `*WindowController`.
+- Cocoa-specific C helpers that need to be shared use `.c` files (e.g. `keyboard_shortcuts.c`), so they stay unit-testable.
+
+GTK UI: user-visible strings are wrapped in `_("...")` for gettext.
+
+## Adding and removing source files
+
+When adding or removing source files, update **every** relevant build system: the
+`Makefile.am` of that dir, `premake5.lua`, and the Xcode project (use the Xcode tools to add files to targets).
+Every file added to the Xcode project must be inserted at its alphabetically sorted position within its group (and
+within the target's build phases), not appended at the end.
+
+## Tests and building
+
+- macOS: use the Xcode `BuildProject` tool on `osx/deadbeef.xcodeproj`. The main scheme is `deadbeef`, and its test
+  action runs the unit tests (`Tests` scheme). Other schemes: `Integration Tests`, `ddbcore`, `googletest`,
+  `DeaDBeeF GTK2/GTK3`. CI equivalent:
+  `xcodebuild test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release`.
+- Builds are fast (incremental builds often take only a few seconds), because the project is almost entirely C and
+  Objective-C, with no Swift and very little C++. A build that finishes in 1-2 seconds is normal, not a sign that it
+  was skipped or is broken.
+- Linux unit tests: `make -f Tests.mk` (GoogleTest, output in `testbuild/`).
+- Unit tests are mostly GoogleTest (`TEST(SuiteName, case_name_expectation)`, e.g. `read_wrap_success`) in
+  `Tests/*Tests.cpp`. They use the fake plugins `Tests/fakein.c`/`fakeout.c` and the bootstrap in `testbootstrap.c`.
+  Add new test files to both `Tests.mk` and the Xcode `Tests` target.
+- Xcode runs GoogleTest cases through `Tests/GoogleTestRunner/GTMGoogleTestRunner.mm`, which registers them with XCTest
+  at runtime, so Xcode sees all of them as a single `GTMGoogleTestRunner` item. There is no way to execute individual
+  GoogleTest cases or suites through Xcode or `xcodebuild` (`-only-testing` on a case or suite name runs 0 tests);
+  only the whole `GTMGoogleTestRunner` class can be run. XCTest-based tests (`*.m`, `*.mm`) are not affected.
+- Prefer adding a regression test in `Tests/` for core and parser fixes (junklib, cueutil, tf, playlist, m3u, mp3parser, ...).
+
+## Git conventions
+
+- Commit subject: `<area>: <lowercase summary>`, where the area is a plugin or core module name (`junklib:`, `cocoaui:`,
+  `gtkui:`, `mp4:`, `osx:`, `build:`, `streamer:`). Append `(fixes #NNNN)` when closing an issue. Short single-line subjects.
+- The default branch is `master`. Big changes should be discussed first (see `CONTRIBUTING.md`).
+- Don't commit generated autotools output, `testbuild/`, `.DS_Store`, or vim `*.un~` files.
+
+## Writing the ChangeLog
+
+The `ChangeLog` file has one `version X.Y.Z` section per release, with tab-indented one-line entries, `Fixed:` entries
+first and then `Added:` entries. To generate a section, read all commits from the previous release tag to `HEAD`
+(`git log --format='%an | %s' <tag>..HEAD`) and follow these rules:
+
+- One line per entry. Group commits that work on the same feature or bug into a single entry.
+- Within `Fixed:` and `Added:` groups, order entries chronologically, oldest first.
+- Skip internal developer changes: `CLAUDE.md`, CI, build system and dependency updates (googletest, ffmpeg, ...),
+  compiler/IDE compatibility fixes, refactorings, and test-only changes.
+- Skip commits that only backport a feature to cocoaui. A real bug fix inside such a commit still gets an entry.
+- Mention the UI in the entry text without parentheses (`... in GTKUI`, `... in CocoaUI`). If a feature ends up in both
+  UIs, write a single entry and don't mention either UI.
+- Credit the commit author in parentheses at the end of the entry (`(Nick Shaforostoff)`). Don't credit commits authored
+  by the project owner (Oleksiy Yakovenko). If the author isn't clear from the commit, don't guess.
