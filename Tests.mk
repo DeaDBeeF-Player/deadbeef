@@ -48,6 +48,7 @@ TEST_C_SOURCES=$(wildcard \
 	plugins/mp3/*.c \
 	plugins/nullout/*.c \
 	plugins/shellexec/*.c \
+	plugins/sid/sldb.c \
 	plugins/vfs_curl/*.c \
 	shared/*.c \
 	shared/analyzer/*.c \
@@ -80,7 +81,7 @@ GOOGLE_TEST_OBJS:=$(addprefix $(BUILD)/,$(notdir $(patsubst %.cc,%.o,$(GOOGLE_TE
 
 VPATH=src \
 	$(addprefix src/,scriptable ConvertUTF md5 metadata undo) \
-	$(addprefix plugins/,libparser m3u mp3 nullout shellexec vfs_curl) \
+	$(addprefix plugins/,libparser m3u mp3 nullout shellexec sid vfs_curl) \
 	$(addprefix external/,mp4p/src wcwidth googletest/googletest/src) \
 	shared \
 	shared/analyzer \

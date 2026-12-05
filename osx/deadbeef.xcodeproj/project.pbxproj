@@ -1011,6 +1011,8 @@
 		2D4985801D5CF13F00E4D985 /* LogWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D49857E1D5CF13F00E4D985 /* LogWindowController.m */; };
 		2D4A9468223EFC6700199551 /* CoreAudioTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D4A9467223EFC6700199551 /* CoreAudioTests.m */; };
 		2D5121C61B01DEFD009F6410 /* sort.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D642EAD1AE9152E00FC1F7B /* sort.c */; };
+		2D51DB1430F0000100A0B0C0 /* sldb.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB1230F0000100A0B0C0 /* sldb.c */; };
+		2D51DB1630F0000100A0B0C0 /* SidSongLengthsTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */; };
 		2D524C091B245AE00018C4FA /* DdbTitleFormattingHelpButton.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D524C071B245AE00018C4FA /* DdbTitleFormattingHelpButton.h */; };
 		2D524C0A1B245AE00018C4FA /* DdbTitleFormattingHelpButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D524C081B245AE00018C4FA /* DdbTitleFormattingHelpButton.m */; };
 		2D54915722B1711E000FE7E3 /* HelpWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D54915522B1711E000FE7E3 /* HelpWindowController.h */; };
@@ -5702,6 +5704,9 @@
 		2D49857E1D5CF13F00E4D985 /* LogWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LogWindowController.m; sourceTree = "<group>"; };
 		2D4A9467223EFC6700199551 /* CoreAudioTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CoreAudioTests.m; sourceTree = "<group>"; };
 		2D4BEAEB1CA49EEC007ADB0A /* libcurl.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libcurl.tbd; path = usr/lib/libcurl.tbd; sourceTree = SDKROOT; };
+		2D51DB1230F0000100A0B0C0 /* sldb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sldb.c; sourceTree = "<group>"; };
+		2D51DB1330F0000100A0B0C0 /* sldb.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = sldb.h; sourceTree = "<group>"; };
+		2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SidSongLengthsTests.cpp; sourceTree = "<group>"; };
 		2D524C071B245AE00018C4FA /* DdbTitleFormattingHelpButton.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DdbTitleFormattingHelpButton.h; sourceTree = "<group>"; };
 		2D524C081B245AE00018C4FA /* DdbTitleFormattingHelpButton.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DdbTitleFormattingHelpButton.m; sourceTree = "<group>"; };
 		2D54915522B1711E000FE7E3 /* HelpWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HelpWindowController.h; sourceTree = "<group>"; };
@@ -9687,6 +9692,16 @@
 			path = Utility;
 			sourceTree = "<group>";
 		};
+		2D51DB1130F0000100A0B0C0 /* sid */ = {
+			isa = PBXGroup;
+			children = (
+				2D51DB1230F0000100A0B0C0 /* sldb.c */,
+				2D51DB1330F0000100A0B0C0 /* sldb.h */,
+			);
+			name = sid;
+			path = plugins/sid;
+			sourceTree = "<group>";
+		};
 		2D5423B51DCB38BC00ACBDEB /* mono2stereo */ = {
 			isa = PBXGroup;
 			children = (
@@ -11637,6 +11652,7 @@
 				2DA21F4C298680990077BD4C /* RingBufTests.cpp */,
 				2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */,
 				2DA04EF123B6A81A0070AC01 /* ShellexecTests.cpp */,
+				2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */,
 				2DA66EC71EDF4EF800E20989 /* StreamerTests.cpp */,
 				2D0F90C11CCFF094003FA197 /* TaggingTests.mm */,
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
@@ -12810,6 +12826,7 @@
 				2DA04E9223B6A4370070AC01 /* shellexec */,
 				2DA04EA123B6A49A0070AC01 /* shellexecui */,
 				07765D8D1C27A13A00F5F4BC /* shn */,
+				2D51DB1130F0000100A0B0C0 /* sid */,
 				2D05A8351B4BE5C4004C913D /* sndfile */,
 				2D00F2552434DE87000FC130 /* soundtouch */,
 				2DF16CAB1DCB62B6007D7F05 /* supereq */,
@@ -18300,6 +18317,7 @@
 				2D0F90C21CCFF094003FA197 /* TaggingTests.mm in Sources */,
 				2DA66ECE1EDF501000E20989 /* fakein.c in Sources */,
 				2DA04EF823B6AAA40070AC01 /* shellexecutil.c in Sources */,
+				2D51DB1430F0000100A0B0C0 /* sldb.c in Sources */,
 				2D78C5632756919300F96F9D /* medialib.c in Sources */,
 				2D78C55F27568F8600F96F9D /* medialibtree.c in Sources */,
 				2D25569E2E47681D00DA3757 /* scriptable_dsp.c in Sources */,
@@ -18323,6 +18341,7 @@
 				2D7F38031B2858AC00692A7B /* JunklibTests.cpp in Sources */,
 				4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */,
 				2DA04EF223B6A81A0070AC01 /* ShellexecTests.cpp in Sources */,
+				2D51DB1630F0000100A0B0C0 /* SidSongLengthsTests.cpp in Sources */,
 				4DC416FE2180919D0056133E /* PlaylistTests.cpp in Sources */,
 				2D78C56027568FA100F96F9D /* medialibscanner.c in Sources */,
 			);
