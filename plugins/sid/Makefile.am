@@ -10,7 +10,7 @@ EXTRA_DIST = \
 
 if HAVE_SID
 pkglib_LTLIBRARIES = sid.la
-sid_la_SOURCES = plugin.c csid.cpp csid.h\
+sid_la_SOURCES = plugin.c csid.cpp csid.h sldb.c sldb.h\
     $(sidpath)/Event.h\
     $(sidpath)/EventCallback.h\
     $(sidpath)/EventScheduler.cpp\

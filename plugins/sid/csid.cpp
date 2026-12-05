@@ -35,6 +35,7 @@
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/strdupa.h>
 #include "csid.h"
+#include "sldb.h"
 
 extern DB_decoder_t sid_plugin;
 
@@ -64,23 +65,7 @@ typedef struct {
 // Must stay well below 20 ms, since the SID emulations allocate 20 ms sample buffers.
 #define CSID_CHUNK_CYCLES 5000
 
-// NOTE: we know that current SLDB is larger than that, but we want the code to go into realloc path
-#define SLDB_PREALLOC_ITEMS 50000
-#define SLDB_PREALLOC_LENGTHS SLDB_PREALLOC_ITEMS
-typedef struct {
-    uint8_t digest[16];
-    size_t lengths_offset;
-    uint16_t subsongs;
-} sldb_item_t;
-
-static sldb_item_t *sldb;
-static size_t sldb_allocated_size;
-static size_t sldb_count;
-
-static uint16_t *sldb_lengths;
-static size_t sldb_lengths_allocated_size;
-static size_t sldb_lengths_count;
-
+static sldb_t *sldb;
 static int sldb_loaded;
 static int sldb_disable;
 static int sldb_legacy;
@@ -106,203 +91,16 @@ sldb_load()
     }
     sldb_loaded = 1;
 
-    const char *ext = conf_hvsc_path + strlen (conf_hvsc_path) - 4;
-    if (!strcmp (ext, ".txt")) {
-        sldb_legacy = 1;
-    }
+    size_t pathlen = strlen (conf_hvsc_path);
+    sldb_legacy = pathlen >= 4 && !strcmp (conf_hvsc_path + pathlen - 4, ".txt");
 
-    const char *fname = conf_hvsc_path;
-    FILE *fp = fopen (fname, "r");
-    if (!fp) {
-        trace ("sid: failed to open file %s\n", fname);
-        sldb_disable = 1;
+    sldb = sldb_load_path (conf_hvsc_path);
+    sldb_disable = 1;
+    if (!sldb) {
+        trace ("sid: failed to load song length database %s\n", conf_hvsc_path);
         return;
     }
-    char str[1024];
-
-    int line = 1;
-    if (fgets (str, 1024, fp) != str) {
-        goto fail; // eof
-    }
-    if (strncmp (str, "[Database]", 10)) {
-        goto fail; // bad format
-    }
-
-    if (!sldb) {
-        sldb = (sldb_item_t *)calloc (SLDB_PREALLOC_ITEMS, sizeof(sldb_item_t));
-        sldb_allocated_size = SLDB_PREALLOC_ITEMS;
-        sldb_lengths = (uint16_t *)calloc (SLDB_PREALLOC_LENGTHS, sizeof (uint16_t));
-        sldb_lengths_allocated_size = SLDB_PREALLOC_LENGTHS;
-    }
-    while (fgets (str, 1024, fp) == str) {
-        if (sldb_count >= sldb_allocated_size) {
-            sldb_allocated_size += 10000;
-            sldb = (sldb_item_t *)realloc (sldb, sldb_allocated_size * sizeof (sldb_item_t));
-        }
-        line++;
-        if (str[0] == ';') {
-//            trace ("reading songlength for %s", str);
-            continue; // comment
-        }
-        // read/validate md5
-        const char *p = str;
-        uint8_t digest[16];
-        int sz = 0;
-        char byte[3];
-        while (*p && sz < 16) {
-            byte[0] = tolower (*p);
-            if (!((byte[0] >= '0' && byte[0] <= '9') || (byte[0] >= 'a' && byte[0] <= 'f'))) {
-                trace ("invalid byte 0 in md5: %c\n", byte[0]);
-                break;
-            }
-            p++;
-            if (!(*p)) {
-                break;
-            }
-            byte[1] = tolower (*p);
-            if (!((byte[1] >= '0' && byte[1] <= '9') || (byte[1] >= 'a' && byte[1] <= 'f'))) {
-                trace ("invalid byte 1 in md5: %c\n", byte[1]);
-                break;
-            }
-            byte[2] = 0;
-            p++;
-
-            // convert from ascii hex to uint8_t
-            if (byte[1] < 'a') {
-                digest[sz] = byte[1] - '0';
-            }
-            else {
-                digest[sz] = byte[1] - 'a' + 10;
-            }
-            if (byte[0] < 'a') {
-                digest[sz] |= (byte[0] - '0') << 4;
-            }
-            else {
-                digest[sz] |= (byte[0] - 'a' + 10) << 4;
-            }
-            sz++;
-        }
-        if (sz < 16) {
-            trace ("bad md5 (sz=%d, line=%d)\n", sz, line);
-            continue; // bad song md5
-        }
-        // check '=' sign
-        if (*p != '=') {
-            continue; // no '=' sign
-        }
-        p++;
-        if (!(*p)) {
-            continue; // unexpected eol
-        }
-
-        memcpy (sldb[sldb_count].digest, digest, 16);
-        sldb[sldb_count].lengths_offset = sldb_lengths_count;
-
-        while (*p >= ' ') {
-            // read subsong lengths until eol
-            char timestamp[7]; // up to MMM:SS
-            sz = 0;
-            while (*p > ' ' && *p != '(' && sz < 7) {
-                timestamp[sz++] = *p;
-                p++;
-            }
-            if (sz < 4 || (sz == 6 && *p > ' ' && *p != '(')) {
-                break; // bad timestamp
-            }
-            timestamp[sz] = 0;
-            // check for unknown time
-            int16_t time = -1;
-            if (!strcmp (timestamp, "-:--")) {
-                time = -1;
-            }
-            else {
-                // parse timestamp
-                const char *colon = strchr (timestamp, ':');
-                if (!colon) {
-                    break; // bad timestamp
-                }
-                // minute
-                char minute[4];
-                strncpy (minute, timestamp, colon-timestamp);
-                minute[colon-timestamp] = 0;
-                // second
-                char second[3];
-                strncpy (second, colon+1, 3);
-                //trace ("subsong %d, time %s:%s\n", subsong, minute, second);
-                time = atoi (minute) * 60 + atoi (second);
-            }
-
-            if (sldb_lengths_count >= sldb_lengths_allocated_size) {
-                sldb_lengths_allocated_size += 10000;
-                sldb_lengths = (uint16_t *)realloc (sldb_lengths, sizeof (uint16_t) * sldb_lengths_allocated_size);
-            }
-
-            sldb_lengths[sldb_lengths_count++] = time;
-            sldb[sldb_count].subsongs++;
-
-            // prepare for next timestamp
-            if (*p == '(') {
-                // skip until next whitespace
-                while (*p > ' ') {
-                    p++;
-                }
-            }
-            if (*p < ' ') {
-                break; // eol
-            }
-            // skip white spaces
-            while (*p == ' ') {
-                p++;
-            }
-            if (*p < ' ') {
-                break; // eol
-            }
-        }
-        sldb_count++;
-    }
-
-fail:
-    sldb_disable = 1;
-    fclose (fp);
-    trace ("HVSC sldb loaded %d songs, %d subsongs total\n", sldb->sldb_size, sldb->sldb_poolmark);
-}
-
-// Convert a 32-character hex md5 string to a 16-byte binary digest. Returns 0 on success, -1 on invalid input.
-static int
-sldb_hex_to_digest (const char *hex, uint8_t *digest) {
-    for (int i = 0; i < 16; i++) {
-        int byte = 0;
-        for (int j = 0; j < 2; j++) {
-            char c = tolower (hex[i * 2 + j]);
-            int nibble;
-            if (c >= '0' && c <= '9') {
-                nibble = c - '0';
-            }
-            else if (c >= 'a' && c <= 'f') {
-                nibble = c - 'a' + 10;
-            }
-            else {
-                return -1;
-            }
-            byte = (byte << 4) | nibble;
-        }
-        digest[i] = (uint8_t)byte;
-    }
-    return 0;
-}
-
-static int
-sldb_find (const uint8_t *digest) {
-    if (!sldb) {
-        trace ("sldb not loaded\n");
-        return -1;
-    }
-    for (int i = 0; i < sldb_count; i++) {
-        if (!memcmp (digest, sldb[i].digest, 16)) {
-            return i;
-        }
-    }
-    return -1;
+    trace ("HVSC sldb loaded %d songs, %d subsongs total\n", (int)sldb->count, (int)sldb->lengths_count);
 }
 
 DB_fileinfo_t *
@@ -614,7 +412,7 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
         const char *res = sldb_legacy ? tune->createMD5 (md5_hex) : tune->createMD5New (md5_hex);
         uint8_t sig[16];
         if (res && !sldb_hex_to_digest (res, sig)) {
-            song = sldb_find (sig);
+            song = sldb_find (sldb, sig);
         }
     }
 
@@ -661,11 +459,9 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
             }
 
             float length = deadbeef->conf_get_float ("sid.defaultlength", 180);
-            if (sldb_loaded && song >= 0 && s < sldb[song].subsongs) {
-                uint16_t l = sldb_lengths[sldb[song].lengths_offset+s];
-                if (l >= 0) {
-                    length = l;
-                }
+            int32_t length_ms = sldb_get_length_ms (sldb, song, s);
+            if (length_ms != SLDB_LENGTH_UNKNOWN) {
+                length = length_ms / 1000.0f;
             }
             deadbeef->plt_set_item_duration (plt, it, length);
             deadbeef->pl_add_meta (it, ":FILETYPE", "SID");
@@ -680,16 +476,11 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
 }
 
 static void
-sldb_free (void) {
-    free (sldb);
+csid_sldb_free (void) {
+    sldb_free (sldb);
     sldb = NULL;
-    sldb_allocated_size = 0;
-    sldb_count = 0;
-    free (sldb_lengths);
-    sldb_lengths = NULL;
-    sldb_lengths_allocated_size = 0;
-    sldb_lengths_count = 0;
     sldb_loaded = 0;
+    sldb_legacy = 0;
 }
 
 static int
@@ -701,7 +492,7 @@ sid_configchanged (void) {
     }
 
     // pick up new sldb filename in case it was changed
-    sldb_free ();
+    csid_sldb_free ();
 
     return 0;
 }
@@ -724,7 +515,7 @@ csid_start (void) {
 
 int
 csid_stop (void) {
-    sldb_free();
+    csid_sldb_free ();
     return 0;
 }
 
