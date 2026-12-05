@@ -24,6 +24,17 @@
 #ifndef coreaudio_h
 #define coreaudio_h
 
-#define DDB_COREAUDIO_FLAG_AIRPLAY 0x00010000
+#include <deadbeef/deadbeef.h>
+
+// Set in plugin.flags of the CoreAudio output plugin: the plugin is a ddb_coreaudio_output_t.
+#define DDB_COREAUDIO_FLAG_HAS_LATENCY 0x00010000
+
+typedef struct {
+    DB_output_t output; // must be first
+    // Output latency in milliseconds, as reported by the device (device latency + safety offset + stream latency).
+    // Used to delay the visualization data, to keep it in sync with the audio, e.g. on AirPlay.
+    // Written by the plugin, read by the streamer from the audio thread.
+    _Atomic int latency_ms;
+} ddb_coreaudio_output_t;
 
 #endif /* coreaudio_h */

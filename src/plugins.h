@@ -107,6 +107,11 @@ plug_activate (DB_plugin_t *plug, int activate);
 DB_output_t *
 plug_get_output (void);
 
+// Returns the current output plugin itself, not the proxy returned by plug_get_output.
+// Use it to access plugin-specific data beyond DB_output_t.
+DB_output_t *
+plug_get_output_plugin (void);
+
 int
 plug_reinit_sound (void);
 

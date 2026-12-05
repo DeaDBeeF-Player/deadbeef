@@ -62,6 +62,8 @@
 #include "fft.h"
 #ifdef __APPLE__
 #    include "coreaudio.h"
+// How much already played audio to keep in the output buffer, to delay the visualization by the output latency
+#    define OUTPUT_LATENCY_HISTORY_MS 3000
 #endif
 
 #ifdef trace
@@ -2437,8 +2439,8 @@ _output_ringbuf_setup (const ddb_waveformat_t *fmt) {
     size_t size = (size_t)(16384 * 1.5 * MAX_DSP_RATIO);
     size_t latency = 0;
 #ifdef __APPLE__
-    // add 3 seconds of history for airplay latency / visualization compensation
-    latency = 3 * fmt->channels * fmt->samplerate * fmt->bps / 8;
+    // add history for output latency / visualization compensation
+    latency = (size_t)OUTPUT_LATENCY_HISTORY_MS * fmt->samplerate / 1000 * fmt->channels * fmt->bps / 8;
 #endif
     size += latency;
 
@@ -2559,9 +2561,20 @@ streamer_read (char *bytes, int size) {
     size_t offset = 0;
 
 #    ifdef __APPLE__
-    const int AIRPLAY_LATENCY = 2;
-    if (output->plugin.flags & DDB_COREAUDIO_FLAG_AIRPLAY) {
-        offset = AIRPLAY_LATENCY * output->fmt.samplerate * output->fmt.channels * output->fmt.bps / 8;
+    // Delay the visualization data by the output latency reported by the device (e.g. AirPlay on older macOS)
+    // Note: output is a proxy, which only has the DB_output_t fields, so the latency is read from the plugin itself.
+    // The flag bit is not reserved in the plugin API, and another plugin could set it:
+    // check the plugin id too, before treating the plugin as ddb_coreaudio_output_t.
+    DB_output_t *output_plugin = plug_get_output_plugin ();
+    if (output_plugin != NULL && (output_plugin->plugin.flags & DDB_COREAUDIO_FLAG_HAS_LATENCY)
+        && output_plugin->plugin.id != NULL && !strcmp (output_plugin->plugin.id, "coreaudio")) {
+        int latency_ms = ((ddb_coreaudio_output_t *)output_plugin)->latency_ms;
+        if (latency_ms > OUTPUT_LATENCY_HISTORY_MS) {
+            latency_ms = OUTPUT_LATENCY_HISTORY_MS;
+        }
+        if (latency_ms > 0) {
+            offset = (size_t)latency_ms * output->fmt.samplerate / 1000 * ss;
+        }
     }
 #    endif
     ringbuf_read_keep_offset (&_output_ringbuf, _viz_read_buffer.buffer, viz_bytes, -offset);
