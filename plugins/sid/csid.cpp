@@ -28,7 +28,7 @@
 #include "sidplayfp/SidTune.h"
 #include "sidplayfp/SidTuneInfo.h"
 #include "builders/residfp-builder/residfp.h"
-#include "builders/resid-builder/resid.h"
+#include "builders/sidlite-builder/sidlite.h"
 //#include "md5.h"
 // #include "sidplay/sidendian.h"
 
@@ -49,12 +49,20 @@ DB_functions_t *deadbeef;
 typedef struct {
     DB_fileinfo_t info;
     sidplayfp *sidplay;
-    sidbuilder *builder; // ReSIDfpBuilder or ReSIDBuilder, according to sid.engine
+    sidbuilder *builder; // ReSIDfpBuilder or SIDLiteBuilder, according to sid.engine
     SidTune *tune;
     float duration; // of the current song
     int chip_voices;
     int rawsignal;
+    short *mixbuf; // output of sidplayfp::mix, which wasn't returned by csid_read yet
+    int mixbuf_size; // capacity, in samples (shorts)
+    int mixbuf_pos; // read position, in bytes
+    int mixbuf_avail; // number of valid bytes
 } sid_info_t;
+
+// Number of CPU cycles to emulate per sidplayfp::play call: ~5 ms at ~1 MHz.
+// Must stay well below 20 ms, since the SID emulations allocate 20 ms sample buffers.
+#define CSID_CHUNK_CYCLES 5000
 
 // NOTE: we know that current SLDB is larger than that, but we want the code to go into realloc path
 #define SLDB_PREALLOC_ITEMS 50000
@@ -320,13 +328,33 @@ csid_mute_voices (sid_info_t *info, int force) {
     }
     info->chip_voices = chip_voices;
 
-    const unsigned int maxsids = info->sidplay->info ().maxsids ();
-    for (unsigned int k = 0; k < maxsids; k++) {
+    const unsigned int nsids = info->sidplay->installedSIDs ();
+    for (unsigned int k = 0; k < nsids; k++) {
         for (unsigned int i = 0; i < 3; i++) {
             // NOTE: contrary to its documentation, sidplayfp::mute mutes the voice when the last argument is true
+            // (still the case in libsidplayfp 3.1.2: it sets sidemu::isMuted[voice] to the argument)
             info->sidplay->mute (k, i, (chip_voices & (1 << i)) == 0);
         }
     }
+}
+
+// Load the tune into the player, and set up the per-chip state, which the load resets:
+// the mixer, the filters, and the voice mutes.
+static int
+csid_load_tune (sid_info_t *info) {
+    if (!info->sidplay->load (info->tune)) {
+        deadbeef->log_detailed (&sid_plugin.plugin, 0, "sid: failed to load tune: %s\n", info->sidplay->error ());
+        return -1;
+    }
+    info->sidplay->initMixer (info->info.fmt.channels == 2);
+    const unsigned int nsids = info->sidplay->installedSIDs ();
+    for (unsigned int k = 0; k < nsids; k++) {
+        info->sidplay->filter (k, true);
+    }
+    csid_mute_voices (info, 1);
+    info->mixbuf_pos = 0;
+    info->mixbuf_avail = 0;
+    return 0;
 }
 
 int
@@ -344,19 +372,23 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     }
     deadbeef->fclose (fp);
 
+    int samplerate = deadbeef->conf_get_int ("sid.samplerate", 44100);
+
     info->sidplay = new sidplayfp;
-    // 0: reSIDfp (accurate, slower), 1: reSID (faster, less accurate)
-    const int is_resid = deadbeef->conf_get_int ("sid.engine", 0) == 1;
-    if (is_resid) {
-        info->builder = new ReSIDBuilder ("reSID");
+    // 0: reSIDfp (accurate, slower), 1: SIDLite (faster, less accurate)
+    int is_sidlite = deadbeef->conf_get_int ("sid.engine", 0) == 1;
+    if (is_sidlite && (samplerate < 8000 || samplerate > 48000)) {
+        // SIDLite only supports 8000-48000 Hz, and doesn't report the error
+        deadbeef->log_detailed (&sid_plugin.plugin, 0, "sid: SIDLite doesn't support samplerate %d, using reSIDfp\n", samplerate);
+        is_sidlite = 0;
+    }
+    if (is_sidlite) {
+        info->builder = new SIDLiteBuilder ("SIDLite");
     }
     else {
         info->builder = new ReSIDfpBuilder ("reSIDfp");
     }
-    info->builder->create (info->sidplay->info ().maxsids());
-    info->builder->filter (true);
 
-    int samplerate = deadbeef->conf_get_int ("sid.samplerate", 44100);
     int bps = deadbeef->conf_get_int ("sid.bps", 16);
     if (bps != 16 && bps != 8) {
         bps = 16;
@@ -371,11 +403,6 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     SidConfig conf = info->sidplay->config();
     conf.frequency = samplerate;
     conf.samplingMethod = SidConfig::INTERPOLATE;
-    // For reSID, fast sampling selects SAMPLE_FAST, which clocks the chip in batches instead of every cycle,
-    // like the old sid plugin. reSIDfp ignores it.
-    conf.fastSampling = is_resid;
-
-    conf.playback = deadbeef->conf_get_int ("sid.mono", 0) ? SidConfig::MONO : SidConfig::STEREO;
 
     // 0 = Auto (use whatever the tune itself specifies, PAL if unknown), 1 = force PAL, 2 = force NTSC
     int clockmode = deadbeef->conf_get_int ("sid.clock", 0);
@@ -395,16 +422,30 @@ csid_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     }
 
     conf.sidEmulation = info->builder;
-    info->sidplay->config (conf);
-    info->sidplay->load (info->tune);
-    csid_mute_voices (info, 1);
+    if (!info->sidplay->config (conf)) {
+        deadbeef->log_detailed (&sid_plugin.plugin, 0, "sid: failed to configure the player: %s\n", info->sidplay->error ());
+        return -1;
+    }
 
     _info->plugin = &sid_plugin;
-    _info->fmt.channels = conf.playback == SidConfig::STEREO ? 2 : 1;
+    _info->fmt.channels = deadbeef->conf_get_int ("sid.mono", 0) ? 1 : 2;
     _info->fmt.bps = bps;
     _info->fmt.samplerate = conf.frequency;
     _info->fmt.channelmask = _info->fmt.channels == 1 ? DDB_SPEAKER_FRONT_LEFT : (DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT);
     _info->readpos = 0;
+
+    if (csid_load_tune (info) < 0) {
+        return -1;
+    }
+
+    // getBufSize is documented to return bytes, but actually returns samples*channels: use it as a count of shorts,
+    // which is the larger of the two, plus some slack for rounding.
+    int bufsize = info->sidplay->getBufSize (CSID_CHUNK_CYCLES);
+    if (bufsize <= 0) {
+        return -1;
+    }
+    info->mixbuf_size = bufsize + 4 * _info->fmt.channels;
+    info->mixbuf = (short *)malloc (info->mixbuf_size * sizeof (short));
 
     return 0;
 }
@@ -416,6 +457,7 @@ csid_free (DB_fileinfo_t *_info) {
         delete info->sidplay;
         delete info->builder;
         delete info->tune;
+        free (info->mixbuf);
         free (info);
     }
 }
@@ -429,48 +471,73 @@ csid_read (DB_fileinfo_t *_info, char *bytes, int size) {
 
     csid_mute_voices (info, 0);
 
-    int rd = info->sidplay->play ((short *)bytes, size/2);
+    // sidplayfp::play produces a variable number of samples per call, so the mixed output which doesn't fit
+    // into the requested size is kept in mixbuf for the next call.
+    int produced = 0;
+    while (produced < size) {
+        if (info->mixbuf_pos >= info->mixbuf_avail) {
+            int samples = info->sidplay->play (CSID_CHUNK_CYCLES);
+            if (samples < 0) {
+                deadbeef->log_detailed (&sid_plugin.plugin, 0, "sid: playback error: %s\n", info->sidplay->error ());
+                break;
+            }
+            // play() resets the chip buffers, so whatever doesn't fit into mixbuf would be dropped (not expected)
+            int maxsamples = info->mixbuf_size / _info->fmt.channels;
+            if (samples > maxsamples) {
+                trace ("sid: mix buffer overflow (%d > %d)\n", samples, maxsamples);
+                samples = maxsamples;
+            }
+            unsigned int mixed = info->sidplay->mix (info->mixbuf, (unsigned int)samples);
+            if (mixed == 0) {
+                break;
+            }
+            info->mixbuf_pos = 0;
+            info->mixbuf_avail = (int)(mixed * sizeof (short));
+        }
+        int n = min (size - produced, info->mixbuf_avail - info->mixbuf_pos);
+        memcpy (bytes + produced, (char *)info->mixbuf + info->mixbuf_pos, n);
+        info->mixbuf_pos += n;
+        produced += n;
+    }
 
     int samplesize = (_info->fmt.bps>>3) * _info->fmt.channels;
 
-    _info->readpos += rd * 2 / samplesize / (float)_info->fmt.samplerate;
+    _info->readpos += produced / samplesize / (float)_info->fmt.samplerate;
 
-    return size;
-
+    return produced;
 }
 
 int
 csid_seek (DB_fileinfo_t *_info, float time) {
     sid_info_t *info = (sid_info_t *)_info;
-    float t = time;
-    if (t < _info->readpos) {
+    if (time < _info->readpos) {
         // reinit
-        info->sidplay->load (info->tune);
-        csid_mute_voices (info, 1);
-    }
-    else {
-        t -= _info->readpos;
+        if (csid_load_tune (info) < 0) {
+            return -1;
+        }
     }
 
-    info->builder->filter (false);
-    info->sidplay->setIsMuted(true);
-    // sidplayfp::play counts 16-bit samples (one per channel), not bytes
-    int samples = (int)(t * _info->fmt.samplerate) * _info->fmt.channels;
-    const int buffer_size = 2048 * _info->fmt.channels;
-    short buffer[buffer_size];
+    // The emulation runs ahead of readpos by the contents of mixbuf, which is dropped.
+    info->mixbuf_pos = 0;
+    info->mixbuf_avail = 0;
+
+    // Run the emulation without mixing: play() resets the chip buffers on every call, so mix() can be skipped.
+    const unsigned int nsids = info->sidplay->installedSIDs ();
+    for (unsigned int k = 0; k < nsids; k++) {
+        info->sidplay->filter (k, false);
+    }
+    const uint_least32_t target_ms = (uint_least32_t)(time * 1000);
     int res = 0;
-    while (samples > 0) {
-        int n = min (samples, buffer_size);
-        int done = info->sidplay->play (buffer, n);
-        if (done < n) {
+    while (info->sidplay->timeMs () < target_ms) {
+        if (info->sidplay->play (CSID_CHUNK_CYCLES) < 0) {
             trace ("sid seek failure\n");
             res = -1;
             break;
         }
-        samples -= done;
     }
-    info->sidplay->setIsMuted(false);
-    info->builder->filter (true);
+    for (unsigned int k = 0; k < nsids; k++) {
+        info->sidplay->filter (k, true);
+    }
     if (res == 0) {
         _info->readpos = time;
     }

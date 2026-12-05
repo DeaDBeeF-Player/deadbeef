@@ -298,9 +298,10 @@
 		2DC6C88A295707C400A63CEB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
-				GCC_PREPROCESSOR_DEFINITIONS = "";
+				GCC_PREPROCESSOR_DEFINITIONS = HAVE_CXX17;
 				HEADER_SEARCH_PATHS = (
 					"\"$(SRCROOT)/../../external/libsidplayfp/src\"",
 					"$(SRCROOT)/../../include",
@@ -313,9 +314,10 @@
 		2DC6C88B295707C400A63CEB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
-				GCC_PREPROCESSOR_DEFINITIONS = "";
+				GCC_PREPROCESSOR_DEFINITIONS = HAVE_CXX17;
 				HEADER_SEARCH_PATHS = (
 					"\"$(SRCROOT)/../../external/libsidplayfp/src\"",
 					"$(SRCROOT)/../../include",

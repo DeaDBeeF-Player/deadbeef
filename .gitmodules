@@ -19,3 +19,6 @@
 [submodule "external/libsidplayfp"]
 	path = external/libsidplayfp
 	url = https://github.com/DeaDBeeF-Player/libsidplayfp.git
+[submodule "external/libresidfp"]
+	path = external/libresidfp
+	url = https://github.com/DeaDBeeF-Player/libresidfp.git

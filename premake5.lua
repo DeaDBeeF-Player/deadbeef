@@ -975,16 +975,22 @@ end
 
 if option ("plugin-sid") then
 project "sid"
-  cppdialect "C++11"
+  cppdialect "C++17"
   includedirs {
     "external/libsidplayfp/src",
-    "external/libsidplayfp/src/builders/residfp-builder/residfp",
-    "external/libsidplayfp/src/builders/resid-builder"
+    "external/libsidplayfp/src/sidtune",
+    "external/libsidplayfp/src/builders/residfp-builder",
+    "external/libresidfp/src"
   }
+  -- PACKAGE_NAME/PACKAGE_VERSION take precedence over the global PACKAGE/VERSION in SidInfoImpl.h
   defines {
-    "HAVE_CXX11",
-    "PACKAGE=\"libsidplayfp\"",
-    "PACKAGE_URL=\"\""
+    "HAVE_CXX17",
+    "HAVE_STRCASECMP=1",
+    "HAVE_STRNCASECMP=1",
+    "NDEBUG",
+    "PACKAGE_NAME=\"libsidplayfp\"",
+    "PACKAGE_VERSION=\"3.1.2\"",
+    "PACKAGE_URL=\"https://github.com/libsidplayfp/libsidplayfp/\""
   }
   files {
     "plugins/sid/*.c",
@@ -997,22 +1003,21 @@ project "sid"
     "external/libsidplayfp/src/sidplayfp/*.cpp",
     "external/libsidplayfp/src/sidtune/*.cpp",
     "external/libsidplayfp/src/utils/*.cpp",
-    "external/libsidplayfp/src/utils/MD5/*.cpp",
-    "external/libsidplayfp/src/utils/STILview/*.cpp",
-    "external/libsidplayfp/src/builders/resid-builder/*.cpp",
-    "external/libsidplayfp/src/builders/resid-builder/resid/*.cc",
     "external/libsidplayfp/src/builders/residfp-builder/*.cpp",
-    "external/libsidplayfp/src/builders/residfp-builder/residfp/*.cpp",
-    "external/libsidplayfp/src/builders/residfp-builder/residfp/*.cc",
-    "external/libsidplayfp/src/builders/residfp-builder/residfp/resample/*.cpp"
+    "external/libsidplayfp/src/builders/sidlite-builder/*.cpp",
+    "external/libsidplayfp/src/builders/sidlite-builder/sidlite/*.cpp",
+    "external/libresidfp/src/*.cpp",
+    "external/libresidfp/src/*.cc",
+    "external/libresidfp/src/resample/*.cpp",
+    "external/libresidfp/src/residfp/*.cpp"
   }
   removefiles {
-    -- superseded by filter8580new.cc (NEW_8580_FILTER)
-    "external/libsidplayfp/src/builders/resid-builder/resid/filter.cc",
     -- standalone test program
-    "external/libsidplayfp/src/builders/residfp-builder/residfp/resample/test.cpp"
+    "external/libresidfp/src/resample/test.cpp"
   }
-  links {"stdc++"}
+  links {"stdc++", "pthread"}
+  filter "platforms:Windows"
+    defines {"WIN32_LEAN_AND_MEAN"}
 end
 
 if option ("plugin-psf", "zlib") then

@@ -27,7 +27,7 @@ static const char settings_dlg[] =
     "property \"Default song length (sec)\" entry sid.defaultlength 180;\n"
     "property \"Mono synth\" checkbox sid.mono 0;\n"
     "property \"Clock speed\" select[3] sid.clock 0 Auto PAL NTSC;\n"
-    "property \"Emulation engine\" select[2] sid.engine 0 \"reSIDfp (accurate)\" \"reSID (faster)\";\n"
+    "property \"Emulation engine\" select[2] sid.engine 0 \"reSIDfp (accurate)\" \"SIDLite (faster)\";\n"
 ;
 
 // define plugin interface
