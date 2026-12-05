@@ -526,6 +526,8 @@ csid_seek (DB_fileinfo_t *_info, float time) {
     for (unsigned int k = 0; k < nsids; k++) {
         info->sidplay->filter (k, false);
     }
+    // Keep clocking the CPU(s), but skip the synthesizer (no-op with SIDLite)
+    info->sidplay->setIsMuted (true);
     const uint_least32_t target_ms = (uint_least32_t)(time * 1000);
     int res = 0;
     while (info->sidplay->timeMs () < target_ms) {
@@ -535,6 +537,7 @@ csid_seek (DB_fileinfo_t *_info, float time) {
             break;
         }
     }
+    info->sidplay->setIsMuted (false);
     for (unsigned int k = 0; k < nsids; k++) {
         info->sidplay->filter (k, true);
     }
