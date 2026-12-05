@@ -153,9 +153,18 @@
 		  </child>
 
 		  <child>
-		    <widget class="GtkMenuItem" id="playlist_save_as">
+		    <widget class="GtkMenuItem" id="playlist_save">
 		      <property name="visible">True</property>
 		      <property name="label" translatable="yes">Save playlist</property>
+		      <property name="use_underline">True</property>
+		      <signal name="activate" handler="on_playlist_save_activate" last_modification_time="Mon, 30 Nov 2026 12:00:00 GMT"/>
+		    </widget>
+		  </child>
+
+		  <child>
+		    <widget class="GtkMenuItem" id="playlist_save_as">
+		      <property name="visible">True</property>
+		      <property name="label" translatable="yes">Save playlist as...</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_playlist_save_as_activate" last_modification_time="Sun, 09 Aug 2009 19:04:52 GMT"/>
 		    </widget>

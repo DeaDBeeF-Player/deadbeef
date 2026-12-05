@@ -45,6 +45,7 @@ create_mainwin (void)
   GtkWidget *separatormenuitem1;
   GtkWidget *new_playlist1;
   GtkWidget *playlist_load;
+  GtkWidget *playlist_save;
   GtkWidget *playlist_save_as;
   GtkWidget *separator8;
   GtkWidget *quit;
@@ -188,7 +189,11 @@ create_mainwin (void)
   gtk_widget_show (playlist_load);
   gtk_container_add (GTK_CONTAINER (File_menu), playlist_load);
 
-  playlist_save_as = gtk_menu_item_new_with_mnemonic (_("Save playlist"));
+  playlist_save = gtk_menu_item_new_with_mnemonic (_("Save playlist"));
+  gtk_widget_show (playlist_save);
+  gtk_container_add (GTK_CONTAINER (File_menu), playlist_save);
+
+  playlist_save_as = gtk_menu_item_new_with_mnemonic (_("Save playlist as..."));
   gtk_widget_show (playlist_save_as);
   gtk_container_add (GTK_CONTAINER (File_menu), playlist_save_as);
 
@@ -520,6 +525,9 @@ create_mainwin (void)
   g_signal_connect ((gpointer) playlist_load, "activate",
                     G_CALLBACK (on_playlist_load_activate),
                     NULL);
+  g_signal_connect ((gpointer) playlist_save, "activate",
+                    G_CALLBACK (on_playlist_save_activate),
+                    NULL);
   g_signal_connect ((gpointer) playlist_save_as, "activate",
                     G_CALLBACK (on_playlist_save_as_activate),
                     NULL);
@@ -664,6 +672,7 @@ create_mainwin (void)
   GLADE_HOOKUP_OBJECT (mainwin, separatormenuitem1, "separatormenuitem1");
   GLADE_HOOKUP_OBJECT (mainwin, new_playlist1, "new_playlist1");
   GLADE_HOOKUP_OBJECT (mainwin, playlist_load, "playlist_load");
+  GLADE_HOOKUP_OBJECT (mainwin, playlist_save, "playlist_save");
   GLADE_HOOKUP_OBJECT (mainwin, playlist_save_as, "playlist_save_as");
   GLADE_HOOKUP_OBJECT (mainwin, separator8, "separator8");
   GLADE_HOOKUP_OBJECT (mainwin, quit, "quit");

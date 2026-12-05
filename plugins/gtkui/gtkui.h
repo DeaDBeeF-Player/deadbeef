@@ -193,6 +193,11 @@ enum GtkuiFileChooserType {
 GSList *
 show_file_chooser (const gchar *title, enum GtkuiFileChooserType type, gboolean select_multiple);
 
+// Asks for a playlist file to save to. folder and name are the initial folder and file name; NULL uses the last
+// playlist folder and "untitled.dbpl". Returns the chosen path (free with g_free), or NULL if cancelled.
+gchar *
+show_save_playlist_chooser (const gchar *title, const char *folder, const char *name);
+
 char *
 gtkui_trim_whitespace (char *p, size_t len);
 
