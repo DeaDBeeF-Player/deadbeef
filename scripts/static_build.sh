@@ -87,6 +87,7 @@ find $STATIC_DEPS/lib/ -type f -name "*libcddb*so*" -o -name "*sndfile*so*" -o -
 
 # setup apgcc environment
 cd external/apbuild
+BUILDLIST_ARCH=$ARCH ./buildlist.py || exit 1
 ./apinit || exit 1
 cd ../../
 export APBUILD_STATIC_LIBGCC=1
