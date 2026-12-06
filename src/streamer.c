@@ -2562,13 +2562,12 @@ streamer_read (char *bytes, int size) {
 
 #    ifdef __APPLE__
     // Delay the visualization data by the output latency reported by the device (e.g. AirPlay on older macOS)
-    // Note: output is a proxy, which only has the DB_output_t fields, so the latency is read from the plugin itself.
-    // The flag bit is not reserved in the plugin API, and another plugin could set it:
-    // check the plugin id too, before treating the plugin as ddb_coreaudio_output_t.
+    // Note: output is a proxy, so the command is called on the plugin itself.
+    // Command IDs are plugin-specific: check the plugin id before using the CoreAudio command.
     DB_output_t *output_plugin = plug_get_output_plugin ();
-    if (output_plugin != NULL && (output_plugin->plugin.flags & DDB_COREAUDIO_FLAG_HAS_LATENCY)
-        && output_plugin->plugin.id != NULL && !strcmp (output_plugin->plugin.id, "coreaudio")) {
-        int latency_ms = ((ddb_coreaudio_output_t *)output_plugin)->latency_ms;
+    if (output_plugin != NULL && output_plugin->plugin.command != NULL && output_plugin->plugin.id != NULL
+        && !strcmp (output_plugin->plugin.id, "coreaudio")) {
+        int latency_ms = output_plugin->plugin.command (DDB_COREAUDIO_CMD_GET_OUTPUT_LATENCY_MS);
         if (latency_ms > OUTPUT_LATENCY_HISTORY_MS) {
             latency_ms = OUTPUT_LATENCY_HISTORY_MS;
         }
