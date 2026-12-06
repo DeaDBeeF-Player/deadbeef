@@ -28,7 +28,7 @@ msgstr ""
 #: ../plugins/converter/converter.glade.h:1
 #: ../plugins/converter/interface.c:103
 msgid "Output folder:"
-msgstr ""
+msgstr "Cartella di destinazione:"
 
 #: ../plugins/converter/converter.glade.h:2
 #: ../plugins/converter/interface.c:120
@@ -38,7 +38,7 @@ msgstr ""
 #: ../plugins/converter/converter.glade.h:3
 #: ../plugins/converter/interface.c:124
 msgid "Preserve folder structure"
-msgstr ""
+msgstr "Mantieni la struttura delle cartelle"
 
 #: ../plugins/converter/converter.glade.h:4
 #: ../plugins/converter/interface.c:128
@@ -66,7 +66,7 @@ msgstr ""
 #: ../plugins/converter/converter.glade.h:10
 #: ../plugins/converter/interface.c:164
 msgid "Encoder:"
-msgstr ""
+msgstr "Codificatore:"
 
 #: ../plugins/converter/converter.glade.h:11
 #: ../plugins/converter/interface.c:188
@@ -137,7 +137,7 @@ msgstr ""
 #: ../plugins/converter/converter.glade.h:29
 #: ../plugins/converter/interface.c:448
 msgid "Command line:"
-msgstr ""
+msgstr "Riga di comando:"
 
 #: ../plugins/converter/converter.glade.h:31
 #: ../plugins/converter/interface.c:459
@@ -248,7 +248,7 @@ msgstr "Configura"
 #: ../plugins/converter/interface.c:781 ../plugins/gtkui/deadbeef.glade.h:218
 #: ../plugins/gtkui/interface.c:4466
 msgid "Select DSP Plugin"
-msgstr "Seleziona DSP plugin"
+msgstr "Seleziona plugin DSP"
 
 #: ../plugins/converter/converter.glade.h:54
 #: ../plugins/converter/convgui.c:1499 ../plugins/converter/interface.c:797
@@ -259,7 +259,7 @@ msgstr "Plugin"
 #: ../plugins/converter/converter.glade.h:55
 #: ../plugins/converter/interface.c:852 ../plugins/gtkui/eq.c:341
 msgid "Presets"
-msgstr "Predefiniti"
+msgstr "Preset"
 
 #: ../plugins/converter/convgui.c:92
 #, c-format
@@ -284,11 +284,11 @@ msgstr ""
 
 #: ../plugins/converter/convgui.c:348
 msgid "Converting..."
-msgstr ""
+msgstr "Conversione..."
 
 #: ../plugins/converter/convgui.c:703
 msgid "Select folder..."
-msgstr ""
+msgstr "Seleziona cartella..."
 
 #: ../plugins/converter/convgui.c:969
 msgid "Failed to save encoder preset"
@@ -308,7 +308,7 @@ msgstr ""
 #: ../plugins/gtkui/ctmapping.c:203 ../plugins/gtkui/ctmapping.c:231
 #: ../plugins/gtkui/ctmapping.c:263
 msgid "Error"
-msgstr ""
+msgstr "Errore"
 
 #: ../plugins/converter/convgui.c:1026 ../plugins/converter/convgui.c:1170
 msgid "Add new encoder"
@@ -331,7 +331,7 @@ msgstr ""
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:71
 #: ../plugins/gtkui/prefwin/prefwin.c:141 ../plugins/gtkui/trkproperties.c:121
 msgid "Warning"
-msgstr "Attenzione"
+msgstr "Avviso"
 
 #: ../plugins/converter/convgui.c:1185
 msgid "Encoders"
@@ -422,15 +422,15 @@ msgstr "File pixmap non trovato: %s"
 
 #: ../plugins/gtkui/actionhandlers.c:61
 msgid "Open file(s)..."
-msgstr ""
+msgstr "Apri file..."
 
 #: ../plugins/gtkui/actionhandlers.c:76
 msgid "Add file(s) to playlist..."
-msgstr ""
+msgstr "Aggiungi file alla playlist..."
 
 #: ../plugins/gtkui/actionhandlers.c:91
 msgid "Add folder(s) to playlist..."
-msgstr ""
+msgstr "Aggiungi cartelle alla playlist..."
 
 #: ../plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
@@ -439,7 +439,7 @@ msgstr ""
 #: ../plugins/gtkui/actionhandlers.c:513 ../translation/plugins.c:243
 #, no-c-format
 msgid "Load Playlist"
-msgstr ""
+msgstr "Carica playlist"
 
 #: ../plugins/gtkui/actionhandlers.c:535
 msgid "Save Playlist As"
@@ -448,12 +448,12 @@ msgstr ""
 #: ../plugins/gtkui/callbacks.c:320
 #, c-format
 msgid "About DeaDBeeF %s"
-msgstr "A proposito di DeaDBeeF %s"
+msgstr "Informazioni su DeaDBeeF %s"
 
 #: ../plugins/gtkui/callbacks.c:331
 #, c-format
 msgid "DeaDBeeF %s ChangeLog"
-msgstr "DeadBeeF %s Changelog"
+msgstr "Registro delle modifiche di DeaDBeeF %s"
 
 #: ../plugins/gtkui/callbacks.c:559
 #, c-format
@@ -462,7 +462,7 @@ msgstr "Traduttori di DeaDBeeF"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr ""
+msgstr "Traccia in riproduzione"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
@@ -479,11 +479,11 @@ msgstr ""
 #: ../plugins/gtkui/ctmapping.c:132 ../plugins/gtkui/deadbeef.glade.h:210
 #: ../plugins/gtkui/interface.c:3315
 msgid "Plugins"
-msgstr "Plugins"
+msgstr "Plugin"
 
 #: ../plugins/gtkui/ctmapping.c:200
 msgid "Invalid value(s)."
-msgstr ""
+msgstr "Valori non validi."
 
 #: ../plugins/gtkui/ctmapping.c:201
 msgid ""
@@ -498,7 +498,7 @@ msgstr ""
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr ""
+msgstr "Nessun elemento selezionato."
 
 #: ../plugins/gtkui/deadbeef.glade.h:1 ../plugins/gtkui/interface.c:138
 msgid "_File"
@@ -514,12 +514,12 @@ msgstr "Aggiungi file"
 
 #: ../plugins/gtkui/deadbeef.glade.h:4 ../plugins/gtkui/interface.c:166
 msgid "Add folder(s)"
-msgstr "Aggiungi cartella/e"
+msgstr "Aggiungi cartelle"
 
 #: ../plugins/gtkui/deadbeef.glade.h:5 ../plugins/gtkui/interface.c:174
 #: ../plugins/gtkui/interface.c:4097
 msgid "Add location"
-msgstr "Aggiungi locazione"
+msgstr "Aggiungi posizione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:6 ../plugins/gtkui/interface.c:183
 msgid "New playlist"
@@ -543,7 +543,7 @@ msgstr "_Modifica"
 
 #: ../plugins/gtkui/deadbeef.glade.h:11 ../plugins/gtkui/interface.c:223
 msgid "_Clear"
-msgstr "_Pulisci"
+msgstr "_Svuota"
 
 #: ../plugins/gtkui/deadbeef.glade.h:12 ../plugins/gtkui/interface.c:231
 msgid "Select all"
@@ -564,7 +564,7 @@ msgstr "Selezione"
 #: ../plugins/gtkui/deadbeef.glade.h:17 ../plugins/gtkui/interface.c:258
 #: ../plugins/gtkui/interface.c:5414
 msgid "Crop"
-msgstr "Raccolte"
+msgstr "Mantieni solo selezione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:18 ../plugins/gtkui/interface.c:262
 msgid "_Find"
@@ -576,7 +576,7 @@ msgstr "Ordina per"
 
 #: ../plugins/gtkui/deadbeef.glade.h:21 ../plugins/gtkui/interface.c:277
 msgid "Track number"
-msgstr "Traccia numero"
+msgstr "Numero traccia"
 
 #: ../plugins/gtkui/deadbeef.glade.h:22 ../plugins/gtkui/interface.c:281
 #: ../plugins/gtkui/interface.c:2057 ../plugins/gtkui/playlist/plcommon.c:79
@@ -605,7 +605,7 @@ msgstr "Casuale"
 #: ../plugins/gtkui/playlist/plcommon.c:87
 #: ../plugins/gtkui/playlist/plcommon.c:911
 msgid "Custom"
-msgstr "Personalizza"
+msgstr "Personalizzato"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
 #: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:700
@@ -628,11 +628,11 @@ msgstr "Equalizzatore"
 
 #: ../plugins/gtkui/deadbeef.glade.h:31 ../plugins/gtkui/interface.c:325
 msgid "Design mode"
-msgstr "Modalitá design"
+msgstr "Modalità progettazione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:32 ../plugins/gtkui/interface.c:329
 msgid "Log"
-msgstr ""
+msgstr "Registro"
 
 #: ../plugins/gtkui/deadbeef.glade.h:33 ../plugins/gtkui/interface.c:333
 msgid "_Playback"
@@ -640,18 +640,18 @@ msgstr "_Riproduzione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:34 ../plugins/gtkui/interface.c:340
 msgid "Shuffle"
-msgstr ""
+msgstr "Mescola"
 
 #: ../plugins/gtkui/deadbeef.glade.h:35 ../plugins/gtkui/interface.c:347
 #: ../plugins/gtkui/interface.c:390
 msgid "Off"
-msgstr ""
+msgstr "Non attivo"
 
 #: ../plugins/gtkui/deadbeef.glade.h:36 ../plugins/gtkui/interface.c:353
 #: ../translation/plugins.c:291
 #, no-c-format
 msgid "Tracks"
-msgstr ""
+msgstr "Tracce"
 
 #: ../plugins/gtkui/deadbeef.glade.h:37 ../plugins/gtkui/interface.c:359
 msgid "Albums"
@@ -659,35 +659,35 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:38 ../plugins/gtkui/interface.c:365
 msgid "Random Tracks"
-msgstr ""
+msgstr "Tracce casuali"
 
 #: ../plugins/gtkui/deadbeef.glade.h:39 ../plugins/gtkui/interface.c:371
 msgid "Repeat"
-msgstr ""
+msgstr "Ripeti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:40 ../plugins/gtkui/interface.c:378
 msgid "All Tracks"
-msgstr ""
+msgstr "Tutte le tracce"
 
 #: ../plugins/gtkui/deadbeef.glade.h:41 ../plugins/gtkui/interface.c:384
 msgid "One Track"
-msgstr ""
+msgstr "Una traccia"
 
 #: ../plugins/gtkui/deadbeef.glade.h:42 ../plugins/gtkui/interface.c:396
 msgid "Scroll follows playback"
-msgstr "Scorri seguente riproduzione"
+msgstr "Lo scorrimento segue la riproduzione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:43 ../plugins/gtkui/interface.c:401
 msgid "Cursor follows playback"
-msgstr "La selezione segue la riproduzione"
+msgstr "Il cursore segue la riproduzione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:44 ../plugins/gtkui/interface.c:405
 msgid "Stop after current track"
-msgstr "Ferma dopo l'attuale traccia"
+msgstr "Ferma dopo la traccia corrente"
 
 #: ../plugins/gtkui/deadbeef.glade.h:45 ../plugins/gtkui/interface.c:409
 msgid "Stop after current album"
-msgstr "Ferma dopo l'attuale album"
+msgstr "Ferma dopo l'album corrente"
 
 #: ../plugins/gtkui/deadbeef.glade.h:46 ../plugins/gtkui/interface.c:413
 msgid "Stop after playback queue"
@@ -704,7 +704,7 @@ msgstr "_Aiuto"
 
 #: ../plugins/gtkui/deadbeef.glade.h:49 ../plugins/gtkui/interface.c:441
 msgid "_ChangeLog"
-msgstr "_Changelog"
+msgstr "_Registro delle modifiche"
 
 #: ../plugins/gtkui/deadbeef.glade.h:50 ../plugins/gtkui/interface.c:450
 msgid "_GPLv2"
@@ -716,11 +716,11 @@ msgstr "_LGPLv2.1"
 
 #: ../plugins/gtkui/deadbeef.glade.h:52 ../plugins/gtkui/interface.c:463
 msgid "_About"
-msgstr "_About"
+msgstr "_Informazioni"
 
 #: ../plugins/gtkui/deadbeef.glade.h:53 ../plugins/gtkui/interface.c:471
 msgid "_Translators"
-msgstr "_Translators"
+msgstr "_Traduttori"
 
 #: ../plugins/gtkui/deadbeef.glade.h:54 ../plugins/gtkui/interface.c:754
 #: ../plugins/gtkui/medialib/medialibwidget.c:1133
@@ -731,7 +731,7 @@ msgstr "Cerca"
 #: ../translation/plugins.c:542
 #, no-c-format
 msgid "Stop"
-msgstr "Stop"
+msgstr "Ferma"
 
 #: ../plugins/gtkui/deadbeef.glade.h:56 ../plugins/gtkui/interface.c:834
 #: ../translation/plugins.c:540
@@ -753,7 +753,7 @@ msgstr "Precedente"
 #: ../translation/plugins.c:546
 #, no-c-format
 msgid "Next"
-msgstr "Prossima"
+msgstr "Successiva"
 
 #: ../plugins/gtkui/deadbeef.glade.h:60 ../plugins/gtkui/interface.c:866
 #: ../translation/plugins.c:558
@@ -763,7 +763,7 @@ msgstr "Riproduzione casuale"
 
 #: ../plugins/gtkui/deadbeef.glade.h:61 ../plugins/gtkui/interface.c:875
 msgid "About"
-msgstr "About"
+msgstr "Informazioni"
 
 #: ../plugins/gtkui/deadbeef.glade.h:62 ../plugins/gtkui/interface.c:888
 #: ../translation/plugins.c:181
@@ -779,7 +779,7 @@ msgstr "Proprietà traccia"
 
 #: ../plugins/gtkui/deadbeef.glade.h:65 ../plugins/gtkui/interface.c:1099
 msgid "Location:"
-msgstr "Localizzazione:"
+msgstr "Posizione:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:66 ../plugins/gtkui/interface.c:1140
 msgid "Settings"
@@ -799,7 +799,7 @@ msgstr "_Chiudi"
 #: ../plugins/gtkui/selpropertieswidget.c:98
 #: ../plugins/gtkui/selpropertieswidget.c:348
 msgid "Metadata"
-msgstr "Metadata"
+msgstr "Metadati"
 
 #: ../plugins/gtkui/deadbeef.glade.h:70 ../plugins/gtkui/interface.c:1237
 #: ../plugins/gtkui/selpropertieswidget.c:94
@@ -858,11 +858,11 @@ msgstr "Colore testo:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:84 ../plugins/gtkui/interface.c:1878
 msgid "Output plugin:"
-msgstr "Plugin d'uscita:"
+msgstr "Plugin di uscita:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:85 ../plugins/gtkui/interface.c:1892
 msgid "Output device:"
-msgstr "Dispositivo d'uscita:"
+msgstr "Dispositivo di uscita:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:86 ../plugins/gtkui/interface.c:1901
 msgid "Always convert 8 bit audio to 16 bit"
@@ -1013,11 +1013,11 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:129 ../plugins/gtkui/interface.c:2231
 msgid "Close minimizes to tray"
-msgstr "Chiudi minimizza nel vassoio di sistema"
+msgstr "Chiudi riduce a icona nell'area di notifica"
 
 #: ../plugins/gtkui/deadbeef.glade.h:130 ../plugins/gtkui/interface.c:2235
 msgid "Hide system tray icon"
-msgstr "Nasconde l'icona nel vassoio di sistema"
+msgstr "Nascondi l'icona nell'area di notifica"
 
 #: ../plugins/gtkui/deadbeef.glade.h:131 ../plugins/gtkui/interface.c:2239
 msgid "Delete from disk should use Trash"
@@ -1040,25 +1040,24 @@ msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
 msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:136 ../plugins/gtkui/interface.c:2259
-#, fuzzy
 msgid "Override language"
-msgstr "Sovrascrivere"
+msgstr "Sostituisci lingua"
 
 #: ../plugins/gtkui/deadbeef.glade.h:137 ../plugins/gtkui/interface.c:2267
 msgid "Language:"
-msgstr ""
+msgstr "Lingua:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:138 ../plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
-msgstr "Frequenza aggiornamento schermata (n volte a secondo)"
+msgstr "Frequenza di aggiornamento dell'interfaccia (volte al secondo):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:139 ../plugins/gtkui/interface.c:2293
 msgid "Titlebar text while playing:"
-msgstr "Testo della titlebar mentre riproduce:"
+msgstr "Testo della barra del titolo durante la riproduzione:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:140 ../plugins/gtkui/interface.c:2307
 msgid "Titlebar text while stopped:"
-msgstr "Testo della titlebar quando fermata:"
+msgstr "Testo della barra del titolo quando fermo:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:141 ../plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
@@ -1070,7 +1069,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:143 ../plugins/gtkui/interface.c:2333
 msgid "Player"
-msgstr ""
+msgstr "Lettore"
 
 #: ../plugins/gtkui/deadbeef.glade.h:144 ../plugins/gtkui/interface.c:2342
 msgid "Close playlist tabs with middle mouse button"
@@ -1113,7 +1112,7 @@ msgstr ""
 #: ../plugins/gtkui/deadbeef.glade.h:153 ../plugins/gtkui/interface.c:2399
 #: ../plugins/gtkui/interface.c:2443
 msgid "Override"
-msgstr "Sovrascrivere"
+msgstr "Sostituisci"
 
 #: ../plugins/gtkui/deadbeef.glade.h:154 ../plugins/gtkui/interface.c:2408
 msgid "Bars"
@@ -1133,11 +1132,11 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:158 ../plugins/gtkui/interface.c:2472
 msgid "Dark:"
-msgstr "Dark"
+msgstr "Scuro:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:159 ../plugins/gtkui/interface.c:2485
 msgid "Light:"
-msgstr "Light"
+msgstr "Chiaro:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:160 ../plugins/gtkui/interface.c:2498
 msgid "Middle:"
@@ -1151,7 +1150,7 @@ msgstr "Testo:"
 #: ../plugins/gtkui/interface.c:2544 ../plugins/gtkui/interface.c:2801
 #: ../plugins/gtkui/interface.c:2807
 msgid "Bold"
-msgstr "Grasseto"
+msgstr "Grassetto"
 
 #: ../plugins/gtkui/deadbeef.glade.h:163 ../plugins/gtkui/interface.c:2534
 #: ../plugins/gtkui/interface.c:2548 ../plugins/gtkui/interface.c:2813
@@ -1161,7 +1160,7 @@ msgstr "Corsivo"
 
 #: ../plugins/gtkui/deadbeef.glade.h:164 ../plugins/gtkui/interface.c:2558
 msgid "Playing text:"
-msgstr "Testo in esecuzione:"
+msgstr "Testo in riproduzione:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:165 ../plugins/gtkui/interface.c:2565
 msgid "Selected text:"
@@ -1178,7 +1177,7 @@ msgstr ""
 #: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2625
 #: ../plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr "Traccia in esecuzione:"
+msgstr "Traccia in riproduzione:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2638
 #: ../plugins/gtkui/interface.c:2794
@@ -1231,11 +1230,11 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:181 ../plugins/gtkui/interface.c:2860
 msgid "Visualizations"
-msgstr ""
+msgstr "Visualizzazioni"
 
 #: ../plugins/gtkui/deadbeef.glade.h:182 ../plugins/gtkui/interface.c:2864
 msgid "Appearance"
-msgstr "Aspetto:"
+msgstr "Aspetto"
 
 #: ../plugins/gtkui/deadbeef.glade.h:183 ../plugins/gtkui/interface.c:2873
 msgid "Enable media library"
@@ -1247,7 +1246,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2923
 msgid "Media Library"
-msgstr ""
+msgstr "Libreria multimediale"
 
 #: ../plugins/gtkui/deadbeef.glade.h:186 ../plugins/gtkui/interface.c:2932
 msgid "Enable Proxy Server"
@@ -1271,7 +1270,7 @@ msgstr "Nome utente del proxy:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:191 ../plugins/gtkui/interface.c:3000
 msgid "Proxy Password:"
-msgstr "Password del proxy"
+msgstr "Password del proxy:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:192 ../plugins/gtkui/interface.c:3018
 msgid "HTTP User Agent:"
@@ -1288,7 +1287,7 @@ msgstr "Rete"
 
 #: ../plugins/gtkui/deadbeef.glade.h:195 ../plugins/gtkui/interface.c:3048
 msgid "Assigned Hotkeys:"
-msgstr "Assegna Hotkey:"
+msgstr "Scorciatoie assegnate:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:196 ../plugins/gtkui/interface.c:3083
 #: ../plugins/gtkui/interface.c:5194
@@ -1311,10 +1310,10 @@ msgid ""
 "The changes will NOT be saved\n"
 "if you don't press Apply."
 msgstr ""
-"Usa il bottone applica per salvare i cambiamenti,\n"
-"O il tasto ritorna per annullare i cambiamenti\n"
-"I cambiamenti NON saranno salvati\n"
-"se non premi applica."
+"Usa il pulsante Applica per salvare le modifiche,\n"
+"o il pulsante Ripristina per annullarle.\n"
+"Le modifiche NON verranno salvate\n"
+"se non premi Applica."
 
 #: ../plugins/gtkui/deadbeef.glade.h:203 ../plugins/gtkui/interface.c:3150
 msgid "_Defaults"
@@ -1327,7 +1326,7 @@ msgstr "Scorciatoie da tastiera"
 #: ../plugins/gtkui/deadbeef.glade.h:205 ../plugins/gtkui/interface.c:3197
 #: ../plugins/gtkui/interface.c:3251
 msgid "Configuration"
-msgstr ""
+msgstr "Configurazione"
 
 #: ../plugins/gtkui/deadbeef.glade.h:206 ../plugins/gtkui/interface.c:3205
 #: ../plugins/gtkui/interface.c:3295
@@ -1337,7 +1336,7 @@ msgstr ""
 #: ../plugins/gtkui/deadbeef.glade.h:207 ../plugins/gtkui/interface.c:3212
 #: ../plugins/gtkui/interface.c:3311
 msgid "License"
-msgstr ""
+msgstr "Licenza"
 
 #: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:3246
 #: ../plugins/gtkui/interface.c:4954
@@ -1346,7 +1345,7 @@ msgstr "Ripristina predefiniti"
 
 #: ../plugins/gtkui/deadbeef.glade.h:209 ../plugins/gtkui/interface.c:3263
 msgid "Version: "
-msgstr "Versione:"
+msgstr "Versione: "
 
 #: ../plugins/gtkui/deadbeef.glade.h:211 ../plugins/gtkui/interface.c:4112
 msgid "URL:"
@@ -1397,17 +1396,17 @@ msgstr "Scrivi APEv2"
 #: ../plugins/gtkui/deadbeef.glade.h:224 ../plugins/gtkui/interface.c:4614
 #: ../plugins/gtkui/interface.c:4693
 msgid "Strip ID3v2"
-msgstr "Strip ID3v2"
+msgstr "Rimuovi ID3v2"
 
 #: ../plugins/gtkui/deadbeef.glade.h:225 ../plugins/gtkui/interface.c:4618
 #: ../plugins/gtkui/interface.c:4741
 msgid "Strip ID3v1"
-msgstr "Strip ID3v1"
+msgstr "Rimuovi ID3v1"
 
 #: ../plugins/gtkui/deadbeef.glade.h:226 ../plugins/gtkui/interface.c:4622
 #: ../plugins/gtkui/interface.c:4697 ../plugins/gtkui/interface.c:4737
 msgid "Strip APEv2"
-msgstr "Strip APEv2"
+msgstr "Rimuovi APEv2"
 
 #: ../plugins/gtkui/deadbeef.glade.h:227 ../plugins/gtkui/interface.c:4630
 #: ../translation/plugins.c:443
@@ -1420,12 +1419,12 @@ msgid ""
 "2.3 (Recommended)\n"
 "2.4"
 msgstr ""
-"2.3 (raccomandato)\n"
+"2.3 (consigliata)\n"
 "2.4"
 
 #: ../plugins/gtkui/deadbeef.glade.h:230 ../plugins/gtkui/interface.c:4644
 msgid "ID3v1 character encoding (default is iso8859-1)"
-msgstr "ID3v1 codifica caratteri (predefinito iso8859-1)"
+msgstr "Codifica dei caratteri ID3v1 (predefinita: iso8859-1)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:231 ../plugins/gtkui/interface.c:4681
 msgid "Write ID3v2.4"
@@ -1453,7 +1452,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:236 ../plugins/gtkui/interface.c:5130
 msgid "Button properties"
-msgstr "Proprietá pulsante"
+msgstr "Proprietà del pulsante"
 
 #: ../plugins/gtkui/deadbeef.glade.h:237 ../plugins/gtkui/interface.c:5145
 msgid "Color:"
@@ -1497,7 +1496,7 @@ msgstr "Aggiungi nuovo campo..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:245 ../plugins/gtkui/interface.c:5467
 msgid "Edit Value"
-msgstr "Modifica Valore"
+msgstr "Modifica valore"
 
 #: ../plugins/gtkui/deadbeef.glade.h:246 ../plugins/gtkui/interface.c:5480
 msgid "Field name:"
@@ -1522,7 +1521,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:251 ../plugins/gtkui/interface.c:5589
 msgid "Clear"
-msgstr "Pulisci"
+msgstr "Svuota"
 
 #: ../plugins/gtkui/deadbeef.glade.h:252 ../plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
@@ -1530,7 +1529,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:253 ../plugins/gtkui/interface.c:5641
 msgid "Current File:"
-msgstr "File Corrente"
+msgstr "File corrente:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:254 ../plugins/gtkui/interface.c:5659
 #: ../plugins/gtkui/interface.c:5719 ../plugins/gtkui/rg.c:310
@@ -1561,7 +1560,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:260 ../plugins/gtkui/interface.c:5806
 msgid "Edit Multiple Tracks"
-msgstr ""
+msgstr "Modifica più tracce"
 
 #: ../plugins/gtkui/deadbeef.glade.h:261 ../plugins/gtkui/interface.c:5818
 msgid "Field Name:"
@@ -1569,7 +1568,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:262 ../plugins/gtkui/interface.c:5843
 msgid "Single Value"
-msgstr ""
+msgstr "Valore singolo"
 
 #: ../plugins/gtkui/deadbeef.glade.h:263 ../plugins/gtkui/interface.c:5856
 msgid "Individual Values"
@@ -1584,9 +1583,8 @@ msgid "Name:"
 msgstr "Nome:"
 
 #: ../plugins/gtkui/dspconfig.c:99
-#, fuzzy
 msgid "Save as Preset"
-msgstr "Salva preset"
+msgstr "Salva come preset"
 
 #: ../plugins/gtkui/dspconfig.c:196
 msgid "DSP Preset:"
@@ -1594,27 +1592,27 @@ msgstr ""
 
 #: ../plugins/gtkui/eq.c:136
 msgid "Save DeaDBeeF EQ Preset"
-msgstr "Salva parametri predefiniti equalizzatore DeaDBeeF"
+msgstr "Salva preset EQ di DeaDBeeF"
 
 #: ../plugins/gtkui/eq.c:143
 msgid "DeaDBeeF EQ preset files (*.ddbeq)"
-msgstr "DeadBeeF EQ preset files (*.ddbeq)"
+msgstr "File preset EQ di DeaDBeeF (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:183
 msgid "Load DeaDBeeF EQ Preset..."
-msgstr "Carica DeaDBeeF EQ Preset..."
+msgstr "Carica preset EQ di DeaDBeeF..."
 
 #: ../plugins/gtkui/eq.c:187
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
-msgstr "DeadBeeF EQ presets (*.ddbeq)"
+msgstr "Preset EQ di DeaDBeeF (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:224
 msgid "Import Foobar2000 EQ Preset..."
-msgstr "Importa Foobar2000 EQ Preset"
+msgstr "Importa preset EQ di Foobar2000..."
 
 #: ../plugins/gtkui/eq.c:228
 msgid "Foobar2000 EQ presets (*.feq)"
-msgstr "Foobar2000 EQ presets (*.feq)"
+msgstr "Preset EQ di Foobar2000 (*.feq)"
 
 #: ../plugins/gtkui/eq.c:269
 msgid "Save Preset"
@@ -1626,7 +1624,7 @@ msgstr "Carica preset"
 
 #: ../plugins/gtkui/eq.c:285
 msgid "Import Foobar2000 Preset"
-msgstr "Importa Foobar2000 Preset"
+msgstr "Importa preset di Foobar2000"
 
 #. plugins/notify/notify.c
 #: ../plugins/gtkui/eq.c:311 ../translation/plugins.c:333
@@ -1636,15 +1634,15 @@ msgstr "Abilita"
 
 #: ../plugins/gtkui/eq.c:320
 msgid "Zero All"
-msgstr "Tutto a zero"
+msgstr "Azzera tutto"
 
 #: ../plugins/gtkui/eq.c:327
 msgid "Zero Preamp"
-msgstr "Pre-ampl a zero"
+msgstr "Azzera preamplificazione"
 
 #: ../plugins/gtkui/eq.c:334
 msgid "Zero Bands"
-msgstr "Bande a zero"
+msgstr "Azzera bande"
 
 #: ../plugins/gtkui/fileman.c:84 ../src/playlist.c:432
 #: ../translation/plugins.c:247
@@ -1654,19 +1652,19 @@ msgstr "Nuova playlist"
 
 #: ../plugins/gtkui/fileman.c:106
 msgid "Add Folders"
-msgstr ""
+msgstr "Aggiungi cartelle"
 
 #: ../plugins/gtkui/fileman.c:137
 #: ../plugins/gtkui/medialib/medialibwidget.c:678
 #: ../plugins/gtkui/playlist/mainplaylist.c:107
 #: ../plugins/gtkui/playlist/mainplaylist.c:141
 msgid "Add Files"
-msgstr ""
+msgstr "Aggiungi file"
 
 #: ../plugins/gtkui/fileman.c:215 ../translation/plugins.c:185
 #, no-c-format
 msgid "Add Location"
-msgstr ""
+msgstr "Aggiungi posizione"
 
 #: ../plugins/gtkui/fileman.c:368
 msgid "Drag & Drop"
@@ -1678,7 +1676,7 @@ msgstr ""
 
 #: ../plugins/gtkui/fileman.c:436 ../plugins/gtkui/fileman.c:513
 msgid "All files (*)"
-msgstr ""
+msgstr "Tutti i file (*)"
 
 #: ../plugins/gtkui/fileman.c:547 ../plugins/gtkui/fileman.c:591
 msgid "Supported playlist formats"
@@ -1686,7 +1684,7 @@ msgstr ""
 
 #: ../plugins/gtkui/fileman.c:554
 msgid "All files"
-msgstr ""
+msgstr "Tutti i file"
 
 #: ../plugins/gtkui/fileman.c:597
 msgid "Other files (*)"
@@ -1698,7 +1696,7 @@ msgstr ""
 
 #: ../plugins/gtkui/fileman.c:652
 msgid "Follow symlinks"
-msgstr ""
+msgstr "Segui i collegamenti simbolici"
 
 #: ../plugins/gtkui/gtkui.c:194 ../src/tf.c:2943
 #, c-format
@@ -1716,7 +1714,7 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui.c:450 ../plugins/gtkui/gtkui.c:461
 msgid "Paused"
-msgstr ""
+msgstr "In pausa"
 
 #: ../plugins/gtkui/gtkui.c:451 ../plugins/gtkui/gtkui.c:461
 msgid "bit"
@@ -1728,11 +1726,11 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui.c:457 ../plugins/gtkui/gtkui.c:462
 msgid "Stopped"
-msgstr ""
+msgstr "Fermato"
 
 #: ../plugins/gtkui/gtkui.c:624 ../plugins/gtkui/pltmenu.c:133
 msgid "Rename Playlist"
-msgstr ""
+msgstr "Rinomina playlist"
 
 #: ../plugins/gtkui/gtkui.c:657
 msgid "Removing playlist"
@@ -1746,15 +1744,15 @@ msgstr ""
 #. register widget types
 #: ../plugins/gtkui/gtkui.c:1510
 msgid "Playlist with tabs"
-msgstr "Playlist con tab"
+msgstr "Playlist con schede"
 
 #: ../plugins/gtkui/gtkui.c:1514
 msgid "Splitter (top and bottom)"
-msgstr "Splitter (sopra e sotto)"
+msgstr "Divisore (alto e basso)"
 
 #: ../plugins/gtkui/gtkui.c:1515
 msgid "Splitter (left and right)"
-msgstr "Splitter (sinistra e destra)"
+msgstr "Divisore (sinistra e destra)"
 
 #: ../plugins/gtkui/gtkui.c:1517
 msgid "Tabs"
@@ -1762,23 +1760,23 @@ msgstr "Schede"
 
 #: ../plugins/gtkui/gtkui.c:1518
 msgid "Playlist tabs"
-msgstr "Schede playlist"
+msgstr "Schede delle playlist"
 
 #: ../plugins/gtkui/gtkui.c:1520
 msgid "Selection properties"
-msgstr "Seleziona proprietá"
+msgstr "Proprietà della selezione"
 
 #: ../plugins/gtkui/gtkui.c:1525
 msgid "Album art display"
-msgstr "Mostra copertina album"
+msgstr "Visualizzazione copertina"
 
 #: ../plugins/gtkui/gtkui.c:1526
 msgid "Oscilloscope"
-msgstr ""
+msgstr "Oscilloscopio"
 
 #: ../plugins/gtkui/gtkui.c:1527
 msgid "Spectrum"
-msgstr ""
+msgstr "Spettro"
 
 #: ../plugins/gtkui/gtkui.c:1528
 msgid "HBox"
@@ -1791,19 +1789,19 @@ msgstr "VBox"
 #: ../plugins/gtkui/gtkui.c:1530 ../plugins/gtkui/widgets/w_button.c:208
 #: ../plugins/gtkui/widgets/w_button.c:295
 msgid "Button"
-msgstr ""
+msgstr "Pulsante"
 
 #: ../plugins/gtkui/gtkui.c:1531
 msgid "Seekbar"
-msgstr ""
+msgstr "Barra di avanzamento"
 
 #: ../plugins/gtkui/gtkui.c:1532
 msgid "Playback controls"
-msgstr "Controlli playback"
+msgstr "Controlli di riproduzione"
 
 #: ../plugins/gtkui/gtkui.c:1533
 msgid "Volume bar"
-msgstr "Livello volume"
+msgstr "Barra del volume"
 
 #: ../plugins/gtkui/gtkui.c:1534
 msgid "Chiptune voices"
@@ -1819,23 +1817,23 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui.c:1745
 msgid "Failed while reading help file"
-msgstr "Fallita la lettura del file di aiuto"
+msgstr "Impossibile leggere il file di aiuto"
 
 #: ../plugins/gtkui/gtkui.c:1755
 msgid "Failed to load help file"
-msgstr "Fallito il caricamento del file di aiuto"
+msgstr "Impossibile caricare il file di aiuto"
 
 #: ../plugins/gtkui/gtkui.c:1773
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
 msgstr ""
-"Il player attualmente sta lavorando in background. Se esci ora, il processo "
-"verrà cancellato o interrotto. Comporta perdita di dati."
+"Il lettore sta eseguendo attività in background. Se esci ora, le attività "
+"verranno annullate o interrotte. Questo potrebbe causare la perdita di dati."
 
 #: ../plugins/gtkui/gtkui.c:1775
 msgid "Do you still want to quit?"
-msgstr "Vuoi davvero uscire? "
+msgstr "Vuoi comunque uscire?"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:46
 msgid ""
@@ -1873,12 +1871,12 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:65
 msgid "Delete files from disk"
-msgstr ""
+msgstr "Elimina i file dal disco"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:68 ../plugins/gtkui/widgets.c:796
 #: ../plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
-msgstr ""
+msgstr "Elimina"
 
 #: ../plugins/gtkui/interface.c:1446
 msgid "Left"
@@ -1894,7 +1892,7 @@ msgstr "Centro"
 
 #: ../plugins/gtkui/interface.c:1920
 msgid "Disabled"
-msgstr ""
+msgstr "Disabilitato"
 
 #: ../plugins/gtkui/interface.c:1921
 msgid "8 bit"
@@ -1957,7 +1955,7 @@ msgstr "Decrescente"
 
 #: ../plugins/gtkui/interface.c:4637
 msgid "2.3 (Recommended)"
-msgstr "2.3 (raccomandata)"
+msgstr "2.3 (consigliata)"
 
 #: ../plugins/gtkui/interface.c:4638
 msgid "2.4"
@@ -1982,23 +1980,20 @@ msgid "The file is not a valid layout file."
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:90
-#, fuzzy
 msgid "Failed to load the layout"
-msgstr "Fallito il caricamento del file di aiuto"
+msgstr "Impossibile caricare il layout"
 
 #: ../plugins/gtkui/layoutmenu.c:98
-#, fuzzy
 msgid "Failed to apply the layout"
-msgstr "Fallito il caricamento del file di aiuto"
+msgstr "Impossibile applicare il layout"
 
 #: ../plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:105
-#, fuzzy
 msgid "DeaDBeeF layout files (*.ddblayout)"
-msgstr "DeadBeeF EQ preset files (*.ddbeq)"
+msgstr "File di layout DeaDBeeF (*.ddblayout)"
 
 #: ../plugins/gtkui/layoutmenu.c:121
 msgid "Load UI Layout"
@@ -2009,19 +2004,16 @@ msgid "Save UI Layout"
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:185
-#, fuzzy
 msgid "Failed to save the layout"
-msgstr "Fallito il caricamento del file di aiuto"
+msgstr "Impossibile salvare il layout"
 
 #: ../plugins/gtkui/layoutmenu.c:197
-#, fuzzy
 msgid "Failed to open the folder"
-msgstr "Fallito il caricamento del file di aiuto"
+msgstr "Impossibile aprire la cartella"
 
 #: ../plugins/gtkui/layoutmenu.c:211
-#, fuzzy
 msgid "Failed to open the file manager"
-msgstr "Fallito il caricamento del file di aiuto"
+msgstr "Impossibile aprire il file manager"
 
 #: ../plugins/gtkui/layoutmenu.c:262
 msgid "No layouts found"
@@ -2062,11 +2054,11 @@ msgstr ""
 #: ../plugins/gtkui/medialib/medialibwidget.c:183
 #: ../plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading..."
-msgstr ""
+msgstr "Caricamento..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning..."
-msgstr ""
+msgstr "Scansione..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing..."
@@ -2074,7 +2066,7 @@ msgstr ""
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving..."
-msgstr ""
+msgstr "Salvataggio..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
@@ -2088,7 +2080,7 @@ msgstr "Artista / Album"
 #: ../plugins/gtkui/playlist/mainplaylist.c:242
 #: ../plugins/gtkui/playlist/searchplaylist.c:192
 msgid "Track No"
-msgstr "Traccia N°"
+msgstr "N° traccia"
 
 #: ../plugins/gtkui/playlist/mainplaylist.c:244
 #: ../plugins/gtkui/playlist/plcommon.c:82
@@ -2105,16 +2097,15 @@ msgstr ""
 #: ../plugins/gtkui/playlist/plcommon.c:74
 #: ../plugins/pltbrowser/pltbrowser.c:381
 msgid "Playing"
-msgstr "Riproduzione"
+msgstr "In riproduzione"
 
 #: ../plugins/gtkui/playlist/plcommon.c:75
 msgid "Album Art"
-msgstr "Album Art"
+msgstr "Copertina"
 
 #: ../plugins/gtkui/playlist/plcommon.c:76
-#, fuzzy
 msgid "Track Cover Art"
-msgstr "Proprietà traccia"
+msgstr "Copertina della traccia"
 
 #: ../plugins/gtkui/playlist/plcommon.c:77
 msgid "Artist - Album"
@@ -2126,11 +2117,11 @@ msgstr "Anno"
 
 #: ../plugins/gtkui/playlist/plcommon.c:83 ../translation/extra.c:8
 msgid "Track Number"
-msgstr "Traccia Numero:"
+msgstr "Numero traccia"
 
 #: ../plugins/gtkui/playlist/plcommon.c:84 ../translation/extra.c:5
 msgid "Band / Album Artist"
-msgstr "Band / Album Artista"
+msgstr "Band / Artista dell'album"
 
 #: ../plugins/gtkui/playlist/plcommon.c:85 ../translation/extra.c:21
 msgid "Codec"
@@ -2160,7 +2151,7 @@ msgstr ""
 
 #: ../plugins/gtkui/playlist/plcommon.c:892
 msgid "Group by"
-msgstr "Raggruppamento"
+msgstr "Raggruppa per"
 
 #: ../plugins/gtkui/playlist/plcommon.c:903
 msgid "Artist/Date/Album"
@@ -2168,11 +2159,11 @@ msgstr "Artista/Data/Album"
 
 #: ../plugins/gtkui/plmenu.c:492
 msgid "Play Next"
-msgstr ""
+msgstr "Riproduci dopo"
 
 #: ../plugins/gtkui/plmenu.c:497
 msgid "Play Later"
-msgstr ""
+msgstr "Riproduci più tardi"
 
 #: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:524
 #, no-c-format
@@ -2182,28 +2173,28 @@ msgstr ""
 #: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:462
 #, no-c-format
 msgid "Reload Metadata"
-msgstr "Ricarica Metadata"
+msgstr "Ricarica metadati"
 
 #: ../plugins/gtkui/plmenu.c:548
 msgid "Cu_t"
-msgstr ""
+msgstr "Ta_glia"
 
 #: ../plugins/gtkui/plmenu.c:564
 msgid "_Copy"
-msgstr ""
+msgstr "_Copia"
 
 #: ../plugins/gtkui/plmenu.c:581
 msgid "_Paste"
-msgstr ""
+msgstr "_Incolla"
 
 #: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
-msgstr ""
+msgstr "Elimina dal disco"
 
 #: ../plugins/gtkui/pltmenu.c:140
 msgid "Remove Playlist"
-msgstr ""
+msgstr "Rimuovi playlist"
 
 #: ../plugins/gtkui/pltmenu.c:148
 msgid "Add New Playlist"
@@ -2246,7 +2237,7 @@ msgstr "Dispositivo audio predefinito"
 
 #: ../plugins/gtkui/progress.c:62
 msgid "Adding files..."
-msgstr "Sto aggiungendo i files..."
+msgstr "Aggiunta dei file..."
 
 #: ../plugins/gtkui/progress.c:95
 msgid "Initializing..."
@@ -2261,15 +2252,15 @@ msgstr ""
 #: ../plugins/gtkui/trkproperties_artwork.c:498
 #: ../plugins/pltbrowser/pltbrowser.c:826 ../src/actionhelp.c:72
 msgid "Name"
-msgstr ""
+msgstr "Nome"
 
 #: ../plugins/gtkui/rg.c:311
 msgid "Album Gain"
-msgstr ""
+msgstr "Guadagno album"
 
 #: ../plugins/gtkui/rg.c:312
 msgid "Track Gain"
-msgstr ""
+msgstr "Guadagno traccia"
 
 #: ../plugins/gtkui/rg.c:313
 msgid "Album Peak"
@@ -2329,7 +2320,7 @@ msgstr ""
 #: ../plugins/shellexecui/interface.c:88
 #: ../plugins/shellexecui/shellexec.glade.h:2
 msgid "Close"
-msgstr ""
+msgstr "Chiudi"
 
 #: ../plugins/gtkui/search.c:484
 msgid "Search [(%list_total% results)]"
@@ -2348,7 +2339,7 @@ msgstr "Valore"
 
 #: ../plugins/gtkui/selpropertieswidget.c:342 ../plugins/gtkui/widgets.c:806
 msgid "Copy"
-msgstr ""
+msgstr "Copia"
 
 #: ../plugins/gtkui/trkproperties.c:118
 msgid "You've modified data for this track."
@@ -2377,15 +2368,15 @@ msgstr "Scrittura tag..."
 
 #: ../plugins/gtkui/trkproperties.c:1020
 msgid "Item"
-msgstr ""
+msgstr "Elemento"
 
 #: ../plugins/gtkui/trkproperties.c:1021
 msgid "Field"
-msgstr ""
+msgstr "Campo"
 
 #: ../plugins/gtkui/trkproperties.c:1234
 msgid "Field name"
-msgstr "Nome campo"
+msgstr "Nome del campo"
 
 #: ../plugins/gtkui/trkproperties.c:1250
 msgid "Field names must not start with : or _"
@@ -2428,9 +2419,8 @@ msgid "Media"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:107
-#, fuzzy
 msgid "Lead Artist"
-msgstr "Artista"
+msgstr "Artista principale"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:111
 msgid "Conductor"
@@ -2449,9 +2439,8 @@ msgid "Lyricist"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:119
-#, fuzzy
 msgid "Recording Location"
-msgstr "Locazione"
+msgstr "Luogo di registrazione"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:121
 msgid "During Recording"
@@ -2470,14 +2459,12 @@ msgid "A Bright Coloured Fish"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:129
-#, fuzzy
 msgid "Illustration"
-msgstr "Durata"
+msgstr "Illustrazione"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:131
-#, fuzzy
 msgid "Band / Artist Logotype"
-msgstr "Band / Album Artista"
+msgstr "Logotipo di band / artista"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:133
 msgid "Publisher / Studio Logotype"
@@ -2502,9 +2489,8 @@ msgid "Picture"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:559
-#, fuzzy
 msgid "Artwork"
-msgstr "Rete"
+msgstr "Grafica"
 
 #: ../plugins/gtkui/undointegration.c:70
 #, c-format
@@ -2514,7 +2500,7 @@ msgstr ""
 #: ../plugins/gtkui/undointegration.c:74 ../translation/plugins.c:267
 #, no-c-format
 msgid "Undo"
-msgstr ""
+msgstr "Annulla"
 
 #: ../plugins/gtkui/undointegration.c:77
 #, c-format
@@ -2524,7 +2510,7 @@ msgstr ""
 #: ../plugins/gtkui/undointegration.c:81 ../translation/plugins.c:269
 #, no-c-format
 msgid "Redo"
-msgstr ""
+msgstr "Rifai"
 
 #: ../plugins/gtkui/widgets.c:224
 #, c-format
@@ -2532,9 +2518,8 @@ msgid "Widget \"%s\" is not available"
 msgstr ""
 
 #: ../plugins/gtkui/widgets.c:548
-#, fuzzy
 msgid "Change Layout"
-msgstr "_Changelog"
+msgstr "Cambia layout"
 
 #: ../plugins/gtkui/widgets.c:594
 msgid "Apply Layout"
@@ -2566,11 +2551,11 @@ msgstr ""
 
 #: ../plugins/gtkui/widgets.c:801
 msgid "Cut"
-msgstr ""
+msgstr "Taglia"
 
 #: ../plugins/gtkui/widgets.c:812
 msgid "Paste"
-msgstr ""
+msgstr "Incolla"
 
 #: ../plugins/gtkui/widgets.c:859
 msgid "Parent"
@@ -2647,9 +2632,8 @@ msgid "Use custom background color"
 msgstr ""
 
 #: ../plugins/gtkui/widgets/w_scope.c:406
-#, fuzzy
 msgid "Scope Preferences"
-msgstr "Preferenze"
+msgstr "Preferenze oscilloscopio"
 
 #: ../plugins/gtkui/widgets/w_scope.c:458
 msgid "Change Oscilloscope Settings"
@@ -2821,15 +2805,15 @@ msgstr ""
 #: ../plugins/gtkui/widgets/w_tabs.c:187 ../plugins/gtkui/widgets/w_tabs.c:198
 #: ../plugins/gtkui/widgets/w_tabs.c:301
 msgid "Rename Tab"
-msgstr ""
+msgstr "Rinomina scheda"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:207 ../plugins/gtkui/widgets/w_tabs.c:306
 msgid "Remove Tab"
-msgstr ""
+msgstr "Rimuovi scheda"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:213
 msgid "Add Tab"
-msgstr ""
+msgstr "Aggiungi scheda"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:268
 msgid "Move Tab"
@@ -2841,11 +2825,11 @@ msgstr ""
 
 #: ../plugins/gtkui/widgets/w_tabs.c:318
 msgid "Move Tab Left"
-msgstr ""
+msgstr "Sposta scheda a sinistra"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:323
 msgid "Move Tab Right"
-msgstr ""
+msgstr "Sposta scheda a destra"
 
 #: ../plugins/gtkui/widgets/w_volumebar.c:77
 #: ../plugins/gtkui/widgets/w_volumebar.c:87
@@ -2894,7 +2878,7 @@ msgstr ""
 #: ../plugins/pltbrowser/pltbrowser.c:382
 #: ../plugins/pltbrowser/pltbrowser.c:835
 msgid "Items"
-msgstr ""
+msgstr "Elementi"
 
 #: ../plugins/pltbrowser/pltbrowser.c:829
 msgid "♫"
@@ -3335,7 +3319,7 @@ msgstr "Copyright"
 
 #: ../translation/extra.c:17
 msgid "Location"
-msgstr "Locazione"
+msgstr "Posizione"
 
 #: ../translation/extra.c:18
 msgid "Subtrack Index"
@@ -3343,7 +3327,7 @@ msgstr ""
 
 #: ../translation/extra.c:19
 msgid "Tag Type(s)"
-msgstr "Tipo(i) di etichetta(e)"
+msgstr "Tipo di tag"
 
 #: ../translation/extra.c:20
 msgid "Embedded Cuesheet"
@@ -3968,9 +3952,9 @@ msgid "Show album art in media library"
 msgstr ""
 
 #: ../translation/plugins.c:289
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "Folders"
-msgstr "Aggiungi cartella/e"
+msgstr "Cartelle"
 
 #: ../translation/plugins.c:293
 #, no-c-format
