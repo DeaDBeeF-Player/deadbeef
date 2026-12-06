@@ -32,6 +32,7 @@ version 1.10.4
 	Fixed: Crash when media library is disconnected twice in CocoaUI
 	Fixed: Visualizations consuming CPU when not visible or not playing in CocoaUI
 	Fixed: Scope not drawing the zero signal line when there is no data or playback is stopped
+	Fixed: Visualization sync with the audio on AirPlay and other high-latency outputs in CoreAudio plugin
 	Added: Performing plugin actions via command line (--actions, --perform-action)
 	Added: Medialib refresh action in GTKUI
 	Added: Georgian translation (NorwayFun)
