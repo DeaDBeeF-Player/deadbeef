@@ -41,12 +41,12 @@ msgstr "Тека виводу:"
 #: ../plugins/converter/converter.glade.h:2
 #: ../plugins/converter/interface.c:120
 msgid "Write to source track folder"
-msgstr "Записати результат до каталогу вихідних файлів"
+msgstr "Записати до теки вихідного треку"
 
 #: ../plugins/converter/converter.glade.h:3
 #: ../plugins/converter/interface.c:124
 msgid "Preserve folder structure"
-msgstr "Зберегти структуру каталогів"
+msgstr "Зберегти структуру тек"
 
 #: ../plugins/converter/converter.glade.h:4
 #: ../plugins/converter/interface.c:128
@@ -56,12 +56,12 @@ msgstr "Копіювати, якщо формат не змінюється"
 #: ../plugins/converter/converter.glade.h:5
 #: ../plugins/converter/interface.c:132
 msgid "Re-tag after copy"
-msgstr "Перезаписати теги після копіювання"
+msgstr "Повторно записати теги після копіювання"
 
 #: ../plugins/converter/converter.glade.h:6
 #: ../plugins/converter/interface.c:140
 msgid "Output file name:"
-msgstr "Назва файла виводу:"
+msgstr "Назва файлу виводу:"
 
 #: ../plugins/converter/converter.glade.h:8
 #: ../plugins/converter/interface.c:151
@@ -71,18 +71,18 @@ msgid ""
 "Leave the field empty for default ([%tracknumber%. ][%artist% - ]%title%)."
 msgstr ""
 "Розширення (наприклад, .mp3) буде додано автоматично.\n"
-"Залиште поле пустим для стандартних налаштувань ([%tracknumber%. ][%artist% "
-"- ]%title%)."
+"Залиште поле порожнім для типового значення ([%tracknumber%. ][%artist% - "
+"]%title%)."
 
 #: ../plugins/converter/converter.glade.h:10
 #: ../plugins/converter/interface.c:164
 msgid "Encoder:"
-msgstr "Енкодер:"
+msgstr "Кодувальник:"
 
 #: ../plugins/converter/converter.glade.h:11
 #: ../plugins/converter/interface.c:188
 msgid "DSP preset:"
-msgstr "Типові значення DSP"
+msgstr "Пресет DSP:"
 
 #: ../plugins/converter/converter.glade.h:12
 #: ../plugins/converter/interface.c:211
@@ -128,7 +128,7 @@ msgstr ""
 #: ../plugins/converter/converter.glade.h:24
 #: ../plugins/converter/interface.c:402
 msgid "Edit Encoder Preset"
-msgstr "Редагувати типові значення енкодера"
+msgstr "Редагувати пресет кодувальника"
 
 #: ../plugins/converter/converter.glade.h:25
 #: ../plugins/converter/interface.c:418 ../plugins/gtkui/deadbeef.glade.h:73
@@ -142,12 +142,12 @@ msgstr "Назва:"
 #: ../plugins/converter/converter.glade.h:26
 #: ../plugins/converter/interface.c:425
 msgid "Untitled Encoder"
-msgstr "Енкодер без назви"
+msgstr "Кодувальник без назви"
 
 #: ../plugins/converter/converter.glade.h:27
 #: ../plugins/converter/interface.c:433
 msgid "Output file extension:"
-msgstr "Розширення файла виводу:"
+msgstr "Розширення файлу виводу:"
 
 #: ../plugins/converter/converter.glade.h:28
 #: ../plugins/converter/interface.c:440
@@ -157,7 +157,7 @@ msgstr "Наприклад mp3"
 #: ../plugins/converter/converter.glade.h:29
 #: ../plugins/converter/interface.c:448
 msgid "Command line:"
-msgstr "Командна стрічка:"
+msgstr "Командний рядок:"
 
 #: ../plugins/converter/converter.glade.h:31
 #: ../plugins/converter/interface.c:459
@@ -227,12 +227,12 @@ msgstr "MP4"
 #: ../plugins/converter/converter.glade.h:46
 #: ../plugins/converter/interface.c:550
 msgid "<b>Tag writer</b>"
-msgstr "<b>Записувач мітки</b>"
+msgstr "<b>Запис тегів</b>"
 
 #: ../plugins/converter/converter.glade.h:47
 #: ../plugins/converter/interface.c:637
 msgid "DSP Preset Editor"
-msgstr "Редактор типових значень DSP"
+msgstr "Редактор пресетів DSP"
 
 #: ../plugins/converter/converter.glade.h:48
 #: ../plugins/converter/convgui.c:1195 ../plugins/converter/convgui.c:1763
@@ -249,7 +249,7 @@ msgstr "Назва"
 #: ../plugins/converter/converter.glade.h:49
 #: ../plugins/converter/interface.c:660
 msgid "Untitled DSP Preset"
-msgstr "Типові значення DSP без назви"
+msgstr "Пресет DSP без назви"
 
 #: ../plugins/converter/converter.glade.h:50
 #: ../plugins/converter/interface.c:672 ../plugins/shellexecui/interface.c:62
@@ -275,18 +275,18 @@ msgstr "Налаштувати"
 #: ../plugins/converter/interface.c:781 ../plugins/gtkui/deadbeef.glade.h:218
 #: ../plugins/gtkui/interface.c:4466
 msgid "Select DSP Plugin"
-msgstr "Вибрати втулку DSP"
+msgstr "Вибрати плагін DSP"
 
 #: ../plugins/converter/converter.glade.h:54
 #: ../plugins/converter/convgui.c:1499 ../plugins/converter/interface.c:797
 #: ../plugins/gtkui/deadbeef.glade.h:219 ../plugins/gtkui/interface.c:4482
 msgid "Plugin"
-msgstr "Втулка"
+msgstr "Плагін"
 
 #: ../plugins/converter/converter.glade.h:55
 #: ../plugins/converter/interface.c:852 ../plugins/gtkui/eq.c:341
 msgid "Presets"
-msgstr "Типові значення"
+msgstr "Пресети"
 
 #: ../plugins/converter/convgui.c:92
 #, c-format
@@ -299,15 +299,15 @@ msgstr "Файл вже існує. Перезаписати?"
 
 #: ../plugins/converter/convgui.c:148
 msgid "Converter warning"
-msgstr "Попередження конвертора"
+msgstr "Попередження конвертера"
 
 #: ../plugins/converter/convgui.c:322
 msgid "Please select encoder"
-msgstr "Будь ласка, виберіть інший енкодер"
+msgstr "Будь ласка, виберіть кодувальник"
 
 #: ../plugins/converter/convgui.c:324
 msgid "Converter error"
-msgstr "Помилка конвертора"
+msgstr "Помилка конвертера"
 
 #: ../plugins/converter/convgui.c:348
 msgid "Converting..."
@@ -319,21 +319,19 @@ msgstr "Вибрати теку..."
 
 #: ../plugins/converter/convgui.c:969
 msgid "Failed to save encoder preset"
-msgstr "Не можна зберегти типові параметри енкодера"
+msgstr "Не вдалося зберегти пресет кодувальника"
 
 #: ../plugins/converter/convgui.c:971 ../plugins/converter/convgui.c:1542
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
 msgstr ""
-"Перевірте типові права доступу теки, спробуйте вибрати іншу назву, або "
-"звільніть трохи дискового простору"
+"Перевірте права доступу до теки пресетів, спробуйте вибрати іншу назву або "
+"звільніть трохи місця на диску"
 
 #: ../plugins/converter/convgui.c:971 ../plugins/converter/convgui.c:1542
 msgid "Preset with the same name already exists. Try to pick another title."
-msgstr ""
-"Типові параметри з тою самою назвою вже існують. Спробуйте вибрати іншу "
-"назву."
+msgstr "Пресет з такою самою назвою вже існує. Спробуйте вибрати іншу назву."
 
 #: ../plugins/converter/convgui.c:972 ../plugins/converter/convgui.c:1543
 #: ../plugins/gtkui/ctmapping.c:203 ../plugins/gtkui/ctmapping.c:231
@@ -343,19 +341,19 @@ msgstr "Помилка"
 
 #: ../plugins/converter/convgui.c:1026 ../plugins/converter/convgui.c:1170
 msgid "Add new encoder"
-msgstr "Додати новий енкодер"
+msgstr "Додати новий кодувальник"
 
 #: ../plugins/converter/convgui.c:1056
 msgid "Edit encoder"
-msgstr "Редагувати енкодер"
+msgstr "Редагувати кодувальник"
 
 #: ../plugins/converter/convgui.c:1088 ../plugins/converter/convgui.c:1684
 msgid "Remove preset"
-msgstr "Вилучити типові значення"
+msgstr "Вилучити пресет"
 
 #: ../plugins/converter/convgui.c:1090 ../plugins/converter/convgui.c:1686
 msgid "This action will delete the selected preset. Are you sure?"
-msgstr "Ця дія вилучить вибрані типові значення. Ви впевнені?"
+msgstr "Ця дія вилучить вибраний пресет. Ви впевнені?"
 
 #: ../plugins/converter/convgui.c:1091 ../plugins/converter/convgui.c:1687
 #: ../plugins/gtkui/gtkui.c:662 ../plugins/gtkui/gtkui.c:1776
@@ -366,27 +364,27 @@ msgstr "Попередження"
 
 #: ../plugins/converter/convgui.c:1185
 msgid "Encoders"
-msgstr "Енкодери"
+msgstr "Кодувальники"
 
 #: ../plugins/converter/convgui.c:1260
 msgid "Add plugin to DSP chain"
-msgstr "Додати додаток до ланцюжка DSP"
+msgstr "Додати плагін до ланцюжка DSP"
 
 #: ../plugins/converter/convgui.c:1541
 msgid "Failed to save DSP preset"
-msgstr "Не можу зберегти типові значення DSP"
+msgstr "Не вдалося зберегти пресет DSP"
 
 #: ../plugins/converter/convgui.c:1605 ../plugins/converter/convgui.c:1650
 msgid "New DSP Preset"
-msgstr "Нові типові значення DSP"
+msgstr "Новий пресет DSP"
 
 #: ../plugins/converter/convgui.c:1734
 msgid "Edit DSP Preset"
-msgstr "Редагувати типові значення DSP"
+msgstr "Редагувати пресет DSP"
 
 #: ../plugins/converter/convgui.c:1754
 msgid "DSP Presets"
-msgstr "Типові значення DSP"
+msgstr "Пресети DSP"
 
 #: ../plugins/converter/convgui.c:1792 ../plugins/converter/convgui.c:1800
 #: ../plugins/gtkui/actionhandlers.c:311 ../plugins/gtkui/callbacks.c:569
@@ -434,7 +432,7 @@ msgstr "Перезаписати"
 
 #: ../plugins/converter/interface.c:485
 msgid "Pipe"
-msgstr "Трубка"
+msgstr "Канал"
 
 #: ../plugins/converter/interface.c:486
 msgid "Temp File"
@@ -449,7 +447,7 @@ msgstr "Вихідний файл"
 #: ../plugins/shellexecui/support.c:90 ../plugins/shellexecui/support.c:114
 #, c-format
 msgid "Couldn't find pixmap file: %s"
-msgstr "Не можу знайти файл pixmap: %s"
+msgstr "Не вдалося знайти файл pixmap: %s"
 
 #: ../plugins/gtkui/actionhandlers.c:61
 msgid "Open file(s)..."
@@ -457,11 +455,11 @@ msgstr "Відкрити файл(и)..."
 
 #: ../plugins/gtkui/actionhandlers.c:76
 msgid "Add file(s) to playlist..."
-msgstr "Додати файл(и) до списку програвання..."
+msgstr "Додати файл(и) до списку відтворення..."
 
 #: ../plugins/gtkui/actionhandlers.c:91
 msgid "Add folder(s) to playlist..."
-msgstr "Додати теку(-ки) до списку програвання..."
+msgstr "Додати теку(-ки) до списку відтворення..."
 
 #: ../plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
@@ -470,11 +468,11 @@ msgstr "help.txt"
 #: ../plugins/gtkui/actionhandlers.c:513 ../translation/plugins.c:243
 #, no-c-format
 msgid "Load Playlist"
-msgstr "Завантажити список"
+msgstr "Завантажити список відтворення"
 
 #: ../plugins/gtkui/actionhandlers.c:535
 msgid "Save Playlist As"
-msgstr "Зберегти список як"
+msgstr "Зберегти список відтворення як"
 
 #: ../plugins/gtkui/callbacks.c:320
 #, c-format
@@ -493,15 +491,15 @@ msgstr "Перекладачі DeaDBeeF"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr "Граючий трек"
+msgstr "Відтворюваний трек"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
-msgstr "Обраний трек"
+msgstr "Виділений трек"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
-msgstr "Граючий або обраний трек"
+msgstr "Відтворюваний або виділений трек"
 
 #: ../plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
@@ -510,11 +508,11 @@ msgstr "Тип вмісту"
 #: ../plugins/gtkui/ctmapping.c:132 ../plugins/gtkui/deadbeef.glade.h:210
 #: ../plugins/gtkui/interface.c:3315
 msgid "Plugins"
-msgstr "Втулки"
+msgstr "Плагіни"
 
 #: ../plugins/gtkui/ctmapping.c:200
 msgid "Invalid value(s)."
-msgstr "Невірне(і) значення."
+msgstr "Недійсні значення."
 
 #: ../plugins/gtkui/ctmapping.c:201
 msgid ""
@@ -537,7 +535,7 @@ msgstr ""
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr "Нічого не обрано."
+msgstr "Нічого не вибрано."
 
 #: ../plugins/gtkui/deadbeef.glade.h:1 ../plugins/gtkui/interface.c:138
 msgid "_File"
@@ -558,7 +556,7 @@ msgstr "Додати теку(и)"
 #: ../plugins/gtkui/deadbeef.glade.h:5 ../plugins/gtkui/interface.c:174
 #: ../plugins/gtkui/interface.c:4097
 msgid "Add location"
-msgstr "Додати URL-посилання"
+msgstr "Додати розташування"
 
 #: ../plugins/gtkui/deadbeef.glade.h:6 ../plugins/gtkui/interface.c:183
 msgid "New playlist"
@@ -586,11 +584,11 @@ msgstr "_Очистити"
 
 #: ../plugins/gtkui/deadbeef.glade.h:12 ../plugins/gtkui/interface.c:231
 msgid "Select all"
-msgstr "Вибрати все"
+msgstr "Виділити все"
 
 #: ../plugins/gtkui/deadbeef.glade.h:13 ../plugins/gtkui/interface.c:235
 msgid "Deselect all"
-msgstr "Забрати вибирання всього"
+msgstr "Зняти виділення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:14 ../plugins/gtkui/interface.c:239
 msgid "Invert selection"
@@ -598,12 +596,12 @@ msgstr "Інвертувати виділення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:15 ../plugins/gtkui/interface.c:243
 msgid "Selection"
-msgstr "Вибір"
+msgstr "Виділення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:17 ../plugins/gtkui/interface.c:258
 #: ../plugins/gtkui/interface.c:5414
 msgid "Crop"
-msgstr "Вилучити невиділене"
+msgstr "Залишити лише виділене"
 
 #: ../plugins/gtkui/deadbeef.glade.h:18 ../plugins/gtkui/interface.c:262
 msgid "_Find"
@@ -615,7 +613,7 @@ msgstr "Сортувати за"
 
 #: ../plugins/gtkui/deadbeef.glade.h:21 ../plugins/gtkui/interface.c:277
 msgid "Track number"
-msgstr "Номер трека"
+msgstr "Номер треку"
 
 #: ../plugins/gtkui/deadbeef.glade.h:22 ../plugins/gtkui/interface.c:281
 #: ../plugins/gtkui/interface.c:2057 ../plugins/gtkui/playlist/plcommon.c:79
@@ -679,12 +677,12 @@ msgstr "Від_творення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:34 ../plugins/gtkui/interface.c:340
 msgid "Shuffle"
-msgstr "Перетасувати"
+msgstr "Перемішування"
 
 #: ../plugins/gtkui/deadbeef.glade.h:35 ../plugins/gtkui/interface.c:347
 #: ../plugins/gtkui/interface.c:390
 msgid "Off"
-msgstr "Відкл"
+msgstr "Вимк."
 
 #: ../plugins/gtkui/deadbeef.glade.h:36 ../plugins/gtkui/interface.c:353
 #: ../translation/plugins.c:291
@@ -714,11 +712,11 @@ msgstr "Один трек"
 
 #: ../plugins/gtkui/deadbeef.glade.h:42 ../plugins/gtkui/interface.c:396
 msgid "Scroll follows playback"
-msgstr "Прокручувати поточну пісню"
+msgstr "Прокручувати за відтворенням"
 
 #: ../plugins/gtkui/deadbeef.glade.h:43 ../plugins/gtkui/interface.c:401
 msgid "Cursor follows playback"
-msgstr "Виділяти поточну пісню"
+msgstr "Курсор слідує за відтворенням"
 
 #: ../plugins/gtkui/deadbeef.glade.h:44 ../plugins/gtkui/interface.c:405
 msgid "Stop after current track"
@@ -730,7 +728,7 @@ msgstr "Зупинити після поточного альбому"
 
 #: ../plugins/gtkui/deadbeef.glade.h:46 ../plugins/gtkui/interface.c:413
 msgid "Stop after playback queue"
-msgstr "Зупинитись після черги програвання"
+msgstr "Зупинити після черги відтворення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:47 ../plugins/gtkui/interface.c:422
 msgid "Jump to current track"
@@ -739,7 +737,7 @@ msgstr "Перескочити на поточний трек"
 #: ../plugins/gtkui/deadbeef.glade.h:48 ../plugins/gtkui/interface.c:426
 #: ../plugins/gtkui/interface.c:433
 msgid "_Help"
-msgstr "_Допомога"
+msgstr "_Довідка"
 
 #: ../plugins/gtkui/deadbeef.glade.h:49 ../plugins/gtkui/interface.c:441
 msgid "_ChangeLog"
@@ -776,7 +774,7 @@ msgstr "Зупинити"
 #: ../translation/plugins.c:540
 #, no-c-format
 msgid "Play"
-msgstr "Грати"
+msgstr "Відтворити"
 
 #: ../plugins/gtkui/deadbeef.glade.h:57 ../plugins/gtkui/interface.c:842
 msgid "Pause"
@@ -786,19 +784,19 @@ msgstr "Призупинити"
 #: ../translation/plugins.c:544
 #, no-c-format
 msgid "Previous"
-msgstr "Попереднє"
+msgstr "Попередній"
 
 #: ../plugins/gtkui/deadbeef.glade.h:59 ../plugins/gtkui/interface.c:858
 #: ../translation/plugins.c:546
 #, no-c-format
 msgid "Next"
-msgstr "Наступне"
+msgstr "Наступний"
 
 #: ../plugins/gtkui/deadbeef.glade.h:60 ../plugins/gtkui/interface.c:866
 #: ../translation/plugins.c:558
 #, no-c-format
 msgid "Play Random"
-msgstr "Грати випадково"
+msgstr "Відтворити випадковий"
 
 #: ../plugins/gtkui/deadbeef.glade.h:61 ../plugins/gtkui/interface.c:875
 msgid "About"
@@ -860,7 +858,7 @@ msgstr "_ОК"
 
 #: ../plugins/gtkui/deadbeef.glade.h:74 ../plugins/gtkui/interface.c:1375
 msgid "Enter new column title here"
-msgstr "Введіть назву нової колонки тут"
+msgstr "Введіть назву нового стовпця тут"
 
 #: ../plugins/gtkui/deadbeef.glade.h:75 ../plugins/gtkui/interface.c:1383
 msgid "Type:"
@@ -900,7 +898,7 @@ msgstr "Колір тексту:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:84 ../plugins/gtkui/interface.c:1878
 msgid "Output plugin:"
-msgstr "Втулка виводу:"
+msgstr "Плагін виводу:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:85 ../plugins/gtkui/interface.c:1892
 msgid "Output device:"
@@ -968,7 +966,7 @@ msgid ""
 "Track\n"
 "Album"
 msgstr ""
-"В порядку програвання\n"
+"За порядком відтворення\n"
 "Трек\n"
 "Альбом"
 
@@ -983,10 +981,10 @@ msgid ""
 "Apply gain and prevent clipping according to peak\n"
 "Only prevent clipping"
 msgstr ""
-"Нічого\n"
+"Немає\n"
 "Підсилити\n"
-"Підсилити та запобігати кліппінгу відповідно до піку\n"
-"Лише запобігати кліппінгу"
+"Підсилити та запобігати кліпінгу відповідно до піку\n"
+"Лише запобігати кліпінгу"
 
 #: ../plugins/gtkui/deadbeef.glade.h:110 ../plugins/gtkui/interface.c:2088
 #: ../plugins/gtkui/interface.c:2122
@@ -1032,7 +1030,7 @@ msgstr "Типово додавати вхідні файли до черги"
 
 #: ../plugins/gtkui/deadbeef.glade.h:120 ../plugins/gtkui/interface.c:2176
 msgid "Resume previous session on startup"
-msgstr "Відновити попередню сесію на старті"
+msgstr "Відновити попередню сесію під час запуску"
 
 #: ../plugins/gtkui/deadbeef.glade.h:121 ../plugins/gtkui/interface.c:2180
 msgid "Always resume session in paused state"
@@ -1060,7 +1058,7 @@ msgstr ""
 #: ../translation/plugins.c:199
 #, no-c-format
 msgid "Playback"
-msgstr "Програвання"
+msgstr "Відтворення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:127 ../plugins/gtkui/interface.c:2213
 msgid "DSP"
@@ -1076,11 +1074,11 @@ msgstr "Закрити мінімізує до сист. лотка"
 
 #: ../plugins/gtkui/deadbeef.glade.h:130 ../plugins/gtkui/interface.c:2235
 msgid "Hide system tray icon"
-msgstr "Ховати іконку системного лотка"
+msgstr "Приховати піктограму системного лотка"
 
 #: ../plugins/gtkui/deadbeef.glade.h:131 ../plugins/gtkui/interface.c:2239
 msgid "Delete from disk should use Trash"
-msgstr "Видаляти з диска в Кошик"
+msgstr "Видаляти з диска до кошика"
 
 #: ../plugins/gtkui/deadbeef.glade.h:132 ../plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
@@ -1088,11 +1086,11 @@ msgstr "Увімкнути виявлення та перекодування я
 
 #: ../plugins/gtkui/deadbeef.glade.h:133 ../plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
-msgstr "Включити детекцію та перекодировку кирилиці 1251"
+msgstr "Увімкнути виявлення та перекодування кирилиці CP1251"
 
 #: ../plugins/gtkui/deadbeef.glade.h:134 ../plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
-msgstr "Увімкнути виявлення та декодування китайської CP936"
+msgstr "Увімкнути виявлення та перекодування китайської CP936"
 
 #: ../plugins/gtkui/deadbeef.glade.h:135 ../plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
@@ -1112,19 +1110,19 @@ msgstr "Частота оновлення інтерфейсу (разів за 
 
 #: ../plugins/gtkui/deadbeef.glade.h:139 ../plugins/gtkui/interface.c:2293
 msgid "Titlebar text while playing:"
-msgstr "Текст панелі заголовку під час відтворення:"
+msgstr "Текст у заголовку під час відтворення:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:140 ../plugins/gtkui/interface.c:2307
 msgid "Titlebar text while stopped:"
-msgstr "Текст панелі заголовку під час призупинення:"
+msgstr "Текст у заголовку, коли відтворення зупинено:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:141 ../plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
-msgstr "Втулка GUI (для змін потрібно перезавантажити):"
+msgstr "Плагін GUI (для змін потрібно перезапустити):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:142 ../plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
-msgstr "Показувати час відтворення обраних доріжок у рядку стану"
+msgstr "Показувати час відтворення виділених треків у рядку стану"
 
 #: ../plugins/gtkui/deadbeef.glade.h:143 ../plugins/gtkui/interface.c:2333
 msgid "Player"
@@ -1136,16 +1134,16 @@ msgstr "Закривати вкладки списків відтворення 
 
 #: ../plugins/gtkui/deadbeef.glade.h:145 ../plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
-msgstr "Приховати пунт меню \"Видалити з диска\""
+msgstr "Приховати пункт меню \"Видалити з диска\""
 
 #: ../plugins/gtkui/deadbeef.glade.h:146 ../plugins/gtkui/interface.c:2350
 msgid ""
 "Switch to the next song when the currently played one is removed from disk"
-msgstr "Перейти до наступної пісні, якщо чинна видаляється з диску"
+msgstr "Перейти до наступного треку, якщо поточний видалено з диска"
 
 #: ../plugins/gtkui/deadbeef.glade.h:147 ../plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
-msgstr "Автоматично назвати список відтворення при додаванні одної теки"
+msgstr "Автоматично називати списки відтворення під час додавання однієї теки"
 
 #: ../plugins/gtkui/deadbeef.glade.h:148 ../plugins/gtkui/interface.c:2358
 msgid "Auto-resize columns to fit the window"
@@ -1163,7 +1161,7 @@ msgstr "пікселі"
 #: ../plugins/gtkui/deadbeef.glade.h:151 ../plugins/gtkui/gtkui.c:1511
 #: ../plugins/gtkui/interface.c:2380 ../plugins/gtkui/interface.c:2825
 msgid "Playlist"
-msgstr "Список програвання"
+msgstr "Список відтворення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:152 ../plugins/gtkui/interface.c:2384
 msgid "GUI/Misc"
@@ -1172,7 +1170,7 @@ msgstr "GUI / Різне"
 #: ../plugins/gtkui/deadbeef.glade.h:153 ../plugins/gtkui/interface.c:2399
 #: ../plugins/gtkui/interface.c:2443
 msgid "Override"
-msgstr "Перезаписати"
+msgstr "Перевизначити"
 
 #: ../plugins/gtkui/deadbeef.glade.h:154 ../plugins/gtkui/interface.c:2408
 msgid "Bars"
@@ -1232,21 +1230,21 @@ msgstr "Смуга вкладок"
 
 #: ../plugins/gtkui/deadbeef.glade.h:167 ../plugins/gtkui/interface.c:2612
 msgid "Normal track(s):"
-msgstr "Звичайні треки"
+msgstr "Звичайні треки:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2625
 #: ../plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr "Граючий трек:"
+msgstr "Відтворюваний трек:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2638
 #: ../plugins/gtkui/interface.c:2794
 msgid "Selected track(s):"
-msgstr "Обрані треки"
+msgstr "Виділені треки:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:170 ../plugins/gtkui/interface.c:2651
 msgid "Columns:"
-msgstr "Колонки:"
+msgstr "Стовпці:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:171 ../plugins/gtkui/interface.c:2670
 msgid "Group header:"
@@ -1266,7 +1264,7 @@ msgstr "Непарний:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:175 ../plugins/gtkui/interface.c:2740
 msgid "Selected:"
-msgstr "Вибраний:"
+msgstr "Виділений:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:176 ../plugins/gtkui/interface.c:2753
 msgid "Cursor:"
@@ -1279,15 +1277,15 @@ msgstr "<b>Фон:</b>"
 #: ../plugins/gtkui/deadbeef.glade.h:178 ../plugins/gtkui/interface.c:2777
 msgid "Override (loses GTK treeview theming, but speeds up rendering)"
 msgstr ""
-"Перезаписати (втрачаються  налаштування GTK, але пришвидшується візуалізація)"
+"Перевизначити (втрачається оформлення GTK, але пришвидшується відображення)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:179 ../plugins/gtkui/interface.c:2836
 msgid "Custom visualization base color"
-msgstr "Перевизначений базовий колір"
+msgstr "Власний базовий колір візуалізації"
 
 #: ../plugins/gtkui/deadbeef.glade.h:180 ../plugins/gtkui/interface.c:2848
 msgid "Custom visualization background color"
-msgstr "Перевизначений колір фону"
+msgstr "Власний колір фону візуалізації"
 
 #: ../plugins/gtkui/deadbeef.glade.h:181 ../plugins/gtkui/interface.c:2860
 msgid "Visualizations"
@@ -1295,23 +1293,23 @@ msgstr "Візуалізації"
 
 #: ../plugins/gtkui/deadbeef.glade.h:182 ../plugins/gtkui/interface.c:2864
 msgid "Appearance"
-msgstr "Поява"
+msgstr "Вигляд"
 
 #: ../plugins/gtkui/deadbeef.glade.h:183 ../plugins/gtkui/interface.c:2873
 msgid "Enable media library"
-msgstr "Включити медіа бібліотеку"
+msgstr "Увімкнути медіатеку"
 
 #: ../plugins/gtkui/deadbeef.glade.h:184 ../plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
-msgstr "Додати / вилучити папки з музикою"
+msgstr "Додати / вилучити теки з музикою"
 
 #: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2923
 msgid "Media Library"
-msgstr "Медіа бібліотека"
+msgstr "Медіатека"
 
 #: ../plugins/gtkui/deadbeef.glade.h:186 ../plugins/gtkui/interface.c:2932
 msgid "Enable Proxy Server"
-msgstr "Включити сервер проксі"
+msgstr "Увімкнути проксі-сервер"
 
 #: ../plugins/gtkui/deadbeef.glade.h:187 ../plugins/gtkui/interface.c:2940
 msgid "Proxy Server Address:"
@@ -1377,7 +1375,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:203 ../plugins/gtkui/interface.c:3150
 msgid "_Defaults"
-msgstr "_Замовчування"
+msgstr "_Типові"
 
 #: ../plugins/gtkui/deadbeef.glade.h:204 ../plugins/gtkui/interface.c:3154
 msgid "Hotkeys"
@@ -1401,7 +1399,7 @@ msgstr "Ліцензія"
 #: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:3246
 #: ../plugins/gtkui/interface.c:4954
 msgid "Reset to defaults"
-msgstr "Скинути до замовчувань"
+msgstr "Скинути до типових"
 
 #: ../plugins/gtkui/deadbeef.glade.h:209 ../plugins/gtkui/interface.c:3263
 msgid "Version: "
@@ -1415,7 +1413,7 @@ msgstr "URL:"
 #: ../plugins/gtkui/interface.c:5324 ../plugins/gtkui/interface.c:5352
 #: ../plugins/gtkui/plmenu.c:643
 msgid "Set Custom Title"
-msgstr "Встановити користувацький заголовок"
+msgstr "Встановити власний заголовок"
 
 #: ../plugins/gtkui/deadbeef.glade.h:213 ../plugins/gtkui/interface.c:4230
 msgid "Group By ..."
@@ -1518,7 +1516,7 @@ msgstr "Плагіни:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:236 ../plugins/gtkui/interface.c:5130
 msgid "Button properties"
-msgstr "Параметри кнопки"
+msgstr "Властивості кнопки"
 
 #: ../plugins/gtkui/deadbeef.glade.h:237 ../plugins/gtkui/interface.c:5145
 msgid "Color:"
@@ -1526,7 +1524,7 @@ msgstr "Колір:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:238 ../plugins/gtkui/interface.c:5169
 msgid "Icon:"
-msgstr "Значок:"
+msgstr "Піктограма:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:239 ../plugins/gtkui/interface.c:5181
 msgid "Label:"
@@ -1606,7 +1604,7 @@ msgstr "Поточний файл:"
 #: ../plugins/gtkui/deadbeef.glade.h:254 ../plugins/gtkui/interface.c:5659
 #: ../plugins/gtkui/interface.c:5719 ../plugins/gtkui/rg.c:310
 msgid "Status"
-msgstr "Статус"
+msgstr "Стан"
 
 #: ../plugins/gtkui/deadbeef.glade.h:255
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:67 ../plugins/gtkui/interface.c:5666
@@ -1628,19 +1626,19 @@ msgstr "Зкопіювати звіт"
 
 #: ../plugins/gtkui/deadbeef.glade.h:259 ../plugins/gtkui/interface.c:5765
 msgid "Only show plugins with configuration"
-msgstr "Відображати тільки плагіни з конфігурацією"
+msgstr "Відображати лише плагіни з конфігурацією"
 
 #: ../plugins/gtkui/deadbeef.glade.h:260 ../plugins/gtkui/interface.c:5806
 msgid "Edit Multiple Tracks"
-msgstr "Редагувати декілька треків"
+msgstr "Редагувати кілька треків"
 
 #: ../plugins/gtkui/deadbeef.glade.h:261 ../plugins/gtkui/interface.c:5818
 msgid "Field Name:"
-msgstr "Ім'я значення:"
+msgstr "Назва поля:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:262 ../plugins/gtkui/interface.c:5843
 msgid "Single Value"
-msgstr "Єдине значення"
+msgstr "Одне значення"
 
 #: ../plugins/gtkui/deadbeef.glade.h:263 ../plugins/gtkui/interface.c:5856
 msgid "Individual Values"
@@ -1660,49 +1658,49 @@ msgstr "Зберегти як пресет"
 
 #: ../plugins/gtkui/dspconfig.c:196
 msgid "DSP Preset:"
-msgstr "Пресет DSP"
+msgstr "Пресет DSP:"
 
 #: ../plugins/gtkui/eq.c:136
 msgid "Save DeaDBeeF EQ Preset"
-msgstr "Зберегти типові значення еквалайзера DeaDBeeF"
+msgstr "Зберегти пресет еквалайзера DeaDBeeF"
 
 #: ../plugins/gtkui/eq.c:143
 msgid "DeaDBeeF EQ preset files (*.ddbeq)"
-msgstr "Файли типових значень еквалайзера DeaDBeeF (*.ddbeq)"
+msgstr "Файли пресетів еквалайзера DeaDBeeF (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:183
 msgid "Load DeaDBeeF EQ Preset..."
-msgstr "Завантаження типові значення еквалайзера DeaDBeeF..."
+msgstr "Завантажити пресет еквалайзера DeaDBeeF..."
 
 #: ../plugins/gtkui/eq.c:187
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
-msgstr "Типові значення еквалайзера DeaDBeeF (*.ddbeq)"
+msgstr "Пресети еквалайзера DeaDBeeF (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:224
 msgid "Import Foobar2000 EQ Preset..."
-msgstr "Імпорт типових значень еквалайзера Foobar2000..."
+msgstr "Імпортувати пресет еквалайзера Foobar2000..."
 
 #: ../plugins/gtkui/eq.c:228
 msgid "Foobar2000 EQ presets (*.feq)"
-msgstr "Типові значення еквалайзера Foobar2000 (*.feq)"
+msgstr "Пресети еквалайзера Foobar2000 (*.feq)"
 
 #: ../plugins/gtkui/eq.c:269
 msgid "Save Preset"
-msgstr "Зберегти типові значення"
+msgstr "Зберегти пресет"
 
 #: ../plugins/gtkui/eq.c:277
 msgid "Load Preset"
-msgstr "Завантажити типові значення"
+msgstr "Завантажити пресет"
 
 #: ../plugins/gtkui/eq.c:285
 msgid "Import Foobar2000 Preset"
-msgstr "Імортувати типові значення Foobar2000"
+msgstr "Імпортувати пресет Foobar2000"
 
 #. plugins/notify/notify.c
 #: ../plugins/gtkui/eq.c:311 ../translation/plugins.c:333
 #, no-c-format
 msgid "Enable"
-msgstr "Включити"
+msgstr "Увімкнути"
 
 #: ../plugins/gtkui/eq.c:320
 msgid "Zero All"
@@ -1714,7 +1712,7 @@ msgstr "Обнулити підсилення"
 
 #: ../plugins/gtkui/eq.c:334
 msgid "Zero Bands"
-msgstr "Обнулити частоти"
+msgstr "Обнулити смуги"
 
 #: ../plugins/gtkui/fileman.c:84 ../src/playlist.c:432
 #: ../translation/plugins.c:247
@@ -1724,7 +1722,7 @@ msgstr "Новий список відтворення"
 
 #: ../plugins/gtkui/fileman.c:106
 msgid "Add Folders"
-msgstr "Додати Папки"
+msgstr "Додати теки"
 
 #: ../plugins/gtkui/fileman.c:137
 #: ../plugins/gtkui/medialib/medialibwidget.c:678
@@ -1748,7 +1746,7 @@ msgstr "Підтримувані аудіо-формати"
 
 #: ../plugins/gtkui/fileman.c:436 ../plugins/gtkui/fileman.c:513
 msgid "All files (*)"
-msgstr "Всі файли (*)"
+msgstr "Усі файли (*)"
 
 #: ../plugins/gtkui/fileman.c:547 ../plugins/gtkui/fileman.c:591
 msgid "Supported playlist formats"
@@ -1794,7 +1792,7 @@ msgstr "біти"
 
 #: ../plugins/gtkui/gtkui.c:452 ../plugins/gtkui/gtkui.c:458
 msgid "selection playtime"
-msgstr "час програвання виділення"
+msgstr "час відтворення виділення"
 
 #: ../plugins/gtkui/gtkui.c:457 ../plugins/gtkui/gtkui.c:462
 msgid "Stopped"
@@ -1802,7 +1800,7 @@ msgstr "Зупинено"
 
 #: ../plugins/gtkui/gtkui.c:624 ../plugins/gtkui/pltmenu.c:133
 msgid "Rename Playlist"
-msgstr "Перейменувати список"
+msgstr "Перейменувати список відтворення"
 
 #: ../plugins/gtkui/gtkui.c:657
 msgid "Removing playlist"
@@ -1811,12 +1809,12 @@ msgstr "Вилучення списку відтворення"
 #: ../plugins/gtkui/gtkui.c:660
 #, c-format
 msgid "Do you really want to remove the playlist '%s'?"
-msgstr "Ви справді хочете вилучити список '%s'?"
+msgstr "Ви справді хочете вилучити список відтворення '%s'?"
 
 #. register widget types
 #: ../plugins/gtkui/gtkui.c:1510
 msgid "Playlist with tabs"
-msgstr "Список програвання з вкладками"
+msgstr "Список відтворення з вкладками"
 
 #: ../plugins/gtkui/gtkui.c:1514
 msgid "Splitter (top and bottom)"
@@ -1836,7 +1834,7 @@ msgstr "Вкладки списку відтворення"
 
 #: ../plugins/gtkui/gtkui.c:1520
 msgid "Selection properties"
-msgstr "Властивості вибору"
+msgstr "Властивості виділення"
 
 #: ../plugins/gtkui/gtkui.c:1525
 msgid "Album art display"
@@ -1865,11 +1863,11 @@ msgstr "Кнопка"
 
 #: ../plugins/gtkui/gtkui.c:1531
 msgid "Seekbar"
-msgstr "Смужка пошуку"
+msgstr "Смуга перемотування"
 
 #: ../plugins/gtkui/gtkui.c:1532
 msgid "Playback controls"
-msgstr "Елементи управління програванням"
+msgstr "Елементи керування відтворенням"
 
 #: ../plugins/gtkui/gtkui.c:1533
 msgid "Volume bar"
@@ -1885,15 +1883,15 @@ msgstr "Перегляд журналу"
 
 #: ../plugins/gtkui/gtkui.c:1536
 msgid "Media library viewer"
-msgstr "Відображення медіа бібліотеки"
+msgstr "Перегляд медіатеки"
 
 #: ../plugins/gtkui/gtkui.c:1745
 msgid "Failed while reading help file"
-msgstr "Невдача при читанні файлу допомоги"
+msgstr "Не вдалося прочитати файл довідки"
 
 #: ../plugins/gtkui/gtkui.c:1755
 msgid "Failed to load help file"
-msgstr "Не можу прочитати файл допомоги"
+msgstr "Не вдалося завантажити файл довідки"
 
 #: ../plugins/gtkui/gtkui.c:1773
 msgid ""
@@ -1913,9 +1911,9 @@ msgid ""
 "\n"
 "(This dialog can be turned off in GTKUI plugin settings)"
 msgstr ""
-"Ці файли будуть переміщені в кошик.\n"
+" Ці файли будуть переміщені до кошика.\n"
 "\n"
-"(Цій діалог може бути вимкнено у налаштуваннях плагіна GTKUI)"
+"(Цей діалог можна вимкнути в налаштуваннях плагіна GTKUI)"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:47
 msgid ""
@@ -1923,38 +1921,39 @@ msgid ""
 "\n"
 "(This dialog can be turned off in GTKUI plugin settings)"
 msgstr ""
-"Ці файли будуть втрачені.\n"
+" Ці файли будуть втрачені.\n"
 "\n"
-"(Цій діалог може бути вимкнено у налаштуваннях плагіна GTKUI)"
+"(Цей діалог можна вимкнути в налаштуваннях плагіна GTKUI)"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:52
 #, c-format
 msgid "Do you really want to delete the selected file?%s"
-msgstr "Ви дійсно бажаєте видалити обраний файл?%s"
+msgstr "Ви справді хочете видалити вибраний файл?%s"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:54
 #, c-format
 msgid "Do you really want to delete all %d selected files?%s"
-msgstr "Ви дійсно бажаєте видалити усі %d обраних файлів? %s"
+msgstr "Ви справді хочете видалити усі %d вибраних файлів? %s"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:59
 #, c-format
 msgid "Do you really want to delete all %d files from the current playlist?%s"
-msgstr "Ви дійсно бажаєте видалити усі %d файлів з поточного плейлісту? %s"
+msgstr ""
+"Ви справді хочете видалити усі %d файлів із поточного списку відтворення? %s"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:62
 #, c-format
 msgid "Do you really want to delete the currently playing file?%s"
-msgstr "Ви дійсно бажаєте видалити поточний граючий файл? %s"
+msgstr "Ви справді хочете видалити поточний відтворюваний файл? %s"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:65
 msgid "Delete files from disk"
-msgstr "Видалити файли з диску"
+msgstr "Видалити файли з диска"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:68 ../plugins/gtkui/widgets.c:796
 #: ../plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
-msgstr "Вилучити"
+msgstr "Видалити"
 
 #: ../plugins/gtkui/interface.c:1446
 msgid "Left"
@@ -1966,7 +1965,7 @@ msgstr "По правому краю"
 
 #: ../plugins/gtkui/interface.c:1448
 msgid "Center"
-msgstr "Центр"
+msgstr "По центру"
 
 #: ../plugins/gtkui/interface.c:1920
 msgid "Disabled"
@@ -2001,7 +2000,7 @@ msgstr "Трек"
 #: ../plugins/gtkui/widgets/w_spectrum.c:609 ../translation/plugins.c:129
 #, no-c-format
 msgid "None"
-msgstr "Нічого"
+msgstr "Немає"
 
 #: ../plugins/gtkui/interface.c:2073
 msgid "Apply gain"
@@ -2025,11 +2024,11 @@ msgstr "Щоразу створювати новий список відтвор
 
 #: ../plugins/gtkui/interface.c:4406
 msgid "Ascending"
-msgstr "У порядку зростання"
+msgstr "За зростанням"
 
 #: ../plugins/gtkui/interface.c:4407
 msgid "Descending"
-msgstr "У порядку спадання"
+msgstr "За спаданням"
 
 #: ../plugins/gtkui/interface.c:4637
 msgid "2.3 (Recommended)"
@@ -2128,7 +2127,7 @@ msgstr "Уся музика"
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:179
 msgid "Media library is disabled"
-msgstr "Медіа бібліотека вимкнена"
+msgstr "Медіатека вимкнена"
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:183
 #: ../plugins/gtkui/trkproperties_artwork.c:526
@@ -2149,7 +2148,7 @@ msgstr "Зберігається..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
-msgstr "Плагін медіа бібліотеки недоступен."
+msgstr "Плагін медіатеки недоступний."
 
 #: ../plugins/gtkui/playlist/mainplaylist.c:241
 #: ../plugins/gtkui/playlist/searchplaylist.c:191
@@ -2159,7 +2158,7 @@ msgstr "Виконавець / Альбом"
 #: ../plugins/gtkui/playlist/mainplaylist.c:242
 #: ../plugins/gtkui/playlist/searchplaylist.c:192
 msgid "Track No"
-msgstr "Номер трека"
+msgstr "Номер треку"
 
 #: ../plugins/gtkui/playlist/mainplaylist.c:244
 #: ../plugins/gtkui/playlist/plcommon.c:82
@@ -2176,7 +2175,7 @@ msgstr "Індекс"
 #: ../plugins/gtkui/playlist/plcommon.c:74
 #: ../plugins/pltbrowser/pltbrowser.c:381
 msgid "Playing"
-msgstr "Програвання"
+msgstr "Відтворення"
 
 #: ../plugins/gtkui/playlist/plcommon.c:75
 msgid "Album Art"
@@ -2196,7 +2195,7 @@ msgstr "Рік"
 
 #: ../plugins/gtkui/playlist/plcommon.c:83 ../translation/extra.c:8
 msgid "Track Number"
-msgstr "Номер трека"
+msgstr "Номер треку"
 
 #: ../plugins/gtkui/playlist/plcommon.c:84 ../translation/extra.c:5
 msgid "Band / Album Artist"
@@ -2213,16 +2212,16 @@ msgstr "Бітрейт"
 #: ../plugins/gtkui/playlist/plcommon.c:724
 #: ../plugins/gtkui/playlist/plcommon.c:864
 msgid "Add column"
-msgstr "Додати колонку"
+msgstr "Додати стовпець"
 
 #: ../plugins/gtkui/playlist/plcommon.c:766
 #: ../plugins/gtkui/playlist/plcommon.c:868
 msgid "Edit column"
-msgstr "Редагувати колонку"
+msgstr "Редагувати стовпець"
 
 #: ../plugins/gtkui/playlist/plcommon.c:872
 msgid "Remove column"
-msgstr "Вилучити колонку"
+msgstr "Вилучити стовпець"
 
 #: ../plugins/gtkui/playlist/plcommon.c:887
 msgid "Pin groups when scrolling"
@@ -2230,7 +2229,7 @@ msgstr "Закріпити групи під час прокручування"
 
 #: ../plugins/gtkui/playlist/plcommon.c:892
 msgid "Group by"
-msgstr "Групувати по"
+msgstr "Групувати за"
 
 #: ../plugins/gtkui/playlist/plcommon.c:903
 msgid "Artist/Date/Album"
@@ -2238,16 +2237,16 @@ msgstr "Виконавець/Дата/Альбом"
 
 #: ../plugins/gtkui/plmenu.c:492
 msgid "Play Next"
-msgstr "Грати наступним"
+msgstr "Відтворити наступним"
 
 #: ../plugins/gtkui/plmenu.c:497
 msgid "Play Later"
-msgstr "Грати пізніше"
+msgstr "Відтворити пізніше"
 
 #: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:524
 #, no-c-format
 msgid "Remove from Playback Queue"
-msgstr "Видалити з черги відтворення"
+msgstr "Вилучити з черги відтворення"
 
 #: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:462
 #, no-c-format
@@ -2256,28 +2255,28 @@ msgstr "Перезавантажити метадані"
 
 #: ../plugins/gtkui/plmenu.c:548
 msgid "Cu_t"
-msgstr "Вирізати"
+msgstr "Ви_різати"
 
 #: ../plugins/gtkui/plmenu.c:564
 msgid "_Copy"
-msgstr "Зкопіювати"
+msgstr "_Копіювати"
 
 #: ../plugins/gtkui/plmenu.c:581
 msgid "_Paste"
-msgstr "Вставити"
+msgstr "_Вставити"
 
 #: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
-msgstr "Видалити з диску"
+msgstr "Видалити з диска"
 
 #: ../plugins/gtkui/pltmenu.c:140
 msgid "Remove Playlist"
-msgstr "Вилучити список"
+msgstr "Вилучити список відтворення"
 
 #: ../plugins/gtkui/pltmenu.c:148
 msgid "Add New Playlist"
-msgstr "Додати новий список"
+msgstr "Додати новий список відтворення"
 
 #: ../plugins/gtkui/pltmenu.c:157
 msgid "Enable Autosort"
@@ -2288,8 +2287,8 @@ msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
-"Повторно приміняти останню обрану вами сортировку, щоразу під час додавання "
-"нових файлів до цього плейлісту"
+"Повторно застосовувати останнє вибране сортування щоразу під час додавання "
+"нових файлів до цього списку відтворення"
 
 #: ../plugins/gtkui/pluginconf.c:50
 msgid "Open file..."
@@ -2306,11 +2305,11 @@ msgstr "Ви змінили комбінації клавіш, проте не �
 
 #: ../plugins/gtkui/prefwin/prefwin.c:140
 msgid "Are you sure you want to continue without saving?"
-msgstr "Ви дійсно впевнені що хочете продовжити без збереження?"
+msgstr "Ви справді хочете продовжити без збереження?"
 
 #: ../plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select music folders to add"
-msgstr "Обрати папки з музыкою для додавання"
+msgstr "Вибрати теки з музикою для додавання"
 
 #: ../plugins/gtkui/prefwin/prefwinsound.c:70
 msgid "Default Audio Device"
@@ -2428,7 +2427,7 @@ msgstr "Ви змінили дані для цього трека."
 
 #: ../plugins/gtkui/trkproperties.c:120
 msgid "Really close the window?"
-msgstr "Дійсно закрити вікно?"
+msgstr "Справді закрити вікно?"
 
 #. get value to edit
 #: ../plugins/gtkui/trkproperties.c:282 ../plugins/gtkui/trkproperties.c:1090
@@ -2445,7 +2444,7 @@ msgstr "[Декілька значень] "
 
 #: ../plugins/gtkui/trkproperties.c:686
 msgid "Writing tags..."
-msgstr "Записую мітки..."
+msgstr "Записування тегів..."
 
 #: ../plugins/gtkui/trkproperties.c:1020
 msgid "Item"
@@ -2477,11 +2476,11 @@ msgstr "Інше"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:95
 msgid "File Icon (32x32 PNG)"
-msgstr "Значок файлу (32x32 PNG)"
+msgstr "Піктограма файлу (32x32 PNG)"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:97
 msgid "Other File Icon"
-msgstr "Інший значок файлу"
+msgstr "Інша піктограма файлу"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:99
 msgid "Front Cover"
@@ -2714,7 +2713,7 @@ msgstr "Використовувати власний колір фону"
 
 #: ../plugins/gtkui/widgets/w_scope.c:406
 msgid "Scope Preferences"
-msgstr "Налаштування осцилографа"
+msgstr "Параметри осцилографа"
 
 #: ../plugins/gtkui/widgets/w_scope.c:458
 msgid "Change Oscilloscope Settings"
@@ -2795,7 +2794,7 @@ msgstr "Використовувати власний колір стовпчи�
 
 #: ../plugins/gtkui/widgets/w_spectrum.c:384
 msgid "Spectrum Analyzer Preferences"
-msgstr "Налаштування аналізатора спектра"
+msgstr "Параметри аналізатора спектра"
 
 #: ../plugins/gtkui/widgets/w_spectrum.c:444
 msgid "Change Spectrum Settings"
@@ -2890,7 +2889,7 @@ msgstr "Перейменувати вкладку"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:207 ../plugins/gtkui/widgets/w_tabs.c:306
 msgid "Remove Tab"
-msgstr "Видалити вкладку"
+msgstr "Вилучити вкладку"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:213
 msgid "Add Tab"
@@ -3004,7 +3003,7 @@ msgstr "ID:"
 #: ../plugins/shellexecui/interface.c:197
 #: ../plugins/shellexecui/shellexec.glade.h:12
 msgid "Free-form name, for example \"My Shell Command\""
-msgstr "Будь-яке ім'я, наприклад, \"Моя Shell Команда\""
+msgstr "Будь-яка назва, наприклад, \"Моя Shell Команда\""
 
 #: ../plugins/shellexecui/interface.c:205
 #: ../plugins/shellexecui/shellexec.glade.h:13
@@ -3102,7 +3101,7 @@ msgstr "Команда оболонки має бути не порожньою.
 #: ../plugins/shellexecui/shellexecui.c:248
 #: ../plugins/shellexecui/shellexecui.c:252
 msgid "Invalid Values"
-msgstr "Невірні значення"
+msgstr "Недійсні значення"
 
 #: ../plugins/wildmidi/wildmidiplug.c:197
 msgid ""
@@ -3135,7 +3134,7 @@ msgstr "Опції:\n"
 #: ../src/main.c:143
 #, c-format
 msgid "  --help, -h            Print help (this message) and exit\n"
-msgstr "  --help, -h            Показати допомогу (це повідомлення) і вийти\n"
+msgstr "  --help, -h            Показати довідку (це повідомлення) і вийти\n"
 
 #: ../src/main.c:144
 #, c-format
@@ -3145,22 +3144,22 @@ msgstr "  --quit                Вийти з програвача\n"
 #: ../src/main.c:145
 #, c-format
 msgid "  --version             Print version info and exit\n"
-msgstr "  --version             Показати інформацію про версію і вийти\n"
+msgstr "  --version             Показати відомості про версію і вийти\n"
 
 #: ../src/main.c:146
 #, c-format
 msgid "  --play                Start playback\n"
-msgstr "  --play                Почати програвання\n"
+msgstr "  --play                Почати відтворення\n"
 
 #: ../src/main.c:147
 #, c-format
 msgid "  --stop                Stop playback\n"
-msgstr "  --stop                Зупинити програвання\n"
+msgstr "  --stop                Зупинити відтворення\n"
 
 #: ../src/main.c:148
 #, c-format
 msgid "  --pause               Pause playback\n"
-msgstr "  --pause               Пауза програвання\n"
+msgstr "  --pause               Призупинити відтворення\n"
 
 #: ../src/main.c:149
 #, c-format
@@ -3172,37 +3171,37 @@ msgstr "  --toggle-pause        Перемикнути паузу\n"
 msgid ""
 "  --play-pause          Start playback if stopped, toggle pause otherwise\n"
 msgstr ""
-"  --play-pause          Почати програвання якщо зупинено, інакше перемикнути "
+"  --play-pause          Почати відтворення, якщо зупинено, інакше перемкнути "
 "паузу\n"
 
 #: ../src/main.c:151
 #, c-format
 msgid "  --next                Next song in playlist\n"
-msgstr "  --next                Наступна пісня в списку програвання\n"
+msgstr "  --next                Наступний трек у списку відтворення\n"
 
 #: ../src/main.c:152
 #, c-format
 msgid "  --prev                Previous song in playlist\n"
-msgstr "  --prev                Попередня пісня в списку програвання\n"
+msgstr "  --prev                Попередній трек у списку відтворення\n"
 
 #: ../src/main.c:153
 #, c-format
 msgid "  --random              Random song in playlist\n"
-msgstr "  --random              Випадкова пісня в списку програвання\n"
+msgstr "  --random              Випадковий трек у списку відтворення\n"
 
 #: ../src/main.c:154
 #, c-format
 msgid "  --queue               Append file(s) to existing playlist\n"
 msgstr ""
-"  --queue               Додати файл(и) до існуючого списку програвання\n"
+"  --queue               Додати файл(и) до наявного списку відтворення\n"
 
 #: ../src/main.c:155
 #, c-format
 msgid ""
 "  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
-"  --gui PLUGIN          Обирати використовуваний плагін GUI, за "
-"замовчуванням \"GTK3\"\n"
+"  --gui PLUGIN          Вказати, який плагін GUI використовувати, типово "
+"\"GTK3\"\n"
 
 #: ../src/main.c:156
 #, c-format
@@ -3318,8 +3317,8 @@ msgid ""
 "  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
-"  --plugin=[PLUG]       Відправити команди зазначеному плагіну. "
-"Використовуйте PLUG=main для відправки команд самому deadbeef.\n"
+"  --plugin=[PLUG]       Надіслати команди вказаному плагіну. Використовуйте "
+"PLUG=main для надсилання команд самому deadbeef.\n"
 
 #: ../src/main.c:189
 #, c-format
@@ -3336,8 +3335,8 @@ msgid ""
 "  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
-"  --plugin-list         Відобразити усі доступні плагіни, включаючи "
-"індикацію якщо плагін підтримує команди.\n"
+"  --plugin-list         Показати всі доступні плагіни, зокрема позначки для "
+"плагінів, які підтримують команди.\n"
 
 #: ../src/main.c:493
 #, c-format
@@ -3419,7 +3418,7 @@ msgstr "Індекс підтрека"
 
 #: ../translation/extra.c:19
 msgid "Tag Type(s)"
-msgstr "Тип(и) мітки"
+msgstr "Тип(и) тегу"
 
 #: ../translation/extra.c:20
 msgid "Embedded Cuesheet"
@@ -3429,7 +3428,7 @@ msgstr "Вбудований список"
 #: ../translation/plugins.c:3
 #, no-c-format
 msgid "PipeWire remote daemon name (empty for default)"
-msgstr "Ім'я віддаленого демона PipeWire (лишіть порожнім для замовчування)"
+msgstr "Назва віддаленого демона PipeWire (залиште порожнім для типової)"
 
 #: ../translation/plugins.c:5
 #, no-c-format
@@ -3543,7 +3542,7 @@ msgstr "Завантажувати з World of Spectrum (файли AY)"
 #: ../translation/plugins.c:51
 #, no-c-format
 msgid "Save downloaded files to music folders"
-msgstr "Зберігати завантажені файли у папки з музикою"
+msgstr "Зберігати завантажені файли до тек з музикою"
 
 #: ../translation/plugins.c:53
 #, no-c-format
@@ -3573,7 +3572,7 @@ msgstr "Шлях до користувацького зображення"
 #: ../translation/plugins.c:63
 #, no-c-format
 msgid "Save to file name"
-msgstr "Зберігати у ім'я файла"
+msgstr "Зберігати з назвою файлу"
 
 #: ../translation/plugins.c:65
 #, no-c-format
@@ -3583,7 +3582,7 @@ msgstr "Маски пошуку (розділяти ;)"
 #: ../translation/plugins.c:67
 #, no-c-format
 msgid "Search folders (; separated)"
-msgstr "Папки пошуку (розділяти ;)"
+msgstr "Теки пошуку (розділяти ;)"
 
 #: ../translation/plugins.c:69
 #, no-c-format
@@ -3649,12 +3648,12 @@ msgstr "Використовувати протокол CDDB"
 #: ../translation/plugins.c:94
 #, no-c-format
 msgid "Enable NRG image support"
-msgstr "Включити підтримку образу NRG"
+msgstr "Увімкнути підтримку образу NRG"
 
 #: ../translation/plugins.c:96
 #, no-c-format
 msgid "Drive speed for normal playback"
-msgstr "Швидкість приводу при нормальному програванні"
+msgstr "Швидкість приводу при нормальному відтворенні"
 
 #: ../translation/plugins.c:104
 #, no-c-format
@@ -3717,7 +3716,7 @@ msgstr "Об'ємне нарощування гучності"
 #: ../translation/plugins.c:131
 #, no-c-format
 msgid "On/Off Only"
-msgstr "Тільки увімк/вимк"
+msgstr "Лише увімк./вимк."
 
 #: ../translation/plugins.c:133
 #, no-c-format
@@ -3733,7 +3732,7 @@ msgstr "Восьмибітний вихід"
 #: ../translation/plugins.c:138
 #, no-c-format
 msgid "Use all extensions supported by ffmpeg"
-msgstr "Використовувати всі розширення ffmpeg"
+msgstr "Використовувати усі розширення, що підтримуються ffmpeg"
 
 #: ../translation/plugins.c:140
 #, no-c-format
@@ -3765,7 +3764,7 @@ msgstr "Ігнорувати непридатні до аналізу помил
 #: ../translation/plugins.c:152
 #, no-c-format
 msgid "Max song length (in minutes)"
-msgstr "Максимальна довжина пісні (хв.)"
+msgstr "Максимальна тривалість треку (хв.)"
 
 #: ../translation/plugins.c:154
 #, no-c-format
@@ -3775,7 +3774,7 @@ msgstr "Тривалість затухання в секундах"
 #: ../translation/plugins.c:156
 #, no-c-format
 msgid "Play loops nr. of times (if available)"
-msgstr "Кількість програвань циклів (якщо доступно)"
+msgstr "Кількість повторів циклів (якщо доступно)"
 
 #: ../translation/plugins.c:158
 #, no-c-format
@@ -3786,7 +3785,7 @@ msgstr "BIOS ColecoVision (для файлів формату SGC)"
 #: ../translation/plugins.c:161
 #, no-c-format
 msgid "Refresh Media Library"
-msgstr "Оновити медіа бібліотеку"
+msgstr "Оновити медіатеку"
 
 #: ../translation/plugins.c:163
 #, no-c-format
@@ -3801,12 +3800,12 @@ msgstr "Видалити інформацію ReplayGain"
 #: ../translation/plugins.c:167
 #, no-c-format
 msgid "Scan Selection As Albums (By Tags)"
-msgstr "Сканувати вибране як альбоми (за тегами)"
+msgstr "Сканувати виділене як альбоми (за тегами)"
 
 #: ../translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection As Single Album"
-msgstr "Сканувати вибране як один альбом"
+msgstr "Сканувати виділене як один альбом"
 
 #: ../translation/plugins.c:171
 #, no-c-format
@@ -3826,7 +3825,7 @@ msgstr "Зняти виділення"
 #: ../translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
-msgstr "Виділити всі"
+msgstr "Виділити все"
 
 #: ../translation/plugins.c:187
 #, no-c-format
@@ -3846,7 +3845,7 @@ msgstr "Відкрити файл(и)"
 #: ../translation/plugins.c:197
 #, no-c-format
 msgid "Show Help Page"
-msgstr "Показати сторінку допомоги"
+msgstr "Показати сторінку довідки"
 
 #: ../translation/plugins.c:201
 #, no-c-format
@@ -3866,32 +3865,32 @@ msgstr "Повтор - один трек"
 #: ../translation/plugins.c:207
 #, no-c-format
 msgid "Repeat - All"
-msgstr "Повтор - всі"
+msgstr "Повторення - усі"
 
 #: ../translation/plugins.c:209
 #, no-c-format
 msgid "Cycle Shuffle Mode"
-msgstr "Циклічне перетасування"
+msgstr "Режим циклічного перемішування"
 
 #: ../translation/plugins.c:211
 #, no-c-format
 msgid "Shuffle - Random Tracks"
-msgstr "Перетасування - випадкові треки"
+msgstr "Перемішування - випадкові треки"
 
 #: ../translation/plugins.c:213
 #, no-c-format
 msgid "Shuffle - Albums"
-msgstr "Перетасування - альбоми"
+msgstr "Перемішування - альбоми"
 
 #: ../translation/plugins.c:215
 #, no-c-format
 msgid "Shuffle - Tracks"
-msgstr "Перетасування - треки"
+msgstr "Перемішування - треки"
 
 #: ../translation/plugins.c:217
 #, no-c-format
 msgid "Shuffle - Off"
-msgstr "Перетасування - вимкнуто"
+msgstr "Перемішування - вимкнено"
 
 #: ../translation/plugins.c:219
 #, no-c-format
@@ -3916,7 +3915,7 @@ msgstr "Показати\\/сховати меню"
 #: ../translation/plugins.c:227
 #, no-c-format
 msgid "Show\\/Hide statusbar"
-msgstr "Показати\\/сховаті рядок стану"
+msgstr "Показати\\/приховати рядок стану"
 
 #: ../translation/plugins.c:229
 #, no-c-format
@@ -3926,7 +3925,7 @@ msgstr "Перемикнути режим дизайну"
 #: ../translation/plugins.c:233
 #, no-c-format
 msgid "DSP Preferences"
-msgstr "Налаштування DSP"
+msgstr "Параметри DSP"
 
 #: ../translation/plugins.c:235
 #, no-c-format
@@ -3936,12 +3935,12 @@ msgstr "Ручне сортування"
 #: ../translation/plugins.c:237
 #, no-c-format
 msgid "Crop Selected"
-msgstr "Обрізати обране"
+msgstr "Залишити лише виділене"
 
 #: ../translation/plugins.c:239
 #, no-c-format
 msgid "Remove Track(s) from Playlist"
-msgstr "Видалити трек(и) з плейлісту"
+msgstr "Вилучити трек(и) зі списку відтворення"
 
 #: ../translation/plugins.c:241
 #, no-c-format
@@ -3951,7 +3950,7 @@ msgstr "Зберегти список відтворення"
 #: ../translation/plugins.c:245
 #, no-c-format
 msgid "Remove Current Playlist"
-msgstr "Вилучити чинний список відтворення"
+msgstr "Вилучити поточний список відтворення"
 
 #: ../translation/plugins.c:249
 #, no-c-format
@@ -4001,22 +4000,22 @@ msgstr "Показати\\/Сховати вікно журналу"
 #: ../translation/plugins.c:271
 #, no-c-format
 msgid "Ask confirmation to delete files from disk"
-msgstr "Запистувати підтвердження перед вилученням файлів з диску"
+msgstr "Запитувати підтвердження перед видаленням файлів з диска"
 
 #: ../translation/plugins.c:273
 #, no-c-format
 msgid "Status icon settings:"
-msgstr "Налаштування іконки статуса:"
+msgstr "Налаштування піктограми стану:"
 
 #: ../translation/plugins.c:275
 #, no-c-format
 msgid "Status icon volume control sensitivity"
-msgstr "Чутливість регулятора гучності в значку статусу"
+msgstr "Чутливість регулятора гучності в піктограмі стану"
 
 #: ../translation/plugins.c:277
 #, no-c-format
 msgid "Custom status icon"
-msgstr "Користувацький значок статусу"
+msgstr "Власна піктограма стану"
 
 #: ../translation/plugins.c:279
 #, no-c-format
@@ -4026,7 +4025,7 @@ msgstr "Інше:"
 #: ../translation/plugins.c:281
 #, no-c-format
 msgid "Add separators between plugin context menu items"
-msgstr "Додати розділювачі між додатками контекстного меню"
+msgstr "Додати роздільники між пунктами контекстного меню плагінів"
 
 #: ../translation/plugins.c:283
 #, no-c-format
@@ -4036,7 +4035,7 @@ msgstr "Використовувати символи Unicode замість з�
 #: ../translation/plugins.c:285
 #, no-c-format
 msgid "Disable seekbar overlay text"
-msgstr "Вимкнути оверлей смуги пошуку"
+msgstr "Вимкнути накладений текст на смузі перемотування"
 
 #: ../translation/plugins.c:287
 #, no-c-format
@@ -4062,12 +4061,12 @@ msgstr "Знайти на Last.fm"
 #: ../translation/plugins.c:298
 #, no-c-format
 msgid "Enable scrobbler"
-msgstr "Включити скроблер"
+msgstr "Увімкнути скроблер"
 
 #: ../translation/plugins.c:300
 #, no-c-format
 msgid "Disable nowplaying"
-msgstr "Вимкнути програвання відразу"
+msgstr "Вимкнути nowplaying"
 
 #: ../translation/plugins.c:302
 #, no-c-format
@@ -4185,7 +4184,7 @@ msgstr "Підсвічувати поточний плейліст"
 #: ../translation/plugins.c:353
 #, no-c-format
 msgid "Play on double-click"
-msgstr "Грати подвійним клацанням"
+msgstr "Відтворювати подвійним клацанням"
 
 #. plugins/portaudio/portaudio.c
 #: ../translation/plugins.c:356
@@ -4216,7 +4215,7 @@ msgstr "Визначене нижче"
 #: ../translation/plugins.c:366
 #, no-c-format
 msgid "Custom device name encoding"
-msgstr "Перевизначене кодування назви пристрою"
+msgstr "Власне кодування назви пристрою"
 
 #. plugins/pulse/pulse.c
 #: ../translation/plugins.c:369
@@ -4228,7 +4227,7 @@ msgstr "Сервер PulseAudio (залиште порожнім для дефо
 #: ../translation/plugins.c:372
 #, no-c-format
 msgid "Default song length (in minutes)"
-msgstr "Типова довжина пісні (в хвилинах)"
+msgstr "Типова тривалість треку (в хвилинах)"
 
 #: ../translation/plugins.c:374
 #, no-c-format
@@ -4250,12 +4249,12 @@ msgstr "Налаштувати власні команди оболонки"
 #: ../translation/plugins.c:382
 #, no-c-format
 msgid "Relative seek table path"
-msgstr "Відносний шлях таблиці пошуку"
+msgstr "Відносний шлях таблиці перемотування"
 
 #: ../translation/plugins.c:384
 #, no-c-format
 msgid "Absolute seek table path"
-msgstr "Абсолютний шлях таблиці пошуку"
+msgstr "Абсолютний шлях таблиці перемотування"
 
 #: ../translation/plugins.c:386
 #, no-c-format
@@ -4266,7 +4265,7 @@ msgstr "Переставити місцями аудіо байти"
 #: ../translation/plugins.c:389
 #, no-c-format
 msgid "Enable HVSC Songlength DB"
-msgstr "Включити HVSC Songlength DB"
+msgstr "Увімкнути HVSC Songlength DB"
 
 #: ../translation/plugins.c:391
 #, no-c-format
@@ -4281,7 +4280,7 @@ msgstr "Біт на семпл"
 #: ../translation/plugins.c:395
 #, no-c-format
 msgid "Default song length (sec)"
-msgstr "Типова довжина пісні (сек)"
+msgstr "Типова тривалість треку (сек)"
 
 #: ../translation/plugins.c:397
 #, no-c-format
@@ -4365,7 +4364,7 @@ msgstr "Розширення файлу"
 #: ../translation/plugins.c:433
 #, no-c-format
 msgid "Encoder command line"
-msgstr "Командний рядок енкодера"
+msgstr "Командний рядок кодувальника"
 
 #: ../translation/plugins.c:435
 #, no-c-format
@@ -4431,7 +4430,7 @@ msgstr "Продублювати плейліст"
 #: ../translation/plugins.c:464
 #, no-c-format
 msgid "Jump to Currently Playing Track"
-msgstr "Перейти до поточного граючого треку"
+msgstr "Перейти до поточного відтворюваного треку"
 
 #: ../translation/plugins.c:466
 #, no-c-format
@@ -4486,7 +4485,7 @@ msgstr "Наступний список відтворення"
 #: ../translation/plugins.c:486
 #, no-c-format
 msgid "Previous Playlist"
-msgstr "Попередній плейліст"
+msgstr "Попередній список відтворення"
 
 #: ../translation/plugins.c:488
 #, no-c-format
@@ -4571,12 +4570,12 @@ msgstr "Сортувати по назві"
 #: ../translation/plugins.c:520
 #, no-c-format
 msgid "Invert Selection"
-msgstr "Інвертувати виділене"
+msgstr "Інвертувати виділення"
 
 #: ../translation/plugins.c:522
 #, no-c-format
 msgid "Clear Playlist"
-msgstr "Очистити список"
+msgstr "Очистити список відтворення"
 
 #: ../translation/plugins.c:526
 #, no-c-format
@@ -4621,22 +4620,22 @@ msgstr "Перемикнути паузу"
 #: ../translation/plugins.c:550
 #, no-c-format
 msgid "Play\\/Pause"
-msgstr "Грати\\/Пауза"
+msgstr "Відтворити\\/Пауза"
 
 #: ../translation/plugins.c:552
 #, no-c-format
 msgid "Play Next Album"
-msgstr "Грати наступний альбом"
+msgstr "Відтворити наступний альбом"
 
 #: ../translation/plugins.c:554
 #, no-c-format
 msgid "Play Previous Album"
-msgstr "Грати попередній альбом"
+msgstr "Відтворити попередній альбом"
 
 #: ../translation/plugins.c:556
 #, no-c-format
 msgid "Play Random Album"
-msgstr "Грати випадковий альбом"
+msgstr "Відтворити випадковий альбом"
 
 #: ../translation/plugins.c:560
 #, no-c-format
