@@ -78,6 +78,13 @@ within the target's build phases), not appended at the end.
   only the whole `GTMGoogleTestRunner` class can be run. XCTest-based tests (`*.m`, `*.mm`) are not affected.
 - Prefer adding a regression test in `Tests/` for core and parser fixes (junklib, cueutil, tf, playlist, m3u, mp3parser, ...).
 
+## Translations
+
+- Never edit `po/*.po` by hand. Use the `translate` skill ([.claude/skills/translate/SKILL.md](../.claude/skills/translate/SKILL.md)),
+  which drives `scripts/po_tool.py` (`stats`, `todo`, `grep`, `apply`, `check`) and the per-language terminology files in
+  `docs/translation/terminology/` (`en.md` is the source list; `uk.md` is the reference example).
+- Keep UI terms consistent: when a term is added or changed in `en.md`, update every language's terminology file.
+
 ## Git conventions
 
 - Commit subject: `<area>: <lowercase summary>`, where the area is a plugin or core module name (`junklib:`, `cocoaui:`,
