@@ -28,9 +28,12 @@
 #include <IOKit/pwr_mgt/IOPMLib.h>
 
 static DB_functions_t *deadbeef;
-static ddb_coreaudio_output_t plugin;
+static DB_output_t plugin;
 
-#define trace(...) { deadbeef->log_detailed (&plugin.output.plugin, DDB_LOG_LAYER_INFO, __VA_ARGS__); }
+// Output latency in milliseconds, written by the plugin, read via the command interface from the audio thread
+static _Atomic int output_latency_ms;
+
+#define trace(...) { deadbeef->log_detailed (&plugin.plugin,DDB_LOG_LAYER_INFO, __VA_ARGS__); }
 
 static ddb_playback_state_t state = DDB_PLAYBACK_STATE_STOPPED;
 static uint64_t mutex;
@@ -111,10 +114,10 @@ ca_update_latency (void) {
             latency_ms = (int)(ca_get_output_latency_frames () * 1000 / samplerate);
         }
     }
-    if (latency_ms != plugin.latency_ms) {
+    if (latency_ms != output_latency_ms) {
         trace ("coreaudio: output latency %d ms\n", latency_ms);
     }
-    plugin.latency_ms = latency_ms;
+    output_latency_ms = latency_ms;
 }
 
 static UInt32
@@ -640,13 +643,13 @@ ca_fmtchanged (AudioObjectID inObjectID, UInt32 inNumberAddresses, const AudioOb
     else {
 
 //        trace ("requested %d, obtained %d\n", (int)req_format.mSampleRate, (int)device_format.mSampleRate);
-        plugin.output.fmt.bps = device_format.mBitsPerChannel;
-        plugin.output.fmt.channels = device_format.mChannelsPerFrame;
-        plugin.output.fmt.is_float = 1;
-        plugin.output.fmt.samplerate = (int)device_format.mSampleRate;
-        plugin.output.fmt.channelmask = 0;
-        for (int i = 0; i < plugin.output.fmt.channels; i++) {
-            plugin.output.fmt.channelmask |= (1<<i);
+        plugin.fmt.bps = device_format.mBitsPerChannel;
+        plugin.fmt.channels = device_format.mChannelsPerFrame;
+        plugin.fmt.is_float = 1;
+        plugin.fmt.samplerate = (int)device_format.mSampleRate;
+        plugin.fmt.channelmask = 0;
+        for (int i = 0; i < plugin.fmt.channels; i++) {
+            plugin.fmt.channelmask |= (1<<i);
         }
     }
     ca_update_latency ();
@@ -756,13 +759,22 @@ ca_plugin_stop (void) {
     return 0;
 }
 
-static ddb_coreaudio_output_t plugin = {
-    .output = {
+static int
+ca_command (int cmd, ...) {
+    switch (cmd) {
+    case DDB_COREAUDIO_CMD_GET_OUTPUT_LATENCY_MS:
+        return output_latency_ms;
+    }
+    return -1;
+}
+
+static DB_output_t plugin = {
     DDB_PLUGIN_SET_API_VERSION
     .plugin.version_major = 2,
     .plugin.version_minor = 0,
     .plugin.type = DB_PLUGIN_OUTPUT,
-    .plugin.flags = DDB_PLUGIN_FLAG_LOGGING | DDB_COREAUDIO_FLAG_HAS_LATENCY,
+    .plugin.flags = DDB_PLUGIN_FLAG_LOGGING,
+    .plugin.command = ca_command,
     .plugin.id = "coreaudio",
     .plugin.name = "CoreAudio",
     .plugin.descr = "CoreAudio output plugin",
@@ -801,11 +813,10 @@ static ddb_coreaudio_output_t plugin = {
     .enum_soundcards = ca_enum_soundcards,
     .plugin.start = ca_plugin_start,
     .plugin.stop = ca_plugin_stop,
-    },
 };
 
 DB_plugin_t *
 coreaudio_load (DB_functions_t *api) {
     deadbeef = api;
-    return DB_PLUGIN (&plugin.output);
+    return DB_PLUGIN (&plugin);
 }

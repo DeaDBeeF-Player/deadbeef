@@ -24,17 +24,15 @@
 #ifndef coreaudio_h
 #define coreaudio_h
 
-#include <deadbeef/deadbeef.h>
-
-// Set in plugin.flags of the CoreAudio output plugin: the plugin is a ddb_coreaudio_output_t.
-#define DDB_COREAUDIO_FLAG_HAS_LATENCY 0x00010000
-
-typedef struct {
-    DB_output_t output; // must be first
-    // Output latency in milliseconds, as reported by the device (device latency + safety offset + stream latency).
+// Command IDs for the CoreAudio output plugin's plugin.command method.
+// Only valid for the plugin with id "coreaudio".
+enum {
+    // int command (DDB_COREAUDIO_CMD_GET_OUTPUT_LATENCY_MS)
+    // Returns the output latency in milliseconds, as reported by the device
+    // (device latency + safety offset + stream latency), or 0 if unknown.
     // Used to delay the visualization data, to keep it in sync with the audio, e.g. on AirPlay.
-    // Written by the plugin, read by the streamer from the audio thread.
-    _Atomic int latency_ms;
-} ddb_coreaudio_output_t;
+    // Safe to call from the audio thread.
+    DDB_COREAUDIO_CMD_GET_OUTPUT_LATENCY_MS = 1001,
+};
 
 #endif /* coreaudio_h */
