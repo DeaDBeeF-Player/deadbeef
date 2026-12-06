@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:29+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: JungHee Lee <daemul72@gmail.com>, 2020-2023,2025\n"
 "Language-Team: Korean (http://app.transifex.com/deadbeef-player/deadbeef-"
@@ -635,7 +635,7 @@ msgid "Custom"
 msgstr "사용자 지정"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
-#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:699
+#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:700
 #: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
@@ -2036,8 +2036,8 @@ msgid ""
 "The layout file was created by a newer version of DeaDBeeF. Please update "
 "DeaDBeeF."
 msgstr ""
-"이 레이아웃 파일은 더 최신 버전의 DeaDBeeF에서 만들어졌습니다. DeaDBeeF를 "
-"업데이트하십시오."
+"이 레이아웃 파일은 더 최신 버전의 DeaDBeeF에서 만들어졌습니다. DeaDBeeF를 업"
+"데이트하십시오."
 
 #: ../plugins/gtkui/layoutmenu.c:82
 msgid "The file is not a valid layout file."
@@ -2687,85 +2687,85 @@ msgstr "채우기"
 msgid "Toggle Column Headers"
 msgstr "컬럼 헤더 전환"
 
-#: ../plugins/gtkui/widgets/w_scope.c:402
+#: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
 msgstr "사용자 지정 색 사용"
 
-#: ../plugins/gtkui/widgets/w_scope.c:403
+#: ../plugins/gtkui/widgets/w_scope.c:404
 #: ../plugins/gtkui/widgets/w_spectrum.c:382
 msgid "Use custom background color"
 msgstr "사용자 지정 배경색 사용"
 
-#: ../plugins/gtkui/widgets/w_scope.c:405
+#: ../plugins/gtkui/widgets/w_scope.c:406
 msgid "Scope Preferences"
 msgstr "오실로스코프 설정"
 
-#: ../plugins/gtkui/widgets/w_scope.c:457
+#: ../plugins/gtkui/widgets/w_scope.c:458
 msgid "Change Oscilloscope Settings"
 msgstr "오실로스코프 설정 변경"
 
-#: ../plugins/gtkui/widgets/w_scope.c:638
+#: ../plugins/gtkui/widgets/w_scope.c:639
 #: ../plugins/gtkui/widgets/w_spectrum.c:586
 msgid "Rendering Mode"
 msgstr "렌더링 모드"
 
-#: ../plugins/gtkui/widgets/w_scope.c:643
+#: ../plugins/gtkui/widgets/w_scope.c:644
 msgid "Multichannel"
 msgstr "다중채널"
 
-#: ../plugins/gtkui/widgets/w_scope.c:646 ../src/playlist.c:3582
+#: ../plugins/gtkui/widgets/w_scope.c:647 ../src/playlist.c:3582
 msgid "Mono"
 msgstr "모노"
 
-#: ../plugins/gtkui/widgets/w_scope.c:652
+#: ../plugins/gtkui/widgets/w_scope.c:653
 msgid "Scale"
 msgstr "스케일"
 
-#: ../plugins/gtkui/widgets/w_scope.c:657 ../translation/plugins.c:401
+#: ../plugins/gtkui/widgets/w_scope.c:658 ../translation/plugins.c:401
 #, no-c-format
 msgid "Auto"
 msgstr "자동"
 
-#: ../plugins/gtkui/widgets/w_scope.c:659 ../translation/plugins.c:98
+#: ../plugins/gtkui/widgets/w_scope.c:660 ../translation/plugins.c:98
 #, no-c-format
 msgid "1x"
 msgstr "1x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:661 ../translation/plugins.c:100
+#: ../plugins/gtkui/widgets/w_scope.c:662 ../translation/plugins.c:100
 #, no-c-format
 msgid "2x"
 msgstr "2x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:663
+#: ../plugins/gtkui/widgets/w_scope.c:664
 msgid "3x"
 msgstr "3x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:665 ../translation/plugins.c:102
+#: ../plugins/gtkui/widgets/w_scope.c:666 ../translation/plugins.c:102
 #, no-c-format
 msgid "4x"
 msgstr "4x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:674
+#: ../plugins/gtkui/widgets/w_scope.c:675
 msgid "Fragment Duration"
 msgstr "파편 지속시간"
 
-#: ../plugins/gtkui/widgets/w_scope.c:679
+#: ../plugins/gtkui/widgets/w_scope.c:680
 msgid "50 ms"
 msgstr "50 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:681
+#: ../plugins/gtkui/widgets/w_scope.c:682
 msgid "100 ms"
 msgstr "100 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:683
+#: ../plugins/gtkui/widgets/w_scope.c:684
 msgid "200 ms"
 msgstr "200 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:685
+#: ../plugins/gtkui/widgets/w_scope.c:686
 msgid "300 ms"
 msgstr "300 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:687
+#: ../plugins/gtkui/widgets/w_scope.c:688
 msgid "500 ms"
 msgstr "500 ms"
 
@@ -3116,210 +3116,210 @@ msgstr "사용법: deadbeef [옵션] [--] [파일]\n"
 msgid "Options:\n"
 msgstr "옵션:\n"
 
-#: ../src/main.c:142
-#, c-format
-msgid "   --help  or  -h     Print help (this message) and exit\n"
-msgstr "   --help  or  -h     도움말(이 메시지) 출력\n"
-
 #: ../src/main.c:143
 #, c-format
-msgid "   --quit             Quit player\n"
-msgstr "   --quit             프로그램 종료\n"
+msgid "  --help, -h            Print help (this message) and exit\n"
+msgstr "  --help, -h            도움말(이 메시지) 출력\n"
 
 #: ../src/main.c:144
 #, c-format
-msgid "   --version          Print version info and exit\n"
-msgstr "   --version          버전정보를 보임\n"
+msgid "  --quit                Quit player\n"
+msgstr "  --quit                프로그램 종료\n"
 
 #: ../src/main.c:145
 #, c-format
-msgid "   --play             Start playback\n"
-msgstr "   --play             재생 시작\n"
+msgid "  --version             Print version info and exit\n"
+msgstr "  --version             버전정보를 보임\n"
 
 #: ../src/main.c:146
 #, c-format
-msgid "   --stop             Stop playback\n"
-msgstr "   --stop             멈춤\n"
+msgid "  --play                Start playback\n"
+msgstr "  --play                재생 시작\n"
 
 #: ../src/main.c:147
 #, c-format
-msgid "   --pause            Pause playback\n"
-msgstr "   --pause            일시정지\n"
+msgid "  --stop                Stop playback\n"
+msgstr "  --stop                멈춤\n"
 
 #: ../src/main.c:148
 #, c-format
-msgid "   --toggle-pause     Toggle pause\n"
-msgstr "   --toggle-pause     전환 일시정지\n"
+msgid "  --pause               Pause playback\n"
+msgstr "  --pause               일시정지\n"
 
 #: ../src/main.c:149
 #, c-format
-msgid ""
-"   --play-pause       Start playback if stopped, toggle pause otherwise\n"
-msgstr ""
-"   --play-pause       중지된 경우 재생 시작, 그렇지 않으면 일시 중지 전환\n"
+msgid "  --toggle-pause        Toggle pause\n"
+msgstr "  --toggle-pause        전환 일시정지\n"
 
 #: ../src/main.c:150
 #, c-format
-msgid "   --next             Next song in playlist\n"
-msgstr "   --next             재생목록의 다음 곡\n"
+msgid ""
+"  --play-pause          Start playback if stopped, toggle pause otherwise\n"
+msgstr ""
+"  --play-pause          중지된 경우 재생 시작, 그렇지 않으면 일시 중지 전환\n"
 
 #: ../src/main.c:151
 #, c-format
-msgid "   --prev             Previous song in playlist\n"
-msgstr "   --prev             재생목록의 이전 곡\n"
+msgid "  --next                Next song in playlist\n"
+msgstr "  --next                재생목록의 다음 곡\n"
 
 #: ../src/main.c:152
 #, c-format
-msgid "   --random           Random song in playlist\n"
-msgstr "   --random           재생목록의 임의 곡\n"
+msgid "  --prev                Previous song in playlist\n"
+msgstr "  --prev                재생목록의 이전 곡\n"
 
 #: ../src/main.c:153
 #, c-format
-msgid "   --queue            Append file(s) to existing playlist\n"
-msgstr "   --queue            재생목록에 파일 추가\n"
+msgid "  --random              Random song in playlist\n"
+msgstr "  --random              재생목록의 임의 곡\n"
 
 #: ../src/main.c:154
 #, c-format
-msgid ""
-"   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr ""
-"   --gui PLUGIN       사용할 GUI 플러그인을 지정합니다. 기본값은 \"GTK3\"\n"
+msgid "  --queue               Append file(s) to existing playlist\n"
+msgstr "  --queue               재생목록에 파일 추가\n"
 
 #: ../src/main.c:155
 #, c-format
-msgid "   --nowplaying FMT   Print formatted track name to stdout\n"
-msgstr "   --nowplaying FMT   포맷된 곡 이름을 표준출력으로 인쇄\n"
-
-#: ../src/main.c:158
-#, c-format
 msgid ""
-"                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
-"                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"  --gui PLUGIN          사용할 GUI 플러그인을 지정합니다. 기본값은 \"GTK3\"\n"
 
-#: ../src/main.c:161
+#: ../src/main.c:156
+#, c-format
+msgid "  --nowplaying FMT      Print formatted track name to stdout\n"
+msgstr "  --nowplaying FMT      포맷된 곡 이름을 표준출력으로 인쇄\n"
+
+#: ../src/main.c:159
 #, c-format
 msgid ""
-"                      example: --nowplaying \"%%a - %%t\" should print "
+"                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
+msgstr ""
+"                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
+
+#: ../src/main.c:162
+#, c-format
+msgid ""
+"                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
-"                      예제: --nowplaying \"%%a - %%t\" 하면 \"아티스트 - 제목"
-"\"으로 나타납니다\n"
+"                        예제: --nowplaying \"%%a - %%t\" 하면 \"아티스트 - 제"
+"목\"으로 나타납니다\n"
 
-#: ../src/main.c:164
+#: ../src/main.c:165
 #, c-format
-msgid "                      for more info, see %s\n"
-msgstr "                      자세한 내용은 %s를 참조하십시오\n"
+msgid "                        for more info, see %s\n"
+msgstr "                        자세한 내용은 %s를 참조하십시오\n"
 
-#: ../src/main.c:166
+#: ../src/main.c:167
 #, c-format
-msgid "                      NOTE: --nowplaying is deprecated.\n"
-msgstr "                      NOTE: --nowplaying은 삭제되었습니다.\n"
+msgid "                        NOTE: --nowplaying is deprecated.\n"
+msgstr "                        NOTE: --nowplaying은 삭제되었습니다.\n"
 
-#: ../src/main.c:169
+#: ../src/main.c:170
 #, c-format
 msgid ""
-"   --nowplaying-tf FMT  Print formatted track name to stdout, using the new "
+"  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
 msgstr ""
-"   --nowplaying-tf FMT  새 제목 형식을 사용하여 포맷된 곡 이름을 표준출력으"
+"  --nowplaying-tf FMT   새 제목 형식을 사용하여 포맷된 곡 이름을 표준출력으"
 "로 인쇄\n"
 
-#: ../src/main.c:172
+#: ../src/main.c:173
 #, c-format
 msgid ""
-"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
-"wiki/Title-formatting-2.0\n"
+"                        FMT syntax: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 msgstr ""
-"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
-"wiki/Title-formatting-2.0\n"
-
-#: ../src/main.c:175
-#, c-format
-msgid ""
-"                      example: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"should print \"artist - title\"\n"
-msgstr ""
-"                      예제: --nowplaying-tf \"%%artist%% - %%title%%\" 하면 "
-"\"아티스트 - 제목\"으로 표시됩니다\n"
+"                        FMT syntax: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 
 #: ../src/main.c:176
 #, c-format
-msgid "   --volume [NUM]     Print or set deadbeef volume level.\n"
-msgstr ""
-"   --volume [NUM]     Deadbeef 음량 단계 인쇄 또는 지정\n"
-".\n"
-
-#: ../src/main.c:179
-#, c-format
 msgid ""
-"                      The NUM parameter can be specified in percents "
-"(absolute value or increment/decrement)\n"
+"                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"should print \"artist - title\"\n"
 msgstr ""
-"                      NUM 매개변수를 백분율로 지정할 수 있음 (절대 값 또는 증"
-"가/감소)\n"
+"                        예제: --nowplaying-tf \"%%artist%% - %%title%%\" 하"
+"면 \"아티스트 - 제목\"으로 표시됩니다\n"
+
+#: ../src/main.c:177
+#, c-format
+msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
+msgstr ""
+"  --volume [NUM]        Deadbeef 음량 단계 인쇄 또는 지정\n"
+"                        .\n"
 
 #: ../src/main.c:180
 #, c-format
-msgid "                      or in dB [-50, 0] (if with suffix).\n"
-msgstr "                      또는 dB [-50, 0] (suffix가 있는 경우).\n"
+msgid ""
+"                        The NUM parameter can be specified in percents "
+"(absolute value or increment/decrement)\n"
+msgstr ""
+"                        NUM 매개변수를 백분율로 지정할 수 있음 (절대 값 또는 "
+"증가/감소)\n"
 
 #: ../src/main.c:181
 #, c-format
+msgid "                        or in dB [-50, 0] (if with suffix).\n"
+msgstr "                        또는 dB [-50, 0] (suffix가 있는 경우).\n"
+
+#: ../src/main.c:182
+#, c-format
 msgid ""
-"                      Examples: --volume 80, --volume +10, --volume -5 or --"
-"volume -20dB\n"
+"                        Examples: --volume 80, --volume +10, --volume -5 or "
+"--volume -20dB\n"
 msgstr ""
-"                      예제: --volume 80, --volume +10, --volume -5 or --"
+"                        예제: --volume 80, --volume +10, --volume -5 or --"
 "volume -20dB\n"
 
 #: ../src/main.c:183
 #, c-format
-msgid "   --actions          List all available actions.\n"
-msgstr "   --actions          사용 가능한 모든 동작을 나열합니다.\n"
+msgid "  --actions             List all available actions.\n"
+msgstr "  --actions             사용 가능한 모든 동작을 나열합니다.\n"
+
+#: ../src/main.c:184
+#, c-format
+msgid "  --perform-action=ACT  Perform an action.\n"
+msgstr "  --perform-action=ACT  동작을 실행합니다.\n"
 
 #: ../src/main.c:185
 #, c-format
-msgid "   --perform-action   Perform an action.\n"
-msgstr "   --perform-action   동작을 실행합니다.\n"
+msgid "                        Example: --perform-action=skip_to_next_album.\n"
+msgstr "                        예: --perform-action=skip_to_next_album.\n"
 
-#: ../src/main.c:186
-#, c-format
-msgid "                      Example: --perform-action=skip_to_next_album.\n"
-msgstr "                      예: --perform-action=skip_to_next_album.\n"
-
-#: ../src/main.c:190
+#: ../src/main.c:188
 #, c-format
 msgid ""
-"   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to "
+"  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
-"   --plugin=[PLUG]    특정 플러그인에 명령을 보냅니다. PLUG=main을 사용하여 "
-"deadbeef 자체에 명령을 보냅니다.\n"
+"  --plugin=[PLUG]       특정 플러그인에 명령을 보냅니다. PLUG=main을 사용하"
+"여 deadbeef 자체에 명령을 보냅니다.\n"
 
-#: ../src/main.c:191
+#: ../src/main.c:189
 #, c-format
 msgid ""
-"                      To get plugin-specific commands use --plugin=[PLUG] --"
-"help\n"
+"                        To get plugin-specific commands use --plugin=[PLUG] "
+"--help\n"
 msgstr ""
-"                      플러그인 특정 명령을 얻으려면 --plugin=[PLUG] --help를 "
-"사용하십시오\n"
+"                        플러그인 특정 명령을 얻으려면 --plugin=[PLUG] --help"
+"를 사용하십시오\n"
 
-#: ../src/main.c:194
+#: ../src/main.c:192
 #, c-format
 msgid ""
-"   --plugin-list      List all available plugins including indication for "
+"  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
-"   --plugin-list      명령을 지원하는 플러그인에 대한 표시를 포함하여 사용 가"
-"능한 모든 플러그인을 나열합니다.\n"
+"  --plugin-list         명령을 지원하는 플러그인에 대한 표시를 포함하여 사용 "
+"가능한 모든 플러그인을 나열합니다.\n"
 
-#: ../src/main.c:495
+#: ../src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
 msgstr "\"%s\" 동작을 실행하지 못했습니다\n"
