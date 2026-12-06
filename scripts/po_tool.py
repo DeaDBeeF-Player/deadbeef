@@ -286,8 +286,10 @@ def _specs(s):
 
 
 def _ending(s):
-    m = re.search(r"(\.\.\.|…|[:.!?]|\s+)$", s)
-    return m.group(1) if m else ""
+    # full-width CJK colon counts as a colon
+    m = re.search(r"(\.\.\.|…|[:.!?：]|\s+)$", s)
+    e = m.group(1) if m else ""
+    return ":" if e == "：" else e
 
 
 def check_entry(e, problems):
