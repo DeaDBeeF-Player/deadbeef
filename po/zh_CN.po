@@ -65,7 +65,7 @@ msgid ""
 "Extension (e.g. .mp3) will be appended automatically.\n"
 "Leave the field empty for default ([%tracknumber%. ][%artist% - ]%title%)."
 msgstr ""
-"后缀名 (如 .mp3) 会自动补全。\n"
+"扩展名 (如 .mp3) 会自动补全。\n"
 "不填写则使用默认 ([%tracknumber%. ][%artist% - ]%title%)。"
 
 #: ../plugins/converter/converter.glade.h:10
@@ -76,7 +76,7 @@ msgstr "编码器："
 #: ../plugins/converter/converter.glade.h:11
 #: ../plugins/converter/interface.c:188
 msgid "DSP preset:"
-msgstr "DSP 预设置："
+msgstr "DSP 预设："
 
 #: ../plugins/converter/converter.glade.h:12
 #: ../plugins/converter/interface.c:211
@@ -122,7 +122,7 @@ msgstr ""
 #: ../plugins/converter/converter.glade.h:24
 #: ../plugins/converter/interface.c:402
 msgid "Edit Encoder Preset"
-msgstr "编辑编码器预设置"
+msgstr "编辑编码器预设"
 
 #: ../plugins/converter/converter.glade.h:25
 #: ../plugins/converter/interface.c:418 ../plugins/gtkui/deadbeef.glade.h:73
@@ -136,7 +136,7 @@ msgstr "标题："
 #: ../plugins/converter/converter.glade.h:26
 #: ../plugins/converter/interface.c:425
 msgid "Untitled Encoder"
-msgstr "无标题编码器"
+msgstr "未命名编码器"
 
 #: ../plugins/converter/converter.glade.h:27
 #: ../plugins/converter/interface.c:433
@@ -226,7 +226,7 @@ msgstr "<b>标签编辑器</b>"
 #: ../plugins/converter/converter.glade.h:47
 #: ../plugins/converter/interface.c:637
 msgid "DSP Preset Editor"
-msgstr "DSP 预设置编辑器"
+msgstr "DSP 预设编辑器"
 
 #: ../plugins/converter/converter.glade.h:48
 #: ../plugins/converter/convgui.c:1195 ../plugins/converter/convgui.c:1763
@@ -243,7 +243,7 @@ msgstr "标题"
 #: ../plugins/converter/converter.glade.h:49
 #: ../plugins/converter/interface.c:660
 msgid "Untitled DSP Preset"
-msgstr "无标题的 DSP 预设置"
+msgstr "未命名的 DSP 预设"
 
 #: ../plugins/converter/converter.glade.h:50
 #: ../plugins/converter/interface.c:672 ../plugins/shellexecui/interface.c:62
@@ -280,12 +280,12 @@ msgstr "插件"
 #: ../plugins/converter/converter.glade.h:55
 #: ../plugins/converter/interface.c:852 ../plugins/gtkui/eq.c:341
 msgid "Presets"
-msgstr "预设置"
+msgstr "预设"
 
 #: ../plugins/converter/convgui.c:92
 #, c-format
 msgid "[Built-in] %s"
-msgstr "[内建] %s"
+msgstr "[内置] %s"
 
 #: ../plugins/converter/convgui.c:146
 msgid "The file already exists. Overwrite?"
@@ -313,17 +313,17 @@ msgstr "选择文件夹..."
 
 #: ../plugins/converter/convgui.c:969
 msgid "Failed to save encoder preset"
-msgstr "保存编码器预设置失败"
+msgstr "保存编码器预设失败"
 
 #: ../plugins/converter/convgui.c:971 ../plugins/converter/convgui.c:1542
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
-msgstr "请检查预设置文件夹权限，选择其他标题或清理出一些磁盘空间"
+msgstr "请检查预设文件夹权限，选择其他标题或清理出一些磁盘空间"
 
 #: ../plugins/converter/convgui.c:971 ../plugins/converter/convgui.c:1542
 msgid "Preset with the same name already exists. Try to pick another title."
-msgstr "同名的预设置已经存在。请另选一个标题。"
+msgstr "同名的预设已经存在。请另选一个标题。"
 
 #: ../plugins/converter/convgui.c:972 ../plugins/converter/convgui.c:1543
 #: ../plugins/gtkui/ctmapping.c:203 ../plugins/gtkui/ctmapping.c:231
@@ -341,11 +341,11 @@ msgstr "编辑编码器"
 
 #: ../plugins/converter/convgui.c:1088 ../plugins/converter/convgui.c:1684
 msgid "Remove preset"
-msgstr "移除预设置"
+msgstr "移除预设"
 
 #: ../plugins/converter/convgui.c:1090 ../plugins/converter/convgui.c:1686
 msgid "This action will delete the selected preset. Are you sure?"
-msgstr "此操作将删除所选的预设置。您确定吗？"
+msgstr "此操作将删除所选的预设。您确定吗？"
 
 #: ../plugins/converter/convgui.c:1091 ../plugins/converter/convgui.c:1687
 #: ../plugins/gtkui/gtkui.c:662 ../plugins/gtkui/gtkui.c:1776
@@ -364,19 +364,19 @@ msgstr "向 DSP 链上添加插件"
 
 #: ../plugins/converter/convgui.c:1541
 msgid "Failed to save DSP preset"
-msgstr "保存 DSP 预设置失败"
+msgstr "保存 DSP 预设失败"
 
 #: ../plugins/converter/convgui.c:1605 ../plugins/converter/convgui.c:1650
 msgid "New DSP Preset"
-msgstr "新建 DSP 预设置"
+msgstr "新建 DSP 预设"
 
 #: ../plugins/converter/convgui.c:1734
 msgid "Edit DSP Preset"
-msgstr "编辑 DSP 预设置"
+msgstr "编辑 DSP 预设"
 
 #: ../plugins/converter/convgui.c:1754
 msgid "DSP Presets"
-msgstr "DSP 预设置"
+msgstr "DSP 预设"
 
 #: ../plugins/converter/convgui.c:1792 ../plugins/converter/convgui.c:1800
 #: ../plugins/gtkui/actionhandlers.c:311 ../plugins/gtkui/callbacks.c:569
@@ -443,15 +443,15 @@ msgstr "找不到位图文件：%s"
 
 #: ../plugins/gtkui/actionhandlers.c:61
 msgid "Open file(s)..."
-msgstr "打开文件;..."
+msgstr "打开文件..."
 
 #: ../plugins/gtkui/actionhandlers.c:76
 msgid "Add file(s) to playlist..."
-msgstr "向播放列表添加文件;..."
+msgstr "向播放列表添加文件..."
 
 #: ../plugins/gtkui/actionhandlers.c:91
 msgid "Add folder(s) to playlist..."
-msgstr "向播放列表添加文件夹;..."
+msgstr "向播放列表添加文件夹..."
 
 #: ../plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
@@ -474,7 +474,7 @@ msgstr "关于 DeaDBeeF %s"
 #: ../plugins/gtkui/callbacks.c:331
 #, c-format
 msgid "DeaDBeeF %s ChangeLog"
-msgstr "DeaDBeeF %s 更新记录"
+msgstr "DeaDBeeF %s 更新日志"
 
 #: ../plugins/gtkui/callbacks.c:559
 #, c-format
@@ -483,15 +483,15 @@ msgstr "DeaDBeeF 翻译者"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr "播放的曲目"
+msgstr "正在播放的音轨"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
-msgstr "选定的曲目"
+msgstr "选中的音轨"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
-msgstr "正在播放或已选中的音轨"
+msgstr "正在播放或选中的音轨"
 
 #: ../plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
@@ -525,7 +525,7 @@ msgstr ""
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr "没有选择项目。"
+msgstr "未选择任何项目。"
 
 #: ../plugins/gtkui/deadbeef.glade.h:1 ../plugins/gtkui/interface.c:138
 msgid "_File"
@@ -550,7 +550,7 @@ msgstr "添加位置"
 
 #: ../plugins/gtkui/deadbeef.glade.h:6 ../plugins/gtkui/interface.c:183
 msgid "New playlist"
-msgstr "新播放列表"
+msgstr "新建播放列表"
 
 #: ../plugins/gtkui/deadbeef.glade.h:7 ../plugins/gtkui/interface.c:187
 msgid "Load playlist"
@@ -570,15 +570,15 @@ msgstr "编辑(_E)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:11 ../plugins/gtkui/interface.c:223
 msgid "_Clear"
-msgstr "清除(_C)"
+msgstr "清空(_C)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:12 ../plugins/gtkui/interface.c:231
 msgid "Select all"
-msgstr "全部选择"
+msgstr "全选"
 
 #: ../plugins/gtkui/deadbeef.glade.h:13 ../plugins/gtkui/interface.c:235
 msgid "Deselect all"
-msgstr "全部不选"
+msgstr "取消全选"
 
 #: ../plugins/gtkui/deadbeef.glade.h:14 ../plugins/gtkui/interface.c:239
 msgid "Invert selection"
@@ -586,12 +586,12 @@ msgstr "反选"
 
 #: ../plugins/gtkui/deadbeef.glade.h:15 ../plugins/gtkui/interface.c:243
 msgid "Selection"
-msgstr "选择"
+msgstr "选中项"
 
 #: ../plugins/gtkui/deadbeef.glade.h:17 ../plugins/gtkui/interface.c:258
 #: ../plugins/gtkui/interface.c:5414
 msgid "Crop"
-msgstr "剪切"
+msgstr "仅保留所选"
 
 #: ../plugins/gtkui/deadbeef.glade.h:18 ../plugins/gtkui/interface.c:262
 msgid "_Find"
@@ -672,13 +672,13 @@ msgstr "打乱顺序"
 #: ../plugins/gtkui/deadbeef.glade.h:35 ../plugins/gtkui/interface.c:347
 #: ../plugins/gtkui/interface.c:390
 msgid "Off"
-msgstr "关闭"
+msgstr "关"
 
 #: ../plugins/gtkui/deadbeef.glade.h:36 ../plugins/gtkui/interface.c:353
 #: ../translation/plugins.c:291
 #, no-c-format
 msgid "Tracks"
-msgstr "按曲目"
+msgstr "按音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:37 ../plugins/gtkui/interface.c:359
 msgid "Albums"
@@ -686,19 +686,19 @@ msgstr "按专辑"
 
 #: ../plugins/gtkui/deadbeef.glade.h:38 ../plugins/gtkui/interface.c:365
 msgid "Random Tracks"
-msgstr "随机曲目"
+msgstr "随机音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:39 ../plugins/gtkui/interface.c:371
 msgid "Repeat"
-msgstr "重复播放"
+msgstr "重复"
 
 #: ../plugins/gtkui/deadbeef.glade.h:40 ../plugins/gtkui/interface.c:378
 msgid "All Tracks"
-msgstr "所有曲目"
+msgstr "所有音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:41 ../plugins/gtkui/interface.c:384
 msgid "One Track"
-msgstr "单条曲目"
+msgstr "单个音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:42 ../plugins/gtkui/interface.c:396
 msgid "Scroll follows playback"
@@ -706,7 +706,7 @@ msgstr "随播放滚动列表"
 
 #: ../plugins/gtkui/deadbeef.glade.h:43 ../plugins/gtkui/interface.c:401
 msgid "Cursor follows playback"
-msgstr "光标定位在播放的曲目"
+msgstr "光标跟随播放的音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:44 ../plugins/gtkui/interface.c:405
 msgid "Stop after current track"
@@ -722,7 +722,7 @@ msgstr "播放队列结束后停止"
 
 #: ../plugins/gtkui/deadbeef.glade.h:47 ../plugins/gtkui/interface.c:422
 msgid "Jump to current track"
-msgstr "跳到当前曲目"
+msgstr "跳到当前音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:48 ../plugins/gtkui/interface.c:426
 #: ../plugins/gtkui/interface.c:433
@@ -731,7 +731,7 @@ msgstr "帮助(_H)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:49 ../plugins/gtkui/interface.c:441
 msgid "_ChangeLog"
-msgstr "更新记录(_C)"
+msgstr "更新日志(_C)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:50 ../plugins/gtkui/interface.c:450
 msgid "_GPLv2"
@@ -802,7 +802,7 @@ msgstr "退出"
 #: ../plugins/gtkui/plmenu.c:656 ../translation/plugins.c:193
 #, no-c-format
 msgid "Track Properties"
-msgstr "曲目属性"
+msgstr "音轨属性"
 
 #: ../plugins/gtkui/deadbeef.glade.h:65 ../plugins/gtkui/interface.c:1099
 msgid "Location:"
@@ -877,9 +877,9 @@ msgid ""
 "Right\n"
 "Center"
 msgstr ""
-"左部\n"
-"右部\n"
-"中部"
+"左对齐\n"
+"右对齐\n"
+"居中"
 
 #: ../plugins/gtkui/deadbeef.glade.h:83 ../plugins/gtkui/interface.c:1454
 #: ../plugins/gtkui/interface.c:5157
@@ -904,7 +904,7 @@ msgstr "总是将 16 位音频转换为 24 位"
 
 #: ../plugins/gtkui/deadbeef.glade.h:88 ../plugins/gtkui/interface.c:1913
 msgid "Override bit depth:"
-msgstr "采样精度："
+msgstr "覆盖位深度："
 
 #: ../plugins/gtkui/deadbeef.glade.h:89
 msgid ""
@@ -915,7 +915,7 @@ msgid ""
 "32 bit\n"
 "32 bit float"
 msgstr ""
-"禁用\n"
+"已禁用\n"
 "8 位\n"
 "16 位\n"
 "24 位\n"
@@ -928,11 +928,11 @@ msgstr "目标采样率："
 
 #: ../plugins/gtkui/deadbeef.glade.h:96 ../plugins/gtkui/interface.c:1977
 msgid "For multiples of 48KHz (96K, 192K, ...):"
-msgstr "48KHz的整数倍（96K，192K，……）："
+msgstr "48KHz 的整数倍（96K，192K，...）："
 
 #: ../plugins/gtkui/deadbeef.glade.h:97 ../plugins/gtkui/interface.c:1996
 msgid "For multiples of 44.1KHz (88.2K, 176.4K, ...):"
-msgstr "44.1KHz的整数倍（88.2K，176.4K，……）："
+msgstr "44.1KHz 的整数倍（88.2K，176.4K，...）："
 
 #: ../plugins/gtkui/deadbeef.glade.h:98 ../plugins/gtkui/interface.c:2011
 msgid "Based on input samplerate"
@@ -988,15 +988,15 @@ msgstr "+12 dB"
 
 #: ../plugins/gtkui/deadbeef.glade.h:112 ../plugins/gtkui/interface.c:2102
 msgid "Preamp with RG info:"
-msgstr "前置放大有回放增益信息:"
+msgstr "有 ReplayGain 信息时的前置放大："
 
 #: ../plugins/gtkui/deadbeef.glade.h:113 ../plugins/gtkui/interface.c:2109
 msgid "Preamp without RG info:"
-msgstr "前置放大无回放增益信息:"
+msgstr "无 ReplayGain 信息时的前置放大："
 
 #: ../plugins/gtkui/deadbeef.glade.h:114 ../plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
-msgstr "<b>回放增益</b>"
+msgstr "<b>ReplayGain</b>"
 
 #: ../plugins/gtkui/deadbeef.glade.h:115 ../plugins/gtkui/interface.c:2145
 msgid "Incoming files playlist:"
@@ -1046,11 +1046,11 @@ msgstr "“当前专辑后停止”选项在触发后将被关闭"
 #: ../translation/plugins.c:199
 #, no-c-format
 msgid "Playback"
-msgstr "回放"
+msgstr "播放"
 
 #: ../plugins/gtkui/deadbeef.glade.h:127 ../plugins/gtkui/interface.c:2213
 msgid "DSP"
-msgstr "DSP (数字信号处理)"
+msgstr "DSP"
 
 #: ../plugins/gtkui/deadbeef.glade.h:128 ../plugins/gtkui/interface.c:2227
 msgid "Minimize to tray on startup"
@@ -1062,7 +1062,7 @@ msgstr "关闭时最小化到托盘"
 
 #: ../plugins/gtkui/deadbeef.glade.h:130 ../plugins/gtkui/interface.c:2235
 msgid "Hide system tray icon"
-msgstr "隐藏托盘图标"
+msgstr "隐藏系统托盘图标"
 
 #: ../plugins/gtkui/deadbeef.glade.h:131 ../plugins/gtkui/interface.c:2239
 msgid "Delete from disk should use Trash"
@@ -1110,7 +1110,7 @@ msgstr "图形用户界面插件(更改后需重启程序)："
 
 #: ../plugins/gtkui/deadbeef.glade.h:142 ../plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
-msgstr "在状态栏显示选中音乐时长"
+msgstr "在状态栏显示选中项的播放时长"
 
 #: ../plugins/gtkui/deadbeef.glade.h:143 ../plugins/gtkui/interface.c:2333
 msgid "Player"
@@ -1213,25 +1213,25 @@ msgstr "选中文本："
 
 #: ../plugins/gtkui/deadbeef.glade.h:166 ../plugins/gtkui/interface.c:2578
 msgid "Tab strip"
-msgstr "标签栏"
+msgstr "标签页栏"
 
 #: ../plugins/gtkui/deadbeef.glade.h:167 ../plugins/gtkui/interface.c:2612
 msgid "Normal track(s):"
-msgstr "普通曲目："
+msgstr "普通音轨："
 
 #: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2625
 #: ../plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr "正在播放的曲目："
+msgstr "正在播放的音轨："
 
 #: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2638
 #: ../plugins/gtkui/interface.c:2794
 msgid "Selected track(s):"
-msgstr "选中曲目："
+msgstr "选中的音轨："
 
 #: ../plugins/gtkui/deadbeef.glade.h:170 ../plugins/gtkui/interface.c:2651
 msgid "Columns:"
-msgstr "列分栏："
+msgstr "列："
 
 #: ../plugins/gtkui/deadbeef.glade.h:171 ../plugins/gtkui/interface.c:2670
 msgid "Group header:"
@@ -1275,7 +1275,7 @@ msgstr "自定义可视化背景颜色"
 
 #: ../plugins/gtkui/deadbeef.glade.h:181 ../plugins/gtkui/interface.c:2860
 msgid "Visualizations"
-msgstr "可视化效果"
+msgstr "可视化"
 
 #: ../plugins/gtkui/deadbeef.glade.h:182 ../plugins/gtkui/interface.c:2864
 msgid "Appearance"
@@ -1287,7 +1287,7 @@ msgstr "启用媒体库"
 
 #: ../plugins/gtkui/deadbeef.glade.h:184 ../plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
-msgstr "添加/删除音乐文件夹"
+msgstr "添加/移除音乐文件夹"
 
 #: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2923
 msgid "Media Library"
@@ -1385,7 +1385,7 @@ msgstr "许可证"
 #: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:3246
 #: ../plugins/gtkui/interface.c:4954
 msgid "Reset to defaults"
-msgstr "复位为默认值"
+msgstr "恢复默认值"
 
 #: ../plugins/gtkui/deadbeef.glade.h:209 ../plugins/gtkui/interface.c:3263
 msgid "Version: "
@@ -1513,7 +1513,7 @@ msgstr "图标："
 
 #: ../plugins/gtkui/deadbeef.glade.h:239 ../plugins/gtkui/interface.c:5181
 msgid "Label:"
-msgstr "标签："
+msgstr "文字："
 
 #: ../plugins/gtkui/deadbeef.glade.h:240 ../plugins/gtkui/interface.c:5262
 msgid "Select action"
@@ -1573,11 +1573,11 @@ msgstr "错误时自动启动本窗口"
 
 #: ../plugins/gtkui/deadbeef.glade.h:251 ../plugins/gtkui/interface.c:5589
 msgid "Clear"
-msgstr "清除"
+msgstr "清空"
 
 #: ../plugins/gtkui/deadbeef.glade.h:252 ../plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
-msgstr "回放增益扫描进度"
+msgstr "ReplayGain 扫描进度"
 
 #: ../plugins/gtkui/deadbeef.glade.h:253 ../plugins/gtkui/interface.c:5641
 msgid "Current File:"
@@ -1596,7 +1596,7 @@ msgstr "取消"
 
 #: ../plugins/gtkui/deadbeef.glade.h:256 ../plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
-msgstr "回放增益扫描结果"
+msgstr "ReplayGain 扫描结果"
 
 #: ../plugins/gtkui/deadbeef.glade.h:257 ../plugins/gtkui/interface.c:5726
 msgid "Update File Tags"
@@ -1612,7 +1612,7 @@ msgstr "仅显示带有配置的插件"
 
 #: ../plugins/gtkui/deadbeef.glade.h:260 ../plugins/gtkui/interface.c:5806
 msgid "Edit Multiple Tracks"
-msgstr "编辑多个轨迹"
+msgstr "编辑多个音轨"
 
 #: ../plugins/gtkui/deadbeef.glade.h:261 ../plugins/gtkui/interface.c:5818
 msgid "Field Name:"
@@ -1620,7 +1620,7 @@ msgstr "字段名称："
 
 #: ../plugins/gtkui/deadbeef.glade.h:262 ../plugins/gtkui/interface.c:5843
 msgid "Single Value"
-msgstr "单一值"
+msgstr "单个值"
 
 #: ../plugins/gtkui/deadbeef.glade.h:263 ../plugins/gtkui/interface.c:5856
 msgid "Individual Values"
@@ -1628,7 +1628,7 @@ msgstr "单独值"
 
 #: ../plugins/gtkui/dspconfig.c:77 ../plugins/gtkui/dspconfig.c:82
 msgid "New Preset"
-msgstr "新建预设置"
+msgstr "新建预设"
 
 #: ../plugins/gtkui/dspconfig.c:80 ../plugins/gtkui/trkproperties.c:1237
 msgid "Name:"
@@ -1636,47 +1636,47 @@ msgstr "名称："
 
 #: ../plugins/gtkui/dspconfig.c:99
 msgid "Save as Preset"
-msgstr "另存为预设置"
+msgstr "另存为预设"
 
 #: ../plugins/gtkui/dspconfig.c:196
 msgid "DSP Preset:"
-msgstr "DSP 预设置："
+msgstr "DSP 预设："
 
 #: ../plugins/gtkui/eq.c:136
 msgid "Save DeaDBeeF EQ Preset"
-msgstr "保存 DeaDBeeF EQ 预设置"
+msgstr "保存 DeaDBeeF EQ 预设"
 
 #: ../plugins/gtkui/eq.c:143
 msgid "DeaDBeeF EQ preset files (*.ddbeq)"
-msgstr "DeaDBeeF EQ 预设置文件(*.ddbeq)"
+msgstr "DeaDBeeF EQ 预设文件(*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:183
 msgid "Load DeaDBeeF EQ Preset..."
-msgstr "加载 DeaDBeeF EQ 预设置..."
+msgstr "加载 DeaDBeeF EQ 预设..."
 
 #: ../plugins/gtkui/eq.c:187
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
-msgstr "DeaDBeeF EQ 预设置(*.ddbeq)"
+msgstr "DeaDBeeF EQ 预设(*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:224
 msgid "Import Foobar2000 EQ Preset..."
-msgstr "导入 Foobar2000 EQ 预设置..."
+msgstr "导入 Foobar2000 EQ 预设..."
 
 #: ../plugins/gtkui/eq.c:228
 msgid "Foobar2000 EQ presets (*.feq)"
-msgstr "Foobar2000 EQ 预设置(*.feq)"
+msgstr "Foobar2000 EQ 预设(*.feq)"
 
 #: ../plugins/gtkui/eq.c:269
 msgid "Save Preset"
-msgstr "保存预设置"
+msgstr "保存预设"
 
 #: ../plugins/gtkui/eq.c:277
 msgid "Load Preset"
-msgstr "加载预设置"
+msgstr "加载预设"
 
 #: ../plugins/gtkui/eq.c:285
 msgid "Import Foobar2000 Preset"
-msgstr "导入 Foobar2000 预设置"
+msgstr "导入 Foobar2000 预设"
 
 #. plugins/notify/notify.c
 #: ../plugins/gtkui/eq.c:311 ../translation/plugins.c:333
@@ -1700,7 +1700,7 @@ msgstr "清零频段"
 #: ../translation/plugins.c:247
 #, no-c-format
 msgid "New Playlist"
-msgstr "新播放列表"
+msgstr "新建播放列表"
 
 #: ../plugins/gtkui/fileman.c:106
 msgid "Add Folders"
@@ -1720,7 +1720,7 @@ msgstr "添加位置"
 
 #: ../plugins/gtkui/fileman.c:368
 msgid "Drag & Drop"
-msgstr "拖拽"
+msgstr "拖放"
 
 #: ../plugins/gtkui/fileman.c:412 ../plugins/gtkui/fileman.c:502
 msgid "Supported sound formats"
@@ -1728,7 +1728,7 @@ msgstr "支持的声音格式"
 
 #: ../plugins/gtkui/fileman.c:436 ../plugins/gtkui/fileman.c:513
 msgid "All files (*)"
-msgstr "所有文件;(*)"
+msgstr "所有文件 (*)"
 
 #: ../plugins/gtkui/fileman.c:547 ../plugins/gtkui/fileman.c:591
 msgid "Supported playlist formats"
@@ -1740,7 +1740,7 @@ msgstr "所有文件"
 
 #: ../plugins/gtkui/fileman.c:597
 msgid "Other files (*)"
-msgstr "其他文件;(*)"
+msgstr "其他文件 (*)"
 
 #: ../plugins/gtkui/fileman.c:608
 msgid "DeaDBeeF playlist files (*.dbpl)"
@@ -1774,7 +1774,7 @@ msgstr "位"
 
 #: ../plugins/gtkui/gtkui.c:452 ../plugins/gtkui/gtkui.c:458
 msgid "selection playtime"
-msgstr "选择播放时间"
+msgstr "选中项播放时间"
 
 #: ../plugins/gtkui/gtkui.c:457 ../plugins/gtkui/gtkui.c:462
 msgid "Stopped"
@@ -1791,20 +1791,20 @@ msgstr "正在移除播放列表"
 #: ../plugins/gtkui/gtkui.c:660
 #, c-format
 msgid "Do you really want to remove the playlist '%s'?"
-msgstr "您确实要移除播放列表'%s'吗？"
+msgstr "您确定要移除播放列表“%s”吗？"
 
 #. register widget types
 #: ../plugins/gtkui/gtkui.c:1510
 msgid "Playlist with tabs"
-msgstr "标签页式播放列表"
+msgstr "带标签页的播放列表"
 
 #: ../plugins/gtkui/gtkui.c:1514
 msgid "Splitter (top and bottom)"
-msgstr "分割线(顶部和底部)"
+msgstr "分隔条(上下)"
 
 #: ../plugins/gtkui/gtkui.c:1515
 msgid "Splitter (left and right)"
-msgstr "分割线(左侧和右侧)"
+msgstr "分隔条(左右)"
 
 #: ../plugins/gtkui/gtkui.c:1517
 msgid "Tabs"
@@ -1816,7 +1816,7 @@ msgstr "播放列表标签页"
 
 #: ../plugins/gtkui/gtkui.c:1520
 msgid "Selection properties"
-msgstr "所选项目属性"
+msgstr "选中项属性"
 
 #: ../plugins/gtkui/gtkui.c:1525
 msgid "Album art display"
@@ -1824,7 +1824,7 @@ msgstr "专辑封面显示"
 
 #: ../plugins/gtkui/gtkui.c:1526
 msgid "Oscilloscope"
-msgstr "波形"
+msgstr "示波器"
 
 #: ../plugins/gtkui/gtkui.c:1527
 msgid "Spectrum"
@@ -1845,7 +1845,7 @@ msgstr "按钮"
 
 #: ../plugins/gtkui/gtkui.c:1531
 msgid "Seekbar"
-msgstr "拖动条"
+msgstr "进度条"
 
 #: ../plugins/gtkui/gtkui.c:1532
 msgid "Playback controls"
@@ -1873,7 +1873,7 @@ msgstr "读取帮助文件时出错"
 
 #: ../plugins/gtkui/gtkui.c:1755
 msgid "Failed to load help file"
-msgstr "载入帮助文件失败"
+msgstr "加载帮助文件失败"
 
 #: ../plugins/gtkui/gtkui.c:1773
 msgid ""
@@ -1932,19 +1932,19 @@ msgstr "删除"
 
 #: ../plugins/gtkui/interface.c:1446
 msgid "Left"
-msgstr "左部"
+msgstr "左对齐"
 
 #: ../plugins/gtkui/interface.c:1447
 msgid "Right"
-msgstr "右部"
+msgstr "右对齐"
 
 #: ../plugins/gtkui/interface.c:1448
 msgid "Center"
-msgstr "中部"
+msgstr "居中"
 
 #: ../plugins/gtkui/interface.c:1920
 msgid "Disabled"
-msgstr "禁用"
+msgstr "已禁用"
 
 #: ../plugins/gtkui/interface.c:1921
 msgid "8 bit"
@@ -1964,7 +1964,7 @@ msgstr "32 位"
 
 #: ../plugins/gtkui/interface.c:2055
 msgid "By playback order"
-msgstr "播放顺序"
+msgstr "按播放顺序"
 
 #: ../plugins/gtkui/interface.c:2056
 msgid "Track"
@@ -2033,7 +2033,7 @@ msgstr "该文件不是有效的布局文件。"
 
 #: ../plugins/gtkui/layoutmenu.c:90
 msgid "Failed to load the layout"
-msgstr "载入布局失败"
+msgstr "加载布局失败"
 
 #: ../plugins/gtkui/layoutmenu.c:98
 msgid "Failed to apply the layout"
@@ -2049,7 +2049,7 @@ msgstr "DeaDBeeF 布局文件(*.ddblayout)"
 
 #: ../plugins/gtkui/layoutmenu.c:121
 msgid "Load UI Layout"
-msgstr "载入界面布局"
+msgstr "加载界面布局"
 
 #: ../plugins/gtkui/layoutmenu.c:151
 msgid "Save UI Layout"
@@ -2073,7 +2073,7 @@ msgstr "未找到布局"
 
 #: ../plugins/gtkui/layoutmenu.c:265
 msgid "Built-in layouts:"
-msgstr "内建布局："
+msgstr "内置布局："
 
 #: ../plugins/gtkui/layoutmenu.c:271
 msgid "User layouts:"
@@ -2081,7 +2081,7 @@ msgstr "用户布局："
 
 #: ../plugins/gtkui/layoutmenu.c:275
 msgid "Load from File..."
-msgstr "从文件载入..."
+msgstr "从文件加载..."
 
 #: ../plugins/gtkui/layoutmenu.c:276
 msgid "Save to File..."
@@ -2106,19 +2106,19 @@ msgstr "媒体库已禁用"
 #: ../plugins/gtkui/medialib/medialibwidget.c:183
 #: ../plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading..."
-msgstr "加载中……"
+msgstr "正在加载..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning..."
-msgstr "扫描中……"
+msgstr "正在扫描..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing..."
-msgstr "索引中……"
+msgstr "正在建立索引..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving..."
-msgstr "保存中……"
+msgstr "正在保存..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
@@ -2165,7 +2165,7 @@ msgstr "艺人 - 专辑"
 
 #: ../plugins/gtkui/playlist/plcommon.c:81
 msgid "Year"
-msgstr "年"
+msgstr "年份"
 
 #: ../plugins/gtkui/playlist/plcommon.c:83 ../translation/extra.c:8
 msgid "Track Number"
@@ -2220,29 +2220,29 @@ msgstr "稍后播放"
 #: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:524
 #, no-c-format
 msgid "Remove from Playback Queue"
-msgstr "从播放队列中删除"
+msgstr "从播放队列中移除"
 
 #: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:462
 #, no-c-format
 msgid "Reload Metadata"
-msgstr "重新载入元数据"
+msgstr "重新加载元数据"
 
 #: ../plugins/gtkui/plmenu.c:548
 msgid "Cu_t"
-msgstr "剪切"
+msgstr "剪切(_T)"
 
 #: ../plugins/gtkui/plmenu.c:564
 msgid "_Copy"
-msgstr "复制"
+msgstr "复制(_C)"
 
 #: ../plugins/gtkui/plmenu.c:581
 msgid "_Paste"
-msgstr "粘贴"
+msgstr "粘贴(_P)"
 
 #: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
-msgstr "从硬盘删除"
+msgstr "从磁盘删除"
 
 #: ../plugins/gtkui/pltmenu.c:140
 msgid "Remove Playlist"
@@ -2273,7 +2273,7 @@ msgstr "配置 %s"
 
 #: ../plugins/gtkui/prefwin/prefwin.c:138
 msgid "You modified the hotkeys settings, but didn't save your changes."
-msgstr "您修改了热键设置，但没有保存更改。"
+msgstr "您修改了快捷键设置，但没有保存更改。"
 
 #: ../plugins/gtkui/prefwin/prefwin.c:140
 msgid "Are you sure you want to continue without saving?"
@@ -2828,11 +2828,11 @@ msgstr "1/10 柱宽"
 #: ../plugins/gtkui/widgets/w_splitter.c:133
 #: ../plugins/gtkui/widgets/w_splitter.c:143
 msgid "Change Splitter Mode"
-msgstr "更改分割线模式"
+msgstr "更改分隔条模式"
 
 #: ../plugins/gtkui/widgets/w_splitter.c:149
 msgid "Move Splitter"
-msgstr "移动分割线"
+msgstr "移动分隔条"
 
 #: ../plugins/gtkui/widgets/w_splitter.c:159
 msgid "Proportional Sizing"
@@ -2857,31 +2857,31 @@ msgstr "锁定右侧面板宽度"
 #: ../plugins/gtkui/widgets/w_tabs.c:187 ../plugins/gtkui/widgets/w_tabs.c:198
 #: ../plugins/gtkui/widgets/w_tabs.c:301
 msgid "Rename Tab"
-msgstr "重命名标签"
+msgstr "重命名标签页"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:207 ../plugins/gtkui/widgets/w_tabs.c:306
 msgid "Remove Tab"
-msgstr "移除标签"
+msgstr "移除标签页"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:213
 msgid "Add Tab"
-msgstr "添加标签"
+msgstr "添加标签页"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:268
 msgid "Move Tab"
-msgstr "移动标签"
+msgstr "移动标签页"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:311 ../plugins/gtkui/widgets/w_tabs.c:467
 msgid "Add New Tab"
-msgstr "添加新标签"
+msgstr "添加新标签页"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:318
 msgid "Move Tab Left"
-msgstr "标签左移"
+msgstr "标签页左移"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:323
 msgid "Move Tab Right"
-msgstr "标签右移"
+msgstr "标签页右移"
 
 #: ../plugins/gtkui/widgets/w_volumebar.c:77
 #: ../plugins/gtkui/widgets/w_volumebar.c:87
@@ -2891,15 +2891,15 @@ msgstr "更改音量刻度"
 
 #: ../plugins/gtkui/widgets/w_volumebar.c:107
 msgid "_dB Scale"
-msgstr "分贝"
+msgstr "分贝(_D)"
 
 #: ../plugins/gtkui/widgets/w_volumebar.c:116
 msgid "_Linear Scale"
-msgstr "线性"
+msgstr "线性(_L)"
 
 #: ../plugins/gtkui/widgets/w_volumebar.c:125
 msgid "_Cubic Scale"
-msgstr "三次曲线"
+msgstr "三次曲线(_C)"
 
 #: ../plugins/lyrics/lyrics.c:62
 msgid "Lyrics Not Available"
@@ -2911,15 +2911,15 @@ msgstr "歌词"
 
 #: ../plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
-msgstr "（已暂停）"
+msgstr " (已暂停)"
 
 #: ../plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
-msgstr "（已停止）"
+msgstr " (已停止)"
 
 #: ../plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
-msgstr "（播放中）"
+msgstr " (播放中)"
 
 #. NOTE: localizable because of the "d" suffix for days
 #: ../plugins/pltbrowser/pltbrowser.c:189
@@ -2986,22 +2986,22 @@ msgstr "命令标识，通常应简短，如“youtube_open”。此标识应唯
 #: ../plugins/shellexecui/interface.c:208
 #: ../plugins/shellexecui/shellexec.glade.h:15
 msgid "Single Tracks"
-msgstr "单条音轨"
+msgstr "单个音轨"
 
 #: ../plugins/shellexecui/interface.c:211
 #: ../plugins/shellexecui/shellexec.glade.h:14
 msgid "Works on single track."
-msgstr "作用于单条音轨。"
+msgstr "作用于单个音轨。"
 
 #: ../plugins/shellexecui/interface.c:213
 #: ../plugins/shellexecui/shellexec.glade.h:17
 msgid "Multiple Tracks"
-msgstr "多条音轨。"
+msgstr "多个音轨"
 
 #: ../plugins/shellexecui/interface.c:216
 #: ../plugins/shellexecui/shellexec.glade.h:16
 msgid "Works on multiple tracks."
-msgstr "作用于多条音轨。"
+msgstr "作用于多个音轨。"
 
 #: ../plugins/shellexecui/interface.c:218
 #: ../plugins/shellexecui/shellexec.glade.h:19
@@ -3144,17 +3144,17 @@ msgstr "  --play-pause          若停止则开始播放，否则切换暂停状
 #: ../src/main.c:151
 #, c-format
 msgid "  --next                Next song in playlist\n"
-msgstr "  --next                播放列表中的下一首歌曲\n"
+msgstr "  --next                播放列表中的下一个音轨\n"
 
 #: ../src/main.c:152
 #, c-format
 msgid "  --prev                Previous song in playlist\n"
-msgstr "  --prev                播放列表中的上一首歌曲\n"
+msgstr "  --prev                播放列表中的上一个音轨\n"
 
 #: ../src/main.c:153
 #, c-format
 msgid "  --random              Random song in playlist\n"
-msgstr "  --random              播放列表中的任一首歌曲\n"
+msgstr "  --random              播放列表中的随机音轨\n"
 
 #: ../src/main.c:154
 #, c-format
@@ -3180,7 +3180,7 @@ msgid ""
 "                        copy[r]ight, [e]lapsed\n"
 msgstr ""
 "                        FMT %%-语法: [a]艺人, [t]标题, [b]专辑,\n"
-"                        [l]时长, [n]音轨号, [y]年代, [c]注释,\n"
+"                        [l]时长, [n]音轨号, [y]年份, [c]注释,\n"
 "                        [r]版权, [e]已播放时间\n"
 
 #: ../src/main.c:162
@@ -3189,7 +3189,7 @@ msgid ""
 "                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
-"                        示例： -- 正在播放 \"%%a - %%t\" 将显示为 \"artist - "
+"                        示例：--nowplaying \"%%a - %%t\" 将显示为 \"artist - "
 "title\"\n"
 
 #: ../src/main.c:165
@@ -3200,14 +3200,14 @@ msgstr "                        更多信息，请参阅 %s\n"
 #: ../src/main.c:167
 #, c-format
 msgid "                        NOTE: --nowplaying is deprecated.\n"
-msgstr "                        注意： -- 正在播放已弃用。\n"
+msgstr "                        注意：--nowplaying 已弃用。\n"
 
 #: ../src/main.c:170
 #, c-format
 msgid ""
 "  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
-msgstr ""
+msgstr "  --nowplaying-tf FMT   使用新的标题格式向标准输出打印格式化的音轨名称\n"
 
 #: ../src/main.c:173
 #, c-format
@@ -3224,8 +3224,8 @@ msgid ""
 "                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
 "should print \"artist - title\"\n"
 msgstr ""
-"                        示例： -- 正在播放 \"%%artist%% - %%title%%\" 将显示"
-"为 “艺人 - 标题”\n"
+"                        示例：--nowplaying-tf \"%%artist%% - %%title%%\" 将显示为 "
+"\"artist - title\"\n"
 
 #: ../src/main.c:177
 #, c-format
@@ -3257,12 +3257,12 @@ msgstr ""
 #: ../src/main.c:183
 #, c-format
 msgid "  --actions             List all available actions.\n"
-msgstr "  --actions             列出所有可用的动作。\n"
+msgstr "  --actions             列出所有可用的操作。\n"
 
 #: ../src/main.c:184
 #, c-format
 msgid "  --perform-action=ACT  Perform an action.\n"
-msgstr "  --perform-action=ACT  执行一个动作。\n"
+msgstr "  --perform-action=ACT  执行一个操作。\n"
 
 #: ../src/main.c:185
 #, c-format
@@ -3296,12 +3296,12 @@ msgstr "  --plugin-list         列出全部可用插件并指示支持指令的
 #: ../src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
-msgstr "执行动作 \"%s\" 失败\n"
+msgstr "执行操作 \"%s\" 失败\n"
 
 #: ../src/playlist.c:434
 #, c-format
 msgid "New Playlist (%d)"
-msgstr "新播放列表(%d)"
+msgstr "新建播放列表(%d)"
 
 #: ../src/playlist.c:556 ../src/playlist.c:2909
 msgid "Default"
@@ -3345,11 +3345,11 @@ msgstr "流派"
 
 #: ../translation/extra.c:12
 msgid "Disc Number"
-msgstr "盘片号"
+msgstr "光盘号"
 
 #: ../translation/extra.c:13
 msgid "Total Discs"
-msgstr "总唱片数"
+msgstr "总光盘数"
 
 #: ../translation/extra.c:14
 msgid "Comment"
@@ -3383,7 +3383,7 @@ msgstr "嵌入的 Cuesheet"
 #: ../translation/plugins.c:3
 #, no-c-format
 msgid "PipeWire remote daemon name (empty for default)"
-msgstr "管道远程守护程序名称（默认为空）"
+msgstr "PipeWire 远程守护进程名称（默认为空）"
 
 #: ../translation/plugins.c:5
 #, no-c-format
@@ -3393,7 +3393,7 @@ msgstr "自定义特性（替代现有特性）："
 #: ../translation/plugins.c:7
 #, no-c-format
 msgid "Use PipeWire volume control"
-msgstr "使用“管道”控制音量"
+msgstr "使用 PipeWire 音量控制"
 
 #: ../translation/plugins.c:9
 #, no-c-format
@@ -3492,7 +3492,7 @@ msgstr "从 Albumart.org 获取"
 #: ../translation/plugins.c:49
 #, no-c-format
 msgid "Fetch from World of Spectrum (AY files)"
-msgstr "从世界频谱获取（AY文件）"
+msgstr "从 World of Spectrum 获取（AY 文件）"
 
 #: ../translation/plugins.c:51
 #, no-c-format
@@ -3502,7 +3502,7 @@ msgstr "将下载的文件保存到音乐文件夹"
 #: ../translation/plugins.c:53
 #, no-c-format
 msgid "When no artwork is found"
-msgstr "当找不到图片时"
+msgstr "当找不到封面时"
 
 #: ../translation/plugins.c:55
 #, no-c-format
@@ -3558,7 +3558,7 @@ msgstr "图像大小"
 #: ../translation/plugins.c:76
 #, no-c-format
 msgid "CD drive to load"
-msgstr "载入的 CD 驱动器"
+msgstr "要加载的 CD 驱动器"
 
 #: ../translation/plugins.c:78
 #, no-c-format
@@ -3745,22 +3745,22 @@ msgstr "刷新媒体库"
 #: ../translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
-msgstr "回放增益"
+msgstr "ReplayGain"
 
 #: ../translation/plugins.c:165
 #, no-c-format
 msgid "Remove ReplayGain Information"
-msgstr "删除回放增益信息"
+msgstr "删除 ReplayGain 信息"
 
 #: ../translation/plugins.c:167
 #, no-c-format
 msgid "Scan Selection As Albums (By Tags)"
-msgstr "扫描所选项为专辑(按标签)"
+msgstr "将选中项作为专辑扫描(按标签)"
 
 #: ../translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection As Single Album"
-msgstr "扫描所选项为单曲专辑"
+msgstr "将选中项作为单个专辑扫描"
 
 #: ../translation/plugins.c:171
 #, no-c-format
@@ -3775,27 +3775,27 @@ msgstr "如未扫描，扫描每个文件的音轨增益"
 #: ../translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
-msgstr "全部不选"
+msgstr "取消全选"
 
 #: ../translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
-msgstr "全部选择"
+msgstr "全选"
 
 #: ../translation/plugins.c:187
 #, no-c-format
 msgid "Add Folder(s)"
-msgstr "添加文件夹（们）"
+msgstr "添加文件夹"
 
 #: ../translation/plugins.c:189
 #, no-c-format
 msgid "Add File(s)"
-msgstr "添加文件（们）"
+msgstr "添加文件"
 
 #: ../translation/plugins.c:191
 #, no-c-format
 msgid "Open File(s)"
-msgstr "打开文件（们）"
+msgstr "打开文件"
 
 #: ../translation/plugins.c:197
 #, no-c-format
@@ -3805,7 +3805,7 @@ msgstr "显示帮助页面"
 #: ../translation/plugins.c:201
 #, no-c-format
 msgid "Cycle Repeat Mode"
-msgstr "循环重复模式"
+msgstr "循环切换重复模式"
 
 #: ../translation/plugins.c:203
 #, no-c-format
@@ -3815,7 +3815,7 @@ msgstr "重复 - 关"
 #: ../translation/plugins.c:205
 #, no-c-format
 msgid "Repeat - Single Track"
-msgstr "重复 - 单轨"
+msgstr "重复 - 单个音轨"
 
 #: ../translation/plugins.c:207
 #, no-c-format
@@ -3825,27 +3825,27 @@ msgstr "重复 - 全部"
 #: ../translation/plugins.c:209
 #, no-c-format
 msgid "Cycle Shuffle Mode"
-msgstr "循环随机播放模式"
+msgstr "循环切换打乱顺序模式"
 
 #: ../translation/plugins.c:211
 #, no-c-format
 msgid "Shuffle - Random Tracks"
-msgstr "随机播放 - 随机音轨"
+msgstr "打乱顺序 - 随机音轨"
 
 #: ../translation/plugins.c:213
 #, no-c-format
 msgid "Shuffle - Albums"
-msgstr "随机播放 - 专辑"
+msgstr "打乱顺序 - 专辑"
 
 #: ../translation/plugins.c:215
 #, no-c-format
 msgid "Shuffle - Tracks"
-msgstr "随机播放 - 音轨"
+msgstr "打乱顺序 - 音轨"
 
 #: ../translation/plugins.c:217
 #, no-c-format
 msgid "Shuffle - Off"
-msgstr "随机播放 - 关"
+msgstr "打乱顺序 - 关"
 
 #: ../translation/plugins.c:219
 #, no-c-format
@@ -3890,12 +3890,12 @@ msgstr "自定义排序"
 #: ../translation/plugins.c:237
 #, no-c-format
 msgid "Crop Selected"
-msgstr "剪裁所选"
+msgstr "仅保留所选"
 
 #: ../translation/plugins.c:239
 #, no-c-format
 msgid "Remove Track(s) from Playlist"
-msgstr "从播放列表中删除曲目"
+msgstr "从播放列表中移除音轨"
 
 #: ../translation/plugins.c:241
 #, no-c-format
@@ -3990,7 +3990,7 @@ msgstr "使用 Unicode 字符而不是图像显示音轨播放状态"
 #: ../translation/plugins.c:285
 #, no-c-format
 msgid "Disable seekbar overlay text"
-msgstr "禁用拖动条上方文字"
+msgstr "禁用进度条上方文字"
 
 #: ../translation/plugins.c:287
 #, no-c-format
@@ -4036,7 +4036,7 @@ msgstr "密码"
 #: ../translation/plugins.c:306
 #, no-c-format
 msgid "Scrobble URL"
-msgstr "滚动URL"
+msgstr "Scrobble URL"
 
 #: ../translation/plugins.c:308
 #, no-c-format
@@ -4090,7 +4090,7 @@ msgstr "后端"
 #: ../translation/plugins.c:330
 #, no-c-format
 msgid "Disable shuffle and repeat"
-msgstr "禁用随机和重复"
+msgstr "禁用打乱顺序和重复"
 
 #: ../translation/plugins.c:335
 #, no-c-format
@@ -4342,48 +4342,48 @@ msgstr "源文件"
 #: ../translation/plugins.c:445
 #, no-c-format
 msgid "Write ID3v2 tag"
-msgstr "写入ID3v2标记"
+msgstr "写入 ID3v2 标签"
 
 #: ../translation/plugins.c:447
 #, no-c-format
 msgid "Write ID3v1 tag"
-msgstr "写入ID3v1标记"
+msgstr "写入 ID3v1 标签"
 
 #: ../translation/plugins.c:449
 #, no-c-format
 msgid "Write APEv2 tag"
-msgstr "写入APEv2标记"
+msgstr "写入 APEv2 标签"
 
 #: ../translation/plugins.c:451
 #, no-c-format
 msgid "Write FLAC tag"
-msgstr "写入FLAC标记"
+msgstr "写入 FLAC 标签"
 
 #: ../translation/plugins.c:453
 #, no-c-format
 msgid "Write OggVorbis tag"
-msgstr "写入Ogg标记"
+msgstr "写入 OggVorbis 标签"
 
 #: ../translation/plugins.c:455
 #, no-c-format
 msgid "Write MP4 tag"
-msgstr "写入MP4标记"
+msgstr "写入 MP4 标签"
 
 #. src/coreplugin.c
 #: ../translation/plugins.c:458
 #, no-c-format
 msgid "Previous or Restart Current Track"
-msgstr "上一个或重新启动当前曲目"
+msgstr "上一曲或重新播放当前音轨"
 
 #: ../translation/plugins.c:460
 #, no-c-format
 msgid "Duplicate Playlist"
-msgstr "重复播放列表"
+msgstr "复制播放列表"
 
 #: ../translation/plugins.c:464
 #, no-c-format
 msgid "Jump to Currently Playing Track"
-msgstr "跳转到当前播放的曲目"
+msgstr "跳转到当前播放的音轨"
 
 #: ../translation/plugins.c:466
 #, no-c-format
@@ -4403,7 +4403,7 @@ msgstr "上一位作曲家"
 #: ../translation/plugins.c:472
 #, no-c-format
 msgid "Previous Artist"
-msgstr "上一位艺术家"
+msgstr "上一位艺人"
 
 #: ../translation/plugins.c:474
 #, no-c-format
@@ -4423,22 +4423,22 @@ msgstr "下一位作曲家"
 #: ../translation/plugins.c:480
 #, no-c-format
 msgid "Next Artist"
-msgstr "下一位艺术家"
+msgstr "下一位艺人"
 
 #: ../translation/plugins.c:482
 #, no-c-format
 msgid "Next Album"
-msgstr "下一专辑"
+msgstr "下一个专辑"
 
 #: ../translation/plugins.c:484
 #, no-c-format
 msgid "Next Playlist"
-msgstr "下一播放列表"
+msgstr "下一个播放列表"
 
 #: ../translation/plugins.c:486
 #, no-c-format
 msgid "Previous Playlist"
-msgstr "上一播放列表"
+msgstr "上一个播放列表"
 
 #: ../translation/plugins.c:488
 #, no-c-format
@@ -4503,7 +4503,7 @@ msgstr "按日期排序"
 #: ../translation/plugins.c:512
 #, no-c-format
 msgid "Sort by Artist"
-msgstr "按艺术家排序"
+msgstr "按艺人排序"
 
 #: ../translation/plugins.c:514
 #, no-c-format
@@ -4513,7 +4513,7 @@ msgstr "按专辑排序"
 #: ../translation/plugins.c:516
 #, no-c-format
 msgid "Sort by Track Number"
-msgstr "按曲目排序"
+msgstr "按音轨号排序"
 
 #: ../translation/plugins.c:518
 #, no-c-format
@@ -4533,17 +4533,17 @@ msgstr "清空播放列表"
 #: ../translation/plugins.c:526
 #, no-c-format
 msgid "Add to Playback Queue"
-msgstr "添加到播放列队"
+msgstr "添加到播放队列"
 
 #: ../translation/plugins.c:528
 #, no-c-format
 msgid "Add to Front of Playback Queue"
-msgstr "添加到播放列表的前面"
+msgstr "添加到播放队列的前面"
 
 #: ../translation/plugins.c:530
 #, no-c-format
 msgid "Toggle in Playback Queue"
-msgstr "在播放列队中切换"
+msgstr "在播放队列中切换"
 
 #: ../translation/plugins.c:532
 #, no-c-format
@@ -4633,17 +4633,17 @@ msgstr "后退 5%"
 #: ../translation/plugins.c:576
 #, no-c-format
 msgid "Volume Up"
-msgstr "音量增"
+msgstr "增大音量"
 
 #: ../translation/plugins.c:578
 #, no-c-format
 msgid "Volume Down"
-msgstr "音量减"
+msgstr "减小音量"
 
 #: ../translation/plugins.c:580
 #, no-c-format
 msgid "Toggle Stop After Current Track"
-msgstr "切换“当前曲目后停止”"
+msgstr "切换“当前音轨后停止”"
 
 #: ../translation/plugins.c:582
 #, no-c-format

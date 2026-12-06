@@ -75,7 +75,7 @@ msgstr "DSP-voorinstelling:"
 #: ../plugins/converter/converter.glade.h:12
 #: ../plugins/converter/interface.c:211
 msgid "Number of threads:"
-msgstr "Aantal processen:"
+msgstr "Aantal threads:"
 
 #: ../plugins/converter/converter.glade.h:13
 #: ../plugins/converter/interface.c:224
@@ -287,7 +287,7 @@ msgstr "Het bestand bestaat al. Wil je het overschrijven?"
 
 #: ../plugins/converter/convgui.c:148
 msgid "Converter warning"
-msgstr "Converteerwaarschuwing"
+msgstr "Converterwaarschuwing"
 
 #: ../plugins/converter/convgui.c:322
 msgid "Please select encoder"
@@ -295,15 +295,15 @@ msgstr "Kies een codeerder"
 
 #: ../plugins/converter/convgui.c:324
 msgid "Converter error"
-msgstr "Converteerfout"
+msgstr "Converterfout"
 
 #: ../plugins/converter/convgui.c:348
 msgid "Converting..."
-msgstr "Bezig met converteren…"
+msgstr "Bezig met converteren..."
 
 #: ../plugins/converter/convgui.c:703
 msgid "Select folder..."
-msgstr "Kies een map…"
+msgstr "Kies een map..."
 
 #: ../plugins/converter/convgui.c:969
 msgid "Failed to save encoder preset"
@@ -325,7 +325,7 @@ msgstr "Er is al een voorinstelling met dezelfde naam. Kies een andere naam."
 #: ../plugins/gtkui/ctmapping.c:203 ../plugins/gtkui/ctmapping.c:231
 #: ../plugins/gtkui/ctmapping.c:263
 msgid "Error"
-msgstr "Foutmelding"
+msgstr "Fout"
 
 #: ../plugins/converter/convgui.c:1026 ../plugins/converter/convgui.c:1170
 msgid "Add new encoder"
@@ -356,7 +356,7 @@ msgstr "Codeerders"
 
 #: ../plugins/converter/convgui.c:1260
 msgid "Add plugin to DSP chain"
-msgstr "Plug-in toevoegen aan DSP-ketting"
+msgstr "Plug-in toevoegen aan DSP-keten"
 
 #: ../plugins/converter/convgui.c:1541
 msgid "Failed to save DSP preset"
@@ -380,7 +380,7 @@ msgstr "DSP-voorinstellingen"
 #: ../translation/plugins.c:195
 #, no-c-format
 msgid "Help"
-msgstr "Hulp"
+msgstr "Help"
 
 #: ../plugins/converter/interface.c:231
 msgid "Keep source format"
@@ -439,15 +439,15 @@ msgstr "Kan pixmapbestand niet vinden: %s"
 
 #: ../plugins/gtkui/actionhandlers.c:61
 msgid "Open file(s)..."
-msgstr "Bestand(en) openen…"
+msgstr "Bestand(en) openen..."
 
 #: ../plugins/gtkui/actionhandlers.c:76
 msgid "Add file(s) to playlist..."
-msgstr "Bestand(en) toevoegen aan afspeellijst…"
+msgstr "Bestand(en) toevoegen aan afspeellijst..."
 
 #: ../plugins/gtkui/actionhandlers.c:91
 msgid "Add folder(s) to playlist..."
-msgstr "Map(pen) toevoegen aan afspeellijst…"
+msgstr "Map(pen) toevoegen aan afspeellijst..."
 
 #: ../plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
@@ -482,7 +482,7 @@ msgstr ""
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr "Momenteel spelend nummer"
+msgstr "Nu afspelend nummer"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
@@ -490,7 +490,7 @@ msgstr "Geselecteerd nummer"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
-msgstr "Spelend of geselecteerd nummer"
+msgstr "Afspelend of geselecteerd nummer"
 
 #: ../plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
@@ -525,7 +525,7 @@ msgstr ""
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr "Er niets geselecteerd."
+msgstr "Er is niets geselecteerd."
 
 #: ../plugins/gtkui/deadbeef.glade.h:1 ../plugins/gtkui/interface.c:138
 msgid "_File"
@@ -667,7 +667,7 @@ msgstr "Afs_pelen"
 
 #: ../plugins/gtkui/deadbeef.glade.h:34 ../plugins/gtkui/interface.c:340
 msgid "Shuffle"
-msgstr "Willekeurig"
+msgstr "Shuffle"
 
 #: ../plugins/gtkui/deadbeef.glade.h:35 ../plugins/gtkui/interface.c:347
 #: ../plugins/gtkui/interface.c:390
@@ -727,7 +727,7 @@ msgstr "Overschakelen naar huidig nummer"
 #: ../plugins/gtkui/deadbeef.glade.h:48 ../plugins/gtkui/interface.c:426
 #: ../plugins/gtkui/interface.c:433
 msgid "_Help"
-msgstr "_Hulp"
+msgstr "_Help"
 
 #: ../plugins/gtkui/deadbeef.glade.h:49 ../plugins/gtkui/interface.c:441
 msgid "_ChangeLog"
@@ -928,11 +928,11 @@ msgstr "Doel-samplesnelheid:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:96 ../plugins/gtkui/interface.c:1977
 msgid "For multiples of 48KHz (96K, 192K, ...):"
-msgstr "Voor vermeerderingen van 48KHz (96K, 192K, …):"
+msgstr "Voor vermeerderingen van 48KHz (96K, 192K, ...):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:97 ../plugins/gtkui/interface.c:1996
 msgid "For multiples of 44.1KHz (88.2K, 176.4K, ...):"
-msgstr "Voor vermeerderingen van 44.1KHz (88.2K, 176.4K, …):"
+msgstr "Voor vermeerderingen van 44.1KHz (88.2K, 176.4K, ...):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:98 ../plugins/gtkui/interface.c:2011
 msgid "Based on input samplerate"
@@ -973,8 +973,8 @@ msgid ""
 msgstr ""
 "Geen\n"
 "Gain toepassen\n"
-"Gain toepassen en knippen voorkomen op basis van piek\n"
-"Alleen knippen voorkomen"
+"Gain toepassen en clipping voorkomen op basis van piek\n"
+"Alleen clipping voorkomen"
 
 #: ../plugins/gtkui/deadbeef.glade.h:110 ../plugins/gtkui/interface.c:2088
 #: ../plugins/gtkui/interface.c:2122
@@ -1106,7 +1106,7 @@ msgstr "Titelbalktekst indien gestopt:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:141 ../plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
-msgstr "GUI-plug-in (herstart vereist na wijzigen)"
+msgstr "GUI-plug-in (herstart vereist na wijzigen):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:142 ../plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
@@ -1161,7 +1161,7 @@ msgstr "Uiterlijk/Overig"
 #: ../plugins/gtkui/deadbeef.glade.h:153 ../plugins/gtkui/interface.c:2399
 #: ../plugins/gtkui/interface.c:2443
 msgid "Override"
-msgstr "Negeren"
+msgstr "Afdwingen"
 
 #: ../plugins/gtkui/deadbeef.glade.h:154 ../plugins/gtkui/interface.c:2408
 msgid "Bars"
@@ -1226,7 +1226,7 @@ msgstr "Normale nummers:"
 #: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2625
 #: ../plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr "Momenteel spelend nummer:"
+msgstr "Nu afspelend nummer:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2638
 #: ../plugins/gtkui/interface.c:2794
@@ -1268,8 +1268,8 @@ msgstr "<b>Achtergrond</b>"
 #: ../plugins/gtkui/deadbeef.glade.h:178 ../plugins/gtkui/interface.c:2777
 msgid "Override (loses GTK treeview theming, but speeds up rendering)"
 msgstr ""
-"Negeren (GTK-boomweergavethema's worden niet meer gebruikt, maar laden gaat "
-"sneller)"
+"Afdwingen (GTK-boomweergavethema's worden niet meer gebruikt, maar laden "
+"gaat sneller)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:179 ../plugins/gtkui/interface.c:2836
 msgid "Custom visualization base color"
@@ -1352,7 +1352,7 @@ msgstr "<Not set>"
 
 #: ../plugins/gtkui/deadbeef.glade.h:198 ../plugins/gtkui/interface.c:3096
 msgid "Key combination:"
-msgstr "Toetsencombinatie"
+msgstr "Toetsencombinatie:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:199 ../plugins/gtkui/interface.c:3113
 msgid ""
@@ -1410,11 +1410,11 @@ msgstr "Aangepaste titel instellen"
 
 #: ../plugins/gtkui/deadbeef.glade.h:213 ../plugins/gtkui/interface.c:4230
 msgid "Group By ..."
-msgstr "Groeperen op…"
+msgstr "Groeperen op ..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:214 ../plugins/gtkui/interface.c:4354
 msgid "Sort by ..."
-msgstr "Sorteren op…"
+msgstr "Sorteren op ..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:215 ../plugins/gtkui/interface.c:4384
 msgid "<b>Format</b>"
@@ -1430,7 +1430,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:220 ../plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
-msgstr "Instellingen van etiketschrijver"
+msgstr "Instellingen van tagschrijver"
 
 #: ../plugins/gtkui/deadbeef.glade.h:221 ../plugins/gtkui/interface.c:4598
 msgid "Write ID3v2"
@@ -1554,7 +1554,7 @@ msgstr "Bewerken (direct)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:244 ../plugins/gtkui/interface.c:5418
 msgid "Add new field..."
-msgstr "Nieuw veld toevoegen…"
+msgstr "Nieuw veld toevoegen..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:245 ../plugins/gtkui/interface.c:5467
 msgid "Edit Value"
@@ -1662,7 +1662,7 @@ msgstr "DeaDBeef EQ-voorinstellingsbestanden (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:183
 msgid "Load DeaDBeeF EQ Preset..."
-msgstr "DeaDBeeF EQ-voorinstelling laden…"
+msgstr "DeaDBeeF EQ-voorinstelling laden..."
 
 #: ../plugins/gtkui/eq.c:187
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
@@ -1670,7 +1670,7 @@ msgstr "DeaDBeeF EQ-voorinstellingen (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:224
 msgid "Import Foobar2000 EQ Preset..."
-msgstr "Foobar2000 EQ-voorinstelling laden.."
+msgstr "Foobar2000 EQ-voorinstelling importeren..."
 
 #: ../plugins/gtkui/eq.c:228
 msgid "Foobar2000 EQ presets (*.feq)"
@@ -1792,7 +1792,7 @@ msgstr "Gestopt"
 
 #: ../plugins/gtkui/gtkui.c:624 ../plugins/gtkui/pltmenu.c:133
 msgid "Rename Playlist"
-msgstr "Afspeellijstnaam wijzigen"
+msgstr "Afspeellijst hernoemen"
 
 #: ../plugins/gtkui/gtkui.c:657
 msgid "Removing playlist"
@@ -1856,7 +1856,7 @@ msgstr "Knop"
 
 #: ../plugins/gtkui/gtkui.c:1531
 msgid "Seekbar"
-msgstr "Zoekbalk"
+msgstr "Spoelbalk"
 
 #: ../plugins/gtkui/gtkui.c:1532
 msgid "Playback controls"
@@ -1939,7 +1939,7 @@ msgstr ""
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:62
 #, c-format
 msgid "Do you really want to delete the currently playing file?%s"
-msgstr "Weet je zeker dat je het momenteel spelende nummer wilt verwijderen?%s"
+msgstr "Weet je zeker dat je het nu afspelende nummer wilt verwijderen?%s"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:65
 msgid "Delete files from disk"
@@ -2003,11 +2003,11 @@ msgstr "Gain toepassen"
 
 #: ../plugins/gtkui/interface.c:2074
 msgid "Apply gain and prevent clipping according to peak"
-msgstr "Gain toepassen en knippen voorkomen op basis van piek"
+msgstr "Gain toepassen en clipping voorkomen op basis van piek"
 
 #: ../plugins/gtkui/interface.c:2075
 msgid "Only prevent clipping"
-msgstr "Alleen knippen voorkomen"
+msgstr "Alleen clipping voorkomen"
 
 #: ../plugins/gtkui/interface.c:2152
 msgid "Default playlist specified below"
@@ -2103,11 +2103,11 @@ msgstr "Eigen indelingen:"
 
 #: ../plugins/gtkui/layoutmenu.c:275
 msgid "Load from File..."
-msgstr "Laden uit bestand…"
+msgstr "Laden uit bestand..."
 
 #: ../plugins/gtkui/layoutmenu.c:276
 msgid "Save to File..."
-msgstr "Opslaan in bestand…"
+msgstr "Opslaan in bestand..."
 
 #: ../plugins/gtkui/layoutmenu.c:277
 msgid "Browse User Layouts in File Manager"
@@ -2128,19 +2128,19 @@ msgstr "De mediaverzameling is uitgeschakeld"
 #: ../plugins/gtkui/medialib/medialibwidget.c:183
 #: ../plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading..."
-msgstr "Bezig met laden…"
+msgstr "Bezig met laden..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning..."
-msgstr "Bezig met scannen…"
+msgstr "Bezig met scannen..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing..."
-msgstr "Bezig met indexeren…"
+msgstr "Bezig met indexeren..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving..."
-msgstr "Bezig met opslaan…"
+msgstr "Bezig met opslaan..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
@@ -2286,7 +2286,7 @@ msgstr "Recentste sortering toepassen na elke afspeellijsttoevoeging"
 
 #: ../plugins/gtkui/pluginconf.c:50
 msgid "Open file..."
-msgstr "Bestand openen…"
+msgstr "Bestand openen..."
 
 #: ../plugins/gtkui/pluginconf.c:682
 #, c-format
@@ -2311,11 +2311,11 @@ msgstr "Standaard audio-apparaat"
 
 #: ../plugins/gtkui/progress.c:62
 msgid "Adding files..."
-msgstr "Bezig met toevoegen van bestanden…"
+msgstr "Bezig met toevoegen van bestanden..."
 
 #: ../plugins/gtkui/progress.c:95
 msgid "Initializing..."
-msgstr "Bezig met initialiseren…"
+msgstr "Bezig met initialiseren..."
 
 #: ../plugins/gtkui/rg.c:281
 msgid "Updating File Tags Progress"
@@ -2438,7 +2438,7 @@ msgstr "[Meerdere waarden]"
 
 #: ../plugins/gtkui/trkproperties.c:686
 msgid "Writing tags..."
-msgstr "Bezig met wegschrijven tags…"
+msgstr "Bezig met wegschrijven van tags..."
 
 #: ../plugins/gtkui/trkproperties.c:1020
 msgid "Item"
@@ -2557,7 +2557,7 @@ msgstr "Geen hoes gevonden."
 #: ../plugins/gtkui/trkproperties_artwork.c:425
 msgid "Artwork can't be shown for multiple tracks. Select a single track."
 msgstr ""
-"Hoezen kunnen niet worden getoond voor meerdere nummers. Selecteer één "
+"Albumhoezen kunnen niet worden getoond voor meerdere nummers. Selecteer één "
 "nummer."
 
 #: ../plugins/gtkui/trkproperties_artwork.c:507
@@ -2619,11 +2619,11 @@ msgstr "Widget plakken"
 
 #: ../plugins/gtkui/widgets.c:772
 msgid "Replace with..."
-msgstr "Vervangen door…"
+msgstr "Vervangen door..."
 
 #: ../plugins/gtkui/widgets.c:777
 msgid "Insert..."
-msgstr "Invoegen…"
+msgstr "Invoegen..."
 
 #: ../plugins/gtkui/widgets.c:801
 msgid "Cut"
@@ -2935,15 +2935,15 @@ msgstr "Songtekst"
 
 #: ../plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
-msgstr "(gepauzeerd)"
+msgstr " (gepauzeerd)"
 
 #: ../plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
-msgstr "(gestopt)"
+msgstr " (gestopt)"
 
 #: ../plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
-msgstr "(aan het afspelen)"
+msgstr " (aan het afspelen)"
 
 #. NOTE: localizable because of the "d" suffix for days
 #: ../plugins/pltbrowser/pltbrowser.c:189
@@ -3132,7 +3132,7 @@ msgstr "Opties:\n"
 #: ../src/main.c:143
 #, c-format
 msgid "  --help, -h            Print help (this message) and exit\n"
-msgstr "  --help, -h            Hulp printen (dit bericht) en afsluiten\n"
+msgstr "  --help, -h            Help printen (dit bericht) en afsluiten\n"
 
 #: ../src/main.c:144
 #, c-format
@@ -3802,7 +3802,7 @@ msgstr "Selectie scannen als albums (op tags)"
 #: ../translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection As Single Album"
-msgstr "Selectie scannel als los album"
+msgstr "Selectie scannen als los album"
 
 #: ../translation/plugins.c:171
 #, no-c-format
@@ -3842,7 +3842,7 @@ msgstr "Bestand(en) openen"
 #: ../translation/plugins.c:197
 #, no-c-format
 msgid "Show Help Page"
-msgstr "Hulppagina tonen"
+msgstr "Helppagina tonen"
 
 #: ../translation/plugins.c:201
 #, no-c-format
@@ -3867,27 +3867,27 @@ msgstr "Herhalen - Alles"
 #: ../translation/plugins.c:209
 #, no-c-format
 msgid "Cycle Shuffle Mode"
-msgstr "Willekeurige modus"
+msgstr "Shufflemodus doorlopen"
 
 #: ../translation/plugins.c:211
 #, no-c-format
 msgid "Shuffle - Random Tracks"
-msgstr "Willekeurig - Willekeurige nummers"
+msgstr "Shuffle - Willekeurige nummers"
 
 #: ../translation/plugins.c:213
 #, no-c-format
 msgid "Shuffle - Albums"
-msgstr "Willekeurig - Albums"
+msgstr "Shuffle - Albums"
 
 #: ../translation/plugins.c:215
 #, no-c-format
 msgid "Shuffle - Tracks"
-msgstr "Willekeurig - Nummers"
+msgstr "Shuffle - Nummers"
 
 #: ../translation/plugins.c:217
 #, no-c-format
 msgid "Shuffle - Off"
-msgstr "Willekeurig - Uit"
+msgstr "Shuffle - Uit"
 
 #: ../translation/plugins.c:219
 #, no-c-format
@@ -3932,7 +3932,7 @@ msgstr "Aangepaste sortering"
 #: ../translation/plugins.c:237
 #, no-c-format
 msgid "Crop Selected"
-msgstr "Selectie bijsijden"
+msgstr "Selectie bijsnijden"
 
 #: ../translation/plugins.c:239
 #, no-c-format
@@ -3952,7 +3952,7 @@ msgstr "Huidige afspeellijst verwijderen"
 #: ../translation/plugins.c:249
 #, no-c-format
 msgid "Rename Current Playlist"
-msgstr "Afspeellijstnaam wijzigen"
+msgstr "Huidige afspeellijst hernoemen"
 
 #: ../translation/plugins.c:251
 #, no-c-format
@@ -4133,7 +4133,7 @@ msgstr "Backend"
 #: ../translation/plugins.c:330
 #, no-c-format
 msgid "Disable shuffle and repeat"
-msgstr "Willekeurige modus en herhalen uitschakelen"
+msgstr "Shuffle en herhalen uitschakelen"
 
 #: ../translation/plugins.c:335
 #, no-c-format

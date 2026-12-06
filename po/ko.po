@@ -38,7 +38,7 @@ msgstr "원본 곡 폴더에 쓰기"
 #: ../plugins/converter/converter.glade.h:3
 #: ../plugins/converter/interface.c:124
 msgid "Preserve folder structure"
-msgstr "폴더 구조를 가져옴"
+msgstr "폴더 구조 유지"
 
 #: ../plugins/converter/converter.glade.h:4
 #: ../plugins/converter/interface.c:128
@@ -78,7 +78,7 @@ msgstr "DSP 프리셋:"
 #: ../plugins/converter/converter.glade.h:12
 #: ../plugins/converter/interface.c:211
 msgid "Number of threads:"
-msgstr "쓰레드 수:"
+msgstr "스레드 수:"
 
 #: ../plugins/converter/converter.glade.h:13
 #: ../plugins/converter/interface.c:224
@@ -133,12 +133,12 @@ msgstr "제목:"
 #: ../plugins/converter/converter.glade.h:26
 #: ../plugins/converter/interface.c:425
 msgid "Untitled Encoder"
-msgstr "제목없는 인코더"
+msgstr "제목 없는 인코더"
 
 #: ../plugins/converter/converter.glade.h:27
 #: ../plugins/converter/interface.c:433
 msgid "Output file extension:"
-msgstr "출력 파일 확장명:"
+msgstr "출력 파일 확장자:"
 
 #: ../plugins/converter/converter.glade.h:28
 #: ../plugins/converter/interface.c:440
@@ -148,7 +148,7 @@ msgstr "예: mp3"
 #: ../plugins/converter/converter.glade.h:29
 #: ../plugins/converter/interface.c:448
 msgid "Command line:"
-msgstr "명령행:"
+msgstr "명령줄:"
 
 #: ../plugins/converter/converter.glade.h:31
 #: ../plugins/converter/interface.c:459
@@ -240,13 +240,13 @@ msgstr "제목"
 #: ../plugins/converter/converter.glade.h:49
 #: ../plugins/converter/interface.c:660
 msgid "Untitled DSP Preset"
-msgstr "제목없는 DSP 프리셋"
+msgstr "제목 없는 DSP 프리셋"
 
 #: ../plugins/converter/converter.glade.h:50
 #: ../plugins/converter/interface.c:672 ../plugins/shellexecui/interface.c:62
 #: ../plugins/shellexecui/shellexec.glade.h:3
 msgid "Add"
-msgstr "추가하기"
+msgstr "추가"
 
 #: ../plugins/converter/converter.glade.h:51
 #: ../plugins/converter/interface.c:676 ../plugins/gtkui/deadbeef.glade.h:16
@@ -254,13 +254,13 @@ msgstr "추가하기"
 #: ../plugins/gtkui/plmenu.c:609 ../plugins/shellexecui/interface.c:66
 #: ../plugins/shellexecui/shellexec.glade.h:4
 msgid "Remove"
-msgstr "제거하기"
+msgstr "제거"
 
 #: ../plugins/converter/converter.glade.h:52
 #: ../plugins/converter/interface.c:680
 #: ../plugins/gtkui/medialib/medialibwidget.c:1123
 msgid "Configure"
-msgstr "구성하기"
+msgstr "구성"
 
 #: ../plugins/converter/converter.glade.h:53
 #: ../plugins/converter/interface.c:781 ../plugins/gtkui/deadbeef.glade.h:218
@@ -282,15 +282,15 @@ msgstr "프리셋"
 #: ../plugins/converter/convgui.c:92
 #, c-format
 msgid "[Built-in] %s"
-msgstr "[Built-in] %s"
+msgstr "[내장] %s"
 
 #: ../plugins/converter/convgui.c:146
 msgid "The file already exists. Overwrite?"
-msgstr "같은 파일이 있습니가. 덮어쓸까요?"
+msgstr "같은 파일이 이미 있습니다. 덮어쓰시겠습니까?"
 
 #: ../plugins/converter/convgui.c:148
 msgid "Converter warning"
-msgstr "컨버터 경고"
+msgstr "변환기 경고"
 
 #: ../plugins/converter/convgui.c:322
 msgid "Please select encoder"
@@ -298,11 +298,11 @@ msgstr "인코더를 선택하십시오"
 
 #: ../plugins/converter/convgui.c:324
 msgid "Converter error"
-msgstr "컨버터 오류"
+msgstr "변환기 오류"
 
 #: ../plugins/converter/convgui.c:348
 msgid "Converting..."
-msgstr "변환 중입니다..."
+msgstr "변환 중..."
 
 #: ../plugins/converter/convgui.c:703
 msgid "Select folder..."
@@ -310,7 +310,7 @@ msgstr "폴더 선택..."
 
 #: ../plugins/converter/convgui.c:969
 msgid "Failed to save encoder preset"
-msgstr "인코더 프리셋을 저장할 수 없습니다"
+msgstr "인코더 프리셋을 저장하지 못했습니다"
 
 #: ../plugins/converter/convgui.c:971 ../plugins/converter/convgui.c:1542
 msgid ""
@@ -332,7 +332,7 @@ msgstr "오류"
 
 #: ../plugins/converter/convgui.c:1026 ../plugins/converter/convgui.c:1170
 msgid "Add new encoder"
-msgstr "새 인코더 추가하기"
+msgstr "새 인코더 추가"
 
 #: ../plugins/converter/convgui.c:1056
 msgid "Edit encoder"
@@ -340,11 +340,11 @@ msgstr "인코더 편집"
 
 #: ../plugins/converter/convgui.c:1088 ../plugins/converter/convgui.c:1684
 msgid "Remove preset"
-msgstr "프리셋 제거하기"
+msgstr "프리셋 제거"
 
 #: ../plugins/converter/convgui.c:1090 ../plugins/converter/convgui.c:1686
 msgid "This action will delete the selected preset. Are you sure?"
-msgstr "이 작업은 선택한 선택된 프리셋을 지웁니다. 확실합니까?"
+msgstr "이 작업은 선택한 프리셋을 삭제합니다. 계속하시겠습니까?"
 
 #: ../plugins/converter/convgui.c:1091 ../plugins/converter/convgui.c:1687
 #: ../plugins/gtkui/gtkui.c:662 ../plugins/gtkui/gtkui.c:1776
@@ -359,11 +359,11 @@ msgstr "인코더"
 
 #: ../plugins/converter/convgui.c:1260
 msgid "Add plugin to DSP chain"
-msgstr "DSP 체인에 플러그인 추가하기"
+msgstr "DSP 체인에 플러그인 추가"
 
 #: ../plugins/converter/convgui.c:1541
 msgid "Failed to save DSP preset"
-msgstr "DSP 프리셋 저장 실패"
+msgstr "DSP 프리셋을 저장하지 못했습니다"
 
 #: ../plugins/converter/convgui.c:1605 ../plugins/converter/convgui.c:1650
 msgid "New DSP Preset"
@@ -446,11 +446,11 @@ msgstr "파일 열기..."
 
 #: ../plugins/gtkui/actionhandlers.c:76
 msgid "Add file(s) to playlist..."
-msgstr "재생목록에 파일 추가하기..."
+msgstr "재생목록에 파일 추가..."
 
 #: ../plugins/gtkui/actionhandlers.c:91
 msgid "Add folder(s) to playlist..."
-msgstr "재생목록에 폴더 추가하기..."
+msgstr "재생목록에 폴더 추가..."
 
 #: ../plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
@@ -482,11 +482,11 @@ msgstr "DeaDBeeF 번역자"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr "재생중인 곡"
+msgstr "재생 중인 곡"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
-msgstr "선택된 곡"
+msgstr "선택한 곡"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
@@ -503,7 +503,7 @@ msgstr "플러그인"
 
 #: ../plugins/gtkui/ctmapping.c:200
 msgid "Invalid value(s)."
-msgstr "잘못된 값(들)."
+msgstr "잘못된 값."
 
 #: ../plugins/gtkui/ctmapping.c:201
 msgid ""
@@ -525,7 +525,7 @@ msgstr ""
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr "선택된 항목이 없습니다."
+msgstr "선택한 항목이 없습니다."
 
 #: ../plugins/gtkui/deadbeef.glade.h:1 ../plugins/gtkui/interface.c:138
 msgid "_File"
@@ -537,16 +537,16 @@ msgstr "파일 열기(_O)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:3 ../plugins/gtkui/interface.c:158
 msgid "Add file(s)"
-msgstr "파일 추가하기"
+msgstr "파일 추가"
 
 #: ../plugins/gtkui/deadbeef.glade.h:4 ../plugins/gtkui/interface.c:166
 msgid "Add folder(s)"
-msgstr "폴더 추가하기"
+msgstr "폴더 추가"
 
 #: ../plugins/gtkui/deadbeef.glade.h:5 ../plugins/gtkui/interface.c:174
 #: ../plugins/gtkui/interface.c:4097
 msgid "Add location"
-msgstr "위치 추가하기"
+msgstr "위치 추가"
 
 #: ../plugins/gtkui/deadbeef.glade.h:6 ../plugins/gtkui/interface.c:183
 msgid "New playlist"
@@ -578,7 +578,7 @@ msgstr "모두 선택"
 
 #: ../plugins/gtkui/deadbeef.glade.h:13 ../plugins/gtkui/interface.c:235
 msgid "Deselect all"
-msgstr "모두 선택 취소"
+msgstr "모두 선택 해제"
 
 #: ../plugins/gtkui/deadbeef.glade.h:14 ../plugins/gtkui/interface.c:239
 msgid "Invert selection"
@@ -591,7 +591,7 @@ msgstr "선택"
 #: ../plugins/gtkui/deadbeef.glade.h:17 ../plugins/gtkui/interface.c:258
 #: ../plugins/gtkui/interface.c:5414
 msgid "Crop"
-msgstr "자르기"
+msgstr "선택 항목만 남기기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:18 ../plugins/gtkui/interface.c:262
 msgid "_Find"
@@ -647,7 +647,7 @@ msgstr "보기(_V)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:29 ../plugins/gtkui/interface.c:317
 msgid "Status bar"
-msgstr "상태표시줄"
+msgstr "상태 표시줄"
 
 #: ../plugins/gtkui/deadbeef.glade.h:30 ../plugins/gtkui/interface.c:321
 msgid "Equalizer"
@@ -667,7 +667,7 @@ msgstr "재생(_P)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:34 ../plugins/gtkui/interface.c:340
 msgid "Shuffle"
-msgstr "순서섞기"
+msgstr "셔플"
 
 #: ../plugins/gtkui/deadbeef.glade.h:35 ../plugins/gtkui/interface.c:347
 #: ../plugins/gtkui/interface.c:390
@@ -686,11 +686,11 @@ msgstr "앨범"
 
 #: ../plugins/gtkui/deadbeef.glade.h:38 ../plugins/gtkui/interface.c:365
 msgid "Random Tracks"
-msgstr "곡 무작위 재생"
+msgstr "무작위 곡"
 
 #: ../plugins/gtkui/deadbeef.glade.h:39 ../plugins/gtkui/interface.c:371
 msgid "Repeat"
-msgstr "반복듣기"
+msgstr "반복"
 
 #: ../plugins/gtkui/deadbeef.glade.h:40 ../plugins/gtkui/interface.c:378
 msgid "All Tracks"
@@ -747,7 +747,7 @@ msgstr "프로그램 정보(_A)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:53 ../plugins/gtkui/interface.c:471
 msgid "_Translators"
-msgstr "번역(_T)"
+msgstr "번역자(_T)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:54 ../plugins/gtkui/interface.c:754
 #: ../plugins/gtkui/medialib/medialibwidget.c:1133
@@ -758,7 +758,7 @@ msgstr "검색"
 #: ../translation/plugins.c:542
 #, no-c-format
 msgid "Stop"
-msgstr "멈춤"
+msgstr "중지"
 
 #: ../plugins/gtkui/deadbeef.glade.h:56 ../plugins/gtkui/interface.c:834
 #: ../translation/plugins.c:540
@@ -826,7 +826,7 @@ msgstr "닫기(_C)"
 #: ../plugins/gtkui/selpropertieswidget.c:98
 #: ../plugins/gtkui/selpropertieswidget.c:348
 msgid "Metadata"
-msgstr "메타정보"
+msgstr "메타데이터"
 
 #: ../plugins/gtkui/deadbeef.glade.h:70 ../plugins/gtkui/interface.c:1237
 #: ../plugins/gtkui/selpropertieswidget.c:94
@@ -848,7 +848,7 @@ msgstr "확인(_O)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:74 ../plugins/gtkui/interface.c:1375
 msgid "Enter new column title here"
-msgstr "새 컬럼 제목을 여기에 입력하십시오"
+msgstr "새 열 제목을 여기에 입력하십시오"
 
 #: ../plugins/gtkui/deadbeef.glade.h:75 ../plugins/gtkui/interface.c:1383
 msgid "Type:"
@@ -996,7 +996,7 @@ msgstr "RG 정보가 없는 프리앰프:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:114 ../plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
-msgstr "<b>리플레이게인</b>"
+msgstr "<b>ReplayGain</b>"
 
 #: ../plugins/gtkui/deadbeef.glade.h:115 ../plugins/gtkui/interface.c:2145
 msgid "Incoming files playlist:"
@@ -1020,7 +1020,7 @@ msgstr "들어오는 파일을 기본적으로 대기열에 추가"
 
 #: ../plugins/gtkui/deadbeef.glade.h:120 ../plugins/gtkui/interface.c:2176
 msgid "Resume previous session on startup"
-msgstr "이전의 상태를 시작할 때 자동으로 되살림"
+msgstr "시작할 때 이전 세션 재개"
 
 #: ../plugins/gtkui/deadbeef.glade.h:121 ../plugins/gtkui/interface.c:2180
 msgid "Always resume session in paused state"
@@ -1028,11 +1028,11 @@ msgstr "항상 일시정지 상태로 세션 재개"
 
 #: ../plugins/gtkui/deadbeef.glade.h:122 ../plugins/gtkui/interface.c:2184
 msgid "Don't add from archives when adding folders"
-msgstr "폴더를 추가할 때 압축파일에서 추가하지 마십시오"
+msgstr "폴더를 추가할 때 압축 파일에서 추가하지 않음"
 
 #: ../plugins/gtkui/deadbeef.glade.h:123 ../plugins/gtkui/interface.c:2188
 msgid "\"Stop after current track\" option will switch off after triggering"
-msgstr "사용한 후 \"현재 재생 곡이 끝난 후 중지\" 옵션이 꺼집니다"
+msgstr "\"현재 곡이 끝난 후 중지\" 옵션은 작동한 후 꺼집니다"
 
 #: ../plugins/gtkui/deadbeef.glade.h:124 ../plugins/gtkui/interface.c:2192
 msgid "\"Stop after queue\" option will switch off after triggering"
@@ -1040,7 +1040,7 @@ msgstr "\"대기열 이후 중지\" 옵션은 작동한 후 꺼집니다"
 
 #: ../plugins/gtkui/deadbeef.glade.h:125 ../plugins/gtkui/interface.c:2196
 msgid "\"Stop after current album\" option will switch off after triggering"
-msgstr "사용한 후 \"현재 재생 앨범이 끝난 후 중지\" 옵션이 꺼집니다"
+msgstr "\"현재 앨범이 끝난 후 중지\" 옵션은 작동한 후 꺼집니다"
 
 #: ../plugins/gtkui/deadbeef.glade.h:126 ../plugins/gtkui/interface.c:2200
 #: ../translation/plugins.c:199
@@ -1058,7 +1058,7 @@ msgstr "시작할 때 트레이에 최소화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:129 ../plugins/gtkui/interface.c:2231
 msgid "Close minimizes to tray"
-msgstr "트레이로 최소화"
+msgstr "닫기 시 트레이로 최소화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:130 ../plugins/gtkui/interface.c:2235
 msgid "Hide system tray icon"
@@ -1066,19 +1066,19 @@ msgstr "시스템 트레이 아이콘 숨김"
 
 #: ../plugins/gtkui/deadbeef.glade.h:131 ../plugins/gtkui/interface.c:2239
 msgid "Delete from disk should use Trash"
-msgstr "디스크에서 삭제하려면 휴지통을 사용해야 합니다"
+msgstr "디스크에서 삭제할 때 휴지통 사용"
 
 #: ../plugins/gtkui/deadbeef.glade.h:132 ../plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
-msgstr "일본어 SHIFT-JIS 감지 및 레코딩 활성화"
+msgstr "일본어 SHIFT-JIS 감지 및 재인코딩 활성화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:133 ../plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
-msgstr "키릴 문자 CP1251 감지 및 녹음 활성화"
+msgstr "키릴 문자 CP1251 감지 및 재인코딩 활성화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:134 ../plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
-msgstr "중국어 CP936 감지 및 레코딩 활성화"
+msgstr "중국어 CP936 감지 및 재인코딩 활성화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:135 ../plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
@@ -1094,15 +1094,15 @@ msgstr "언어:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:138 ../plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
-msgstr "인터페이스 새로고침 속도 (초당 시간):"
+msgstr "인터페이스 새로고침 속도 (초당 횟수):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:139 ../plugins/gtkui/interface.c:2293
 msgid "Titlebar text while playing:"
-msgstr "재생하는 동안 제목표시줄 텍스트:"
+msgstr "재생 중 제목 표시줄 텍스트:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:140 ../plugins/gtkui/interface.c:2307
 msgid "Titlebar text while stopped:"
-msgstr "중지된 동안 제목표시줄 텍스트:"
+msgstr "중지 시 제목 표시줄 텍스트:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:141 ../plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
@@ -1110,7 +1110,7 @@ msgstr "GUI 플러그인 (변경시 재시작 필요):"
 
 #: ../plugins/gtkui/deadbeef.glade.h:142 ../plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
-msgstr "상태표시줄에 선택 재생 시간 표시"
+msgstr "상태 표시줄에 선택 항목 재생 시간 표시"
 
 #: ../plugins/gtkui/deadbeef.glade.h:143 ../plugins/gtkui/interface.c:2333
 msgid "Player"
@@ -1135,7 +1135,7 @@ msgstr "추가된 폴더의 이름을 재생목록 이름으로 사용"
 
 #: ../plugins/gtkui/deadbeef.glade.h:148 ../plugins/gtkui/interface.c:2358
 msgid "Auto-resize columns to fit the window"
-msgstr "창크기에 맞춰 가로줄 자동 맞춤"
+msgstr "창 크기에 맞춰 열 너비 자동 조정"
 
 #: ../plugins/gtkui/deadbeef.glade.h:149 ../plugins/gtkui/interface.c:2366
 msgid "Group spacing:"
@@ -1157,11 +1157,11 @@ msgstr "GUI/기타"
 #: ../plugins/gtkui/deadbeef.glade.h:153 ../plugins/gtkui/interface.c:2399
 #: ../plugins/gtkui/interface.c:2443
 msgid "Override"
-msgstr "덮어쓰기"
+msgstr "재정의"
 
 #: ../plugins/gtkui/deadbeef.glade.h:154 ../plugins/gtkui/interface.c:2408
 msgid "Bars"
-msgstr "표시줄"
+msgstr "막대"
 
 #: ../plugins/gtkui/deadbeef.glade.h:155 ../plugins/gtkui/interface.c:2415
 msgid "Background (EQ)"
@@ -1169,7 +1169,7 @@ msgstr "배경 (EQ)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:156 ../plugins/gtkui/interface.c:2434
 msgid "Seekbar/Volumebar/EQ"
-msgstr "탐색/음량조절/EQ"
+msgstr "탐색 막대/음량 막대/EQ"
 
 #: ../plugins/gtkui/deadbeef.glade.h:157 ../plugins/gtkui/interface.c:2459
 msgid "Base:"
@@ -1205,11 +1205,11 @@ msgstr "기울임꼴"
 
 #: ../plugins/gtkui/deadbeef.glade.h:164 ../plugins/gtkui/interface.c:2558
 msgid "Playing text:"
-msgstr "재생중인 텍스트:"
+msgstr "재생 중인 텍스트:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:165 ../plugins/gtkui/interface.c:2565
 msgid "Selected text:"
-msgstr "선택된 텍스트:"
+msgstr "선택한 텍스트:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:166 ../plugins/gtkui/interface.c:2578
 msgid "Tab strip"
@@ -1217,21 +1217,21 @@ msgstr "탭 스트립"
 
 #: ../plugins/gtkui/deadbeef.glade.h:167 ../plugins/gtkui/interface.c:2612
 msgid "Normal track(s):"
-msgstr "정상적인 곡:"
+msgstr "일반 곡:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:168 ../plugins/gtkui/interface.c:2625
 #: ../plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr "재생중인 곡:"
+msgstr "재생 중인 곡:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:169 ../plugins/gtkui/interface.c:2638
 #: ../plugins/gtkui/interface.c:2794
 msgid "Selected track(s):"
-msgstr "선택된 곡:"
+msgstr "선택한 곡:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:170 ../plugins/gtkui/interface.c:2651
 msgid "Columns:"
-msgstr "컬럼:"
+msgstr "열:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:171 ../plugins/gtkui/interface.c:2670
 msgid "Group header:"
@@ -1263,7 +1263,7 @@ msgstr "<b>배경:</b>"
 
 #: ../plugins/gtkui/deadbeef.glade.h:178 ../plugins/gtkui/interface.c:2777
 msgid "Override (loses GTK treeview theming, but speeds up rendering)"
-msgstr "덮어쓰기(GTK 트리뷰 장식이 없어지지만 그리는 속도는 빨라짐)"
+msgstr "재정의 (GTK 트리뷰 테마가 적용되지 않지만 렌더링 속도가 빨라짐)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:179 ../plugins/gtkui/interface.c:2836
 msgid "Custom visualization base color"
@@ -1279,7 +1279,7 @@ msgstr "시각화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:182 ../plugins/gtkui/interface.c:2864
 msgid "Appearance"
-msgstr "모양새"
+msgstr "모양"
 
 #: ../plugins/gtkui/deadbeef.glade.h:183 ../plugins/gtkui/interface.c:2873
 msgid "Enable media library"
@@ -1287,7 +1287,7 @@ msgstr "미디어 라이브러리 활성화"
 
 #: ../plugins/gtkui/deadbeef.glade.h:184 ../plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
-msgstr "음악 폴더 추가하기 / 제거하기"
+msgstr "음악 폴더 추가 / 제거"
 
 #: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2923
 msgid "Media Library"
@@ -1307,7 +1307,7 @@ msgstr "프록시 서버 포트:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:189 ../plugins/gtkui/interface.c:2968
 msgid "Proxy Type:"
-msgstr "프록시 종류:"
+msgstr "프록시 유형:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:190 ../plugins/gtkui/interface.c:2987
 msgid "Proxy Username:"
@@ -1355,14 +1355,14 @@ msgid ""
 "The changes will NOT be saved\n"
 "if you don't press Apply."
 msgstr ""
-"적용 단추를 누르면 변경된 것이 저장되고,\n"
-"되될리기 단추를 누르면 변경된 것이 저장되지 않습니다.\n"
-"적용단추를 누르지 않을 경우\n"
-"변경된 것은 저장되지 않습니다."
+"적용 단추를 누르면 변경 사항이 저장되고,\n"
+"되돌리기 단추를 누르면 변경 사항이 취소됩니다.\n"
+"적용 단추를 누르지 않으면\n"
+"변경 사항은 저장되지 않습니다."
 
 #: ../plugins/gtkui/deadbeef.glade.h:203 ../plugins/gtkui/interface.c:3150
 msgid "_Defaults"
-msgstr "기본(_D)"
+msgstr "기본값(_D)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:204 ../plugins/gtkui/interface.c:3154
 msgid "Hotkeys"
@@ -1381,12 +1381,12 @@ msgstr "정보"
 #: ../plugins/gtkui/deadbeef.glade.h:207 ../plugins/gtkui/interface.c:3212
 #: ../plugins/gtkui/interface.c:3311
 msgid "License"
-msgstr "라이센스"
+msgstr "라이선스"
 
 #: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:3246
 #: ../plugins/gtkui/interface.c:4954
 msgid "Reset to defaults"
-msgstr "기본으로 되돌리기"
+msgstr "기본값으로 되돌리기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:209 ../plugins/gtkui/interface.c:3263
 msgid "Version: "
@@ -1404,7 +1404,7 @@ msgstr "사용자 지정 제목 지정"
 
 #: ../plugins/gtkui/deadbeef.glade.h:213 ../plugins/gtkui/interface.c:4230
 msgid "Group By ..."
-msgstr "그룹별 기준 ..."
+msgstr "그룹 기준 ..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:214 ../plugins/gtkui/interface.c:4354
 msgid "Sort by ..."
@@ -1419,8 +1419,8 @@ msgid ""
 "Ascending\n"
 "Descending"
 msgstr ""
-"내림차순\n"
-"오름차순"
+"오름차순\n"
+"내림차순"
 
 #: ../plugins/gtkui/deadbeef.glade.h:220 ../plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
@@ -1428,32 +1428,32 @@ msgstr "태그 편집기 설정"
 
 #: ../plugins/gtkui/deadbeef.glade.h:221 ../plugins/gtkui/interface.c:4598
 msgid "Write ID3v2"
-msgstr "ID3v2으로 쓰기"
+msgstr "ID3v2 쓰기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:222 ../plugins/gtkui/interface.c:4602
 #: ../plugins/gtkui/interface.c:4729
 msgid "Write ID3v1"
-msgstr "ID3v1으로 쓰기"
+msgstr "ID3v1 쓰기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:223 ../plugins/gtkui/interface.c:4606
 #: ../plugins/gtkui/interface.c:4685 ../plugins/gtkui/interface.c:4725
 msgid "Write APEv2"
-msgstr "APEv2로 쓰기"
+msgstr "APEv2 쓰기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:224 ../plugins/gtkui/interface.c:4614
 #: ../plugins/gtkui/interface.c:4693
 msgid "Strip ID3v2"
-msgstr "ID3v2 없애기"
+msgstr "ID3v2 제거"
 
 #: ../plugins/gtkui/deadbeef.glade.h:225 ../plugins/gtkui/interface.c:4618
 #: ../plugins/gtkui/interface.c:4741
 msgid "Strip ID3v1"
-msgstr "ID3v1 없애기"
+msgstr "ID3v1 제거"
 
 #: ../plugins/gtkui/deadbeef.glade.h:226 ../plugins/gtkui/interface.c:4622
 #: ../plugins/gtkui/interface.c:4697 ../plugins/gtkui/interface.c:4737
 msgid "Strip APEv2"
-msgstr "APEv2 없애기"
+msgstr "APEv2 제거"
 
 #: ../plugins/gtkui/deadbeef.glade.h:227 ../plugins/gtkui/interface.c:4630
 #: ../translation/plugins.c:443
@@ -1475,7 +1475,7 @@ msgstr "ID3v1 문자 인코딩 (기본: iso8859-1)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:231 ../plugins/gtkui/interface.c:4681
 msgid "Write ID3v2.4"
-msgstr "ID3v2.4로 쓰기"
+msgstr "ID3v2.4 쓰기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:232 ../plugins/gtkui/interface.c:4883
 msgid "Content-Type Mapping"
@@ -1529,11 +1529,9 @@ msgid ""
 "the \"Artist\" metadata field. It should look like \"[custom] artist\" if "
 "the Artist field is present, or just \"custom\" otherwise."
 msgstr ""
-"이 대화상자를 통해 곡의 사용자 지정 제목을 설정할 수 있습니다. 이것은 인터넷 "
-"라디오 제목을 쓸 때 가장 유용합니다. 사용자 지정 제목을 설정하는 옵션은 \"장"
-"소 추가하기\" 대화상자에도 있습니다. 제목 자체는 \"아티스트\" 메타데이터 필드"
-"를 표시하는 열에 표시됩니다. 아티스트 필드가 있는 경우, \"[사용자지정] 아티스"
-"트\"로 표시되거나 그렇지 않은 경우, \"사용자지정\"으로 표시되어야 합니다."
+"이 대화상자를 통해 곡의 사용자 지정 제목을 설정할 수 있습니다. 이것은 인터넷 라디오 제목을 쓸 때 가장 유용합니다. 사용자 지정 "
+"제목을 설정하는 옵션은 \"위치 추가\" 대화상자에도 있습니다. 제목 자체는 \"아티스트\" 메타데이터 필드를 표시하는 열에 표시됩니다. "
+"아티스트 필드가 있는 경우 \"[사용자 지정] 아티스트\"로 표시되고, 그렇지 않은 경우 \"사용자 지정\"으로 표시됩니다."
 
 #: ../plugins/gtkui/deadbeef.glade.h:242 ../plugins/gtkui/interface.c:5402
 #: ../plugins/shellexecui/interface.c:70
@@ -1548,7 +1546,7 @@ msgstr "편집 (제자리)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:244 ../plugins/gtkui/interface.c:5418
 msgid "Add new field..."
-msgstr "새 필드 추가하기..."
+msgstr "새 필드 추가..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:245 ../plugins/gtkui/interface.c:5467
 msgid "Edit Value"
@@ -1581,7 +1579,7 @@ msgstr "지우기"
 
 #: ../plugins/gtkui/deadbeef.glade.h:252 ../plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
-msgstr "리플레이게인 검색 진행률"
+msgstr "ReplayGain 스캔 진행률"
 
 #: ../plugins/gtkui/deadbeef.glade.h:253 ../plugins/gtkui/interface.c:5641
 msgid "Current File:"
@@ -1600,7 +1598,7 @@ msgstr "취소"
 
 #: ../plugins/gtkui/deadbeef.glade.h:256 ../plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
-msgstr "리플레이게인 검색 결과"
+msgstr "ReplayGain 스캔 결과"
 
 #: ../plugins/gtkui/deadbeef.glade.h:257 ../plugins/gtkui/interface.c:5726
 msgid "Update File Tags"
@@ -1612,7 +1610,7 @@ msgstr "보고서 복사"
 
 #: ../plugins/gtkui/deadbeef.glade.h:259 ../plugins/gtkui/interface.c:5765
 msgid "Only show plugins with configuration"
-msgstr "구성이 있는 플러그인만 표시하기"
+msgstr "구성이 있는 플러그인만 표시"
 
 #: ../plugins/gtkui/deadbeef.glade.h:260 ../plugins/gtkui/interface.c:5806
 msgid "Edit Multiple Tracks"
@@ -1708,19 +1706,19 @@ msgstr "새 재생목록"
 
 #: ../plugins/gtkui/fileman.c:106
 msgid "Add Folders"
-msgstr "폴더 추가하기"
+msgstr "폴더 추가"
 
 #: ../plugins/gtkui/fileman.c:137
 #: ../plugins/gtkui/medialib/medialibwidget.c:678
 #: ../plugins/gtkui/playlist/mainplaylist.c:107
 #: ../plugins/gtkui/playlist/mainplaylist.c:141
 msgid "Add Files"
-msgstr "파일 추가하기"
+msgstr "파일 추가"
 
 #: ../plugins/gtkui/fileman.c:215 ../translation/plugins.c:185
 #, no-c-format
 msgid "Add Location"
-msgstr "위치 추가하기"
+msgstr "위치 추가"
 
 #: ../plugins/gtkui/fileman.c:368
 msgid "Drag & Drop"
@@ -1744,7 +1742,7 @@ msgstr "모든 파일"
 
 #: ../plugins/gtkui/fileman.c:597
 msgid "Other files (*)"
-msgstr "모든 파일 (*)"
+msgstr "기타 파일 (*)"
 
 #: ../plugins/gtkui/fileman.c:608
 msgid "DeaDBeeF playlist files (*.dbpl)"
@@ -1752,7 +1750,7 @@ msgstr "DeaDBeeF 재생목록 파일 (*.dbpl)"
 
 #: ../plugins/gtkui/fileman.c:652
 msgid "Follow symlinks"
-msgstr "바로가기를 따라가기"
+msgstr "심볼릭 링크 따라가기"
 
 #: ../plugins/gtkui/gtkui.c:194 ../src/tf.c:2943
 #, c-format
@@ -1766,7 +1764,7 @@ msgstr "%d일 %d:%02d:%02d"
 
 #: ../plugins/gtkui/gtkui.c:242
 msgid "total playtime"
-msgstr "전체 재생시간"
+msgstr "전체 재생 시간"
 
 #: ../plugins/gtkui/gtkui.c:450 ../plugins/gtkui/gtkui.c:461
 msgid "Paused"
@@ -1778,7 +1776,7 @@ msgstr "비트"
 
 #: ../plugins/gtkui/gtkui.c:452 ../plugins/gtkui/gtkui.c:458
 msgid "selection playtime"
-msgstr "선택 재생시간"
+msgstr "선택 항목 재생 시간"
 
 #: ../plugins/gtkui/gtkui.c:457 ../plugins/gtkui/gtkui.c:462
 msgid "Stopped"
@@ -1790,7 +1788,7 @@ msgstr "재생목록 이름 바꾸기"
 
 #: ../plugins/gtkui/gtkui.c:657
 msgid "Removing playlist"
-msgstr "재생목록 제거중"
+msgstr "재생목록 제거 중"
 
 #: ../plugins/gtkui/gtkui.c:660
 #, c-format
@@ -1804,11 +1802,11 @@ msgstr "탭으로 표시된 재생목록"
 
 #: ../plugins/gtkui/gtkui.c:1514
 msgid "Splitter (top and bottom)"
-msgstr "분할 (상 - 하)"
+msgstr "분할선 (위 - 아래)"
 
 #: ../plugins/gtkui/gtkui.c:1515
 msgid "Splitter (left and right)"
-msgstr "분할 (좌 - 우)"
+msgstr "분할선 (왼쪽 - 오른쪽)"
 
 #: ../plugins/gtkui/gtkui.c:1517
 msgid "Tabs"
@@ -1820,11 +1818,11 @@ msgstr "재생목록 탭"
 
 #: ../plugins/gtkui/gtkui.c:1520
 msgid "Selection properties"
-msgstr "선택한 곡의 정보"
+msgstr "선택 항목 속성"
 
 #: ../plugins/gtkui/gtkui.c:1525
 msgid "Album art display"
-msgstr "앨범아트 표시"
+msgstr "앨범 아트 표시"
 
 #: ../plugins/gtkui/gtkui.c:1526
 msgid "Oscilloscope"
@@ -1836,11 +1834,11 @@ msgstr "스펙트럼"
 
 #: ../plugins/gtkui/gtkui.c:1528
 msgid "HBox"
-msgstr "가로영역"
+msgstr "가로 컨테이너"
 
 #: ../plugins/gtkui/gtkui.c:1529
 msgid "VBox"
-msgstr "세로영역"
+msgstr "세로 컨테이너"
 
 #: ../plugins/gtkui/gtkui.c:1530 ../plugins/gtkui/widgets/w_button.c:208
 #: ../plugins/gtkui/widgets/w_button.c:295
@@ -1849,7 +1847,7 @@ msgstr "단추"
 
 #: ../plugins/gtkui/gtkui.c:1531
 msgid "Seekbar"
-msgstr "진행막대"
+msgstr "탐색 막대"
 
 #: ../plugins/gtkui/gtkui.c:1532
 msgid "Playback controls"
@@ -1857,7 +1855,7 @@ msgstr "재생 조절"
 
 #: ../plugins/gtkui/gtkui.c:1533
 msgid "Volume bar"
-msgstr "음량 조절"
+msgstr "음량 막대"
 
 #: ../plugins/gtkui/gtkui.c:1534
 msgid "Chiptune voices"
@@ -1873,7 +1871,7 @@ msgstr "미디어 라이브러리 뷰어"
 
 #: ../plugins/gtkui/gtkui.c:1745
 msgid "Failed while reading help file"
-msgstr "도움말 파일을 읽는 동안 실패했습니다"
+msgstr "도움말 파일을 읽지 못했습니다"
 
 #: ../plugins/gtkui/gtkui.c:1755
 msgid "Failed to load help file"
@@ -1889,7 +1887,7 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui.c:1775
 msgid "Do you still want to quit?"
-msgstr "중지하시겠습니까?"
+msgstr "그래도 종료하시겠습니까?"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:46
 msgid ""
@@ -1897,9 +1895,9 @@ msgid ""
 "\n"
 "(This dialog can be turned off in GTKUI plugin settings)"
 msgstr ""
-"파일이 휴지통으로 이동됩니다.\n"
+" 파일이 휴지통으로 이동됩니다.\n"
 "\n"
-"(이 대화창은 GTKUI 플러그인 설정에서 해제할 수 있습니다)"
+"(이 대화상자는 GTKUI 플러그인 설정에서 해제할 수 있습니다)"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:47
 msgid ""
@@ -1907,9 +1905,9 @@ msgid ""
 "\n"
 "(This dialog can be turned off in GTKUI plugin settings)"
 msgstr ""
-"파일이 손실됩니다.\n"
+" 파일이 영구적으로 삭제됩니다.\n"
 "\n"
-"(이 대화창은 GTKUI 플러그인 설정에서 해제할 수 있습니다.)"
+"(이 대화상자는 GTKUI 플러그인 설정에서 해제할 수 있습니다)"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:52
 #, c-format
@@ -1933,12 +1931,12 @@ msgstr "현재 재생 중인 파일을 정말로 삭제하시겠습니까?%s"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:65
 msgid "Delete files from disk"
-msgstr "디스크에서 파일 삭제하기"
+msgstr "디스크에서 파일 삭제"
 
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:68 ../plugins/gtkui/widgets.c:796
 #: ../plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
-msgstr "삭제하기"
+msgstr "삭제"
 
 #: ../plugins/gtkui/interface.c:1446
 msgid "Left"
@@ -2009,11 +2007,11 @@ msgstr "매번 새 재생목록 만들기"
 
 #: ../plugins/gtkui/interface.c:4406
 msgid "Ascending"
-msgstr "내림차순"
+msgstr "오름차순"
 
 #: ../plugins/gtkui/interface.c:4407
 msgid "Descending"
-msgstr "오름차순"
+msgstr "내림차순"
 
 #: ../plugins/gtkui/interface.c:4637
 msgid "2.3 (Recommended)"
@@ -2069,7 +2067,7 @@ msgstr "UI 레이아웃 저장"
 
 #: ../plugins/gtkui/layoutmenu.c:185
 msgid "Failed to save the layout"
-msgstr "레이아웃 저장 실패"
+msgstr "레이아웃을 저장하지 못했습니다"
 
 #: ../plugins/gtkui/layoutmenu.c:197
 msgid "Failed to open the folder"
@@ -2126,7 +2124,7 @@ msgstr "스캔하는 중..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing..."
-msgstr "연동하는 중..."
+msgstr "인덱싱하는 중..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving..."
@@ -2156,20 +2154,20 @@ msgstr "재생 시간"
 
 #: ../plugins/gtkui/playlist/plcommon.c:73
 msgid "Item Index"
-msgstr "아이템 목록"
+msgstr "항목 인덱스"
 
 #: ../plugins/gtkui/playlist/plcommon.c:74
 #: ../plugins/pltbrowser/pltbrowser.c:381
 msgid "Playing"
-msgstr "재생중"
+msgstr "재생 중"
 
 #: ../plugins/gtkui/playlist/plcommon.c:75
 msgid "Album Art"
-msgstr "앨범아트"
+msgstr "앨범 아트"
 
 #: ../plugins/gtkui/playlist/plcommon.c:76
 msgid "Track Cover Art"
-msgstr "곡 표지 그림"
+msgstr "곡 표지"
 
 #: ../plugins/gtkui/playlist/plcommon.c:77
 msgid "Artist - Album"
@@ -2198,16 +2196,16 @@ msgstr "비트레이트"
 #: ../plugins/gtkui/playlist/plcommon.c:724
 #: ../plugins/gtkui/playlist/plcommon.c:864
 msgid "Add column"
-msgstr "컬럼 추가하기"
+msgstr "열 추가"
 
 #: ../plugins/gtkui/playlist/plcommon.c:766
 #: ../plugins/gtkui/playlist/plcommon.c:868
 msgid "Edit column"
-msgstr "컬럼 편집"
+msgstr "열 편집"
 
 #: ../plugins/gtkui/playlist/plcommon.c:872
 msgid "Remove column"
-msgstr "컬럼 제거하기"
+msgstr "열 제거"
 
 #: ../plugins/gtkui/playlist/plcommon.c:887
 msgid "Pin groups when scrolling"
@@ -2215,7 +2213,7 @@ msgstr "스크롤할 때 그룹 고정"
 
 #: ../plugins/gtkui/playlist/plcommon.c:892
 msgid "Group by"
-msgstr "그룹별 기준"
+msgstr "그룹 기준"
 
 #: ../plugins/gtkui/playlist/plcommon.c:903
 msgid "Artist/Date/Album"
@@ -2223,7 +2221,7 @@ msgstr "아티스트/날짜/앨범"
 
 #: ../plugins/gtkui/plmenu.c:492
 msgid "Play Next"
-msgstr "다음 재생"
+msgstr "다음에 재생"
 
 #: ../plugins/gtkui/plmenu.c:497
 msgid "Play Later"
@@ -2232,12 +2230,12 @@ msgstr "나중에 재생"
 #: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:524
 #, no-c-format
 msgid "Remove from Playback Queue"
-msgstr "재생 대기열에서 제거하기"
+msgstr "재생 대기열에서 제거"
 
 #: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:462
 #, no-c-format
 msgid "Reload Metadata"
-msgstr "메타정보 새로고침"
+msgstr "메타데이터 다시 불러오기"
 
 #: ../plugins/gtkui/plmenu.c:548
 msgid "Cu_t"
@@ -2245,7 +2243,7 @@ msgstr "잘라내기(_T)"
 
 #: ../plugins/gtkui/plmenu.c:564
 msgid "_Copy"
-msgstr "복사하기(_C)"
+msgstr "복사(_C)"
 
 #: ../plugins/gtkui/plmenu.c:581
 msgid "_Paste"
@@ -2254,19 +2252,19 @@ msgstr "붙여넣기(_P)"
 #: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
-msgstr "디스크에서 삭제하기"
+msgstr "디스크에서 삭제"
 
 #: ../plugins/gtkui/pltmenu.c:140
 msgid "Remove Playlist"
-msgstr "재생목록 제거하기"
+msgstr "재생목록 제거"
 
 #: ../plugins/gtkui/pltmenu.c:148
 msgid "Add New Playlist"
-msgstr "새 재생목록 추가하기"
+msgstr "새 재생목록 추가"
 
 #: ../plugins/gtkui/pltmenu.c:157
 msgid "Enable Autosort"
-msgstr "자동정렬 활성화"
+msgstr "자동 정렬 활성화"
 
 #: ../plugins/gtkui/pltmenu.c:158
 msgid ""
@@ -2282,7 +2280,7 @@ msgstr "파일 열기..."
 #: ../plugins/gtkui/pluginconf.c:682
 #, c-format
 msgid "Configure %s"
-msgstr "%s 구성하기"
+msgstr "%s 구성"
 
 #: ../plugins/gtkui/prefwin/prefwin.c:138
 msgid "You modified the hotkeys settings, but didn't save your changes."
@@ -2290,11 +2288,11 @@ msgstr "단축키를 변경했지만 아직 저장하지 않았습니다."
 
 #: ../plugins/gtkui/prefwin/prefwin.c:140
 msgid "Are you sure you want to continue without saving?"
-msgstr "저장하지 않고 계속 할까요?"
+msgstr "저장하지 않고 계속하시겠습니까?"
 
 #: ../plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select music folders to add"
-msgstr "추가할 음악 폴더 선택하기"
+msgstr "추가할 음악 폴더 선택"
 
 #: ../plugins/gtkui/prefwin/prefwinsound.c:70
 msgid "Default Audio Device"
@@ -2302,7 +2300,7 @@ msgstr "기본 오디오 장치"
 
 #: ../plugins/gtkui/progress.c:62
 msgid "Adding files..."
-msgstr "파일 추가하기..."
+msgstr "파일 추가 중..."
 
 #: ../plugins/gtkui/progress.c:95
 msgid "Initializing..."
@@ -2310,7 +2308,7 @@ msgstr "초기화 중..."
 
 #: ../plugins/gtkui/rg.c:281
 msgid "Updating File Tags Progress"
-msgstr "파일 태그 진행률 업데이트 중"
+msgstr "파일 태그 업데이트 진행률"
 
 #: ../plugins/gtkui/rg.c:309 ../plugins/gtkui/selpropertieswidget.c:330
 #: ../plugins/gtkui/trkproperties.c:466
@@ -2350,17 +2348,17 @@ msgstr "잘못된 파일"
 #: ../plugins/gtkui/scriptable/gtkScriptable.c:33
 #, c-format
 msgid "Edit %s"
-msgstr " %s 편집하기"
+msgstr "%s 편집"
 
 #: ../plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:619
 #, c-format
 msgid "%s (Copy)"
-msgstr "%s (복사하기)"
+msgstr "%s (복사본)"
 
 #: ../plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:684
 #: ../plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:691
 msgid "Can't do that"
-msgstr "그건 할 수 없어요"
+msgstr "이 작업을 수행할 수 없습니다"
 
 #: ../plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:685
 msgid "Preset with this name already exists."
@@ -2395,7 +2393,7 @@ msgstr "[(%list_total% 결과)] 검색"
 #: ../plugins/gtkui/widgets/w_playlist.c:104
 #: ../plugins/pltbrowser/pltbrowser.c:782
 msgid "Show Column Headers"
-msgstr "컬럼 헤더 표시하기"
+msgstr "열 머리글 표시"
 
 #: ../plugins/gtkui/selpropertieswidget.c:332
 #: ../plugins/gtkui/trkproperties.c:467 ../plugins/gtkui/trkproperties.c:480
@@ -2404,7 +2402,7 @@ msgstr "값"
 
 #: ../plugins/gtkui/selpropertieswidget.c:342 ../plugins/gtkui/widgets.c:806
 msgid "Copy"
-msgstr "복사하기"
+msgstr "복사"
 
 #: ../plugins/gtkui/trkproperties.c:118
 msgid "You've modified data for this track."
@@ -2429,7 +2427,7 @@ msgstr "[여러 값]"
 
 #: ../plugins/gtkui/trkproperties.c:686
 msgid "Writing tags..."
-msgstr "태그를 쓰고 있습니다..."
+msgstr "태그를 쓰는 중..."
 
 #: ../plugins/gtkui/trkproperties.c:1020
 msgid "Item"
@@ -2497,7 +2495,7 @@ msgstr "밴드 / 오케스트라"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:115 ../translation/extra.c:11
 msgid "Composer"
-msgstr "작곡자"
+msgstr "작곡가"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:117
 msgid "Lyricist"
@@ -2560,22 +2558,22 @@ msgstr "아트워크"
 #: ../plugins/gtkui/undointegration.c:70
 #, c-format
 msgid "Undo %s"
-msgstr " %s 실행취소"
+msgstr "%s 실행 취소"
 
 #: ../plugins/gtkui/undointegration.c:74 ../translation/plugins.c:267
 #, no-c-format
 msgid "Undo"
-msgstr "실행취소"
+msgstr "실행 취소"
 
 #: ../plugins/gtkui/undointegration.c:77
 #, c-format
 msgid "Redo %s"
-msgstr "%s 다시실행"
+msgstr "%s 다시 실행"
 
 #: ../plugins/gtkui/undointegration.c:81 ../translation/plugins.c:269
 #, no-c-format
 msgid "Redo"
-msgstr "다시실행"
+msgstr "다시 실행"
 
 #: ../plugins/gtkui/widgets.c:224
 #, c-format
@@ -2616,7 +2614,7 @@ msgstr "끼워넣기..."
 
 #: ../plugins/gtkui/widgets.c:801
 msgid "Cut"
-msgstr "자르기"
+msgstr "잘라내기"
 
 #: ../plugins/gtkui/widgets.c:812
 msgid "Paste"
@@ -2637,7 +2635,7 @@ msgstr "완료"
 #: ../plugins/gtkui/widgets/w_button.c:370
 #: ../plugins/gtkui/widgets/w_button.c:383
 msgid "Configure Button"
-msgstr "단추 구성하기"
+msgstr "단추 구성"
 
 #: ../plugins/gtkui/widgets/w_ctvoices.c:64
 msgid "Voices:"
@@ -2645,11 +2643,11 @@ msgstr "음성:"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:211
 msgid "Expand Box"
-msgstr "박스 확장"
+msgstr "컨테이너 확장"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:227
 msgid "Shrink Box"
-msgstr "박스 축소"
+msgstr "컨테이너 축소"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:235
 msgid "Toggle Homogeneous"
@@ -2657,11 +2655,11 @@ msgstr "같은 종류 전환"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:241
 msgid "Expand Box by 1 Item"
-msgstr "1개 항목으로 박스 확장"
+msgstr "1개 항목만큼 컨테이너 확장"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:246
 msgid "Shrink Box by 1 Item"
-msgstr "1개 항목으로 박스 축소"
+msgstr "1개 항목만큼 컨테이너 축소"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:251
 msgid "Homogeneous"
@@ -2685,7 +2683,7 @@ msgstr "채우기"
 
 #: ../plugins/gtkui/widgets/w_playlist.c:98
 msgid "Toggle Column Headers"
-msgstr "컬럼 헤더 전환"
+msgstr "열 머리글 전환"
 
 #: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
@@ -2747,7 +2745,7 @@ msgstr "4x"
 
 #: ../plugins/gtkui/widgets/w_scope.c:675
 msgid "Fragment Duration"
-msgstr "파편 지속시간"
+msgstr "조각 길이"
 
 #: ../plugins/gtkui/widgets/w_scope.c:680
 msgid "50 ms"
@@ -2799,7 +2797,7 @@ msgstr "1/24 옥타브 밴드"
 
 #: ../plugins/gtkui/widgets/w_spectrum.c:604
 msgid "Gap Size"
-msgstr "공백 크기"
+msgstr "간격 크기"
 
 #: ../plugins/gtkui/widgets/w_spectrum.c:612
 msgid "1/2 Bar"
@@ -2841,7 +2839,7 @@ msgstr "1/10 막대"
 #: ../plugins/gtkui/widgets/w_splitter.c:133
 #: ../plugins/gtkui/widgets/w_splitter.c:143
 msgid "Change Splitter Mode"
-msgstr "분할 모드 변경"
+msgstr "분할선 모드 변경"
 
 #: ../plugins/gtkui/widgets/w_splitter.c:149
 msgid "Move Splitter"
@@ -2870,11 +2868,11 @@ msgstr "오른쪽 창 너비 잠금"
 #: ../plugins/gtkui/widgets/w_tabs.c:187 ../plugins/gtkui/widgets/w_tabs.c:198
 #: ../plugins/gtkui/widgets/w_tabs.c:301
 msgid "Rename Tab"
-msgstr "탭 이름변경"
+msgstr "탭 이름 바꾸기"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:207 ../plugins/gtkui/widgets/w_tabs.c:306
 msgid "Remove Tab"
-msgstr "탭 제거하기"
+msgstr "탭 제거"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:213
 msgid "Add Tab"
@@ -2886,7 +2884,7 @@ msgstr "탭 이동"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:311 ../plugins/gtkui/widgets/w_tabs.c:467
 msgid "Add New Tab"
-msgstr "새 탭 추가하기"
+msgstr "새 탭 추가"
 
 #: ../plugins/gtkui/widgets/w_tabs.c:318
 msgid "Move Tab Left"
@@ -2943,7 +2941,7 @@ msgstr "%d일 %d:%02d:%02d"
 #: ../plugins/pltbrowser/pltbrowser.c:382
 #: ../plugins/pltbrowser/pltbrowser.c:835
 msgid "Items"
-msgstr "아이템"
+msgstr "항목"
 
 #: ../plugins/pltbrowser/pltbrowser.c:829
 msgid "♫"
@@ -3061,27 +3059,27 @@ msgstr ""
 
 #: ../plugins/shellexecui/shellexecui.c:96
 msgid "Add Command"
-msgstr "명령 추가하기"
+msgstr "명령 추가"
 
 #: ../plugins/shellexecui/shellexecui.c:141
 msgid "This action will delete the selected shell command. Are you sure?"
-msgstr "선택된 셸 명령을 삭제합니다. 괜찮으시겠어요?"
+msgstr "선택한 셸 명령을 삭제합니다. 계속하시겠습니까?"
 
 #: ../plugins/shellexecui/shellexecui.c:143
 msgid "Confirm Remove"
-msgstr "제거하기 확인"
+msgstr "제거 확인"
 
 #: ../plugins/shellexecui/shellexecui.c:229
 msgid "ID must be non-empty and unique.\n"
-msgstr "ID는 반드시 고유한 이름이 지정되어야 합니다.\n"
+msgstr "ID는 비워 둘 수 없으며 고유해야 합니다.\n"
 
 #: ../plugins/shellexecui/shellexecui.c:235
 msgid "Title must be non-empty.\n"
-msgstr "제목이 비어있지 않습니다.\n"
+msgstr "제목은 비워 둘 수 없습니다.\n"
 
 #: ../plugins/shellexecui/shellexecui.c:241
 msgid "Shell Command must be non-empty.\n"
-msgstr "셸 명령어가 비어있지 않습니다.\n"
+msgstr "셸 명령은 비워 둘 수 없습니다.\n"
 
 #: ../plugins/shellexecui/shellexecui.c:248
 #: ../plugins/shellexecui/shellexecui.c:252
@@ -3139,7 +3137,7 @@ msgstr "  --play                재생 시작\n"
 #: ../src/main.c:147
 #, c-format
 msgid "  --stop                Stop playback\n"
-msgstr "  --stop                멈춤\n"
+msgstr "  --stop                재생 중지\n"
 
 #: ../src/main.c:148
 #, c-format
@@ -3149,7 +3147,7 @@ msgstr "  --pause               일시정지\n"
 #: ../src/main.c:149
 #, c-format
 msgid "  --toggle-pause        Toggle pause\n"
-msgstr "  --toggle-pause        전환 일시정지\n"
+msgstr "  --toggle-pause        일시정지 전환\n"
 
 #: ../src/main.c:150
 #, c-format
@@ -3367,7 +3365,7 @@ msgstr "전체 곡"
 
 #: ../translation/extra.c:10
 msgid "Genre"
-msgstr "쟝르"
+msgstr "장르"
 
 #: ../translation/extra.c:12
 msgid "Disc Number"
@@ -3399,7 +3397,7 @@ msgstr "하위 곡 색인"
 
 #: ../translation/extra.c:19
 msgid "Tag Type(s)"
-msgstr "태그 종류"
+msgstr "태그 유형"
 
 #: ../translation/extra.c:20
 msgid "Embedded Cuesheet"
@@ -3419,7 +3417,7 @@ msgstr "사용자 지정 속성 (기존 속성 재정의):"
 #: ../translation/plugins.c:7
 #, no-c-format
 msgid "Use PipeWire volume control"
-msgstr "PipeWire 음량 조절 사용하기"
+msgstr "PipeWire 음량 조절 사용"
 
 #: ../translation/plugins.c:9
 #, no-c-format
@@ -3441,7 +3439,7 @@ msgstr "샘플 레이트 (실제 OPL은 49716Hz)"
 #: ../translation/plugins.c:17
 #, no-c-format
 msgid "Synth engine"
-msgstr "신시사이저 엔진"
+msgstr "신디사이저 엔진"
 
 #: ../translation/plugins.c:19
 #, no-c-format
@@ -3488,7 +3486,7 @@ msgstr "간격 크기 지정"
 #: ../translation/plugins.c:37
 #, no-c-format
 msgid "Refresh Cover Art"
-msgstr "표지 그림 새로고침"
+msgstr "표지 새로고침"
 
 #: ../translation/plugins.c:39
 #, no-c-format
@@ -3599,12 +3597,12 @@ msgstr "파일"
 #: ../translation/plugins.c:82
 #, no-c-format
 msgid "Add Audio CD"
-msgstr "오디오 CD 추가하기"
+msgstr "오디오 CD 추가"
 
 #: ../translation/plugins.c:84
 #, no-c-format
 msgid "Use CDDB/GnuDb"
-msgstr "CDDB/GnuDb 사용하기"
+msgstr "CDDB/GnuDb 사용"
 
 #: ../translation/plugins.c:86
 #, no-c-format
@@ -3671,7 +3669,7 @@ msgstr "출력 장치에서 샘플레이트 자동 감지"
 #: ../translation/plugins.c:118
 #, no-c-format
 msgid "Set samplerate directly"
-msgstr "샘플링 속도 직접 지정"
+msgstr "샘플레이트 직접 지정"
 
 #: ../translation/plugins.c:120
 #, no-c-format
@@ -3697,7 +3695,7 @@ msgstr "음량 램핑"
 #: ../translation/plugins.c:131
 #, no-c-format
 msgid "On/Off Only"
-msgstr "켜기/끄기 만 가능"
+msgstr "켜기/끄기만 가능"
 
 #: ../translation/plugins.c:133
 #, no-c-format
@@ -3713,7 +3711,7 @@ msgstr "8비트 출력"
 #: ../translation/plugins.c:138
 #, no-c-format
 msgid "Use all extensions supported by ffmpeg"
-msgstr "FFmpeg에서 지원하는 모든 확장 사용"
+msgstr "FFmpeg에서 지원하는 모든 확장자 사용"
 
 #: ../translation/plugins.c:140
 #, no-c-format
@@ -3771,37 +3769,37 @@ msgstr "미디어 라이브러리 새로고침"
 #: ../translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
-msgstr "리플레이게인"
+msgstr "ReplayGain"
 
 #: ../translation/plugins.c:165
 #, no-c-format
 msgid "Remove ReplayGain Information"
-msgstr "리플레이게인 정보 제거하기"
+msgstr "ReplayGain 정보 제거"
 
 #: ../translation/plugins.c:167
 #, no-c-format
 msgid "Scan Selection As Albums (By Tags)"
-msgstr "앨범으로 검색 선택 (태그별)"
+msgstr "선택 항목을 앨범으로 스캔 (태그 기준)"
 
 #: ../translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection As Single Album"
-msgstr "싱글 앨범으로 검색 선택"
+msgstr "선택 항목을 단일 앨범으로 스캔"
 
 #: ../translation/plugins.c:171
 #, no-c-format
 msgid "Scan Per-file Track Gain"
-msgstr "파일별 곡 게인 검색"
+msgstr "파일별 곡 게인 스캔"
 
 #: ../translation/plugins.c:173
 #, no-c-format
 msgid "Scan Per-file Track Gain If Not Scanned"
-msgstr "검색되지 않은 경우 파일당 곡 게인 검색"
+msgstr "스캔되지 않은 경우 파일별 곡 게인 스캔"
 
 #: ../translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
-msgstr "모두 선택 취소"
+msgstr "모두 선택 해제"
 
 #: ../translation/plugins.c:179
 #, no-c-format
@@ -3811,12 +3809,12 @@ msgstr "모두 선택"
 #: ../translation/plugins.c:187
 #, no-c-format
 msgid "Add Folder(s)"
-msgstr "폴더 추가하기"
+msgstr "폴더 추가"
 
 #: ../translation/plugins.c:189
 #, no-c-format
 msgid "Add File(s)"
-msgstr "파일 추가하기"
+msgstr "파일 추가"
 
 #: ../translation/plugins.c:191
 #, no-c-format
@@ -3826,52 +3824,52 @@ msgstr "파일 열기"
 #: ../translation/plugins.c:197
 #, no-c-format
 msgid "Show Help Page"
-msgstr "도움말 페이지 표시하기"
+msgstr "도움말 페이지 표시"
 
 #: ../translation/plugins.c:201
 #, no-c-format
 msgid "Cycle Repeat Mode"
-msgstr "반복듣기 모드 주기"
+msgstr "반복 모드 순환"
 
 #: ../translation/plugins.c:203
 #, no-c-format
 msgid "Repeat - Off"
-msgstr "반복듣기 - 끄기"
+msgstr "반복 - 끄기"
 
 #: ../translation/plugins.c:205
 #, no-c-format
 msgid "Repeat - Single Track"
-msgstr "반복듣기 - 단일 곡"
+msgstr "반복 - 한 곡"
 
 #: ../translation/plugins.c:207
 #, no-c-format
 msgid "Repeat - All"
-msgstr "반복듣기 - 모두"
+msgstr "반복 - 모두"
 
 #: ../translation/plugins.c:209
 #, no-c-format
 msgid "Cycle Shuffle Mode"
-msgstr "순서섞기 모드 주기"
+msgstr "셔플 모드 순환"
 
 #: ../translation/plugins.c:211
 #, no-c-format
 msgid "Shuffle - Random Tracks"
-msgstr "순서섞기 - 곡 무작위"
+msgstr "셔플 - 무작위 곡"
 
 #: ../translation/plugins.c:213
 #, no-c-format
 msgid "Shuffle - Albums"
-msgstr "순서섞기 - 앨범"
+msgstr "셔플 - 앨범"
 
 #: ../translation/plugins.c:215
 #, no-c-format
 msgid "Shuffle - Tracks"
-msgstr "순서섞기 - 곡"
+msgstr "셔플 - 곡"
 
 #: ../translation/plugins.c:217
 #, no-c-format
 msgid "Shuffle - Off"
-msgstr "순서섞기 - 끄기"
+msgstr "셔플 - 끄기"
 
 #: ../translation/plugins.c:219
 #, no-c-format
@@ -3896,7 +3894,7 @@ msgstr "메뉴 표시\\/숨김"
 #: ../translation/plugins.c:227
 #, no-c-format
 msgid "Show\\/Hide statusbar"
-msgstr "상태표시줄 표시\\/숨김"
+msgstr "상태 표시줄 표시\\/숨김"
 
 #: ../translation/plugins.c:229
 #, no-c-format
@@ -3916,12 +3914,12 @@ msgstr "사용자 지정 정렬"
 #: ../translation/plugins.c:237
 #, no-c-format
 msgid "Crop Selected"
-msgstr "자르기 선택됨"
+msgstr "선택 항목만 남기기"
 
 #: ../translation/plugins.c:239
 #, no-c-format
 msgid "Remove Track(s) from Playlist"
-msgstr "재생목록에서 곡 제거하기"
+msgstr "재생목록에서 곡 제거"
 
 #: ../translation/plugins.c:241
 #, no-c-format
@@ -3931,12 +3929,12 @@ msgstr "재생목록 저장"
 #: ../translation/plugins.c:245
 #, no-c-format
 msgid "Remove Current Playlist"
-msgstr "현재 재생목록 제거하기"
+msgstr "현재 재생목록 제거"
 
 #: ../translation/plugins.c:249
 #, no-c-format
 msgid "Rename Current Playlist"
-msgstr "현재 재생목록 이름변경"
+msgstr "현재 재생목록 이름 바꾸기"
 
 #: ../translation/plugins.c:251
 #, no-c-format
@@ -3951,7 +3949,7 @@ msgstr "이퀄라이저 숨김"
 #: ../translation/plugins.c:255
 #, no-c-format
 msgid "Show Equalizer"
-msgstr "이퀄라이저 표시하기"
+msgstr "이퀄라이저 표시"
 
 #: ../translation/plugins.c:257
 #, no-c-format
@@ -3966,7 +3964,7 @@ msgstr "재생기 창 숨김"
 #: ../translation/plugins.c:261
 #, no-c-format
 msgid "Show Player Window"
-msgstr "재생기 창 표시하기"
+msgstr "재생기 창 표시"
 
 #: ../translation/plugins.c:263
 #, no-c-format
@@ -4006,7 +4004,7 @@ msgstr "기타:"
 #: ../translation/plugins.c:281
 #, no-c-format
 msgid "Add separators between plugin context menu items"
-msgstr "플러그인 컨텍스트 메뉴 항목 간에 구분기호 추가하기"
+msgstr "플러그인 컨텍스트 메뉴 항목 사이에 구분선 추가"
 
 #: ../translation/plugins.c:283
 #, no-c-format
@@ -4016,12 +4014,12 @@ msgstr "곡 상태에 이미지 대신 유니코드 문자 사용"
 #: ../translation/plugins.c:285
 #, no-c-format
 msgid "Disable seekbar overlay text"
-msgstr "탐색막대 오버레이 텍스트 비활성화"
+msgstr "탐색 막대 오버레이 텍스트 비활성화"
 
 #: ../translation/plugins.c:287
 #, no-c-format
 msgid "Show album art in media library"
-msgstr "미디어 라이브러리에 앨범아트 표시"
+msgstr "미디어 라이브러리에 앨범 아트 표시"
 
 #: ../translation/plugins.c:289
 #, no-c-format
@@ -4110,7 +4108,7 @@ msgstr "강제 16비트 출력"
 #: ../translation/plugins.c:327
 #, no-c-format
 msgid "Backend"
-msgstr "백앤드"
+msgstr "백엔드"
 
 #. plugins/mpris/mpris.c
 #: ../translation/plugins.c:330
@@ -4131,12 +4129,12 @@ msgstr "알림 콘텐츠 형식"
 #: ../translation/plugins.c:339
 #, no-c-format
 msgid "Show album art"
-msgstr "앨범 아트 표시하기"
+msgstr "앨범 아트 표시"
 
 #: ../translation/plugins.c:341
 #, no-c-format
 msgid "Album art size (px)"
-msgstr "앨범아트 크기 (px)"
+msgstr "앨범 아트 크기 (px)"
 
 #: ../translation/plugins.c:343
 #, no-c-format
@@ -4147,7 +4145,7 @@ msgstr "알림 재사용 안함 (KDE 특이점)"
 #: ../translation/plugins.c:346
 #, no-c-format
 msgid "Device file"
-msgstr "디바이스 파일"
+msgstr "장치 파일"
 
 #. plugins/pltbrowser/pltbrowser.c
 #: ../translation/plugins.c:349
@@ -4216,13 +4214,13 @@ msgstr "샘플레이트"
 #: ../translation/plugins.c:376
 #, no-c-format
 msgid "Skip when shorter than (sec)"
-msgstr "(sec)보다 짧을 경우 건너뛰기"
+msgstr "(초)보다 짧으면 건너뛰기"
 
 #. plugins/shellexecui/shellexecui.c
 #: ../translation/plugins.c:379
 #, no-c-format
 msgid "Configure Custom Shell Commands"
-msgstr "사용자 정의 셸 명령 구성하기"
+msgstr "사용자 지정 셸 명령 구성"
 
 #. plugins/shn/shnplugin.c
 #: ../translation/plugins.c:382
@@ -4559,17 +4557,17 @@ msgstr "재생목록 지우기"
 #: ../translation/plugins.c:526
 #, no-c-format
 msgid "Add to Playback Queue"
-msgstr "재생 대기열에 추가하기"
+msgstr "재생 대기열에 추가"
 
 #: ../translation/plugins.c:528
 #, no-c-format
 msgid "Add to Front of Playback Queue"
-msgstr "재생 대기열 앞에 추가하기"
+msgstr "재생 대기열 앞에 추가"
 
 #: ../translation/plugins.c:530
 #, no-c-format
 msgid "Toggle in Playback Queue"
-msgstr "재생 대기열에서 전환하기"
+msgstr "재생 대기열에서 전환"
 
 #: ../translation/plugins.c:532
 #, no-c-format
@@ -4604,17 +4602,17 @@ msgstr "재생\\/일시정지"
 #: ../translation/plugins.c:552
 #, no-c-format
 msgid "Play Next Album"
-msgstr "다음 앨범 재생하기"
+msgstr "다음 앨범 재생"
 
 #: ../translation/plugins.c:554
 #, no-c-format
 msgid "Play Previous Album"
-msgstr "이전 앨범 재생하기"
+msgstr "이전 앨범 재생"
 
 #: ../translation/plugins.c:556
 #, no-c-format
 msgid "Play Random Album"
-msgstr "임의로 앨범 재생하기"
+msgstr "무작위 앨범 재생"
 
 #: ../translation/plugins.c:560
 #, no-c-format

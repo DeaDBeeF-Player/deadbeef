@@ -175,6 +175,9 @@ msgid ""
 "Temp File\n"
 "Source File"
 msgstr ""
+"パイプ\n"
+"一時ファイル\n"
+"元のファイル"
 
 #: ../plugins/converter/converter.glade.h:40
 #: ../plugins/converter/interface.c:504
@@ -245,7 +248,7 @@ msgstr "追加"
 #: ../plugins/gtkui/plmenu.c:609 ../plugins/shellexecui/interface.c:66
 #: ../plugins/shellexecui/shellexec.glade.h:4
 msgid "Remove"
-msgstr "取り除く"
+msgstr "除去"
 
 #: ../plugins/converter/converter.glade.h:52
 #: ../plugins/converter/interface.c:680
@@ -417,11 +420,11 @@ msgstr "パイプ"
 
 #: ../plugins/converter/interface.c:486
 msgid "Temp File"
-msgstr ""
+msgstr "一時ファイル"
 
 #: ../plugins/converter/interface.c:487
 msgid "Source File"
-msgstr ""
+msgstr "元のファイル"
 
 #: ../plugins/converter/support.c:90 ../plugins/converter/support.c:114
 #: ../plugins/lyrics/support.c:90 ../plugins/lyrics/support.c:114
@@ -449,7 +452,7 @@ msgstr "help.txt"
 #: ../plugins/gtkui/actionhandlers.c:513 ../translation/plugins.c:243
 #, no-c-format
 msgid "Load Playlist"
-msgstr "プレイリストのロード"
+msgstr "プレイリストの読み込み"
 
 #: ../plugins/gtkui/actionhandlers.c:535
 msgid "Save Playlist As"
@@ -472,15 +475,15 @@ msgstr "DeaDBeeF の翻訳者"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr ""
+msgstr "再生中のトラック"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
-msgstr ""
+msgstr "選択中のトラック"
 
 #: ../plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
-msgstr ""
+msgstr "再生中または選択中のトラック"
 
 #: ../plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
@@ -515,7 +518,7 @@ msgstr ""
 
 #: ../plugins/gtkui/ctmapping.c:229 ../plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr "選択がありません。"
+msgstr "何も選択されていません。"
 
 #: ../plugins/gtkui/deadbeef.glade.h:1 ../plugins/gtkui/interface.c:138
 msgid "_File"
@@ -544,7 +547,7 @@ msgstr "新規プレイリスト"
 
 #: ../plugins/gtkui/deadbeef.glade.h:7 ../plugins/gtkui/interface.c:187
 msgid "Load playlist"
-msgstr "プレイリストをロード"
+msgstr "プレイリストを読み込む"
 
 #: ../plugins/gtkui/deadbeef.glade.h:8 ../plugins/gtkui/interface.c:191
 msgid "Save playlist"
@@ -576,12 +579,12 @@ msgstr "選択の反転"
 
 #: ../plugins/gtkui/deadbeef.glade.h:15 ../plugins/gtkui/interface.c:243
 msgid "Selection"
-msgstr "選択"
+msgstr "選択範囲"
 
 #: ../plugins/gtkui/deadbeef.glade.h:17 ../plugins/gtkui/interface.c:258
 #: ../plugins/gtkui/interface.c:5414
 msgid "Crop"
-msgstr "選択以外を取り除く"
+msgstr "選択以外を除去"
 
 #: ../plugins/gtkui/deadbeef.glade.h:18 ../plugins/gtkui/interface.c:262
 msgid "_Find"
@@ -589,7 +592,7 @@ msgstr "検索(_F)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:19 ../plugins/gtkui/interface.c:266
 msgid "Sort by"
-msgstr "...で並び替え"
+msgstr "並べ替え"
 
 #: ../plugins/gtkui/deadbeef.glade.h:21 ../plugins/gtkui/interface.c:277
 msgid "Track number"
@@ -629,7 +632,7 @@ msgstr "カスタム"
 #: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
-msgstr "設定"
+msgstr "環境設定"
 
 #: ../plugins/gtkui/deadbeef.glade.h:28 ../plugins/gtkui/interface.c:310
 msgid "_View"
@@ -649,7 +652,7 @@ msgstr "デザインモード"
 
 #: ../plugins/gtkui/deadbeef.glade.h:32 ../plugins/gtkui/interface.c:329
 msgid "Log"
-msgstr ""
+msgstr "ログ"
 
 #: ../plugins/gtkui/deadbeef.glade.h:33 ../plugins/gtkui/interface.c:333
 msgid "_Playback"
@@ -657,38 +660,38 @@ msgstr "再生(_P)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:34 ../plugins/gtkui/interface.c:340
 msgid "Shuffle"
-msgstr ""
+msgstr "シャッフル"
 
 #: ../plugins/gtkui/deadbeef.glade.h:35 ../plugins/gtkui/interface.c:347
 #: ../plugins/gtkui/interface.c:390
 msgid "Off"
-msgstr ""
+msgstr "オフ"
 
 #: ../plugins/gtkui/deadbeef.glade.h:36 ../plugins/gtkui/interface.c:353
 #: ../translation/plugins.c:291
 #, no-c-format
 msgid "Tracks"
-msgstr ""
+msgstr "トラック"
 
 #: ../plugins/gtkui/deadbeef.glade.h:37 ../plugins/gtkui/interface.c:359
 msgid "Albums"
-msgstr ""
+msgstr "アルバム"
 
 #: ../plugins/gtkui/deadbeef.glade.h:38 ../plugins/gtkui/interface.c:365
 msgid "Random Tracks"
-msgstr ""
+msgstr "ランダムなトラック"
 
 #: ../plugins/gtkui/deadbeef.glade.h:39 ../plugins/gtkui/interface.c:371
 msgid "Repeat"
-msgstr ""
+msgstr "リピート"
 
 #: ../plugins/gtkui/deadbeef.glade.h:40 ../plugins/gtkui/interface.c:378
 msgid "All Tracks"
-msgstr ""
+msgstr "すべてのトラック"
 
 #: ../plugins/gtkui/deadbeef.glade.h:41 ../plugins/gtkui/interface.c:384
 msgid "One Track"
-msgstr ""
+msgstr "1 トラック"
 
 #: ../plugins/gtkui/deadbeef.glade.h:42 ../plugins/gtkui/interface.c:396
 msgid "Scroll follows playback"
@@ -733,7 +736,7 @@ msgstr "_LGPLv2.1"
 
 #: ../plugins/gtkui/deadbeef.glade.h:52 ../plugins/gtkui/interface.c:463
 msgid "_About"
-msgstr "情報(_A)"
+msgstr "バージョン情報(_A)"
 
 #: ../plugins/gtkui/deadbeef.glade.h:53 ../plugins/gtkui/interface.c:471
 msgid "_Translators"
@@ -758,7 +761,7 @@ msgstr "再生"
 
 #: ../plugins/gtkui/deadbeef.glade.h:57 ../plugins/gtkui/interface.c:842
 msgid "Pause"
-msgstr "ポーズ"
+msgstr "一時停止"
 
 #: ../plugins/gtkui/deadbeef.glade.h:58 ../plugins/gtkui/interface.c:850
 #: ../translation/plugins.c:544
@@ -780,7 +783,7 @@ msgstr "ランダムに再生"
 
 #: ../plugins/gtkui/deadbeef.glade.h:61 ../plugins/gtkui/interface.c:875
 msgid "About"
-msgstr "情報"
+msgstr "バージョン情報"
 
 #: ../plugins/gtkui/deadbeef.glade.h:62 ../plugins/gtkui/interface.c:888
 #: ../translation/plugins.c:181
@@ -905,6 +908,12 @@ msgid ""
 "32 bit\n"
 "32 bit float"
 msgstr ""
+"無効\n"
+"8 bit\n"
+"16 bit\n"
+"24 bit\n"
+"32 bit\n"
+"32 bit 浮動小数点数"
 
 #: ../plugins/gtkui/deadbeef.glade.h:95 ../plugins/gtkui/interface.c:1944
 msgid "Target samplerate:"
@@ -976,9 +985,8 @@ msgid "<b>ReplayGain</b>"
 msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:115 ../plugins/gtkui/interface.c:2145
-#, fuzzy
 msgid "Incoming files playlist:"
-msgstr "プレイリストにファイルを追加..."
+msgstr "ファイルを受け取るプレイリスト:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:116
 msgid ""
@@ -1061,13 +1069,12 @@ msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
 msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:136 ../plugins/gtkui/interface.c:2259
-#, fuzzy
 msgid "Override language"
-msgstr "デフォルトを上書きする"
+msgstr "言語を上書き"
 
 #: ../plugins/gtkui/deadbeef.glade.h:137 ../plugins/gtkui/interface.c:2267
 msgid "Language:"
-msgstr ""
+msgstr "言語:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:138 ../plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
@@ -1094,9 +1101,8 @@ msgid "Player"
 msgstr "プレーヤ"
 
 #: ../plugins/gtkui/deadbeef.glade.h:144 ../plugins/gtkui/interface.c:2342
-#, fuzzy
 msgid "Close playlist tabs with middle mouse button"
-msgstr "プレイリストをマウスの中ボタンで閉じる"
+msgstr "プレイリストのタブをマウスの中ボタンで閉じる"
 
 #: ../plugins/gtkui/deadbeef.glade.h:145 ../plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
@@ -1121,7 +1127,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:150 ../plugins/gtkui/interface.c:2376
 msgid "pixels"
-msgstr ""
+msgstr "ピクセル"
 
 #: ../plugins/gtkui/deadbeef.glade.h:151 ../plugins/gtkui/gtkui.c:1511
 #: ../plugins/gtkui/interface.c:2380 ../plugins/gtkui/interface.c:2825
@@ -1179,7 +1185,7 @@ msgstr "太字"
 #: ../plugins/gtkui/interface.c:2548 ../plugins/gtkui/interface.c:2813
 #: ../plugins/gtkui/interface.c:2819
 msgid "Italic"
-msgstr "斜体:"
+msgstr "斜体"
 
 #: ../plugins/gtkui/deadbeef.glade.h:164 ../plugins/gtkui/interface.c:2558
 msgid "Playing text:"
@@ -1271,31 +1277,31 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:185 ../plugins/gtkui/interface.c:2923
 msgid "Media Library"
-msgstr ""
+msgstr "メディアライブラリ"
 
 #: ../plugins/gtkui/deadbeef.glade.h:186 ../plugins/gtkui/interface.c:2932
 msgid "Enable Proxy Server"
-msgstr "プロクシサーバを有効にする"
+msgstr "プロキシサーバを有効にする"
 
 #: ../plugins/gtkui/deadbeef.glade.h:187 ../plugins/gtkui/interface.c:2940
 msgid "Proxy Server Address:"
-msgstr "プロクシサーバのアドレス:"
+msgstr "プロキシサーバのアドレス:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:188 ../plugins/gtkui/interface.c:2954
 msgid "Proxy Server Port:"
-msgstr "プロクシサーバのポート番号:"
+msgstr "プロキシサーバのポート番号:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:189 ../plugins/gtkui/interface.c:2968
 msgid "Proxy Type:"
-msgstr "プロクシの形式:"
+msgstr "プロキシの形式:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:190 ../plugins/gtkui/interface.c:2987
 msgid "Proxy Username:"
-msgstr "プロクシのユーザ名:"
+msgstr "プロキシのユーザ名:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:191 ../plugins/gtkui/interface.c:3000
 msgid "Proxy Password:"
-msgstr "プロクシのパスワード:"
+msgstr "プロキシのパスワード:"
 
 #: ../plugins/gtkui/deadbeef.glade.h:192 ../plugins/gtkui/interface.c:3018
 msgid "HTTP User Agent:"
@@ -1350,17 +1356,17 @@ msgstr "ホットキー"
 #: ../plugins/gtkui/deadbeef.glade.h:205 ../plugins/gtkui/interface.c:3197
 #: ../plugins/gtkui/interface.c:3251
 msgid "Configuration"
-msgstr ""
+msgstr "構成"
 
 #: ../plugins/gtkui/deadbeef.glade.h:206 ../plugins/gtkui/interface.c:3205
 #: ../plugins/gtkui/interface.c:3295
 msgid "Info"
-msgstr ""
+msgstr "情報"
 
 #: ../plugins/gtkui/deadbeef.glade.h:207 ../plugins/gtkui/interface.c:3212
 #: ../plugins/gtkui/interface.c:3311
 msgid "License"
-msgstr ""
+msgstr "ライセンス"
 
 #: ../plugins/gtkui/deadbeef.glade.h:208 ../plugins/gtkui/interface.c:3246
 #: ../plugins/gtkui/interface.c:4954
@@ -1383,11 +1389,11 @@ msgstr "独自のタイトルを設定する"
 
 #: ../plugins/gtkui/deadbeef.glade.h:213 ../plugins/gtkui/interface.c:4230
 msgid "Group By ..."
-msgstr "...でグループ化"
+msgstr "グループ化 ..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:214 ../plugins/gtkui/interface.c:4354
 msgid "Sort by ..."
-msgstr "...で並び替え"
+msgstr "並べ替え ..."
 
 #: ../plugins/gtkui/deadbeef.glade.h:215 ../plugins/gtkui/interface.c:4384
 msgid "<b>Format</b>"
@@ -1556,7 +1562,7 @@ msgstr ""
 
 #: ../plugins/gtkui/deadbeef.glade.h:251 ../plugins/gtkui/interface.c:5589
 msgid "Clear"
-msgstr ""
+msgstr "クリア"
 
 #: ../plugins/gtkui/deadbeef.glade.h:252 ../plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
@@ -1575,7 +1581,7 @@ msgstr ""
 #: ../plugins/gtkui/gtkui_deletefromdisk.c:67 ../plugins/gtkui/interface.c:5666
 #: ../plugins/gtkui/interface.c:5730
 msgid "Cancel"
-msgstr ""
+msgstr "キャンセル"
 
 #: ../plugins/gtkui/deadbeef.glade.h:256 ../plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
@@ -1618,9 +1624,8 @@ msgid "Name:"
 msgstr "名前:"
 
 #: ../plugins/gtkui/dspconfig.c:99
-#, fuzzy
 msgid "Save as Preset"
-msgstr "イコライザ設定を保存"
+msgstr "プリセットとして保存"
 
 #: ../plugins/gtkui/dspconfig.c:196
 msgid "DSP Preset:"
@@ -1628,39 +1633,39 @@ msgstr ""
 
 #: ../plugins/gtkui/eq.c:136
 msgid "Save DeaDBeeF EQ Preset"
-msgstr "DeaDBeeF イコライザ設定の保存"
+msgstr "DeaDBeeF EQ プリセットの保存"
 
 #: ../plugins/gtkui/eq.c:143
 msgid "DeaDBeeF EQ preset files (*.ddbeq)"
-msgstr "DeaDBeeF イコライザ設定 (*.ddbeq)"
+msgstr "DeaDBeeF EQ プリセットファイル (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:183
 msgid "Load DeaDBeeF EQ Preset..."
-msgstr "DeaDBeeF イコライザ設定を読み込む..."
+msgstr "DeaDBeeF EQ プリセットを読み込む..."
 
 #: ../plugins/gtkui/eq.c:187
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
-msgstr "DeaDBeeF イコライザ設定 (*.ddbeq)"
+msgstr "DeaDBeeF EQ プリセット (*.ddbeq)"
 
 #: ../plugins/gtkui/eq.c:224
 msgid "Import Foobar2000 EQ Preset..."
-msgstr "Foobar2000 イコライザ設定をインポート..."
+msgstr "Foobar2000 EQ プリセットをインポート..."
 
 #: ../plugins/gtkui/eq.c:228
 msgid "Foobar2000 EQ presets (*.feq)"
-msgstr "Foobar2000 イコライザ設定 (*.feq)"
+msgstr "Foobar2000 EQ プリセット (*.feq)"
 
 #: ../plugins/gtkui/eq.c:269
 msgid "Save Preset"
-msgstr "イコライザ設定を保存"
+msgstr "プリセットの保存"
 
 #: ../plugins/gtkui/eq.c:277
 msgid "Load Preset"
-msgstr "イコライザ設定の読み込み"
+msgstr "プリセットの読み込み"
 
 #: ../plugins/gtkui/eq.c:285
 msgid "Import Foobar2000 Preset"
-msgstr "Foobar2000 イコライザ設定をインポート"
+msgstr "Foobar2000 プリセットをインポート"
 
 #. plugins/notify/notify.c
 #: ../plugins/gtkui/eq.c:311 ../translation/plugins.c:333
@@ -1688,23 +1693,23 @@ msgstr "新規プレイリスト"
 
 #: ../plugins/gtkui/fileman.c:106
 msgid "Add Folders"
-msgstr ""
+msgstr "フォルダを追加"
 
 #: ../plugins/gtkui/fileman.c:137
 #: ../plugins/gtkui/medialib/medialibwidget.c:678
 #: ../plugins/gtkui/playlist/mainplaylist.c:107
 #: ../plugins/gtkui/playlist/mainplaylist.c:141
 msgid "Add Files"
-msgstr ""
+msgstr "ファイルを追加"
 
 #: ../plugins/gtkui/fileman.c:215 ../translation/plugins.c:185
 #, no-c-format
 msgid "Add Location"
-msgstr ""
+msgstr "場所を追加"
 
 #: ../plugins/gtkui/fileman.c:368
 msgid "Drag & Drop"
-msgstr ""
+msgstr "ドラッグ＆ドロップ"
 
 #: ../plugins/gtkui/fileman.c:412 ../plugins/gtkui/fileman.c:502
 msgid "Supported sound formats"
@@ -1720,7 +1725,7 @@ msgstr ""
 
 #: ../plugins/gtkui/fileman.c:554
 msgid "All files"
-msgstr ""
+msgstr "すべてのファイル"
 
 #: ../plugins/gtkui/fileman.c:597
 msgid "Other files (*)"
@@ -1750,7 +1755,7 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui.c:450 ../plugins/gtkui/gtkui.c:461
 msgid "Paused"
-msgstr ""
+msgstr "一時停止中"
 
 #: ../plugins/gtkui/gtkui.c:451 ../plugins/gtkui/gtkui.c:461
 msgid "bit"
@@ -1762,7 +1767,7 @@ msgstr ""
 
 #: ../plugins/gtkui/gtkui.c:457 ../plugins/gtkui/gtkui.c:462
 msgid "Stopped"
-msgstr ""
+msgstr "停止中"
 
 #: ../plugins/gtkui/gtkui.c:624 ../plugins/gtkui/pltmenu.c:133
 msgid "Rename Playlist"
@@ -1800,7 +1805,7 @@ msgstr "プレイリストのタブ"
 
 #: ../plugins/gtkui/gtkui.c:1520
 msgid "Selection properties"
-msgstr "選択のプロパティ"
+msgstr "選択範囲のプロパティ"
 
 #: ../plugins/gtkui/gtkui.c:1525
 msgid "Album art display"
@@ -1808,7 +1813,7 @@ msgstr "アルバムアートの表示"
 
 #: ../plugins/gtkui/gtkui.c:1526
 msgid "Oscilloscope"
-msgstr ""
+msgstr "オシロスコープ"
 
 #: ../plugins/gtkui/gtkui.c:1527
 msgid "Spectrum"
@@ -1928,23 +1933,23 @@ msgstr "中央"
 
 #: ../plugins/gtkui/interface.c:1920
 msgid "Disabled"
-msgstr ""
+msgstr "無効"
 
 #: ../plugins/gtkui/interface.c:1921
 msgid "8 bit"
-msgstr ""
+msgstr "8 bit"
 
 #: ../plugins/gtkui/interface.c:1922
 msgid "16 bit"
-msgstr ""
+msgstr "16 bit"
 
 #: ../plugins/gtkui/interface.c:1923
 msgid "24 bit"
-msgstr ""
+msgstr "24 bit"
 
 #: ../plugins/gtkui/interface.c:1924
 msgid "32 bit"
-msgstr ""
+msgstr "32 bit"
 
 #: ../plugins/gtkui/interface.c:2055
 msgid "By playback order"
@@ -2016,23 +2021,20 @@ msgid "The file is not a valid layout file."
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:90
-#, fuzzy
 msgid "Failed to load the layout"
-msgstr "ヘルプファイルの読み込みに失敗しました"
+msgstr "レイアウトの読み込みに失敗しました"
 
 #: ../plugins/gtkui/layoutmenu.c:98
-#, fuzzy
 msgid "Failed to apply the layout"
-msgstr "ヘルプファイルの読み込みに失敗しました"
+msgstr "レイアウトの適用に失敗しました"
 
 #: ../plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:105
-#, fuzzy
 msgid "DeaDBeeF layout files (*.ddblayout)"
-msgstr "DeaDBeeF プレイリストファイル (*.dbpl)"
+msgstr "DeaDBeeF レイアウトファイル (*.ddblayout)"
 
 #: ../plugins/gtkui/layoutmenu.c:121
 msgid "Load UI Layout"
@@ -2043,28 +2045,24 @@ msgid "Save UI Layout"
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:185
-#, fuzzy
 msgid "Failed to save the layout"
-msgstr "DSP プリセットの保存に失敗しました"
+msgstr "レイアウトの保存に失敗しました"
 
 #: ../plugins/gtkui/layoutmenu.c:197
-#, fuzzy
 msgid "Failed to open the folder"
-msgstr "ヘルプファイルの読み込みに失敗しました"
+msgstr "フォルダを開くのに失敗しました"
 
 #: ../plugins/gtkui/layoutmenu.c:211
-#, fuzzy
 msgid "Failed to open the file manager"
-msgstr "ヘルプファイルの読み込みに失敗しました"
+msgstr "ファイルマネージャを開くのに失敗しました"
 
 #: ../plugins/gtkui/layoutmenu.c:262
 msgid "No layouts found"
 msgstr ""
 
 #: ../plugins/gtkui/layoutmenu.c:265
-#, fuzzy
 msgid "Built-in layouts:"
-msgstr "[組み込み] %s"
+msgstr "組み込みのレイアウト:"
 
 #: ../plugins/gtkui/layoutmenu.c:271
 msgid "User layouts:"
@@ -2097,11 +2095,11 @@ msgstr ""
 #: ../plugins/gtkui/medialib/medialibwidget.c:183
 #: ../plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading..."
-msgstr ""
+msgstr "読み込み中..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning..."
-msgstr ""
+msgstr "スキャン中..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing..."
@@ -2109,7 +2107,7 @@ msgstr ""
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving..."
-msgstr ""
+msgstr "保存中..."
 
 #: ../plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
@@ -2147,9 +2145,8 @@ msgid "Album Art"
 msgstr "アルバムアート"
 
 #: ../plugins/gtkui/playlist/plcommon.c:76
-#, fuzzy
 msgid "Track Cover Art"
-msgstr "トラックのプロパティ"
+msgstr "トラックのカバーアート"
 
 #: ../plugins/gtkui/playlist/plcommon.c:77
 msgid "Artist - Album"
@@ -2157,7 +2154,7 @@ msgstr "アーティスト - アルバム"
 
 #: ../plugins/gtkui/playlist/plcommon.c:81
 msgid "Year"
-msgstr ""
+msgstr "年"
 
 #: ../plugins/gtkui/playlist/plcommon.c:83 ../translation/extra.c:8
 msgid "Track Number"
@@ -2165,7 +2162,7 @@ msgstr "トラック番号"
 
 #: ../plugins/gtkui/playlist/plcommon.c:84 ../translation/extra.c:5
 msgid "Band / Album Artist"
-msgstr "バンド / アルバムのアーティスト"
+msgstr "バンド / アルバムアーティスト"
 
 #: ../plugins/gtkui/playlist/plcommon.c:85 ../translation/extra.c:21
 msgid "Codec"
@@ -2173,7 +2170,7 @@ msgstr "コーデック"
 
 #: ../plugins/gtkui/playlist/plcommon.c:86
 msgid "Bitrate"
-msgstr ""
+msgstr "ビットレート"
 
 #: ../plugins/gtkui/playlist/plcommon.c:724
 #: ../plugins/gtkui/playlist/plcommon.c:864
@@ -2187,7 +2184,7 @@ msgstr "カラムの編集"
 
 #: ../plugins/gtkui/playlist/plcommon.c:872
 msgid "Remove column"
-msgstr "カラムの削除"
+msgstr "カラムの除去"
 
 #: ../plugins/gtkui/playlist/plcommon.c:887
 msgid "Pin groups when scrolling"
@@ -2203,16 +2200,16 @@ msgstr "アーティスト/日付/アルバム"
 
 #: ../plugins/gtkui/plmenu.c:492
 msgid "Play Next"
-msgstr ""
+msgstr "次に再生"
 
 #: ../plugins/gtkui/plmenu.c:497
 msgid "Play Later"
-msgstr ""
+msgstr "後で再生"
 
 #: ../plugins/gtkui/plmenu.c:502 ../translation/plugins.c:524
 #, no-c-format
 msgid "Remove from Playback Queue"
-msgstr ""
+msgstr "再生キューから除去"
 
 #: ../plugins/gtkui/plmenu.c:534 ../translation/plugins.c:462
 #, no-c-format
@@ -2221,20 +2218,20 @@ msgstr "メタデータの再読み込み"
 
 #: ../plugins/gtkui/plmenu.c:548
 msgid "Cu_t"
-msgstr ""
+msgstr "切り取り(_T)"
 
 #: ../plugins/gtkui/plmenu.c:564
 msgid "_Copy"
-msgstr ""
+msgstr "コピー(_C)"
 
 #: ../plugins/gtkui/plmenu.c:581
 msgid "_Paste"
-msgstr ""
+msgstr "貼り付け(_P)"
 
 #: ../plugins/gtkui/plmenu.c:622 ../translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
-msgstr ""
+msgstr "ディスクから削除"
 
 #: ../plugins/gtkui/pltmenu.c:140
 msgid "Remove Playlist"
@@ -2443,9 +2440,8 @@ msgid "File Icon (32x32 PNG)"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:97
-#, fuzzy
 msgid "Other File Icon"
-msgstr "その他のファイル (*)"
+msgstr "その他のファイルアイコン"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:99
 msgid "Front Cover"
@@ -2464,9 +2460,8 @@ msgid "Media"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:107
-#, fuzzy
 msgid "Lead Artist"
-msgstr "アーティスト"
+msgstr "リードアーティスト"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:111
 msgid "Conductor"
@@ -2485,9 +2480,8 @@ msgid "Lyricist"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:119
-#, fuzzy
 msgid "Recording Location"
-msgstr "場所"
+msgstr "録音場所"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:121
 msgid "During Recording"
@@ -2506,14 +2500,12 @@ msgid "A Bright Coloured Fish"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:129
-#, fuzzy
 msgid "Illustration"
-msgstr "演奏時間"
+msgstr "イラスト"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:131
-#, fuzzy
 msgid "Band / Artist Logotype"
-msgstr "バンド / アルバムのアーティスト"
+msgstr "バンド / アーティストのロゴ"
 
 #: ../plugins/gtkui/trkproperties_artwork.c:133
 msgid "Publisher / Studio Logotype"
@@ -2538,9 +2530,8 @@ msgid "Picture"
 msgstr ""
 
 #: ../plugins/gtkui/trkproperties_artwork.c:559
-#, fuzzy
 msgid "Artwork"
-msgstr "ネットワーク"
+msgstr "アートワーク"
 
 #: ../plugins/gtkui/undointegration.c:70
 #, c-format
@@ -2568,23 +2559,20 @@ msgid "Widget \"%s\" is not available"
 msgstr "ウィジェット \"%s\" は利用できません"
 
 #: ../plugins/gtkui/widgets.c:548
-#, fuzzy
 msgid "Change Layout"
-msgstr "更新履歴(_C)"
+msgstr "レイアウトの変更"
 
 #: ../plugins/gtkui/widgets.c:594
 msgid "Apply Layout"
 msgstr ""
 
 #: ../plugins/gtkui/widgets.c:624
-#, fuzzy
 msgid "Replace Widget"
-msgstr "...で置き換える"
+msgstr "ウィジェットの置き換え"
 
 #: ../plugins/gtkui/widgets.c:643
-#, fuzzy
 msgid "Delete Widget"
-msgstr "削除"
+msgstr "ウィジェットの削除"
 
 #: ../plugins/gtkui/widgets.c:672
 msgid "Cut Widget"
@@ -2596,19 +2584,19 @@ msgstr ""
 
 #: ../plugins/gtkui/widgets.c:772
 msgid "Replace with..."
-msgstr "...で置き換える"
+msgstr "置き換え..."
 
 #: ../plugins/gtkui/widgets.c:777
 msgid "Insert..."
-msgstr "...を挿入する"
+msgstr "挿入..."
 
 #: ../plugins/gtkui/widgets.c:801
 msgid "Cut"
-msgstr "カット"
+msgstr "切り取り"
 
 #: ../plugins/gtkui/widgets.c:812
 msgid "Paste"
-msgstr "ペースト"
+msgstr "貼り付け"
 
 #: ../plugins/gtkui/widgets.c:859
 msgid "Parent"
@@ -2632,18 +2620,16 @@ msgid "Voices:"
 msgstr "音声:"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:211
-#, fuzzy
 msgid "Expand Box"
-msgstr "広げる"
+msgstr "ボックスを広げる"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:227
 msgid "Shrink Box"
 msgstr ""
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:235
-#, fuzzy
 msgid "Toggle Homogeneous"
-msgstr "大きさを揃える"
+msgstr "大きさを揃える (切り替え)"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:241
 msgid "Expand Box by 1 Item"
@@ -2658,9 +2644,8 @@ msgid "Homogeneous"
 msgstr "大きさを揃える"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:267
-#, fuzzy
 msgid "Toggle Expand"
-msgstr "広げる"
+msgstr "広げる (切り替え)"
 
 #: ../plugins/gtkui/widgets/w_hvbox.c:279
 msgid "Toggle Fill"
@@ -2675,9 +2660,8 @@ msgid "Fill"
 msgstr "余白を埋める"
 
 #: ../plugins/gtkui/widgets/w_playlist.c:98
-#, fuzzy
 msgid "Toggle Column Headers"
-msgstr "カラムヘッダの表示"
+msgstr "カラムヘッダの表示切り替え"
 
 #: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
@@ -2689,9 +2673,8 @@ msgid "Use custom background color"
 msgstr ""
 
 #: ../plugins/gtkui/widgets/w_scope.c:406
-#, fuzzy
 msgid "Scope Preferences"
-msgstr "設定"
+msgstr "スコープの環境設定"
 
 #: ../plugins/gtkui/widgets/w_scope.c:458
 msgid "Change Oscilloscope Settings"
@@ -2775,9 +2758,8 @@ msgid "Spectrum Analyzer Preferences"
 msgstr ""
 
 #: ../plugins/gtkui/widgets/w_spectrum.c:444
-#, fuzzy
 msgid "Change Spectrum Settings"
-msgstr "タグ書き出しの設定"
+msgstr "スペクトラムの設定の変更"
 
 #: ../plugins/gtkui/widgets/w_spectrum.c:591
 msgid "Discrete Frequencies"
@@ -2918,15 +2900,15 @@ msgstr ""
 
 #: ../plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
-msgstr ""
+msgstr " (一時停止中)"
 
 #: ../plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
-msgstr ""
+msgstr " (停止中)"
 
 #: ../plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
-msgstr ""
+msgstr " (再生中)"
 
 #. NOTE: localizable because of the "d" suffix for days
 #: ../plugins/pltbrowser/pltbrowser.c:189
@@ -3135,18 +3117,18 @@ msgstr "  --stop                再生を停止する\n"
 #: ../src/main.c:148
 #, c-format
 msgid "  --pause               Pause playback\n"
-msgstr "  --pause               ポーズする\n"
+msgstr "  --pause               一時停止する\n"
 
 #: ../src/main.c:149
 #, c-format
 msgid "  --toggle-pause        Toggle pause\n"
-msgstr "  --toggle-pause        ポーズのトグル\n"
+msgstr "  --toggle-pause        一時停止の切り替え\n"
 
 #: ../src/main.c:150
 #, c-format
 msgid ""
 "  --play-pause          Start playback if stopped, toggle pause otherwise\n"
-msgstr "  --play-pause          停止中なら再生開始し、でなければポーズします\n"
+msgstr "  --play-pause          停止中なら再生を開始し、それ以外は一時停止を切り替えます\n"
 
 #: ../src/main.c:151
 #, c-format
@@ -3569,7 +3551,7 @@ msgstr ""
 #: ../translation/plugins.c:80
 #, no-c-format
 msgid "File"
-msgstr ""
+msgstr "ファイル"
 
 #: ../translation/plugins.c:82
 #, no-c-format
@@ -3776,12 +3758,12 @@ msgstr ""
 #: ../translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
-msgstr ""
+msgstr "すべて選択解除"
 
 #: ../translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
-msgstr ""
+msgstr "すべて選択"
 
 #: ../translation/plugins.c:187
 #, no-c-format
@@ -3946,7 +3928,7 @@ msgstr ""
 #: ../translation/plugins.c:263
 #, no-c-format
 msgid "Find"
-msgstr ""
+msgstr "検索"
 
 #: ../translation/plugins.c:265
 #, no-c-format
@@ -3994,14 +3976,14 @@ msgid "Disable seekbar overlay text"
 msgstr ""
 
 #: ../translation/plugins.c:287
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "Show album art in media library"
-msgstr "アルバムアート を表示する"
+msgstr "メディアライブラリにアルバムアートを表示する"
 
 #: ../translation/plugins.c:289
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "Folders"
-msgstr "エンコーダ"
+msgstr "フォルダ"
 
 #: ../translation/plugins.c:293
 #, no-c-format
@@ -4042,7 +4024,7 @@ msgstr "Scrobble URL"
 #: ../translation/plugins.c:308
 #, no-c-format
 msgid "Prefer Album Artist over Artist field"
-msgstr "アーティストのフィールドよりアルバムのアーティストを優先する"
+msgstr "アーティストのフィールドよりアルバムアーティストを優先する"
 
 #: ../translation/plugins.c:310
 #, no-c-format
@@ -4126,9 +4108,9 @@ msgstr "デバイスファイル"
 
 #. plugins/pltbrowser/pltbrowser.c
 #: ../translation/plugins.c:349
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "Close playlists with middle mouse button in the Playlist Browser"
-msgstr "プレイリストをマウスの中ボタンで閉じる"
+msgstr "プレイリストブラウザでプレイリストをマウスの中ボタンで閉じる"
 
 #: ../translation/plugins.c:351
 #, no-c-format
@@ -4250,7 +4232,7 @@ msgstr ""
 #: ../translation/plugins.c:404
 #, no-c-format
 msgid "Preamp"
-msgstr ""
+msgstr "プリアンプ"
 
 #: ../translation/plugins.c:406
 #, no-c-format
@@ -4333,12 +4315,12 @@ msgstr ""
 #: ../translation/plugins.c:439
 #, no-c-format
 msgid "Temporary file"
-msgstr ""
+msgstr "一時ファイル"
 
 #: ../translation/plugins.c:441
 #, no-c-format
 msgid "Source file"
-msgstr ""
+msgstr "元のファイル"
 
 #: ../translation/plugins.c:445
 #, no-c-format
@@ -4499,42 +4481,42 @@ msgstr ""
 #: ../translation/plugins.c:510
 #, no-c-format
 msgid "Sort by Date"
-msgstr ""
+msgstr "日付で並べ替え"
 
 #: ../translation/plugins.c:512
 #, no-c-format
 msgid "Sort by Artist"
-msgstr ""
+msgstr "アーティストで並べ替え"
 
 #: ../translation/plugins.c:514
 #, no-c-format
 msgid "Sort by Album"
-msgstr ""
+msgstr "アルバムで並べ替え"
 
 #: ../translation/plugins.c:516
 #, no-c-format
 msgid "Sort by Track Number"
-msgstr ""
+msgstr "トラック番号で並べ替え"
 
 #: ../translation/plugins.c:518
 #, no-c-format
 msgid "Sort by Title"
-msgstr ""
+msgstr "タイトルで並べ替え"
 
 #: ../translation/plugins.c:520
 #, no-c-format
 msgid "Invert Selection"
-msgstr ""
+msgstr "選択の反転"
 
 #: ../translation/plugins.c:522
 #, no-c-format
 msgid "Clear Playlist"
-msgstr ""
+msgstr "プレイリストのクリア"
 
 #: ../translation/plugins.c:526
 #, no-c-format
 msgid "Add to Playback Queue"
-msgstr ""
+msgstr "再生キューに追加"
 
 #: ../translation/plugins.c:528
 #, no-c-format
@@ -4569,7 +4551,7 @@ msgstr ""
 #: ../translation/plugins.c:548
 #, no-c-format
 msgid "Toggle Pause"
-msgstr ""
+msgstr "一時停止の切り替え"
 
 #: ../translation/plugins.c:550
 #, no-c-format
@@ -4634,12 +4616,12 @@ msgstr ""
 #: ../translation/plugins.c:576
 #, no-c-format
 msgid "Volume Up"
-msgstr ""
+msgstr "音量を上げる"
 
 #: ../translation/plugins.c:578
 #, no-c-format
 msgid "Volume Down"
-msgstr ""
+msgstr "音量を下げる"
 
 #: ../translation/plugins.c:580
 #, no-c-format
