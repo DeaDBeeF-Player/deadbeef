@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:29+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Roony Alvarez <legion1978@gmail.com>, 2013\n"
 "Language-Team: Spanish (http://app.transifex.com/deadbeef-player/deadbeef-"
@@ -655,7 +655,7 @@ msgid "Custom"
 msgstr "Personalizar"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
-#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:699
+#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:700
 #: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
@@ -2725,85 +2725,85 @@ msgstr "Rellenar"
 msgid "Toggle Column Headers"
 msgstr "Alternar los títulos de las columnas"
 
-#: ../plugins/gtkui/widgets/w_scope.c:402
+#: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
 msgstr "Usar un color personalizado"
 
-#: ../plugins/gtkui/widgets/w_scope.c:403
+#: ../plugins/gtkui/widgets/w_scope.c:404
 #: ../plugins/gtkui/widgets/w_spectrum.c:382
 msgid "Use custom background color"
 msgstr "Usar un color de fondo personalizado"
 
-#: ../plugins/gtkui/widgets/w_scope.c:405
+#: ../plugins/gtkui/widgets/w_scope.c:406
 msgid "Scope Preferences"
 msgstr "Preferencias del osciloscopio"
 
-#: ../plugins/gtkui/widgets/w_scope.c:457
+#: ../plugins/gtkui/widgets/w_scope.c:458
 msgid "Change Oscilloscope Settings"
 msgstr "Cambiar las preferencias del osciloscopio"
 
-#: ../plugins/gtkui/widgets/w_scope.c:638
+#: ../plugins/gtkui/widgets/w_scope.c:639
 #: ../plugins/gtkui/widgets/w_spectrum.c:586
 msgid "Rendering Mode"
 msgstr "Modo de renderizado"
 
-#: ../plugins/gtkui/widgets/w_scope.c:643
+#: ../plugins/gtkui/widgets/w_scope.c:644
 msgid "Multichannel"
 msgstr "Multicanal"
 
-#: ../plugins/gtkui/widgets/w_scope.c:646 ../src/playlist.c:3582
+#: ../plugins/gtkui/widgets/w_scope.c:647 ../src/playlist.c:3582
 msgid "Mono"
 msgstr "Monoaural"
 
-#: ../plugins/gtkui/widgets/w_scope.c:652
+#: ../plugins/gtkui/widgets/w_scope.c:653
 msgid "Scale"
 msgstr "Escala"
 
-#: ../plugins/gtkui/widgets/w_scope.c:657 ../translation/plugins.c:401
+#: ../plugins/gtkui/widgets/w_scope.c:658 ../translation/plugins.c:401
 #, no-c-format
 msgid "Auto"
 msgstr "Automático"
 
-#: ../plugins/gtkui/widgets/w_scope.c:659 ../translation/plugins.c:98
+#: ../plugins/gtkui/widgets/w_scope.c:660 ../translation/plugins.c:98
 #, no-c-format
 msgid "1x"
 msgstr "1x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:661 ../translation/plugins.c:100
+#: ../plugins/gtkui/widgets/w_scope.c:662 ../translation/plugins.c:100
 #, no-c-format
 msgid "2x"
 msgstr "2x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:663
+#: ../plugins/gtkui/widgets/w_scope.c:664
 msgid "3x"
 msgstr "3x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:665 ../translation/plugins.c:102
+#: ../plugins/gtkui/widgets/w_scope.c:666 ../translation/plugins.c:102
 #, no-c-format
 msgid "4x"
 msgstr "4x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:674
+#: ../plugins/gtkui/widgets/w_scope.c:675
 msgid "Fragment Duration"
 msgstr "Duración del fragmento"
 
-#: ../plugins/gtkui/widgets/w_scope.c:679
+#: ../plugins/gtkui/widgets/w_scope.c:680
 msgid "50 ms"
 msgstr "50 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:681
+#: ../plugins/gtkui/widgets/w_scope.c:682
 msgid "100 ms"
 msgstr "100 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:683
+#: ../plugins/gtkui/widgets/w_scope.c:684
 msgid "200 ms"
 msgstr "200 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:685
+#: ../plugins/gtkui/widgets/w_scope.c:686
 msgid "300 ms"
 msgstr "300 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:687
+#: ../plugins/gtkui/widgets/w_scope.c:688
 msgid "500 ms"
 msgstr "500 ms"
 
@@ -3156,213 +3156,215 @@ msgstr "Uso: deadbeef [opciones] [--] [archivo(s)]\n"
 msgid "Options:\n"
 msgstr "Opciones:\n"
 
-#: ../src/main.c:142
-#, c-format
-msgid "   --help  or  -h     Print help (this message) and exit\n"
-msgstr "   --help  o  -h      Mostrar la ayuda (este mensaje) y salir\n"
-
 #: ../src/main.c:143
 #, c-format
-msgid "   --quit             Quit player\n"
-msgstr "   --quit             Salir del reproductor\n"
+msgid "  --help, -h            Print help (this message) and exit\n"
+msgstr "  --help, -h            Mostrar la ayuda (este mensaje) y salir\n"
 
 #: ../src/main.c:144
 #, c-format
-msgid "   --version          Print version info and exit\n"
-msgstr "   --version          Mostrar la versión y salir\n"
+msgid "  --quit                Quit player\n"
+msgstr "  --quit                Salir del reproductor\n"
 
 #: ../src/main.c:145
 #, c-format
-msgid "   --play             Start playback\n"
-msgstr "   --play             Iniciar la reproducción\n"
+msgid "  --version             Print version info and exit\n"
+msgstr "  --version             Mostrar la versión y salir\n"
 
 #: ../src/main.c:146
 #, c-format
-msgid "   --stop             Stop playback\n"
-msgstr "   --stop             Parar la reproducción\n"
+msgid "  --play                Start playback\n"
+msgstr "  --play                Iniciar la reproducción\n"
 
 #: ../src/main.c:147
 #, c-format
-msgid "   --pause            Pause playback\n"
-msgstr "   --pause            Pausar la reproducción\n"
+msgid "  --stop                Stop playback\n"
+msgstr "  --stop                Parar la reproducción\n"
 
 #: ../src/main.c:148
 #, c-format
-msgid "   --toggle-pause     Toggle pause\n"
-msgstr "   --toggle-pause     Pausar o reanudar\n"
+msgid "  --pause               Pause playback\n"
+msgstr "  --pause               Pausar la reproducción\n"
 
 #: ../src/main.c:149
 #, c-format
-msgid ""
-"   --play-pause       Start playback if stopped, toggle pause otherwise\n"
-msgstr ""
-"   --play-pause       Iniciar la reproducción si está detenida, pausar en "
-"caso contrario\n"
+msgid "  --toggle-pause        Toggle pause\n"
+msgstr "  --toggle-pause        Pausar o reanudar\n"
 
 #: ../src/main.c:150
 #, c-format
-msgid "   --next             Next song in playlist\n"
-msgstr "   --next             Pista siguiente de la lista de reproducción\n"
+msgid ""
+"  --play-pause          Start playback if stopped, toggle pause otherwise\n"
+msgstr ""
+"  --play-pause          Iniciar la reproducción si está detenida, pausar en "
+"caso contrario\n"
 
 #: ../src/main.c:151
 #, c-format
-msgid "   --prev             Previous song in playlist\n"
-msgstr "   --prev             Pista anterior de la lista de reproducción \n"
+msgid "  --next                Next song in playlist\n"
+msgstr "  --next                Pista siguiente de la lista de reproducción\n"
 
 #: ../src/main.c:152
 #, c-format
-msgid "   --random           Random song in playlist\n"
-msgstr "   --random           Canción al azar de la lista de reproducción\n"
+msgid "  --prev                Previous song in playlist\n"
+msgstr "  --prev                Pista anterior de la lista de reproducción\n"
 
 #: ../src/main.c:153
 #, c-format
-msgid "   --queue            Append file(s) to existing playlist\n"
-msgstr "   --queue            Añadir archivo(s) a la lista de reproducción\n"
+msgid "  --random              Random song in playlist\n"
+msgstr "  --random              Canción al azar de la lista de reproducción\n"
 
 #: ../src/main.c:154
 #, c-format
-msgid ""
-"   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr ""
-"   --gui PLUGIN       Indica qué plugin de interfaz usar, el predeterminado "
-"es \"GTK3\"\n"
+msgid "  --queue               Append file(s) to existing playlist\n"
+msgstr "  --queue               Añadir archivo(s) a la lista de reproducción\n"
 
 #: ../src/main.c:155
 #, c-format
-msgid "   --nowplaying FMT   Print formatted track name to stdout\n"
+msgid ""
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
-"   --nowplaying FMT   Envía por la salida estándar el nombre formateado de "
+"  --gui PLUGIN          Indica qué plugin de interfaz usar, el "
+"predeterminado es \"GTK3\"\n"
+
+#: ../src/main.c:156
+#, c-format
+msgid "  --nowplaying FMT      Print formatted track name to stdout\n"
+msgstr ""
+"  --nowplaying FMT      Envía por la salida estándar el nombre formateado de "
 "la pista\n"
 
-#: ../src/main.c:158
+#: ../src/main.c:159
 #, c-format
 msgid ""
-"                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
 msgstr ""
-"                      FMT %%-sintaxis:  a: Artista, t: Título, b: Álbum,\n"
-"                      l: Duración, n: Pista, y: Año, c: Comentario,\n"
-"                      r: Copyright, e: Tiempo restante\n"
+"                        FMT %%-sintaxis:  a: Artista, t: Título, b: Álbum,\n"
+"                        l: Duración, n: Pista, y: Año, c: Comentario,\n"
+"                        r: Copyright, e: Tiempo restante\n"
 
-#: ../src/main.c:161
+#: ../src/main.c:162
 #, c-format
 msgid ""
-"                      example: --nowplaying \"%%a - %%t\" should print "
+"                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
-"                      ejemplo: --nowplaying «%%a - %%t» mostraría «artista - "
-"título»\n"
+"                        ejemplo: --nowplaying «%%a - %%t» mostraría «artista "
+"- título»\n"
 
-#: ../src/main.c:164
+#: ../src/main.c:165
 #, c-format
-msgid "                      for more info, see %s\n"
-msgstr "                      más información en %s\n"
+msgid "                        for more info, see %s\n"
+msgstr "                        más información en %s\n"
 
-#: ../src/main.c:166
+#: ../src/main.c:167
 #, c-format
-msgid "                      NOTE: --nowplaying is deprecated.\n"
-msgstr "                      NOTA:  --nowplaying está considerada obsoleta.\n"
+msgid "                        NOTE: --nowplaying is deprecated.\n"
+msgstr ""
+"                        NOTA:  --nowplaying está considerada obsoleta.\n"
 
-#: ../src/main.c:169
+#: ../src/main.c:170
 #, c-format
 msgid ""
-"   --nowplaying-tf FMT  Print formatted track name to stdout, using the new "
+"  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
 msgstr ""
-"   --nowplaying-tf FMT  Envía por la salida estándar el nombre formateado de "
+"  --nowplaying-tf FMT   Envía por la salida estándar el nombre formateado de "
 "la pista,\n"
-"                      usando el formato de título nuevo\n"
+"                        usando el formato de título nuevo\n"
 
-#: ../src/main.c:172
+#: ../src/main.c:173
 #, c-format
 msgid ""
-"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
-"wiki/Title-formatting-2.0\n"
-msgstr ""
-"                      Sintaxis FMT: http://github.com/DeaDBeeF-Player/"
+"                        FMT syntax: http://github.com/DeaDBeeF-Player/"
 "deadbeef/wiki/Title-formatting-2.0\n"
-
-#: ../src/main.c:175
-#, c-format
-msgid ""
-"                      example: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"should print \"artist - title\"\n"
 msgstr ""
-"                      ejemplo: --nowplaying-tf «%%artist%% - %%title%%» "
-"mostraría «artista - título»\n"
+"                        Sintaxis FMT: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 
 #: ../src/main.c:176
 #, c-format
-msgid "   --volume [NUM]     Print or set deadbeef volume level.\n"
-msgstr "--volume NUM       Muestra o configura el volumen.\n"
-
-#: ../src/main.c:179
-#, c-format
 msgid ""
-"                      The NUM parameter can be specified in percents "
-"(absolute value or increment/decrement)\n"
+"                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"should print \"artist - title\"\n"
 msgstr ""
-"                      El parámetro NUM puede especificarse en porcentaje "
-"(valor absoluto o incremento/reducción)\n"
+"                        ejemplo: --nowplaying-tf «%%artist%% - %%title%%» "
+"mostraría «artista - título»\n"
+
+#: ../src/main.c:177
+#, c-format
+msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
+msgstr "  --volume [NUM]        Muestra o configura el volumen.\n"
 
 #: ../src/main.c:180
 #, c-format
-msgid "                      or in dB [-50, 0] (if with suffix).\n"
-msgstr "                     o en dB [-50, 0] (si es con sufijo).\n"
+msgid ""
+"                        The NUM parameter can be specified in percents "
+"(absolute value or increment/decrement)\n"
+msgstr ""
+"                        El parámetro NUM puede especificarse en porcentaje "
+"(valor absoluto o incremento/reducción)\n"
 
 #: ../src/main.c:181
 #, c-format
+msgid "                        or in dB [-50, 0] (if with suffix).\n"
+msgstr "                        o en dB [-50, 0] (si es con sufijo).\n"
+
+#: ../src/main.c:182
+#, c-format
 msgid ""
-"                      Examples: --volume 80, --volume +10, --volume -5 or --"
-"volume -20dB\n"
+"                        Examples: --volume 80, --volume +10, --volume -5 or "
+"--volume -20dB\n"
 msgstr ""
-"                     Ejemplos: --volume 80, --volume +10, --volume -5 o --"
+"                        Ejemplos: --volume 80, --volume +10, --volume -5 o --"
 "volume -20dB\n"
 
 #: ../src/main.c:183
 #, c-format
-msgid "   --actions          List all available actions.\n"
-msgstr "   --actions          Listar todas las acciones disponibles.\n"
+msgid "  --actions             List all available actions.\n"
+msgstr "  --actions             Listar todas las acciones disponibles.\n"
+
+#: ../src/main.c:184
+#, c-format
+msgid "  --perform-action=ACT  Perform an action.\n"
+msgstr "  --perform-action=ACT  Ejecutar una acción.\n"
 
 #: ../src/main.c:185
 #, c-format
-msgid "   --perform-action   Perform an action.\n"
-msgstr "   --perform-action   Ejecutar una acción.\n"
+msgid "                        Example: --perform-action=skip_to_next_album.\n"
+msgstr ""
+"                        Ejemplo: --perform-action=skip_to_next_album.\n"
 
-#: ../src/main.c:186
-#, c-format
-msgid "                      Example: --perform-action=skip_to_next_album.\n"
-msgstr "                      Ejemplo: --perform-action=skip_to_next_album.\n"
-
-#: ../src/main.c:190
+#: ../src/main.c:188
 #, c-format
 msgid ""
-"   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to "
+"  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
-" --plugin=[PLUG] Enviar comandos a un plugin específico. Utilice PLUG=main "
+"  --plugin=[PLUG]       comandos a un plugin específico. Utilice PLUG=main "
 "para enviar comandos al propio deadbeef.\n"
 
-#: ../src/main.c:191
+#: ../src/main.c:189
 #, c-format
 msgid ""
-"                      To get plugin-specific commands use --plugin=[PLUG] --"
-"help\n"
+"                        To get plugin-specific commands use --plugin=[PLUG] "
+"--help\n"
 msgstr ""
-"                      Para obtener los comandos específicos del plugin, "
+"                        Para obtener los comandos específicos del plugin, "
 "utilice --plugin=[PLUG] --help\n"
 
-#: ../src/main.c:194
+#: ../src/main.c:192
 #, c-format
 msgid ""
-"   --plugin-list      List all available plugins including indication for "
+"  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
-"   --plugin-list      Lista de todos los plugins disponibles, incluyendo la "
-"indicación de los plugins que soportan comandos.\n"
+"  --plugin-list         Lista de todos los plugins disponibles, incluyendo "
+"la indicación de los plugins que soportan comandos.\n"
 
-#: ../src/main.c:495
+#: ../src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
 msgstr "No se ha podido ejecutar la acción \"%s\"\n"

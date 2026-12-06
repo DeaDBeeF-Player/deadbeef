@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:29+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Baurzhan Muftakhidinov <baurthefirst@gmail.com>, "
 "2010,2013-2014,2016\n"
@@ -631,7 +631,7 @@ msgid "Custom"
 msgstr "Таңдауыңызша"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
-#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:699
+#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:700
 #: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
@@ -2717,88 +2717,88 @@ msgstr "Толтыру"
 msgid "Toggle Column Headers"
 msgstr "Бағандар атауларын көрсету"
 
-#: ../plugins/gtkui/widgets/w_scope.c:402
+#: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:403
+#: ../plugins/gtkui/widgets/w_scope.c:404
 #: ../plugins/gtkui/widgets/w_spectrum.c:382
 #, fuzzy
 msgid "Use custom background color"
 msgstr "Визуализацияның жеке фон түсі"
 
-#: ../plugins/gtkui/widgets/w_scope.c:405
+#: ../plugins/gtkui/widgets/w_scope.c:406
 #, fuzzy
 msgid "Scope Preferences"
 msgstr "DSP баптаулары"
 
-#: ../plugins/gtkui/widgets/w_scope.c:457
+#: ../plugins/gtkui/widgets/w_scope.c:458
 #, fuzzy
 msgid "Change Oscilloscope Settings"
 msgstr "Осциллограф"
 
-#: ../plugins/gtkui/widgets/w_scope.c:638
+#: ../plugins/gtkui/widgets/w_scope.c:639
 #: ../plugins/gtkui/widgets/w_spectrum.c:586
 msgid "Rendering Mode"
 msgstr "Рендеринг режимі"
 
-#: ../plugins/gtkui/widgets/w_scope.c:643
+#: ../plugins/gtkui/widgets/w_scope.c:644
 msgid "Multichannel"
 msgstr "Көп арналы"
 
-#: ../plugins/gtkui/widgets/w_scope.c:646 ../src/playlist.c:3582
+#: ../plugins/gtkui/widgets/w_scope.c:647 ../src/playlist.c:3582
 msgid "Mono"
 msgstr "Моно"
 
-#: ../plugins/gtkui/widgets/w_scope.c:652
+#: ../plugins/gtkui/widgets/w_scope.c:653
 msgid "Scale"
 msgstr "Масштаб"
 
-#: ../plugins/gtkui/widgets/w_scope.c:657 ../translation/plugins.c:401
+#: ../plugins/gtkui/widgets/w_scope.c:658 ../translation/plugins.c:401
 #, no-c-format
 msgid "Auto"
 msgstr "Авто"
 
-#: ../plugins/gtkui/widgets/w_scope.c:659 ../translation/plugins.c:98
+#: ../plugins/gtkui/widgets/w_scope.c:660 ../translation/plugins.c:98
 #, no-c-format
 msgid "1x"
 msgstr "1x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:661 ../translation/plugins.c:100
+#: ../plugins/gtkui/widgets/w_scope.c:662 ../translation/plugins.c:100
 #, no-c-format
 msgid "2x"
 msgstr "2x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:663
+#: ../plugins/gtkui/widgets/w_scope.c:664
 msgid "3x"
 msgstr "3x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:665 ../translation/plugins.c:102
+#: ../plugins/gtkui/widgets/w_scope.c:666 ../translation/plugins.c:102
 #, no-c-format
 msgid "4x"
 msgstr "4x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:674
+#: ../plugins/gtkui/widgets/w_scope.c:675
 msgid "Fragment Duration"
 msgstr "Фрагмент ұзақтығы"
 
-#: ../plugins/gtkui/widgets/w_scope.c:679
+#: ../plugins/gtkui/widgets/w_scope.c:680
 msgid "50 ms"
 msgstr "50 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:681
+#: ../plugins/gtkui/widgets/w_scope.c:682
 msgid "100 ms"
 msgstr "100 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:683
+#: ../plugins/gtkui/widgets/w_scope.c:684
 msgid "200 ms"
 msgstr "200 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:685
+#: ../plugins/gtkui/widgets/w_scope.c:686
 msgid "300 ms"
 msgstr "300 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:687
+#: ../plugins/gtkui/widgets/w_scope.c:688
 msgid "500 ms"
 msgstr "500 мс"
 
@@ -3153,209 +3153,210 @@ msgstr "Қолданылуы: deadbeef [опциялар] [файл(дар)]\n"
 msgid "Options:\n"
 msgstr "Опциялары:\n"
 
-#: ../src/main.c:142
-#, c-format
-msgid "   --help  or  -h     Print help (this message) and exit\n"
-msgstr "   --help  не  -h     Көмек ақпаратын (осы) шығару мен шығу\n"
-
 #: ../src/main.c:143
 #, c-format
-msgid "   --quit             Quit player\n"
-msgstr "   --quit             Плеерді жабу\n"
+msgid "  --help, -h            Print help (this message) and exit\n"
+msgstr "  --help, -h            Көмек ақпаратын (осы) шығару мен шығу\n"
 
 #: ../src/main.c:144
 #, c-format
-msgid "   --version          Print version info and exit\n"
-msgstr "   --version          Нұсқа ақпаратын шығару мен шығу\n"
+msgid "  --quit                Quit player\n"
+msgstr "  --quit                Плеерді жабу\n"
 
 #: ../src/main.c:145
 #, c-format
-msgid "   --play             Start playback\n"
-msgstr "   --play             Ойнатуды бастау\n"
+msgid "  --version             Print version info and exit\n"
+msgstr "  --version             Нұсқа ақпаратын шығару мен шығу\n"
 
 #: ../src/main.c:146
 #, c-format
-msgid "   --stop             Stop playback\n"
-msgstr "   --stop             Ойнатуды тоқтату\n"
+msgid "  --play                Start playback\n"
+msgstr "  --play                Ойнатуды бастау\n"
 
 #: ../src/main.c:147
 #, c-format
-msgid "   --pause            Pause playback\n"
-msgstr "   --pause            Ойнатуды аялдату\n"
+msgid "  --stop                Stop playback\n"
+msgstr "  --stop                Ойнатуды тоқтату\n"
 
 #: ../src/main.c:148
 #, c-format
-msgid "   --toggle-pause     Toggle pause\n"
-msgstr "   --toggle-pause     Паузаны ауыстыру\n"
+msgid "  --pause               Pause playback\n"
+msgstr "  --pause               Ойнатуды аялдату\n"
 
 #: ../src/main.c:149
 #, c-format
-msgid ""
-"   --play-pause       Start playback if stopped, toggle pause otherwise\n"
-msgstr ""
-"   --play-pause       Тоқтатылған болса, ойнату, болмаса, паузаны ауыстыру\n"
+msgid "  --toggle-pause        Toggle pause\n"
+msgstr "  --toggle-pause        Паузаны ауыстыру\n"
 
 #: ../src/main.c:150
 #, c-format
-msgid "   --next             Next song in playlist\n"
-msgstr "   --next             Ойнату тізіміндегі келесі трек\n"
+msgid ""
+"  --play-pause          Start playback if stopped, toggle pause otherwise\n"
+msgstr ""
+"  --play-pause          Тоқтатылған болса, ойнату, болмаса, паузаны "
+"ауыстыру\n"
 
 #: ../src/main.c:151
 #, c-format
-msgid "   --prev             Previous song in playlist\n"
-msgstr "   --prev             Ойнату тізіміндегі алдыңғы трек\n"
+msgid "  --next                Next song in playlist\n"
+msgstr "  --next                Ойнату тізіміндегі келесі трек\n"
 
 #: ../src/main.c:152
 #, c-format
-msgid "   --random           Random song in playlist\n"
-msgstr "   --random           Ойнату тізіміндегі кездейсоқ трек\n"
+msgid "  --prev                Previous song in playlist\n"
+msgstr "  --prev                Ойнату тізіміндегі алдыңғы трек\n"
 
 #: ../src/main.c:153
 #, c-format
-msgid "   --queue            Append file(s) to existing playlist\n"
-msgstr "   --queue            Файл(дар)ды бар ойнату тізіміне қосу\n"
+msgid "  --random              Random song in playlist\n"
+msgstr "  --random              Ойнату тізіміндегі кездейсоқ трек\n"
 
 #: ../src/main.c:154
 #, c-format
-msgid ""
-"   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr ""
-"   --gui PLUGIN       Қай GUI плагині қолданылатынын айтады, бастапқысы — "
-"«GTK3»\n"
+msgid "  --queue               Append file(s) to existing playlist\n"
+msgstr "  --queue               Файл(дар)ды бар ойнату тізіміне қосу\n"
 
 #: ../src/main.c:155
 #, c-format
-msgid "   --nowplaying FMT   Print formatted track name to stdout\n"
-msgstr "   --nowplaying ПШМ   Шығысқа пішімделген трек атын шығару\n"
-
-#: ../src/main.c:158
-#, c-format
 msgid ""
-"                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
-"                      Пішімі %% синтаксисі: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"  --gui PLUGIN          Қай GUI плагині қолданылатынын айтады, бастапқысы — "
+"«GTK3»\n"
 
-#: ../src/main.c:161
+#: ../src/main.c:156
+#, c-format
+msgid "  --nowplaying FMT      Print formatted track name to stdout\n"
+msgstr "  --nowplaying FMT      Шығысқа пішімделген трек атын шығару\n"
+
+#: ../src/main.c:159
 #, c-format
 msgid ""
-"                      example: --nowplaying \"%%a - %%t\" should print "
+"                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
+msgstr ""
+"                        Пішімі %% синтаксисі: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
+
+#: ../src/main.c:162
+#, c-format
+msgid ""
+"                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
-"                      мысалы: --nowplaying \"%%a - %%t\" келесідей шығаруы "
+"                        мысалы: --nowplaying \"%%a - %%t\" келесідей шығаруы "
 "керек: \"орындаушы - атауы\"\n"
 
-#: ../src/main.c:164
+#: ../src/main.c:165
 #, c-format
-msgid "                      for more info, see %s\n"
-msgstr "                      көбірек білу үшін, %s қараңыз\n"
+msgid "                        for more info, see %s\n"
+msgstr "                        көбірек білу үшін, %s қараңыз\n"
 
-#: ../src/main.c:166
+#: ../src/main.c:167
 #, c-format
-msgid "                      NOTE: --nowplaying is deprecated.\n"
-msgstr "                      ЕСКЕРТПЕ: --nowplaying ескірген.\n"
+msgid "                        NOTE: --nowplaying is deprecated.\n"
+msgstr "                        ЕСКЕРТПЕ: --nowplaying ескірген.\n"
 
-#: ../src/main.c:169
+#: ../src/main.c:170
 #, c-format
 msgid ""
-"   --nowplaying-tf FMT  Print formatted track name to stdout, using the new "
+"  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
 msgstr ""
-"   --nowplaying-tf FMT  Жаңа атау пішімін қолданып, пішімделген трек атын "
+"  --nowplaying-tf FMT   Жаңа атау пішімін қолданып, пішімделген трек атын "
 "stdout-қа шығару\n"
 
-#: ../src/main.c:172
+#: ../src/main.c:173
 #, c-format
 msgid ""
-"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
-"wiki/Title-formatting-2.0\n"
-msgstr ""
-"                      FMT синтаксисі: http://github.com/DeaDBeeF-Player/"
+"                        FMT syntax: http://github.com/DeaDBeeF-Player/"
 "deadbeef/wiki/Title-formatting-2.0\n"
-
-#: ../src/main.c:175
-#, c-format
-msgid ""
-"                      example: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"should print \"artist - title\"\n"
 msgstr ""
-"                      мысалы: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"келесідей шығаруы керек: \"орындаушы - атауы\"\n"
+"                        FMT синтаксисі: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 
 #: ../src/main.c:176
 #, c-format
-msgid "   --volume [NUM]     Print or set deadbeef volume level.\n"
-msgstr "   --volume [NUM]     DeaDBeeF дыбыс деңгейін шығару немесе орнату.\n"
-
-#: ../src/main.c:179
-#, c-format
 msgid ""
-"                      The NUM parameter can be specified in percents "
-"(absolute value or increment/decrement)\n"
+"                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"should print \"artist - title\"\n"
 msgstr ""
-"                      NUM параметрі пайызбен көрсетілуі мүмкін (абсолютті "
-"мән немесе өсім/кему)\n"
+"                        мысалы: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"келесідей шығаруы керек: \"орындаушы - атауы\"\n"
+
+#: ../src/main.c:177
+#, c-format
+msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
+msgstr ""
+"  --volume [NUM]        DeaDBeeF дыбыс деңгейін шығару немесе орнату.\n"
 
 #: ../src/main.c:180
 #, c-format
-msgid "                      or in dB [-50, 0] (if with suffix).\n"
-msgstr "                      немесе дБ түрінде [-50, 0] (суффикспен болса).\n"
+msgid ""
+"                        The NUM parameter can be specified in percents "
+"(absolute value or increment/decrement)\n"
+msgstr ""
+"                        NUM параметрі пайызбен көрсетілуі мүмкін (абсолютті "
+"мән немесе өсім/кему)\n"
 
 #: ../src/main.c:181
 #, c-format
-msgid ""
-"                      Examples: --volume 80, --volume +10, --volume -5 or --"
-"volume -20dB\n"
+msgid "                        or in dB [-50, 0] (if with suffix).\n"
 msgstr ""
-"                      Мысалдар: --volume 80, --volume +10, --volume -5 "
+"                        немесе дБ түрінде [-50, 0] (суффикспен болса).\n"
+
+#: ../src/main.c:182
+#, c-format
+msgid ""
+"                        Examples: --volume 80, --volume +10, --volume -5 or "
+"--volume -20dB\n"
+msgstr ""
+"                        Мысалдар: --volume 80, --volume +10, --volume -5 "
 "немесе --volume -20dB\n"
 
 #: ../src/main.c:183
 #, c-format
-msgid "   --actions          List all available actions.\n"
+msgid "  --actions             List all available actions.\n"
+msgstr ""
+
+#: ../src/main.c:184
+#, c-format
+msgid "  --perform-action=ACT  Perform an action.\n"
 msgstr ""
 
 #: ../src/main.c:185
 #, c-format
-msgid "   --perform-action   Perform an action.\n"
+msgid "                        Example: --perform-action=skip_to_next_album.\n"
 msgstr ""
 
-#: ../src/main.c:186
-#, c-format
-msgid "                      Example: --perform-action=skip_to_next_album.\n"
-msgstr ""
-
-#: ../src/main.c:190
+#: ../src/main.c:188
 #, c-format
 msgid ""
-"   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to "
+"  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
-"   --plugin=[PLUG]    Белгілі бір плагинге командалар жіберу. DeaDBeeF-тің "
+"  --plugin=[PLUG]       Белгілі бір плагинге командалар жіберу. DeaDBeeF-тің "
 "өзіне команда жіберу үшін PLUG=main қолданыңыз.\n"
 
-#: ../src/main.c:191
-#, fuzzy, c-format
-msgid ""
-"                      To get plugin-specific commands use --plugin=[PLUG] --"
-"help\n"
-msgstr ""
-"                      Плагинге тән командаларды алу үшін --plugin=[PLUG] --"
-"help қолданыңыз\n"
-
-#: ../src/main.c:194
+#: ../src/main.c:189
 #, c-format
 msgid ""
-"   --plugin-list      List all available plugins including indication for "
+"                        To get plugin-specific commands use --plugin=[PLUG] "
+"--help\n"
+msgstr ""
+
+#: ../src/main.c:192
+#, c-format
+msgid ""
+"  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
-"   --plugin-list      Қолжетімді барлық плагиндерді, соның ішінде "
+"  --plugin-list         Қолжетімді барлық плагиндерді, соның ішінде "
 "командаларды қолдайтындарын көрсету.\n"
 
-#: ../src/main.c:495
+#: ../src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
 msgstr ""

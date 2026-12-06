@@ -23,7 +23,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:29+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Viačasłaŭ <viachaslavic@outlook.com>, 2024-2025\n"
 "Language-Team: Belarusian (http://app.transifex.com/deadbeef-player/deadbeef-"
@@ -648,7 +648,7 @@ msgid "Custom"
 msgstr "Уласна"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
-#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:699
+#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:700
 #: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
@@ -2736,88 +2736,88 @@ msgstr "Запоўніць"
 msgid "Toggle Column Headers"
 msgstr "Паказваць загалоўкі слупкоў"
 
-#: ../plugins/gtkui/widgets/w_scope.c:402
+#: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:403
+#: ../plugins/gtkui/widgets/w_scope.c:404
 #: ../plugins/gtkui/widgets/w_spectrum.c:382
 #, fuzzy
 msgid "Use custom background color"
 msgstr "Уласны колер фону візуалізацыі"
 
-#: ../plugins/gtkui/widgets/w_scope.c:405
+#: ../plugins/gtkui/widgets/w_scope.c:406
 #, fuzzy
 msgid "Scope Preferences"
 msgstr "Парамэтры"
 
-#: ../plugins/gtkui/widgets/w_scope.c:457
+#: ../plugins/gtkui/widgets/w_scope.c:458
 #, fuzzy
 msgid "Change Oscilloscope Settings"
 msgstr "Асцылёграф"
 
-#: ../plugins/gtkui/widgets/w_scope.c:638
+#: ../plugins/gtkui/widgets/w_scope.c:639
 #: ../plugins/gtkui/widgets/w_spectrum.c:586
 msgid "Rendering Mode"
 msgstr "Рэжым адмалёўкі"
 
-#: ../plugins/gtkui/widgets/w_scope.c:643
+#: ../plugins/gtkui/widgets/w_scope.c:644
 msgid "Multichannel"
 msgstr "Шматканальны"
 
-#: ../plugins/gtkui/widgets/w_scope.c:646 ../src/playlist.c:3582
+#: ../plugins/gtkui/widgets/w_scope.c:647 ../src/playlist.c:3582
 msgid "Mono"
 msgstr "Мона"
 
-#: ../plugins/gtkui/widgets/w_scope.c:652
+#: ../plugins/gtkui/widgets/w_scope.c:653
 msgid "Scale"
 msgstr "Шкала"
 
-#: ../plugins/gtkui/widgets/w_scope.c:657 ../translation/plugins.c:401
+#: ../plugins/gtkui/widgets/w_scope.c:658 ../translation/plugins.c:401
 #, no-c-format
 msgid "Auto"
 msgstr "Аўта"
 
-#: ../plugins/gtkui/widgets/w_scope.c:659 ../translation/plugins.c:98
+#: ../plugins/gtkui/widgets/w_scope.c:660 ../translation/plugins.c:98
 #, no-c-format
 msgid "1x"
 msgstr "1x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:661 ../translation/plugins.c:100
+#: ../plugins/gtkui/widgets/w_scope.c:662 ../translation/plugins.c:100
 #, no-c-format
 msgid "2x"
 msgstr "2x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:663
+#: ../plugins/gtkui/widgets/w_scope.c:664
 msgid "3x"
 msgstr "3x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:665 ../translation/plugins.c:102
+#: ../plugins/gtkui/widgets/w_scope.c:666 ../translation/plugins.c:102
 #, no-c-format
 msgid "4x"
 msgstr "4x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:674
+#: ../plugins/gtkui/widgets/w_scope.c:675
 msgid "Fragment Duration"
 msgstr "Працягласьць фрагмэнта"
 
-#: ../plugins/gtkui/widgets/w_scope.c:679
+#: ../plugins/gtkui/widgets/w_scope.c:680
 msgid "50 ms"
 msgstr "50 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:681
+#: ../plugins/gtkui/widgets/w_scope.c:682
 msgid "100 ms"
 msgstr "100 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:683
+#: ../plugins/gtkui/widgets/w_scope.c:684
 msgid "200 ms"
 msgstr "200 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:685
+#: ../plugins/gtkui/widgets/w_scope.c:686
 msgid "300 ms"
 msgstr "300 мс"
 
-#: ../plugins/gtkui/widgets/w_scope.c:687
+#: ../plugins/gtkui/widgets/w_scope.c:688
 msgid "500 ms"
 msgstr "500 мс"
 
@@ -3173,212 +3173,213 @@ msgstr "Выкарыстаньне: deadbeef [опцыі] [--] [файл(ы)]\n"
 msgid "Options:\n"
 msgstr "Опцыі:\n"
 
-#: ../src/main.c:142
-#, c-format
-msgid "   --help  or  -h     Print help (this message) and exit\n"
-msgstr ""
-"   --help  або  -h    Надрукаваць даведку (гэтае паведамленьне) ды выйсьці\n"
-
 #: ../src/main.c:143
 #, c-format
-msgid "   --quit             Quit player\n"
-msgstr "   --quit             Выйсьці з плэера\n"
+msgid "  --help, -h            Print help (this message) and exit\n"
+msgstr ""
+"  --help, -h            Надрукаваць даведку (гэтае паведамленьне) ды "
+"выйсьці\n"
 
 #: ../src/main.c:144
 #, c-format
-msgid "   --version          Print version info and exit\n"
-msgstr ""
-"   --version          Надрукаваць інфармацыю пра вэрсію праграмы ды выйсьці\n"
+msgid "  --quit                Quit player\n"
+msgstr "  --quit                Выйсьці з плэера\n"
 
 #: ../src/main.c:145
 #, c-format
-msgid "   --play             Start playback\n"
-msgstr "   --play             Пачаць прайграваньне\n"
+msgid "  --version             Print version info and exit\n"
+msgstr ""
+"  --version             Надрукаваць інфармацыю пра вэрсію праграмы ды "
+"выйсьці\n"
 
 #: ../src/main.c:146
 #, c-format
-msgid "   --stop             Stop playback\n"
-msgstr "   --stop             Спыніць прайграваньне\n"
+msgid "  --play                Start playback\n"
+msgstr "  --play                Пачаць прайграваньне\n"
 
 #: ../src/main.c:147
 #, c-format
-msgid "   --pause            Pause playback\n"
-msgstr "   --pause            Прыпыніць прайграваньне\n"
+msgid "  --stop                Stop playback\n"
+msgstr "  --stop                Спыніць прайграваньне\n"
 
 #: ../src/main.c:148
 #, c-format
-msgid "   --toggle-pause     Toggle pause\n"
-msgstr "   --toggle-pause     Пераключыць паўзу\n"
+msgid "  --pause               Pause playback\n"
+msgstr "  --pause               Прыпыніць прайграваньне\n"
 
 #: ../src/main.c:149
 #, c-format
-msgid ""
-"   --play-pause       Start playback if stopped, toggle pause otherwise\n"
-msgstr ""
-"   --play-pause       Пачаць прайграваньне, калі спынена, інакш пераключыць "
-"паўзу\n"
+msgid "  --toggle-pause        Toggle pause\n"
+msgstr "  --toggle-pause        Пераключыць паўзу\n"
 
 #: ../src/main.c:150
 #, c-format
-msgid "   --next             Next song in playlist\n"
-msgstr "   --next             Наступная песьня ў плэй-лісьце\n"
+msgid ""
+"  --play-pause          Start playback if stopped, toggle pause otherwise\n"
+msgstr ""
+"  --play-pause          Пачаць прайграваньне, калі спынена, інакш "
+"пераключыць паўзу\n"
 
 #: ../src/main.c:151
 #, c-format
-msgid "   --prev             Previous song in playlist\n"
-msgstr "   --prev             Папярэдняя песьня ў плэй-лісьце\n"
+msgid "  --next                Next song in playlist\n"
+msgstr "  --next                Наступная песьня ў плэй-лісьце\n"
 
 #: ../src/main.c:152
 #, c-format
-msgid "   --random           Random song in playlist\n"
-msgstr "   --random           Выпадковая песьня ў плэй-лісьце\n"
+msgid "  --prev                Previous song in playlist\n"
+msgstr "  --prev                Папярэдняя песьня ў плэй-лісьце\n"
 
 #: ../src/main.c:153
 #, c-format
-msgid "   --queue            Append file(s) to existing playlist\n"
-msgstr "   --queue            Дадаць файл(ы) у існы плэй-ліст\n"
+msgid "  --random              Random song in playlist\n"
+msgstr "  --random              Выпадковая песьня ў плэй-лісьце\n"
 
 #: ../src/main.c:154
 #, c-format
-msgid ""
-"   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr ""
+msgid "  --queue               Append file(s) to existing playlist\n"
+msgstr "  --queue               Дадаць файл(ы) у існы плэй-ліст\n"
 
 #: ../src/main.c:155
 #, c-format
-msgid "   --nowplaying FMT   Print formatted track name to stdout\n"
+msgid ""
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
-"   --nowplaying ФМТ   Надрукаваць адфарматаваную назву трэка ў stdout\n"
 
-#: ../src/main.c:158
+#: ../src/main.c:156
+#, c-format
+msgid "  --nowplaying FMT      Print formatted track name to stdout\n"
+msgstr ""
+"  --nowplaying FMT      Надрукаваць адфарматаваную назву трэка ў stdout\n"
+
+#: ../src/main.c:159
 #, c-format
 msgid ""
-"                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
 msgstr ""
-"                      %%-сынтаксіс ФМТ: [a]выканаўца, [t]назва, [b]альбом,\n"
-"                      [l]даўжыня, [n]нумар трэка, [y]год, [c]камэнтар,\n"
-"                      [r]аўтарскія правы, [e]прайшло часу\n"
+"                        %%-сынтаксіс ФМТ: [a]выканаўца, [t]назва, "
+"[b]альбом,\n"
+"                        [l]даўжыня, [n]нумар трэка, [y]год, [c]камэнтар,\n"
+"                        [r]аўтарскія правы, [e]прайшло часу\n"
 
-#: ../src/main.c:161
+#: ../src/main.c:162
 #, c-format
 msgid ""
-"                      example: --nowplaying \"%%a - %%t\" should print "
+"                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
-"                      напрыклад: --nowplaying «%%a - %%t» надрукуе "
+"                        напрыклад: --nowplaying «%%a - %%t» надрукуе "
 "«выканаўца - назва»\n"
 
-#: ../src/main.c:164
+#: ../src/main.c:165
 #, c-format
-msgid "                      for more info, see %s\n"
-msgstr "                      для дадатковых зьвестак глядзіце %s\n"
+msgid "                        for more info, see %s\n"
+msgstr "                        для дадатковых зьвестак глядзіце %s\n"
 
-#: ../src/main.c:166
+#: ../src/main.c:167
 #, c-format
-msgid "                      NOTE: --nowplaying is deprecated.\n"
-msgstr "                      НАТАТКА: --nowplaying састарэлы.\n"
+msgid "                        NOTE: --nowplaying is deprecated.\n"
+msgstr "                        НАТАТКА: --nowplaying састарэлы.\n"
 
-#: ../src/main.c:169
+#: ../src/main.c:170
 #, c-format
 msgid ""
-"   --nowplaying-tf FMT  Print formatted track name to stdout, using the new "
+"  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
 msgstr ""
-"   --nowplaying-tf ФМТ  Надрукаваць у stdout адфарматаваную назву трэка, "
+"  --nowplaying-tf FMT   Надрукаваць у stdout адфарматаваную назву трэка, "
 "ужываючы новы фармат загалоўка\n"
 
-#: ../src/main.c:172
+#: ../src/main.c:173
 #, c-format
 msgid ""
-"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
-"wiki/Title-formatting-2.0\n"
-msgstr ""
-"                      Сінтаксіс ФМТ: http://github.com/DeaDBeeF-Player/"
+"                        FMT syntax: http://github.com/DeaDBeeF-Player/"
 "deadbeef/wiki/Title-formatting-2.0\n"
-
-#: ../src/main.c:175
-#, c-format
-msgid ""
-"                      example: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"should print \"artist - title\"\n"
 msgstr ""
-"                      напрыклад: --nowplaying-tf «%%artist%% - %%title%%» "
-"надрукуе «выканаўца - назва»\n"
+"                        Сінтаксіс ФМТ: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 
 #: ../src/main.c:176
 #, c-format
-msgid "   --volume [NUM]     Print or set deadbeef volume level.\n"
-msgstr ""
-"   --volume [ЛІК]     Вывесьці або задаць узровень гучнасьці deadbeef.\n"
-
-#: ../src/main.c:179
-#, c-format
 msgid ""
-"                      The NUM parameter can be specified in percents "
-"(absolute value or increment/decrement)\n"
+"                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"should print \"artist - title\"\n"
 msgstr ""
-"                      Парамэтар ЛІК можа быць вызначаны ў адсотках "
-"(абсалютнае значэньне або павелічэньне ці памяншэньне)\n"
+"                        напрыклад: --nowplaying-tf «%%artist%% - %%title%%» "
+"надрукуе «выканаўца - назва»\n"
+
+#: ../src/main.c:177
+#, c-format
+msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
+msgstr ""
+"  --volume [NUM]        Вывесьці або задаць узровень гучнасьці deadbeef.\n"
 
 #: ../src/main.c:180
 #, c-format
-msgid "                      or in dB [-50, 0] (if with suffix).\n"
-msgstr "                      або ў дБ [-50, 0] (калі з суфіксам).\n"
+msgid ""
+"                        The NUM parameter can be specified in percents "
+"(absolute value or increment/decrement)\n"
+msgstr ""
+"                        Парамэтар ЛІК можа быць вызначаны ў адсотках "
+"(абсалютнае значэньне або павелічэньне ці памяншэньне)\n"
 
 #: ../src/main.c:181
 #, c-format
+msgid "                        or in dB [-50, 0] (if with suffix).\n"
+msgstr "                        або ў дБ [-50, 0] (калі з суфіксам).\n"
+
+#: ../src/main.c:182
+#, c-format
 msgid ""
-"                      Examples: --volume 80, --volume +10, --volume -5 or --"
-"volume -20dB\n"
+"                        Examples: --volume 80, --volume +10, --volume -5 or "
+"--volume -20dB\n"
 msgstr ""
-"                      Прыклады: --volume 80, --volume +10, --volume -5 або --"
-"volume -20dB\n"
+"                        Прыклады: --volume 80, --volume +10, --volume -5 або "
+"--volume -20dB\n"
 
 #: ../src/main.c:183
 #, c-format
-msgid "   --actions          List all available actions.\n"
+msgid "  --actions             List all available actions.\n"
+msgstr ""
+
+#: ../src/main.c:184
+#, c-format
+msgid "  --perform-action=ACT  Perform an action.\n"
 msgstr ""
 
 #: ../src/main.c:185
 #, c-format
-msgid "   --perform-action   Perform an action.\n"
+msgid "                        Example: --perform-action=skip_to_next_album.\n"
 msgstr ""
 
-#: ../src/main.c:186
-#, c-format
-msgid "                      Example: --perform-action=skip_to_next_album.\n"
-msgstr ""
-
-#: ../src/main.c:190
+#: ../src/main.c:188
 #, c-format
 msgid ""
-"   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to "
+"  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
-"   --plugin=[PLUG]    Адправіць каманды да пэўнай убудовы. Ужывайце "
+"  --plugin=[PLUG]       Адправіць каманды да пэўнай убудовы. Ужывайце "
 "PLUG=main для адпраўкі каманд непасрэдна deadbeef.\n"
 
-#: ../src/main.c:191
-#, fuzzy, c-format
-msgid ""
-"                      To get plugin-specific commands use --plugin=[PLUG] --"
-"help\n"
-msgstr ""
-"                      Каб даведацца пра каманды пэўнай убудовы, ужывайце --"
-"plugin=[PLUG] --help\n"
-
-#: ../src/main.c:194
+#: ../src/main.c:189
 #, c-format
 msgid ""
-"   --plugin-list      List all available plugins including indication for "
+"                        To get plugin-specific commands use --plugin=[PLUG] "
+"--help\n"
+msgstr ""
+
+#: ../src/main.c:192
+#, c-format
+msgid ""
+"  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
-"   --plugin-list      Вывесьці сьпіс усіх убудоў зь індыкацыяй тых, якія "
+"  --plugin-list         Вывесьці сьпіс усіх убудоў зь індыкацыяй тых, якія "
 "падтрымліваюць каманды.\n"
 
-#: ../src/main.c:495
+#: ../src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
 msgstr ""

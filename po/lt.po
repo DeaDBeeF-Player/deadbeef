@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:43+0100\n"
+"POT-Creation-Date: 2026-12-06 10:29+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Moo, 2023-2026\n"
 "Language-Team: Lithuanian (http://app.transifex.com/deadbeef-player/deadbeef-"
@@ -637,7 +637,7 @@ msgid "Custom"
 msgstr "Tinkinta"
 
 #: ../plugins/gtkui/deadbeef.glade.h:27 ../plugins/gtkui/interface.c:306
-#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:699
+#: ../plugins/gtkui/interface.c:1856 ../plugins/gtkui/widgets/w_scope.c:700
 #: ../plugins/gtkui/widgets/w_spectrum.c:653 ../translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
@@ -2715,87 +2715,87 @@ msgstr "Užpildyti"
 msgid "Toggle Column Headers"
 msgstr "Rodyti stulpelių antraštes"
 
-#: ../plugins/gtkui/widgets/w_scope.c:402
+#: ../plugins/gtkui/widgets/w_scope.c:403
 msgid "Use custom color"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:403
+#: ../plugins/gtkui/widgets/w_scope.c:404
 #: ../plugins/gtkui/widgets/w_spectrum.c:382
 msgid "Use custom background color"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:405
+#: ../plugins/gtkui/widgets/w_scope.c:406
 #, fuzzy
 msgid "Scope Preferences"
 msgstr "Nuostatos"
 
-#: ../plugins/gtkui/widgets/w_scope.c:457
+#: ../plugins/gtkui/widgets/w_scope.c:458
 #, fuzzy
 msgid "Change Oscilloscope Settings"
 msgstr "Osciloskopas"
 
-#: ../plugins/gtkui/widgets/w_scope.c:638
+#: ../plugins/gtkui/widgets/w_scope.c:639
 #: ../plugins/gtkui/widgets/w_spectrum.c:586
 msgid "Rendering Mode"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:643
+#: ../plugins/gtkui/widgets/w_scope.c:644
 msgid "Multichannel"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:646 ../src/playlist.c:3582
+#: ../plugins/gtkui/widgets/w_scope.c:647 ../src/playlist.c:3582
 msgid "Mono"
 msgstr "Mono"
 
-#: ../plugins/gtkui/widgets/w_scope.c:652
+#: ../plugins/gtkui/widgets/w_scope.c:653
 msgid "Scale"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:657 ../translation/plugins.c:401
+#: ../plugins/gtkui/widgets/w_scope.c:658 ../translation/plugins.c:401
 #, no-c-format
 msgid "Auto"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:659 ../translation/plugins.c:98
+#: ../plugins/gtkui/widgets/w_scope.c:660 ../translation/plugins.c:98
 #, no-c-format
 msgid "1x"
 msgstr "1x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:661 ../translation/plugins.c:100
+#: ../plugins/gtkui/widgets/w_scope.c:662 ../translation/plugins.c:100
 #, no-c-format
 msgid "2x"
 msgstr "2x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:663
+#: ../plugins/gtkui/widgets/w_scope.c:664
 msgid "3x"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:665 ../translation/plugins.c:102
+#: ../plugins/gtkui/widgets/w_scope.c:666 ../translation/plugins.c:102
 #, no-c-format
 msgid "4x"
 msgstr "4x"
 
-#: ../plugins/gtkui/widgets/w_scope.c:674
+#: ../plugins/gtkui/widgets/w_scope.c:675
 msgid "Fragment Duration"
 msgstr ""
 
-#: ../plugins/gtkui/widgets/w_scope.c:679
+#: ../plugins/gtkui/widgets/w_scope.c:680
 msgid "50 ms"
 msgstr "50 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:681
+#: ../plugins/gtkui/widgets/w_scope.c:682
 msgid "100 ms"
 msgstr "100 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:683
+#: ../plugins/gtkui/widgets/w_scope.c:684
 msgid "200 ms"
 msgstr "200 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:685
+#: ../plugins/gtkui/widgets/w_scope.c:686
 msgid "300 ms"
 msgstr "300 ms"
 
-#: ../plugins/gtkui/widgets/w_scope.c:687
+#: ../plugins/gtkui/widgets/w_scope.c:688
 msgid "500 ms"
 msgstr "500 ms"
 
@@ -3147,203 +3147,203 @@ msgstr "Naudojimas: deadbeef [parametrai] [--] [file(s)]\n"
 msgid "Options:\n"
 msgstr "Parametrai:\n"
 
-#: ../src/main.c:142
-#, c-format
-msgid "   --help  or  -h     Print help (this message) and exit\n"
-msgstr "   --help  ar  -h     Parodo pagalbos langą (šį) ir išeina\n"
-
 #: ../src/main.c:143
 #, c-format
-msgid "   --quit             Quit player\n"
-msgstr "   --quit             Užverti grotuvą\n"
+msgid "  --help, -h            Print help (this message) and exit\n"
+msgstr "  --help, -h            Parodo pagalbos langą (šį) ir išeina\n"
 
 #: ../src/main.c:144
 #, c-format
-msgid "   --version          Print version info and exit\n"
-msgstr "   --version     Parodyti versijos informaciją ir išeiti\n"
+msgid "  --quit                Quit player\n"
+msgstr "  --quit                Užverti grotuvą\n"
 
 #: ../src/main.c:145
 #, c-format
-msgid "   --play             Start playback\n"
-msgstr "   --play             Pradėti atkūrimą\n"
+msgid "  --version             Print version info and exit\n"
+msgstr "  --version             Parodyti versijos informaciją ir išeiti\n"
 
 #: ../src/main.c:146
 #, c-format
-msgid "   --stop             Stop playback\n"
-msgstr "   --stop             Stabdyti atkūrimą\n"
+msgid "  --play                Start playback\n"
+msgstr "  --play                Pradėti atkūrimą\n"
 
 #: ../src/main.c:147
 #, c-format
-msgid "   --pause            Pause playback\n"
-msgstr "   --pause            Pristabdyti atkūrimą\n"
+msgid "  --stop                Stop playback\n"
+msgstr "  --stop                Stabdyti atkūrimą\n"
 
 #: ../src/main.c:148
 #, c-format
-msgid "   --toggle-pause     Toggle pause\n"
-msgstr "   --toggle-pause     Perjungti pristabdymą\n"
+msgid "  --pause               Pause playback\n"
+msgstr "  --pause               Pristabdyti atkūrimą\n"
 
 #: ../src/main.c:149
 #, c-format
-msgid ""
-"   --play-pause       Start playback if stopped, toggle pause otherwise\n"
-msgstr ""
-"   --play-pause       Pradėti atkūrimą, jei sustabdyta, o kitu atveju "
-"perjungti pristabdymą\n"
+msgid "  --toggle-pause        Toggle pause\n"
+msgstr "  --toggle-pause        Perjungti pristabdymą\n"
 
 #: ../src/main.c:150
 #, c-format
-msgid "   --next             Next song in playlist\n"
-msgstr "   --next             Kita grojaraščio daina\n"
+msgid ""
+"  --play-pause          Start playback if stopped, toggle pause otherwise\n"
+msgstr ""
+"  --play-pause          Pradėti atkūrimą, jei sustabdyta, o kitu atveju "
+"perjungti pristabdymą\n"
 
 #: ../src/main.c:151
 #, c-format
-msgid "   --prev             Previous song in playlist\n"
-msgstr "   --prev             Ankstesnė grojaraščio daina\n"
+msgid "  --next                Next song in playlist\n"
+msgstr "  --next                Kita grojaraščio daina\n"
 
 #: ../src/main.c:152
 #, c-format
-msgid "   --random           Random song in playlist\n"
-msgstr "   --random           Atsitiktinė daina grojaraštyje\n"
+msgid "  --prev                Previous song in playlist\n"
+msgstr "  --prev                Ankstesnė grojaraščio daina\n"
 
 #: ../src/main.c:153
 #, c-format
-msgid "   --queue            Append file(s) to existing playlist\n"
-msgstr "   --queue            Pridėti failą(-us) į esamą grojaraštį\n"
+msgid "  --random              Random song in playlist\n"
+msgstr "  --random              Atsitiktinė daina grojaraštyje\n"
 
 #: ../src/main.c:154
 #, c-format
-msgid ""
-"   --gui PLUGIN       Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr ""
+msgid "  --queue               Append file(s) to existing playlist\n"
+msgstr "  --queue               Pridėti failą(-us) į esamą grojaraštį\n"
 
 #: ../src/main.c:155
 #, c-format
-msgid "   --nowplaying FMT   Print formatted track name to stdout\n"
-msgstr "   --nowplaying FMT   Nusiųsti formatuotą takelių sąrašą į stdout\n"
-
-#: ../src/main.c:158
-#, c-format
 msgid ""
-"                      FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
-"                      FMT %%-sintaksė: [a]rtist, [t]itle, al[b]um,\n"
-"                      [l]ength, track[n]umber, [y]ear, [c]omment,\n"
-"                      copy[r]ight, [e]lapsed\n"
 
-#: ../src/main.c:161
+#: ../src/main.c:156
+#, c-format
+msgid "  --nowplaying FMT      Print formatted track name to stdout\n"
+msgstr "  --nowplaying FMT      Nusiųsti formatuotą takelių sąrašą į stdout\n"
+
+#: ../src/main.c:159
 #, c-format
 msgid ""
-"                      example: --nowplaying \"%%a - %%t\" should print "
+"                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
+msgstr ""
+"                        FMT %%-sintaksė: [a]rtist, [t]itle, al[b]um,\n"
+"                        [l]ength, track[n]umber, [y]ear, [c]omment,\n"
+"                        copy[r]ight, [e]lapsed\n"
+
+#: ../src/main.c:162
+#, c-format
+msgid ""
+"                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
-"                      pavyzdys: --nowplaying \"%%a - %%t\" turėtų "
+"                        pavyzdys: --nowplaying \"%%a - %%t\" turėtų "
 "atvaizduoti \"atlikėjas - pavadinimas\"\n"
 
-#: ../src/main.c:164
+#: ../src/main.c:165
 #, c-format
-msgid "                      for more info, see %s\n"
-msgstr "                      išsamesnei informacija, žiūrėkite %s\n"
+msgid "                        for more info, see %s\n"
+msgstr "                        išsamesnei informacija, žiūrėkite %s\n"
 
-#: ../src/main.c:166
+#: ../src/main.c:167
 #, c-format
-msgid "                      NOTE: --nowplaying is deprecated.\n"
-msgstr "                      PASTABA: --nowplaying yra pasenęs.\n"
+msgid "                        NOTE: --nowplaying is deprecated.\n"
+msgstr "                        PASTABA: --nowplaying yra pasenęs.\n"
 
-#: ../src/main.c:169
+#: ../src/main.c:170
 #, c-format
 msgid ""
-"   --nowplaying-tf FMT  Print formatted track name to stdout, using the new "
+"  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
 msgstr ""
-"   --nowplaying-tf FMT  Išvesti formatuotą takelio pavadinimą į stdout, "
+"  --nowplaying-tf FMT   Išvesti formatuotą takelio pavadinimą į stdout, "
 "naudojant naująjį pavadinimo formatavimą\n"
 
-#: ../src/main.c:172
+#: ../src/main.c:173
 #, c-format
 msgid ""
-"                      FMT syntax: http://github.com/DeaDBeeF-Player/deadbeef/"
-"wiki/Title-formatting-2.0\n"
-msgstr ""
-"                      FMT sintaksė: http://github.com/DeaDBeeF-Player/"
+"                        FMT syntax: http://github.com/DeaDBeeF-Player/"
 "deadbeef/wiki/Title-formatting-2.0\n"
-
-#: ../src/main.c:175
-#, c-format
-msgid ""
-"                      example: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"should print \"artist - title\"\n"
 msgstr ""
-"                      pavyzdys: --nowplaying-tf \"%%artist%% - %%title%%\" "
-"turėtų atvaizduoti \"atlikėjas - pavadinimas\"\n"
+"                        FMT sintaksė: http://github.com/DeaDBeeF-Player/"
+"deadbeef/wiki/Title-formatting-2.0\n"
 
 #: ../src/main.c:176
 #, c-format
-msgid "   --volume [NUM]     Print or set deadbeef volume level.\n"
-msgstr ""
-"   --volume [SKAIČIUS]     Parodyti ar nustatyti deadbeef garsio lygį.\n"
-
-#: ../src/main.c:179
-#, c-format
 msgid ""
-"                      The NUM parameter can be specified in percents "
-"(absolute value or increment/decrement)\n"
+"                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"should print \"artist - title\"\n"
 msgstr ""
-"                      Parametras NUM gali būti nurodytas procentais "
-"(absoliučia reikšme arba padidėjimu/sumažėjimu)\n"
+"                        pavyzdys: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"turėtų atvaizduoti \"atlikėjas - pavadinimas\"\n"
+
+#: ../src/main.c:177
+#, c-format
+msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
+msgstr "  --volume [NUM]        Parodyti ar nustatyti deadbeef garsio lygį.\n"
 
 #: ../src/main.c:180
 #, c-format
-msgid "                      or in dB [-50, 0] (if with suffix).\n"
-msgstr "                      ar išreiškiant dB [-50, 0] (jei su priesaga).\n"
+msgid ""
+"                        The NUM parameter can be specified in percents "
+"(absolute value or increment/decrement)\n"
+msgstr ""
+"                        Parametras NUM gali būti nurodytas procentais "
+"(absoliučia reikšme arba padidėjimu/sumažėjimu)\n"
 
 #: ../src/main.c:181
 #, c-format
-msgid ""
-"                      Examples: --volume 80, --volume +10, --volume -5 or --"
-"volume -20dB\n"
+msgid "                        or in dB [-50, 0] (if with suffix).\n"
 msgstr ""
-"                      Pavyzdžiai: --volume 80, --volume +10, --volume -5 ar "
+"                        ar išreiškiant dB [-50, 0] (jei su priesaga).\n"
+
+#: ../src/main.c:182
+#, c-format
+msgid ""
+"                        Examples: --volume 80, --volume +10, --volume -5 or "
 "--volume -20dB\n"
+msgstr ""
+"                        Pavyzdžiai: --volume 80, --volume +10, --volume -5 "
+"ar --volume -20dB\n"
 
 #: ../src/main.c:183
 #, c-format
-msgid "   --actions          List all available actions.\n"
+msgid "  --actions             List all available actions.\n"
+msgstr ""
+
+#: ../src/main.c:184
+#, c-format
+msgid "  --perform-action=ACT  Perform an action.\n"
 msgstr ""
 
 #: ../src/main.c:185
 #, c-format
-msgid "   --perform-action   Perform an action.\n"
+msgid "                        Example: --perform-action=skip_to_next_album.\n"
 msgstr ""
 
-#: ../src/main.c:186
-#, c-format
-msgid "                      Example: --perform-action=skip_to_next_album.\n"
-msgstr ""
-
-#: ../src/main.c:190
+#: ../src/main.c:188
 #, c-format
 msgid ""
-"   --plugin=[PLUG]    Send commands to a specific plugin. Use PLUG=main to "
+"  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
 
-#: ../src/main.c:191
+#: ../src/main.c:189
 #, c-format
 msgid ""
-"                      To get plugin-specific commands use --plugin=[PLUG] --"
-"help\n"
+"                        To get plugin-specific commands use --plugin=[PLUG] "
+"--help\n"
 msgstr ""
 
-#: ../src/main.c:194
+#: ../src/main.c:192
 #, c-format
 msgid ""
-"   --plugin-list      List all available plugins including indication for "
+"  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
 
-#: ../src/main.c:495
+#: ../src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
 msgstr ""
