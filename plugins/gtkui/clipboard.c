@@ -31,6 +31,7 @@
 #include <stdlib.h>
 #include "../../gettext.h"
 #include <deadbeef/deadbeef.h>
+#include "plpaste.h"
 #include "gtkui.h"
 #include "playlist/ddblistview.h"
 #include <sys/stat.h>
@@ -387,35 +388,17 @@ clipboard_received_ddb_uri_list (const char *pdata)
     if (!tracks || num_tracks <= 0) {
         return;
     }
-    deadbeef->pl_lock ();
 
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();
 
     if (plt) {
-        int insert_pos = MAX (-1, deadbeef->plt_get_cursor (plt, PL_MAIN) - 1);
-        deadbeef->plt_deselect_all (plt);
-        for (int i = 0; i < num_tracks; i++) {
-            DB_playItem_t *it = tracks[i];
-            if (!it) {
-                printf ("gtkui paste: warning: item %d not found\n", i);
-                continue;
-            }
-            DB_playItem_t *it_new = deadbeef->pl_item_alloc ();
-            deadbeef->pl_item_copy (it_new, it);
-            deadbeef->pl_set_selected (it_new, 1);
-
-            DB_playItem_t *after = deadbeef->pl_get_for_idx_and_iter (insert_pos++, PL_MAIN);
-            deadbeef->plt_insert_item (plt, after, it_new);
-            deadbeef->pl_item_unref (it_new);
-            if (after) {
-                deadbeef->pl_item_unref (after);
-            }
+        if (plt_paste_items (plt, tracks, (size_t)num_tracks)) {
+            deadbeef->plt_save_config (plt);
+            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_SELECTION, 0);
         }
-        deadbeef->pl_unlock ();
-        deadbeef->plt_save_config (plt);
         deadbeef->plt_unref (plt);
     }
-    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 
 static GdkAtom target_atom[N_CLIPBOARD_TARGETS];

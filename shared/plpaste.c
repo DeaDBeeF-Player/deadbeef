@@ -55,13 +55,18 @@ plt_paste_items (ddb_playlist_t *plt, ddb_playItem_t * const *items, size_t coun
     ddb_playItem_t *prev = before != NULL ? deadbeef->pl_get_prev (before, PL_MAIN) : deadbeef->plt_get_tail_item (plt, PL_MAIN);
     ddb_playItem_t *after = prev;
 
+    size_t inserted_count = 0;
     for (size_t i = 0; i < count; i++) {
         ddb_playItem_t *it = items[i];
+        if (it == NULL) {
+            continue;
+        }
         ddb_playItem_t *copy = deadbeef->pl_item_alloc ();
         deadbeef->pl_item_copy (copy, it);
         deadbeef->plt_insert_item (plt, after, copy);
         deadbeef->pl_item_unref (copy);
         after = copy;
+        inserted_count++;
     }
 
     if (prev != NULL) {
@@ -71,17 +76,19 @@ plt_paste_items (ddb_playlist_t *plt, ddb_playItem_t * const *items, size_t coun
         deadbeef->pl_item_unref (before);
     }
 
-    deadbeef->plt_deselect_all (plt);
-    if (first_selected_idx != -1) {
-        deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(first_selected_idx + count));
-    }
-    else {
-        deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(idx + count - 1));
+    if (inserted_count > 0) {
+        deadbeef->plt_deselect_all (plt);
+        if (first_selected_idx != -1) {
+            deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(first_selected_idx + inserted_count));
+        }
+        else {
+            deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(idx + inserted_count - 1));
+        }
     }
 
     deadbeef->pl_unlock ();
 
     deadbeef->plt_add_files_end (plt, -1);
 
-    return 1;
+    return inserted_count > 0 ? 1 : 0;
 }

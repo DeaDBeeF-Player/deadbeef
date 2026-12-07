@@ -2719,6 +2719,8 @@
 		2DFF258A30952A10004C03E7 /* layoutmenu.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF258230952A10004C03E7 /* layoutmenu.c */; };
 		2DFF258B30952A10004C03E7 /* layoutmenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF258330952A10004C03E7 /* layoutmenu.h */; };
 		2DFF259130953000004C03E7 /* plpaste.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF259030953000004C03E7 /* plpaste.c */; };
+		2DFF259330953000004C03E7 /* plpaste.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF259030953000004C03E7 /* plpaste.c */; };
+		2DFF259430953000004C03E7 /* plpaste.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF259030953000004C03E7 /* plpaste.c */; };
 		2DFF258C30952A10004C03E7 /* layoutmenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF258330952A10004C03E7 /* layoutmenu.h */; };
 		2DFF258E30952A10004C03E7 /* ui_layouts in Resources */ = {isa = PBXBuildFile; fileRef = 2DFF258D30952A10004C03E7 /* ui_layouts */; };
 		2DFF258F30952A10004C03E7 /* ui_layouts in Resources */ = {isa = PBXBuildFile; fileRef = 2DFF258D30952A10004C03E7 /* ui_layouts */; };
@@ -18359,6 +18361,7 @@
 				2DB521162AAC51F000B6250A /* scriptable.c in Sources */,
 				2DC656A02744289C00583E14 /* gtkui_deletefromdisk.c in Sources */,
 				2D92D31E29B92F8D00218F1D /* deletefromdisk.c in Sources */,
+				2DFF259330953000004C03E7 /* plpaste.c in Sources */,
 				2DC656A12744289C00583E14 /* fileman.c in Sources */,
 				2DC656A22744289C00583E14 /* prefwinsound.c in Sources */,
 				2D2556A02E4768A400DA3757 /* growableBuffer.c in Sources */,
@@ -18492,6 +18495,7 @@
 				2DB521152AAC51F000B6250A /* scriptable.c in Sources */,
 				2DA62BA626F3C8A800ED449A /* gtkui_deletefromdisk.c in Sources */,
 				2D92D32029B92F8D00218F1D /* deletefromdisk.c in Sources */,
+				2DFF259430953000004C03E7 /* plpaste.c in Sources */,
 				2DE3B7FA2269BF3100AFF9AE /* fileman.c in Sources */,
 				2D715C0B26C833570022A8F0 /* prefwinsound.c in Sources */,
 				2D2556A12E4768A400DA3757 /* growableBuffer.c in Sources */,

@@ -905,7 +905,7 @@ project "ddb_gui_GTK2"
   }
   buildoptions {"-fblocks"}
   pkgconfig ("gtk+-2.0 jansson")
-  links {"libdeletefromdisk", "libtftintutil", "dispatch", "BlocksRuntime", "libparser", "libscriptable", "libgrowablebuffer", "libpluginsettings"}
+  links {"libdeletefromdisk", "libplpaste", "libtftintutil", "dispatch", "BlocksRuntime", "libparser", "libscriptable", "libgrowablebuffer", "libpluginsettings"}
   defines ("GLIB_DISABLE_DEPRECATION_WARNINGS")
 
   filter "platforms:Windows"
@@ -939,7 +939,7 @@ project "ddb_gui_GTK3"
 
   buildoptions {"-fblocks"}
   pkgconfig("gtk+-3.0 jansson")
-  links {"libdeletefromdisk", "libtftintutil", "dispatch", "BlocksRuntime", "libparser", "libscriptable", "libgrowablebuffer", "libpluginsettings"}
+  links {"libdeletefromdisk", "libplpaste", "libtftintutil", "dispatch", "BlocksRuntime", "libparser", "libscriptable", "libgrowablebuffer", "libpluginsettings"}
   defines ("GLIB_DISABLE_DEPRECATION_WARNINGS")
 
   filter "platforms:Windows"
