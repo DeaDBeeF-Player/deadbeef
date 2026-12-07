@@ -701,7 +701,10 @@ static void
 _update_fwidth (DdbListview *listview, int prev_width) {
     DdbListviewPrivate *priv = DDB_LISTVIEW_GET_PRIVATE (listview);
     GtkAllocation a;
-    gtk_widget_get_allocation (GTK_WIDGET (listview), &a);
+    gtk_widget_get_allocation (listview->list, &a);
+    if (a.width <= 0) {
+        return;
+    }
     if (priv->lock_columns != -1 && priv->view_realized) {
         if (!deadbeef->conf_get_int ("gtkui.autoresize_columns", 0) ||
             ddb_listview_header_is_sizing (DDB_LISTVIEW_HEADER (listview->header))) {
@@ -710,7 +713,7 @@ _update_fwidth (DdbListview *listview, int prev_width) {
         else if (a.width != prev_width) {
             ddb_listview_update_scroll_ref_point (listview);
             if (priv->fwidth == -1) {
-                set_fwidth (listview, prev_width);
+                set_fwidth (listview, prev_width > 0 ? prev_width : a.width);
             }
             autoresize_columns (listview, a.width, a.height);
         }
@@ -724,7 +727,10 @@ _initial_resizing_finished (void *ctx) {
 
     priv->view_realized = 1;
     GtkAllocation a;
-    gtk_widget_get_allocation (GTK_WIDGET (listview), &a);
+    gtk_widget_get_allocation (listview->list, &a);
+    if (priv->lock_columns != -1 && priv->fwidth == -1 && a.width > 0) {
+        set_fwidth (listview, a.width);
+    }
     _update_fwidth (listview, a.width);
     gtk_widget_queue_draw (GTK_WIDGET (listview));
     return FALSE;
@@ -2917,7 +2923,7 @@ autoresize_columns (DdbListview *listview, int list_width, int list_height) {
                 }
             }
             working_width++;
-        } while (total_width <= expected_width);
+        } while (total_width < expected_width);
     }
     else {
         do {
