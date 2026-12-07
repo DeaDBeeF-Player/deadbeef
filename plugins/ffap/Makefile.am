@@ -15,7 +15,11 @@ ffap_la_DEPENDENCIES=dsputil_nasm.lo
 endif
 endif
 
-ffap_la_SOURCES = ffap.c $(INTEL_SRC)
+if APE_USE_AARCH64_ASM
+AARCH64_SRC=ffap_dsp_aarch64.S
+endif
+
+ffap_la_SOURCES = ffap.c $(INTEL_SRC) $(AARCH64_SRC)
 
 if HAVE_NASM
 if APE_USE_NASM

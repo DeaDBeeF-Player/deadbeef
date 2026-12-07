@@ -23,6 +23,7 @@ AM_GNU_GETTEXT
 AM_GNU_GETTEXT_VERSION([0.18])
 PKG_PROG_PKG_CONFIG
 AM_PROG_CC_C_O
+AM_PROG_AS
 AM_ICONV
 IT_PROG_INTLTOOL([0.40.0])
 GETTEXT_PACKAGE=deadbeef
@@ -43,6 +44,10 @@ case "$host" in
     LIB="static-deps/lib-x86-64-apple"
     NASM_FLAGS="-f macho64 -D ARCH_X86_64 -DPIC -DPREFIX"
     APE_USE_NASM=yes
+    OS_OSX=yes
+    ;;
+  aarch64-apple-*)
+    AC_DEFINE(ARCH_AARCH64, 1, [architecture is aarch64 on OSX])
     OS_OSX=yes
     ;;
   i386-*-* | i486-*-* | i586-*-* | i686-*-* | i86pc-*-*)
@@ -66,7 +71,8 @@ case "$host" in
     LIB="static-deps/lib-ppc-64"
     ;;
   aarch64-*-* )
-    AC_DEFINE(ARCH_AARCH645, 1, [architecture is aarch64])
+    AC_DEFINE(ARCH_AARCH64, 1, [architecture is aarch64])
+    APE_USE_AARCH64_ASM=yes
     LIB="static-deps/lib-aarch64"
     ;;
   *)
@@ -882,6 +888,7 @@ AS_IF([test "${enable_soundtouch}" != "no"], [
 PLUGINS_DIRS="plugins/liboggedit plugins/lastfm plugins/mp3 plugins/vorbis plugins/opus plugins/flac plugins/wavpack plugins/sndfile plugins/vfs_curl plugins/cdda plugins/gtkui plugins/alsa plugins/ffmpeg plugins/hotkeys plugins/oss plugins/artwork plugins/adplug plugins/ffap plugins/sid plugins/nullout plugins/supereq plugins/vtx plugins/gme plugins/pulse plugins/notify plugins/musepack plugins/wildmidi plugins/tta plugins/dca plugins/aac plugins/mms plugins/shellexec plugins/shellexecui plugins/dsp_libsrc plugins/m3u plugins/vfs_zip plugins/converter plugins/dumb plugins/shn plugins/psf plugins/mono2stereo plugins/alac plugins/wma plugins/pltbrowser plugins/coreaudio plugins/sc68 plugins/rg_scanner plugins/soundtouch plugins/medialib plugins/lyrics plugins/mpris"
 
 AM_CONDITIONAL(APE_USE_NASM, test "x$APE_USE_NASM" = "xyes")
+AM_CONDITIONAL(APE_USE_AARCH64_ASM, test "x$APE_USE_AARCH64_ASM" = "xyes")
 AM_CONDITIONAL(HAVE_VORBIS, test "x$HAVE_VORBISPLUGIN" = "xyes")
 AM_CONDITIONAL(HAVE_OPUS, test "x$HAVE_OPUSPLUGIN" = "xyes")
 AM_CONDITIONAL(HAVE_OGG, test "x$HAVE_OGG" = "xyes")

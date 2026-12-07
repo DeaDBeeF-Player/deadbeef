@@ -1276,7 +1276,7 @@ typedef struct { uint64_t a, b; } xmm_reg;
 #define DECLARE_ALIGNED_16(t, v) DECLARE_ALIGNED(16, t, v)
 #endif
 
-#if !defined(__APPLE__) || (!defined(__aarch64__) && !defined(__x86_64__))
+#if (!defined(__APPLE__) || (!defined(__aarch64__) && !defined(__x86_64__))) && !ARCH_AARCH64
 static int32_t scalarproduct_and_madd_int16_c(int16_t *v1, const int16_t *v2, const int16_t *v3, int order, int mul)
 {
     int res = 0;
@@ -2033,6 +2033,10 @@ int mm_support(void)
 #endif
 #endif
 
+#if !defined(__APPLE__) && ARCH_AARCH64
+int32_t ff_scalarproduct_and_madd_int16_aarch64(int16_t *v1, const int16_t *v2, const int16_t *v3, int order, int mul);
+#endif
+
 #if ARCH_ARM
 int32_t EXTERN_ASMff_scalarproduct_int16_neon(int16_t *v1, int16_t *v2, int len,
                                     int shift);
@@ -2047,6 +2051,8 @@ ffap_load (DB_functions_t *api) {
     scalarproduct_and_madd_int16 = ffap_scalarproduct_and_madd_int16_neon;
 #elif defined(__APPLE__) && defined(__x86_64__)
     scalarproduct_and_madd_int16 = ffap_scalarproduct_and_madd_int16_sse2;
+#elif ARCH_AARCH64
+    scalarproduct_and_madd_int16 = ff_scalarproduct_and_madd_int16_aarch64;
 #elif ARCH_ARM
         scalarproduct_and_madd_int16 = EXTERN_ASMff_scalarproduct_and_madd_int16_neon;
 #elif HAVE_SSE2 && !ARCH_UNKNOWN
