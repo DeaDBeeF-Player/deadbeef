@@ -12,6 +12,7 @@
 #include "logger.h"
 #include "messagepump.h"
 #include "plmeta.h"
+#include "plpaste.h"
 #include "pltmeta.h"
 #include "plugins.h"
 #include "sort.h"
@@ -541,4 +542,179 @@ TEST_F(PlaylistAddTests, test_AddWithNullTitle_FreedTitleIsReused) {
 
     int idx3 = plt_add2 (plt_get_count (), NULL);
     EXPECT_EQ ("New Playlist (1)", TitleAt (idx3));
+}
+
+class PlaylistPasteTests : public ::testing::Test {
+protected:
+    void SetUp() override {
+        messagepump_init ();
+        _plt = deadbeef->plt_alloc ("test");
+    }
+
+    void TearDown() override {
+        if (_plt != NULL) {
+            deadbeef->plt_unref (_plt);
+            _plt = NULL;
+        }
+        messagepump_free ();
+    }
+
+    ddb_playItem_t *MakeItem (const char *title) {
+        ddb_playItem_t *it = deadbeef->pl_item_alloc ();
+        deadbeef->pl_add_meta (it, "title", title);
+        return it;
+    }
+
+    void AppendTitles (std::initializer_list<const char *> titles) {
+        ddb_playItem_t *after = deadbeef->plt_get_tail_item (_plt, PL_MAIN);
+        for (const char *title : titles) {
+            ddb_playItem_t *it = MakeItem (title);
+            deadbeef->plt_insert_item (_plt, after, it);
+            if (after != NULL) {
+                deadbeef->pl_item_unref (after);
+            }
+            after = it;
+        }
+        if (after != NULL) {
+            deadbeef->pl_item_unref (after);
+        }
+    }
+
+    std::vector<std::string> Titles () {
+        std::vector<std::string> res;
+        for (ddb_playItem_t *it = deadbeef->plt_get_first (_plt, PL_MAIN); it != NULL; ) {
+            const char *title = deadbeef->pl_find_meta (it, "title");
+            res.emplace_back (title ? title : "");
+            ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+            deadbeef->pl_item_unref (it);
+            it = next;
+        }
+        return res;
+    }
+
+    void SelectIndex (int idx) {
+        ddb_playItem_t *it = deadbeef->plt_get_item_for_idx (_plt, idx, PL_MAIN);
+        ASSERT_NE (it, nullptr);
+        deadbeef->pl_set_selected (it, 1);
+        deadbeef->pl_item_unref (it);
+    }
+
+    ddb_playlist_t *_plt = NULL;
+};
+
+TEST_F(PlaylistPasteTests, test_SingleSelectedItem_InsertsBeforeSelectedItem) {
+    AppendTitles ({"A", "B", "C"});
+    SelectIndex (1);
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, 0);
+
+    ddb_playItem_t *items[] = { MakeItem ("X"), MakeItem ("Y") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 2), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+    deadbeef->pl_item_unref (items[1]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "X", "Y", "B", "C"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 3);
+}
+
+TEST_F(PlaylistPasteTests, test_MultipleSelectedItems_InsertsBeforeFirstSelectedItem) {
+    AppendTitles ({"A", "B", "C", "D"});
+    SelectIndex (1);
+    SelectIndex (3);
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, 3);
+
+    ddb_playItem_t *items[] = { MakeItem ("X"), MakeItem ("Y") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 2), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+    deadbeef->pl_item_unref (items[1]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "X", "Y", "B", "C", "D"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 3);
+}
+
+TEST_F(PlaylistPasteTests, test_FirstItemSelected_InsertsAtBeginning) {
+    AppendTitles ({"A", "B"});
+    SelectIndex (0);
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, 1);
+
+    ddb_playItem_t *items[] = { MakeItem ("X") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 1), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("X", "A", "B"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 1);
+}
+
+TEST_F(PlaylistPasteTests, test_LastItemSelected_InsertsBeforeLastItem) {
+    AppendTitles ({"A", "B", "C"});
+    SelectIndex (2);
+
+    ddb_playItem_t *items[] = { MakeItem ("X") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 1), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "B", "X", "C"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 3);
+}
+
+TEST_F(PlaylistPasteTests, test_NoSelection_InsertsAtEndIgnoringCursor) {
+    AppendTitles ({"A", "B", "C"});
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, 0);
+
+    ddb_playItem_t *items[] = { MakeItem ("X"), MakeItem ("Y") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 2), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+    deadbeef->pl_item_unref (items[1]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "B", "C", "X", "Y"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 4);
+}
+
+TEST_F(PlaylistPasteTests, test_NoSelectionAndNoCursor_InsertsAtEnd) {
+    AppendTitles ({"A", "B"});
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, -1);
+
+    ddb_playItem_t *items[] = { MakeItem ("X") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 1), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "B", "X"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 2);
+}
+
+TEST_F(PlaylistPasteTests, test_EmptyPlaylist_InsertsItems) {
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, -1);
+
+    ddb_playItem_t *items[] = { MakeItem ("X"), MakeItem ("Y") };
+    EXPECT_EQ (plt_paste_items (_plt, items, 2), 1);
+
+    deadbeef->pl_item_unref (items[0]);
+    deadbeef->pl_item_unref (items[1]);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("X", "Y"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 0);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 1);
+}
+
+TEST_F(PlaylistPasteTests, test_EmptyItems_DoesNothing) {
+    AppendTitles ({"A", "B"});
+    SelectIndex (0);
+    deadbeef->plt_set_cursor (_plt, PL_MAIN, 0);
+
+    EXPECT_EQ (plt_paste_items (_plt, NULL, 0), 0);
+
+    EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "B"));
+    EXPECT_EQ (deadbeef->plt_getselcount (_plt), 1);
+    EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 0);
 }

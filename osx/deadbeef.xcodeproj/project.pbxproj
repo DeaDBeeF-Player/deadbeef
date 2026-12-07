@@ -2718,6 +2718,7 @@
 		2DFF258930952A10004C03E7 /* layoutmenu.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF258230952A10004C03E7 /* layoutmenu.c */; };
 		2DFF258A30952A10004C03E7 /* layoutmenu.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF258230952A10004C03E7 /* layoutmenu.c */; };
 		2DFF258B30952A10004C03E7 /* layoutmenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF258330952A10004C03E7 /* layoutmenu.h */; };
+		2DFF259130953000004C03E7 /* plpaste.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF259030953000004C03E7 /* plpaste.c */; };
 		2DFF258C30952A10004C03E7 /* layoutmenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF258330952A10004C03E7 /* layoutmenu.h */; };
 		2DFF258E30952A10004C03E7 /* ui_layouts in Resources */ = {isa = PBXBuildFile; fileRef = 2DFF258D30952A10004C03E7 /* ui_layouts */; };
 		2DFF258F30952A10004C03E7 /* ui_layouts in Resources */ = {isa = PBXBuildFile; fileRef = 2DFF258D30952A10004C03E7 /* ui_layouts */; };
@@ -7230,6 +7231,8 @@
 		2DFF258230952A10004C03E7 /* layoutmenu.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = layoutmenu.c; sourceTree = "<group>"; };
 		2DFF258330952A10004C03E7 /* layoutmenu.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = layoutmenu.h; sourceTree = "<group>"; };
 		2DFF258D30952A10004C03E7 /* ui_layouts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ui_layouts; sourceTree = "<group>"; };
+		2DFF259030953000004C03E7 /* plpaste.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = plpaste.c; sourceTree = "<group>"; };
+		2DFF259230953000004C03E7 /* plpaste.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = plpaste.h; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -10968,6 +10971,8 @@
 				2D92D21D29B92DF900218F1D /* growableBuffer.h */,
 				2D92D1FE29B92DF900218F1D /* mp4tagutil.c */,
 				2D92D1EE29B92DF900218F1D /* mp4tagutil.h */,
+				2DFF259030953000004C03E7 /* plpaste.c */,
+				2DFF259230953000004C03E7 /* plpaste.h */,
 				2D92D21729B92DF900218F1D /* pluginsettings.c */,
 				2D92D1FA29B92DF900218F1D /* pluginsettings.h */,
 				2D92D1F329B92DF900218F1D /* tftintutil.c */,
@@ -17221,6 +17226,7 @@
 				2D2556DF2E48A5D700DA3757 /* parser.c in Sources */,
 				2D7387E929BE5DA2003E3126 /* undomanager.c in Sources */,
 				2D01D7DB1AB2219C00BCD3C4 /* playlist.c in Sources */,
+				2DFF259130953000004C03E7 /* plpaste.c in Sources */,
 				2D92D33829B9320500218F1D /* growableBuffer.c in Sources */,
 				2DCF64811D54A2A4002282D3 /* cocoautil.m in Sources */,
 				2D2556A72E476F3400DA3757 /* scriptable_shared.c in Sources */,

@@ -1,6 +1,6 @@
 SUBDIRS = analyzer scope scriptable undo filereader
 
-noinst_LTLIBRARIES = libmp4tagutil.la libtrkpropertiesutil.la libeqpreset.la libctmap.la libdeletefromdisk.la libtftintutil.la libgrowablebuffer.la libpluginsettings.la libparser.la
+noinst_LTLIBRARIES = libmp4tagutil.la libtrkpropertiesutil.la libeqpreset.la libctmap.la libdeletefromdisk.la libplpaste.la libtftintutil.la libgrowablebuffer.la libpluginsettings.la libparser.la
 
 libmp4tagutil_la_SOURCES = mp4tagutil.h mp4tagutil.c
 libmp4tagutil_la_CFLAGS = -fPIC -std=c99 -I@top_srcdir@/external/mp4p/include -I@top_srcdir@/include
@@ -16,6 +16,9 @@ libctmap_la_CFLAGS = -fPIC -std=c99 -I@top_srcdir@/include
 
 libdeletefromdisk_la_SOURCES = deletefromdisk.h deletefromdisk.c
 libdeletefromdisk_la_CFLAGS = -fPIC -std=c99 -I@top_srcdir@/include
+
+libplpaste_la_SOURCES = plpaste.h plpaste.c
+libplpaste_la_CFLAGS = -fPIC -std=c99 -I@top_srcdir@/include
 
 libtftintutil_la_SOURCES = tftintutil.h tftintutil.c
 libtftintutil_la_CFLAGS = -fPIC -std=c99 -I@top_srcdir@/include

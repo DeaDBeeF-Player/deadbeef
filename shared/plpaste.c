@@ -1,0 +1,87 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+#include "plpaste.h"
+
+extern DB_functions_t *deadbeef;
+
+int
+plt_paste_items (ddb_playlist_t *plt, ddb_playItem_t * const *items, size_t count) {
+    if (plt == NULL || items == NULL || count == 0) {
+        return 0;
+    }
+
+    if (deadbeef->plt_add_files_begin (plt, -1) < 0) {
+        return 0;
+    }
+
+    deadbeef->pl_lock ();
+
+    ddb_playItem_t *before = NULL;
+    int first_selected_idx = -1;
+    int idx = 0;
+    for (ddb_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN); it != NULL; ) {
+        if (deadbeef->pl_is_selected (it)) {
+            before = it;
+            first_selected_idx = idx;
+            break;
+        }
+        ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        deadbeef->pl_item_unref (it);
+        it = next;
+        idx++;
+    }
+
+    ddb_playItem_t *prev = before != NULL ? deadbeef->pl_get_prev (before, PL_MAIN) : deadbeef->plt_get_tail_item (plt, PL_MAIN);
+    ddb_playItem_t *after = prev;
+
+    for (size_t i = 0; i < count; i++) {
+        ddb_playItem_t *it = items[i];
+        ddb_playItem_t *copy = deadbeef->pl_item_alloc ();
+        deadbeef->pl_item_copy (copy, it);
+        deadbeef->plt_insert_item (plt, after, copy);
+        deadbeef->pl_item_unref (copy);
+        after = copy;
+    }
+
+    if (prev != NULL) {
+        deadbeef->pl_item_unref (prev);
+    }
+    if (before != NULL) {
+        deadbeef->pl_item_unref (before);
+    }
+
+    deadbeef->plt_deselect_all (plt);
+    if (first_selected_idx != -1) {
+        deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(first_selected_idx + count));
+    }
+    else {
+        deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(idx + count - 1));
+    }
+
+    deadbeef->pl_unlock ();
+
+    deadbeef->plt_add_files_end (plt, -1);
+
+    return 1;
+}

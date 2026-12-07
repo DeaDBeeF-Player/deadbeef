@@ -36,6 +36,7 @@
 #import "Weakify.h"
 
 #include <deadbeef/deadbeef.h>
+#include "plpaste.h"
 #include "utf8.h"
 #include "artwork.h"
 
@@ -1770,24 +1771,16 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     NSArray *copiedItems = [pasteboard readObjectsForClasses:@[DdbPlayItemPasteboardSerializer.class] options:@{}];
     if (copiedItems != nil) {
         DdbPlayItemPasteboardSerializer *holder = copiedItems.firstObject;
+        if (holder == nil || holder.count == 0) {
+            return;
+        }
         ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-        int cursor = deadbeef->plt_get_cursor (plt, PL_MAIN);
-        if (cursor == -1) {
-            cursor = 0;
+        if (plt_paste_items (plt, holder.items, (size_t)holder.count)) {
+            deadbeef->plt_save_config (plt);
+            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, (uintptr_t)self.view, DDB_PLAYLIST_CHANGE_SELECTION, 0);
+            deadbeef->pl_save_all ();
         }
-        ddb_playItem_t *before = deadbeef->plt_get_item_for_idx (plt, cursor, PL_MAIN);
-
-        if (holder.count != 0) {
-            [self dropPlayItems:(DdbListviewRow_t *)holder.items before:(DdbListviewRow_t)before count:(int)holder.count];
-        }
-
-        if (before != NULL) {
-            deadbeef->pl_item_unref (before);
-        }
-
-        deadbeef->plt_deselect_all (plt);
-        deadbeef->plt_set_cursor (plt, PL_MAIN, (int)(cursor + holder.count));
-        deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, (uintptr_t)self.view, DDB_PLAYLIST_CHANGE_SELECTION, 0);
 
         // TODO: scroll to cursor
 

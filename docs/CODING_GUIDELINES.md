@@ -49,6 +49,8 @@ Objective-C (cocoaui):
 - UI is built from XIBs in `plugins/cocoaui/XIB` or next to their controllers; controllers are `*ViewController` /
   `*WindowController`.
 - Cocoa-specific C helpers that need to be shared use `.c` files (e.g. `keyboard_shortcuts.c`), so they stay unit-testable.
+- Prefer instance methods with a `sharedInstance` class property over static/class methods on helper/manager classes
+  (e.g. `LayoutManager`), so instances can be created and isolated in unit tests.
 
 GTK UI: user-visible strings are wrapped in `_("...")` for gettext.
 

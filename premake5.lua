@@ -174,6 +174,17 @@ project "libdeletefromdisk"
   filter "platforms:not Windows"
     buildoptions {"-fPIC"}
 
+project "libplpaste"
+  kind "StaticLib"
+  language "C"
+  targetdir "."
+  targetprefix ""
+  files {
+    "shared/plpaste.c"
+  }
+  filter "platforms:not Windows"
+    buildoptions {"-fPIC"}
+
 project "libtftintutil"
   kind "StaticLib"
   language "C"
