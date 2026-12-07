@@ -275,3 +275,61 @@ TEST_F(TrackSwitchingTests, test_GetNextTrack_CurrentIsNotInPlaylist_First) {
     }
     pl_item_unref (playing);
 }
+
+TEST_F(TrackSwitchingTests, test_GetNextTrackAfterStop_SamePlaylist_NextAndPrevTrack) {
+    playlist_t *plt = plt_get_curr ();
+
+    playItem_t *second = plt->head[PL_MAIN]->next[PL_MAIN];
+    streamer_set_last_played (second);
+
+    streamer_set_nextsong (-1, 0);
+    streamer_yield ();
+
+    playItem_t *next = streamer_get_next_track_with_direction (1, DDB_SHUFFLE_OFF, DDB_REPEAT_OFF);
+    EXPECT_EQ(next, plt->tail[PL_MAIN]);
+
+    playItem_t *prev = streamer_get_next_track_with_direction (-1, DDB_SHUFFLE_OFF, DDB_REPEAT_OFF);
+    EXPECT_EQ(prev, plt->head[PL_MAIN]);
+
+    plt_unref (plt);
+
+    if (next) {
+        pl_item_unref (next);
+    }
+    if (prev) {
+        pl_item_unref (prev);
+    }
+}
+
+TEST_F(TrackSwitchingTests, test_GetNextTrackAfterStop_DifferentPlaylist_FirstTrackOfNewPlaylist) {
+    playlist_t *plt = plt_get_curr ();
+
+    playItem_t *second = plt->head[PL_MAIN]->next[PL_MAIN];
+    streamer_set_last_played (second);
+
+    playlist_t *plt2 = plt_alloc ("testplt2");
+    playItem_t *it1 = pl_item_alloc ();
+    pl_replace_meta (it1, ":URI", "plt2_track1");
+    playItem_t *it2 = pl_item_alloc ();
+    pl_replace_meta (it2, ":URI", "plt2_track2");
+    plt_insert_item (plt2, NULL, it1);
+    plt_insert_item (plt2, it1, it2);
+    pl_item_unref (it1);
+    pl_item_unref (it2);
+
+    plt_set_curr (plt2);
+    streamer_set_nextsong (-1, 0);
+    streamer_yield ();
+
+    playItem_t *next = streamer_get_next_track_with_direction (1, DDB_SHUFFLE_OFF, DDB_REPEAT_OFF);
+    EXPECT_EQ(next, plt2->head[PL_MAIN]);
+
+    if (next) {
+        pl_item_unref (next);
+    }
+
+    plt_set_curr (plt);
+    streamer_set_streamer_playlist (plt);
+    plt_unref (plt2);
+    plt_unref (plt);
+}
