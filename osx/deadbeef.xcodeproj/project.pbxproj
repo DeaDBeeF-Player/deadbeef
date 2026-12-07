@@ -3192,7 +3192,7 @@
 			outputFiles = (
 				"${OBJECT_FILE_DIR_normal}/${CURRENT_ARCH}/${INPUT_FILE_BASE}.o",
 			);
-			script = "YASM=${PROJECT_DIR}/deps/yasm/yasm\n\"${YASM}\" -f macho64 -D ARCH_X86_64 -m amd64 -DPIC -DPREFIX -o \"${OBJECT_FILE_DIR_normal}/${CURRENT_ARCH}/${INPUT_FILE_BASE}.o\" \"${INPUT_FILE_PATH}\"\n\n\n";
+			script = "NASM=${PROJECT_DIR}/deps/nasm/nasm\n\"${NASM}\" -f macho64 -D ARCH_X86_64 -DPIC -DPREFIX -I\"${INPUT_FILE_DIR}/\" -o \"${OBJECT_FILE_DIR_normal}/${CURRENT_ARCH}/${INPUT_FILE_BASE}.o\" \"${INPUT_FILE_PATH}\"\n";
 		};
 		4D32FA0C19A64275000FFDE0 /* PBXBuildRule */ = {
 			isa = PBXBuildRule;

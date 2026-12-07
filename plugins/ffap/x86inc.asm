@@ -23,9 +23,19 @@
 %ifdef ARCH_X86_64
     %ifidn __OUTPUT_FORMAT__,win32
         %define WIN64
+    %elifidn __OUTPUT_FORMAT__,win64
+        %define WIN64
     %else
         %define UNIX64
     %endif
+%endif
+
+%ifidn __OUTPUT_FORMAT__,elf
+    %define FORMAT_ELF
+%elifidn __OUTPUT_FORMAT__,elf32
+    %define FORMAT_ELF
+%elifidn __OUTPUT_FORMAT__,elf64
+    %define FORMAT_ELF
 %endif
 
 ; FIXME: All of the 64bit asm functions that take a stride as an argument
@@ -39,6 +49,9 @@
 %macro SECTION_RODATA 0-1 16
     %ifidn __OUTPUT_FORMAT__,macho64
         SECTION .text align=%1
+    %elifidn __OUTPUT_FORMAT__,macho32
+        SECTION .text align=%1
+        fakegot:
     %elifidn __OUTPUT_FORMAT__,macho
         SECTION .text align=%1
         fakegot:
@@ -66,10 +79,9 @@
     %undef PIC
 %endif
 %ifdef PIC
-    %define GLOBAL wrt rip
-%else
-    %define GLOBAL
+    default rel
 %endif
+%define GLOBAL
 
 ; Macros to eliminate most code duplication between x86_32 and x86_64:
 ; Currently this works only for leaf functions which load all their arguments
@@ -439,7 +451,7 @@ DECLARE_REG 6, ebp, ebp, bp, null, [esp + stack_offset + 28]
         %xdefine %1 _ %+ %1
     %endif
     %xdefine %1.skip_prologue %1 %+ .skip_prologue
-    %ifidn __OUTPUT_FORMAT__,elf
+    %ifdef FORMAT_ELF
         global %1:function hidden
     %else
         global %1
@@ -462,7 +474,7 @@ DECLARE_REG 6, ebp, ebp, bp, null, [esp + stack_offset + 28]
 
 ; This is needed for ELF, otherwise the GNU linker assumes the stack is
 ; executable by default.
-%ifidn __OUTPUT_FORMAT__,elf
+%ifdef FORMAT_ELF
 SECTION .note.GNU-stack noalloc noexec nowrite progbits
 %endif
 
