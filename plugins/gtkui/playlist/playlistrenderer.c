@@ -493,7 +493,9 @@ pl_common_draw_album_art (DdbListview *listview, cairo_t *cr, DdbListviewGroup *
     image = covermanager_cover_for_track(cm, it, 0, ^(GdkPixbuf *img) { // img only valid in this block
         deadbeef->pl_item_unref (it);
 
-        gtk_widget_queue_draw(GTK_WIDGET(listview));
+        if (img != NULL) {
+            gtk_widget_queue_draw (GTK_WIDGET (listview));
+        }
         // FIXME: redraw only the group rect
     });
     if (image != NULL) { // completion block won't be called

@@ -170,17 +170,30 @@ _gobj_cache_get_int (gobj_cache_t cache, const char *key) {
     return NULL;
 }
 
+gboolean
+gobj_cache_try_get (gobj_cache_t cache, const char *key, GObject **out_obj) {
+    gobj_cache_item_t *item = _gobj_cache_get_int (cache, key);
+    if (!item) {
+        if (out_obj != NULL) {
+            *out_obj = NULL;
+        }
+        return FALSE;
+    }
+    item->atime = time (NULL);
+    if (item->obj) {
+        gobj_ref (item->obj);
+    }
+    if (out_obj != NULL) {
+        *out_obj = item->obj;
+    }
+    return TRUE;
+}
+
 GObject *
 gobj_cache_get (gobj_cache_t cache, const char *key) {
-    gobj_cache_item_t *item = _gobj_cache_get_int(cache, key);
-    if (!item) {
-        return NULL;
-    }
-    item->atime = time(NULL);
-    if (item->obj) {
-        gobj_ref(item->obj);
-    }
-    return item->obj;
+    GObject *obj = NULL;
+    gobj_cache_try_get (cache, key, &obj);
+    return obj;
 }
 
 void

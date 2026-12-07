@@ -49,6 +49,9 @@ gobj_cache_set (gobj_cache_t cache, const char *key, GObject *obj);
 GObject *
 gobj_cache_get (gobj_cache_t cache, const char *key);
 
+gboolean
+gobj_cache_try_get (gobj_cache_t cache, const char *key, GObject **out_obj);
+
 void
 gobj_cache_remove (gobj_cache_t cache, const char *key);
 

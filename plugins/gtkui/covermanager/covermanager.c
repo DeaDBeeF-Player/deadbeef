@@ -284,14 +284,8 @@ _callback_and_cleanup (ddb_cover_query_t *query, ddb_cover_info_t *cover, GdkPix
     if (request != NULL) {
         cover_completion_block_list_item_t *item = request->completion_blocks;
         while (item != NULL) {
-            if (!img && item->want_default) {
-                img = impl->default_cover;
-                if (img != NULL) {
-                    gobj_ref (img);
-                }
-            }
-
-            item->completion_block (img);
+            GdkPixbuf *cb_img = (img == NULL && item->want_default) ? impl->default_cover : img;
+            item->completion_block (cb_img);
             item = item->next;
         }
     }
@@ -477,14 +471,20 @@ _cover_for_track (
     }
 
     char *key = _cache_key_for_track (impl, track);
-    GdkPixbuf *cover = GDK_PIXBUF (gobj_cache_get (impl->cache, key));
-
-    // FIXME: need to check whether the cache has NULL object for the key
-    if (cover != NULL) {
+    GObject *cached_obj = NULL;
+    if (gobj_cache_try_get (impl->cache, key, &cached_obj)) {
         // completion_block is not executed if the image is non-nil, to avoid double drawing.
         // The caller must release user data if the returned image is not nil.
         free (key);
         key = NULL;
+        GdkPixbuf *cover = GDK_PIXBUF (cached_obj);
+        if (cover == NULL && want_default && impl->default_cover != NULL) {
+            cover = impl->default_cover;
+            gobj_ref (cover);
+        }
+        if (cover == NULL) {
+            completion_block (NULL);
+        }
         return cover;
     }
 
