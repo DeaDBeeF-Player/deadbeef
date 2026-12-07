@@ -35,6 +35,9 @@
 #include "fakeout.h"
 #include "playmodes.h"
 #include <gtest/gtest.h>
+#include <mutex>
+#include <unistd.h>
+#include <vector>
 
 extern "C" DB_plugin_t * fakein_load (DB_functions_t *api);
 extern "C" DB_plugin_t * fakeout_load (DB_functions_t *api);
@@ -65,6 +68,10 @@ protected:
 
         streamer_set_repeat(DDB_REPEAT_OFF);
         count_played = 0;
+        {
+            std::lock_guard<std::mutex> lock (_song_events_mutex);
+            _song_events.clear ();
+        }
 
         _mainloop_tid = thread_start (mainloop_wrapper, this);
     }
@@ -89,6 +96,13 @@ protected:
     DB_playItem_t *switchtest_tracks[2];
     int switchtest_counts[2];
     int count_played;
+
+    struct SongEvent {
+        uint32_t id;
+        playItem_t *track;
+    };
+    std::mutex _song_events_mutex;
+    std::vector<SongEvent> _song_events;
 
     static void switchtest_trackinfochanged_handler (ddb_event_track_t *ev, StreamerTests *self) {
         if (deadbeef->streamer_ok_to_read (-1)) {
@@ -172,6 +186,18 @@ protected:
                         break;
                     case DB_EV_SONGSTARTED:
                         count_played++;
+                        if (ctx) {
+                            ddb_event_track_t *ev = (ddb_event_track_t *)ctx;
+                            std::lock_guard<std::mutex> lock (_song_events_mutex);
+                            _song_events.push_back ({ DB_EV_SONGSTARTED, (playItem_t *)ev->track });
+                        }
+                        break;
+                    case DB_EV_SONGFINISHED:
+                        if (ctx) {
+                            ddb_event_track_t *ev = (ddb_event_track_t *)ctx;
+                            std::lock_guard<std::mutex> lock (_song_events_mutex);
+                            _song_events.push_back ({ DB_EV_SONGFINISHED, (playItem_t *)ev->track });
+                        }
                         break;
                     case DB_EV_TRACKINFOCHANGED:
                         if (_trackinfochanged_handler) {
@@ -327,5 +353,67 @@ TEST_F(StreamerTests, test_nextTrack_currentWasDeleted_picksNextTrack) {
 
     plt_set_curr (NULL);
     deadbeef->plt_unref(plt);
+}
+
+TEST_F(StreamerTests, test_NaturalTrackTransition_SmallReads_FiresSongEventsOnce) {
+    playlist_t *plt = plt_alloc ("testplt");
+    playItem_t *trackA = (playItem_t *)deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, "/sine.fake", NULL, NULL, NULL);
+    playItem_t *trackB = (playItem_t *)deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, (DB_playItem_t *)trackA, "/square.fake", NULL, NULL, NULL);
+
+    fakein_set_sleep (0);
+    fakeout_set_manual (1);
+    fakeout_set_realtime (0);
+
+    plt_set_curr (plt);
+    streamer_set_repeat (DDB_REPEAT_OFF);
+    streamer_set_shuffle (DDB_SHUFFLE_OFF);
+
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+
+    int wait_start = 0;
+    while (plug_get_output ()->state () != DDB_PLAYBACK_STATE_PLAYING && wait_start < 5000) {
+        usleep (1000);
+        wait_start++;
+    }
+    ASSERT_EQ (plug_get_output ()->state (), DDB_PLAYBACK_STATE_PLAYING);
+
+    char buf[1024];
+    const int max_iterations = 10000;
+    int iterations = 0;
+    while (plug_get_output ()->state () != DDB_PLAYBACK_STATE_STOPPED && iterations < max_iterations) {
+        int rb = 0;
+        if (deadbeef->streamer_ok_to_read (sizeof (buf))) {
+            rb = deadbeef->streamer_read (buf, sizeof (buf));
+        }
+        if (rb <= 0) {
+            usleep (1000);
+        }
+        iterations++;
+    }
+    EXPECT_EQ (plug_get_output ()->state (), DDB_PLAYBACK_STATE_STOPPED);
+
+    fakeout_set_manual (0);
+    streamer_yield ();
+    usleep (50000);
+
+    plt_set_curr (NULL);
+    plt_unref (plt);
+
+    std::vector<SongEvent> events;
+    {
+        std::lock_guard<std::mutex> lock (_song_events_mutex);
+        events = _song_events;
+    }
+
+    ASSERT_EQ (events.size (), 4u);
+    EXPECT_EQ (events[0].id, DB_EV_SONGSTARTED);
+    EXPECT_EQ (events[0].track, trackA);
+    EXPECT_EQ (events[1].id, DB_EV_SONGFINISHED);
+    EXPECT_EQ (events[1].track, trackA);
+    EXPECT_EQ (events[2].id, DB_EV_SONGSTARTED);
+    EXPECT_EQ (events[2].track, trackB);
+    EXPECT_EQ (events[3].id, DB_EV_SONGFINISHED);
+    EXPECT_EQ (events[3].track, trackB);
 }
 

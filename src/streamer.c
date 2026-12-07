@@ -106,6 +106,9 @@ static int stop_after_album = 0;
 static int streaming_terminate;
 
 static uintptr_t mutex;
+static uintptr_t yield_mutex;
+static uintptr_t yield_requested_seq;
+static uintptr_t yield_completed_seq;
 
 static float last_seekpos = -1;
 
@@ -1558,6 +1561,11 @@ streamer_set_nextsong (int song, int startpaused) {
     if (song == -1) {
         // this is a stop query -- clear the queue
         handler_reset (handler);
+        if (yield_mutex) {
+            mutex_lock (yield_mutex);
+            yield_completed_seq = yield_requested_seq;
+            mutex_unlock (yield_mutex);
+        }
     }
     handler_push (handler, STR_EV_PLAY_TRACK_IDX, 0, song, startpaused);
 }
@@ -1897,6 +1905,11 @@ streamer_thread (void *unused) {
             case STR_EV_TRACK_DELETED:
                 _streamer_track_deleted (repeat, shuffle);
                 break;
+            case STR_EV_YIELD:
+                mutex_lock (yield_mutex);
+                yield_completed_seq = ctx;
+                mutex_unlock (yield_mutex);
+                break;
             }
         }
 
@@ -2050,6 +2063,9 @@ streamer_init (void) {
     out = fopen ("out.raw", "w+b");
 #endif
     mutex = mutex_create ();
+    yield_mutex = mutex_create ();
+    yield_requested_seq = 0;
+    yield_completed_seq = 0;
 
     viz_init ();
 
@@ -2080,6 +2096,7 @@ streamer_free (void) {
     streamer_abort_files ();
     streaming_terminate = 1;
     thread_join (streamer_tid);
+    streamer_tid = 0;
 
     tf_free (_album_tf);
     _album_tf = NULL;
@@ -2107,6 +2124,10 @@ streamer_free (void) {
 
     mutex_free (mutex);
     mutex = 0;
+    if (yield_mutex) {
+        mutex_free (yield_mutex);
+        yield_mutex = 0;
+    }
     viz_free ();
     fft_free ();
 
@@ -2395,6 +2416,7 @@ _streamer_get_bytes (char *bytes, int size) {
 
         // handle change of track
         if (decoded_block->first) {
+            decoded_block->first = 0;
             handle_track_change (playing_track, decoded_block->track);
         }
 
@@ -3301,8 +3323,28 @@ streamer_get_handler (void) {
 
 void
 streamer_yield (void) {
-    while (handler_hasmessages (handler)) {
-        usleep (50000);
+    if (!handler || !streamer_tid || streaming_terminate || !yield_mutex) {
+        return;
+    }
+    mutex_lock (yield_mutex);
+    uintptr_t target = ++yield_requested_seq;
+    mutex_unlock (yield_mutex);
+
+    if (handler_push (handler, STR_EV_YIELD, target, 0, 0) < 0) {
+        while (handler_hasmessages (handler)) {
+            usleep (50000);
+        }
+        return;
+    }
+
+    for (;;) {
+        mutex_lock (yield_mutex);
+        int done = (yield_completed_seq >= target);
+        mutex_unlock (yield_mutex);
+        if (done || streaming_terminate) {
+            break;
+        }
+        usleep (1000);
     }
 }
 

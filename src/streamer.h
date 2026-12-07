@@ -49,6 +49,7 @@ enum {
     STR_EV_DSP_RELOAD, // reload dsp settings
     STR_EV_SET_DSP_CHAIN, // set new dsp chain
     STR_EV_TRACK_DELETED, // sent if a track, or multiple tracks, get deleted from playlist, or a playlist itself gets deleted
+    STR_EV_YIELD, // barrier event for streamer_yield
 };
 
 int
