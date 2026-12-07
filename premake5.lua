@@ -826,7 +826,7 @@ if option ("plugin-ffap") then
 project "ffap"
   files {
     "plugins/ffap/*.c",
-    "plugins/ffap/dsputil_yasm.asm",
+    "plugins/ffap/dsputil_nasm.asm",
   }
   defines {"APE_USE_ASM=yes", "ARCH_X86_64=1"}
 end

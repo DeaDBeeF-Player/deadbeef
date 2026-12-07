@@ -10,8 +10,8 @@ SUFFIXES = .asm
 
 if HAVE_NASM
 if APE_USE_NASM
-INTEL_SRC=dsputil_yasm.asm
-ffap_la_DEPENDENCIES=dsputil_yasm.lo
+INTEL_SRC=dsputil_nasm.asm
+ffap_la_DEPENDENCIES=dsputil_nasm.lo
 endif
 endif
 
