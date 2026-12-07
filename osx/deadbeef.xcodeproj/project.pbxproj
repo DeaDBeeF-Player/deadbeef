@@ -2732,8 +2732,8 @@
 		4D2A6CA3183BC29400AC6BF5 /* btnprevTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 4D2A6C9F183BC29400AC6BF5 /* btnprevTemplate.pdf */; };
 		4D2A6CA4183BC29400AC6BF5 /* btnstopTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 4D2A6CA0183BC29400AC6BF5 /* btnstopTemplate.pdf */; };
 		4D31BECE1E9FB194001D1B89 /* ResamplerTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D31BECD1E9FB194001D1B89 /* ResamplerTests.cpp */; };
-		4D32F9F519A63518000FFDE0 /* dsputil_nasm.asm in Sources */ = {isa = PBXBuildFile; fileRef = 4D32F9F319A63518000FFDE0 /* dsputil_nasm.asm */; };
 		4D32F9F619A63518000FFDE0 /* ffap.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32F9F419A63518000FFDE0 /* ffap.c */; };
+		4D32F9FA19A63518000FFDE0 /* ffap_apple_intrin.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32F9F819A63518000FFDE0 /* ffap_apple_intrin.c */; settings = {COMPILER_FLAGS = "-O2"; }; };
 		4D32FA0019A63644000FFDE0 /* ffap.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D32F9EA19A63441000FFDE0 /* ffap.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4D32FA3319A644A6000FFDE0 /* bit.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA1919A644A6000FFDE0 /* bit.c */; };
 		4D32FA3419A644A6000FFDE0 /* bit.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA1A19A644A6000FFDE0 /* bit.h */; };
@@ -3180,32 +3180,6 @@
 		E96D636A2C97C15E009CB254 /* coktel.h in Headers */ = {isa = PBXBuildFile; fileRef = E96D62C92C97C15E009CB254 /* coktel.h */; };
 		E96D636B2C97C15E009CB254 /* mus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E96D62CA2C97C15E009CB254 /* mus.cpp */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXBuildRule section */
-		4D32F9F719A63529000FFDE0 /* PBXBuildRule */ = {
-			isa = PBXBuildRule;
-			compilerSpec = com.apple.compilers.proxy.script;
-			fileType = sourcecode.asm;
-			inputFiles = (
-			);
-			isEditable = 1;
-			outputFiles = (
-				"${OBJECT_FILE_DIR_normal}/${CURRENT_ARCH}/${INPUT_FILE_BASE}.o",
-			);
-			script = "NASM=${PROJECT_DIR}/deps/nasm/nasm\n\"${NASM}\" -f macho64 -D ARCH_X86_64 -DPIC -DPREFIX -I\"${INPUT_FILE_DIR}/\" -o \"${OBJECT_FILE_DIR_normal}/${CURRENT_ARCH}/${INPUT_FILE_BASE}.o\" \"${INPUT_FILE_PATH}\"\n";
-		};
-		4D32FA0C19A64275000FFDE0 /* PBXBuildRule */ = {
-			isa = PBXBuildRule;
-			compilerSpec = com.apple.compilers.proxy.script;
-			fileType = sourcecode.nasm;
-			inputFiles = (
-			);
-			isEditable = 1;
-			outputFiles = (
-			);
-			script = "$(DEVELOPER_BIN_DIR)/nasm\n";
-		};
-/* End PBXBuildRule section */
 
 /* Begin PBXContainerItemProxy section */
 		07021F6A1C2736B700FC9AF9 /* PBXContainerItemProxy */ = {
@@ -7357,8 +7331,9 @@
 		4D32F99719A62F2A000FFDE0 /* flac.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = flac.c; path = plugins/flac/flac.c; sourceTree = "<group>"; };
 		4D32F9A719A63094000FFDE0 /* libflaclib.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libflaclib.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D32F9EA19A63441000FFDE0 /* ffap.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = ffap.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
-		4D32F9F319A63518000FFDE0 /* dsputil_nasm.asm */ = {isa = PBXFileReference; explicitFileType = sourcecode.asm; fileEncoding = 4; name = dsputil_nasm.asm; path = ../plugins/ffap/dsputil_nasm.asm; sourceTree = "<group>"; };
 		4D32F9F419A63518000FFDE0 /* ffap.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = ffap.c; path = ../plugins/ffap/ffap.c; sourceTree = "<group>"; };
+		4D32F9F819A63518000FFDE0 /* ffap_apple_intrin.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = ffap_apple_intrin.c; path = ../plugins/ffap/ffap_apple_intrin.c; sourceTree = "<group>"; };
+		4D32F9F919A63518000FFDE0 /* ffap_apple_intrin.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ffap_apple_intrin.h; path = ../plugins/ffap/ffap_apple_intrin.h; sourceTree = "<group>"; };
 		4D32FA1519A6448A000FFDE0 /* libmad.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libmad.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D32FA1919A644A6000FFDE0 /* bit.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = bit.c; sourceTree = "<group>"; };
 		4D32FA1A19A644A6000FFDE0 /* bit.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bit.h; sourceTree = "<group>"; };
@@ -12901,8 +12876,9 @@
 		4D32F9F219A63500000FFDE0 /* ffap */ = {
 			isa = PBXGroup;
 			children = (
-				4D32F9F319A63518000FFDE0 /* dsputil_nasm.asm */,
 				4D32F9F419A63518000FFDE0 /* ffap.c */,
+				4D32F9F819A63518000FFDE0 /* ffap_apple_intrin.c */,
+				4D32F9F919A63518000FFDE0 /* ffap_apple_intrin.h */,
 			);
 			name = ffap;
 			path = osx;
@@ -16263,7 +16239,6 @@
 				4D32F9A519A63094000FFDE0 /* Headers */,
 			);
 			buildRules = (
-				4D32FA0C19A64275000FFDE0 /* PBXBuildRule */,
 			);
 			dependencies = (
 				2D0E02E91E26705D00D3D8E6 /* PBXTargetDependency */,
@@ -16282,7 +16257,6 @@
 				4D32F9E819A63441000FFDE0 /* Headers */,
 			);
 			buildRules = (
-				4D32F9F719A63529000FFDE0 /* PBXBuildRule */,
 			);
 			dependencies = (
 			);
@@ -18904,7 +18878,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D32F9F619A63518000FFDE0 /* ffap.c in Sources */,
-				4D32F9F519A63518000FFDE0 /* dsputil_nasm.asm in Sources */,
+				4D32F9FA19A63518000FFDE0 /* ffap_apple_intrin.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -24668,13 +24642,8 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				DEAD_CODE_STRIPPING = YES;
-				"EXCLUDED_SOURCE_FILE_NAMES[arch=arm64]" = dsputil_nasm.asm;
 				EXECUTABLE_PREFIX = "";
 				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
-				"GCC_PREPROCESSOR_DEFINITIONS[arch=x86_64]" = (
-					"HAVE_SSE2=1",
-					"ARCH_X86_64=1",
-				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = (
@@ -24692,12 +24661,7 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				DEAD_CODE_STRIPPING = YES;
-				"EXCLUDED_SOURCE_FILE_NAMES[arch=arm64]" = dsputil_nasm.asm;
 				EXECUTABLE_PREFIX = "";
-				"GCC_PREPROCESSOR_DEFINITIONS[arch=x86_64]" = (
-					"HAVE_SSE2=1",
-					"ARCH_X86_64=1",
-				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = (

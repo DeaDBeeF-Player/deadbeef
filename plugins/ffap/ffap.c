@@ -39,6 +39,9 @@
 #include <math.h>
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/strdupa.h>
+#ifdef __APPLE__
+#include "ffap_apple_intrin.h"
+#endif
 
 #ifdef TARGET_ANDROID
 int posix_memalign (void **memptr, size_t alignment, size_t size) {
@@ -1227,7 +1230,7 @@ static void init_filter(APEContext * ctx, APEFilter *f, int16_t * buf, int order
     do_init_filter(&f[1], buf + order * 3 + HISTORY_SIZE, order);
 }
 
-#ifdef HAVE_SSE2
+#if !defined(__APPLE__) && defined(HAVE_SSE2)
 
 #if ARCH_X86_64
 #    define REG_a "rax"
@@ -1273,6 +1276,7 @@ typedef struct { uint64_t a, b; } xmm_reg;
 #define DECLARE_ALIGNED_16(t, v) DECLARE_ALIGNED(16, t, v)
 #endif
 
+#if !defined(__APPLE__) || (!defined(__aarch64__) && !defined(__x86_64__))
 static int32_t scalarproduct_and_madd_int16_c(int16_t *v1, const int16_t *v2, const int16_t *v3, int order, int mul)
 {
     int res = 0;
@@ -1282,6 +1286,7 @@ static int32_t scalarproduct_and_madd_int16_c(int16_t *v1, const int16_t *v2, co
     }
     return res;
 }
+#endif
 
 static int32_t
 (*scalarproduct_and_madd_int16)(int16_t *v1, const int16_t *v2, const int16_t *v3, int order, int mul);
@@ -1919,7 +1924,7 @@ static DB_decoder_t plugin = {
     .exts = exts,
 };
 
-#if HAVE_SSE2 && !ARCH_UNKNOWN
+#if !defined(__APPLE__) && HAVE_SSE2 && !ARCH_UNKNOWN
 
 int32_t ff_scalarproduct_and_madd_int16_sse2(int16_t *v1, const int16_t *v2, const int16_t *v3, int order, int mul);
 
@@ -2038,7 +2043,11 @@ int32_t EXTERN_ASMff_scalarproduct_and_madd_int16_neon(int16_t *v1, const int16_
 DB_plugin_t *
 ffap_load (DB_functions_t *api) {
     // detect sse2
-#if ARCH_ARM
+#if defined(__APPLE__) && defined(__aarch64__)
+    scalarproduct_and_madd_int16 = ffap_scalarproduct_and_madd_int16_neon;
+#elif defined(__APPLE__) && defined(__x86_64__)
+    scalarproduct_and_madd_int16 = ffap_scalarproduct_and_madd_int16_sse2;
+#elif ARCH_ARM
         scalarproduct_and_madd_int16 = EXTERN_ASMff_scalarproduct_and_madd_int16_neon;
 #elif HAVE_SSE2 && !ARCH_UNKNOWN
     trace ("ffap: was compiled with sse2 support\n");

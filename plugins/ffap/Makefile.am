@@ -1,5 +1,5 @@
 plugindir = @top_srcdir@/plugins/ffap
-EXTRA_DIST = $(plugindir)/x86inc.asm
+EXTRA_DIST = $(plugindir)/x86inc.asm $(plugindir)/ffap_apple_intrin.c $(plugindir)/ffap_apple_intrin.h
 
 if HAVE_FFAP
 pkglib_LTLIBRARIES = ffap.la
