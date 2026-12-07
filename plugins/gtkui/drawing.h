@@ -34,7 +34,7 @@ typedef struct {
     int pango_ready;
     PangoContext *pangoctx;
     PangoLayout *pangolayout;
-    GtkStyle *font_style;
+    PangoFontDescription *font_desc;
     PangoWeight font_weight;
 } drawctx_t;
 

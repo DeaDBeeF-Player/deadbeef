@@ -124,9 +124,9 @@ draw_free (drawctx_t *const ctx) {
         g_object_unref (ctx->pangolayout);
         ctx->pangolayout = NULL;
     }
-    if (ctx->font_style) {
-        g_object_unref (ctx->font_style);
-        ctx->font_style = NULL;
+    if (ctx->font_desc) {
+        pango_font_description_free (ctx->font_desc);
+        ctx->font_desc = NULL;
     }
 }
 
@@ -141,34 +141,30 @@ draw_init_font (drawctx_t *const ctx, int type, int reset) {
             g_object_unref (ctx->pangolayout);
             ctx->pangolayout = NULL;
         }
-        if (ctx->font_style) {
-            g_object_unref (ctx->font_style);
-            ctx->font_style = NULL;
+        if (ctx->font_desc) {
+            pango_font_description_free (ctx->font_desc);
+            ctx->font_desc = NULL;
         }
 
-        ctx->font_style = gtk_style_new ();
-        if (ctx->font_style->font_desc) {
-            pango_font_description_free (ctx->font_style->font_desc);
-            ctx->font_style->font_desc = get_new_font_description_from_type (type);
-        }
+        ctx->font_desc = get_new_font_description_from_type (type);
 
         ctx->pangoctx = gdk_pango_context_get ();
         ctx->pangolayout = pango_layout_new (ctx->pangoctx);
         pango_layout_set_ellipsize (ctx->pangolayout, PANGO_ELLIPSIZE_END);
-        PangoFontDescription *desc = ctx->font_style->font_desc;
-        ctx->font_weight = pango_font_description_get_weight (desc);
+        PangoFontDescription *desc = ctx->font_desc;
+        ctx->font_weight = desc ? pango_font_description_get_weight (desc) : PANGO_WEIGHT_NORMAL;
         pango_layout_set_font_description (ctx->pangolayout, desc);
         ctx->pango_ready = 1;
     }
     else if (ctx->pango_ready) {
-        PangoFontDescription *desc = ctx->font_style->font_desc;
+        PangoFontDescription *desc = ctx->font_desc;
         pango_layout_set_font_description (ctx->pangolayout, desc);
     }
 }
 
 void
 draw_init_font_style (drawctx_t *const ctx, int bold, int italic, int type) {
-    PangoFontDescription *desc_default = ctx->font_style->font_desc;
+    PangoFontDescription *desc_default = ctx->font_desc;
     if (desc_default != NULL) {
         pango_layout_set_font_description (ctx->pangolayout, desc_default);
     }
@@ -185,16 +181,21 @@ draw_init_font_style (drawctx_t *const ctx, int bold, int italic, int type) {
 
 void
 draw_init_font_normal (drawctx_t *const ctx) {
-    pango_font_description_set_weight (ctx->font_style->font_desc, ctx->font_weight);
-    pango_layout_set_font_description (ctx->pangolayout, ctx->font_style->font_desc);
+    if (ctx->font_desc) {
+        pango_font_description_set_weight (ctx->font_desc, ctx->font_weight);
+        pango_layout_set_font_description (ctx->pangolayout, ctx->font_desc);
+    }
 }
 
 float
 draw_get_font_size (drawctx_t *const ctx) {
     draw_init_font (ctx, 0, 0);
+    PangoFontDescription *desc = ctx->font_desc;
+    if (!desc) {
+        return 0;
+    }
     GdkScreen *screen = gdk_screen_get_default ();
     float dpi = gdk_screen_get_resolution (screen);
-    PangoFontDescription *desc = ctx->font_style->font_desc;
     return (float)(pango_font_description_get_size (desc) / PANGO_SCALE * dpi / 72);
 }
 
