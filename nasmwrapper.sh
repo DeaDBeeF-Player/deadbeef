@@ -6,5 +6,5 @@ for i in $@ ; do
         ARGS="$ARGS $i"
     fi
 done
-echo "exec: yasm $ARGS"
-yasm $ARGS
+echo "exec: nasm $ARGS"
+nasm $ARGS

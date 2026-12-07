@@ -5,11 +5,11 @@ if HAVE_FFAP
 pkglib_LTLIBRARIES = ffap.la
 
 topsrcdir = @top_srcdir@
-YASM=$(topsrcdir)/yasmwrapper.sh
+NASM=$(topsrcdir)/nasmwrapper.sh
 SUFFIXES = .asm
 
-if HAVE_YASM
-if APE_USE_YASM
+if HAVE_NASM
+if APE_USE_NASM
 INTEL_SRC=dsputil_yasm.asm
 ffap_la_DEPENDENCIES=dsputil_yasm.lo
 endif
@@ -17,10 +17,10 @@ endif
 
 ffap_la_SOURCES = ffap.c $(INTEL_SRC)
 
-if HAVE_YASM
-if APE_USE_YASM
+if HAVE_NASM
+if APE_USE_NASM
 .asm.lo:
-	$(LIBTOOL) --tag=CC --mode=compile $(YASM) $(YASM_FLAGS)  -o $@ $<
+	$(LIBTOOL) --tag=CC --mode=compile $(NASM) $(NASM_FLAGS) -I$(srcdir)/ -o $@ $<
 endif
 endif
 

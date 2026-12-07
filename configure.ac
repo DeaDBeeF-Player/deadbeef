@@ -34,28 +34,28 @@ case "$host" in
   i686-apple-*)
     AC_DEFINE(ARCH_X86_32, 1, [architecture is x86 on OSX])
     LIB="static-deps/lib-x86-32-apple"
-    YASM_FLAGS="-f macho32 -D ARCH_X86_32 -m x86 -DPREFIX"
-    APE_USE_YASM=yes
+    NASM_FLAGS="-f macho32 -D ARCH_X86_32 -DPREFIX"
+    APE_USE_NASM=yes
     OS_OSX=yes
     ;;
   x86_64-apple-*)
     AC_DEFINE(ARCH_X86_64, 1, [architecture is x86_64 on OSX])
     LIB="static-deps/lib-x86-64-apple"
-    YASM_FLAGS="-f macho64 -D ARCH_X86_64 -m amd64 -DPIC -DPREFIX"
-    APE_USE_YASM=yes
+    NASM_FLAGS="-f macho64 -D ARCH_X86_64 -DPIC -DPREFIX"
+    APE_USE_NASM=yes
     OS_OSX=yes
     ;;
   i386-*-* | i486-*-* | i586-*-* | i686-*-* | i86pc-*-*)
     AC_DEFINE(ARCH_X86_32, 1, [architecture is x86])
     LIB="static-deps/lib-x86-32"
-    YASM_FLAGS="-f elf -D ARCH_X86_32 -m x86"
-    APE_USE_YASM=yes
+    NASM_FLAGS="-f elf32 -D ARCH_X86_32"
+    APE_USE_NASM=yes
     ;;
   x86_64-*-* | amd64-*-*)
     AC_DEFINE(ARCH_X86_64, 1, [architecture is x86_64])
     LIB="static-deps/lib-x86-64"
-    YASM_FLAGS="-f elf -D ARCH_X86_64 -m amd64"
-    APE_USE_YASM=yes
+    NASM_FLAGS="-f elf64 -D ARCH_X86_64 -DPIC"
+    APE_USE_NASM=yes
     ;;
   powerpc-*-* )
     AC_DEFINE(ARCH_PPC_32, 1, [architecture is ppc32])
@@ -74,7 +74,7 @@ case "$host" in
     ;;
 esac
 AC_SUBST(LIB)
-AC_SUBST(YASM_FLAGS)
+AC_SUBST(NASM_FLAGS)
 
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
 
@@ -168,8 +168,8 @@ case "$host" in
     ;;
 esac
 
-dnl check for yasm
-AC_CHECK_PROG(HAVE_YASM, yasm, yes, no)
+dnl check for nasm
+AC_CHECK_PROG(HAVE_NASM, nasm, yes, no)
 
 dnl check for log2
 AC_CHECK_LIB([m], [log2], AC_DEFINE([HAVE_LOG2], [], [Define to 1 if the system has log2 in libm]))
@@ -707,7 +707,7 @@ AS_IF([test "${enable_adplug}" != "no"], [
 ])
 
 AS_IF([test "${enable_ffap}" != "no"], [
-    AS_IF([test "${HAVE_YASM}" = "yes" -o "${APE_USE_YASM}" != "yes"], [
+    AS_IF([test "${HAVE_NASM}" = "yes" -o "${APE_USE_NASM}" != "yes"], [
         HAVE_FFAP=yes
     ])
 ])
@@ -881,7 +881,7 @@ AS_IF([test "${enable_soundtouch}" != "no"], [
 
 PLUGINS_DIRS="plugins/liboggedit plugins/lastfm plugins/mp3 plugins/vorbis plugins/opus plugins/flac plugins/wavpack plugins/sndfile plugins/vfs_curl plugins/cdda plugins/gtkui plugins/alsa plugins/ffmpeg plugins/hotkeys plugins/oss plugins/artwork plugins/adplug plugins/ffap plugins/sid plugins/nullout plugins/supereq plugins/vtx plugins/gme plugins/pulse plugins/notify plugins/musepack plugins/wildmidi plugins/tta plugins/dca plugins/aac plugins/mms plugins/shellexec plugins/shellexecui plugins/dsp_libsrc plugins/m3u plugins/vfs_zip plugins/converter plugins/dumb plugins/shn plugins/psf plugins/mono2stereo plugins/alac plugins/wma plugins/pltbrowser plugins/coreaudio plugins/sc68 plugins/rg_scanner plugins/soundtouch plugins/medialib plugins/lyrics plugins/mpris"
 
-AM_CONDITIONAL(APE_USE_YASM, test "x$APE_USE_YASM" = "xyes")
+AM_CONDITIONAL(APE_USE_NASM, test "x$APE_USE_NASM" = "xyes")
 AM_CONDITIONAL(HAVE_VORBIS, test "x$HAVE_VORBISPLUGIN" = "xyes")
 AM_CONDITIONAL(HAVE_OPUS, test "x$HAVE_OPUSPLUGIN" = "xyes")
 AM_CONDITIONAL(HAVE_OGG, test "x$HAVE_OGG" = "xyes")
@@ -930,7 +930,7 @@ AM_CONDITIONAL(HAVE_DSP_SRC, test "x$HAVE_DSP_SRC" = "xyes")
 AM_CONDITIONAL(HAVE_M3U, test "x$HAVE_M3U" = "xyes")
 AM_CONDITIONAL(HAVE_VFS_ZIP, test "x$HAVE_VFS_ZIP" = "xyes")
 AM_CONDITIONAL(HAVE_CONVERTER, test "x$HAVE_CONVERTER" = "xyes")
-AM_CONDITIONAL(HAVE_YASM, test "x$HAVE_YASM" = "xyes")
+AM_CONDITIONAL(HAVE_NASM, test "x$HAVE_NASM" = "xyes")
 AM_CONDITIONAL(HAVE_MEDIALIB, test "x$HAVE_MEDIALIB" = "xyes")
 AM_CONDITIONAL(HAVE_DUMB, test "x$HAVE_DUMB" = "xyes")
 AM_CONDITIONAL(HAVE_PSF, test "x$HAVE_PSF" = "xyes")

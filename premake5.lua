@@ -111,11 +111,11 @@ filter 'files:**.rc'
   buildcommands {'windres --define VERSION=\"' .. get_version() .. '\" -O coff -o "%{cfg.objdir}/%{file.basename}.o" "%{file.relpath}"'}
   buildoutputs {'%{cfg.objdir}/%{file.basename}.o'}
 
--- YASM compiling for ffap
+-- NASM compiling for ffap
 filter 'files:**.asm'
-  buildmessage 'YASM Assembling : %{file.relpath}'
+  buildmessage 'NASM Assembling : %{file.relpath}'
   buildcommands {'mkdir -p obj/%{cfg.buildcfg}/ffap/'}
-  buildcommands {'yasm -f win64 -D ARCH_X86_64 -m amd64 -DPIC -DPREFIX -o "obj/%{cfg.buildcfg}/ffap/%{file.basename}.o" "%{file.relpath}"'}
+  buildcommands {'nasm -f win64 -D ARCH_X86_64 -DPIC -Iplugins/ffap/ -o "obj/%{cfg.buildcfg}/ffap/%{file.basename}.o" "%{file.relpath}"'}
   buildoutputs {"obj/%{cfg.buildcfg}/ffap/%{file.basename}.o"}
 
 -- Libraries

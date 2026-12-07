@@ -26,7 +26,7 @@ docs_DATA = README help.txt about.txt translators.txt ChangeLog\
 desktopdir = $(datadir)/applications
 desktop_DATA = deadbeef.desktop deadbeef_enqueue.desktop
 
-EXTRA_DIST = $(docs_DATA) $(desktop_DATA) $(INTLTOOL_FILES) translation/extra.c translation/plugins.c examples/decoder_template.c examples/dsp_template.c yasmwrapper.sh\
+EXTRA_DIST = $(docs_DATA) $(desktop_DATA) $(INTLTOOL_FILES) translation/extra.c translation/plugins.c examples/decoder_template.c examples/dsp_template.c nasmwrapper.sh\
 	include/deadbeef/deadbeef.h include/deadbeef/common.h include/deadbeef/fastftoi.h include/deadbeef/strdupa.h\
 	gettext.h
 sdkdir = $(pkgincludedir)
