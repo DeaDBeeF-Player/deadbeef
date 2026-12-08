@@ -417,3 +417,135 @@ TEST_F(StreamerTests, test_NaturalTrackTransition_SmallReads_FiresSongEventsOnce
     EXPECT_EQ (events[3].track, trackB);
 }
 
+TEST_F(StreamerTests, test_PlayManyUnplayableTracks_StopsAfterConsecutiveFailureLimit) {
+    playlist_t *plt = plt_alloc ("testplt");
+    std::vector<playItem_t *> tracks;
+    playItem_t *after = NULL;
+    for (int i = 0; i < 30; i++) {
+        char uri[64];
+        snprintf (uri, sizeof (uri), "/nonexistent/track_%d.missing", i);
+        playItem_t *it = pl_item_alloc_init (uri, NULL);
+        after = plt_insert_item (plt, after, it);
+        pl_item_unref (it);
+        tracks.push_back (after);
+    }
+
+    fakein_set_sleep (0);
+    fakeout_set_manual (0);
+    fakeout_set_realtime (0);
+
+    plt_set_curr (plt);
+    streamer_set_repeat (DDB_REPEAT_OFF);
+    streamer_set_shuffle (DDB_SHUFFLE_OFF);
+
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+
+    int wait_ms = 0;
+    while (wait_ms < 5000) {
+        playItem_t *streaming = streamer_get_streaming_track ();
+        playItem_t *playing = streamer_get_playing_track ();
+        int stopped = (_fakeout->state () == DDB_PLAYBACK_STATE_STOPPED && !streaming && !playing);
+        if (streaming) {
+            pl_item_unref (streaming);
+        }
+        if (playing) {
+            pl_item_unref (playing);
+        }
+        if (stopped) {
+            break;
+        }
+        usleep (1000);
+        wait_ms++;
+    }
+
+    EXPECT_EQ (_fakeout->state (), DDB_PLAYBACK_STATE_STOPPED);
+
+    int attempted = 0;
+    for (playItem_t *it : tracks) {
+        if (pl_get_played (it)) {
+            attempted++;
+        }
+    }
+    EXPECT_GT (attempted, 0);
+    EXPECT_LE (attempted, 10);
+
+    plt_set_curr (NULL);
+    plt_unref (plt);
+}
+
+TEST_F(StreamerTests, test_PlayFewUnplayableThenPlayable_SkipsToPlayable) {
+    playlist_t *plt = plt_alloc ("testplt");
+    playItem_t *after = NULL;
+    for (int i = 0; i < 3; i++) {
+        char uri[64];
+        snprintf (uri, sizeof (uri), "/nonexistent/track_%d.missing", i);
+        playItem_t *it = pl_item_alloc_init (uri, NULL);
+        after = plt_insert_item (plt, after, it);
+        pl_item_unref (it);
+    }
+    playItem_t *playable = (playItem_t *)deadbeef->plt_insert_file2 (
+        0,
+        (ddb_playlist_t *)plt,
+        (DB_playItem_t *)after,
+        "/sine.fake",
+        NULL,
+        NULL,
+        NULL);
+    ASSERT_NE (playable, nullptr);
+
+    fakein_set_sleep (0);
+    fakeout_set_manual (0);
+    fakeout_set_realtime (0);
+
+    plt_set_curr (plt);
+    streamer_set_repeat (DDB_REPEAT_OFF);
+    streamer_set_shuffle (DDB_SHUFFLE_OFF);
+
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+
+    int wait_ms = 0;
+    while (wait_ms < 5000) {
+        playItem_t *streaming = streamer_get_streaming_track ();
+        playItem_t *playing = streamer_get_playing_track ();
+        int stopped = (_fakeout->state () == DDB_PLAYBACK_STATE_STOPPED && !streaming && !playing);
+        if (streaming) {
+            pl_item_unref (streaming);
+        }
+        if (playing) {
+            pl_item_unref (playing);
+        }
+        if (stopped) {
+            break;
+        }
+        usleep (1000);
+        wait_ms++;
+    }
+
+    EXPECT_EQ (_fakeout->state (), DDB_PLAYBACK_STATE_STOPPED);
+
+    usleep (50000);
+
+    EXPECT_EQ (pl_get_played (playable), 1);
+
+    bool playable_started = false;
+    bool playable_finished = false;
+    {
+        std::lock_guard<std::mutex> lock (_song_events_mutex);
+        for (const SongEvent &ev : _song_events) {
+            if (ev.track == playable && ev.id == DB_EV_SONGSTARTED) {
+                playable_started = true;
+            }
+            if (ev.track == playable && ev.id == DB_EV_SONGFINISHED) {
+                playable_finished = true;
+            }
+        }
+    }
+    EXPECT_TRUE (playable_started);
+    EXPECT_TRUE (playable_finished);
+
+    plt_set_curr (NULL);
+    plt_unref (plt);
+}
+
