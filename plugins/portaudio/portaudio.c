@@ -318,21 +318,23 @@ portaudio_play (void) {
     trace ("> portaudio_play\n");
 
     // New plugin structure always keeps at least one stream open (unless plugin not in usage)
+    state = DDB_PLAYBACK_STATE_PLAYING;
     dispatch_async (command_queue, ^{
         trace ("portaudio_play\n");
         dispatch_semaphore_wait(command_semaphore, DISPATCH_TIME_FOREVER);
-        state = DDB_PLAYBACK_STATE_PLAYING;
-        if (!Pa_IsStreamActive(stream)) {
-            PaError err;
-            err = Pa_StartStream (stream);
-            if (err != paNoError) {
-                trace ("Failed to start stream. %s\n", Pa_GetErrorText(err));
-                state = DDB_PLAYBACK_STATE_STOPPED;
+        if (state == DDB_PLAYBACK_STATE_PLAYING) {
+            if (!Pa_IsStreamActive(stream)) {
+                PaError err;
+                err = Pa_StartStream (stream);
+                if (err != paNoError) {
+                    trace ("Failed to start stream. %s\n", Pa_GetErrorText(err));
+                    state = DDB_PLAYBACK_STATE_STOPPED;
+                }
+                trace ("portaudio_play: Resumed stream.\n");
             }
-            trace ("portaudio_play: Resumed stream.\n");
-        }
-        else {
-            trace("portaudio_play: Stream already started?\n");
+            else {
+                trace("portaudio_play: Stream already started?\n");
+            }
         }
         dispatch_semaphore_signal(command_semaphore);
     });
@@ -356,11 +358,12 @@ portaudio_stop (void) {
     if (state == DDB_PLAYBACK_STATE_STOPPED) {
         return -1;
     }
+    state = DDB_PLAYBACK_STATE_STOPPED;
     dispatch_async(command_queue, ^{
         trace ("portaudio_stop\n");
         dispatch_semaphore_wait(command_semaphore, DISPATCH_TIME_FOREVER);
-        PaError err;
-        if (!Pa_IsStreamStopped(stream)) {
+        if (state == DDB_PLAYBACK_STATE_STOPPED && !Pa_IsStreamStopped (stream)) {
+            PaError err;
             err = Pa_AbortStream (stream);
             if (err != paNoError) {
                 trace ("Failed to abort stream. %s\n", Pa_GetErrorText(err));
@@ -368,7 +371,6 @@ portaudio_stop (void) {
         }
         dispatch_semaphore_signal(command_semaphore);
     });
-    state = DDB_PLAYBACK_STATE_STOPPED;
     deadbeef->streamer_reset (1);
     return 0;
 }
@@ -376,22 +378,17 @@ portaudio_stop (void) {
 static int
 portaudio_pause (void) {
     trace ("> portaudio_pause\n");
+    state = DDB_PLAYBACK_STATE_PAUSED;
     dispatch_async (command_queue, ^{
         trace ("portaudio_pause\n");
         dispatch_semaphore_wait(command_semaphore, DISPATCH_TIME_FOREVER);
-        if (state == DDB_PLAYBACK_STATE_STOPPED) {
-            // If option 'Resume previous session on startup' is enabled deadbeef will call:
-            // portaudio_stop() and portaudio_pause() (no portaudio_play()).
-            // If it's the case we should just set the state and do the main job later.
-            state = DDB_PLAYBACK_STATE_PAUSED;
+        if (state == DDB_PLAYBACK_STATE_PAUSED && !Pa_IsStreamStopped (stream)) {
+            PaError err;
+            err = Pa_AbortStream (stream);
+            if (err != paNoError) {
+                trace ("Failed to pause stream. %s\n", Pa_GetErrorText(err));
+            }
         }
-        PaError err;
-        err = Pa_AbortStream (stream);
-        if (err != paNoError) {
-            trace ("Failed to pause stream. %s\n", Pa_GetErrorText(err));
-        }
-        // set pause state
-        state = DDB_PLAYBACK_STATE_PAUSED;
         dispatch_semaphore_signal(command_semaphore);
     });
     return 0;
