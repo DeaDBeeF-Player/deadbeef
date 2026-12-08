@@ -35,19 +35,6 @@ extern DB_functions_t *deadbeef;
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    NSInteger index = 0;
-
-    char curplug[200];
-    deadbeef->conf_get_str ("output_plugin", "coreaudio", curplug, sizeof (curplug));
-    DB_output_t **o = deadbeef->plug_get_output_list ();
-    for (index = 0; o[index]; index++) {
-        if (!strcmp (o[index]->plugin.id, curplug)) {
-            _outputPluginsIndex = index;
-            break;
-        }
-    }
-
-
     self.overrideSamplerate = deadbeef->conf_get_int ("streamer.override_samplerate", 0) ? YES : NO;
     self.targetSamplerate = @(deadbeef->conf_get_int ("streamer.samplerate", 44100)).stringValue;
 
@@ -100,14 +87,23 @@ ca_enum_callback (const char *s, const char *d, void *userdata) {
 - (void)initializeAudioTab {
     // output plugins
 
-    NSInteger index = 0;
     [self.outputPluginsPopupButton removeAllItems];
 
     char curplug[200];
     deadbeef->conf_get_str ("output_plugin", "coreaudio", curplug, sizeof (curplug));
     DB_output_t **o = deadbeef->plug_get_output_list ();
-    for (index = 0; o[index]; index++) {
+    NSUInteger selectedIndex = 0;
+    for (NSUInteger index = 0; o[index]; index++) {
         [self.outputPluginsPopupButton addItemWithTitle:@(o[index]->plugin.name)];
+        if (!strcmp (o[index]->plugin.id, curplug) || !strcmp (o[index]->plugin.name, curplug)) {
+            selectedIndex = index;
+        }
+    }
+    [self willChangeValueForKey:@"outputPluginsIndex"];
+    _outputPluginsIndex = selectedIndex;
+    [self didChangeValueForKey:@"outputPluginsIndex"];
+    if (self.outputPluginsPopupButton.numberOfItems > 0) {
+        [self.outputPluginsPopupButton selectItemAtIndex:_outputPluginsIndex];
     }
 
     // audio devices
