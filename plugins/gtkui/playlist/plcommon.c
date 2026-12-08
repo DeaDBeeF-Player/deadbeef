@@ -172,14 +172,12 @@ pl_common_free_col_info (void *data) {
     free (info);
 }
 
-#define COL_CONF_BUFFER_SIZE 10000
-
 int
 pl_common_rewrite_column_config (DdbListview *listview, const char *name) {
-    char *buffer = malloc (COL_CONF_BUFFER_SIZE);
-    strcpy (buffer, "[");
-    char *p = buffer+1;
-    int n = COL_CONF_BUFFER_SIZE-3;
+    json_t *root = json_array ();
+    if (!root) {
+        return -1;
+    }
 
     int cnt = ddb_listview_column_get_count (listview);
     for (int i = 0; i < cnt; i++) {
@@ -189,29 +187,65 @@ pl_common_rewrite_column_config (DdbListview *listview, const char *name) {
         col_info_t *info;
         int color_override;
         GdkColor color;
-        ddb_listview_column_get_info (listview, i, &title, &width, &align, NULL, NULL, &color_override, &color, (void **)&info);
+        ddb_listview_column_get_info (
+            listview,
+            i,
+            &title,
+            &width,
+            &align,
+            NULL,
+            NULL,
+            &color_override,
+            &color,
+            (void **)&info);
 
-        char *esctitle = parser_escape_string (title);
-        char *escformat = info->format ? parser_escape_string (info->format) : NULL;
-        char *escsortformat = info->sort_format ? parser_escape_string (info->sort_format) : NULL;
+        json_t *obj = json_object ();
+        if (!obj) {
+            json_decref (root);
+            return -1;
+        }
 
-        size_t written = snprintf (p, n, "{\"title\":\"%s\",\"id\":\"%d\",\"format\":\"%s\",\"sort_format\":\"%s\",\"size\":\"%d\",\"align\":\"%d\",\"color_override\":\"%d\",\"color\":\"#ff%02x%02x%02x\"}%s", esctitle, info->id, escformat ? escformat : "", escsortformat ? escsortformat : "", width, align, color_override, color.red>>8, color.green>>8, color.blue>>8, i < cnt-1 ? "," : "");
-        free (esctitle);
-        if (escformat) {
-            free (escformat);
-        }
-        if (escsortformat) {
-            free (escsortformat);
-        }
-        p += written;
-        n -= written;
-        if (n <= 0) {
-            fprintf (stderr, "Column configuration is too large, doesn't fit in the buffer. Won't be written.\n");
-            free (buffer);
+        char numbuf[32];
+        char colorbuf[16];
+
+        json_object_set_new (obj, "title", json_string (title ? title : ""));
+
+        snprintf (numbuf, sizeof (numbuf), "%d", info->id);
+        json_object_set_new (obj, "id", json_string (numbuf));
+
+        json_object_set_new (obj, "format", json_string (info->format ? info->format : ""));
+        json_object_set_new (obj, "sort_format", json_string (info->sort_format ? info->sort_format : ""));
+
+        snprintf (numbuf, sizeof (numbuf), "%d", width);
+        json_object_set_new (obj, "size", json_string (numbuf));
+
+        snprintf (numbuf, sizeof (numbuf), "%d", align);
+        json_object_set_new (obj, "align", json_string (numbuf));
+
+        snprintf (numbuf, sizeof (numbuf), "%d", color_override);
+        json_object_set_new (obj, "color_override", json_string (numbuf));
+
+        snprintf (
+            colorbuf,
+            sizeof (colorbuf),
+            "#ff%02x%02x%02x",
+            color.red >> 8,
+            color.green >> 8,
+            color.blue >> 8);
+        json_object_set_new (obj, "color", json_string (colorbuf));
+
+        if (json_array_append_new (root, obj) != 0) {
+            json_decref (root);
             return -1;
         }
     }
-    strcpy (p, "]");
+
+    char *buffer = json_dumps (root, JSON_COMPACT);
+    json_decref (root);
+    if (!buffer) {
+        return -1;
+    }
+
     deadbeef->conf_set_str (name, buffer);
     deadbeef->conf_save ();
     free (buffer);
