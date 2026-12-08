@@ -86,6 +86,9 @@ fakeout_init (void) {
 
 int
 fakeout_setformat (ddb_waveformat_t *fmt) {
+    if (!fmt->channels || !fmt->bps || !fmt->samplerate) {
+        return -1;
+    }
     memcpy (&plugin.fmt, fmt, sizeof (ddb_waveformat_t));
     return 0;
 }

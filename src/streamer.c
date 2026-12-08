@@ -1818,6 +1818,9 @@ get_desired_output_format (ddb_waveformat_t *in_fmt, ddb_waveformat_t *out_fmt) 
 
 static void
 streamer_set_output_format (ddb_waveformat_t *fmt) {
+    if (!fmt->channels || !fmt->bps || !fmt->samplerate) {
+        return;
+    }
     ddb_waveformat_t outfmt;
     get_desired_output_format (fmt, &outfmt);
     if (memcmp (&prev_output_format, &outfmt, sizeof (ddb_waveformat_t))) {
@@ -2082,6 +2085,8 @@ int
 streamer_init (void) {
     streaming_terminate = 0;
     consecutive_failed_tracks = 0;
+    memset (&prev_output_format, 0, sizeof (prev_output_format));
+    memset (&last_block_fmt, 0, sizeof (last_block_fmt));
     handler = handler_alloc (100);
 #if WRITE_DUMP
     out = fopen ("out.raw", "w+b");
@@ -2424,7 +2429,7 @@ _streamer_get_bytes (char *bytes, int size) {
 
     // clip to frame size
     int ss = output->fmt.channels * output->fmt.bps / 8;
-    if ((sz % ss) != 0) {
+    if (ss > 0 && (sz % ss) != 0) {
         sz -= (sz % ss);
     }
 
@@ -2603,7 +2608,7 @@ streamer_read (char *bytes, int size) {
 #ifndef ANDROID
     // Read extra bytes from output buffer
     size_t viz_bytes = min (_output_ringbuf.size, max_bytes);
-    int wave_size = size / ss;
+    int wave_size = ss > 0 ? size / ss : 0;
     resizable_buffer_ensure_size (&_viz_read_buffer, max_bytes);
     size_t offset = 0;
 
