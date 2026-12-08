@@ -27,6 +27,13 @@
 #include <assert.h>
 #include <deadbeef/deadbeef.h>
 
+#if defined(LIBZIP_VERSION_MAJOR) && (LIBZIP_VERSION_MAJOR > 1 || (LIBZIP_VERSION_MAJOR == 1 && LIBZIP_VERSION_MINOR >= 2))
+#    define HAVE_LIBZIP_FSEEK 1
+#endif
+#if defined(LIBZIP_VERSION_MAJOR) && (LIBZIP_VERSION_MAJOR > 1 || (LIBZIP_VERSION_MAJOR == 1 && LIBZIP_VERSION_MINOR >= 9))
+#    define HAVE_LIBZIP_IS_SEEKABLE 1
+#endif
+
 //#define trace(...) { fprintf(stderr, __VA_ARGS__); }
 #define trace(fmt,...)
 
@@ -48,6 +55,9 @@ typedef struct {
     int64_t offset;
     zip_uint64_t index;
     int64_t size;
+#ifdef HAVE_LIBZIP_FSEEK
+    int seekable;
+#endif
 
 #if ENABLE_CACHE
     uint8_t buffer[ZIP_BUFFER_SIZE];
@@ -130,6 +140,14 @@ vfs_zip_open (const char *fname) {
     f->zf = zf;
     f->index = st.index;
     f->size = st.size;
+#ifdef HAVE_LIBZIP_FSEEK
+#    ifdef HAVE_LIBZIP_IS_SEEKABLE
+    f->seekable = (zip_file_is_seekable (zf) == 1);
+#    else
+    f->seekable = ((st.valid & ZIP_STAT_COMP_METHOD) && st.comp_method == ZIP_CM_STORE
+        && (!(st.valid & ZIP_STAT_ENCRYPTION_METHOD) || st.encryption_method == ZIP_EM_NONE));
+#    endif
+#endif
     trace ("vfs_zip: end open %s\n", fname);
     return (DB_FILE*)f;
 }
@@ -192,6 +210,14 @@ vfs_zip_seek (DB_FILE *f, int64_t offset, int whence) {
         offset = zf->size + offset;
     }
 
+    if (offset < 0 || offset > zf->size) {
+        return -1;
+    }
+
+    if (offset == zf->offset) {
+        return 0;
+    }
+
 #if ENABLE_CACHE
     int64_t offs = offset - zf->offset;
     if ((offs < 0 && -offs <= zf->buffer_pos) || (offs >= 0 && offs < zf->buffer_remaining)) {
@@ -223,6 +249,19 @@ vfs_zip_seek (DB_FILE *f, int64_t offset, int whence) {
 //    }
 
     zf->offset += zf->buffer_remaining;
+#endif
+#ifdef HAVE_LIBZIP_FSEEK
+    if (zf->seekable) {
+        if (zip_fseek (zf->zf, (zip_int64_t)offset, SEEK_SET) == 0) {
+#    if ENABLE_CACHE
+            zf->buffer_pos = 0;
+            zf->buffer_remaining = 0;
+#    endif
+            zf->offset = offset;
+            return 0;
+        }
+        zf->seekable = 0;
+    }
 #endif
     if (offset < zf->offset) {
         // reopen
@@ -264,11 +303,22 @@ vfs_zip_tell (DB_FILE *f) {
 void
 vfs_zip_rewind (DB_FILE *f) {
     ddb_zip_file_t *zf = (ddb_zip_file_t *)f;
+#ifdef HAVE_LIBZIP_FSEEK
+    if (zf->seekable && zip_fseek (zf->zf, 0, SEEK_SET) == 0) {
+        zf->offset = 0;
+#    if ENABLE_CACHE
+        zf->buffer_pos = 0;
+        zf->buffer_remaining = 0;
+#    endif
+        return;
+    }
+#endif
     zip_fclose (zf->zf);
     zf->zf = zip_fopen_index (zf->z, zf->index, 0);
     assert (zf->zf); // FIXME: better error handling?
     zf->offset = 0;
 #if ENABLE_CACHE
+    zf->buffer_pos = 0;
     zf->buffer_remaining = 0;
 #endif
 }

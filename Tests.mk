@@ -35,7 +35,7 @@ CFLAGS=-fblocks -fcommon -O3 -gdwarf $(INCLUDE) \
 	-DUSE_LIBMPG123 \
 	-DXCTEST \
 	-DGOOGLETEST_STATIC
-LIBRARIES=-lmad -lmpg123 -lcurl -ldispatch -lpthread -lBlocksRuntime -lm -ljansson -ldl
+LIBRARIES=-lmad -lmpg123 -lcurl -lzip -lz -ldispatch -lpthread -lBlocksRuntime -lm -ljansson -ldl
 LDFLAGS=-L$(STATIC_ROOT)/lib -L$(STATIC_ROOT)/lib/x86_64-linux-gnu
 
 
@@ -50,6 +50,7 @@ TEST_C_SOURCES=$(wildcard \
 	plugins/shellexec/*.c \
 	plugins/sid/sldb.c \
 	plugins/vfs_curl/*.c \
+	plugins/vfs_zip/*.c \
 	shared/*.c \
 	shared/analyzer/*.c \
 	shared/scriptable/*.c \
@@ -81,7 +82,7 @@ GOOGLE_TEST_OBJS:=$(addprefix $(BUILD)/,$(notdir $(patsubst %.cc,%.o,$(GOOGLE_TE
 
 VPATH=src \
 	$(addprefix src/,scriptable ConvertUTF md5 metadata undo) \
-	$(addprefix plugins/,libparser m3u mp3 nullout shellexec sid vfs_curl) \
+	$(addprefix plugins/,libparser m3u mp3 nullout shellexec sid vfs_curl vfs_zip) \
 	$(addprefix external/,mp4p/src wcwidth googletest/googletest/src) \
 	shared \
 	shared/analyzer \
