@@ -157,13 +157,20 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
             if (oldShuffleStatus != -1) {
                 int newLoopStatus = mprisData.deadbeef->conf_get_int("playback.loop", PLAYBACK_MODE_LOOP_ALL);
                 int newShuffleStatus = mprisData.deadbeef->conf_get_int("playback.order", PLAYBACK_ORDER_LINEAR);
+                int canGoChanged = 0;
 
                 if (newLoopStatus != oldLoopStatus) {
                     debug("LoopStatus changed %d\n", newLoopStatus);
                     emitLoopStatusChanged(oldLoopStatus = newLoopStatus);
-                } if (newShuffleStatus != oldShuffleStatus) {
+                    canGoChanged = 1;
+                }
+                if (newShuffleStatus != oldShuffleStatus) {
                     debug("ShuffleStatus changed %d\n", newShuffleStatus);
                     emitShuffleStatusChanged(oldShuffleStatus = newShuffleStatus);
+                    canGoChanged = 1;
+                }
+                if (canGoChanged) {
+                    emitCanGoChanged(&mprisData);
                 }
 
                 mprisData.previousAction = mprisData.deadbeef->conf_get_int(SETTING_PREVIOUS_ACTION, PREVIOUS_ACTION_PREV_OR_RESTART);

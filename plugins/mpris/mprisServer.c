@@ -369,12 +369,9 @@ gboolean deadbeef_can_seek(DB_functions_t *deadbeef) {
 
 static gboolean deadbeef_hasselectedorplayingtrack(struct MprisData *userData, int offset) {
     DB_functions_t *deadbeef = ((struct MprisData *)userData)->deadbeef;
-    if (offset > 0 && deadbeef->streamer_get_repeat() != DDB_REPEAT_OFF) {
-        return TRUE;
-    }
     ddb_playlist_t *pl = NULL;
     DB_playItem_t *playing_track = deadbeef->streamer_get_playing_track();
-    int idx;
+    int idx = -1;
     if (playing_track) {
         pl = deadbeef->plt_get_for_idx(deadbeef->streamer_get_current_playlist());
         if (pl) {
@@ -389,6 +386,11 @@ static gboolean deadbeef_hasselectedorplayingtrack(struct MprisData *userData, i
     }
 
     if (pl) {
+        if (offset != 0 && (deadbeef->streamer_get_repeat() != DDB_REPEAT_OFF || deadbeef->streamer_get_shuffle() != DDB_SHUFFLE_OFF)) {
+            int count = deadbeef->plt_get_item_count(pl, PL_MAIN);
+            deadbeef->plt_unref(pl);
+            return count > 0;
+        }
         DB_playItem_t *track = deadbeef->plt_get_item_for_idx(pl, idx, PL_MAIN);
         deadbeef->plt_unref(pl);
         if (track) {
