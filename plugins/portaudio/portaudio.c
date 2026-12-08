@@ -121,6 +121,18 @@ static int stream_lastframecount = 0;
 // requested stream
 static ddb_waveformat_t requested_fmt;
 
+static PaDeviceIndex
+pa_get_configured_device (void) {
+    deadbeef->conf_lock ();
+    const char *portaudio_soundcard_string = deadbeef->conf_get_str_fast ("portaudio_soundcard", "default");
+    int is_default = (strcmp (portaudio_soundcard_string, "default") == 0);
+    deadbeef->conf_unlock ();
+    if (is_default) {
+        return Pa_GetDefaultOutputDevice ();
+    }
+    return deadbeef->conf_get_int ("portaudio_soundcard", -1);
+}
+
 // portaudio_stream_create opens a stream using stream_parameters and plugin.fmt information
 static void
 portaudio_stream_create (void) {
@@ -129,18 +141,7 @@ portaudio_stream_create (void) {
         trace ("portaudio_stream_start\n");
         dispatch_semaphore_wait(stream_semaphore, DISPATCH_TIME_FOREVER);
         // Soundcard
-        {
-            deadbeef->conf_lock ();
-            const char * portaudio_soundcard_string = deadbeef->conf_get_str_fast ("portaudio_soundcard", "default");
-            if (strcmp(portaudio_soundcard_string, "default") == 0) {
-                stream_parameters.device = Pa_GetDefaultOutputDevice ();
-                deadbeef->conf_unlock ();
-            }
-            else {
-                deadbeef->conf_unlock ();
-                stream_parameters.device = deadbeef->conf_get_int ("portaudio_soundcard", -1);
-            }
-        }
+        stream_parameters.device = pa_get_configured_device ();
 
         // Bufer
         // Using paFramesPerBufferUnspecified with alsa gives warnings about underrun
@@ -162,6 +163,17 @@ portaudio_stream_create (void) {
                                     paNoFlag,                       // flags
                                     portaudio_callback,             // callback
                                     NULL);                          // userData
+
+        if (err == paInvalidSampleRate && stream_parameters.device >= 0) {
+            const PaDeviceInfo *device_info = Pa_GetDeviceInfo (stream_parameters.device);
+            if (device_info && device_info->defaultSampleRate > 0 && (int)device_info->defaultSampleRate != plugin.fmt.samplerate) {
+                trace ("portaudio_stream_create: samplerate %d not supported, falling back to device default %.0fHz\n", plugin.fmt.samplerate, device_info->defaultSampleRate);
+                err = Pa_OpenStream (&stream, NULL, &stream_parameters, device_info->defaultSampleRate, buffer_size, paNoFlag, portaudio_callback, NULL);
+                if (err == paNoError) {
+                    plugin.fmt.samplerate = (int)device_info->defaultSampleRate;
+                }
+            }
+        }
 
         if (err != paNoError) {
             trace("Failed to open stream. %s\n", Pa_GetErrorText(err));
@@ -271,9 +283,8 @@ portaudio_setformat (ddb_waveformat_t *fmt) {
             memcpy (&plugin.fmt, &requested_fmt, sizeof (ddb_waveformat_t));
 
             // Set new values for new stream
-            // TODO: get which device was requested?
             PaError err;
-            stream_parameters.device = Pa_GetDefaultOutputDevice ();
+            stream_parameters.device = pa_get_configured_device ();
             stream_parameters.channelCount = plugin.fmt.channels;
             stream_parameters.sampleFormat = pa_GetSampleFormat (plugin.fmt.bps,plugin.fmt.is_float);
             stream_parameters.suggestedLatency = 0.0;
@@ -399,19 +410,7 @@ portaudio_unpause (void) {
 static int
 portaudio_configchanged (void) {
     dispatch_async(stream_queue, ^{
-        int portaudio_soundcard = 0;
-        {
-            deadbeef->conf_lock ();
-            const char * portaudio_soundcard_string = deadbeef->conf_get_str_fast ("portaudio_soundcard", "default");
-            if (strcmp(portaudio_soundcard_string, "default") == 0) {
-                portaudio_soundcard = Pa_GetDefaultOutputDevice ();
-                deadbeef->conf_unlock ();
-            }
-            else {
-                deadbeef->conf_unlock ();
-                portaudio_soundcard = deadbeef->conf_get_int ("portaudio_soundcard", -1);
-            }
-        }
+        PaDeviceIndex portaudio_soundcard = pa_get_configured_device ();
         int buffer_size_new = deadbeef->conf_get_int ("portaudio.buffer", DEFAULT_BUFFER_SIZE);
         if ((stream && portaudio_soundcard != stream_parameters.device) || (stream_buffersize != buffer_size_new)) {
             trace ("portaudio_configchanged: config option changed, restarting\n");
