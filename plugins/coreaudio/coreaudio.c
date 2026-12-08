@@ -164,6 +164,44 @@ get_avail_samplerates(void)
     }
 }
 
+uint32_t
+ca_calc_buffer_size (int samplerate) {
+    if (samplerate <= 0) {
+        return 1024;
+    }
+    uint64_t target = (uint64_t)1024 * (uint64_t)samplerate / 44100;
+    if (target <= 256) {
+        return 256;
+    }
+    uint32_t pow2 = 256;
+    while (pow2 < 16384 && pow2 * 2 <= target) {
+        pow2 *= 2;
+    }
+    if (pow2 < 16384 && (pow2 * 2 - target) < (target - pow2)) {
+        pow2 *= 2;
+    }
+    return pow2;
+}
+
+static void
+ca_update_buffer_size (int samplerate) {
+    if (device_id == 0) {
+        return;
+    }
+    UInt32 bufsize = ca_calc_buffer_size (samplerate);
+    UInt32 sz = sizeof (bufsize);
+    AudioObjectPropertyAddress theAddress = {
+        kAudioDevicePropertyBufferFrameSize,
+        kAudioDevicePropertyScopeOutput,
+        kAudioObjectPropertyElementMain
+    };
+    OSStatus err = AudioObjectSetPropertyData (device_id, &theAddress, 0, NULL, sz, &bufsize);
+    if (err != noErr) {
+        // non-critical
+        trace ("AudioObjectSetPropertyData kAudioDevicePropertyBufferFrameSize: %x\n", err);
+    }
+}
+
 int
 get_best_samplerate (int samplerate, int *all_samplerates, int count) {
     int64_t nearest = 0;
@@ -401,14 +439,7 @@ ca_init (void) {
         return -1;
     }
 
-    UInt32 bufsize = 1024;
-    sz = sizeof (bufsize);
-    theAddress.mSelector = kAudioDevicePropertyBufferFrameSize;
-    err = AudioObjectSetPropertyData(device_id, &theAddress, 0, NULL, sz, &bufsize);
-    if (err != noErr) {
-        // non-critical
-        trace ("AudioObjectSetPropertyData kAudioDevicePropertyBufferFrameSize: %x\n", err);
-    }
+    ca_update_buffer_size ((int)default_format.mSampleRate);
 
     if (ca_apply_format ()) {
         return -1;
@@ -643,6 +674,7 @@ ca_fmtchanged (AudioObjectID inObjectID, UInt32 inNumberAddresses, const AudioOb
     else {
 
 //        trace ("requested %d, obtained %d\n", (int)req_format.mSampleRate, (int)device_format.mSampleRate);
+        int prev_samplerate = plugin.fmt.samplerate;
         plugin.fmt.bps = device_format.mBitsPerChannel;
         plugin.fmt.channels = device_format.mChannelsPerFrame;
         plugin.fmt.is_float = 1;
@@ -650,6 +682,9 @@ ca_fmtchanged (AudioObjectID inObjectID, UInt32 inNumberAddresses, const AudioOb
         plugin.fmt.channelmask = 0;
         for (int i = 0; i < plugin.fmt.channels; i++) {
             plugin.fmt.channelmask |= (1<<i);
+        }
+        if (plugin.fmt.samplerate != prev_samplerate) {
+            ca_update_buffer_size (plugin.fmt.samplerate);
         }
     }
     ca_update_latency ();

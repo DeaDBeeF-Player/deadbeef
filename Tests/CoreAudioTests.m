@@ -37,6 +37,9 @@ static int samplerates_16_48[2] = {
 int
 get_best_samplerate (int samplerate, int *avail_samplerates, int count);
 
+uint32_t
+ca_calc_buffer_size (int samplerate);
+
 @interface CoreAudioTests : XCTestCase
 
 @end
@@ -139,6 +142,20 @@ get_best_samplerate (int samplerate, int *avail_samplerates, int count);
 - (void)test_Input16_1khz_16_48_Output16khz {
     int sr = get_best_samplerate(16100, samplerates_16_48, 2);
     XCTAssertEqual(16000, sr);
+}
+
+- (void)test_CalcBufferSize_StandardRates {
+    XCTAssertEqual(ca_calc_buffer_size(0), 1024u);
+    XCTAssertEqual(ca_calc_buffer_size(8000), 256u);
+    XCTAssertEqual(ca_calc_buffer_size(11025), 256u);
+    XCTAssertEqual(ca_calc_buffer_size(22050), 512u);
+    XCTAssertEqual(ca_calc_buffer_size(44100), 1024u);
+    XCTAssertEqual(ca_calc_buffer_size(48000), 1024u);
+    XCTAssertEqual(ca_calc_buffer_size(88200), 2048u);
+    XCTAssertEqual(ca_calc_buffer_size(96000), 2048u);
+    XCTAssertEqual(ca_calc_buffer_size(176400), 4096u);
+    XCTAssertEqual(ca_calc_buffer_size(192000), 4096u);
+    XCTAssertEqual(ca_calc_buffer_size(384000), 8192u);
 }
 
 
