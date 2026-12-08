@@ -1013,6 +1013,10 @@
 		2D5121C61B01DEFD009F6410 /* sort.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D642EAD1AE9152E00FC1F7B /* sort.c */; };
 		2D51DB1430F0000100A0B0C0 /* sldb.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB1230F0000100A0B0C0 /* sldb.c */; };
 		2D51DB1630F0000100A0B0C0 /* SidSongLengthsTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */; };
+		2D51DB213100000100A0B0C0 /* VfsZipTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB203100000100A0B0C0 /* VfsZipTests.cpp */; };
+		2D51DB223100000100A0B0C0 /* vfs_zip.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D4458DE1C04F1FF00230939 /* vfs_zip.c */; };
+		2D51DB233100000100A0B0C0 /* libzip.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D00FE7F2435392E000FC130 /* libzip.framework */; };
+		2D51DB243100000100A0B0C0 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D8C8D3F1C43116A008ACE29 /* libz.tbd */; };
 		2D524C091B245AE00018C4FA /* DdbTitleFormattingHelpButton.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D524C071B245AE00018C4FA /* DdbTitleFormattingHelpButton.h */; };
 		2D524C0A1B245AE00018C4FA /* DdbTitleFormattingHelpButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D524C081B245AE00018C4FA /* DdbTitleFormattingHelpButton.m */; };
 		2D54915722B1711E000FE7E3 /* HelpWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D54915522B1711E000FE7E3 /* HelpWindowController.h */; };
@@ -3409,6 +3413,13 @@
 			remoteGlobalIDString = 4B01D68A15B2F3F1002D5007;
 			remoteInfo = libzip;
 		};
+		2D51DB253100000100A0B0C0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D4459D21C04F28800230939 /* libzip.xcodeproj */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B01D68A15B2F3F1002D5007;
+			remoteInfo = libzip;
+		};
 		2D1DC09A1DCB3A1000441A08 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -5668,7 +5679,7 @@
 		2D40208E1F27BD7200D4EA4F /* cueutil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cueutil.h; sourceTree = "<group>"; };
 		2D4458D91C04F1C000230939 /* vfs_zip.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = vfs_zip.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D4458DE1C04F1FF00230939 /* vfs_zip.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vfs_zip.c; sourceTree = "<group>"; };
-		2D4459D21C04F28800230939 /* libzip.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = libzip.xcodeproj; path = "../../osx/deps/libzip-1.0.1/xcode/libzip.xcodeproj"; sourceTree = "<group>"; };
+		2D4459D21C04F28800230939 /* libzip.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = libzip.xcodeproj; path = "../../osx/deps/libzip-1.12.1/xcode/libzip.xcodeproj"; sourceTree = "<group>"; };
 		2D448A821D5C5C6500B43F12 /* logger.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = logger.c; sourceTree = "<group>"; };
 		2D448A831D5C5C6500B43F12 /* logger.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = logger.h; sourceTree = "<group>"; };
 		2D46221B226DBA57003997E9 /* FlippedClipView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FlippedClipView.h; sourceTree = "<group>"; };
@@ -5684,6 +5695,7 @@
 		2D51DB1230F0000100A0B0C0 /* sldb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sldb.c; sourceTree = "<group>"; };
 		2D51DB1330F0000100A0B0C0 /* sldb.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = sldb.h; sourceTree = "<group>"; };
 		2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SidSongLengthsTests.cpp; sourceTree = "<group>"; };
+		2D51DB203100000100A0B0C0 /* VfsZipTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VfsZipTests.cpp; sourceTree = "<group>"; };
 		2D524C071B245AE00018C4FA /* DdbTitleFormattingHelpButton.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DdbTitleFormattingHelpButton.h; sourceTree = "<group>"; };
 		2D524C081B245AE00018C4FA /* DdbTitleFormattingHelpButton.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DdbTitleFormattingHelpButton.m; sourceTree = "<group>"; };
 		2D54915522B1711E000FE7E3 /* HelpWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HelpWindowController.h; sourceTree = "<group>"; };
@@ -8175,6 +8187,8 @@
 				2DAA4071269B63B5006D2754 /* libjansson.dylib in Frameworks */,
 				2D01D7ED1AB2222400BCD3C4 /* libddbcore.a in Frameworks */,
 				2D15722723785D0100985E47 /* libcurl.dylib in Frameworks */,
+				2D51DB233100000100A0B0C0 /* libzip.framework in Frameworks */,
+				2D51DB243100000100A0B0C0 /* libz.tbd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -11640,6 +11654,7 @@
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
 				2D0A6B0A2376E12200252E6D /* TrackSwitchingTests.cpp */,
 				2D15721523785BD900985E47 /* VfsCurlTests.cpp */,
+				2D51DB203100000100A0B0C0 /* VfsZipTests.cpp */,
 				2DD3BC5B2F3D0A33002A9B62 /* UTF8Tests.cpp */,
 			);
 			name = Tests;
@@ -15877,6 +15892,7 @@
 				2DAA406D269B638D006D2754 /* PBXTargetDependency */,
 				4D6CF19020EB82B200811034 /* PBXTargetDependency */,
 				2D01D7EC1AB2221E00BCD3C4 /* PBXTargetDependency */,
+				2D51DB263100000100A0B0C0 /* PBXTargetDependency */,
 			);
 			name = Tests;
 			productName = Tests;
@@ -18279,6 +18295,7 @@
 				2D78C55627568B0800F96F9D /* medialibcommon.c in Sources */,
 				2D0A6B0B2376E12200252E6D /* TrackSwitchingTests.cpp in Sources */,
 				2D15722423785BEC00985E47 /* vfs_curl.c in Sources */,
+				2D51DB223100000100A0B0C0 /* vfs_zip.c in Sources */,
 				4D6CF18E20EB7A9900811034 /* mp3parser.c in Sources */,
 				4D6CF18D20EB788A00811034 /* MP3DecoderTests.cpp in Sources */,
 				2D92D4A02F1A000200AAAAAA /* AnalyzerTests.cpp in Sources */,
@@ -18291,6 +18308,7 @@
 				2D01D7EF1AB2233D00BCD3C4 /* plugins.c in Sources */,
 				2DEE302B29BC8D1900A293AD /* coreaudio.c in Sources */,
 				2D15721623785BD900985E47 /* VfsCurlTests.cpp in Sources */,
+				2D51DB213100000100A0B0C0 /* VfsZipTests.cpp in Sources */,
 				4D6CF18B20EB783900811034 /* MP3ParserTests.cpp in Sources */,
 				2D78C5682756990B00F96F9D /* medialibfilesystem_stub.c in Sources */,
 				2DFF258630952A10004C03E7 /* layoutmanager.c in Sources */,
@@ -19320,6 +19338,11 @@
 			isa = PBXTargetDependency;
 			name = libzip;
 			targetProxy = 2D1BEB972435C26C003EFD61 /* PBXContainerItemProxy */;
+		};
+		2D51DB263100000100A0B0C0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = libzip;
+			targetProxy = 2D51DB253100000100A0B0C0 /* PBXContainerItemProxy */;
 		};
 		2D1DC09B1DCB3A1000441A08 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -21799,8 +21822,8 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
-					"\"$(SRCROOT)/deps/libzip-1.0.1/lib\"",
-					"\"$(SRCROOT)/deps/libzip-1.0.1/xcode\"",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/lib\"",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/xcode\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -21826,8 +21849,8 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
-					"\"$(SRCROOT)/deps/libzip-1.0.1/lib\"",
-					"\"$(SRCROOT)/deps/libzip-1.0.1/xcode\"",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/lib\"",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/xcode\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -23208,6 +23231,8 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/deps/jansson-2.13.1/src",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/lib\"",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/xcode\"",
 					"$(SRCROOT)/../external/googletest/googletest/include",
 					"$(SRCROOT)/../external/googletest/googlemock/include",
 					"\"$(SRCROOT)/../include\"",
@@ -23258,6 +23283,8 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/deps/jansson-2.13.1/src",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/lib\"",
+					"\"$(SRCROOT)/deps/libzip-1.12.1/xcode\"",
 					"$(SRCROOT)/../external/googletest/googletest/include",
 					"$(SRCROOT)/../external/googletest/googlemock/include",
 					"\"$(SRCROOT)/../include\"",
