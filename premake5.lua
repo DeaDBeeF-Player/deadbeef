@@ -88,13 +88,11 @@ filter "platforms:Windows"
   }
   includedirs {
     "shared/windows/include",
-    WINDOWS_SYSTEM_PREFIX .. "/include/opus",
-    "xdispatch_ddb/include"
+    WINDOWS_SYSTEM_PREFIX .. "/include/opus"
   }
   libdirs {
     "static-deps/lib-x86-64/lib/x86_64-linux-gnu",
-    "static-deps/lib-x86-64/lib",
-    "xdispatch_ddb/lib"
+    "static-deps/lib-x86-64/lib"
   }
   defines {
     "USE_STDIO",

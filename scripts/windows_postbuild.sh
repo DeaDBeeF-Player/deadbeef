@@ -52,8 +52,7 @@ fi
 
 cp -uv `cat .libraries.tmp` "$1/"
 
-# libdispatch
-cp -uv xdispatch_ddb/lib/*.dll "$1/"
+# libdispatch and libBlocksRuntime (from the MSYS2 packages) are picked up by the ldd step above.
 
 # Clean up
 rm -fv "$1"/plugins/*.lib | true
