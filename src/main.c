@@ -1362,8 +1362,14 @@ main (int argc, char *argv[]) {
     textdomain (PACKAGE);
 #endif
 
+// The Xcode app targets can't define VERSION on the command line,
+// because it collides with struct fields in the IOKit headers.
 #ifndef VERSION
-#    define VERSION "devel"
+#    ifdef DDB_VERSION_STRING
+#        define VERSION DDB_VERSION_STRING
+#    else
+#        define VERSION "devel"
+#    endif
 #endif
 
     trace ("starting deadbeef " VERSION "%s%s\n", staticlink ? " [static]" : "", portable ? " [portable]" : "");
