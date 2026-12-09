@@ -736,12 +736,12 @@ project "shn_plugin"
   links {"m"}
 end
 
-if option ("plugin-vfs_zip", "libzip") then
+if option ("plugin-vfs_zip", "libzip zlib") then
 project "vfs_zip"
   files {
     "plugins/vfs_zip/vfs_zip.c"
   }
-  pkgconfig ("libzip")
+  pkgconfig ("libzip zlib")
 end
 
 if option ("plugin-vtx") then
