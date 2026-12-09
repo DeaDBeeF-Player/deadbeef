@@ -92,7 +92,7 @@ case "$BUILD_OS_NAME" in
         echo "Getting premake..."
         if [ "$HOST_ARCH" = "x86_64" ]; then
             wget -q "https://github.com/premake/premake-core/releases/download/v$PREMAKE_VERSION/premake-$PREMAKE_VERSION-linux.tar.gz" -O "$WINDOWS_CROSS_DIR/premake.tar.gz"
-            tar xf "$WINDOWS_CROSS_DIR/premake.tar.gz" -C "$WINDOWS_CROSS_DIR" premake5
+            tar xf "$WINDOWS_CROSS_DIR/premake.tar.gz" -C "$WINDOWS_CROSS_DIR" ./premake5
         else
             # no prebuilt binary for this architecture
             wget -q "https://github.com/premake/premake-core/releases/download/v$PREMAKE_VERSION/premake-$PREMAKE_VERSION-src.zip" -O "$WINDOWS_CROSS_DIR/premake-src.zip"
