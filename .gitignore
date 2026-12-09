@@ -38,6 +38,8 @@ m4
 *.lo
 bin/*
 obj/*
+windows-cross/
+deadbeef-windows-deps/
 deadbeef.desktop
 .vimrc
 ddbcellrenderertextmultiline.vapi

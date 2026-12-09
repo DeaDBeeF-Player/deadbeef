@@ -62,25 +62,70 @@ case "$BUILD_OS_NAME" in
         cd ../../..
     ;;
     windows)
-        PREMAKE_URL="https://github.com/premake/premake-core/releases/download/v5.0.0-beta2/premake-5.0.0-beta2-windows.zip"
+        # The Windows build is cross-compiled on Linux, using llvm-mingw (clang), MSYS2 packages for the
+        # dependencies, and wine to run the installer compiler.
+        LLVM_MINGW_VERSION="20261202"
+        PREMAKE_VERSION="5.0.0-beta2"
         DEPS_URL="https://github.com/kuba160/deadbeef-windows-deps.git"
+        # Inno Setup installed in wine, see .github/workflows/windowsbuild.yml
+        ISCC="${ISCC:-C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe}"
+
+        export WINDOWS_CROSS_DIR="$PWD/windows-cross"
+        mkdir -p "$WINDOWS_CROSS_DIR"
+
+        HOST_ARCH="$(uname -m)"
+        case "$HOST_ARCH" in
+            x86_64) LLVM_MINGW_ARCH="x86_64" ;;
+            aarch64|arm64) LLVM_MINGW_ARCH="aarch64" ;;
+            *)
+                echo "Unsupported host architecture: $HOST_ARCH"
+                exit 1
+                ;;
+        esac
+
+        echo "Downloading llvm-mingw..."
+        LLVM_MINGW_NAME="llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-$LLVM_MINGW_ARCH"
+        wget -q "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_VERSION/$LLVM_MINGW_NAME.tar.xz" -O "$WINDOWS_CROSS_DIR/llvm-mingw.tar.xz"
+        mkdir -p "$WINDOWS_CROSS_DIR/llvm-mingw"
+        tar xf "$WINDOWS_CROSS_DIR/llvm-mingw.tar.xz" -C "$WINDOWS_CROSS_DIR/llvm-mingw" --strip-components=1
+
+        echo "Getting premake..."
+        if [ "$HOST_ARCH" = "x86_64" ]; then
+            wget -q "https://github.com/premake/premake-core/releases/download/v$PREMAKE_VERSION/premake-$PREMAKE_VERSION-linux.tar.gz" -O "$WINDOWS_CROSS_DIR/premake.tar.gz"
+            tar xf "$WINDOWS_CROSS_DIR/premake.tar.gz" -C "$WINDOWS_CROSS_DIR" premake5
+        else
+            # no prebuilt binary for this architecture
+            wget -q "https://github.com/premake/premake-core/releases/download/v$PREMAKE_VERSION/premake-$PREMAKE_VERSION-src.zip" -O "$WINDOWS_CROSS_DIR/premake-src.zip"
+            unzip -q -o "$WINDOWS_CROSS_DIR/premake-src.zip" -d "$WINDOWS_CROSS_DIR/premake-src"
+            (cd "$WINDOWS_CROSS_DIR"/premake-src/premake-*/ && make -f Bootstrap.mak linux)
+            cp "$WINDOWS_CROSS_DIR"/premake-src/premake-*/bin/release/premake5 "$WINDOWS_CROSS_DIR/premake5"
+        fi
+        PREMAKE="$WINDOWS_CROSS_DIR/premake5"
+
+        echo "Extracting MSYS2 packages..."
+        python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
+            libzip dlfcn jansson gtk3 gtk2 mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile opus \
+            libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl
+
+        source ci_scripts/windows_cross_env.sh
+
         echo "Downloading windows deps..."
         git clone "$DEPS_URL"
-        wget "$PREMAKE_URL" -O premake.zip && unzip premake.zip
+
         echo "Building for x86_64"
-        $mingw64 ./premake5 --standard gmake2
-        $mingw64 make verbose=1 config=release_windows CC=clang CXX=clang++
-        $mingw64 ./premake5 --standard --debug-console gmake2
-        $mingw64 make verbose=1 config=debug_windows CC=clang CXX=clang++
+        "$PREMAKE" --os=windows --standard gmake2
+        make -j"$(nproc)" verbose=1 config=release_windows CC="$CC" CXX="$CXX" AR="$AR"
+        "$PREMAKE" --os=windows --standard --debug-console gmake2
+        make -j"$(nproc)" verbose=1 config=debug_windows CC="$CC" CXX="$CXX" AR="$AR"
         cp -r deadbeef-windows-deps/Windows-10 bin/debug/share/themes/Windows-10
         cp -r deadbeef-windows-deps/Windows-10 bin/release/share/themes/Windows-10
         cp -r deadbeef-windows-deps/Windows-10-Icons bin/debug/share/icons/Windows-10-Icons
         cp -r deadbeef-windows-deps/Windows-10-Icons bin/release/share/icons/Windows-10-Icons
         echo "Making zip packages"
-        mv bin/release bin/deadbeef-x86_64 && (cd bin && $msys2 zip -q -r deadbeef-$VERSION-windows-x86_64.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/release
-        mv bin/debug bin/deadbeef-x86_64 && (cd bin && $msys2 zip -q -r deadbeef-$VERSION-windows-x86_64_DEBUG.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/debug
+        mv bin/release bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/release
+        mv bin/debug bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64_DEBUG.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/debug
         echo "Making installer packages"
-        /C/ProgramData/chocolatey/bin/ISCC.exe "//Obin" "//Qp" tools/windows-installer/deadbeef.iss
-        /C/ProgramData/chocolatey/bin/ISCC.exe "//DDEBUG" "//Obin" "//Qp" tools/windows-installer/deadbeef.iss
+        wine "$ISCC" /Obin /Qp tools/windows-installer/deadbeef.iss
+        wine "$ISCC" /DDEBUG /Obin /Qp tools/windows-installer/deadbeef.iss
     ;;
 esac

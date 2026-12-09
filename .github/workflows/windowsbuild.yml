@@ -3,39 +3,36 @@ on: [ push, pull_request, workflow_dispatch ]
 jobs:
   build_windows:
     name: Windows Release Build
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
     - name: Checkout for Windows
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
       with:
         submodules: recursive
+    - name: Install build tools
+      run: |
+        sudo dpkg --add-architecture i386
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          git wget unzip zip xz-utils zstd rsync python3 make nasm gettext pkgconf \
+          libglib2.0-dev-bin xvfb wine wine64 wine32:i386
     - name: Install Inno Setup
-      run: choco install -y innosetup
-    - name: Install msys2
-      uses: msys2/setup-msys2@v2
-      with:
-        msystem: UCRT64
-        update: true
-        install: >-
-          mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-libzip mingw-w64-ucrt-x86_64-pkg-config mingw-w64-ucrt-x86_64-dlfcn
-          git make tar unzip xz zip mingw-w64-ucrt-x86_64-clang
-          mingw-w64-ucrt-x86_64-jansson mingw-w64-ucrt-x86_64-gtk3 mingw-w64-ucrt-x86_64-gtk2 mingw-w64-ucrt-x86_64-mpg123
-          mingw-w64-ucrt-x86_64-flac mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-portaudio mingw-w64-ucrt-x86_64-faad2 mingw-w64-ucrt-x86_64-flac
-          mingw-w64-ucrt-x86_64-wavpack mingw-w64-ucrt-x86_64-libvorbis mingw-w64-ucrt-x86_64-libogg mingw-w64-ucrt-x86_64-opusfile mingw-w64-ucrt-x86_64-opus
-          mingw-w64-ucrt-x86_64-libsndfile mingw-w64-ucrt-x86_64-libsamplerate mingw-w64-ucrt-x86_64-nasm rsync
-          mingw-w64-ucrt-x86_64-ffmpeg mingw-w64-ucrt-x86_64-libdispatch mingw-w64-ucrt-x86_64-libblocksruntime-swift
+      run: |
+        wget -q https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe -O innosetup.exe
+        xvfb-run wine innosetup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+        wineserver --wait
     - name: Build for Windows
-      shell: msys2 {0}
       run: BUILD_OS_NAME=windows ci_scripts/build.sh
+    - name: Smoke test with wine
+      run: |
+        xvfb-run wine "$PWD/bin/release/deadbeef.exe" --version
     - name: Upload for Windows
       env:
           gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
           gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
-      shell: msys2 {0}
       run: BUILD_OS_NAME=windows ci_scripts/upload.sh
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: windows
         path: bin/*DEBUG.zip
-
