@@ -1567,7 +1567,9 @@ main (int argc, char *argv[]) {
             }
         }
         else if (!strcmp (argv[i], "--version")) {
-            printf ("DeaDBeeF " VERSION " Copyright © 2009-2021 Oleksiy Yakovenko\n");
+            // __DATE__ is "Mmm dd yyyy"; the year is the current year at build time
+            // (honors SOURCE_DATE_EPOCH for reproducible builds).
+            printf ("DeaDBeeF " VERSION " Copyright © 2009-%s Oleksiy Yakovenko\n", &__DATE__[7]);
             return 0;
         }
         else if (!strcmp (argv[i], "--gui")) {
