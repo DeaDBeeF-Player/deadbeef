@@ -1,8 +1,8 @@
 dnl Process this file with autoconf to produce a configure script.
 
-m4_include([build_data/version.m4])
-
-AC_INIT([deadbeef], DEADBEEF_VERSION)
+dnl build_data/VERSION is a single DDB_VERSION=x.y.z line.
+dnl m4_include (rather than a shell command) makes autoconf track the file.
+AC_INIT([deadbeef], m4_bpatsubst(m4_chomp_all(m4_include([build_data/VERSION])), [^DDB_VERSION=]))
 
 AC_CONFIG_HEADER(config.h)
 

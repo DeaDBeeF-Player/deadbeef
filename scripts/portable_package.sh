@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # package for distribution
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 BUILD=$(<"build_data/VERSION_SUFFIX")
 
 # main distro

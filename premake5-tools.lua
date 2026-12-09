@@ -254,14 +254,14 @@ function get_version ()
 		date = os.date("%Y-%m-%d")
 		fp = io.open ("build_data/VERSION","w")
 		io.output (fp)
-		io.write(date)
+		io.write("DDB_VERSION=" .. date .. "\n")
 		io.close (fp)
 		print(date)
 		return date
 	end
 	fp = io.open ("build_data/VERSION","r")
 	io.input (fp)
-	local ver = io.read()
+	local ver = string.match(io.read(), "^DDB_VERSION=(%S+)")
 	io.close (fp)
 	return ver
 end

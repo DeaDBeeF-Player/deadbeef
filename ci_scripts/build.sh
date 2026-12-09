@@ -10,7 +10,8 @@ for arg in "$@"; do
     fi
 done
 
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 echo "${GITHUB_BUILD_NUMBER}" > build_data/BUILD_NUMBER
 
 case "$BUILD_OS_NAME" in
@@ -33,7 +34,6 @@ case "$BUILD_OS_NAME" in
 #        ARCH=i686 ./scripts/static_build.sh
 #        ARCH=i686 ./scripts/portable_package_static.sh
         echo "Building for $BUILD_ARCH"
-        echo "m4_define([DEADBEEF_VERSION], [$VERSION])" > "build_data/version.m4"
         ARCH=$BUILD_ARCH ./scripts/static_build.sh $@
         ARCH=$BUILD_ARCH ./scripts/portable_package_static.sh $@
         if ! $DEBUG; then

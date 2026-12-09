@@ -1,4 +1,5 @@
 #!/bin/bash
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 ARCH=$(uname -m)
 DESTDIR=$(pwd)/static/$ARCH/deadbeef-$VERSION make install

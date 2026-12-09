@@ -12,7 +12,8 @@ for arg in "$@"; do
 done
 
 # package for distribution
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 BUILD=$(<"build_data/VERSION_SUFFIX")
 if [[ "$ARCH" == "i686" ]]; then
     echo arch: $ARCH

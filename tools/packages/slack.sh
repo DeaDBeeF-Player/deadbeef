@@ -3,7 +3,8 @@
 set -e
 
 PWD=$(pwd)
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 PACKAGE_VERSION=$(echo -n $VERSION | sed 's/-//')
 VERSION_SUFFIX=$(<"build_data/VERSION_SUFFIX")
 PACKAGE_ARCH=$(uname -m)

@@ -6,8 +6,10 @@
 ;#define MyAppVersion "1.8.0"
 ; Version saved in deadbeef source ('PORTABLE' file)
 #define VerFile FileOpen("../../build_data/VERSION")
-#define MyAppVersion FileRead(VerFile)
+#define VerLine Trim(FileRead(VerFile))
 #expr FileClose(VerFile)
+; the line is DDB_VERSION=x.y.z
+#define MyAppVersion Copy(VerLine, Pos("=", VerLine) + 1, Len(VerLine))
 ;#undef VerFile
 
 ;#define DEBUG

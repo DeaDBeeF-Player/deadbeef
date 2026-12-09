@@ -1,5 +1,6 @@
 #!/bin/bash
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 ORIGIN=$(pwd)
 AP=$ORIGIN/tools/apbuild
 export CC=$AP/apgcc

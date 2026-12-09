@@ -9,7 +9,8 @@ for arg in "$@"; do
     fi
 done
 
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 ORIGIN=$PWD
 STATIC_DEPS="$ORIGIN/static-deps"
 AP=$ORIGIN/external/apbuild

@@ -1,6 +1,7 @@
 // This file is generated / updated when running CI build script
 
-MARKETING_VERSION = devel
+#include "VERSION"
+MARKETING_VERSION = $(DDB_VERSION)
 BUILD_NUMBER = local
 GIT_REVISION = deadbeef
 SHORT_VERSION = $BUILD_NUMBER-$GIT_REVISION

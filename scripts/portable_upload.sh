@@ -1,6 +1,7 @@
 #!/bin/bash
 
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 BUILD=$(<"build_data/VERSION_SUFFIX")
 
 UPLOAD_URI=waker,deadbeef@frs.sourceforge.net:/home/frs/project/d/de/deadbeef/portable/$VERSION/

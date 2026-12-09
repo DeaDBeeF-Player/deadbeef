@@ -3,7 +3,8 @@ set -e
 
 echo "portable_postbuild.sh for arch $ARCH..."
 
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 OSTYPE=`uname -s`
 if [[ "$ARCH" == "i686" ]]; then
     echo arch: $ARCH

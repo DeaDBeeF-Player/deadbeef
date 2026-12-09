@@ -19,7 +19,8 @@ ssh-add sshconfig/id_ed25519 || exit 1
 SSHOPTS='-q -o StrictHostKeyChecking=no'
 SSH="ssh $SSHOPTS"
 
-VERSION=$(<"build_data/VERSION")
+. build_data/VERSION
+VERSION=$DDB_VERSION
 
 if [ -z $GITHUB_REF ]; then
     exit 1
