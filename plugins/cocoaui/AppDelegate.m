@@ -83,6 +83,7 @@ extern DB_functions_t *deadbeef;
 @property (unsafe_unretained) IBOutlet NSMenuItem *descendingSortMode;
 
 - (IBAction)openPrefWindow:(id)sender;
+- (IBAction)showAboutPanel:(id)sender;
 
 // file menu
 - (IBAction)openFilesAction:(id)sender;
@@ -1123,6 +1124,21 @@ main_cleanup_and_quit (void);
             }
         }
     }
+}
+
+- (IBAction)showAboutPanel:(id)sender {
+    // build year (__DATE__ is "Mmm dd yyyy")
+    NSString *yearString = [NSString stringWithFormat:@"%.4s", &__DATE__[7]];
+
+    NSMutableDictionary *options = [NSMutableDictionary new];
+
+    NSString *copyright = [NSBundle.mainBundle objectForInfoDictionaryKey:@"NSHumanReadableCopyright"];
+    if (copyright) {
+        // Xcode expands ${...} in Info.plist at build time, so the plist uses a different token
+        options[@"Copyright"] = [copyright stringByReplacingOccurrencesOfString:@"@COPYRIGHT_DATE@" withString:yearString];
+    }
+
+    [NSApp orderFrontStandardAboutPanelWithOptions:options];
 }
 
 - (IBAction)openPrefWindow:(id)sender {

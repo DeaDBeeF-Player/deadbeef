@@ -1,44 +1,48 @@
 💛💙
 
-DeaDBeeF - The Music Player
-Copyright © 2009-2026 Oleksiy Yakovenko and contributors
+DeaDBeeF Music Player
+Copyright © 2009-${COPYRIGHT_DATE} Oleksiy Yakovenko and contributors
 https://deadbeef.sourceforge.io
+https://github.com/DeaDBeeF-Player/deadbeef
 
-Some of the most significant contributors in alphabetical order:
+Founder and lead developer
 
-    Alex Dedul <rotmer@gmail.com>
-    Alexey A. Smirnov <alexey.smirnov@gmx.com>
-    Anton Novikov <tonn.post@gmail.com>
-    Christian Boxdörfer <christian.boxdoerfer@posteo.de>
-    David Bryant <david@wavpack.com>
-    Derreck <sarumyanxxl@users.sourceforge.net>
+    Oleksiy Yakovenko
+
+Significant/early contributors
+
+    Alex Dedul
+    Alexey A. Smirnov
+    Anton Novikov
+    Christian Boxdörfer
+    David Bryant
+    Derreck
     Ian Nartowicz
-    Igor Murzov <igor@gplsoft.org>
-    Igor Rudchenko <igor@thinkpads.net>
-    Jakub Wasylków <kuba_160@protonmail.com>
-    Jan D. Behrens <zykure@web.de>
-    Kryksyh <druid@foobar2000.ru>
+    Igor Murzov
+    Igor Rudchenko
+    Jakub Wasylków
+    Jan D. Behrens
+    Kryksyh
     Martin Panter
-    Nicolai Syvertsen <saivert@saivert.com>
-    Serghey Kotlyarov <shadowsbrother@gmail.com>
-    Sofias <sofias@radikalismus.com>
-    starws <starws.box@gmail.com>
-    Stas Akimushkin <uncle.lag@gmail.com>
-    Themaister <maister@archlinux.us>
-    Veniamin Gvozdikov <g.veniamin@googlemail.com>
-    Viktor Semykin <thesame.ml@gmail.com>
+    Nicolai Syvertsen
+    Serghey Kotlyarov
+    Sofias
+    starws
+    Stas Akimushkin
+    Themaister
+    Veniamin Gvozdikov
+    Viktor Semykin
 
 If you think your name is missing here, or needs to be removed, please send an email to Oleksiy Yakovenko <waker@users.sf.net>
 
-Special Thanks To:
+Special Thanks To
 
     James Lee
     Jan Marguc
     Olga Belozerova
 
 
-The bundled 3rd party libraries:
-
+The bundled 3rd party libraries
 
 Independent implementation of MD5 (RFC 1321).
 Copyright © 1999, 2000, 2002 Aladdin Enterprises.  All rights reserved.
@@ -52,6 +56,5 @@ Copyright © 2002-2008 Xiph.org Foundation
 The UTF-8 code is based on Basic UTF-8 manipulation routines by Jeff Bezanson
 Copyright © Jeff Bezanson
 placed in the public domain Fall 2005
-
 
 For information on the libraries used by the plugins -- please see the specific plugin's copyright information.

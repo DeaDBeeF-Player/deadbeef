@@ -1747,7 +1747,14 @@ gtkui_show_info_window (const char *fname, const char *title, GtkWidget **pwindo
         }
         else {
             buf[s] = 0;
-            gtk_text_buffer_set_text (buffer, buf, (gint)s);
+            // replace ${COPYRIGHT_DATE} with the build year (__DATE__ is "Mmm dd yyyy")
+            gchar *year = g_strndup (&__DATE__[7], 4);
+            gchar **parts = g_strsplit (buf, "${COPYRIGHT_DATE}", -1);
+            gchar *text = g_strjoinv (year, parts);
+            g_free (year);
+            g_strfreev (parts);
+            gtk_text_buffer_set_text (buffer, text, (gint)strlen (text));
+            g_free (text);
         }
         fclose (fp);
     }
