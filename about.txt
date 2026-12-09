@@ -33,21 +33,21 @@ Significant/early contributors
     Veniamin Gvozdikov
     Viktor Semykin
 
-If you think your name is missing here, or needs to be removed, please send an email to Oleksiy Yakovenko <waker@users.sf.net>
+If you think your name is missing here, or needs to be removed, please send an email to Oleksiy Yakovenko <waker@users.sf.net>.
 
-Special Thanks To
+Special thanks to
 
     James Lee
     Jan Marguc
     Olga Belozerova
 
 
-The bundled 3rd party libraries
+Bundled third-party libraries
 
 Independent implementation of MD5 (RFC 1321).
 Copyright © 1999, 2000, 2002 Aladdin Enterprises.  All rights reserved.
 
-FFT Implementation from Audacious player
+FFT implementation from Audacious player
 Copyright © 2011 John Lindgren
 
 Fast FTOI routines from libvorbis
@@ -57,4 +57,4 @@ The UTF-8 code is based on Basic UTF-8 manipulation routines by Jeff Bezanson
 Copyright © Jeff Bezanson
 placed in the public domain Fall 2005
 
-For information on the libraries used by the plugins -- please see the specific plugin's copyright information.
+For information on the libraries used by the plugins, please see each plugin's copyright information.
