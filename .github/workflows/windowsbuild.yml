@@ -19,8 +19,11 @@ jobs:
     - name: Install Inno Setup
       run: |
         wget -q https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe -O innosetup.exe
-        xvfb-run wine innosetup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
-        wineserver --wait
+        xvfb-run -a wine innosetup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+        # the installer may leave processes running (e.g. Compil32.exe), stop wine; wineserver is not in PATH on Ubuntu
+        WINESERVER="$(ls /usr/lib/wine/wineserver64 /usr/lib/wine/wineserver 2>/dev/null | head -1)"
+        "$WINESERVER" -k || true
+        test -f "$HOME/.wine/drive_c/Program Files (x86)/Inno Setup 6/ISCC.exe"
     - name: Build for Windows
       run: BUILD_OS_NAME=windows ci_scripts/build.sh
     - name: Smoke test with wine
