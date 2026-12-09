@@ -11,11 +11,10 @@ jobs:
         submodules: recursive
     - name: Install build tools
       run: |
-        sudo dpkg --add-architecture i386
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
           git wget unzip zip xz-utils zstd rsync python3 make nasm gettext pkgconf \
-          libglib2.0-dev-bin xvfb wine wine64 wine32:i386
+          libglib2.0-dev-bin xvfb wine wine64
     - name: Install Inno Setup
       run: |
         wget -q https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe -O innosetup.exe

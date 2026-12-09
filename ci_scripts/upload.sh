@@ -118,6 +118,6 @@ case "$BUILD_OS_NAME" in
         upload_files "bin/deadbeef-$VERSION-windows-x86_64_DEBUG.zip" windows
         upload_files "bin/deadbeef-$VERSION-windows-x86_64.exe" windows
         upload_files "bin/deadbeef-$VERSION-windows-x86_64_DEBUG.exe" windows
-        taskkill //IM ssh-agent.exe //F
+        ssh-agent -k
     ;;
 esac
