@@ -134,3 +134,26 @@ TEST_F(MP3DecoderTests, test_FiniteVBRNetworkStream_DecodesFullAmountOfSamples) 
 
     EXPECT_EQ(res/4, size/4);
 }
+
+TEST_F(MP3DecoderTests, test_InsertMP3_SetsBPSBeforePlayback) {
+    char path[PATH_MAX];
+    snprintf (path, sizeof (path), "%s/TestData/chirp-1sec.mp3", dbplugindir);
+
+    playlist_t *plt = plt_alloc ("testplt");
+
+    deadbeef->conf_set_int ("mp3.force16bit", 0);
+    DB_playItem_t *it32 = deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, path, NULL, NULL, NULL);
+    ASSERT_NE(it32, nullptr);
+    const char *bps32 = deadbeef->pl_find_meta (it32, ":BPS");
+    ASSERT_NE(bps32, nullptr);
+    EXPECT_STREQ(bps32, "32");
+
+    deadbeef->conf_set_int ("mp3.force16bit", 1);
+    DB_playItem_t *it16 = deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, path, NULL, NULL, NULL);
+    ASSERT_NE(it16, nullptr);
+    const char *bps16 = deadbeef->pl_find_meta (it16, ":BPS");
+    ASSERT_NE(bps16, nullptr);
+    EXPECT_STREQ(bps16, "16");
+
+    deadbeef->plt_unref ((ddb_playlist_t *)plt);
+}

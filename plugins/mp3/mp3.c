@@ -140,6 +140,11 @@ cmp3_set_extra_properties (DB_playItem_t *it, mp3info_t *mp3info, int fake) {
     deadbeef->pl_replace_meta (it, ":CHANNELS", s);
     snprintf (s, sizeof (s), "%d", mp3info->ref_packet.samplerate);
     deadbeef->pl_replace_meta (it, ":SAMPLERATE", s);
+#ifdef ANDROID
+    deadbeef->pl_replace_meta (it, ":BPS", "16");
+#else
+    deadbeef->pl_replace_meta (it, ":BPS", deadbeef->conf_get_int ("mp3.force16bit", 0) ? "16" : "32");
+#endif
 
     // set codec profile (cbr or vbr) and mp3 vbr method (guessed, or from Xing/Info header)
 
