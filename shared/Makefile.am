@@ -1,4 +1,4 @@
-SUBDIRS = analyzer scope scriptable undo filereader
+SUBDIRS = analyzer scope spectrogram scriptable undo filereader
 
 noinst_LTLIBRARIES = libmp4tagutil.la libtrkpropertiesutil.la libeqpreset.la libctmap.la libdeletefromdisk.la libplpaste.la libtftintutil.la libgrowablebuffer.la libpluginsettings.la libparser.la
 

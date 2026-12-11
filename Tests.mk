@@ -53,6 +53,7 @@ TEST_C_SOURCES=$(wildcard \
 	plugins/vfs_zip/*.c \
 	shared/*.c \
 	shared/analyzer/*.c \
+	shared/spectrogram/*.c \
 	shared/scriptable/*.c \
 	shared/undo/*.c \
 	shared/filereader/*.c \
@@ -86,6 +87,7 @@ VPATH=src \
 	$(addprefix external/,mp4p/src wcwidth googletest/googletest/src) \
 	shared \
 	shared/analyzer \
+	shared/spectrogram \
 	shared/scriptable \
 	shared/undo \
 	shared/filereader \

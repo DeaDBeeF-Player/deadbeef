@@ -966,6 +966,7 @@ src/Makefile
 shared/Makefile
 shared/analyzer/Makefile
 shared/scope/Makefile
+shared/spectrogram/Makefile
 shared/scriptable/Makefile
 shared/undo/Makefile
 shared/filereader/Makefile
