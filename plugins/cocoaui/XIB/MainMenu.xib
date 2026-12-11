@@ -127,6 +127,12 @@
                                     <action selector="addLocationAction:" target="494" id="whc-Pr-jp7"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Add Apple Music Visualization Tap" id="aMt-Ap-001">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="addAppleMusicTapAction:" target="494" id="aMt-Ap-002"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="niS-BL-yQ7"/>
                             <menuItem title="New Playlist" keyEquivalent="n" id="5IG-Af-T4R">
                                 <connections>
@@ -700,6 +706,7 @@ CA
                 <outlet property="addFilesWindow" destination="h34-jZ-Lmi" id="EEi-Ka-YBd"/>
                 <outlet property="addLocationPanel" destination="0MP-Eo-f3S" id="4Ou-DS-hde"/>
                 <outlet property="addLocationTextField" destination="zwG-eG-LI0" id="yXn-aN-nz5"/>
+                <outlet property="appleMusicTapMenuItem" destination="aMt-Ap-001" id="aMt-Ap-003"/>
                 <outlet property="cursorFollowsPlayback" destination="Ra2-1K-rwd" id="i3v-jO-k4t"/>
                 <outlet property="customSortDescending" destination="pMH-oI-KJU" id="a3a-YO-ASX"/>
                 <outlet property="customSortEntry" destination="bJK-ZQ-GBB" id="ZRk-XY-0ex"/>

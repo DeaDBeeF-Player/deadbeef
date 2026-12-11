@@ -154,7 +154,13 @@ viz_reset (void) {
 }
 
 void
-viz_process (char * restrict _bytes, int _bytes_size, DB_output_t *output, int fft_size, int wave_size) {
+viz_process (
+    char * restrict _bytes,
+    int _bytes_size,
+    DB_output_t *output,
+    int fft_size,
+    int wave_size,
+    int wave_offset) {
     dispatch_sync(sync_queue, ^{
         _init_buffers(fft_size);
         if (!waveform_listeners && !spectrum_listeners) {
@@ -193,7 +199,8 @@ viz_process (char * restrict _bytes, int _bytes_size, DB_output_t *output, int f
 
         ddb_audio_data_t *waveform_data = calloc(1, sizeof(ddb_audio_data_t));
         waveform_data->fmt = out_fmt;
-        waveform_data->data = data;
+        // wave_offset + wave_size never exceeds output_nframes
+        waveform_data->data = data + wave_offset * out_fmt->channels;
         waveform_data->nframes = wave_size;
 
         if (_need_reset || out_fmt->channels != audio_data_channels || !spectrum_listeners) {

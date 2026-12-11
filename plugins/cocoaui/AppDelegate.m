@@ -90,6 +90,8 @@ extern DB_functions_t *deadbeef;
 - (IBAction)addFilesAction:(id)sender;
 - (IBAction)addFoldersAction:(id)sender;
 - (IBAction)addLocationAction:(id)sender;
+- (IBAction)addAppleMusicTapAction:(id)sender;
+@property (unsafe_unretained) IBOutlet NSMenuItem *appleMusicTapMenuItem;
 @property (unsafe_unretained) IBOutlet NSPanel *addLocationPanel;
 - (IBAction)addLocationOKAction:(id)sender;
 - (IBAction)addLocationCancelAction:(id)sender;
@@ -462,6 +464,12 @@ main_cleanup_and_quit (void);
 
     _firstSelected = -1;
 
+    if (@available(macOS 14.2, *)) {
+    }
+    else {
+        _appleMusicTapMenuItem.hidden = YES;
+    }
+
     // initialize gui from settings
     [self configChanged];
 
@@ -746,6 +754,26 @@ main_cleanup_and_quit (void);
             });
         }
     }];
+}
+
+- (IBAction)addAppleMusicTapAction:(id)sender {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return;
+    }
+    DB_playItem_t *it = deadbeef->pl_item_alloc_init ("applemusic://tap", "applemusictap");
+    deadbeef->pl_add_meta (it, "title", "Apple Music (live)");
+    deadbeef->plt_set_item_duration (plt, it, -1);
+    DB_playItem_t *tail = deadbeef->plt_get_tail_item (plt, PL_MAIN);
+    deadbeef->plt_insert_item (plt, tail, it);
+    if (tail != NULL) {
+        deadbeef->pl_item_unref (tail);
+    }
+    deadbeef->pl_item_unref (it);
+    ddb_undo->set_action_name ("Add Apple Music Visualization Tap");
+    deadbeef->plt_unref (plt);
+    deadbeef->pl_save_current ();
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 
 - (IBAction)addLocationOKAction:(id)sender {

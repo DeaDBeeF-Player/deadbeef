@@ -1,6 +1,7 @@
 PLUG(stdio)
 #ifdef HAVE_COCOAUI
 PLUG(cocoaui)
+PLUG(applemusictap)
 #endif
 #ifdef HAVE_COREAUDIO
 PLUG(coreaudio)

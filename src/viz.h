@@ -26,7 +26,13 @@
 #include <deadbeef/deadbeef.h>
 
 void
-viz_process (char * restrict bytes, int bytes_size, DB_output_t *output, int fft_size, int wave_size);
+viz_process (
+    char * restrict bytes,
+    int bytes_size,
+    DB_output_t *output,
+    int fft_size,
+    int wave_size,
+    int wave_offset);
 
 void
 viz_init (void);

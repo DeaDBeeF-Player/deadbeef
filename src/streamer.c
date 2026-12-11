@@ -119,6 +119,7 @@ static int streamer_is_buffering;
 
 static playlist_t *streamer_playlist;
 static playItem_t *playing_track;
+static int playing_track_is_silent; // the decoder has DDB_PLUGIN_FLAG_SILENT_OUTPUT
 
 // If streaming_track has been removed from playlist, fallback to one of those tracks to pick next/prev.
 static playItem_t *next_track_to_play;
@@ -385,9 +386,19 @@ streamer_set_playing_track (playItem_t *it) {
         return;
     }
 
+    int is_silent = 0;
+    if (it) {
+        pl_lock ();
+        const char *decoder_id = pl_find_meta (it, ":DECODER");
+        DB_plugin_t *decoder = decoder_id ? plug_get_for_id (decoder_id) : NULL;
+        is_silent = decoder && (decoder->flags & DDB_PLUGIN_FLAG_SILENT_OUTPUT);
+        pl_unlock ();
+    }
+
     streamer_lock ();
     playItem_t *prev = playing_track;
     playing_track = it;
+    playing_track_is_silent = is_silent;
     streamer_unlock ();
 
     if (it) {
@@ -2593,6 +2604,44 @@ _streamer_fill_playback_buffer (void) {
     streamer_unlock ();
 }
 
+#define VIZ_FFT_SIZE 4096
+
+// Visualize the audio provided by the decoder itself, if it can do that, bypassing all buffering of the streamer.
+// Returns 0 if the decoder can't.
+static int
+_viz_process_from_decoder (int wave_size, int latency_ms) {
+    streamer_lock (); // protects the decoder instance from being freed
+
+    DB_fileinfo_t *info = fileinfo_curr;
+    ddb_decoder2_t *dec = NULL;
+    if (playing_track_is_silent && info != NULL && info->plugin != NULL
+        && (info->plugin->plugin.flags & DDB_PLUGIN_FLAG_IMPLEMENTS_DECODER2)) {
+        dec = (ddb_decoder2_t *)info->plugin;
+    }
+    if (dec == NULL || dec->read_visualization == NULL) {
+        streamer_unlock ();
+        return 0;
+    }
+
+    DB_output_t source = { 0 };
+    source.fmt = info->fmt;
+
+    int window = wave_size > VIZ_FFT_SIZE * 2 ? wave_size : VIZ_FFT_SIZE * 2;
+    int delay = (int)((int64_t)latency_ms * source.fmt.samplerate / 1000);
+    // As in normal playback, the window starts at what's being heard and looks ahead,
+    // but only as far as the latency allows, since newer audio doesn't exist yet.
+    int look_ahead = delay < window ? delay : window;
+    int wave_offset = window - (look_ahead > wave_size ? look_ahead : wave_size);
+
+    int bytes = window * source.fmt.channels * source.fmt.bps / 8;
+    resizable_buffer_ensure_size (&_viz_read_buffer, bytes);
+    dec->read_visualization (info, _viz_read_buffer.buffer, bytes, delay - look_ahead);
+    streamer_unlock ();
+
+    viz_process (_viz_read_buffer.buffer, bytes, &source, VIZ_FFT_SIZE, wave_size, wave_offset);
+    return 1;
+}
+
 int
 streamer_read (char *bytes, int size) {
     DB_output_t *output = plug_get_output ();
@@ -2611,6 +2660,7 @@ streamer_read (char *bytes, int size) {
     int wave_size = ss > 0 ? size / ss : 0;
     resizable_buffer_ensure_size (&_viz_read_buffer, max_bytes);
     size_t offset = 0;
+    int latency_ms = 0;
 
 #    ifdef __APPLE__
     // Delay the visualization data by the output latency reported by the device (e.g. AirPlay on older macOS)
@@ -2619,7 +2669,7 @@ streamer_read (char *bytes, int size) {
     DB_output_t *output_plugin = plug_get_output_plugin ();
     if (output_plugin != NULL && output_plugin->plugin.command != NULL && output_plugin->plugin.id != NULL
         && !strcmp (output_plugin->plugin.id, "coreaudio")) {
-        int latency_ms = output_plugin->plugin.command (DDB_COREAUDIO_CMD_GET_OUTPUT_LATENCY_MS);
+        latency_ms = output_plugin->plugin.command (DDB_COREAUDIO_CMD_GET_OUTPUT_LATENCY_MS);
         if (latency_ms > OUTPUT_LATENCY_HISTORY_MS) {
             latency_ms = OUTPUT_LATENCY_HISTORY_MS;
         }
@@ -2628,17 +2678,26 @@ streamer_read (char *bytes, int size) {
         }
     }
 #    endif
-    ringbuf_read_keep_offset (&_output_ringbuf, _viz_read_buffer.buffer, viz_bytes, -offset);
-    viz_process (
-        _viz_read_buffer.buffer,
-        (int)viz_bytes,
-        output,
-        4096,
-        wave_size); // FIXME: fft size needs to be configurable
+    if (!_viz_process_from_decoder (wave_size, latency_ms)) {
+        ringbuf_read_keep_offset (&_output_ringbuf, _viz_read_buffer.buffer, viz_bytes, -offset);
+        viz_process (
+            _viz_read_buffer.buffer,
+            (int)viz_bytes,
+            output,
+            VIZ_FFT_SIZE,
+            wave_size, // FIXME: fft size needs to be configurable
+            0);
+    }
 #endif
 
     // Play
-    return _streamer_get_bytes (bytes, size);
+    int res = _streamer_get_bytes (bytes, size);
+
+    // silent sources are only visualized, which has already happened above
+    if (playing_track_is_silent && res > 0) {
+        memset (bytes, 0, res);
+    }
+    return res;
 }
 
 int
@@ -2867,7 +2926,7 @@ error:
     output->stop ();
     streamer_reset (1);
     viz_reset ();
-    viz_process (NULL, 0, output, 0, 0);
+    viz_process (NULL, 0, output, 0, 0, 0);
 
     streamer_lock ();
     _handle_playback_stopped ();

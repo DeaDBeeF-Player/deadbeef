@@ -74,6 +74,7 @@ extern "C" {
 // that there's a better replacement in the newer deadbeef versions.
 
 // API version history:
+// 1.21 -- deadbeef-1.10.5
 // 1.20 -- deadbeef-1.10.4
 // 1.19 -- deadbeef-1.10.1
 // 1.18 -- deadbeef-1.10.0
@@ -107,7 +108,7 @@ extern "C" {
 // 0.1 -- deadbeef-0.2.0
 
 #define DB_API_VERSION_MAJOR 1
-#define DB_API_VERSION_MINOR 20
+#define DB_API_VERSION_MINOR 21
 
 #if defined(__clang__)
 
@@ -1971,6 +1972,13 @@ enum {
     // It has been superceded by the API call plug_register_for_async_deinit
     DDB_PLUGIN_FLAG_ASYNC_STOP DEPRECATED_118 = 8,
 #endif
+
+#if (DDB_API_LEVEL >= 21)
+    // Tells that the audio of this decoder plugin must only be visualized:
+    // the streamer sends silence to the output plugin instead of it.
+    // Meant for sources which capture audio that is already audible, e.g. a tap on another app.
+    DDB_PLUGIN_FLAG_SILENT_OUTPUT = 16,
+#endif
 };
 #endif
 
@@ -2190,7 +2198,18 @@ typedef struct ddb_decoder2_s {
     // if -1 is returned, that will mean that streamer must skip that song
     int (*seek_sample64) (DB_fileinfo_t *info, int64_t sample);
 
+#if (DDB_API_LEVEL >= 21)
+    // Optional, only used with DDB_PLUGIN_FLAG_SILENT_OUTPUT:
+    // provides the audio to visualize, bypassing the buffering of the streamer.
+    // Fill the buffer with `size` bytes in the info->fmt format, which end `delay_frames` before the newest
+    // available audio. Use silence where there is no audio.
+    // Called on the audio thread, so it must not block.
+    void (*read_visualization) (DB_fileinfo_t *info, char *buffer, int size, int delay_frames);
+
+    void *padding[7];
+#else
     void *padding[8];
+#endif
 } ddb_decoder2_t;
 #endif
 
