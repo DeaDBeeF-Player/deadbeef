@@ -25,6 +25,22 @@
 
 @implementation SpectrogramSettings
 
++ (NSString *)titleForPalette:(ddb_spectrogram_palette_t)palette {
+    switch (palette) {
+    case DDB_SPECTROGRAM_PALETTE_MAGMA:
+        return @"Magma";
+    case DDB_SPECTROGRAM_PALETTE_VIRIDIS:
+        return @"Viridis";
+    case DDB_SPECTROGRAM_PALETTE_GRAYSCALE:
+        return @"Grayscale";
+    case DDB_SPECTROGRAM_PALETTE_RAINBOW:
+        return @"Rainbow";
+    case DDB_SPECTROGRAM_PALETTE_COUNT:
+        break;
+    }
+    return @"";
+}
+
 - (instancetype)init {
     self = [super init];
     if (self == nil) {

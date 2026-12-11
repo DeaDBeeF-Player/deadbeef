@@ -28,6 +28,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SpectrogramSettings : NSObject
 
++ (NSString *)titleForPalette:(ddb_spectrogram_palette_t)palette;
+
 @property (nonatomic) ddb_spectrogram_palette_t palette;
 
 /// How fast the image scrolls, in points per second

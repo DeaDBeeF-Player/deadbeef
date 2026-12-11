@@ -27,6 +27,7 @@
 #import "ShaderRenderer.h"
 #import "SpectrogramHistory.h"
 #import "SpectrogramLabelsView.h"
+#import "SpectrogramPreferencesViewController.h"
 #import "SpectrogramShaderTypes.h"
 #import "SpectrogramVisualizationViewController.h"
 #import "VisualizationSettingsUtil.h"
@@ -41,13 +42,6 @@ static const float kMaxFrameDuration = 0.1f;
 
 static const int kScrollSpeeds[] = { 50, 100, 200, 400 };
 static NSString * const kScrollSpeedTitles[] = { @"Slow", @"Normal", @"Fast", @"Very Fast" };
-
-static NSString * const kPaletteTitles[DDB_SPECTROGRAM_PALETTE_COUNT] = {
-    @"Magma",
-    @"Viridis",
-    @"Grayscale",
-    @"Rainbow",
-};
 
 @interface SpectrogramVisualizationViewController () <MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate> {
     ShaderRenderer *_renderer;
@@ -187,7 +181,9 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
     paletteMenuItem.submenu = [NSMenu new];
     for (int i = 0; i < DDB_SPECTROGRAM_PALETTE_COUNT; i++) {
-        NSMenuItem *item = [paletteMenuItem.submenu addItemWithTitle:kPaletteTitles[i] action:@selector(setPalette:) keyEquivalent:@""];
+        NSMenuItem *item = [paletteMenuItem.submenu addItemWithTitle:[SpectrogramSettings titleForPalette:(ddb_spectrogram_palette_t)i]
+                                                              action:@selector(setPalette:)
+                                                       keyEquivalent:@""];
         item.tag = i;
     }
 
@@ -200,6 +196,9 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
         NSMenuItem *item = [speedMenuItem.submenu addItemWithTitle:kScrollSpeedTitles[i] action:@selector(setScrollSpeed:) keyEquivalent:@""];
         item.tag = kScrollSpeeds[i];
     }
+
+    [menu addItem:NSMenuItem.separatorItem];
+    [menu addItemWithTitle:@"Preferences" action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 
@@ -305,6 +304,24 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)setScrollSpeed:(NSMenuItem *)sender {
     self.settings.scrollSpeed = (int)sender.tag;
+}
+
+- (void)preferences:(NSMenuItem *)sender {
+    if (self.preferencesPopover != nil) {
+        [self.preferencesPopover close];
+        self.preferencesPopover = nil;
+    }
+
+    self.preferencesPopover = [NSPopover new];
+    self.preferencesPopover.behavior = NSPopoverBehaviorTransient;
+
+    SpectrogramPreferencesViewController *preferencesViewController = [SpectrogramPreferencesViewController new];
+    preferencesViewController.settings = self.settings;
+    preferencesViewController.popover = self.preferencesPopover;
+
+    self.preferencesPopover.contentViewController = preferencesViewController;
+
+    [self.preferencesPopover showRelativeToRect:NSZeroRect ofView:self.view preferredEdge:NSRectEdgeMaxY];
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
