@@ -279,13 +279,19 @@ on_tabstrip_drag_data_received (
     guint time) {
     gchar *ptr = (char *)gtk_selection_data_get_data (data);
     int len = gtk_selection_data_get_length (data);
+
+    // append to the playlist of the tab under cursor, or to the current one when dropped outside of the tabs
+    int tab = get_tab_under_cursor (DDB_TABSTRIP (widget), x);
+    ddb_playlist_t *to = tab != -1 ? deadbeef->plt_get_for_idx (tab) : deadbeef->plt_get_curr ();
+
     if (target_type == INFO_TARGET_URIS) { // uris
         // this happens when dropped from file manager
-        char *mem = malloc (len + 1);
-        memcpy (mem, ptr, len);
-        mem[len] = 0;
-        // we don't pass control structure, but there's only one drag-drop view currently
-        gtkui_receive_fm_drop (NULL, mem, len);
+        if (to) {
+            char *mem = malloc (len + 1);
+            memcpy (mem, ptr, len);
+            mem[len] = 0;
+            gtkui_receive_fm_drop_to_playlist (to, NULL, mem, len);
+        }
     }
     else if (target_type == INFO_TARGET_PLAYLIST_ITEM_INDEXES) {
         uint32_t *d = (uint32_t *)ptr;
@@ -294,19 +300,42 @@ on_tabstrip_drag_data_received (
         int length = (len / 4) - 1;
         ddb_playlist_t *p = deadbeef->plt_get_for_idx (plt);
         if (p) {
-            main_drag_n_drop (
-                NULL,
-                p,
-                d,
-                length,
-                gdk_drag_context_get_selected_action (drag_context) == GDK_ACTION_COPY ? 1 : 0);
+            if (to) {
+                main_drag_n_drop_to_playlist (
+                    to,
+                    NULL,
+                    p,
+                    d,
+                    length,
+                    gdk_drag_context_get_selected_action (drag_context) == GDK_ACTION_COPY ? 1 : 0);
+            }
             deadbeef->plt_unref (p);
         }
     }
     else if (target_type == INFO_TARGET_PLAYITEM_POINTERS) {
-        // FIXME!
+        // this happens when dropped from medialib, the receiver owns the item references
+        DdbListviewIter *tracks = (DdbListviewIter *)ptr;
+        int count = len / (int)sizeof (DdbListviewIter);
+        if (to) {
+            main_tracks_copy_drag_n_drop_to_playlist (to, NULL, tracks, count);
+        }
+        for (int i = 0; i < count; i++) {
+            deadbeef->pl_item_unref ((DB_playItem_t *)tracks[i]);
+        }
+    }
+
+    if (to) {
+        deadbeef->plt_unref (to);
     }
     gtk_drag_finish (drag_context, TRUE, FALSE, time);
+}
+
+static void
+_set_dragover_tab (DdbTabStrip *ts, int tab) {
+    if (ts->dragover_tab != tab) {
+        ts->dragover_tab = tab;
+        gtk_widget_queue_draw (GTK_WIDGET (ts));
+    }
 }
 
 void
@@ -314,7 +343,9 @@ on_tabstrip_drag_leave (GtkWidget *widget, GdkDragContext *drag_context, guint t
     DdbTabStrip *ts = DDB_TABSTRIP (widget);
     if (ts->pick_drag_timer != 0) {
         g_source_remove (ts->pick_drag_timer);
+        ts->pick_drag_timer = 0;
     }
+    _set_dragover_tab (ts, -1);
 }
 
 void
@@ -335,6 +366,7 @@ ddb_tabstrip_init (DdbTabStrip *tabstrip) {
     tabstrip->dragpt[1] = 0;
     tabstrip->prev_x = 0;
     tabstrip->movepos = 0;
+    tabstrip->dragover_tab = -1;
     drawctx_init (&tabstrip->drawctx);
 #if GTK_CHECK_VERSION(3, 0, 0)
     gtk_widget_set_events (
@@ -936,6 +968,26 @@ tabstrip_render (DdbTabStrip *ts, cairo_t *cr) {
             x += w - tab_overlap_size;
         }
     }
+    // outline the drop target tab, on top of all tabs, but below the buttons
+    if (ts->dragover_tab >= 0 && ts->dragover_tab < cnt) {
+        x = -hscroll + tabs_left_margin;
+        for (idx = 0; idx < ts->dragover_tab; idx++) {
+            x += widths[idx] - tab_overlap_size;
+        }
+        w = widths[ts->dragover_tab];
+
+        GdkColor *outline = &style->bg[GTK_STATE_SELECTED];
+        cairo_save (cr);
+        cairo_set_source_rgb (cr, outline->red / 65535.f, outline->green / 65535.f, outline->blue / 65535.f);
+        cairo_set_line_width (cr, 2);
+        cairo_move_to (cr, x + 1, y + h);
+        cairo_line_to (cr, x + 1, y + 1);
+        cairo_line_to (cr, x + w - h, y + 1);
+        cairo_line_to (cr, x + w, y + h);
+        cairo_stroke (cr);
+        cairo_restore (cr);
+    }
+
     int tabarea_width = a.width - add_playlist_btn_width;
 #if !GTK_CHECK_VERSION(3, 0, 0)
     if (need_arrows) {
@@ -1488,6 +1540,7 @@ on_tabstrip_drag_motion_event (GtkWidget *widget, GdkDragContext *drag_context, 
         g_source_remove (ts->pick_drag_timer);
     }
     ts->pick_drag_timer = g_timeout_add (500, _tabstrip_drag_pick, widget);
+    _set_dragover_tab (ts, get_tab_under_cursor (ts, x));
 
     GList *targets = gdk_drag_context_list_targets (drag_context);
     int cnt = g_list_length (targets);
@@ -1495,7 +1548,8 @@ on_tabstrip_drag_motion_event (GtkWidget *widget, GdkDragContext *drag_context, 
     for (i = 0; i < cnt; i++) {
         GdkAtom a = GDK_POINTER_TO_ATOM (g_list_nth_data (targets, i));
         gchar *nm = gdk_atom_name (a);
-        if (!strcmp (nm, "text/uri-list")) {
+        // file manager and medialib sources only support copying
+        if (!strcmp (nm, "text/uri-list") || !strcmp (nm, TARGET_PLAYITEM_POINTERS)) {
             g_free (nm);
             break;
         }

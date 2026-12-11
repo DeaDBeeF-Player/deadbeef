@@ -81,6 +81,11 @@ gtkui_add_location (const char *path, const char *custom_title);
 void
 gtkui_receive_fm_drop (DB_playItem_t *before, char *mem, int length);
 
+// Same as gtkui_receive_fm_drop, but for the specified playlist instead of the current one.
+// Takes ownership of mem.
+void
+gtkui_receive_fm_drop_to_playlist (ddb_playlist_t *playlist, DB_playItem_t *before, char *mem, int length);
+
 // color scheme constants
 enum {
     COLO_PLAYLIST_CURSOR,

@@ -32,4 +32,20 @@ main_init_listview_api (DdbListview *widget);
 void
 main_drag_n_drop (DdbListviewIter before, DdbPlaylistHandle from_playlist, uint32_t *indices, int length, int copy);
 
+void
+main_drag_n_drop_to_playlist (
+    ddb_playlist_t *plt,
+    DdbListviewIter before,
+    DdbPlaylistHandle from_playlist,
+    uint32_t *indices,
+    int length,
+    int copy);
+
+void
+main_tracks_copy_drag_n_drop_to_playlist (
+    ddb_playlist_t *plt,
+    DdbListviewIter before,
+    DdbListviewIter *tracks,
+    int count);
+
 #endif

@@ -58,6 +58,7 @@ struct _DdbTabStrip {
     int calculated_arrow_width;
     int add_playlistbtn_hover;
     gint pick_drag_timer;
+    int dragover_tab; // the tab being dragged over, or -1
 };
 
 struct _DdbTabStripClass {

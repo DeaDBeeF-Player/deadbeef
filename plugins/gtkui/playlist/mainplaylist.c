@@ -90,8 +90,20 @@ static DdbListviewIter main_prev (DdbListviewIter it) {
 
 void
 main_drag_n_drop (DdbListviewIter before, DdbPlaylistHandle from_playlist, uint32_t *indices, int length, int copy) {
-    deadbeef->pl_lock ();
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    main_drag_n_drop_to_playlist (plt, before, from_playlist, indices, length, copy);
+    deadbeef->plt_unref (plt);
+}
+
+void
+main_drag_n_drop_to_playlist (
+    ddb_playlist_t *plt,
+    DdbListviewIter before,
+    DdbPlaylistHandle from_playlist,
+    uint32_t *indices,
+    int length,
+    int copy) {
+    deadbeef->pl_lock ();
     if (copy) {
         deadbeef->plt_copy_items (plt, PL_MAIN, (ddb_playlist_t *)from_playlist, (DB_playItem_t *)before, indices, length);
     }
@@ -102,7 +114,6 @@ main_drag_n_drop (DdbListviewIter before, DdbPlaylistHandle from_playlist, uint3
         deadbeef->plt_save_config (from_playlist);
     }
     deadbeef->plt_save_config (plt);
-    deadbeef->plt_unref (plt);
     deadbeef->pl_unlock ();
     ddb_undo->set_action_name (_("Add Files"));
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
@@ -111,8 +122,17 @@ main_drag_n_drop (DdbListviewIter before, DdbPlaylistHandle from_playlist, uint3
 void
 main_tracks_copy_drag_n_drop (DdbListviewIter before, DdbListviewIter *tracks, int count) {
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    main_tracks_copy_drag_n_drop_to_playlist (plt, before, tracks, count);
+    deadbeef->plt_unref (plt);
+}
+
+void
+main_tracks_copy_drag_n_drop_to_playlist (
+    ddb_playlist_t *plt,
+    DdbListviewIter before,
+    DdbListviewIter *tracks,
+    int count) {
     if (deadbeef->plt_add_files_begin (plt, -1) < 0) {
-        deadbeef->plt_unref (plt);
         return;
     }
     deadbeef->pl_lock ();
@@ -140,7 +160,7 @@ main_tracks_copy_drag_n_drop (DdbListviewIter before, DdbListviewIter *tracks, i
     deadbeef->pl_unlock ();
     ddb_undo->set_action_name (_("Add Files"));
     deadbeef->plt_add_files_end (plt, -1);
-    deadbeef->plt_unref (plt);
+    deadbeef->plt_save_config (plt);
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 

@@ -338,6 +338,13 @@ struct fmdrop_data {
 
 void
 gtkui_receive_fm_drop (DB_playItem_t *before, char *mem, int length) {
+    ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
+    gtkui_receive_fm_drop_to_playlist (plt_curr, before, mem, length);
+    deadbeef->plt_unref (plt_curr);
+}
+
+void
+gtkui_receive_fm_drop_to_playlist (ddb_playlist_t *playlist, DB_playItem_t *before, char *mem, int length) {
     struct fmdrop_data *data = calloc (1, sizeof (struct fmdrop_data));
     data->mem = mem;
     data->length = length;
@@ -347,16 +354,16 @@ gtkui_receive_fm_drop (DB_playItem_t *before, char *mem, int length) {
     data->drop_before = before;
 
     ddb_playlist_t *plt = deadbeef->plt_alloc ("receive-drag-drop");
-    ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
+    deadbeef->plt_ref (playlist);
 
-    if (deadbeef->plt_add_files_begin (plt_curr, 0) < 0) {
+    if (deadbeef->plt_add_files_begin (playlist, 0) < 0) {
         if (data->drop_before) {
             deadbeef->pl_item_unref (data->drop_before);
         }
         free (mem);
         free (data);
         deadbeef->plt_unref (plt);
-        deadbeef->plt_unref (plt_curr);
+        deadbeef->plt_unref (playlist);
         return;
     }
 
@@ -372,16 +379,24 @@ gtkui_receive_fm_drop (DB_playItem_t *before, char *mem, int length) {
                 after = deadbeef->pl_get_prev(data->drop_before, PL_MAIN);
             }
             else {
-                after = deadbeef->plt_get_last(plt_curr, PL_MAIN);
+                after = deadbeef->plt_get_last(playlist, PL_MAIN);
             }
-            deadbeef->plt_move_all_items (plt_curr, plt, after);
+            deadbeef->plt_move_all_items (playlist, plt, after);
             if (after != NULL) {
                 deadbeef->pl_item_unref (after);
             }
 
-            deadbeef->plt_save_config (plt_curr);
-            deadbeef->plt_add_files_end (plt_curr, 0);
-            set_dnd_cursor (first);
+            deadbeef->plt_save_config (playlist);
+            deadbeef->plt_add_files_end (playlist, 0);
+
+            // the cursor can only be set in the current playlist
+            ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
+            if (plt_curr == playlist) {
+                set_dnd_cursor (first);
+            }
+            if (plt_curr != NULL) {
+                deadbeef->plt_unref (plt_curr);
+            }
 
             if (first != NULL) {
                 deadbeef->pl_item_unref (first);
@@ -392,7 +407,7 @@ gtkui_receive_fm_drop (DB_playItem_t *before, char *mem, int length) {
             free (mem);
             free (data);
             deadbeef->plt_unref (plt);
-            deadbeef->plt_unref (plt_curr);
+            deadbeef->plt_unref (playlist);
         });
     });
 }
