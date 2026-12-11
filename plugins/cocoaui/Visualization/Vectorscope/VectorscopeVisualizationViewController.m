@@ -25,6 +25,7 @@
 #include <deadbeef/deadbeef.h>
 #import "MetalView.h"
 #import "VectorscopeOverlayView.h"
+#import "VectorscopePreferencesViewController.h"
 #import "VectorscopeRenderer.h"
 #import "VectorscopeVisualizationViewController.h"
 #import "VisualizationSettingsUtil.h"
@@ -58,6 +59,7 @@ static NSString * const kGainTitles[] = { @"0.5x", @"1x", @"2x", @"4x" };
 @property (nonatomic) NSView *visualizationView;
 @property (nonatomic) NSLayoutConstraint *bottomConstraint;
 @property (nonatomic) BOOL isListening;
+@property (nonatomic) NSPopover *preferencesPopover;
 
 @end
 
@@ -168,6 +170,8 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [menu addItemWithTitle:@"Persistence" action:@selector(togglePersistence:) keyEquivalent:@""];
     [menu addItemWithTitle:@"Graticule" action:@selector(toggleGraticule:) keyEquivalent:@""];
     [menu addItemWithTitle:@"Correlation Meter" action:@selector(toggleCorrelation:) keyEquivalent:@""];
+    [menu addItem:NSMenuItem.separatorItem];
+    [menu addItemWithTitle:@"Preferences" action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 
@@ -274,6 +278,24 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)toggleCorrelation:(NSMenuItem *)sender {
     self.settings.showCorrelation = !self.settings.showCorrelation;
+}
+
+- (void)preferences:(NSMenuItem *)sender {
+    if (self.preferencesPopover != nil) {
+        [self.preferencesPopover close];
+        self.preferencesPopover = nil;
+    }
+
+    self.preferencesPopover = [NSPopover new];
+    self.preferencesPopover.behavior = NSPopoverBehaviorTransient;
+
+    VectorscopePreferencesViewController *preferencesViewController = [VectorscopePreferencesViewController new];
+    preferencesViewController.settings = self.settings;
+    preferencesViewController.popover = self.preferencesPopover;
+
+    self.preferencesPopover.contentViewController = preferencesViewController;
+
+    [self.preferencesPopover showRelativeToRect:NSZeroRect ofView:self.view preferredEdge:NSRectEdgeMaxY];
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
