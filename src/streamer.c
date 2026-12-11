@@ -1715,7 +1715,8 @@ _update_buffering_state (void) {
     streamer_lock ();
     int blocks_ready = streamreader_num_blocks_ready ();
     streamer_unlock ();
-    int buffering = (blocks_ready < 4) && streaming_track;
+    // A silent source delivers in real time, and nothing is heard from it, so there's nothing to buffer.
+    int buffering = (blocks_ready < 4) && streaming_track && !playing_track_is_silent;
 
     if (buffering != streamer_is_buffering) {
         streamer_lock ();
