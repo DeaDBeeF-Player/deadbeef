@@ -1698,6 +1698,7 @@
 		2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
 		2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */; };
+		2D92D4F02F2E004500AAAAAA /* VectorscopeWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E004100AAAAAA /* VectorscopeWidget.m */; };
 		2D92D4F02F2E001500AAAAAA /* VectorscopeSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E001100AAAAAA /* VectorscopeSettings.m */; };
 		2D92D4F02F2E002500AAAAAA /* VectorscopeOverlayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E002100AAAAAA /* VectorscopeOverlayView.m */; };
 		2D92D4F02F2E003500AAAAAA /* VectorscopeVisualizationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E003100AAAAAA /* VectorscopeVisualizationViewController.m */; };
@@ -6397,6 +6398,8 @@
 		2D92D4E02F2D000100AAAAAA /* vectorscope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope.c; sourceTree = "<group>"; };
 		2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeRenderer.h; sourceTree = "<group>"; };
 		2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeRenderer.m; sourceTree = "<group>"; };
+		2D92D4F02F2E004000AAAAAA /* VectorscopeWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeWidget.h; sourceTree = "<group>"; };
+		2D92D4F02F2E004100AAAAAA /* VectorscopeWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeWidget.m; sourceTree = "<group>"; };
 		2D92D4F02F2E001000AAAAAA /* VectorscopeSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeSettings.h; sourceTree = "<group>"; };
 		2D92D4F02F2E001100AAAAAA /* VectorscopeSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeSettings.m; sourceTree = "<group>"; };
 		2D92D4F02F2E002000AAAAAA /* VectorscopeOverlayView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeOverlayView.h; sourceTree = "<group>"; };
@@ -12633,6 +12636,8 @@
 				2DC91D292EC28A4600594A63 /* SelectionPropertiesWidget.m */,
 				2D92D4C02F2B004000AAAAAA /* SpectrogramWidget.h */,
 				2D92D4C02F2B004100AAAAAA /* SpectrogramWidget.m */,
+				2D92D4F02F2E004000AAAAAA /* VectorscopeWidget.h */,
+				2D92D4F02F2E004100AAAAAA /* VectorscopeWidget.m */,
 				2D5F05EE25E306BC000A588C /* SpectrumAnalyzerWidget.h */,
 				2D5F05EF25E306BC000A588C /* SpectrumAnalyzerWidget.m */,
 				2DDD781425E1578C00FA6FE5 /* SplitterWidget.h */,
@@ -18967,6 +18972,7 @@
 				2D92D4F02F2E001500AAAAAA /* VectorscopeSettings.m in Sources */,
 				2D92D4F02F2E002500AAAAAA /* VectorscopeOverlayView.m in Sources */,
 				2D92D4F02F2E003500AAAAAA /* VectorscopeVisualizationViewController.m in Sources */,
+				2D92D4F02F2E004500AAAAAA /* VectorscopeWidget.m in Sources */,
 				2D92D4C02F2B001200AAAAAA /* SpectrogramSettings.m in Sources */,
 				2D92D4C02F2B004200AAAAAA /* SpectrogramWidget.m in Sources */,
 				2D92D4C02F2B005300AAAAAA /* SpectrogramPreferencesViewController.m in Sources */,
