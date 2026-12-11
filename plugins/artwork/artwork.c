@@ -987,6 +987,33 @@ web_lookups_with_fallbacks (const char *cache_path, ddb_cover_info_t *cover) {
 
     return res;
 }
+
+// Fetches the cover using the MusicBrainz IDs from the tags, without searching
+static int
+mbid_lookups (const char *cache_path, ddb_cover_info_t *cover) {
+    errno = 0;
+#    if ENABLE_MUSICBRAINZ
+    if (!artwork_enable_mb) {
+        return -1;
+    }
+    if (cover->priv->mb_release_id[0]) {
+        if (!fetch_from_coverartarchive ("release", cover->priv->mb_release_id, cache_path)) {
+            cover->image_filename = strdup (cache_path);
+            return 1;
+        }
+        if (errno == ECONNABORTED) {
+            return -1;
+        }
+    }
+    if (cover->priv->mb_release_group_id[0]) {
+        if (!fetch_from_coverartarchive ("release-group", cover->priv->mb_release_group_id, cache_path)) {
+            cover->image_filename = strdup (cache_path);
+            return 1;
+        }
+    }
+#    endif
+    return -1;
+}
 #endif
 
 static char *
@@ -1481,7 +1508,10 @@ process_query (ddb_cover_info_t *cover) {
         }
     }
     else {
-        res = web_lookups_with_fallbacks (cover->priv->album_cache_path, cover);
+        res = mbid_lookups (cover->priv->album_cache_path, cover);
+        if (res < 0 && errno != ECONNABORTED) {
+            res = web_lookups_with_fallbacks (cover->priv->album_cache_path, cover);
+        }
     }
     if (res >= 0) {
         cover->cover_found = res;
@@ -1947,6 +1977,20 @@ callback_and_free_squashed (ddb_cover_info_t *cover, ddb_cover_query_t *query) {
     sync_cover_info_release (cover);
 }
 
+// Copies the MusicBrainz ID from either of the fields into @c out, which must hold 37 chars.
+// The ID becomes a part of a URL, therefore anything which doesn't look like one is ignored.
+// Must be called under pl_lock.
+static void
+_copy_mbid (ddb_playItem_t *track, const char *key, const char *alt_key, char *out) {
+    const char *value = deadbeef->pl_find_meta (track, key);
+    if (!value) {
+        value = deadbeef->pl_find_meta (track, alt_key);
+    }
+    if (value && strlen (value) == 36 && strspn (value, "0123456789abcdefABCDEF-") == 36) {
+        strcpy (out, value);
+    }
+}
+
 static void
 _init_cover_metadata (ddb_cover_info_t *cover, ddb_playItem_t *track) {
     _setup_tf_once ();
@@ -1956,6 +2000,13 @@ _init_cover_metadata (ddb_cover_info_t *cover, ddb_playItem_t *track) {
         cover->priv->filepath,
         deadbeef->pl_find_meta (track, ":URI"),
         sizeof (cover->priv->filepath) - strlen (cover->priv->filepath) - 1);
+    // Vorbis and APE tags use the first name, ID3v2 and MP4 tags use the second
+    _copy_mbid (track, "MUSICBRAINZ_ALBUMID", "MusicBrainz Album Id", cover->priv->mb_release_id);
+    _copy_mbid (
+        track,
+        "MUSICBRAINZ_RELEASEGROUPID",
+        "MusicBrainz Release Group Id",
+        cover->priv->mb_release_group_id);
     deadbeef->pl_unlock ();
 
     ddb_tf_context_t ctx = { 0 };

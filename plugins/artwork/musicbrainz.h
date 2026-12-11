@@ -28,4 +28,8 @@
 int
 fetch_from_musicbrainz (const char *artist, const char *album, const char *artist_tag, const char *dest);
 
+// @c entity is "release" or "release-group"
+int
+fetch_from_coverartarchive (const char *entity, const char *mbid, const char *dest);
+
 #endif

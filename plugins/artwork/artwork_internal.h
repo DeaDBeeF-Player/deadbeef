@@ -40,6 +40,9 @@ struct ddb_cover_info_priv_s {
     char album[1000];
     char artist[1000];
     char title[1000];
+    // MusicBrainz IDs from the tags, empty if the track doesn't have them
+    char mb_release_id[37];
+    char mb_release_group_id[37];
     int is_compilation;
     int cover_index; // requested cover index, only valid with @c DDB_ARTWORK_FLAG_USE_COVER_INDEX
     // the @c DDB_ARTWORK_FLAG_ONLY_EMBEDDED, @c DDB_ARTWORK_FLAG_USE_COVER_INDEX,

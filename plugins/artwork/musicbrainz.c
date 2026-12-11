@@ -29,18 +29,18 @@
 #include <string.h>
 #include "artwork_internal.h"
 #include "escape.h"
+#include "musicbrainz.h"
 
 extern DB_functions_t *deadbeef;
 extern ddb_artwork_plugin_t plugin;
 
 #define trace(...) { deadbeef->log_detailed (&plugin.plugin.plugin, 0, __VA_ARGS__); }
 
-#define MB_ID_LENGTH 36
 #define MB_BUFFER_LENGTH 0x100000
 
 #define MB_ID_URL "http://musicbrainz.org/ws/2/release-group/?fmt=json&query=artist:%%22%s%%22%%20AND%%20release:%%22%s%%22"
 
-#define MB_ART_URL "http://coverartarchive.org/release-group/%s/"
+#define MB_ART_URL "http://coverartarchive.org/%s/%s/"
 
 #define MB_MAX_RETRIES 3
 #define MB_RETRY_DELAY_SECONDS 3
@@ -156,21 +156,35 @@ fetch_from_musicbrainz (const char *artist, const char *album, const char *artis
         return -1;
     }
 
-    char art_url[sizeof(MB_ART_URL) + MB_ID_LENGTH];
-    snprintf(art_url, sizeof(art_url), MB_ART_URL, mbid);
+    const int res = fetch_from_coverartarchive("release-group", mbid, dest);
     json_decref(root);
+    return res;
+}
+
+int
+fetch_from_coverartarchive (const char *entity, const char *mbid, const char *dest) {
+    char art_url[200];
+    snprintf(art_url, sizeof(art_url), MB_ART_URL, entity, mbid);
 
     trace("fetch_from_musicbrainz: get art list for the MBID %s\n", art_url);
-    root = _fetch_json(art_url);
+    json_t *root = _fetch_json(art_url);
     if (!root) {
         return -1;
     }
 
+    // prefer the front cover, otherwise take the first image
     const char *image_url = NULL;
     json_t *images = json_object_get(root, "images");
-    for (size_t i = 0; i < json_array_size(images) && !image_url; i++) {
-        json_t *thumbnails = json_object_get(json_array_get(images, i), "thumbnails");
-        image_url = json_string_value(json_object_get(thumbnails, "large"));
+    for (size_t i = 0; i < json_array_size(images); i++) {
+        json_t *image = json_array_get(images, i);
+        const char *url = json_string_value(json_object_get(json_object_get(image, "thumbnails"), "large"));
+        const int is_front = json_is_true(json_object_get(image, "front"));
+        if (url && (!image_url || is_front)) {
+            image_url = url;
+            if (is_front) {
+                break;
+            }
+        }
     }
 
     int res = -1;
