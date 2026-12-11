@@ -904,18 +904,18 @@ mp4_cover_count (const char *path) {
 
 #ifdef USE_VFS_CURL
 static int
-web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
+web_lookups (const char *cache_path, const char *artist, const char *album, ddb_cover_info_t *cover) {
     if (!cache_path) {
         return -1;
     }
     // can't search without both tags
-    if (!cover->priv->artist[0] || !cover->priv->album[0]) {
+    if (!artist[0] || !album[0]) {
         return -1;
     }
 #    if ENABLE_MUSICBRAINZ
     // Albumart.org and Musicbrainz have either changed their APIs, or are broken in general -- therefore disabled.
     if (artwork_enable_mb) {
-        if (!fetch_from_musicbrainz (cover->priv->artist, cover->priv->album, cache_path)) {
+        if (!fetch_from_musicbrainz (artist, album, cover->priv->artist, cache_path)) {
             cover->image_filename = strdup (cache_path);
             return 1;
         }
@@ -927,7 +927,7 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
 
 #    if ENABLE_ALBUMART_ORG
     if (artwork_enable_aao) {
-        if (!fetch_from_albumart_org (cover->priv->artist, cover->priv->album, cache_path)) {
+        if (!fetch_from_albumart_org (artist, album, cache_path)) {
             cover->image_filename = strdup (cache_path);
             return 1;
         }
@@ -938,6 +938,54 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
 #    endif
 
     return -1;
+}
+
+// Cuts the string at the separator, along with the spaces before it, unless that would leave nothing
+static void
+_truncate_at (char *str, const char *separator) {
+    char *p = strstr (str, separator);
+    if (!p) {
+        return;
+    }
+    while (p > str && p[-1] == ' ') {
+        p--;
+    }
+    if (p > str) {
+        *p = '\0';
+    }
+}
+
+// Web lookups, which fall back to simplified tags if nothing is found for the original ones
+static int
+web_lookups_with_fallbacks (const char *cache_path, ddb_cover_info_t *cover) {
+    int res = web_lookups (cache_path, cover->priv->artist, cover->priv->album, cover);
+    if (res >= 0) {
+        return res;
+    }
+
+    // album without suffixes, such as " (Deluxe Version)" or " - Single"
+    char album[sizeof (cover->priv->album)];
+    strcpy (album, cover->priv->album);
+    _truncate_at (album, "(");
+    _truncate_at (album, "[");
+    _truncate_at (album, " - ");
+    if (strcmp (album, cover->priv->album)) {
+        res = web_lookups (cache_path, cover->priv->artist, album, cover);
+        if (res >= 0) {
+            return res;
+        }
+    }
+
+    // the first of multiple artists
+    char artist[sizeof (cover->priv->artist)];
+    strcpy (artist, cover->priv->artist);
+    _truncate_at (artist, ",");
+    _truncate_at (artist, "&");
+    if (strcmp (artist, cover->priv->artist)) {
+        res = web_lookups (cache_path, artist, album, cover);
+    }
+
+    return res;
 }
 #endif
 
@@ -1433,21 +1481,7 @@ process_query (ddb_cover_info_t *cover) {
         }
     }
     else {
-        res = web_lookups (cover->priv->album_cache_path, cover);
-    }
-    if (res < 0) {
-        /* Try stripping parenthesised text off the end of the album name */
-        char *p = strpbrk (cover->priv->album, "([");
-        if (p) {
-            // cut the space before the parenthesis as well
-            while (p > cover->priv->album && p[-1] == ' ') {
-                p--;
-            }
-            const char c = *p;
-            *p = '\0';
-            res = web_lookups (cover->priv->album_cache_path, cover);
-            *p = c;
-        }
+        res = web_lookups_with_fallbacks (cover->priv->album_cache_path, cover);
     }
     if (res >= 0) {
         cover->cover_found = res;

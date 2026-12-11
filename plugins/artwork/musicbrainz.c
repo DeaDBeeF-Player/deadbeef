@@ -36,13 +36,11 @@ extern ddb_artwork_plugin_t plugin;
 #define trace(...) { deadbeef->log_detailed (&plugin.plugin.plugin, 0, __VA_ARGS__); }
 
 #define MB_ID_LENGTH 36
-#define MB_BUFFER_LENGTH 4096
+#define MB_BUFFER_LENGTH 0x100000
 
-#define MB_ID_URL "http://musicbrainz.org/ws/2/release-group/?query=artist:%%22%s%%22%%20AND%%20release:%%22%s%%22"
-#define MB_ID_STRING "<release-group id=\""
+#define MB_ID_URL "http://musicbrainz.org/ws/2/release-group/?fmt=json&query=artist:%%22%s%%22%%20AND%%20release:%%22%s%%22"
 
 #define MB_ART_URL "http://coverartarchive.org/release-group/%s/"
-#define MB_ART_LIST_BUFFER_LENGTH 0x40000
 
 #define MB_MAX_RETRIES 3
 #define MB_RETRY_DELAY_SECONDS 3
@@ -62,8 +60,66 @@ _http_request_with_retry (const char *url, char *buffer, const size_t buffer_siz
     }
 }
 
-int fetch_from_musicbrainz (const char *artist, const char *album, const char *dest) {
-    if (!artist || !album) {
+// Requests the URL, and parses the response as JSON
+static json_t *
+_fetch_json (const char *url) {
+    // the JSON can only be parsed in full, and the responses can be long
+    char *buffer = malloc(MB_BUFFER_LENGTH);
+    if (!buffer) {
+        return NULL;
+    }
+    const size_t size = _http_request_with_retry(url, buffer, MB_BUFFER_LENGTH);
+    if (!size) {
+        trace("fetch_from_musicbrainz: failed to read %s\n", url);
+        free(buffer);
+        return NULL;
+    }
+
+    json_error_t error;
+    json_t *root = json_loadb(buffer, size, 0, &error);
+    free(buffer);
+    if (!root) {
+        trace("fetch_from_musicbrainz: invalid JSON in response (%zu bytes): %s\n", size, error.text);
+    }
+    return root;
+}
+
+// The number of the artists credited for the release group, which are mentioned in the artist tag
+static int
+_count_matching_artists (json_t *release_group, const char *artist_tag) {
+    int count = 0;
+    json_t *credits = json_object_get(release_group, "artist-credit");
+    for (size_t i = 0; i < json_array_size(credits); i++) {
+        const char *name = json_string_value(json_object_get(json_array_get(credits, i), "name"));
+        if (name && *name && strcasestr(artist_tag, name)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Returns the ID of the release group with the most matching artists, or NULL if there are none.
+// The results are sorted by relevance, so the first one wins a tie.
+static const char *
+_best_release_group_id (json_t *root, const char *artist_tag) {
+    const char *best_id = NULL;
+    int best_count = -1;
+    json_t *release_groups = json_object_get(root, "release-groups");
+    for (size_t i = 0; i < json_array_size(release_groups); i++) {
+        json_t *release_group = json_array_get(release_groups, i);
+        const char *id = json_string_value(json_object_get(release_group, "id"));
+        const int count = _count_matching_artists(release_group, artist_tag);
+        if (id && count > best_count) {
+            best_id = id;
+            best_count = count;
+        }
+    }
+    return best_id;
+}
+
+int
+fetch_from_musicbrainz (const char *artist, const char *album, const char *artist_tag, const char *dest) {
+    if (!artist || !album || !artist_tag) {
         return -1;
     }
 
@@ -87,43 +143,26 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
     }
 
     trace("fetch_from_musicbrainz: search for release group MBID %s\n", id_url);
-    char buffer[MB_BUFFER_LENGTH+1];
-    const size_t id_size = _http_request_with_retry(id_url, buffer, sizeof(buffer));
+    json_t *root = _fetch_json(id_url);
     free(id_url);
-    if (!id_size) {
-        trace("fetch_from_musicbrainz: failed to read (%zu)\n", id_size);
+    if (!root) {
         return -1;
     }
 
-    char *mbid = strstr(buffer, MB_ID_STRING);
-    if (!mbid || mbid+sizeof(MB_ID_STRING)+MB_ID_LENGTH > buffer+id_size) {
-        trace("fetch_from_musicbrainz: release-group ID not found in response (%zu bytes)\n", id_size);
+    const char *mbid = _best_release_group_id(root, artist_tag);
+    if (!mbid) {
+        trace("fetch_from_musicbrainz: release-group ID not found in response\n");
+        json_decref(root);
         return -1;
     }
 
-    mbid += sizeof(MB_ID_STRING)-1;
-    *(mbid + MB_ID_LENGTH) = '\0';
     char art_url[sizeof(MB_ART_URL) + MB_ID_LENGTH];
     snprintf(art_url, sizeof(art_url), MB_ART_URL, mbid);
+    json_decref(root);
 
     trace("fetch_from_musicbrainz: get art list for the MBID %s\n", art_url);
-    // the JSON can only be parsed in full, and the list of images can be long
-    char *art_list = malloc(MB_ART_LIST_BUFFER_LENGTH);
-    if (!art_list) {
-        return -1;
-    }
-    const size_t art_size = _http_request_with_retry(art_url, art_list, MB_ART_LIST_BUFFER_LENGTH);
-    if (!art_size) {
-        trace("fetch_from_musicbrainz: failed to read (%zu)\n", art_size);
-        free(art_list);
-        return -1;
-    }
-
-    json_error_t error;
-    json_t *root = json_loadb(art_list, art_size, 0, &error);
-    free(art_list);
+    root = _fetch_json(art_url);
     if (!root) {
-        trace("fetch_from_musicbrainz: invalid JSON in response (%zu bytes): %s\n", art_size, error.text);
         return -1;
     }
 
@@ -140,7 +179,7 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
         res = copy_file(image_url, dest);
     }
     else {
-        trace("fetch_from_musicbrainz: large thumb not found in response (%zu bytes)\n", art_size);
+        trace("fetch_from_musicbrainz: large thumb not found in response\n");
     }
 
     json_decref(root);
