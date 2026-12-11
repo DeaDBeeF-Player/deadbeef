@@ -34,6 +34,39 @@ static const CGFloat kLabelInset = 4;
 @property (nonatomic) VectorscopeSettings *settings;
 @property (nonatomic) NSDictionary *textAttrs;
 @property (nonatomic) float correlation;
+@property (nonatomic) NSView *labelsLayerView;
+
+- (void)drawLabelsIfEnabled;
+
+@end
+
+/// Transparent view above the vectorscope (Metal) view, with the channel labels:
+/// the labels are inside of the plot, so they can't be drawn by the view below.
+@interface VectorscopeLabelsLayerView : NSView
+@end
+
+@implementation VectorscopeLabelsLayerView
+
+- (BOOL)isOpaque {
+    return NO;
+}
+
+// Let the events (e.g. the context menu) go through
+- (NSView *)hitTest:(NSPoint)point {
+    return nil;
+}
+
+- (void)drawRect:(NSRect)dirtyRect {
+    VectorscopeOverlayView *overlay = (VectorscopeOverlayView *)self.superview;
+
+    // The overlay draws in its own coordinates
+    [NSGraphicsContext saveGraphicsState];
+    NSAffineTransform *transform = [NSAffineTransform transform];
+    [transform translateXBy:-self.frame.origin.x yBy:-self.frame.origin.y];
+    [transform concat];
+    [overlay drawLabelsIfEnabled];
+    [NSGraphicsContext restoreGraphicsState];
+}
 
 @end
 
@@ -112,6 +145,32 @@ typedef enum {
     [string drawAtPoint:point withAttributes:self.textAttrs];
 }
 
+- (void)drawLabelsIfEnabled {
+    if (self.settings.showGraticule && self.subviews.count > 0) {
+        [self drawLabels];
+    }
+}
+
+// Keep the labels above the vectorscope view
+- (void)didAddSubview:(NSView *)subview {
+    [super didAddSubview:subview];
+
+    if (subview == self.labelsLayerView || self.labelsLayerView != nil) {
+        return;
+    }
+
+    VectorscopeLabelsLayerView *layerView = [VectorscopeLabelsLayerView new];
+    layerView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.labelsLayerView = layerView;
+    [self addSubview:layerView positioned:NSWindowAbove relativeTo:subview];
+    [NSLayoutConstraint activateConstraints:@[
+        [layerView.leadingAnchor constraintEqualToAnchor:subview.leadingAnchor],
+        [layerView.trailingAnchor constraintEqualToAnchor:subview.trailingAnchor],
+        [layerView.topAnchor constraintEqualToAnchor:subview.topAnchor],
+        [layerView.bottomAnchor constraintEqualToAnchor:subview.bottomAnchor],
+    ]];
+}
+
 - (void)drawLabels {
     NSRect plot = [self plotRect];
     if (plot.size.width <= 0) {
@@ -187,10 +246,6 @@ typedef enum {
         return;
     }
 
-    if (self.settings.showGraticule) {
-        [self drawLabels];
-    }
-
     if (self.settings.showCorrelation) {
         [self drawCorrelationMeter];
     }
@@ -199,6 +254,7 @@ typedef enum {
 - (void)updateSettings:(VectorscopeSettings *)settings {
     self.settings = settings;
     self.needsDisplay = YES;
+    self.labelsLayerView.needsDisplay = YES;
 }
 
 - (void)updateCorrelation:(float)correlation {
