@@ -1,3 +1,35 @@
+version 1.10.5
+	Fixed: HVSC song length lookup in SID plugin
+	Fixed: macOS converter presets being overwritten, and AAC bitrate setting not applied in afconvert presets
+	Fixed: Plugin dialog content not expanding vertically in GTKUI
+	Fixed: Selected output plugin in sound preferences in CocoaUI
+	Fixed: Last played track not preserved when stopping on the same playlist
+	Fixed: Redraw loop and repeated cover lookups for tracks without artwork in GTKUI
+	Fixed: Playlist column autoresize in GTKUI
+	Fixed: Playback not stopping after consecutive track failures
+	Fixed: MPRIS CanGoNext/CanGoPrevious in shuffle and repeat modes
+	Fixed: Playlist columns with newlines breaking the saved layout in GTKUI
+	Fixed: PortAudio failing on unsupported sample rates, and play/pause/stop state updates
+	Fixed: Audio buffer size not scaled by sample rate in PortAudio and CoreAudio plugins
+	Fixed: Missing :BPS metadata in MP3 files
+	Fixed: Copying items into the target playlist instead of the current one
+	Fixed: Buffering state entered for silent sources
+	Fixed: Album art not updating when stream tags change in CocoaUI
+	Fixed: Online cover search performed for tracks with empty tags
+	Fixed: Data race when invalidating the artwork cache
+	Fixed: Embedded pictures of Opus files stored in the playlist
+	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
+	Added: Faster seeking in ZIP archives (palytoxin)
+	Added: Pasting before the first selected item or at the end of the playlist
+	Added: Dropping items onto a playlist tab appends them to that playlist
+	Added: Apple Music playback visualization in CocoaUI
+	Added: Artwork lookup using MusicBrainz IDs from tags, with improved matching and retries
+	Added: Artwork plugin logging option
+	Added: Spectrogram widget
+	Added: Vectorscope widget
+	Added: SIMD-accelerated APE decoding on macOS and aarch64 Linux
+	Removed: Last.fm artwork support
+
 version 1.10.4
 	Fixed: Deadlocks when opening preferences in GTKUI
 	Fixed: Aligned memory deallocation in APE decoder on Windows (Jakub Wasylków)
