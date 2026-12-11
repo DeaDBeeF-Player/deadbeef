@@ -34,6 +34,13 @@
 #    define HAVE_LIBZIP_IS_SEEKABLE 1
 #endif
 
+#ifdef HAVE_LIBZIP_FSEEK
+#    include <zlib.h>
+#    if defined(ZLIB_VERNUM) && ZLIB_VERNUM >= 0x1240
+#        define HAVE_ZRAN 1
+#    endif
+#endif
+
 //#define trace(...) { fprintf(stderr, __VA_ARGS__); }
 #define trace(fmt,...)
 
@@ -48,6 +55,305 @@ static DB_vfs_t plugin;
 #define ZIP_BUFFER_SIZE 8192
 #endif
 
+#ifdef HAVE_ZRAN
+#    define ZRAN_WINSIZE 32768
+#    define ZRAN_INBUF_SIZE 16384
+#    define ZRAN_MIN_SIZE 8192
+#    define ZRAN_DEFAULT_SPAN (4 * 1024 * 1024)
+#    define ZRAN_HOT_MARGIN (64 * 1024)
+#    define ZRAN_MAX_POINTS 256
+
+typedef struct {
+    int64_t out;
+    int64_t in;
+    int bits;
+    unsigned int win_len;
+    uint8_t window[ZRAN_WINSIZE];
+} ddb_zran_point_t;
+
+typedef struct {
+    struct zip_file *raw_zf;
+    z_stream strm;
+    int strm_init;
+    int eof;
+    int64_t size;
+    int64_t span;
+    int64_t uncomp_pos;
+    int64_t comp_file_pos;
+    uint8_t inbuf[ZRAN_INBUF_SIZE];
+    uint8_t win[ZRAN_WINSIZE];
+    unsigned int win_pos;
+    unsigned int win_len;
+    ddb_zran_point_t *points;
+    size_t npoints;
+    size_t cap_points;
+    ddb_zran_point_t hot_point;
+    int has_hot_point;
+    int64_t hot_target;
+} ddb_zran_t;
+
+static void
+zran_window_update (ddb_zran_t *zr, const uint8_t *data, size_t len) {
+    if (len == 0) {
+        return;
+    }
+    if (len >= ZRAN_WINSIZE) {
+        memcpy (zr->win, data + (len - ZRAN_WINSIZE), ZRAN_WINSIZE);
+        zr->win_pos = 0;
+        zr->win_len = ZRAN_WINSIZE;
+        return;
+    }
+    size_t first = ZRAN_WINSIZE - zr->win_pos;
+    if (first > len) {
+        first = len;
+    }
+    memcpy (zr->win + zr->win_pos, data, first);
+    if (len > first) {
+        memcpy (zr->win, data + first, len - first);
+    }
+    zr->win_pos = (unsigned int)((zr->win_pos + len) % ZRAN_WINSIZE);
+    if (zr->win_len < ZRAN_WINSIZE) {
+        zr->win_len += (unsigned int)len;
+        if (zr->win_len > ZRAN_WINSIZE) {
+            zr->win_len = ZRAN_WINSIZE;
+        }
+    }
+}
+
+static void
+zran_capture_point (const ddb_zran_t *zr, ddb_zran_point_t *pt, int64_t comp_in, int bits) {
+    pt->out = zr->uncomp_pos;
+    pt->in = comp_in;
+    pt->bits = bits;
+    pt->win_len = zr->win_len;
+    if (zr->win_len < ZRAN_WINSIZE) {
+        if (zr->win_len > 0) {
+            memcpy (pt->window, zr->win, zr->win_len);
+        }
+    }
+    else {
+        unsigned int tail = ZRAN_WINSIZE - zr->win_pos;
+        memcpy (pt->window, zr->win + zr->win_pos, tail);
+        if (zr->win_pos > 0) {
+            memcpy (pt->window + tail, zr->win, zr->win_pos);
+        }
+    }
+}
+
+static void
+zran_add_point (ddb_zran_t *zr, int64_t comp_in, int bits) {
+    if (zr->npoints == zr->cap_points) {
+        size_t new_cap = zr->cap_points ? zr->cap_points * 2 : 16;
+        if (new_cap > ZRAN_MAX_POINTS) {
+            new_cap = ZRAN_MAX_POINTS;
+        }
+        ddb_zran_point_t *np = realloc (zr->points, new_cap * sizeof (ddb_zran_point_t));
+        if (!np) {
+            return;
+        }
+        zr->points = np;
+        zr->cap_points = new_cap;
+    }
+
+    zran_capture_point (zr, &zr->points[zr->npoints], comp_in, bits);
+    zr->npoints++;
+}
+
+static ddb_zran_t *
+zran_create (struct zip_file *raw_zf, int64_t size) {
+    ddb_zran_t *zr = calloc (1, sizeof (ddb_zran_t));
+    if (!zr) {
+        return NULL;
+    }
+    zr->raw_zf = raw_zf;
+    zr->size = size;
+    zr->hot_target = -1;
+    zr->span = ZRAN_DEFAULT_SPAN;
+    if (size > (int64_t)ZRAN_MAX_POINTS * ZRAN_DEFAULT_SPAN) {
+        zr->span = (size + ZRAN_MAX_POINTS - 1) / ZRAN_MAX_POINTS;
+    }
+    if (inflateInit2 (&zr->strm, -MAX_WBITS) != Z_OK) {
+        free (zr);
+        return NULL;
+    }
+    zr->strm_init = 1;
+    return zr;
+}
+
+static void
+zran_free (ddb_zran_t *zr) {
+    if (!zr) {
+        return;
+    }
+    if (zr->strm_init) {
+        inflateEnd (&zr->strm);
+    }
+    free (zr->points);
+    free (zr);
+}
+
+static int
+zran_restore (ddb_zran_t *zr, const ddb_zran_point_t *pt) {
+    int64_t seek_pos = pt ? (pt->in - (pt->bits ? 1 : 0)) : 0;
+    if (zip_fseek (zr->raw_zf, (zip_int64_t)seek_pos, SEEK_SET) != 0) {
+        return -1;
+    }
+    zr->eof = 1;
+    if (inflateReset2 (&zr->strm, -MAX_WBITS) != Z_OK) {
+        return -1;
+    }
+    zr->comp_file_pos = seek_pos;
+    zr->strm.avail_in = 0;
+    zr->strm.next_in = Z_NULL;
+
+    if (pt && pt->bits > 0) {
+        uint8_t prime_byte = 0;
+        if (zip_fread (zr->raw_zf, &prime_byte, 1) != 1) {
+            return -1;
+        }
+        zr->comp_file_pos += 1;
+        if (inflatePrime (&zr->strm, pt->bits, prime_byte >> (8 - pt->bits)) != Z_OK) {
+            return -1;
+        }
+    }
+
+    if (pt && pt->win_len > 0) {
+        if (inflateSetDictionary (&zr->strm, pt->window, pt->win_len) != Z_OK) {
+            return -1;
+        }
+        memcpy (zr->win, pt->window, pt->win_len);
+        zr->win_pos = pt->win_len % ZRAN_WINSIZE;
+        zr->win_len = pt->win_len;
+    }
+    else {
+        zr->win_pos = 0;
+        zr->win_len = 0;
+    }
+
+    zr->uncomp_pos = pt ? pt->out : 0;
+    zr->eof = 0;
+    return 0;
+}
+
+static zip_int64_t
+zran_read (ddb_zran_t *zr, uint8_t *dst, size_t len) {
+    if (len == 0 || zr->eof) {
+        return 0;
+    }
+
+    size_t total_out = 0;
+    while (total_out < len) {
+        if (zr->strm.avail_in == 0) {
+            zip_int64_t rb = zip_fread (zr->raw_zf, zr->inbuf, ZRAN_INBUF_SIZE);
+            if (rb < 0) {
+                return total_out > 0 ? (zip_int64_t)total_out : -1;
+            }
+            if (rb == 0) {
+                zr->eof = 1;
+                break;
+            }
+            zr->comp_file_pos += rb;
+            zr->strm.next_in = zr->inbuf;
+            zr->strm.avail_in = (uInt)rb;
+        }
+
+        uInt chunk = (uInt)min (len - total_out, (size_t)0x40000000u);
+        zr->strm.next_out = dst + total_out;
+        zr->strm.avail_out = chunk;
+
+        int ret = inflate (&zr->strm, Z_BLOCK);
+        size_t produced = chunk - zr->strm.avail_out;
+        if (produced > 0) {
+            zran_window_update (zr, dst + total_out, produced);
+            total_out += produced;
+            zr->uncomp_pos += (int64_t)produced;
+        }
+
+        if (ret == Z_STREAM_END) {
+            zr->eof = 1;
+            break;
+        }
+        if (ret != Z_OK && ret != Z_BUF_ERROR) {
+            return total_out > 0 ? (zip_int64_t)total_out : -1;
+        }
+
+        if ((zr->strm.data_type & 128) && !(zr->strm.data_type & 64) && zr->uncomp_pos > 0) {
+            int64_t comp_in = zr->comp_file_pos - (int64_t)zr->strm.avail_in;
+            int bits = zr->strm.data_type & 7;
+            int64_t last_out = zr->npoints > 0 ? zr->points[zr->npoints - 1].out : 0;
+            if (zr->uncomp_pos > last_out && zr->uncomp_pos - last_out >= zr->span
+                && zr->npoints < ZRAN_MAX_POINTS) {
+                zran_add_point (zr, comp_in, bits);
+            }
+            if (zr->hot_target > 0 && zr->uncomp_pos <= zr->hot_target) {
+                zran_capture_point (zr, &zr->hot_point, comp_in, bits);
+                zr->has_hot_point = 1;
+            }
+        }
+
+        if (ret == Z_BUF_ERROR && produced == 0 && zr->strm.avail_in > 0) {
+            break;
+        }
+    }
+
+    return (zip_int64_t)total_out;
+}
+
+static int
+zran_seek (ddb_zran_t *zr, int64_t target) {
+    if (target == zr->uncomp_pos) {
+        return 0;
+    }
+
+    const ddb_zran_point_t *best = NULL;
+    if (zr->npoints > 0 && zr->points[0].out <= target) {
+        size_t lo = 0;
+        size_t hi = zr->npoints;
+        while (lo + 1 < hi) {
+            size_t mid = lo + (hi - lo) / 2;
+            if (zr->points[mid].out <= target) {
+                lo = mid;
+            }
+            else {
+                hi = mid;
+            }
+        }
+        best = &zr->points[lo];
+    }
+
+    int64_t best_out = best ? best->out : 0;
+    if (zr->has_hot_point && zr->hot_point.out <= target && zr->hot_point.out > best_out) {
+        best = &zr->hot_point;
+        best_out = best->out;
+    }
+
+    if (target < zr->uncomp_pos || best_out > zr->uncomp_pos) {
+        if (zran_restore (zr, best) != 0) {
+            return -1;
+        }
+    }
+
+    int64_t rem = target - zr->uncomp_pos;
+    if (rem > 2 * ZRAN_HOT_MARGIN) {
+        zr->hot_target = target - ZRAN_HOT_MARGIN;
+    }
+
+    uint8_t discard[16384];
+    int rc = 0;
+    while (rem > 0) {
+        size_t want = (size_t)min (rem, (int64_t)sizeof (discard));
+        zip_int64_t got = zran_read (zr, discard, want);
+        if (got <= 0) {
+            rc = -1;
+            break;
+        }
+        rem -= got;
+    }
+    zr->hot_target = -1;
+    return rc;
+}
+#endif
+
 typedef struct {
     DB_FILE file;
     struct zip* z;
@@ -57,6 +363,9 @@ typedef struct {
     int64_t size;
 #ifdef HAVE_LIBZIP_FSEEK
     int seekable;
+#endif
+#ifdef HAVE_ZRAN
+    ddb_zran_t *zran;
 #endif
 
 #if ENABLE_CACHE
@@ -127,25 +436,72 @@ vfs_zip_open (const char *fname) {
         return NULL;
     }
 
-    struct zip_file *zf = zip_fopen_index (z, st.index, 0);
+    struct zip_file *zf = NULL;
+#ifdef HAVE_ZRAN
+    ddb_zran_t *zran = NULL;
+    int is_plain_deflate = ((st.valid & ZIP_STAT_COMP_METHOD) && st.comp_method == ZIP_CM_DEFLATE
+        && (!(st.valid & ZIP_STAT_ENCRYPTION_METHOD) || st.encryption_method == ZIP_EM_NONE));
+    if (is_plain_deflate && st.size > ZRAN_MIN_SIZE) {
+        struct zip_file *raw_zf = zip_fopen_index (z, st.index, ZIP_FL_COMPRESSED);
+        if (raw_zf) {
+#    ifdef HAVE_LIBZIP_IS_SEEKABLE
+            int raw_seekable = (zip_file_is_seekable (raw_zf) == 1);
+#    else
+            int raw_seekable = (zip_fseek (raw_zf, 0, SEEK_SET) == 0);
+#    endif
+            if (raw_seekable) {
+                zran = zran_create (raw_zf, (int64_t)st.size);
+            }
+            if (zran) {
+                zf = raw_zf;
+            }
+            else {
+                zip_fclose (raw_zf);
+            }
+        }
+    }
+#endif
+
     if (!zf) {
-        zip_close (z);
-        return NULL;
+        zf = zip_fopen_index (z, st.index, 0);
+        if (!zf) {
+            zip_close (z);
+            return NULL;
+        }
     }
 
     ddb_zip_file_t *f = malloc (sizeof (ddb_zip_file_t));
+    if (!f) {
+#ifdef HAVE_ZRAN
+        if (zran) {
+            zran_free (zran);
+        }
+#endif
+        zip_fclose (zf);
+        zip_close (z);
+        return NULL;
+    }
     memset (f, 0, sizeof (ddb_zip_file_t));
     f->file.vfs = &plugin;
     f->z = z;
     f->zf = zf;
     f->index = st.index;
     f->size = st.size;
+#ifdef HAVE_ZRAN
+    f->zran = zran;
+#endif
 #ifdef HAVE_LIBZIP_FSEEK
+#    ifdef HAVE_ZRAN
+    if (!f->zran) {
+#    endif
 #    ifdef HAVE_LIBZIP_IS_SEEKABLE
     f->seekable = (zip_file_is_seekable (zf) == 1);
 #    else
     f->seekable = ((st.valid & ZIP_STAT_COMP_METHOD) && st.comp_method == ZIP_CM_STORE
         && (!(st.valid & ZIP_STAT_ENCRYPTION_METHOD) || st.encryption_method == ZIP_EM_NONE));
+#    endif
+#    ifdef HAVE_ZRAN
+    }
 #    endif
 #endif
     trace ("vfs_zip: end open %s\n", fname);
@@ -156,6 +512,11 @@ void
 vfs_zip_close (DB_FILE *f) {
     trace ("vfs_zip: close\n");
     ddb_zip_file_t *zf = (ddb_zip_file_t *)f;
+#ifdef HAVE_ZRAN
+    if (zf->zran) {
+        zran_free (zf->zran);
+    }
+#endif
     if (zf->zf) {
         zip_fclose (zf->zf);
     }
@@ -175,7 +536,12 @@ vfs_zip_read (void *ptr, size_t size, size_t nmemb, DB_FILE *f) {
     while (sz) {
         if (zf->buffer_remaining == 0) {
             zf->buffer_pos = 0;
+#ifdef HAVE_ZRAN
+            zip_int64_t rb = zf->zran ? zran_read (zf->zran, zf->buffer, ZIP_BUFFER_SIZE)
+                                      : zip_fread (zf->zf, zf->buffer, ZIP_BUFFER_SIZE);
+#else
             zip_int64_t rb = zip_fread (zf->zf, zf->buffer, ZIP_BUFFER_SIZE);
+#endif
             if (rb <= 0) {
                 break;
             }
@@ -250,6 +616,17 @@ vfs_zip_seek (DB_FILE *f, int64_t offset, int whence) {
 
     zf->offset += zf->buffer_remaining;
 #endif
+#ifdef HAVE_ZRAN
+    if (zf->zran) {
+        int rc = zran_seek (zf->zran, offset);
+#    if ENABLE_CACHE
+        zf->buffer_pos = 0;
+        zf->buffer_remaining = 0;
+#    endif
+        zf->offset = zf->zran->uncomp_pos;
+        return rc;
+    }
+#endif
 #ifdef HAVE_LIBZIP_FSEEK
     if (zf->seekable) {
         if (zip_fseek (zf->zf, (zip_int64_t)offset, SEEK_SET) == 0) {
@@ -303,14 +680,31 @@ vfs_zip_tell (DB_FILE *f) {
 void
 vfs_zip_rewind (DB_FILE *f) {
     ddb_zip_file_t *zf = (ddb_zip_file_t *)f;
-#ifdef HAVE_LIBZIP_FSEEK
-    if (zf->seekable && zip_fseek (zf->zf, 0, SEEK_SET) == 0) {
-        zf->offset = 0;
+#ifdef HAVE_ZRAN
+    if (zf->zran) {
+        if (zran_seek (zf->zran, 0) == 0) {
+            zf->offset = 0;
 #    if ENABLE_CACHE
-        zf->buffer_pos = 0;
-        zf->buffer_remaining = 0;
+            zf->buffer_pos = 0;
+            zf->buffer_remaining = 0;
 #    endif
-        return;
+            return;
+        }
+        zran_free (zf->zran);
+        zf->zran = NULL;
+    }
+#endif
+#ifdef HAVE_LIBZIP_FSEEK
+    if (zf->seekable) {
+        if (zip_fseek (zf->zf, 0, SEEK_SET) == 0) {
+            zf->offset = 0;
+#    if ENABLE_CACHE
+            zf->buffer_pos = 0;
+            zf->buffer_remaining = 0;
+#    endif
+            return;
+        }
+        zf->seekable = 0;
     }
 #endif
     zip_fclose (zf->zf);
