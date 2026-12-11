@@ -6,6 +6,7 @@ using namespace metal;
 #include "ScopeShaderTypes.h"
 #include "SpectrumShaderTypes.h"
 #include "SpectrogramShaderTypes.h"
+#include "VectorscopeShaderTypes.h"
 
 struct RasterizerData {
     float4 position [[position]];
@@ -184,5 +185,120 @@ spectrogramFragmentShader(
         out.rgb = mix(out.rgb, params.lineColor.rgb, line * lineAlpha);
     }
 
+    return out;
+}
+
+// MARK: - Vectorscope
+
+struct VectorscopeFullscreenData {
+    float4 position [[position]];
+};
+
+// A triangle which covers the whole target, no vertex buffer needed
+vertex VectorscopeFullscreenData
+vectorscopeFullscreenVertex(uint vertexID [[vertex_id]]) {
+    float2 positions[3] = { float2(-1, -1), float2(3, -1), float2(-1, 3) };
+    VectorscopeFullscreenData out;
+    out.position = float4(positions[vertexID], 0, 1);
+    return out;
+}
+
+// Blended over the persistence texture: the previous frame is replaced with the background by @c fade.
+fragment float4
+vectorscopeFadeFragment(
+                        VectorscopeFullscreenData in [[stage_in]],
+                        constant VectorscopeTraceParams &params [[buffer(VectorscopeBufferIndexParams)]]
+                        )
+{
+    return float4(params.backgroundColor.rgb, params.fade);
+}
+
+struct VectorscopeTraceData {
+    float4 position [[position]];
+
+    /// Signed distance from the middle of the segment, pixels
+    float across;
+};
+
+// Every segment between 2 neighbour points is an instance of a quad.
+vertex VectorscopeTraceData
+vectorscopeTraceVertex(
+                       uint vertexID [[vertex_id]],
+                       uint instanceID [[instance_id]],
+                       constant float2 *points [[buffer(VectorscopeBufferIndexPoints)]],
+                       constant VectorscopeTraceParams &params [[buffer(VectorscopeBufferIndexParams)]]
+                       )
+{
+    float2 size = float2(params.size);
+    float2 a = params.center + points[instanceID] * params.halfSize;
+    float2 b = params.center + points[instanceID + 1] * params.halfSize;
+
+    float2 delta = b - a;
+    float len = length(delta);
+    float2 dir = len > 0.0001 ? delta / len : float2(1, 0);
+    float2 normal = float2(-dir.y, dir.x);
+
+    // half width, plus 1 pixel for the anti-aliased edge
+    float hw = params.lineWidth * 0.5 + 1.0;
+
+    // The ends are extended by the half width, which makes the joints and the single points round enough.
+    a -= dir * hw;
+    b += dir * hw;
+
+    // 2 triangles: (a-, a+, b-), (b-, a+, b+)
+    const float2 corners[6] = { float2(0, -1), float2(0, 1), float2(1, -1), float2(1, -1), float2(0, 1), float2(1, 1) };
+    float2 corner = corners[vertexID];
+    float2 position = mix(a, b, corner.x) + normal * corner.y * hw;
+
+    VectorscopeTraceData out;
+    out.position = float4(position / size * 2.0 - 1.0, 0, 1);
+    out.across = corner.y * hw;
+    return out;
+}
+
+fragment float4
+vectorscopeTraceFragment(
+                         VectorscopeTraceData in [[stage_in]],
+                         constant VectorscopeTraceParams &params [[buffer(VectorscopeBufferIndexParams)]]
+                         )
+{
+    float coverage = saturate(params.lineWidth * 0.5 + 0.5 - fabs(in.across));
+    return float4(params.color.rgb, coverage * params.intensity);
+}
+
+fragment float4
+vectorscopePresentFragment(
+                           VectorscopeFullscreenData in [[stage_in]],
+                           texture2d<float> trace [[texture(VectorscopeTextureIndexTrace)]],
+                           constant VectorscopePresentParams &params [[buffer(VectorscopeBufferIndexParams)]]
+                           )
+{
+    constexpr sampler traceSampler(coord::pixel, address::clamp_to_edge, filter::nearest);
+    float4 out = trace.sample(traceSampler, in.position.xy);
+    // the alpha channel of the persistence texture is a by-product of blending
+    out.a = 1.0;
+
+    if (!params.showGraticule) {
+        return out;
+    }
+
+    // in.position has the origin at the top left, the center is measured from the bottom left.
+    float2 q = in.position.xy - float2(params.center.x, (float)params.size.y - params.center.y);
+    float halfSize = params.halfSize;
+    float w = params.lineWidth;
+
+    // distance to each element of the graticule
+    float axes = min(fabs(q.x), fabs(q.y));
+    float diagonals = min(fabs(q.x - q.y), fabs(q.x + q.y)) * 0.70710678;
+    float circle = fabs(length(q) - halfSize);
+    float frame = min(fabs(fabs(q.x) - halfSize), fabs(fabs(q.y) - halfSize));
+
+    float d = min(min(axes, diagonals), min(circle, frame));
+    float line = 1.0 - smoothstep(0.0, w, d - w * 0.5);
+
+    // only inside of the plot square
+    float inside = step(fabs(q.x), halfSize + w) * step(fabs(q.y), halfSize + w);
+
+    out.rgb = mix(out.rgb, params.gridColor.rgb, line * inside * params.gridColor.a);
     return out;
 }

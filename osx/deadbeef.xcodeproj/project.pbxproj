@@ -1697,6 +1697,7 @@
 		2D92D4B02F2A000400AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
 		2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
 		2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
+		2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */; };
 		2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */; };
 		2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92F37C2B6D226F00BD07E8 /* UndoIntegration.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D92F37A2B6D226F00BD07E8 /* UndoIntegration.h */; };
@@ -6391,6 +6392,9 @@
 		2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SpectrogramTests.cpp; sourceTree = "<group>"; };
 		2D92D4B02F2A000200AAAAAA /* spectrogram.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrogram.h; sourceTree = "<group>"; };
 		2D92D4E02F2D000100AAAAAA /* vectorscope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope.c; sourceTree = "<group>"; };
+		2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeRenderer.h; sourceTree = "<group>"; };
+		2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeRenderer.m; sourceTree = "<group>"; };
+		2D92D4F02F2E000300AAAAAA /* VectorscopeShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeShaderTypes.h; sourceTree = "<group>"; };
 		2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VectorscopeTests.cpp; sourceTree = "<group>"; };
 		2D92D4E02F2D000200AAAAAA /* vectorscope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vectorscope.h; sourceTree = "<group>"; };
 		2D92F37A2B6D226F00BD07E8 /* UndoIntegration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UndoIntegration.h; sourceTree = "<group>"; };
@@ -8608,6 +8612,15 @@
 			path = SpectrumAnalyzer;
 			sourceTree = "<group>";
 		};
+		2D92D4F02F2E000400AAAAAA /* Vectorscope */ = {
+			isa = PBXGroup;
+			children = (
+				2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */,
+				2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */,
+			);
+			path = Vectorscope;
+			sourceTree = "<group>";
+		};
 		2D92D4C02F2B000100AAAAAA /* Spectrogram */ = {
 			isa = PBXGroup;
 			children = (
@@ -8665,6 +8678,7 @@
 				2D7C1FAF2946025600163538 /* ShaderRendererTypes.h */,
 				2D92D4C02F2B000500AAAAAA /* SpectrogramShaderTypes.h */,
 				2D7C1FD62946392F00163538 /* SpectrumShaderTypes.h */,
+				2D92D4F02F2E000300AAAAAA /* VectorscopeShaderTypes.h */,
 				2DD3774827404E11007AD315 /* VisualizationSettingsUtil.h */,
 				2DD3774927404E11007AD315 /* VisualizationSettingsUtil.m */,
 				2D98B67E272B272300E655AE /* VisualizationShaders.metal */,
@@ -11924,6 +11938,7 @@
 				0D56852C271DC4160026F700 /* Scope */,
 				2D92D4C02F2B000100AAAAAA /* Spectrogram */,
 				0D568525271DBD6A0026F700 /* SpectrumAnalyzer */,
+				2D92D4F02F2E000400AAAAAA /* Vectorscope */,
 			);
 			path = Visualization;
 			sourceTree = "<group>";
@@ -18925,6 +18940,7 @@
 				2DAA4040269AF879006D2754 /* TrackPositionFormatter.m in Sources */,
 				2D5F05F225E306BC000A588C /* SpectrumAnalyzerWidget.m in Sources */,
 				2D92D4C02F2B000400AAAAAA /* SpectrogramHistory.m in Sources */,
+				2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */,
 				2D92D4C02F2B001200AAAAAA /* SpectrogramSettings.m in Sources */,
 				2D92D4C02F2B004200AAAAAA /* SpectrogramWidget.m in Sources */,
 				2D92D4C02F2B005300AAAAAA /* SpectrogramPreferencesViewController.m in Sources */,
