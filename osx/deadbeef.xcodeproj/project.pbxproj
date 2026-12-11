@@ -2676,6 +2676,7 @@
 		2DEBA1D323E207A3000E4135 /* EqualizerWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA1D023E207A3000E4135 /* EqualizerWindowController.m */; };
 		2DEBA1D423E207A3000E4135 /* EqualizerWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DEBA1D123E207A3000E4135 /* EqualizerWindowController.xib */; };
 		AA17A9000000000000000001 /* applemusictap.m in Sources */ = {isa = PBXBuildFile; fileRef = AA17A9000000000000000002 /* applemusictap.m */; };
+		AA17A9000000000000000004 /* nowplaying.m in Sources */ = {isa = PBXBuildFile; fileRef = AA17A9000000000000000005 /* nowplaying.m */; };
 		2DEE302829BC8D1900A293AD /* coreaudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DEE302729BC8D1900A293AD /* coreaudio.c */; };
 		2DEE302929BC8D1900A293AD /* coreaudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DEE302729BC8D1900A293AD /* coreaudio.c */; };
 		2DEE302A29BC8D1900A293AD /* coreaudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DEE302729BC8D1900A293AD /* coreaudio.c */; };
@@ -7210,6 +7211,8 @@
 		2DEBA1D023E207A3000E4135 /* EqualizerWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = EqualizerWindowController.m; sourceTree = "<group>"; };
 		2DEBA1D123E207A3000E4135 /* EqualizerWindowController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = EqualizerWindowController.xib; sourceTree = "<group>"; };
 		AA17A9000000000000000002 /* applemusictap.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = applemusictap.m; sourceTree = "<group>"; };
+		AA17A9000000000000000005 /* nowplaying.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = nowplaying.m; sourceTree = "<group>"; };
+		AA17A9000000000000000006 /* nowplaying.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = nowplaying.h; sourceTree = "<group>"; };
 		2DEE302729BC8D1900A293AD /* coreaudio.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = coreaudio.c; sourceTree = "<group>"; };
 		2DEE302C29BC8E7E00A293AD /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		2DEE302E29BC8E9B00A293AD /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
@@ -12863,6 +12866,8 @@
 			isa = PBXGroup;
 			children = (
 				AA17A9000000000000000002 /* applemusictap.m */,
+				AA17A9000000000000000006 /* nowplaying.h */,
+				AA17A9000000000000000005 /* nowplaying.m */,
 			);
 			name = applemusictap;
 			path = plugins/applemusictap;
@@ -18779,6 +18784,7 @@
 				2D1E215824F9826C00E2895D /* DdbPlayItemPasteboardSerializer.m in Sources */,
 				2D651D18227227C300375AE2 /* ScriptableNodeEditorWindowController.m in Sources */,
 				AA17A9000000000000000001 /* applemusictap.m in Sources */,
+				AA17A9000000000000000004 /* nowplaying.m in Sources */,
 				2DEE302829BC8D1900A293AD /* coreaudio.c in Sources */,
 				2D8EE27524D03601005C5B4B /* MediaLibraryOutlineViewController.m in Sources */,
 				4D1B4A8F1837EC49003E6066 /* main.c in Sources */,

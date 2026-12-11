@@ -30,6 +30,7 @@
 #include <pthread.h>
 #include <time.h>
 #include <deadbeef/deadbeef.h>
+#import "nowplaying.h"
 
 #define MUSIC_BUNDLE_ID @"com.apple.Music"
 #define FRAME_SIZE 8 // stereo float32
@@ -62,6 +63,8 @@ typedef struct {
     size_t history_size;
     size_t history_pos;
     uint64_t last_capture_time;
+
+    DB_playItem_t *item; // the item which shows the current track information
 } tap_info_t;
 
 static AudioObjectID
@@ -304,6 +307,8 @@ tap_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
         _info->fmt.channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT;
         _info->fmt.samplerate = 48000; // replaced with the tap sample rate on attach
         tap_update (info);
+        info->item = it;
+        [TapNowPlaying.sharedInstance followItem:it api:deadbeef];
         return 0;
     }
     deadbeef->log ("applemusictap: macOS 14.2 or newer is required\n");
@@ -313,6 +318,9 @@ tap_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 static void
 tap_free (DB_fileinfo_t *_info) {
     tap_info_t *info = (tap_info_t *)_info;
+    if (info->item) {
+        [TapNowPlaying.sharedInstance unfollowItem:info->item];
+    }
     tap_detach (info);
     pthread_cond_destroy (&info->cond);
     pthread_mutex_destroy (&info->mutex);
