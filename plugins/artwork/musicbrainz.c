@@ -44,6 +44,23 @@ extern ddb_artwork_plugin_t plugin;
 #define MB_ART_URL "http://coverartarchive.org/release-group/%s/"
 #define MB_ART_LIST_BUFFER_LENGTH 0x40000
 
+#define MB_MAX_RETRIES 3
+#define MB_RETRY_DELAY_SECONDS 3
+
+// Same as artwork_http_request, but retries while the server responds that it's busy
+static size_t
+_http_request_with_retry (const char *url, char *buffer, const size_t buffer_size) {
+    for (int retry = 0; ; retry++) {
+        const size_t size = artwork_http_request(url, buffer, buffer_size);
+        if (!size || retry == MB_MAX_RETRIES || !strstr(buffer, "try again later")) {
+            return size;
+        }
+        trace("fetch_from_musicbrainz: server is busy, retry %d of %d in %d sec\n", retry+1, MB_MAX_RETRIES, MB_RETRY_DELAY_SECONDS);
+        if (artwork_wait_unless_aborted(MB_RETRY_DELAY_SECONDS) < 0) {
+            return 0;
+        }
+    }
+}
 
 int fetch_from_musicbrainz (const char *artist, const char *album, const char *dest) {
     if (!artist || !album) {
@@ -71,7 +88,7 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
 
     trace("fetch_from_musicbrainz: search for release group MBID %s\n", id_url);
     char buffer[MB_BUFFER_LENGTH+1];
-    const size_t id_size = artwork_http_request(id_url, buffer, sizeof(buffer));
+    const size_t id_size = _http_request_with_retry(id_url, buffer, sizeof(buffer));
     free(id_url);
     if (!id_size) {
         trace("fetch_from_musicbrainz: failed to read (%zu)\n", id_size);
@@ -95,7 +112,7 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
     if (!art_list) {
         return -1;
     }
-    const size_t art_size = artwork_http_request(art_url, art_list, MB_ART_LIST_BUFFER_LENGTH);
+    const size_t art_size = _http_request_with_retry(art_url, art_list, MB_ART_LIST_BUFFER_LENGTH);
     if (!art_size) {
         trace("fetch_from_musicbrainz: failed to read (%zu)\n", art_size);
         free(art_list);

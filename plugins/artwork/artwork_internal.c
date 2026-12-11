@@ -72,9 +72,35 @@ new_http_request (const char *url) {
     return http_request;
 }
 
+static int _abort_count; // only accessed on sync queue
+
+static int
+get_abort_count (void) {
+    __block int count = 0;
+    dispatch_sync (sync_queue, ^{
+        count = _abort_count;
+    });
+    return count;
+}
+
+int
+artwork_wait_unless_aborted (int seconds) {
+    const int count = get_abort_count ();
+    // sleep in short steps, to react to abort quickly
+    for (int i = 0; i < seconds * 10; i++) {
+        usleep (100000);
+        if (get_abort_count () != count) {
+            errno = ECONNABORTED;
+            return -1;
+        }
+    }
+    return 0;
+}
+
 // Make sure to call on sync queue
 void
 artwork_abort_all_http_requests (void) {
+    _abort_count++;
     for (int i = 0; i < MAX_REQUESTS; i++) {
         if (_requests[i] != NULL) {
             deadbeef->fabort (_requests[i]);
