@@ -24,6 +24,7 @@
 #ifdef HAVE_CONFIG_H
 #  include <config.h>
 #endif
+#include <jansson.h>
 #include <stdlib.h>
 #include <string.h>
 #include "artwork_internal.h"
@@ -41,7 +42,7 @@ extern ddb_artwork_plugin_t plugin;
 #define MB_ID_STRING "<release-group id=\""
 
 #define MB_ART_URL "http://coverartarchive.org/release-group/%s/"
-#define MB_ART_STRING "\"large\":\""
+#define MB_ART_LIST_BUFFER_LENGTH 0x40000
 
 
 int fetch_from_musicbrainz (const char *artist, const char *album, const char *dest) {
@@ -89,26 +90,42 @@ int fetch_from_musicbrainz (const char *artist, const char *album, const char *d
     snprintf(art_url, sizeof(art_url), MB_ART_URL, mbid);
 
     trace("fetch_from_musicbrainz: get art list for the MBID %s\n", art_url);
-    const size_t art_size = artwork_http_request(art_url, buffer, sizeof(buffer));
+    // the JSON can only be parsed in full, and the list of images can be long
+    char *art_list = malloc(MB_ART_LIST_BUFFER_LENGTH);
+    if (!art_list) {
+        return -1;
+    }
+    const size_t art_size = artwork_http_request(art_url, art_list, MB_ART_LIST_BUFFER_LENGTH);
     if (!art_size) {
         trace("fetch_from_musicbrainz: failed to read (%zu)\n", art_size);
+        free(art_list);
         return -1;
     }
 
-    char *image_url = strstr(buffer, MB_ART_STRING);
-    if (!image_url) {
+    json_error_t error;
+    json_t *root = json_loadb(art_list, art_size, 0, &error);
+    free(art_list);
+    if (!root) {
+        trace("fetch_from_musicbrainz: invalid JSON in response (%zu bytes): %s\n", art_size, error.text);
+        return -1;
+    }
+
+    const char *image_url = NULL;
+    json_t *images = json_object_get(root, "images");
+    for (size_t i = 0; i < json_array_size(images) && !image_url; i++) {
+        json_t *thumbnails = json_object_get(json_array_get(images, i), "thumbnails");
+        image_url = json_string_value(json_object_get(thumbnails, "large"));
+    }
+
+    int res = -1;
+    if (image_url) {
+        trace("fetch_from_musicbrainz: download image %s\n", image_url);
+        res = copy_file(image_url, dest);
+    }
+    else {
         trace("fetch_from_musicbrainz: large thumb not found in response (%zu bytes)\n", art_size);
-        return -1;
     }
 
-    image_url += sizeof(MB_ART_STRING)-1;
-    char *image_url_end = strchr(image_url, '"');
-    if (!image_url_end) {
-        trace("fetch_from_musicbrainz: large thumb URL is truncated in response (%zu bytes)\n", art_size);
-        return -1;
-    }
-    *image_url_end = '\0';
-
-    trace("fetch_from_musicbrainz: download image %s\n", image_url);
-    return copy_file(image_url, dest);
+    json_decref(root);
+    return res;
 }

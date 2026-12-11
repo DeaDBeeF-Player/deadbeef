@@ -1221,7 +1221,7 @@ project "musepack_plugin"
   links {"m"}
 end
 
-if option ("plugin-artwork", "flac ogg vorbisfile") then
+if option ("plugin-artwork", "flac ogg vorbisfile jansson") then
 project "artwork_plugin"
   targetname "artwork"
   files {
@@ -1231,8 +1231,8 @@ project "artwork_plugin"
   includedirs {"external/mp4p/include", "shared"}
   buildoptions {"-fblocks"}
   defines {"USE_OGG=1", "USE_OPUS=1", "USE_VFS_CURL", "USE_METAFLAC", "USE_MP4FF", "USE_TAGGING=1"}
-  pkgconfig ("flac ogg vorbisfile opus opusfile")
-  links {"FLAC", "ogg", "vorbisfile", "opus", "opusfile", "mp4p", "dispatch", "BlocksRuntime"}
+  pkgconfig ("flac ogg vorbisfile opus opusfile jansson")
+  links {"FLAC", "ogg", "vorbisfile", "opus", "opusfile", "jansson", "mp4p", "dispatch", "BlocksRuntime"}
 else
   options_dic["plugin-artwork"] = "no"
 end

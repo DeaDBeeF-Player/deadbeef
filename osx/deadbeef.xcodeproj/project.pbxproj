@@ -751,6 +751,7 @@
 		2D1E215824F9826C00E2895D /* DdbPlayItemPasteboardSerializer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D1E215624F9826C00E2895D /* DdbPlayItemPasteboardSerializer.m */; };
 		2D208EAF2CE8D5FA002E4892 /* MetalBufferLoop.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D208EAE2CE8D5FA002E4892 /* MetalBufferLoop.m */; };
 		2D208EB02CE8D5FA002E4892 /* MetalBufferLoop.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D208EAD2CE8D5FA002E4892 /* MetalBufferLoop.h */; };
+		2D5C7A1E30CB000100A1B2C3 /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2D2092502A9A82E600CDBB2B /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2D20D12423F099F4008ACBE6 /* NSImage+Additions.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D20D12223F099F4008ACBE6 /* NSImage+Additions.h */; };
 		2D20D12523F099F4008ACBE6 /* NSImage+Additions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D20D12323F099F4008ACBE6 /* NSImage+Additions.m */; };
@@ -8052,6 +8053,7 @@
 				2DA63F742DE860CA007B87B5 /* libopuslib.dylib in Frameworks */,
 				2D95F6BE29392CE9002D8499 /* libvorbislib.dylib in Frameworks */,
 				2D95F6B72939283D002D8499 /* libogglib.dylib in Frameworks */,
+				2D5C7A1E30CB000100A1B2C3 /* libjansson.dylib in Frameworks */,
 				2D71F1BC24AE7A3300E753D3 /* mp4p.framework in Frameworks */,
 				2DE1B36F24A8AAD80070CD7C /* libflaclib.dylib in Frameworks */,
 			);
@@ -22041,6 +22043,7 @@
 					"\"$(SRCROOT)/../include\"",
 					"\"$(SRCROOT)/deps/opus-1.2.1/include\"",
 					"\"$(SRCROOT)/deps/opusfile-0.9/include\"",
+					"\"$(SRCROOT)/deps/jansson-2.13.1/src\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -22082,6 +22085,7 @@
 					"\"$(SRCROOT)/../include\"",
 					"\"$(SRCROOT)/deps/opus-1.2.1/include\"",
 					"\"$(SRCROOT)/deps/opusfile-0.9/include\"",
+					"\"$(SRCROOT)/deps/jansson-2.13.1/src\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_NAME = "$(TARGET_NAME)";
