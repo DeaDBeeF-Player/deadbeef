@@ -2404,7 +2404,9 @@ invalidate_playitem_cache (DB_plugin_action_t *action, ddb_action_context_t ctx)
                 ddb_cover_info_t *cover = sync_cover_info_alloc ();
                 _init_cover_metadata (cover, it);
                 // removes all cached variants (cover types) of this file
-                cover_cache_remove (cover);
+                dispatch_sync (sync_queue, ^{
+                    cover_cache_remove (cover);
+                });
 
                 if (cover->priv->album_cache_path[0]) {
                     remove_cache_item (cover->priv->album_cache_path);
@@ -2415,7 +2417,7 @@ invalidate_playitem_cache (DB_plugin_action_t *action, ddb_action_context_t ctx)
                     (void)unlink (cover->priv->track_cache_path);
                 }
 
-                cover_info_release (cover);
+                sync_cover_info_release (cover);
 
                 _notify_listeners (DDB_ARTWORK_SETTINGS_DID_CHANGE, it);
             }
