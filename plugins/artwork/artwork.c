@@ -1489,6 +1489,7 @@ process_query (ddb_cover_info_t *cover) {
         return;
     }
     else {
+        trace ("artwork: failed to download cover art for artist \"%s\", album \"%s\"\n", cover->priv->artist, cover->priv->album);
         unlink (cover->priv->track_cache_path);
         unlink (cover->priv->album_cache_path);
         _touch (cover->priv->album_cache_path);
@@ -2135,6 +2136,13 @@ artwork_cancel_queries_with_source_id (int64_t source_id) {
 
 static void
 _get_fetcher_preferences (void) {
+    if (deadbeef->conf_get_int ("artwork.trace", 0)) {
+        plugin.plugin.plugin.flags |= DDB_PLUGIN_FLAG_LOGGING;
+    }
+    else {
+        plugin.plugin.plugin.flags &= ~DDB_PLUGIN_FLAG_LOGGING;
+    }
+
     deadbeef->conf_lock ();
     artwork_save_to_music_folders =
         deadbeef->conf_get_int ("artwork.save_to_music_folders", DEFAULT_SAVE_TO_MUSIC_FOLDERS);
@@ -2478,7 +2486,8 @@ static const char settings_dlg[] =
     "property \"Cache refresh (hrs)\" spinbtn[0,1000,1] artwork.cache.expiration_time 0;\n"
 #endif
     "property \"Simplified cache file names\" checkbox artwork.cache.simplified 0;\n"
-    "property \"Image size\" spinbtn[64,2048,1] artwork.image_size 256;\n";
+    "property \"Image size\" spinbtn[64,2048,1] artwork.image_size 256;\n"
+    "property \"Enable logging\" checkbox artwork.trace 0;\n";
 
 // define plugin interface
 ddb_artwork_plugin_t plugin = {

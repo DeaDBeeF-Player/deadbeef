@@ -75,8 +75,10 @@ int fetch_from_lastfm (const char *artist, const char *album, const char *dest) 
 
     trace("fetch_from_lastfm: query: %s\n", url);
     size_t buffer_size = 1000;
-    char *buffer = malloc(buffer_size);
+    // zero-filled, because nothing is written to it if the request can't be opened
+    char *buffer = calloc(1, buffer_size);
     /*const size_t size = */artwork_http_request(url, buffer, buffer_size);
+    trace("fetch_from_lastfm: response:\n%s\n", buffer);
 
     free (url);
     url = NULL;
@@ -91,7 +93,6 @@ int fetch_from_lastfm (const char *artist, const char *album, const char *dest) 
             img += sizeof(XL_IMAGE_TAG)-1;
         }
     }
-//    trace("fetch_from_lastfm: scrobbler response:\n%s\n", buffer);
 
     if (!img) {
         trace("fetch_from_lastfm: image tag not found in response (album not found?)\n");

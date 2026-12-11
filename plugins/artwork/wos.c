@@ -30,8 +30,10 @@
 #include "artwork_internal.h"
 #include "escape.h"
 
-//#define trace(...) { fprintf(stderr, __VA_ARGS__); }
-#define trace(...)
+extern DB_functions_t *deadbeef;
+extern ddb_artwork_plugin_t plugin;
+
+#define trace(...) { deadbeef->log_detailed (&plugin.plugin.plugin, 0, __VA_ARGS__); }
 
 static const char WOS_URL[] = "http://worldofspectrum.org//scr2gif?file=pub/sinclair/screens/load/%c/scr/%s.scr";
 

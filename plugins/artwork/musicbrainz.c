@@ -29,8 +29,10 @@
 #include "artwork_internal.h"
 #include "escape.h"
 
-//#define trace(...) { fprintf(stderr, __VA_ARGS__); }
-#define trace(...)
+extern DB_functions_t *deadbeef;
+extern ddb_artwork_plugin_t plugin;
+
+#define trace(...) { deadbeef->log_detailed (&plugin.plugin.plugin, 0, __VA_ARGS__); }
 
 #define MB_ID_LENGTH 36
 #define MB_BUFFER_LENGTH 4096
