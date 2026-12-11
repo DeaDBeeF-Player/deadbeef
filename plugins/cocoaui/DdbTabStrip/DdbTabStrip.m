@@ -26,6 +26,7 @@
 #import "DdbTabStrip.h"
 #import "DeletePlaylistConfirmationController.h"
 #import "PlaylistContextMenu.h"
+#import "PlaylistDropHandler.h"
 #import "RenamePlaylistViewController.h"
 #import "TrackPropertiesWindowController.h"
 #import "Weakify.h"
@@ -82,6 +83,7 @@ static const int tab_close_btn_size = 12;
 @property (nonatomic) TrackPropertiesWindowController *trkProperties;
 
 @property (nonatomic) NSTimer *pickDragTimer;
+@property (nonatomic) int dropTabIndex;
 
 @end
 
@@ -192,6 +194,7 @@ static const int tab_close_btn_size = 12;
 - (void)setup {
     _dragging = no_tab;
     self.clickedTabIndex = no_tab;
+    self.dropTabIndex = no_tab;
     self.autoresizesSubviews = NO;
 
     _lastMouseCoord = no_point;
@@ -201,7 +204,7 @@ static const int tab_close_btn_size = 12;
 
     [self scrollToTabInt:deadbeef->plt_get_curr_idx() redraw:NO];
 
-    [self registerForDraggedTypes:@[ddbPlaylistItemsUTIType, NSFilenamesPboardType]];
+    [self registerForDraggedTypes:@[ddbPlaylistItemsUTIType, ddbPlaylistDataUTIType, NSFilenamesPboardType]];
 
     [NSNotificationCenter.defaultCenter addObserver:self
                                            selector:@selector(windowDidBecomeKey:)
@@ -343,6 +346,16 @@ static const int tab_close_btn_size = 12;
         [line moveToPoint:NSMakePoint(NSMaxX(tabRect) - 0.5, NSMinY(tabRect) + 5)];
         [line lineToPoint:NSMakePoint(NSMaxX(tabRect) - 0.5, NSMaxY(tabRect) - 5)];
         [line stroke];
+    }
+
+    // Drop target outline, while dragging something over the tab.
+    if (idx == self.dropTabIndex) {
+        const NSRect dropRect = NSInsetRect(bgRect, 1, 1);
+        CGFloat radius = NSHeight(dropRect) / 2;
+        NSBezierPath *outline = [NSBezierPath bezierPathWithRoundedRect:dropRect xRadius:radius yRadius:radius];
+        outline.lineWidth = 2;
+        [self.accentColor set];
+        [outline stroke];
     }
 
     // Layer 3 - Tab title.
@@ -886,6 +899,10 @@ static const int tab_close_btn_size = 12;
     return NO;
 }
 
+- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender {
+    return [self draggingUpdated:sender];
+}
+
 - (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)sender {
     [self.pickDragTimer invalidate];
 
@@ -904,12 +921,52 @@ static const int tab_close_btn_size = 12;
         self.pickDragTimer = nil;
     }];
 
-    return NSDragOperationNone;
+    NSDragOperation operation = NSDragOperationNone;
+    int tab = [self tabUnderCursor:coord];
+    if (tab != no_tab) {
+        operation = [PlaylistDropHandler.sharedInstance appendOperationForDraggingInfo:sender];
+    }
+    [self updateDropTab:operation != NSDragOperationNone ? tab : no_tab];
+
+    return operation;
 }
 
 - (void)draggingExited:(id<NSDraggingInfo>)sender {
+    [self endDragTracking];
+}
+
+- (void)draggingEnded:(id<NSDraggingInfo>)sender {
+    [self endDragTracking];
+}
+
+- (BOOL)performDragOperation:(id<NSDraggingInfo>)sender {
+    [self endDragTracking];
+
+    int tab = [self tabUnderCursor:[self convertPoint:sender.draggingLocation fromView:nil]];
+    if (tab == no_tab) {
+        return NO;
+    }
+
+    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (tab);
+    if (plt == NULL) {
+        return NO;
+    }
+    BOOL result = [PlaylistDropHandler.sharedInstance appendDraggingInfo:sender toPlaylist:plt];
+    deadbeef->plt_unref (plt);
+    return result;
+}
+
+- (void)endDragTracking {
     [self.pickDragTimer invalidate];
     self.pickDragTimer = nil;
+    [self updateDropTab:no_tab];
+}
+
+- (void)updateDropTab:(int)tab {
+    if (self.dropTabIndex != tab) {
+        self.dropTabIndex = tab;
+        self.needsDisplay = YES;
+    }
 }
 
 - (int)widgetMessage:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {

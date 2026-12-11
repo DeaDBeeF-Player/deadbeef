@@ -2703,6 +2703,8 @@
 		2DF55C432270FF7E002C44DC /* ScriptablePropertySheetDataSource.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF55C412270FF7E002C44DC /* ScriptablePropertySheetDataSource.h */; };
 		2DF55C442270FF7E002C44DC /* ScriptablePropertySheetDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C422270FF7E002C44DC /* ScriptablePropertySheetDataSource.m */; };
 		2DF622BB1B335FF100C70C7D /* convpresets in Resources */ = {isa = PBXBuildFile; fileRef = 2DF622B81B335DF400C70C7D /* convpresets */; };
+		2DF7D39330CBDD2D0036A807 /* PlaylistDropHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF7D39230CBDD2D0036A807 /* PlaylistDropHandler.h */; };
+		2DF7D39530CBDD2D0036A807 /* PlaylistDropHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF7D39430CBDD2D0036A807 /* PlaylistDropHandler.m */; };
 		2DF9304F1AB817310030C0CA /* wildmidi_lib.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF9304A1AB817310030C0CA /* wildmidi_lib.h */; };
 		2DF930511AB817310030C0CA /* wildmidi_lib.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF9304D1AB817310030C0CA /* wildmidi_lib.c */; };
 		2DF930521AB817310030C0CA /* wildmidiplug.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF9304E1AB817310030C0CA /* wildmidiplug.c */; };
@@ -7229,6 +7231,8 @@
 		2DF55C412270FF7E002C44DC /* ScriptablePropertySheetDataSource.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScriptablePropertySheetDataSource.h; sourceTree = "<group>"; };
 		2DF55C422270FF7E002C44DC /* ScriptablePropertySheetDataSource.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptablePropertySheetDataSource.m; sourceTree = "<group>"; };
 		2DF622B81B335DF400C70C7D /* convpresets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = convpresets; sourceTree = "<group>"; };
+		2DF7D39230CBDD2D0036A807 /* PlaylistDropHandler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistDropHandler.h; sourceTree = "<group>"; };
+		2DF7D39430CBDD2D0036A807 /* PlaylistDropHandler.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistDropHandler.m; sourceTree = "<group>"; };
 		2DF930441AB816DC0030C0CA /* wildmidi.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = wildmidi.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DF9304A1AB817310030C0CA /* wildmidi_lib.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wildmidi_lib.h; sourceTree = "<group>"; };
 		2DF9304D1AB817310030C0CA /* wildmidi_lib.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = wildmidi_lib.c; sourceTree = "<group>"; usesTabs = 1; };
@@ -12315,6 +12319,8 @@
 				2D60108C1A9CDF06000136AF /* SearchWindowController.m */,
 				2DDD7AB925E1830F00FA6FE5 /* PlaylistDataModel.h */,
 				2DDD7ABA25E1830F00FA6FE5 /* PlaylistDataModel.m */,
+				2DF7D39230CBDD2D0036A807 /* PlaylistDropHandler.h */,
+				2DF7D39430CBDD2D0036A807 /* PlaylistDropHandler.m */,
 				2DA8911F25FFEB9B0084860D /* PlaylistGroup.h */,
 				2DA8912025FFEB9B0084860D /* PlaylistGroup.m */,
 			);
@@ -14957,6 +14963,7 @@
 				2DAB1A3026A5FB9C00EA8B8F /* PreferencesPluginEntry.h in Headers */,
 				2D60108D1A9CDF06000136AF /* SearchWindowController.h in Headers */,
 				2DDD7ABB25E1831000FA6FE5 /* PlaylistDataModel.h in Headers */,
+				2DF7D39330CBDD2D0036A807 /* PlaylistDropHandler.h in Headers */,
 				2DC657C62748502F00583E14 /* SegmentedTabView.h in Headers */,
 				2D9EF31E2B6FBC390042F6D8 /* KeyboardShortcutEditorWindowController.h in Headers */,
 				2DF55C432270FF7E002C44DC /* ScriptablePropertySheetDataSource.h in Headers */,
@@ -18716,6 +18723,7 @@
 				2DC657A92746D9E400583E14 /* TabsWidget.m in Sources */,
 				2DB52F7D24CF7CF20046D516 /* TrackContextMenu.m in Sources */,
 				2DDD7ABD25E1831000FA6FE5 /* PlaylistDataModel.m in Sources */,
+				2DF7D39530CBDD2D0036A807 /* PlaylistDropHandler.m in Sources */,
 				2DDD796525E15ED200FA6FE5 /* PlaylistWidget.m in Sources */,
 				2DF55C402270FCB9002C44DC /* ScriptableNodeEditorViewController.m in Sources */,
 				2DAF2BE21A9232AF0052854F /* TrackPropertiesWindowController.m in Sources */,

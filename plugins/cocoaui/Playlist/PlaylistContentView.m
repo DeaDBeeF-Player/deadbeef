@@ -211,14 +211,12 @@ static int grouptitleheight = 22;
         NSArray *paths = [pboard propertyListForType:NSFilenamesPboardType];
         if (row != (self.dataModel).invalidRow) {
             // add before selected row
-            [self.delegate externalDropItems:paths after: [self.dataModel rowForIndex:sel-1] completionBlock:^{
-            }];
+            [self.delegate externalDropItems:paths after:[self.dataModel rowForIndex:sel-1]];
         }
         else {
             // no selected row, add to end
             DdbListviewRow_t lastRow = [self.dataModel rowForIndex:((self.dataModel).rowCount-1)];
-            [self.delegate externalDropItems:paths after:lastRow completionBlock:^{
-            }];
+            [self.delegate externalDropItems:paths after:lastRow];
         }
     }
 
@@ -234,7 +232,8 @@ static int grouptitleheight = 22;
 - (NSDragOperation)draggingSession:(NSDraggingSession *)session sourceOperationMaskForDraggingContext:(NSDraggingContext)context {
     switch(context) {
         case NSDraggingContextWithinApplication:
-            return NSDragOperationCopy | NSDragOperationMove;
+            // generic is what remains when Command is held, used to move tracks onto a playlist tab
+            return NSDragOperationCopy | NSDragOperationMove | NSDragOperationGeneric;
         case NSDraggingContextOutsideApplication:
             return NSDragOperationCopy; // file URLs of local tracks
     }

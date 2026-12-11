@@ -33,6 +33,7 @@
 #import "TrackPropertiesManager.h"
 #import "tftintutil.h"
 #import "DdbPlayItemPasteboardSerializer.h"
+#import "PlaylistDropHandler.h"
 #import "Weakify.h"
 
 #include <deadbeef/deadbeef.h>
@@ -1533,75 +1534,12 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     deadbeef->pl_save_all();
 }
 
--(void)externalDropItems:(NSArray *)paths after:(DdbListviewRow_t)_after  completionBlock:(nonnull void (^) (void))completionBlock {
-    ddb_playlist_t *plt = deadbeef->plt_alloc("drag-drop-playlist");
-    ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
-    if (!deadbeef->plt_add_files_begin (plt_curr, 0)) {
-        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-            DB_playItem_t *first = NULL;
-            DB_playItem_t *after = NULL;
-            int abort = 0;
-            for(NSUInteger i = 0; i < paths.count; i++ )
-            {
-                NSString* path = paths[i];
-                if (path) {
-                    const char *fname = path.UTF8String;
-                    DB_playItem_t *inserted = deadbeef->plt_insert_dir2 (0, plt, after, fname, &abort, NULL, NULL);
-                    if (!inserted && !abort) {
-                        inserted = deadbeef->plt_insert_file2 (0, plt, after, fname, &abort, NULL, NULL);
-                        if (!inserted && !abort) {
-                            inserted = deadbeef->plt_load2 (0, plt, after, fname, &abort, NULL, NULL);
-                        }
-                    }
-
-                    if (inserted) {
-                        if (!first) {
-                            first = inserted;
-                        }
-                        if (after) {
-                            deadbeef->pl_item_unref (after);
-                        }
-                        after = inserted;
-                        deadbeef->pl_item_ref (after);
-                    }
-
-                    if (abort) {
-                        break;
-                    }
-                }
-            }
-            if (after) {
-                deadbeef->pl_item_unref (after);
-            }
-            if (abort) {
-                deadbeef->plt_add_files_end (plt_curr, 0);
-                deadbeef->plt_unref (plt);
-                deadbeef->plt_unref (plt_curr);
-            }
-            else {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    // move items to UI playlist
-                    deadbeef->plt_move_all_items(plt_curr, plt, (ddb_playItem_t *)_after);
-                    deadbeef->plt_add_files_end (plt_curr, 0);
-                    // TODO: set cursor to the first dropped item
-
-                    deadbeef->plt_unref (plt);
-                    deadbeef->plt_unref (plt_curr);
-                    deadbeef->pl_save_current();
-                    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-
-                    completionBlock();
-                });
-            }
-        });
-    }
-    else {
-        if (_after) {
-            deadbeef->pl_item_unref ((DB_playItem_t *)_after);
-        }
-        deadbeef->plt_unref (plt);
-    }
-    deadbeef->pl_save_all();
+- (void)externalDropItems:(NSArray *)paths after:(DdbListviewRow_t)after {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    [PlaylistDropHandler.sharedInstance addPaths:paths toPlaylist:plt insertionPoint:^ddb_playItem_t *{
+        return (ddb_playItem_t *)after;
+    }];
+    deadbeef->plt_unref (plt);
 }
 
 - (void)dropPlayItems:(DdbListviewRow_t *)items before:(DdbListviewRow_t)before count:(int)count {
