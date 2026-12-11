@@ -54,6 +54,7 @@ TEST_C_SOURCES=$(wildcard \
 	shared/*.c \
 	shared/analyzer/*.c \
 	shared/spectrogram/*.c \
+	shared/vectorscope/*.c \
 	shared/scriptable/*.c \
 	shared/undo/*.c \
 	shared/filereader/*.c \
@@ -88,6 +89,7 @@ VPATH=src \
 	shared \
 	shared/analyzer \
 	shared/spectrogram \
+	shared/vectorscope \
 	shared/scriptable \
 	shared/undo \
 	shared/filereader \

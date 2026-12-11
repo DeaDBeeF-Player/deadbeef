@@ -1696,6 +1696,9 @@
 		2D92D4B02F2A000600AAAAAA /* SpectrogramTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */; };
 		2D92D4B02F2A000400AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
 		2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
+		2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
+		2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */; };
+		2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92F37C2B6D226F00BD07E8 /* UndoIntegration.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D92F37A2B6D226F00BD07E8 /* UndoIntegration.h */; };
 		2D92F37D2B6D226F00BD07E8 /* UndoIntegration.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92F37B2B6D226F00BD07E8 /* UndoIntegration.m */; };
 		2D92F3822B6D250D00BD07E8 /* undointegration.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92F37F2B6D23FF00BD07E8 /* undointegration.c */; };
@@ -6387,6 +6390,9 @@
 		2D92D4C02F2B000500AAAAAA /* SpectrogramShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrogramShaderTypes.h; sourceTree = "<group>"; };
 		2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SpectrogramTests.cpp; sourceTree = "<group>"; };
 		2D92D4B02F2A000200AAAAAA /* spectrogram.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrogram.h; sourceTree = "<group>"; };
+		2D92D4E02F2D000100AAAAAA /* vectorscope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope.c; sourceTree = "<group>"; };
+		2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VectorscopeTests.cpp; sourceTree = "<group>"; };
+		2D92D4E02F2D000200AAAAAA /* vectorscope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vectorscope.h; sourceTree = "<group>"; };
 		2D92F37A2B6D226F00BD07E8 /* UndoIntegration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UndoIntegration.h; sourceTree = "<group>"; };
 		2D92F37B2B6D226F00BD07E8 /* UndoIntegration.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UndoIntegration.m; sourceTree = "<group>"; };
 		2D92F37E2B6D23FE00BD07E8 /* undointegration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = undointegration.h; sourceTree = "<group>"; };
@@ -11048,6 +11054,7 @@
 				2D92D21929B92DF900218F1D /* analyzer */,
 				2D92D1F629B92DF900218F1D /* scope */,
 				2D92D4B02F2A000300AAAAAA /* spectrogram */,
+				2D92D4E02F2D000300AAAAAA /* vectorscope */,
 				2DB4E1382AE2D4FA00028624 /* windows */,
 				2D92D1FB29B92DF900218F1D /* README */,
 				2D92D21E29B92DF900218F1D /* ctmap.c */,
@@ -11100,6 +11107,15 @@
 				2D92D4B02F2A000100AAAAAA /* spectrogram.c */,
 			);
 			path = spectrogram;
+			sourceTree = "<group>";
+		};
+		2D92D4E02F2D000300AAAAAA /* vectorscope */ = {
+			isa = PBXGroup;
+			children = (
+				2D92D4E02F2D000200AAAAAA /* vectorscope.h */,
+				2D92D4E02F2D000100AAAAAA /* vectorscope.c */,
+			);
+			path = vectorscope;
 			sourceTree = "<group>";
 		};
 		2D95F71E293BA390002D8499 /* Undo */ = {
@@ -11732,6 +11748,7 @@
 				2DA04EF123B6A81A0070AC01 /* ShellexecTests.cpp */,
 				2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */,
 				2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */,
+				2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */,
 				2DA66EC71EDF4EF800E20989 /* StreamerTests.cpp */,
 				2D0F90C11CCFF094003FA197 /* TaggingTests.mm */,
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
@@ -18400,6 +18417,7 @@
 				2D92D4A02F1A000200AAAAAA /* AnalyzerTests.cpp in Sources */,
 				2D92D4A02F1A000100AAAAAA /* analyzer.c in Sources */,
 				2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */,
+				2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */,
 				2DA21F4D298680990077BD4C /* RingBufTests.cpp in Sources */,
 				4D90AAFF20EA5CA500D13537 /* DDBTestInitializer.m in Sources */,
 				2D04C3D12433B3B9003C2AAC /* GrowableBufferTests.cpp in Sources */,
@@ -18443,6 +18461,7 @@
 				2DA04EF223B6A81A0070AC01 /* ShellexecTests.cpp in Sources */,
 				2D51DB1630F0000100A0B0C0 /* SidSongLengthsTests.cpp in Sources */,
 				2D92D4B02F2A000600AAAAAA /* SpectrogramTests.cpp in Sources */,
+				2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */,
 				4DC416FE2180919D0056133E /* PlaylistTests.cpp in Sources */,
 				2D78C56027568FA100F96F9D /* medialibscanner.c in Sources */,
 			);
@@ -18899,6 +18918,7 @@
 				2DA30E7A2403292D001BAB8A /* PlaybackPreferencesViewController.m in Sources */,
 				2D92D33C29B9323600218F1D /* analyzer.c in Sources */,
 				2D92D4B02F2A000400AAAAAA /* spectrogram.c in Sources */,
+				2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */,
 				2D747E3A24B64E7600BBB987 /* SidebarSplitViewController.m in Sources */,
 				2D932AB83092913800933201 /* PluginWidget.m in Sources */,
 				2DB1641B24FAB13400034E11 /* MediaLibraryManager.m in Sources */,
