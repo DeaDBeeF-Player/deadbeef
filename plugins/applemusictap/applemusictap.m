@@ -34,7 +34,8 @@
 #define MUSIC_BUNDLE_ID @"com.apple.Music"
 #define FRAME_SIZE 8 // stereo float32
 #define RING_SIZE (48000 * FRAME_SIZE / 2) // 0.5 sec at 48KHz
-#define HISTORY_SIZE (96000 * FRAME_SIZE * 4) // 4 sec at 96KHz, must cover the output device latency
+// must cover the longest output latency which the streamer compensates (3 sec), plus the visualization window
+#define HISTORY_SECONDS 4
 
 static DB_functions_t *deadbeef;
 static ddb_decoder2_t plugin;
@@ -56,8 +57,9 @@ typedef struct {
     size_t ring_pos;
     size_t ring_fill;
 
-    // the most recently captured data, for visualization
-    char history[HISTORY_SIZE];
+    // the most recently captured data, for visualization, sized for the tap sample rate
+    char *history;
+    size_t history_size;
     size_t history_pos;
     uint64_t last_capture_time;
 } tap_info_t;
@@ -141,8 +143,8 @@ tap_io_proc (
     tap_buffer_write (info->ring, RING_SIZE, (info->ring_pos + info->ring_fill) % RING_SIZE, data, size);
     info->ring_fill += size;
 
-    tap_buffer_write (info->history, HISTORY_SIZE, info->history_pos, data, size);
-    info->history_pos = (info->history_pos + size) % HISTORY_SIZE;
+    tap_buffer_write (info->history, info->history_size, info->history_pos, data, size);
+    info->history_pos = (info->history_pos + size) % info->history_size;
     info->last_capture_time = clock_gettime_nsec_np (CLOCK_MONOTONIC);
 
     pthread_cond_signal (&info->cond);
@@ -169,6 +171,26 @@ tap_detach (tap_info_t *info) {
         }
     }
     info->process = kAudioObjectUnknown;
+}
+
+// Must not be called while capturing.
+static int
+tap_alloc_history (tap_info_t *info, int samplerate) {
+    size_t size = (size_t)samplerate * FRAME_SIZE * HISTORY_SECONDS;
+    char *history = calloc (1, size);
+    if (history == NULL) {
+        return -1;
+    }
+
+    pthread_mutex_lock (&info->mutex);
+    char *prev = info->history;
+    info->history = history;
+    info->history_size = size;
+    info->history_pos = 0;
+    pthread_mutex_unlock (&info->mutex);
+
+    free (prev);
+    return 0;
 }
 
 static int
@@ -222,6 +244,10 @@ tap_attach (tap_info_t *info, AudioObjectID process) {
         }
 
         info->info.fmt.samplerate = (int)format.mSampleRate;
+        if (tap_alloc_history (info, info->info.fmt.samplerate)) {
+            tap_detach (info);
+            return -1;
+        }
 
         err = AudioDeviceCreateIOProcID (info->device, tap_io_proc, info, &info->ioproc);
         if (!err) {
@@ -290,6 +316,7 @@ tap_free (DB_fileinfo_t *_info) {
     tap_detach (info);
     pthread_cond_destroy (&info->cond);
     pthread_mutex_destroy (&info->mutex);
+    free (info->history);
     free (info);
 }
 
@@ -331,16 +358,16 @@ tap_read (DB_fileinfo_t *_info, char *bytes, int size) {
 static void
 tap_read_visualization (DB_fileinfo_t *_info, char *buffer, int size, int delay_frames) {
     tap_info_t *info = (tap_info_t *)_info;
-    size_t n = MIN ((size_t)size, HISTORY_SIZE);
-    size_t delay = MIN ((size_t)delay_frames * FRAME_SIZE, HISTORY_SIZE - n);
-
     memset (buffer, 0, size);
 
     pthread_mutex_lock (&info->mutex);
     // nothing is being captured when Music is not playing, don't keep showing the last audio
-    if (clock_gettime_nsec_np (CLOCK_MONOTONIC) - info->last_capture_time < 200 * NSEC_PER_MSEC) {
-        size_t pos = (info->history_pos + HISTORY_SIZE - delay - n) % HISTORY_SIZE;
-        tap_buffer_read (info->history, HISTORY_SIZE, pos, buffer, n);
+    if (info->history != NULL
+        && clock_gettime_nsec_np (CLOCK_MONOTONIC) - info->last_capture_time < 200 * NSEC_PER_MSEC) {
+        size_t n = MIN ((size_t)size, info->history_size);
+        size_t delay = MIN ((size_t)delay_frames * FRAME_SIZE, info->history_size - n);
+        size_t pos = (info->history_pos + info->history_size - delay - n) % info->history_size;
+        tap_buffer_read (info->history, info->history_size, pos, buffer, n);
     }
     pthread_mutex_unlock (&info->mutex);
 }
