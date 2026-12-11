@@ -51,6 +51,10 @@
     case DB_EV_CURSOR_MOVED:
         [self.viewController refresh];
         break;
+    case DB_EV_SONGCHANGED:
+    case DB_EV_TRACKINFOCHANGED:
+        [self.viewController trackInfoDidChange];
+        break;
     }
 }
 - (nullable NSDictionary *)serializedSettingsDictionary {

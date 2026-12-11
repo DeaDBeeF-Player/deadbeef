@@ -39,6 +39,9 @@
 - (void)addListener:(nonnull id<CoverManagerListener>)observer;
 - (void)removeListener:(nonnull id<CoverManagerListener>) observer;
 
+// Tracks with the same hash share the cover.
+- (nonnull NSString *)hashForTrack:(nonnull DB_playItem_t *)track;
+
 - (nullable NSImage *)coverForTrack:(nonnull DB_playItem_t *)track sourceId:(int64_t)sourceId completionBlock:(nonnull void (^) (NSImage * _Nullable img))completionBlock;
 - (nullable NSImage *)coverForTrack:(nonnull DB_playItem_t *)track completionBlock:(nonnull void (^) (NSImage * _Nullable img))completionBlock;
 - (nullable NSImage *)createScaledImage:(NSImage * _Nonnull)image newSize:(CGSize)size;

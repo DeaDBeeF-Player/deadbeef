@@ -42,6 +42,7 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic) dispatch_block_t throttleBlock;
 @property (nonatomic) NSInteger requestIndex;
+@property (nonatomic) NSString *coverKey; // identifies the cover which was requested last
 
 @property (nonatomic) NSMenuItem *playingTrackItem;
 @property (nonatomic) NSMenuItem *selectedTrackItem;
@@ -122,13 +123,21 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 }
 
 - (void)update {
+    [self updateOnlyIfCoverChanged:NO];
+}
+
+- (void)trackInfoDidChange {
+    weakify(self);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        strongify(self);
+        [self updateOnlyIfCoverChanged:YES];
+    });
+}
+
+// Track info changes are frequent, and requesting the cover again would cancel the request which is still loading.
+- (void)updateOnlyIfCoverChanged:(BOOL)onlyIfCoverChanged {
     if (self.imageView.frame.size.width == 0 || self.imageView.frame.size.height == 0) {
         return;
-    }
-
-    if (self.track != nil) {
-        deadbeef->pl_item_unref (self.track);
-        self.track = NULL;
     }
 
     ddb_playItem_t *it = NULL;
@@ -160,12 +169,24 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
         break;
     }
 
+    NSString *coverKey = it != NULL ? [CoverManager.shared hashForTrack:it] : nil;
+    if (onlyIfCoverChanged && (coverKey == self.coverKey || [coverKey isEqualToString:self.coverKey])) {
+        if (it != NULL) {
+            deadbeef->pl_item_unref (it);
+        }
+        return;
+    }
+    self.coverKey = coverKey;
+
+    if (self.track != NULL) {
+        deadbeef->pl_item_unref (self.track);
+    }
+    self.track = it;
+
     if (!it) {
         self.imageView.image = nil;
         return;
     }
-
-    self.track = it;
 
     self.artwork_plugin->cancel_queries_with_source_id(self.sourceId);
 

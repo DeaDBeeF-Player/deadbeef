@@ -40,6 +40,15 @@ static CoverManager *g_DefaultCoverManager = nil;
 @implementation CachedCover
 @end
 
+@interface CoverRequest : NSObject
+// computed when requested: the tags of the track may change while the cover is loading
+@property (nonatomic) NSString *hashKey;
+@property (nonatomic, copy) void (^completionBlock)(NSImage *img);
+@end
+
+@implementation CoverRequest
+@end
+
 #pragma mark -
 
 @interface CoverManager()
@@ -113,7 +122,8 @@ _artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t 
     // Each file may contain its own album art, therefore we can't really cache them easily by album/artist/title.
     // This however would duplicate the same image, for every track in every album, if the custom grouping is set per file.
     //_name_tf = deadbeef->tf_compile ("b:%album%-a:%artist%-t:%title%");
-    _name_tf = deadbeef->tf_compile ("%_path_raw%");
+    // Artist and album are included, because the tags of a stream change while its path stays the same.
+    _name_tf = deadbeef->tf_compile ("%_path_raw%|%artist%|%album%");
 
     _loaderQueue = dispatch_queue_create("CoverManagerLoaderQueue", NULL);
 
@@ -204,7 +214,7 @@ _artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t 
 
 - (void)cleanupQuery:(ddb_cover_query_t *)query {
     // just clean the completion blocks and queries -- the artwork plugin will take care of the covers
-    __unused void (^completionBlock)(NSImage *) = (void (^)(NSImage *__strong))CFBridgingRelease(query->user_data);
+    __unused CoverRequest *request = CFBridgingRelease(query->user_data);
     deadbeef->pl_item_unref (query->track);
     free (query);
 #if DEBUG_COUNTER
@@ -240,11 +250,11 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
                 [self cleanupQuery:query];
                 return;
             }
+            CoverRequest *request = CFBridgingRelease(query->user_data);
             if (!(query->flags & DDB_ARTWORK_FLAG_CANCELLED)) {
-                [self addCoverForTrack:query->track withImage:img];
+                [self addCoverForHash:request.hashKey withImage:img];
             }
-            void (^completionBlock)(NSImage *) = (void (^)(NSImage *__strong))CFBridgingRelease(query->user_data);
-            completionBlock(img);
+            request.completionBlock(img);
 
             // Free the query -- it's fast, so it's OK to free it on main queue
             deadbeef->pl_item_unref (query->track);
@@ -265,9 +275,7 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
     });
 }
 
-- (void)addCoverForTrack:(ddb_playItem_t *)track withImage:(NSImage *)img {
-    NSString *hash = [self hashForTrack:track];
-
+- (void)addCoverForHash:(NSString *)hash withImage:(NSImage *)img {
     CachedCover *cover = [CachedCover new];
     cover.image = img;
 
@@ -303,7 +311,10 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
     deadbeef->pl_item_ref (track);
     query->source_id = sourceId;
 
-    query->user_data = (void *)CFBridgingRetain(completionBlock);
+    CoverRequest *request = [CoverRequest new];
+    request.hashKey = hash;
+    request.completionBlock = completionBlock;
+    query->user_data = (void *)CFBridgingRetain(request);
 
 #if DEBUG_COUNTER
     self.counter += 1;

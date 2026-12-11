@@ -40,5 +40,7 @@ typedef NS_ENUM(NSInteger,AlbumArtDisplayMode) {
 @property (nonatomic, weak) id<AlbumArtWidgetViewControllerDelegate> delegate;
 @property (nonatomic) AlbumArtDisplayMode displayMode;
 - (void)refresh;
+// Refreshes only if a different cover needs to be shown. Can be called on any thread.
+- (void)trackInfoDidChange;
 
 @end

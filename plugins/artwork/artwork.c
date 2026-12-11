@@ -1546,7 +1546,10 @@ cover_cache_find (ddb_cover_info_t *cover) {
 
         ddb_cover_info_t *cached_cover = cover_cache[i];
 
+        // artist and album are compared, because the tags of a stream change while its path stays the same
         if (!strcmp (cover->priv->filepath, cached_cover->priv->filepath)
+            && !strcmp (cover->priv->artist, cached_cover->priv->artist)
+            && !strcmp (cover->priv->album, cached_cover->priv->album)
             && cover->priv->cover_index == cached_cover->priv->cover_index
             && cover->priv->query_flags == cached_cover->priv->query_flags) {
             return cached_cover;
