@@ -1683,6 +1683,7 @@
 		2D92D33E29B9324A00218F1D /* pluginsettings.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D21729B92DF900218F1D /* pluginsettings.c */; };
 		2D92D4A02F1A000100AAAAAA /* analyzer.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D21C29B92DF900218F1D /* analyzer.c */; };
 		2D92D4A02F1A000200AAAAAA /* AnalyzerTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */; };
+		2D92D4C02F2B000400AAAAAA /* SpectrogramHistory.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4C02F2B000300AAAAAA /* SpectrogramHistory.m */; };
 		2D92D4B02F2A000600AAAAAA /* SpectrogramTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */; };
 		2D92D4B02F2A000400AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
 		2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4B02F2A000100AAAAAA /* spectrogram.c */; };
@@ -6360,6 +6361,9 @@
 		2D92D21E29B92DF900218F1D /* ctmap.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = ctmap.c; sourceTree = "<group>"; };
 		2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AnalyzerTests.cpp; sourceTree = "<group>"; };
 		2D92D4B02F2A000100AAAAAA /* spectrogram.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrogram.c; sourceTree = "<group>"; };
+		2D92D4C02F2B000200AAAAAA /* SpectrogramHistory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrogramHistory.h; sourceTree = "<group>"; };
+		2D92D4C02F2B000300AAAAAA /* SpectrogramHistory.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SpectrogramHistory.m; sourceTree = "<group>"; };
+		2D92D4C02F2B000500AAAAAA /* SpectrogramShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrogramShaderTypes.h; sourceTree = "<group>"; };
 		2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SpectrogramTests.cpp; sourceTree = "<group>"; };
 		2D92D4B02F2A000200AAAAAA /* spectrogram.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrogram.h; sourceTree = "<group>"; };
 		2D92F37A2B6D226F00BD07E8 /* UndoIntegration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UndoIntegration.h; sourceTree = "<group>"; };
@@ -8577,6 +8581,15 @@
 			path = SpectrumAnalyzer;
 			sourceTree = "<group>";
 		};
+		2D92D4C02F2B000100AAAAAA /* Spectrogram */ = {
+			isa = PBXGroup;
+			children = (
+				2D92D4C02F2B000200AAAAAA /* SpectrogramHistory.h */,
+				2D92D4C02F2B000300AAAAAA /* SpectrogramHistory.m */,
+			);
+			path = Spectrogram;
+			sourceTree = "<group>";
+		};
 		0D56852C271DC4160026F700 /* Scope */ = {
 			isa = PBXGroup;
 			children = (
@@ -8599,6 +8612,7 @@
 				2D7C1FAB2946001B00163538 /* ShaderRenderer.h */,
 				2D7C1FAC2946001B00163538 /* ShaderRenderer.m */,
 				2D7C1FAF2946025600163538 /* ShaderRendererTypes.h */,
+				2D92D4C02F2B000500AAAAAA /* SpectrogramShaderTypes.h */,
 				2D7C1FD62946392F00163538 /* SpectrumShaderTypes.h */,
 				2DD3774827404E11007AD315 /* VisualizationSettingsUtil.h */,
 				2DD3774927404E11007AD315 /* VisualizationSettingsUtil.m */,
@@ -11844,6 +11858,7 @@
 			children = (
 				0D568539271DC6550026F700 /* Shared */,
 				0D56852C271DC4160026F700 /* Scope */,
+				2D92D4C02F2B000100AAAAAA /* Spectrogram */,
 				0D568525271DBD6A0026F700 /* SpectrumAnalyzer */,
 			);
 			path = Visualization;
@@ -18836,6 +18851,7 @@
 				2DB1641B24FAB13400034E11 /* MediaLibraryManager.m in Sources */,
 				2DAA4040269AF879006D2754 /* TrackPositionFormatter.m in Sources */,
 				2D5F05F225E306BC000A588C /* SpectrumAnalyzerWidget.m in Sources */,
+				2D92D4C02F2B000400AAAAAA /* SpectrogramHistory.m in Sources */,
 				2DFF25413095219D004C03E7 /* LayoutManager.m in Sources */,
 				2DDD789E25E15C9E00FA6FE5 /* WidgetBase.m in Sources */,
 				2DA2738A2406FBD800FB9BE1 /* DspPreferencesViewController.m in Sources */,

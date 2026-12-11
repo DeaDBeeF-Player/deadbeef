@@ -33,6 +33,37 @@
 static const int log_label_freqs[] = { 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000 };
 static const int linear_label_steps[] = { 100, 200, 500, 1000, 2000, 5000, 10000 };
 
+// Gradient stops of the palettes, from the lowest to the highest level
+static const uint8_t magma_stops[][3] = {
+    { 0, 0, 4 },       { 28, 16, 68 },    { 79, 18, 123 },   { 129, 37, 129 }, { 181, 54, 122 },
+    { 229, 80, 100 },  { 251, 135, 97 },  { 254, 194, 135 }, { 252, 253, 191 },
+};
+static const uint8_t viridis_stops[][3] = {
+    { 68, 1, 84 },    { 72, 40, 120 },  { 62, 74, 137 },  { 49, 104, 142 }, { 38, 130, 142 },
+    { 31, 158, 137 }, { 53, 183, 121 }, { 109, 205, 89 }, { 180, 222, 44 }, { 253, 231, 37 },
+};
+static const uint8_t grayscale_stops[][3] = {
+    { 0, 0, 0 },
+    { 255, 255, 255 },
+};
+static const uint8_t rainbow_stops[][3] = {
+    { 0, 0, 0 }, { 0, 0, 160 }, { 0, 128, 255 }, { 0, 255, 128 }, { 255, 255, 0 }, { 255, 64, 0 }, { 255, 255, 255 },
+};
+
+static const uint8_t (*const palette_stops[DDB_SPECTROGRAM_PALETTE_COUNT])[3] = {
+    magma_stops,
+    viridis_stops,
+    grayscale_stops,
+    rainbow_stops,
+};
+
+static const int palette_stop_counts[DDB_SPECTROGRAM_PALETTE_COUNT] = {
+    sizeof (magma_stops) / sizeof (magma_stops[0]),
+    sizeof (viridis_stops) / sizeof (viridis_stops[0]),
+    sizeof (grayscale_stops) / sizeof (grayscale_stops[0]),
+    sizeof (rainbow_stops) / sizeof (rainbow_stops[0]),
+};
+
 #pragma mark - Forward declarations
 
 static float
@@ -223,6 +254,30 @@ void
 ddb_spectrogram_draw_data_dealloc (ddb_spectrogram_draw_data_t *draw_data) {
     free (draw_data->values);
     memset (draw_data, 0, sizeof (ddb_spectrogram_draw_data_t));
+}
+
+void
+ddb_spectrogram_palette_fill (ddb_spectrogram_palette_t palette, uint8_t *rgba, int entry_count) {
+    if (palette < 0 || palette >= DDB_SPECTROGRAM_PALETTE_COUNT) {
+        palette = DDB_SPECTROGRAM_PALETTE_MAGMA;
+    }
+
+    const uint8_t (*stops)[3] = palette_stops[palette];
+    int stop_count = palette_stop_counts[palette];
+
+    for (int i = 0; i < entry_count; i++) {
+        float position = entry_count > 1 ? (float)i / (entry_count - 1) * (stop_count - 1) : 0;
+        int stop = (int)position;
+        if (stop >= stop_count - 1) {
+            stop = stop_count - 2;
+        }
+        float ratio = position - stop;
+        for (int c = 0; c < 3; c++) {
+            float value = stops[stop][c] + (stops[stop + 1][c] - stops[stop][c]) * ratio;
+            rgba[i * 4 + c] = (uint8_t)(value + 0.5f);
+        }
+        rgba[i * 4 + 3] = 255;
+    }
 }
 
 #pragma mark - Private

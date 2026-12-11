@@ -371,6 +371,40 @@ TEST (SpectrogramTests, labels_linear_scale_use_even_steps_within_the_range) {
     ddb_spectrogram_dealloc (&spectrogram);
 }
 
+TEST (SpectrogramTests, palette_fill_starts_and_ends_with_the_gradient_colors) {
+    uint8_t rgba[256 * 4];
+
+    ddb_spectrogram_palette_fill (DDB_SPECTROGRAM_PALETTE_GRAYSCALE, rgba, 256);
+    EXPECT_EQ (rgba[0], 0);
+    EXPECT_EQ (rgba[3], 255);
+    EXPECT_EQ (rgba[255 * 4], 255);
+    EXPECT_EQ (rgba[255 * 4 + 1], 255);
+    EXPECT_EQ (rgba[255 * 4 + 2], 255);
+    EXPECT_EQ (rgba[255 * 4 + 3], 255);
+    EXPECT_NEAR (rgba[128 * 4], 128, 1);
+
+    ddb_spectrogram_palette_fill (DDB_SPECTROGRAM_PALETTE_MAGMA, rgba, 256);
+    EXPECT_EQ (rgba[0], 0);
+    EXPECT_EQ (rgba[2], 4);
+    EXPECT_EQ (rgba[255 * 4], 252);
+    EXPECT_EQ (rgba[255 * 4 + 1], 253);
+    EXPECT_EQ (rgba[255 * 4 + 2], 191);
+}
+
+TEST (SpectrogramTests, palette_fill_works_for_every_palette_and_any_entry_count) {
+    for (int palette = 0; palette < DDB_SPECTROGRAM_PALETTE_COUNT; palette++) {
+        for (int count : { 1, 2, 3, 17, 256 }) {
+            std::vector<uint8_t> rgba (count * 4 + 4, 0xaa);
+            ddb_spectrogram_palette_fill ((ddb_spectrogram_palette_t)palette, rgba.data (), count);
+            for (int i = 0; i < count; i++) {
+                EXPECT_EQ (rgba[i * 4 + 3], 255) << "palette " << palette << " count " << count;
+            }
+            // nothing is written after the last entry
+            EXPECT_EQ (rgba[count * 4], 0xaa);
+        }
+    }
+}
+
 TEST (SpectrogramTests, get_draw_data_copies_the_column) {
     ddb_spectrogram_t spectrogram = make_spectrogram ();
 

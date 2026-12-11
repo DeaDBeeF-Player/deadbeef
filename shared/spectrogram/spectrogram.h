@@ -24,11 +24,21 @@
 #ifndef spectrogram_h
 #define spectrogram_h
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define DDB_SPECTROGRAM_MAX_LABEL_FREQS 20
+
+typedef enum {
+    DDB_SPECTROGRAM_PALETTE_MAGMA,
+    DDB_SPECTROGRAM_PALETTE_VIRIDIS,
+    DDB_SPECTROGRAM_PALETTE_GRAYSCALE,
+    DDB_SPECTROGRAM_PALETTE_RAINBOW,
+    DDB_SPECTROGRAM_PALETTE_COUNT,
+} ddb_spectrogram_palette_t;
 #define DDB_SPECTROGRAM_LABEL_TEXT_SIZE 8
 
 typedef struct {
@@ -135,6 +145,11 @@ ddb_spectrogram_get_draw_data (ddb_spectrogram_t *spectrogram, int view_height, 
 
 void
 ddb_spectrogram_draw_data_dealloc (ddb_spectrogram_draw_data_t *draw_data);
+
+/// Fill the lookup table with @c entry_count RGBA8 colors (4 bytes each), interpolated along the palette gradient.
+/// The first entry is the color of the lowest level, and the last entry is the color of the highest level.
+void
+ddb_spectrogram_palette_fill (ddb_spectrogram_palette_t palette, uint8_t *rgba, int entry_count);
 
 #ifdef __cplusplus
 }

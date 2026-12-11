@@ -5,6 +5,7 @@ using namespace metal;
 #include "ShaderRendererTypes.h"
 #include "ScopeShaderTypes.h"
 #include "SpectrumShaderTypes.h"
+#include "SpectrogramShaderTypes.h"
 
 struct RasterizerData {
     float4 position [[position]];
@@ -138,6 +139,50 @@ spectrumFragmentShader(
     }
 
     out = drawSpectrumBar(x, y, barIndex, barWidth, out, params, barData);
+
+    return out;
+}
+
+fragment float4
+spectrogramFragmentShader(
+                          RasterizerData in [[stage_in]],
+                          constant SpectrogramFragParams &params [[buffer(0)]],
+                          texture2d<float> history [[texture(SpectrogramTextureIndexHistory)]],
+                          texture1d<float> palette [[texture(SpectrogramTextureIndexPalette)]]
+                          )
+{
+    // The history is a ring buffer of columns, and wraps around horizontally.
+    constexpr sampler historySampler(coord::normalized, address::repeat, filter::linear);
+    constexpr sampler paletteSampler(coord::normalized, address::clamp_to_edge, filter::linear);
+
+    float x = in.position.x;
+    float y = in.position.y;
+
+    // The oldest column is the one which is going to be written next, and goes to the left edge.
+    // Newer columns follow to the right.
+    float u = (float)params.writeColumn / (float)params.historyWidth + x / (float)params.size.x;
+
+    // Row 0 (the lowest frequency) is at the bottom of the view.
+    float v = 1.0 - y / (float)params.size.y;
+
+    float level = history.sample(historySampler, float2(u, v)).r;
+
+    float paletteCoord = (0.5 + level * (SPECTROGRAM_PALETTE_SIZE - 1)) / SPECTROGRAM_PALETTE_SIZE;
+    float3 color = palette.sample(paletteSampler, paletteCoord).rgb;
+
+    // Silence is drawn with the background color
+    float4 out = params.backgroundColor;
+    out.rgb = mix(out.rgb, color, smoothstep(0.0, 0.03, level));
+
+    // frequency grid
+    float lineAlpha = params.lineColor.w;
+    float yFromBottom = (float)params.size.y - y;
+    // dotted line with 001 pattern
+    float mask = saturate((float)(((int)(x / params.backingScaleFactor)) % 3) - 1);
+    for (int i = 0; i < params.gridLineCount && i < SPECTROGRAM_MAX_GRID_LINES; i++) {
+        float line = mask * (1.0 - smoothstep(0.0, params.backingScaleFactor, fabs(yFromBottom - params.gridLineY[i])));
+        out.rgb = mix(out.rgb, params.lineColor.rgb, line * lineAlpha);
+    }
 
     return out;
 }
