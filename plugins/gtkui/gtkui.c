@@ -76,6 +76,7 @@
 #include "widgets/w_playtb.h"
 #include "widgets/w_scope.h"
 #include "widgets/w_seekbar.h"
+#include "widgets/w_spectrogram.h"
 #include "widgets/w_spectrum.h"
 #include "widgets/w_splitter.h"
 #include "widgets/w_tabbed_playlist.h"
@@ -1525,6 +1526,7 @@ gtkui_mainwin_init (void) {
     w_reg_widget (_ ("Album art display"), DDB_WF_SUPPORTS_EXTENDED_API, w_albumart_create, "coverart", NULL);
     w_reg_widget (_ ("Oscilloscope"), DDB_WF_SUPPORTS_EXTENDED_API, w_scope_create, "scope", NULL);
     w_reg_widget (_ ("Spectrum"), DDB_WF_SUPPORTS_EXTENDED_API, w_spectrum_create, "spectrum", NULL);
+    w_reg_widget (_ ("Spectrogram"), DDB_WF_SUPPORTS_EXTENDED_API, w_spectrogram_create, "spectrogram", NULL);
     w_reg_widget (_ ("HBox"), 0, w_hbox_create, "hbox", NULL);
     w_reg_widget (_ ("VBox"), 0, w_vbox_create, "vbox", NULL);
     w_reg_widget (_ ("Button"), 0, w_button_create, "button", NULL);
