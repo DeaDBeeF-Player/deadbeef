@@ -1,4 +1,4 @@
-SUBDIRS = analyzer scope spectrogram vectorscopescriptable undo filereader
+SUBDIRS = analyzer scope spectrogram vectorscope scriptable undo filereader
 
 noinst_LTLIBRARIES = libmp4tagutil.la libtrkpropertiesutil.la libeqpreset.la libctmap.la libdeletefromdisk.la libplpaste.la libtftintutil.la libgrowablebuffer.la libpluginsettings.la libparser.la
 
