@@ -1439,9 +1439,14 @@ process_query (ddb_cover_info_t *cover) {
         /* Try stripping parenthesised text off the end of the album name */
         char *p = strpbrk (cover->priv->album, "([");
         if (p) {
+            // cut the space before the parenthesis as well
+            while (p > cover->priv->album && p[-1] == ' ') {
+                p--;
+            }
+            const char c = *p;
             *p = '\0';
             res = web_lookups (cover->priv->album_cache_path, cover);
-            *p = '(';
+            *p = c;
         }
     }
     if (res >= 0) {
