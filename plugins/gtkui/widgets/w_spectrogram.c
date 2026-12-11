@@ -91,6 +91,10 @@ typedef struct {
     int min_frequency;
     int max_frequency;
     gboolean logarithmic_scale;
+    gboolean use_custom_background_color;
+    // the custom color is remembered while the "use custom" option is off, if it was ever chosen
+    gboolean custom_background_color_set;
+    GdkColor custom_background_color;
 
     // History of the levels, 0..255, in a ring buffer of columns.
     // Row 0 is the lowest frequency. The size is the size of the image.
@@ -173,6 +177,8 @@ _reset_settings_to_defaults (w_spectrogram_t *w) {
     w->min_frequency = 20;
     w->max_frequency = 22000;
     w->logarithmic_scale = TRUE;
+    w->use_custom_background_color = FALSE;
+    w->custom_background_color_set = FALSE;
 }
 
 #pragma mark - History
@@ -260,7 +266,12 @@ _pack_color (float red, float green, float blue) {
 static void
 _update_colors (w_spectrogram_t *w) {
     GdkColor color;
-    gtkui_get_vis_custom_background_color (&color);
+    if (w->use_custom_background_color && w->custom_background_color_set) {
+        color = w->custom_background_color;
+    }
+    else {
+        gtkui_get_vis_custom_background_color (&color);
+    }
     w->background_color[0] = color.red / 65535.f;
     w->background_color[1] = color.green / 65535.f;
     w->background_color[2] = color.blue / 65535.f;
@@ -663,6 +674,8 @@ typedef struct {
     GtkWidget *max_frequency_spin;
     GtkWidget *db_lower_bound_spin;
     GtkWidget *db_upper_bound_spin;
+    GtkWidget *background_color_check;
+    GtkWidget *background_color_button;
     gboolean updating;
     gboolean changed;
 } preferences_ctx_t;
@@ -678,7 +691,41 @@ _preferences_update_controls (preferences_ctx_t *ctx) {
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (ctx->max_frequency_spin), w->max_frequency);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (ctx->db_lower_bound_spin), w->db_lower_bound);
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (ctx->db_upper_bound_spin), w->db_upper_bound);
+
+    // the color that is used when no custom color is chosen
+    GdkColor color;
+    if (w->custom_background_color_set) {
+        color = w->custom_background_color;
+    }
+    else {
+        gtkui_get_vis_custom_background_color (&color);
+    }
+    gtk_color_button_set_color (GTK_COLOR_BUTTON (ctx->background_color_button), &color);
+    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (ctx->background_color_check), w->use_custom_background_color);
+    gtk_widget_set_sensitive (ctx->background_color_button, w->use_custom_background_color);
     ctx->updating = FALSE;
+}
+
+static void
+_preferences_background_color_toggled (GtkToggleButton *check, gpointer user_data) {
+    preferences_ctx_t *ctx = user_data;
+    if (ctx->updating) {
+        return;
+    }
+    ctx->w->use_custom_background_color = gtk_toggle_button_get_active (check);
+    gtk_widget_set_sensitive (ctx->background_color_button, ctx->w->use_custom_background_color);
+    ctx->changed = TRUE;
+}
+
+static void
+_preferences_background_color_set (GtkColorButton *button, gpointer user_data) {
+    preferences_ctx_t *ctx = user_data;
+    if (ctx->updating) {
+        return;
+    }
+    gtk_color_button_get_color (button, &ctx->w->custom_background_color);
+    ctx->w->custom_background_color_set = TRUE;
+    ctx->changed = TRUE;
 }
 
 static void
@@ -791,6 +838,12 @@ _spectrogram_show_preferences (w_spectrogram_t *w) {
     ctx.db_lower_bound_spin = gtk_spin_button_new_with_range (MIN_DB_BOUND, MAX_DB_BOUND, 1);
     ctx.db_upper_bound_spin = gtk_spin_button_new_with_range (MIN_DB_BOUND, MAX_DB_BOUND, 1);
 
+    ctx.background_color_check = gtk_check_button_new_with_label (_("Use custom"));
+    ctx.background_color_button = gtk_color_button_new ();
+    GtkWidget *background_color_row = gtk_hbox_new (FALSE, 8);
+    gtk_box_pack_start (GTK_BOX (background_color_row), ctx.background_color_check, FALSE, FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (background_color_row), ctx.background_color_button, FALSE, FALSE, 0);
+
     _preferences_update_controls (&ctx);
 
     // connect after the initial state is set, so that opening the dialog doesn't count as a change
@@ -801,8 +854,10 @@ _spectrogram_show_preferences (w_spectrogram_t *w) {
     g_signal_connect (ctx.max_frequency_spin, "value-changed", G_CALLBACK (_preferences_frequency_range_changed), &ctx);
     g_signal_connect (ctx.db_lower_bound_spin, "value-changed", G_CALLBACK (_preferences_db_range_changed), &ctx);
     g_signal_connect (ctx.db_upper_bound_spin, "value-changed", G_CALLBACK (_preferences_db_range_changed), &ctx);
+    g_signal_connect (ctx.background_color_check, "toggled", G_CALLBACK (_preferences_background_color_toggled), &ctx);
+    g_signal_connect (ctx.background_color_button, "color-set", G_CALLBACK (_preferences_background_color_set), &ctx);
 
-    GtkWidget *table = gtk_table_new (5, 2, FALSE);
+    GtkWidget *table = gtk_table_new (6, 2, FALSE);
     gtk_table_set_row_spacings (GTK_TABLE (table), 6);
     gtk_table_set_col_spacings (GTK_TABLE (table), 12);
 
@@ -815,8 +870,9 @@ _spectrogram_show_preferences (w_spectrogram_t *w) {
         { _("Scroll speed (pixels per second):"), ctx.scroll_speed_spin },
         { _("Frequency range:"), _preferences_range_row (ctx.min_frequency_spin, ctx.max_frequency_spin, _("Hz")) },
         { _("Level range:"), _preferences_range_row (ctx.db_lower_bound_spin, ctx.db_upper_bound_spin, _("dB")) },
+        { _("Background color:"), background_color_row },
     };
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
         GtkWidget *label = gtk_label_new (rows[i].label);
         gtk_misc_set_alignment (GTK_MISC (label), 1, 0.5);
         gtk_table_attach (GTK_TABLE (table), label, 0, 1, i, i + 1, GTK_FILL, GTK_FILL, 0, 0);
@@ -949,6 +1005,12 @@ _spectrogram_deserialize_from_keyvalues (ddb_gtkui_widget_t *widget, const char 
         else if (!strcmp (keyvalues[i], "logarithmicScale")) {
             w->logarithmic_scale = !strcmp (keyvalues[i + 1], "1");
         }
+        else if (!strcmp (keyvalues[i], "useCustomBackgroundColor")) {
+            w->use_custom_background_color = !strcmp (keyvalues[i + 1], "1");
+        }
+        else if (!strcmp (keyvalues[i], "customBackgroundColor")) {
+            w->custom_background_color_set = w_vis_color_from_string (keyvalues[i + 1], &w->custom_background_color);
+        }
     }
 
     if (db_lower_bound < db_upper_bound && db_lower_bound >= MIN_DB_BOUND && db_upper_bound <= MAX_DB_BOUND) {
@@ -972,7 +1034,7 @@ static char const **
 _spectrogram_serialize_to_keyvalues (ddb_gtkui_widget_t *widget) {
     w_spectrogram_t *w = (w_spectrogram_t *)widget;
 
-    char const **keyvalues = calloc (7 * 2 + 1, sizeof (char *));
+    char const **keyvalues = calloc (9 * 2 + 1, sizeof (char *));
 
     int n = 0;
     keyvalues[n++] = "palette";
@@ -989,15 +1051,22 @@ _spectrogram_serialize_to_keyvalues (ddb_gtkui_widget_t *widget) {
     keyvalues[n++] = _spectrogram_number_string (w->max_frequency);
     keyvalues[n++] = "logarithmicScale";
     keyvalues[n++] = w->logarithmic_scale ? "1" : "0";
+    keyvalues[n++] = "useCustomBackgroundColor";
+    keyvalues[n++] = w->use_custom_background_color ? "1" : "0";
+    if (w->custom_background_color_set) {
+        keyvalues[n++] = "customBackgroundColor";
+        keyvalues[n++] = w_vis_color_to_string (&w->custom_background_color);
+    }
 
     return keyvalues;
 }
 
 static void
 _spectrogram_free_serialized_keyvalues (ddb_gtkui_widget_t *widget, char const **keyvalues) {
-    // only the numbers are allocated
+    // only the numbers and the color are allocated
     for (int i = 0; keyvalues[i]; i += 2) {
-        if (strcmp (keyvalues[i], "palette") && strcmp (keyvalues[i], "logarithmicScale")) {
+        if (strcmp (keyvalues[i], "palette") && strcmp (keyvalues[i], "logarithmicScale")
+            && strcmp (keyvalues[i], "useCustomBackgroundColor")) {
             free ((char *)keyvalues[i + 1]);
         }
     }
