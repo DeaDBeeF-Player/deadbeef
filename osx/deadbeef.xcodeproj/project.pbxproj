@@ -1683,6 +1683,7 @@
 		2D92D33E29B9324A00218F1D /* pluginsettings.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D21729B92DF900218F1D /* pluginsettings.c */; };
 		2D92D4A02F1A000100AAAAAA /* analyzer.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D21C29B92DF900218F1D /* analyzer.c */; };
 		2D92D4A02F1A000200AAAAAA /* AnalyzerTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */; };
+		2D92D4C02F2B004200AAAAAA /* SpectrogramWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4C02F2B004100AAAAAA /* SpectrogramWidget.m */; };
 		2D92D4C02F2B001200AAAAAA /* SpectrogramSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4C02F2B001100AAAAAA /* SpectrogramSettings.m */; };
 		2D92D4C02F2B002200AAAAAA /* SpectrogramLabelsView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4C02F2B002100AAAAAA /* SpectrogramLabelsView.m */; };
 		2D92D4C02F2B003200AAAAAA /* SpectrogramVisualizationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4C02F2B003100AAAAAA /* SpectrogramVisualizationViewController.m */; };
@@ -6364,6 +6365,8 @@
 		2D92D21E29B92DF900218F1D /* ctmap.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = ctmap.c; sourceTree = "<group>"; };
 		2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AnalyzerTests.cpp; sourceTree = "<group>"; };
 		2D92D4B02F2A000100AAAAAA /* spectrogram.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrogram.c; sourceTree = "<group>"; };
+		2D92D4C02F2B004000AAAAAA /* SpectrogramWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrogramWidget.h; sourceTree = "<group>"; };
+		2D92D4C02F2B004100AAAAAA /* SpectrogramWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SpectrogramWidget.m; sourceTree = "<group>"; };
 		2D92D4C02F2B001000AAAAAA /* SpectrogramSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrogramSettings.h; sourceTree = "<group>"; };
 		2D92D4C02F2B001100AAAAAA /* SpectrogramSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SpectrogramSettings.m; sourceTree = "<group>"; };
 		2D92D4C02F2B002000AAAAAA /* SpectrogramLabelsView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrogramLabelsView.h; sourceTree = "<group>"; };
@@ -12552,6 +12555,8 @@
 				0D568527271DC35E0026F700 /* ScopeWidget.m */,
 				2DC91D282EC28A4600594A63 /* SelectionPropertiesWidget.h */,
 				2DC91D292EC28A4600594A63 /* SelectionPropertiesWidget.m */,
+				2D92D4C02F2B004000AAAAAA /* SpectrogramWidget.h */,
+				2D92D4C02F2B004100AAAAAA /* SpectrogramWidget.m */,
 				2D5F05EE25E306BC000A588C /* SpectrumAnalyzerWidget.h */,
 				2D5F05EF25E306BC000A588C /* SpectrumAnalyzerWidget.m */,
 				2DDD781425E1578C00FA6FE5 /* SplitterWidget.h */,
@@ -18876,6 +18881,7 @@
 				2D5F05F225E306BC000A588C /* SpectrumAnalyzerWidget.m in Sources */,
 				2D92D4C02F2B000400AAAAAA /* SpectrogramHistory.m in Sources */,
 				2D92D4C02F2B001200AAAAAA /* SpectrogramSettings.m in Sources */,
+				2D92D4C02F2B004200AAAAAA /* SpectrogramWidget.m in Sources */,
 				2D92D4C02F2B002200AAAAAA /* SpectrogramLabelsView.m in Sources */,
 				2D92D4C02F2B003200AAAAAA /* SpectrogramVisualizationViewController.m in Sources */,
 				2DFF25413095219D004C03E7 /* LayoutManager.m in Sources */,

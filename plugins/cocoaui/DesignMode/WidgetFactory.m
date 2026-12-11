@@ -17,6 +17,7 @@
 #import "PlaceholderWidget.h"
 #import "SpectrumAnalyzerWidget.h"
 #import "ScopeWidget.h"
+#import "SpectrogramWidget.h"
 #import "SplitterWidget.h"
 #import "TabsWidget.h"
 #import "SelectionPropertiesWidget.h"
@@ -89,6 +90,9 @@
     }];
     [self registerType:ScopeWidget.widgetType displayName:@"Scope" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[ScopeWidget alloc] initWithDeps:self.deps];
+    }];
+    [self registerType:SpectrogramWidget.widgetType displayName:@"Spectrogram" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+        return [[SpectrogramWidget alloc] initWithDeps:self.deps];
     }];
     [self registerType:AlbumArtWidget.widgetType displayName:@"Album Art" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[AlbumArtWidget alloc] initWithDeps:self.deps];
