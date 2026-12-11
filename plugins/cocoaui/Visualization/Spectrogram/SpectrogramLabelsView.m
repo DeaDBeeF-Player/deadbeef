@@ -143,7 +143,7 @@ static const int kLegendGradientColorCount = 32;
 - (void)drawRect:(NSRect)dirtyRect {
     [super drawRect:dirtyRect];
 
-    [VisualizationSettingsUtil.shared.backgroundColor setFill];
+    [(self.settings != nil ? self.settings.backgroundColor : VisualizationSettingsUtil.shared.backgroundColor) setFill];
     NSRectFill (dirtyRect);
 
     if (self.subviews.count == 0 || self.settings == nil) {

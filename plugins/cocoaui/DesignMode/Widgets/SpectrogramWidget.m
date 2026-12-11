@@ -24,6 +24,7 @@
 #import "SpectrogramSettings.h"
 #import "SpectrogramVisualizationViewController.h"
 #import "SpectrogramWidget.h"
+#import "VisualizationSettingsUtil.h"
 
 static void *kSettingsContext = &kSettingsContext;
 
@@ -57,6 +58,8 @@ static NSString * const kPaletteNames[DDB_SPECTROGRAM_PALETTE_COUNT] = {
         @"minFrequency",
         @"maxFrequency",
         @"logarithmicScale",
+        @"useCustomBackgroundColor",
+        @"customBackgroundColor",
     ];
 }
 
@@ -115,6 +118,13 @@ static NSString * const kPaletteNames[DDB_SPECTROGRAM_PALETTE_COUNT] = {
     d[@"minFrequency"] = @(self.settings.minFrequency);
     d[@"maxFrequency"] = @(self.settings.maxFrequency);
     d[@"logarithmicScale"] = @(self.settings.logarithmicScale);
+    d[@"useCustomBackgroundColor"] = @(self.settings.useCustomBackgroundColor);
+    NSString *customBackgroundColor = self.settings.customBackgroundColor != nil
+        ? [VisualizationSettingsUtil.shared stringForColor:self.settings.customBackgroundColor]
+        : nil;
+    if (customBackgroundColor != nil) {
+        d[@"customBackgroundColor"] = customBackgroundColor;
+    }
     return d.copy;
 }
 
@@ -154,6 +164,16 @@ static NSString * const kPaletteNames[DDB_SPECTROGRAM_PALETTE_COUNT] = {
     NSNumber *logarithmicScale = dictionary[@"logarithmicScale"];
     if ([logarithmicScale isKindOfClass:NSNumber.class]) {
         self.settings.logarithmicScale = logarithmicScale.boolValue;
+    }
+
+    NSNumber *useCustomBackgroundColor = dictionary[@"useCustomBackgroundColor"];
+    if ([useCustomBackgroundColor isKindOfClass:NSNumber.class]) {
+        self.settings.useCustomBackgroundColor = useCustomBackgroundColor.boolValue;
+    }
+
+    NSString *customBackgroundColor = dictionary[@"customBackgroundColor"];
+    if ([customBackgroundColor isKindOfClass:NSString.class]) {
+        self.settings.customBackgroundColor = [VisualizationSettingsUtil.shared colorForString:customBackgroundColor];
     }
 
     return YES;

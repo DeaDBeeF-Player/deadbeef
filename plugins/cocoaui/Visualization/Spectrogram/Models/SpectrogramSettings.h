@@ -21,7 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #include "spectrogram.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -45,6 +45,14 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) int maxFrequency;
 
 @property (nonatomic) BOOL logarithmicScale;
+
+@property (nonatomic) BOOL useCustomBackgroundColor;
+
+/// Remembered while @c useCustomBackgroundColor is off, if it was ever chosen
+@property (nonatomic, nullable) NSColor *customBackgroundColor;
+
+/// The custom background color, if it's enabled and chosen, otherwise the default background color of the visualizations
+@property (nonatomic, readonly) NSColor *backgroundColor;
 
 /// Set all the settings to their default values
 - (void)resetToDefaults;

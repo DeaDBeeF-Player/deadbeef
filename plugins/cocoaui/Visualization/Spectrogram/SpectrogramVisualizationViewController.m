@@ -385,7 +385,7 @@ vec4color (NSColor *color) {
     _Static_assert (SPECTROGRAM_MAX_GRID_LINES == DDB_SPECTROGRAM_MAX_LABEL_FREQS, "grid line count mismatch");
 
     struct SpectrogramFragParams params = {};
-    params.backgroundColor = vec4color (VisualizationSettingsUtil.shared.backgroundColor);
+    params.backgroundColor = vec4color (self.settings != nil ? self.settings.backgroundColor : VisualizationSettingsUtil.shared.backgroundColor);
     params.lineColor = vec4color ([NSColor.whiteColor colorWithAlphaComponent:0.2]);
     params.size = viewport;
     params.historyWidth = (unsigned int)self.history.width;

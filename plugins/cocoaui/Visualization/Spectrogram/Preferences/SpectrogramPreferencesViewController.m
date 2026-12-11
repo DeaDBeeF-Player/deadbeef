@@ -22,6 +22,7 @@
 */
 
 #import "SpectrogramPreferencesViewController.h"
+#import "VisualizationSettingsUtil.h"
 
 static const int kMinScrollSpeed = 10;
 static const int kMaxScrollSpeed = 400;
@@ -41,6 +42,8 @@ static const CGFloat kPadding = 16;
 @property (nonatomic) NSTextField *maxFrequencyField;
 @property (nonatomic) NSTextField *dbLowerBoundField;
 @property (nonatomic) NSTextField *dbUpperBoundField;
+@property (nonatomic) NSButton *useCustomBackgroundColorButton;
+@property (nonatomic) NSColorWell *customBackgroundColorWell;
 
 @end
 
@@ -100,6 +103,16 @@ static const CGFloat kPadding = 16;
     self.dbUpperBoundField = [self numberField];
     self.dbUpperBoundField.action = @selector(dbRangeAction:);
 
+    self.useCustomBackgroundColorButton = [NSButton checkboxWithTitle:@"Use custom" target:self action:@selector(useCustomBackgroundColorAction:)];
+    self.customBackgroundColorWell = [NSColorWell new];
+    self.customBackgroundColorWell.target = self;
+    self.customBackgroundColorWell.action = @selector(customBackgroundColorWellAction:);
+    [self.customBackgroundColorWell.widthAnchor constraintEqualToConstant:44].active = YES;
+    [self.customBackgroundColorWell.heightAnchor constraintEqualToConstant:23].active = YES;
+    NSStackView *backgroundColorRow = [NSStackView stackViewWithViews:@[self.useCustomBackgroundColorButton, self.customBackgroundColorWell]];
+    backgroundColorRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    backgroundColorRow.spacing = 8;
+
     NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
     doneButton.keyEquivalent = @"\r";
     NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
@@ -113,6 +126,7 @@ static const CGFloat kPadding = 16;
         @[[self labelWithString:@"Scroll speed:"], scrollSpeedRow],
         @[[self labelWithString:@"Frequency range:"], [self rangeRowWithFirst:self.minFrequencyField second:self.maxFrequencyField unit:@"Hz"]],
         @[[self labelWithString:@"Level range:"], [self rangeRowWithFirst:self.dbLowerBoundField second:self.dbUpperBoundField unit:@"dB"]],
+        @[[self labelWithString:@"Background color:"], backgroundColorRow],
         @[NSGridCell.emptyContentView, buttonsRow],
     ]];
     grid.rowSpacing = 10;
@@ -162,6 +176,13 @@ static const CGFloat kPadding = 16;
     [self updateScrollSpeedLabel];
     [self updateFrequencyFields];
     [self updateDbFields];
+    [self updateBackgroundColorControls];
+}
+
+- (void)updateBackgroundColorControls {
+    self.useCustomBackgroundColorButton.state = self.settings.useCustomBackgroundColor ? NSControlStateValueOn : NSControlStateValueOff;
+    self.customBackgroundColorWell.enabled = self.settings.useCustomBackgroundColor;
+    self.customBackgroundColorWell.color = self.settings.customBackgroundColor ?: VisualizationSettingsUtil.shared.defaultBackgroundColor;
 }
 
 - (void)updateScrollSpeedLabel {
@@ -212,6 +233,15 @@ static const CGFloat kPadding = 16;
         self.settings.dbUpperBound = upper;
     }
     [self updateDbFields];
+}
+
+- (IBAction)useCustomBackgroundColorAction:(NSButton *)sender {
+    self.settings.useCustomBackgroundColor = sender.state == NSControlStateValueOn;
+    [self updateBackgroundColorControls];
+}
+
+- (IBAction)customBackgroundColorWellAction:(NSColorWell *)sender {
+    self.settings.customBackgroundColor = sender.color;
 }
 
 - (IBAction)resetButtonAction:(id)sender {

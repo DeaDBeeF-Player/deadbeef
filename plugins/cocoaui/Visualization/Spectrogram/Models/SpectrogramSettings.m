@@ -22,6 +22,7 @@
 */
 
 #import "SpectrogramSettings.h"
+#import "VisualizationSettingsUtil.h"
 
 @implementation SpectrogramSettings
 
@@ -60,6 +61,15 @@
     self.minFrequency = 20;
     self.maxFrequency = 22000;
     self.logarithmicScale = YES;
+    self.useCustomBackgroundColor = NO;
+    self.customBackgroundColor = nil;
+}
+
+- (NSColor *)backgroundColor {
+    if (self.useCustomBackgroundColor && self.customBackgroundColor != nil) {
+        return self.customBackgroundColor;
+    }
+    return VisualizationSettingsUtil.shared.backgroundColor;
 }
 
 @end
