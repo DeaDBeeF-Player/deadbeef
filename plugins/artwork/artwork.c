@@ -2173,7 +2173,7 @@ void
 artwork_remove_listener (ddb_artwork_listener_t listener, void *user_data) {
     dispatch_sync (sync_queue, ^{
         for (int i = 0; i < MAX_LISTENERS; i++) {
-            if (listeners[i] == listener) {
+            if (listeners[i] == listener && listeners_userdata[i] == user_data) {
                 listeners[i] = NULL;
                 listeners_userdata[i] = NULL;
                 break;
