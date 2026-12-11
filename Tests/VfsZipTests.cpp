@@ -431,3 +431,57 @@ TEST_F (VfsZipTests, test_Seek_DeflatedPastRealStreamEnd_FailsAndKeepsPositionCo
     unlink (path.c_str ());
     unlink (stub.c_str ());
 }
+
+TEST_F (VfsZipTests, test_Seek_DeflatedAfterIOError_RecoversOnTheSameHandle) {
+    const size_t kSize = 1024 * 1024;
+    std::vector<uint8_t> data (kSize);
+    uint32_t rng = 0x2545f491u;
+    for (size_t i = 0; i < kSize; i++) {
+        rng ^= rng << 13;
+        rng ^= rng >> 17;
+        rng ^= rng << 5;
+        data[i] = (uint8_t)rng;
+    }
+
+    zip_t *za = zip_open (_zip_path.c_str (), ZIP_CREATE | ZIP_TRUNCATE, nullptr);
+    ASSERT_NE (za, nullptr);
+    zip_source_t *src = zip_source_buffer (za, data.data (), data.size (), 0);
+    ASSERT_NE (src, nullptr);
+    zip_int64_t idx = zip_file_add (za, "a.bin", src, ZIP_FL_OVERWRITE);
+    ASSERT_GE (idx, 0);
+    ASSERT_EQ (zip_set_file_compression (za, (zip_uint64_t)idx, ZIP_CM_DEFLATE, 0), 0);
+    ASSERT_EQ (zip_close (za), 0);
+
+    FILE *raw = fopen (_zip_path.c_str (), "rb");
+    ASSERT_NE (raw, nullptr);
+    fseek (raw, 0, SEEK_END);
+    std::vector<uint8_t> archive ((size_t)ftell (raw));
+    fseek (raw, 0, SEEK_SET);
+    ASSERT_EQ (fread (archive.data (), 1, archive.size (), raw), archive.size ());
+    fclose (raw);
+
+    std::string uri = "zip://" + _zip_path + ":a.bin";
+    DB_FILE *fp = _vfs->open (uri.c_str ());
+    ASSERT_NE (fp, nullptr);
+    ExpectReadMatches (fp, data, 0, 512);
+
+    // Make reads fail by truncating the archive under the open handle
+    ASSERT_EQ (truncate (_zip_path.c_str (), (off_t)(archive.size () / 4)), 0);
+    EXPECT_NE (_vfs->seek (fp, (int64_t)(kSize * 3 / 4), SEEK_SET), 0);
+
+    // Restore the contents in place, so that the open handle sees them again
+    raw = fopen (_zip_path.c_str (), "r+b");
+    ASSERT_NE (raw, nullptr);
+    ASSERT_EQ (fwrite (archive.data (), 1, archive.size (), raw), archive.size ());
+    ASSERT_EQ (fclose (raw), 0);
+
+    // Forward seek
+    EXPECT_EQ (_vfs->seek (fp, (int64_t)(kSize / 2), SEEK_SET), 0);
+    ExpectReadMatches (fp, data, kSize / 2, 512);
+
+    // Backward seek
+    EXPECT_EQ (_vfs->seek (fp, 1000, SEEK_SET), 0);
+    ExpectReadMatches (fp, data, 1000, 512);
+
+    _vfs->close (fp);
+}

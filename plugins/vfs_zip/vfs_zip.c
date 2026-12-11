@@ -619,6 +619,17 @@ vfs_zip_seek (DB_FILE *f, int64_t offset, int whence) {
 #ifdef HAVE_ZRAN
     if (zf->zran) {
         int rc = zran_seek (zf->zran, offset);
+        if (rc != 0) {
+            // libzip errors are sticky: retry once with a new zip_file, keeping the checkpoints
+            struct zip_file *raw_zf = zip_fopen_index (zf->z, zf->index, ZIP_FL_COMPRESSED);
+            if (raw_zf) {
+                zip_fclose (zf->zf);
+                zf->zf = zf->zran->raw_zf = raw_zf;
+                if (zran_restore (zf->zran, NULL) == 0) {
+                    rc = zran_seek (zf->zran, offset);
+                }
+            }
+        }
 #    if ENABLE_CACHE
         zf->buffer_pos = 0;
         zf->buffer_remaining = 0;
