@@ -119,7 +119,8 @@ typedef struct {
     float background_color[3];
     float grid_color[3];
 
-    gint64 last_draw_time;
+    // Measures the time between draws. GTimer is used since g_get_monotonic_time requires glib 2.28, and GTK2 builds may be older.
+    GTimer *frame_timer;
     int cool_down;
 
     gboolean updating_menu; // suppress menu event handlers
@@ -433,6 +434,11 @@ w_spectrogram_destroy (ddb_gtkui_widget_t *widget) {
         deadbeef->mutex_free (w->mutex);
         w->mutex = 0;
     }
+
+    if (w->frame_timer != NULL) {
+        g_timer_destroy (w->frame_timer);
+        w->frame_timer = NULL;
+    }
 }
 
 static gboolean
@@ -578,9 +584,8 @@ _spectrogram_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
 
     _history_resize (w, image_width, image_height);
 
-    gint64 now = g_get_monotonic_time ();
-    double dt = w->last_draw_time > 0 ? (now - w->last_draw_time) / 1000000.0 : 1 / 30.0;
-    w->last_draw_time = now;
+    double dt = g_timer_elapsed (w->frame_timer, NULL);
+    g_timer_start (w->frame_timer);
     if (dt > MAX_FRAME_DURATION) {
         dt = MAX_FRAME_DURATION;
     }
@@ -1133,6 +1138,7 @@ w_spectrogram_create (void) {
     w->spectrogram.max_of_stereo_data = 1;
 
     w->mutex = deadbeef->mutex_create ();
+    w->frame_timer = g_timer_new ();
 
     _spectrogram_update_listening (w);
     return (ddb_gtkui_widget_t *)w;
