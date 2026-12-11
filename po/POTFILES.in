@@ -52,6 +52,7 @@ plugins/gtkui/widgets/w_hvbox.c
 plugins/gtkui/widgets/w_playlist.c
 plugins/gtkui/widgets/w_scope.c
 plugins/gtkui/widgets/w_spectrogram.c
+plugins/gtkui/widgets/w_vectorscope.c
 plugins/gtkui/widgets/w_spectrum.c
 plugins/gtkui/widgets/w_splitter.c
 plugins/gtkui/widgets/w_tabs.c

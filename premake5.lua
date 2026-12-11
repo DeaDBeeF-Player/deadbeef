@@ -892,6 +892,7 @@ project "ddb_gui_GTK2"
     "shared/analyzer/analyzer.c",
     "shared/scope/scope.c",
     "shared/spectrogram/spectrogram.c",
+    "shared/vectorscope/vectorscope.c",
     "src/utf8.c"
   }
   excludes {
@@ -926,6 +927,7 @@ project "ddb_gui_GTK3"
     "shared/analyzer/analyzer.c",
     "shared/scope/scope.c",
     "shared/spectrogram/spectrogram.c",
+    "shared/vectorscope/vectorscope.c",
     "src/utf8.c"
   }
   includedirs {
