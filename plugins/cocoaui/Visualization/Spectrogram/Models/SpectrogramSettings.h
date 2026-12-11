@@ -46,6 +46,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic) BOOL logarithmicScale;
 
+/// Set all the settings to their default values
+- (void)resetToDefaults;
+
 @end
 
 NS_ASSUME_NONNULL_END

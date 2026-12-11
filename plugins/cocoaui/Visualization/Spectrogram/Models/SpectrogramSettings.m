@@ -47,15 +47,19 @@
         return nil;
     }
 
-    _palette = DDB_SPECTROGRAM_PALETTE_MAGMA;
-    _scrollSpeed = 100;
-    _dbLowerBound = -80;
-    _dbUpperBound = 0;
-    _minFrequency = 20;
-    _maxFrequency = 22000;
-    _logarithmicScale = YES;
+    [self resetToDefaults];
 
     return self;
+}
+
+- (void)resetToDefaults {
+    self.palette = DDB_SPECTROGRAM_PALETTE_MAGMA;
+    self.scrollSpeed = 100;
+    self.dbLowerBound = -80;
+    self.dbUpperBound = 0;
+    self.minFrequency = 20;
+    self.maxFrequency = 22000;
+    self.logarithmicScale = YES;
 }
 
 @end

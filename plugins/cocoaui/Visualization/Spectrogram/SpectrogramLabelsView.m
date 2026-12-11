@@ -128,7 +128,7 @@ static const int kLegendGradientColorCount = 32;
     if (range <= 0) {
         return;
     }
-    int step = range > 60 ? 20 : 10;
+    const int step = 10;
 
     // multiples of the step within the range
     int first = (int)ceil ((double)lower / step) * step;

@@ -102,6 +102,10 @@ static const CGFloat kPadding = 16;
 
     NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
     doneButton.keyEquivalent = @"\r";
+    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
+    NSStackView *buttonsRow = [NSStackView stackViewWithViews:@[resetButton, doneButton]];
+    buttonsRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    buttonsRow.spacing = 8;
 
     NSGridView *grid = [NSGridView gridViewWithViews:@[
         @[[self labelWithString:@"Palette:"], self.paletteButton],
@@ -109,14 +113,14 @@ static const CGFloat kPadding = 16;
         @[[self labelWithString:@"Scroll speed:"], scrollSpeedRow],
         @[[self labelWithString:@"Frequency range:"], [self rangeRowWithFirst:self.minFrequencyField second:self.maxFrequencyField unit:@"Hz"]],
         @[[self labelWithString:@"Level range:"], [self rangeRowWithFirst:self.dbLowerBoundField second:self.dbUpperBoundField unit:@"dB"]],
-        @[NSGridCell.emptyContentView, doneButton],
+        @[NSGridCell.emptyContentView, buttonsRow],
     ]];
     grid.rowSpacing = 10;
     grid.columnSpacing = 8;
     grid.translatesAutoresizingMaskIntoConstraints = NO;
     [grid columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
     [grid columnAtIndex:1].xPlacement = NSGridCellPlacementLeading;
-    [grid cellForView:doneButton].xPlacement = NSGridCellPlacementTrailing;
+    [grid cellForView:buttonsRow].xPlacement = NSGridCellPlacementTrailing;
 
     NSView *container = [NSView new];
     [container addSubview:grid];
@@ -208,6 +212,13 @@ static const CGFloat kPadding = 16;
         self.settings.dbUpperBound = upper;
     }
     [self updateDbFields];
+}
+
+- (IBAction)resetButtonAction:(id)sender {
+    // drop the edit in progress, so that it doesn't overwrite the defaults
+    [self.view.window makeFirstResponder:nil];
+    [self.settings resetToDefaults];
+    [self updateFromSettings];
 }
 
 - (IBAction)doneButtonAction:(id)sender {
