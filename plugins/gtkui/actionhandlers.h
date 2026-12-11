@@ -146,6 +146,17 @@ action_save_playlist_handler_cb (void *data);
 int
 action_save_playlist_handler (DB_plugin_action_t *act, ddb_action_context_t ctx);
 
+// Before a tab is closed, offers to save it if that would lose tracks: its tracks changed since it was loaded or
+// saved, or it has tracks but no file. Returns 0 if the tab can be closed, -1 to keep it open.
+int
+gtkui_confirm_close_playlist (ddb_playlist_t *plt);
+
+gboolean
+action_save_playlist_as_handler_cb (void *data);
+
+int
+action_save_playlist_as_handler (DB_plugin_action_t *act, ddb_action_context_t ctx);
+
 gboolean
 action_toggle_menu_handler_cb (void *data);
 

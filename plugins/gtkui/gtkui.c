@@ -645,26 +645,13 @@ gtkui_remove_playlist (ddb_playlist_t *plt) {
         return -1;
     }
 
-    char title[500];
-    if (deadbeef->plt_get_first (plt, PL_MAIN) != NULL) {
-        // playlist not empty, confirm first.
-        deadbeef->plt_get_title (plt, title, sizeof (title));
-        GtkWidget *dlg = gtk_message_dialog_new (
-            GTK_WINDOW (mainwin),
-            GTK_DIALOG_MODAL,
-            GTK_MESSAGE_WARNING,
-            GTK_BUTTONS_YES_NO,
-            _ ("Removing playlist"));
-        gtk_message_dialog_format_secondary_text (
-            GTK_MESSAGE_DIALOG (dlg),
-            _ ("Do you really want to remove the playlist '%s'?"),
-            title);
-        gtk_window_set_title (GTK_WINDOW (dlg), _ ("Warning"));
-        int response = gtk_dialog_run (GTK_DIALOG (dlg));
-        gtk_widget_destroy (dlg);
-        if (response != GTK_RESPONSE_YES) {
-            return -1;
-        }
+    if (gtkui_confirm_close_playlist (plt) == -1) {
+        return -1;
+    }
+    // the tabs may have changed while the dialog was open
+    plt_idx = deadbeef->plt_get_idx (plt);
+    if (plt_idx == -1) {
+        return -1;
     }
 
     deadbeef->plt_remove (plt_idx);
@@ -788,6 +775,11 @@ outputchanged_cb (gpointer nothing) {
 
 void
 save_playlist_as (void) {
+    gdk_threads_add_idle (action_save_playlist_as_handler_cb, NULL);
+}
+
+void
+on_playlist_save_activate (GtkMenuItem *menuitem, gpointer user_data) {
     gdk_threads_add_idle (action_save_playlist_handler_cb, NULL);
 }
 
@@ -2158,11 +2150,17 @@ static DB_plugin_action_t action_remove_from_playlist = { .title = "Edit/Remove 
                                                           .callback2 = action_remove_from_playlist_handler,
                                                           .next = &action_crop_selected };
 
+static DB_plugin_action_t action_save_playlist_as = { .title = "File/Save Playlist As",
+                                                      .name = "save_playlist_as",
+                                                      .flags = DB_ACTION_COMMON,
+                                                      .callback2 = action_save_playlist_as_handler,
+                                                      .next = &action_remove_from_playlist };
+
 static DB_plugin_action_t action_save_playlist = { .title = "File/Save Playlist",
                                                    .name = "save_playlist",
                                                    .flags = DB_ACTION_COMMON,
                                                    .callback2 = action_save_playlist_handler,
-                                                   .next = &action_remove_from_playlist };
+                                                   .next = &action_save_playlist_as };
 
 static DB_plugin_action_t action_load_playlist = { .title = "File/Load Playlist",
                                                    .name = "load_playlist",
