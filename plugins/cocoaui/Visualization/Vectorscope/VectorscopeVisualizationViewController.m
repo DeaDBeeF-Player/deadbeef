@@ -151,6 +151,17 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     NSMenu *menu = [NSMenu new];
     NSMenuItem *modeMenuItem = [menu addItemWithTitle:@"Mode" action:nil keyEquivalent:@""];
     NSMenuItem *gainMenuItem = [menu addItemWithTitle:@"Gain" action:nil keyEquivalent:@""];
+    NSMenuItem *lineWidthMenuItem = [menu addItemWithTitle:@"Line Width" action:nil keyEquivalent:@""];
+
+    lineWidthMenuItem.submenu = [NSMenu new];
+    NSMenuItem *autoItem = [lineWidthMenuItem.submenu addItemWithTitle:@"Auto" action:@selector(setLineWidth:) keyEquivalent:@""];
+    autoItem.tag = 0;
+    for (int px = 1; px <= 2; px++) {
+        NSMenuItem *item = [lineWidthMenuItem.submenu addItemWithTitle:[NSString stringWithFormat:@"%d px", px]
+                                                                action:@selector(setLineWidth:)
+                                                         keyEquivalent:@""];
+        item.tag = px;
+    }
 
     modeMenuItem.submenu = [NSMenu new];
     for (int mode = DDB_VECTORSCOPE_LISSAJOUS; mode <= DDB_VECTORSCOPE_GONIOMETER; mode++) {
@@ -268,6 +279,10 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     self.settings.gain = kGains[sender.tag];
 }
 
+- (void)setLineWidth:(NSMenuItem *)sender {
+    self.settings.lineWidth = (int)sender.tag;
+}
+
 - (void)togglePersistence:(NSMenuItem *)sender {
     self.settings.persistence = !self.settings.persistence;
 }
@@ -306,6 +321,9 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     else if (menuItem.action == @selector(setGain:)) {
         on = self.settings.gain == kGains[menuItem.tag];
     }
+    else if (menuItem.action == @selector(setLineWidth:)) {
+        on = self.settings.lineWidth == menuItem.tag;
+    }
     else if (menuItem.action == @selector(togglePersistence:)) {
         on = self.settings.persistence;
     }
@@ -343,7 +361,7 @@ vec4color (NSColor *color) {
         .traceColor = vec4color (settings != nil ? settings.traceColor : VisualizationSettingsUtil.shared.baseColor),
         .backgroundColor = vec4color (settings != nil ? settings.backgroundColor : VisualizationSettingsUtil.shared.backgroundColor),
         .gridColor = vec4color ([NSColor.whiteColor colorWithAlphaComponent:0.15]),
-        .lineWidth = (float)(1.5 * scale),
+        .lineWidth = settings.lineWidth > 0 ? (float)settings.lineWidth : (float)scale,
         .intensity = settings.persistence ? 0.85f : 1.f,
         .fade = _pendingFade,
         .gridLineWidth = (float)scale,

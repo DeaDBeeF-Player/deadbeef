@@ -53,6 +53,7 @@ static NSString * const kModeNames[] = {
         @"gain",
         @"persistence",
         @"persistenceTime",
+        @"lineWidth",
         @"showGraticule",
         @"showCorrelation",
         @"useCustomTraceColor",
@@ -114,6 +115,7 @@ static NSString * const kModeNames[] = {
     d[@"gain"] = @(self.settings.gain);
     d[@"persistence"] = @(self.settings.persistence);
     d[@"persistenceTime"] = @(self.settings.persistenceTime);
+    d[@"lineWidth"] = @(self.settings.lineWidth);
     d[@"showGraticule"] = @(self.settings.showGraticule);
     d[@"showCorrelation"] = @(self.settings.showCorrelation);
     d[@"useCustomTraceColor"] = @(self.settings.useCustomTraceColor);
@@ -157,6 +159,11 @@ static NSString * const kModeNames[] = {
     NSNumber *persistenceTime = dictionary[@"persistenceTime"];
     if ([persistenceTime isKindOfClass:NSNumber.class] && persistenceTime.intValue >= 10 && persistenceTime.intValue <= 5000) {
         self.settings.persistenceTime = persistenceTime.intValue;
+    }
+
+    NSNumber *lineWidth = dictionary[@"lineWidth"];
+    if ([lineWidth isKindOfClass:NSNumber.class] && lineWidth.intValue >= 0 && lineWidth.intValue <= 8) {
+        self.settings.lineWidth = lineWidth.intValue;
     }
 
     NSNumber *showGraticule = dictionary[@"showGraticule"];

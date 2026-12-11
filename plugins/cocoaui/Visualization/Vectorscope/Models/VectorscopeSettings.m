@@ -52,6 +52,7 @@
     self.gain = 1;
     self.persistence = YES;
     self.persistenceTime = 300;
+    self.lineWidth = 0;
     self.showGraticule = YES;
     self.showCorrelation = YES;
     self.useCustomTraceColor = NO;

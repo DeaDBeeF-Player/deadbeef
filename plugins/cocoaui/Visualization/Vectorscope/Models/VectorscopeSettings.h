@@ -41,6 +41,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Time for the afterglow to fade by about 2/3, ms
 @property (nonatomic) int persistenceTime;
 
+/// Width of the trace in backing pixels. 0 is Auto: 1 point, i.e. 2 pixels on a Retina display.
+@property (nonatomic) int lineWidth;
+
 @property (nonatomic) BOOL showGraticule;
 @property (nonatomic) BOOL showCorrelation;
 

@@ -28,6 +28,7 @@ static const float kMinGain = 0.25f;
 static const float kMaxGain = 8.f;
 static const int kMinPersistenceTime = 50;
 static const int kMaxPersistenceTime = 2000;
+static const int kMaxLineWidth = 8;
 static const CGFloat kPadding = 16;
 
 @interface VectorscopePreferencesViewController ()
@@ -38,6 +39,8 @@ static const CGFloat kPadding = 16;
 @property (nonatomic) NSButton *persistenceButton;
 @property (nonatomic) NSSlider *persistenceTimeSlider;
 @property (nonatomic) NSTextField *persistenceTimeLabel;
+@property (nonatomic) NSSlider *lineWidthSlider;
+@property (nonatomic) NSTextField *lineWidthLabel;
 @property (nonatomic) NSButton *showGraticuleButton;
 @property (nonatomic) NSButton *showCorrelationButton;
 @property (nonatomic) NSButton *useCustomTraceColorButton;
@@ -96,6 +99,14 @@ static const CGFloat kPadding = 16;
     self.persistenceTimeLabel = [NSTextField labelWithString:@""];
     [self.persistenceTimeLabel.widthAnchor constraintEqualToConstant:70].active = YES;
 
+    // 0 is Auto, the rest is the width in pixels
+    self.lineWidthSlider = [NSSlider sliderWithValue:0 minValue:0 maxValue:kMaxLineWidth target:self action:@selector(lineWidthAction:)];
+    self.lineWidthSlider.numberOfTickMarks = kMaxLineWidth + 1;
+    self.lineWidthSlider.allowsTickMarkValuesOnly = YES;
+    [self.lineWidthSlider.widthAnchor constraintEqualToConstant:120].active = YES;
+    self.lineWidthLabel = [NSTextField labelWithString:@""];
+    [self.lineWidthLabel.widthAnchor constraintEqualToConstant:90].active = YES;
+
     self.showGraticuleButton = [NSButton checkboxWithTitle:@"Graticule" target:self action:@selector(showGraticuleAction:)];
     self.showCorrelationButton = [NSButton checkboxWithTitle:@"Correlation meter" target:self action:@selector(showCorrelationAction:)];
 
@@ -115,6 +126,7 @@ static const CGFloat kPadding = 16;
         @[[self labelWithString:@"Gain:"], [self rowWithViews:@[self.gainSlider, self.gainLabel] spacing:6]],
         @[[self labelWithString:@"Persistence:"], self.persistenceButton],
         @[[self labelWithString:@"Persistence time:"], [self rowWithViews:@[self.persistenceTimeSlider, self.persistenceTimeLabel] spacing:6]],
+        @[[self labelWithString:@"Line width:"], [self rowWithViews:@[self.lineWidthSlider, self.lineWidthLabel] spacing:6]],
         @[[self labelWithString:@"Show:"], [self rowWithViews:@[self.showGraticuleButton, self.showCorrelationButton] spacing:12]],
         @[[self labelWithString:@"Trace color:"], [self rowWithViews:@[self.useCustomTraceColorButton, self.customTraceColorWell] spacing:8]],
         @[[self labelWithString:@"Background color:"], [self rowWithViews:@[self.useCustomBackgroundColorButton, self.customBackgroundColorWell] spacing:8]],
@@ -167,6 +179,8 @@ static const CGFloat kPadding = 16;
     self.persistenceButton.state = self.settings.persistence ? NSControlStateValueOn : NSControlStateValueOff;
     self.persistenceTimeSlider.intValue = self.settings.persistenceTime;
     [self updatePersistenceControls];
+    self.lineWidthSlider.intValue = self.settings.lineWidth;
+    [self updateLineWidthLabel];
     self.showGraticuleButton.state = self.settings.showGraticule ? NSControlStateValueOn : NSControlStateValueOff;
     self.showCorrelationButton.state = self.settings.showCorrelation ? NSControlStateValueOn : NSControlStateValueOff;
     [self updateColorControls];
@@ -174,6 +188,17 @@ static const CGFloat kPadding = 16;
 
 - (void)updateGainLabel {
     self.gainLabel.stringValue = [NSString stringWithFormat:@"%.2gx", self.settings.gain];
+}
+
+- (void)updateLineWidthLabel {
+    if (self.settings.lineWidth > 0) {
+        self.lineWidthLabel.stringValue = [NSString stringWithFormat:@"%d px", self.settings.lineWidth];
+        return;
+    }
+
+    // Auto is 1 point: show what it comes to on this display
+    CGFloat scale = self.view.window.backingScaleFactor > 0 ? self.view.window.backingScaleFactor : NSScreen.mainScreen.backingScaleFactor;
+    self.lineWidthLabel.stringValue = [NSString stringWithFormat:@"Auto (%d px)", (int)lround (scale)];
 }
 
 - (void)updatePersistenceControls {
@@ -212,6 +237,11 @@ static const CGFloat kPadding = 16;
 - (IBAction)persistenceTimeAction:(NSSlider *)sender {
     self.settings.persistenceTime = sender.intValue;
     [self updatePersistenceControls];
+}
+
+- (IBAction)lineWidthAction:(NSSlider *)sender {
+    self.settings.lineWidth = sender.intValue;
+    [self updateLineWidthLabel];
 }
 
 - (IBAction)showGraticuleAction:(NSButton *)sender {
