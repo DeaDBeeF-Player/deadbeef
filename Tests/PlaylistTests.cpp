@@ -57,6 +57,29 @@ TEST(PlaylistTests, test_SearchFor2ndValueInMultiValueItems_FindsTheItem) {
     plt_unref (plt);
 }
 
+TEST(PlaylistTests, test_CopyItemsToNonCurrentPlaylist_AppendsToTargetPlaylist) {
+    playlist_t *from = plt_alloc("from");
+    playlist_t *to = plt_alloc("to");
+
+    playItem_t *it = pl_item_alloc();
+    plt_insert_item(from, NULL, it);
+    playItem_t *existing = pl_item_alloc();
+    plt_insert_item(to, NULL, existing);
+
+    uint32_t indices[] = {0};
+    plt_copy_items(to, PL_MAIN, from, NULL, indices, 1);
+
+    EXPECT_EQ(plt_get_item_count(from, PL_MAIN), 1);
+    EXPECT_EQ(plt_get_item_count(to, PL_MAIN), 2);
+    EXPECT_EQ(to->head[PL_MAIN], existing);
+    EXPECT_NE(to->tail[PL_MAIN], existing);
+
+    pl_item_unref(it);
+    pl_item_unref(existing);
+    plt_unref (from);
+    plt_unref (to);
+}
+
 TEST(PlaylistTests, test_PlaylistSort) {
     messagepump_init();
 
