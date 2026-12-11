@@ -62,7 +62,6 @@
 #include "artwork_internal.h"
 #include "cache.h"
 #include "coverinfo.h"
-#include "lastfm.h"
 #include "musicbrainz.h"
 #include "mp4tagutil.h"
 #include <deadbeef/strdupa.h>
@@ -140,7 +139,6 @@ static char *save_to_music_folders_filename;
 static int artwork_enable_embedded;
 static int artwork_enable_local;
 #ifdef USE_VFS_CURL
-static int artwork_enable_lfm;
 #    if ENABLE_MUSICBRAINZ
 static int artwork_enable_mb;
 #    endif
@@ -910,15 +908,6 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
     if (!cache_path) {
         return -1;
     }
-    if (artwork_enable_lfm) {
-        if (!fetch_from_lastfm (cover->priv->artist, cover->priv->album, cache_path)) {
-            cover->image_filename = strdup (cache_path);
-            return 1;
-        }
-        if (errno == ECONNABORTED) {
-            return -1;
-        }
-    }
 #    if ENABLE_MUSICBRAINZ
     // Albumart.org and Musicbrainz have either changed their APIs, or are broken in general -- therefore disabled.
     if (artwork_enable_mb) {
@@ -1343,7 +1332,6 @@ process_query (ddb_cover_info_t *cover) {
     if (!artwork_enable_local
         && !artwork_enable_embedded
 #ifdef USE_VFS_CURL
-        && !artwork_enable_lfm
         && !artwork_enable_wos
 #    if ENABLE_MUSICBRAINZ
         && !artwork_enable_mb
@@ -1407,7 +1395,7 @@ process_query (ddb_cover_info_t *cover) {
 
 #ifdef USE_VFS_CURL
     // Don't do anything if all web lookups are off
-    if (!artwork_enable_wos && !artwork_enable_lfm
+    if (!artwork_enable_wos
 #    if ENABLE_MUSICBRAINZ
         && !artwork_enable_mb
 #    endif
@@ -2181,7 +2169,6 @@ _get_fetcher_preferences (void) {
     }
     deadbeef->conf_unlock ();
 #ifdef USE_VFS_CURL
-    artwork_enable_lfm = deadbeef->conf_get_int ("artwork.enable_lastfm", 0);
 #    if ENABLE_MUSICBRAINZ
     artwork_enable_mb = deadbeef->conf_get_int ("artwork.enable_musicbrainz", 0);
 #    endif
@@ -2238,7 +2225,6 @@ artwork_configchanged (void) {
         char *old_artwork_filemask = strdup (artwork_filemask ? artwork_filemask : "");
         char *old_artwork_folders = strdup (artwork_folders ? artwork_folders : "");
 #ifdef USE_VFS_CURL
-        int old_artwork_enable_lfm = artwork_enable_lfm;
 #    if ENABLE_MUSICBRAINZ
         int old_artwork_enable_mb = artwork_enable_mb;
 #    endif
@@ -2263,7 +2249,6 @@ artwork_configchanged (void) {
 
         if (old_artwork_enable_embedded != artwork_enable_embedded || old_artwork_enable_local != artwork_enable_local
 #ifdef USE_VFS_CURL
-            || old_artwork_enable_lfm != artwork_enable_lfm
 #    if ENABLE_MUSICBRAINZ
             || old_artwork_enable_mb != artwork_enable_mb
 #    endif
@@ -2462,7 +2447,6 @@ static const char settings_dlg[] =
     "property \"Fetch from embedded tags\" checkbox artwork.enable_embedded 1;\n"
     "property \"Fetch from local folder\" checkbox artwork.enable_localfolder 1;\n"
 #ifdef USE_VFS_CURL
-    "property \"Fetch from Last.fm\" checkbox artwork.enable_lastfm 0;\n"
 #    if ENABLE_MUSICBRAINZ
     "property \"Fetch from MusicBrainz\" checkbox artwork.enable_musicbrainz 0;\n"
 #    endif

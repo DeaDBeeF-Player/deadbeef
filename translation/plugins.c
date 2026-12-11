@@ -40,8 +40,6 @@ _("Fetch from embedded tags");
 // xgettext:no-c-format
 _("Fetch from local folder");
 // xgettext:no-c-format
-_("Fetch from Last.fm");
-// xgettext:no-c-format
 _("Fetch from MusicBrainz");
 // xgettext:no-c-format
 _("Fetch from Albumart.org");

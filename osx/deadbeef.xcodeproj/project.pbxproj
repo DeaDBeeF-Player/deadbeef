@@ -1137,8 +1137,6 @@
 		2D621FD31CD92CCA00EB6D22 /* cache.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FB11CD92CC500EB6D22 /* cache.h */; };
 		2D621FD41CD92CCA00EB6D22 /* escape.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FB31CD92CC500EB6D22 /* escape.c */; };
 		2D621FD51CD92CCA00EB6D22 /* escape.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FB41CD92CC500EB6D22 /* escape.h */; };
-		2D621FD71CD92CCA00EB6D22 /* lastfm.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FB71CD92CC500EB6D22 /* lastfm.c */; };
-		2D621FD81CD92CCA00EB6D22 /* lastfm.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FB81CD92CC500EB6D22 /* lastfm.h */; };
 		2D621FDD1CD92CCA00EB6D22 /* wos.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FC01CD92CC500EB6D22 /* wos.c */; };
 		2D621FDE1CD92CCA00EB6D22 /* wos.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FC11CD92CC500EB6D22 /* wos.h */; };
 		2D6220421CD9302200EB6D22 /* cderror.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FED1CD9302100EB6D22 /* cderror.h */; };
@@ -5808,8 +5806,6 @@
 		2D621FB11CD92CC500EB6D22 /* cache.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cache.h; sourceTree = "<group>"; };
 		2D621FB31CD92CC500EB6D22 /* escape.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = escape.c; sourceTree = "<group>"; };
 		2D621FB41CD92CC500EB6D22 /* escape.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = escape.h; sourceTree = "<group>"; };
-		2D621FB71CD92CC500EB6D22 /* lastfm.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = lastfm.c; sourceTree = "<group>"; };
-		2D621FB81CD92CC500EB6D22 /* lastfm.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = lastfm.h; sourceTree = "<group>"; };
 		2D621FBE1CD92CC500EB6D22 /* musicbrainz.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = musicbrainz.c; sourceTree = "<group>"; };
 		2D621FBF1CD92CC500EB6D22 /* musicbrainz.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = musicbrainz.h; sourceTree = "<group>"; };
 		2D621FC01CD92CC500EB6D22 /* wos.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = wos.c; sourceTree = "<group>"; };
@@ -9897,8 +9893,6 @@
 				2DAF900326A4533600C1CA25 /* coverinfo.c */,
 				2D621FB41CD92CC500EB6D22 /* escape.h */,
 				2D621FB31CD92CC500EB6D22 /* escape.c */,
-				2D621FB81CD92CC500EB6D22 /* lastfm.h */,
-				2D621FB71CD92CC500EB6D22 /* lastfm.c */,
 				2D621FBF1CD92CC500EB6D22 /* musicbrainz.h */,
 				2D621FBE1CD92CC500EB6D22 /* musicbrainz.c */,
 				2DA63F772DE862D3007B87B5 /* ogg_shared.h */,
@@ -13991,7 +13985,6 @@
 				2DAF900426A4533600C1CA25 /* coverinfo.h in Headers */,
 				2D621FD11CD92CCA00EB6D22 /* artwork_internal.h in Headers */,
 				2D621FCE1CD92CCA00EB6D22 /* artwork.h in Headers */,
-				2D621FD81CD92CCA00EB6D22 /* lastfm.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -17764,7 +17757,6 @@
 				2DA63F6E2DE8609E007B87B5 /* artwork_opus.c in Sources */,
 				2D621FCD1CD92CCA00EB6D22 /* artwork.c in Sources */,
 				2DAF900526A4533600C1CA25 /* coverinfo.c in Sources */,
-				2D621FD71CD92CCA00EB6D22 /* lastfm.c in Sources */,
 				2D92D31129B92F8000218F1D /* mp4tagutil.c in Sources */,
 				2DF489A830C1FC4700955F39 /* musicbrainz.c in Sources */,
 			);
