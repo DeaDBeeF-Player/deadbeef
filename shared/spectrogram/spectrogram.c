@@ -22,7 +22,6 @@
 */
 
 #include "spectrogram.h"
-#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -138,7 +137,7 @@ ddb_spectrogram_tick (ddb_spectrogram_t *spectrogram, float dt) {
         return 0; // avoid ticks until the next data update
     }
 
-    spectrogram->exp_lower_bound = powf (10, spectrogram->db_lower_bound / 20.f) + FLT_EPSILON;
+    spectrogram->exp_lower_bound = powf (10, spectrogram->db_lower_bound / 20.f);
 
     float db_range = spectrogram->db_upper_bound - spectrogram->db_lower_bound;
     if (db_range < 1) {
@@ -159,16 +158,15 @@ ddb_spectrogram_tick (ddb_spectrogram_t *spectrogram, float dt) {
                 }
             }
 
-            if (magnitude < spectrogram->exp_lower_bound) {
-                magnitude = spectrogram->exp_lower_bound;
-            }
-
-            float value = (20 * log10f (magnitude) - spectrogram->db_lower_bound) / db_range;
-            if (value < 0) {
-                value = 0;
-            }
-            else if (value > 1) {
-                value = 1;
+            float value = 0;
+            if (magnitude > spectrogram->exp_lower_bound) {
+                value = (20 * log10f (magnitude) - spectrogram->db_lower_bound) / db_range;
+                if (value < 0) {
+                    value = 0;
+                }
+                else if (value > 1) {
+                    value = 1;
+                }
             }
 
             if (ch == 0 || value > spectrogram->column[i]) {
