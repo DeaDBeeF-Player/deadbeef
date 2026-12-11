@@ -2086,6 +2086,19 @@ length_to_uint8 (size_t len) {
     return (uint8_t)min (0xff, len);
 }
 
+// Embedded pictures are loaded from the files when needed, and don't belong in the playlist.
+// Older versions have saved them, so they're ignored on load too.
+static int
+_is_picture_meta (const char *key) {
+    return !strcasecmp (key, "METADATA_BLOCK_PICTURE");
+}
+
+static int
+_should_save_meta (const DB_metaInfo_t *m) {
+    // reserved names are not saved
+    return m->key[0] != '_' && m->key[0] != '!' && !_is_picture_meta (m->key);
+}
+
 static int
 _plt_save_to_buffered_writer (
     playlist_t *plt,
@@ -2195,8 +2208,8 @@ _plt_save_to_buffered_writer (
         int16_t nm = 0;
         DB_metaInfo_t *m;
         for (m = it->meta; m; m = m->next) {
-            if (m->key[0] == '_' || m->key[0] == '!') {
-                continue; // skip reserved names
+            if (!_should_save_meta (m)) {
+                continue;
             }
             nm++;
         }
@@ -2204,8 +2217,8 @@ _plt_save_to_buffered_writer (
             goto save_fail;
         }
         for (m = it->meta; m; m = m->next) {
-            if (m->key[0] == '_' || m->key[0] == '!') {
-                continue; // skip reserved names
+            if (!_should_save_meta (m)) {
+                continue;
             }
 
             l = length_to_uint16 (strlen (m->key));
@@ -2694,7 +2707,7 @@ _plt_load_from_file (playlist_t *plt, const char *fname, ddb_file_handle_t *fp, 
                         }
                     }
                 }
-                else {
+                else if (!_is_picture_meta (key)) {
                     pl_add_meta_full (it, key, value, l + 1);
                 }
             }

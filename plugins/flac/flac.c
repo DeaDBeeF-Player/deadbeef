@@ -85,6 +85,12 @@ static void
 cflac_add_metadata (DB_playItem_t *it, const char *s, int length);
 
 static int
+_is_picture_comment (const char *s, int length) {
+    static const char prefix[] = "METADATA_BLOCK_PICTURE=";
+    return length >= (int)sizeof (prefix) - 1 && !strncasecmp (s, prefix, sizeof (prefix) - 1);
+}
+
+static int
 _update_metadata(ddb_playItem_t *it, FLAC__Metadata_Chain *chain);
 
 static FLAC__IOCallbacks iocb;
@@ -724,6 +730,11 @@ add_disc_meta (DB_playItem_t *it, char *disc) {
 
 static void
 cflac_add_metadata (DB_playItem_t *it, const char *s, int length) {
+    // pictures are loaded from the file by the artwork plugin when needed
+    if (_is_picture_comment (s, length)) {
+        return;
+    }
+
     int m;
     for (m = 0; metainfo[m]; m += 2) {
         size_t l = strlen (metainfo[m]);
@@ -1250,7 +1261,8 @@ cflac_write_metadata (DB_playItem_t *it) {
 
         for (int i = 0; i < vc_comments; i++) {
             const FLAC__StreamMetadata_VorbisComment_Entry *c = &vc->comments[i];
-            if (c->length > 0) {
+            // keep the pictures: they're not in the item metadata, so can't be written back
+            if (c->length > 0 && !_is_picture_comment ((const char *)c->entry, c->length)) {
                 FLAC__metadata_object_vorbiscomment_delete_comment (data, i);
                 vc_comments--;
                 i--;

@@ -164,6 +164,11 @@ update_vorbis_comments (DB_playItem_t *it, OggOpusFile *opusfile, const int trac
     deadbeef->pl_delete_all_meta (it);
 
     for (int i = 0; i < vc->comments; i++) {
+        // pictures are loaded from the file by the artwork plugin when needed
+        if (!strncasecmp (vc->user_comments[i], ALBUM_ART_KEY "=", sizeof (ALBUM_ART_KEY))) {
+            continue;
+        }
+
         char *tag = strdup(vc->user_comments[i]);
         char *value;
         if (tag && (value = strchr(tag, '='))
@@ -171,8 +176,8 @@ update_vorbis_comments (DB_playItem_t *it, OggOpusFile *opusfile, const int trac
             && strlen (value) < 4000
 #endif
             ) {
-            // skip the ignored RG fields, and the picture
-            if (_is_replaygain_tag (it, tag) || !strcasecmp (tag, "METADATA_BLOCK_PICTURE")) {
+            // skip the ignored RG fields
+            if (_is_replaygain_tag (it, tag)) {
                 free (tag);
                 continue;
             }

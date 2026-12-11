@@ -400,6 +400,56 @@ TEST (PlaylistTests, test_LoadDBPLWithRelativepaths) {
     deadbeef->plt_unref (plt);
 }
 
+TEST (PlaylistTests, test_SaveAndLoadDBPL_ItemWithEmbeddedPicture_PictureIsNotSaved) {
+    playlist_t *plt = plt_alloc ("test");
+    playItem_t *it = pl_item_alloc_init ("file.opus", "opus");
+    pl_add_meta (it, "title", "value");
+    pl_add_meta (it, "metadata_block_picture", "picturedata");
+    plt_insert_item (plt, NULL, it);
+
+    uint8_t *buffer = NULL;
+    ssize_t size = plt_save_to_buffer (plt, &buffer);
+    ASSERT_GT (size, 0);
+    std::string saved ((const char *)buffer, size);
+    EXPECT_EQ (saved.find ("picturedata"), std::string::npos);
+
+    playlist_t *loaded = plt_alloc ("loaded");
+    EXPECT_EQ (plt_load_from_buffer (loaded, buffer, size), 0);
+    ASSERT_TRUE (loaded->head[PL_MAIN] != NULL);
+    EXPECT_STREQ (pl_find_meta (loaded->head[PL_MAIN], "title"), "value");
+
+    free (buffer);
+    pl_item_unref (it);
+    plt_unref (loaded);
+    plt_unref (plt);
+}
+
+TEST (PlaylistTests, test_LoadDBPL_SavedWithEmbeddedPicture_PictureIsIgnored) {
+    playlist_t *plt = plt_alloc ("test");
+    playItem_t *it = pl_item_alloc_init ("file.opus", "opus");
+    // a placeholder of the same length, because the picture itself can't be saved
+    pl_add_meta (it, "xetadata_block_picture", "picturedata");
+    plt_insert_item (plt, NULL, it);
+
+    uint8_t *buffer = NULL;
+    ssize_t size = plt_save_to_buffer (plt, &buffer);
+    ASSERT_GT (size, 0);
+    std::string saved ((const char *)buffer, size);
+    size_t offset = saved.find ("xetadata_block_picture");
+    ASSERT_NE (offset, std::string::npos);
+    buffer[offset] = 'm';
+
+    playlist_t *loaded = plt_alloc ("loaded");
+    EXPECT_EQ (plt_load_from_buffer (loaded, buffer, size), 0);
+    ASSERT_TRUE (loaded->head[PL_MAIN] != NULL);
+    EXPECT_EQ (pl_find_meta (loaded->head[PL_MAIN], "metadata_block_picture"), nullptr);
+
+    free (buffer);
+    pl_item_unref (it);
+    plt_unref (loaded);
+    plt_unref (plt);
+}
+
 #pragma mark - IsRelativePathPosix
 
 TEST(PlaylistTests, test_IsRelativePathPosix_AbsolutePath_False) {

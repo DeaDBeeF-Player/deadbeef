@@ -129,6 +129,11 @@ update_vorbis_comments (DB_playItem_t *it, OggVorbis_File *vorbis_file, const in
 
     deadbeef->pl_delete_all_meta (it);
     for (int i = 0; i < vc->comments; i++) {
+        // pictures are loaded from the file by the artwork plugin when needed
+        if (!strncasecmp (vc->user_comments[i], ALBUM_ART_KEY "=", sizeof (ALBUM_ART_KEY))) {
+            continue;
+        }
+
         char *tag = strdup(vc->user_comments[i]);
         char *value;
         if (tag && (value = strchr(tag, '='))
@@ -141,7 +146,6 @@ update_vorbis_comments (DB_playItem_t *it, OggVorbis_File *vorbis_file, const in
                 !replaygain_tag(it, DDB_REPLAYGAIN_ALBUMPEAK, tag, value) &&
                 !replaygain_tag(it, DDB_REPLAYGAIN_TRACKGAIN, tag, value) &&
                 !replaygain_tag(it, DDB_REPLAYGAIN_TRACKPEAK, tag, value)
-                && strcasecmp (tag, "METADATA_BLOCK_PICTURE")
                 && *value) {
                     deadbeef->pl_append_meta(it, oggedit_map_tag(tag, "tag2meta"), value);
             }
