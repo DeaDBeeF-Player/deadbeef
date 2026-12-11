@@ -908,6 +908,10 @@ web_lookups (const char *cache_path, ddb_cover_info_t *cover) {
     if (!cache_path) {
         return -1;
     }
+    // can't search without both tags
+    if (!cover->priv->artist[0] || !cover->priv->album[0]) {
+        return -1;
+    }
 #    if ENABLE_MUSICBRAINZ
     // Albumart.org and Musicbrainz have either changed their APIs, or are broken in general -- therefore disabled.
     if (artwork_enable_mb) {
@@ -1415,15 +1419,17 @@ process_query (ddb_cover_info_t *cover) {
     // don't attempt to load AY covers from regular music services
     if (artwork_enable_wos && strlen (cover->priv->filepath) > 3 &&
         !strcasecmp (cover->priv->filepath + strlen (cover->priv->filepath) - 3, ".ay")) {
-        if (!fetch_from_wos (
-                cover->priv->title,
-                simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path)) {
-            cover->image_filename =
-                strdup (simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            res = 1;
-        }
-        if (errno == ECONNABORTED) {
-            res = -1;
+        if (cover->priv->title[0]) {
+            if (!fetch_from_wos (
+                    cover->priv->title,
+                    simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path)) {
+                cover->image_filename =
+                    strdup (simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
+                res = 1;
+            }
+            if (errno == ECONNABORTED) {
+                res = -1;
+            }
         }
     }
     else {
@@ -1477,7 +1483,10 @@ process_query (ddb_cover_info_t *cover) {
         return;
     }
     else {
-        trace ("artwork: failed to download cover art for artist \"%s\", album \"%s\"\n", cover->priv->artist, cover->priv->album);
+        // nothing was attempted if the tags are empty
+        if (cover->priv->artist[0] && cover->priv->album[0]) {
+            trace ("artwork: failed to download cover art for artist \"%s\", album \"%s\"\n", cover->priv->artist, cover->priv->album);
+        }
         unlink (cover->priv->track_cache_path);
         unlink (cover->priv->album_cache_path);
         _touch (cover->priv->album_cache_path);
