@@ -18,21 +18,26 @@ case "$BUILD_OS_NAME" in
     linux)
         ls -l .
         HOST_ARCH="$(uname -m)"
-        case "$HOST_ARCH" in
-            x86_64)
-                BUILD_ARCH="x86_64"
-                ;;
-            aarch64|arm64)
-                BUILD_ARCH="aarch64"
-                ;;
-            *)
-                echo "Unsupported architecture: $arch"
-                exit 1
-                ;;
-        esac
+        if [ -z "$BUILD_ARCH" ]; then
+            case "$HOST_ARCH" in
+                x86_64)
+                    BUILD_ARCH="x86_64"
+                    ;;
+                aarch64|arm64)
+                    BUILD_ARCH="aarch64"
+                    ;;
+                *)
+                    echo "Unsupported architecture: $HOST_ARCH"
+                    exit 1
+                    ;;
+            esac
+        fi
 #        echo "building for i686"
 #        ARCH=i686 ./scripts/static_build.sh
 #        ARCH=i686 ./scripts/portable_package_static.sh
+        if [[ "$HOST_ARCH" != "$BUILD_ARCH" && "$BUILD_ARCH" == "x86_64" ]]; then
+            export STRIP="x86_64-linux-gnu-strip"
+        fi
         echo "Building for $BUILD_ARCH"
         ARCH=$BUILD_ARCH ./scripts/static_build.sh $@
         ARCH=$BUILD_ARCH ./scripts/portable_package_static.sh $@

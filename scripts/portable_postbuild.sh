@@ -138,7 +138,7 @@ done
 if ! $DEBUG; then
 # strip
     if [ $OSTYPE != 'Darwin' ];then
-        strip --strip-unneeded $OUTDIR/deadbeef
-        for i in $PLUGDIR/*.so ; do strip --strip-unneeded $i ; done
+        ${STRIP:-strip} --strip-unneeded $OUTDIR/deadbeef
+        for i in $PLUGDIR/*.so ; do ${STRIP:-strip} --strip-unneeded $i ; done
     fi
 fi

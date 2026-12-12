@@ -37,10 +37,10 @@ rm -f $TEMPDIR/opt/deadbeef/lib/deadbeef/*.la
 find "$TEMPDIR/opt/deadbeef/lib/deadbeef" -type f -name '*.so.0.0.0' | while IFS= read -r i; do
     n="${i%.0.0.0}"
     mv "$i" "$n"
-    strip --strip-unneeded "$n"
+    ${STRIP:-strip} --strip-unneeded "$n"
 done
 
-strip --strip-unneeded $TEMPDIR/opt/deadbeef/bin/deadbeef
+${STRIP:-strip} --strip-unneeded $TEMPDIR/opt/deadbeef/bin/deadbeef
 
 rm -f $TEMPDIR/opt/deadbeef/lib/deadbeef/*.so.*
 rm -f $TEMPDIR/opt/deadbeef/lib/deadbeef/*.a

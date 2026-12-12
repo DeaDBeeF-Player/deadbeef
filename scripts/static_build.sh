@@ -34,7 +34,14 @@ elif [[ "$ARCH" == "x86_64" ]]; then
     STATIC_DEPS="$STATIC_DEPS/lib-x86-64"
     export CFLAGS="-m64 -I$STATIC_DEPS/include"
     export LDFLAGS="-m64 -L$STATIC_DEPS/lib -L$STATIC_DEPS/lib/x86_64-linux-gnu"
-    export CONFIGURE_FLAGS="--build=x86_64-unknown-linux-gnu"
+    HOST_ARCH="$(uname -m)"
+    if [[ "$HOST_ARCH" != "x86_64" ]]; then
+        export CONFIGURE_FLAGS="--build=${HOST_ARCH}-unknown-linux-gnu --host=x86_64-linux-gnu"
+        export APBUILD_CC="x86_64-linux-gnu-clang"
+        export STRIP="x86_64-linux-gnu-strip"
+    else
+        export CONFIGURE_FLAGS="--build=x86_64-unknown-linux-gnu"
+    fi
 # Keeping this here for debugging (faster builds)
 #    export CONFIGURE_FLAGS="--build=x86_64-unknown-linux-gnu --disable-gtk2 --disable-gtk3 --disable-gme --disable-sid --disable-dumb --disable-psf --disable-nls --disable-adplug --disable-converter --disable-aac --disable-pltbrowser --disable-soundtouch --disable-mp3 --disable-oss --disable-alsa --disable-oss --disable-pipewire --disable-vtx --disable-sc68 --disable-musepack --disable-tta --disable-dca --disable-mms --disable-m3u --disable-shn --disable-mono2stereo --disable-wildmidi --disable-shellexec --disable-notify --disable-pulse --disable-supereq --disable-ffap"
     export LIBRARY_PATH="$STATIC_DEPS/lib"
@@ -51,7 +58,7 @@ elif [[ "$ARCH" == "x86_64" ]]; then
     export GTK3_310_LIBS="-L${GTK_ROOT_310}/lib -L${GTK_ROOT_310}/lib/x86_64-linux-gnu -lgtk-3 -lgdk-3 -lpangocairo-1.0 -lpango-1.0 -latk-1.0 -lcairo-gobject -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lgobject-2.0 -lgthread-2.0 -lglib-2.0"
 
 # using clang requires higher version of libstdc++, than provided in staticdeps, so remove it
-    rm $STATIC_DEPS/lib/libstdc*
+    rm -f $STATIC_DEPS/lib/libstdc*
 elif [[ "$ARCH" == "aarch64" ]]; then
     STATIC_DEPS="$STATIC_DEPS/lib-aarch64"
     export CFLAGS="-I$STATIC_DEPS/include -fno-builtin"
@@ -80,15 +87,19 @@ else
     exit 1
 fi
 
-export LD_LIBRARY_PATH=$LIBRARY_PATH
+if [[ "$(uname -m)" == "$ARCH" ]]; then
+    export LD_LIBRARY_PATH=$LIBRARY_PATH
+fi
 
 # static-deps build contains some dynamic libs which we don't want.
 # Delete them, so that libtool will always link static libs.
-find $STATIC_DEPS/lib/ -type f -name "*libcddb*so*" -o -name "*sndfile*so*" -o -name "*faad*so*" -o -name "*opencore*so*" -o -name "*libz*so*" -o -name "*libzip*so*" -o -name "*libav*so*" -o -name "*libopus*so*" -o -name "*dbus*so*" -o -name "*libexpat*so*" -o -name "*libmad*so*" -o -name "*libmpg123*so*" -o -name "*wavpack*so*" -o -name "*samplerate*so*" | xargs rm
+find $STATIC_DEPS/lib/ -type f -name "*libcddb*so*" -o -name "*sndfile*so*" -o -name "*faad*so*" -o -name "*opencore*so*" -o -name "*libz*so*" -o -name "*libzip*so*" -o -name "*libav*so*" -o -name "*libopus*so*" -o -name "*dbus*so*" -o -name "*libexpat*so*" -o -name "*libmad*so*" -o -name "*libmpg123*so*" -o -name "*wavpack*so*" -o -name "*samplerate*so*" | xargs -r rm
 
 # setup apgcc environment
 cd external/apbuild
-BUILDLIST_ARCH=$ARCH ./buildlist.py || exit 1
+if [[ "$(uname -m)" == "$ARCH" ]]; then
+    BUILDLIST_ARCH=$ARCH ./buildlist.py || exit 1
+fi
 ./apinit || exit 1
 cd ../../
 export APBUILD_STATIC_LIBGCC=1

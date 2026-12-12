@@ -1,0 +1,10 @@
+FROM deadbeef-builder-player-clang-20.04-aarch64-x86_64
+
+WORKDIR /usr/src/deadbeef
+COPY . /usr/src/deadbeef
+ENV BUILD_OS_NAME=linux
+ENV BUILD_ARCH=x86_64
+
+RUN rm -rf m4
+RUN rm -f ltmain.sh
+CMD [ "bash", "ci_scripts/build.sh", "--clang" ]
