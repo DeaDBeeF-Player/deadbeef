@@ -82,18 +82,20 @@ case "$BUILD_OS_NAME" in
         create_dir linux
 
         HOST_ARCH="$(uname -m)"
-        case "$HOST_ARCH" in
-            x86_64)
-                BUILD_ARCH="x86_64"
-                ;;
-            aarch64|arm64)
-                BUILD_ARCH="aarch64"
-                ;;
-            *)
-                echo "Unsupported architecture: $arch"
-                exit 1
-                ;;
-        esac
+        if [ -z "$BUILD_ARCH" ]; then
+            case "$HOST_ARCH" in
+                x86_64)
+                    BUILD_ARCH="x86_64"
+                    ;;
+                aarch64|arm64)
+                    BUILD_ARCH="aarch64"
+                    ;;
+                *)
+                    echo "Unsupported architecture: $HOST_ARCH"
+                    exit 1
+                    ;;
+            esac
+        fi
 
         # Upload packages / source only for release build
         if [[ "$DEBUG" != "true" ]]; then
