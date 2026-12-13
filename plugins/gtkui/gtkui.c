@@ -60,6 +60,7 @@
 #include "pluginconf.h"
 #include "prefwin/prefwin.h"
 #include "progress.h"
+#include "relocatedlg.h"
 #include "rg.h"
 #include "search.h"
 #include "support.h"
@@ -1542,6 +1543,7 @@ gtkui_mainwin_init (void) {
     mainwin = create_mainwin ();
     refresh_undo_redo_menu ();
     layoutmenu_init ();
+    gtkui_relocate_init ();
 
 #if GTK_CHECK_VERSION(3, 10, 0) && USE_GTK_APPLICATION
     // This must be called before window is shown
@@ -2162,11 +2164,29 @@ static DB_plugin_action_t action_remove_from_playlist = { .title = "Edit/Remove 
                                                           .callback2 = action_remove_from_playlist_handler,
                                                           .next = &action_crop_selected };
 
+static gboolean
+_action_relocate_cb (void *data) {
+    gtkui_relocate_show_dialog ();
+    return FALSE;
+}
+
+static int
+action_relocate_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
+    gdk_threads_add_idle (_action_relocate_cb, NULL);
+    return 0;
+}
+
+static DB_plugin_action_t action_relocate = { .title = "File/Relocate",
+                                              .name = "relocate",
+                                              .flags = DB_ACTION_COMMON,
+                                              .callback2 = action_relocate_handler,
+                                              .next = &action_remove_from_playlist };
+
 static DB_plugin_action_t action_save_playlist = { .title = "File/Save Playlist",
                                                    .name = "save_playlist",
                                                    .flags = DB_ACTION_COMMON,
                                                    .callback2 = action_save_playlist_handler,
-                                                   .next = &action_remove_from_playlist };
+                                                   .next = &action_relocate };
 
 static DB_plugin_action_t action_load_playlist = { .title = "File/Load Playlist",
                                                    .name = "load_playlist",

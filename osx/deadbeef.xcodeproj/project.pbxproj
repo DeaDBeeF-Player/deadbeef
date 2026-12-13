@@ -2761,6 +2761,12 @@
 		2DFF260330960001004C03E7 /* RelocateWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF260230960001004C03E7 /* RelocateWindowController.h */; };
 		2DFF260530960001004C03E7 /* RelocateWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260430960001004C03E7 /* RelocateWindowController.m */; };
 		2DFF260730960001004C03E7 /* RelocateTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260630960001004C03E7 /* RelocateTests.cpp */; };
+		2DFF261130960002004C03E7 /* relocatedlg.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF261030960002004C03E7 /* relocatedlg.c */; };
+		2DFF261230960002004C03E7 /* relocatedlg.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF261030960002004C03E7 /* relocatedlg.c */; };
+		2DFF261430960002004C03E7 /* relocatedlg.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF261330960002004C03E7 /* relocatedlg.h */; };
+		2DFF261530960002004C03E7 /* relocatedlg.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF261330960002004C03E7 /* relocatedlg.h */; };
+		2DFF261630960002004C03E7 /* relocate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260030960001004C03E7 /* relocate.c */; };
+		2DFF261730960002004C03E7 /* relocate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260030960001004C03E7 /* relocate.c */; };
 		4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */; };
 		4D1B3E7E18379829003E6066 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		4D1B4A8F1837EC49003E6066 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F831837EC44003E6066 /* main.c */; };
@@ -7324,6 +7330,8 @@
 		2DFF260230960001004C03E7 /* RelocateWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RelocateWindowController.h; sourceTree = "<group>"; };
 		2DFF260430960001004C03E7 /* RelocateWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RelocateWindowController.m; sourceTree = "<group>"; };
 		2DFF260630960001004C03E7 /* RelocateTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RelocateTests.cpp; sourceTree = "<group>"; };
+		2DFF261030960002004C03E7 /* relocatedlg.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = relocatedlg.c; sourceTree = "<group>"; };
+		2DFF261330960002004C03E7 /* relocatedlg.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = relocatedlg.h; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -12591,6 +12599,8 @@
 				2DE3B5FD2269BB4300AFF9AE /* pluginconf.h */,
 				2DE3B5DC2269BB4300AFF9AE /* progress.c */,
 				2DE3B57A2269BB4300AFF9AE /* progress.h */,
+				2DFF261030960002004C03E7 /* relocatedlg.c */,
+				2DFF261330960002004C03E7 /* relocatedlg.h */,
 				2DE3B5B52269BB4300AFF9AE /* rg.c */,
 				2DE3B5F32269BB4300AFF9AE /* rg.h */,
 				2DE3B5C22269BB4300AFF9AE /* search.c */,
@@ -14560,6 +14570,7 @@
 				2DC656722744289C00583E14 /* interface.h in Headers */,
 				2DFF258730952A10004C03E7 /* layoutmanager.h in Headers */,
 				2DFF258B30952A10004C03E7 /* layoutmenu.h in Headers */,
+				2DFF261430960002004C03E7 /* relocatedlg.h in Headers */,
 				2DC656732744289C00583E14 /* ddbcellrenderertextmultiline.h in Headers */,
 				2DC656742744289C00583E14 /* gtkui.h in Headers */,
 				2DC656752744289C00583E14 /* clipboard.h in Headers */,
@@ -14671,6 +14682,7 @@
 				2DE3B7E72269BF3100AFF9AE /* interface.h in Headers */,
 				2DFF258830952A10004C03E7 /* layoutmanager.h in Headers */,
 				2DFF258C30952A10004C03E7 /* layoutmenu.h in Headers */,
+				2DFF261530960002004C03E7 /* relocatedlg.h in Headers */,
 				2DE3B7EF2269BF3100AFF9AE /* ddbcellrenderertextmultiline.h in Headers */,
 				2DE3B7CC2269BF1300AFF9AE /* gtkui.h in Headers */,
 				2DE3B7F72269BF3100AFF9AE /* clipboard.h in Headers */,
@@ -18581,6 +18593,8 @@
 				2DC656A02744289C00583E14 /* gtkui_deletefromdisk.c in Sources */,
 				2D92D31E29B92F8D00218F1D /* deletefromdisk.c in Sources */,
 				2DFF259330953000004C03E7 /* plpaste.c in Sources */,
+				2DFF261630960002004C03E7 /* relocate.c in Sources */,
+				2DFF261130960002004C03E7 /* relocatedlg.c in Sources */,
 				2DC656A12744289C00583E14 /* fileman.c in Sources */,
 				2DC656A22744289C00583E14 /* prefwinsound.c in Sources */,
 				2D2556A02E4768A400DA3757 /* growableBuffer.c in Sources */,
@@ -18719,6 +18733,8 @@
 				2DA62BA626F3C8A800ED449A /* gtkui_deletefromdisk.c in Sources */,
 				2D92D32029B92F8D00218F1D /* deletefromdisk.c in Sources */,
 				2DFF259430953000004C03E7 /* plpaste.c in Sources */,
+				2DFF261730960002004C03E7 /* relocate.c in Sources */,
+				2DFF261230960002004C03E7 /* relocatedlg.c in Sources */,
 				2DE3B7FA2269BF3100AFF9AE /* fileman.c in Sources */,
 				2D715C0B26C833570022A8F0 /* prefwinsound.c in Sources */,
 				2D2556A12E4768A400DA3757 /* growableBuffer.c in Sources */,
