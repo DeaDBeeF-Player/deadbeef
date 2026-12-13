@@ -1,20 +1,25 @@
 #!/bin/bash
 set -e
 
-echo Decrypting id_ed25519...
-
-mkdir -p sshconfig
-
-if [ ! -z $gh_ed25519_key ]; then
-    openssl aes-256-cbc -K $gh_ed25519_key -iv $gh_ed25519_iv -in .github/id_ed25519.enc -out sshconfig/id_ed25519 -d || exit 1
-else
+if [ -z "$SF_SSH_KEY" ]; then
     echo "SSH key is not available, upload cancelled"
     exit 0
 fi
 
-eval "$(ssh-agent -s)"
-chmod 600 sshconfig/id_ed25519
-ssh-add sshconfig/id_ed25519 || exit 1
+echo Installing SSH key...
+
+# Never let the key reach the log: tracing off while the key is handled.
+# The key is piped straight into ssh-agent (printf is a shell builtin, so it
+# doesn't appear in any process arguments), is never written to disk, and is
+# removed from the environment so that rsync/ssh/sftp don't inherit it.
+set +x
+eval "$(ssh-agent -s)" >/dev/null
+trap 'ssh-agent -k >/dev/null 2>&1 || true' EXIT
+printf '%s\n' "$SF_SSH_KEY" | ssh-add - >/dev/null 2>&1 || {
+    echo "Failed to load SSH key into ssh-agent"
+    exit 1
+}
+unset SF_SSH_KEY
 
 SSHOPTS='-q -o StrictHostKeyChecking=no'
 SSH="ssh $SSHOPTS"
@@ -121,6 +126,5 @@ case "$BUILD_OS_NAME" in
         upload_files "bin/deadbeef-$VERSION-windows-x86_64_DEBUG.zip" windows
         upload_files "bin/deadbeef-$VERSION-windows-x86_64.exe" windows
         upload_files "bin/deadbeef-$VERSION-windows-x86_64_DEBUG.exe" windows
-        ssh-agent -k
     ;;
 esac

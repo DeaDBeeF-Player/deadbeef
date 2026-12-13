@@ -25,8 +25,7 @@ jobs:
           osx/build/reports/junit.xml
     - name: Upload for macOS
       env:
-        gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
-        gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
+        SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
       run: BUILD_OS_NAME=osx ci_scripts/upload.sh
     - name: Upload build artifact
       uses: actions/upload-artifact@v4

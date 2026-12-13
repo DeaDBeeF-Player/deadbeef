@@ -38,8 +38,7 @@ jobs:
       run: BUILD_OS_NAME=linux ci_scripts/build.sh --debug
     - name: Upload for Linux
       env:
-          gh_ed25519_key: ${{ secrets.GH_ENCRYPTED_ED25519_KEY }}
-          gh_ed25519_iv: ${{ secrets.GH_ENCRYPTED_ED25519_IV }}
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
       run: BUILD_OS_NAME=linux ci_scripts/upload.sh --debug
     - name: Upload artifact
       uses: actions/upload-artifact@v4
