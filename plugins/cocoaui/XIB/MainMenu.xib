@@ -151,6 +151,13 @@
                                     <action selector="savePlaylistAction:" target="494" id="jLA-dr-NeB"/>
                                 </connections>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="rLc-00-003"/>
+                            <menuItem title="Relocate…" id="rLc-00-001">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="relocateAction:" target="494" id="rLc-00-002"/>
+                                </connections>
+                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>

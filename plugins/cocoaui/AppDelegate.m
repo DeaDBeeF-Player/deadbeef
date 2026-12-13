@@ -44,7 +44,9 @@
 #import "LogWindowController.h"
 #import "NowPlayable.h"
 #import "NSMenu+ActionItems.h"
+#import "RelocateWindowController.h"
 #import "ReplayGainScannerController.h"
+#include "relocate.h"
 #import "TrackPropertiesManager.h"
 #import "streamer.h"
 #import "UndoIntegration.h"
@@ -100,6 +102,7 @@ extern DB_functions_t *deadbeef;
 - (IBAction)newPlaylistAction:(id)sender;
 - (IBAction)loadPlaylistAction:(id)sender;
 - (IBAction)savePlaylistAction:(id)sender;
+- (IBAction)relocateAction:(id)sender;
 
 
 // edit menu
@@ -171,6 +174,7 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic) KeyboardShortcutEditorWindowController *keyboardShortcutEditorWindowController;
 @property (nonatomic) KeyboardShortcutEditorViewController *keyboardShortcutEditorViewController;
+@property (nonatomic) RelocateWindowController *relocateWindowController;
 
 @end
 
@@ -1152,6 +1156,56 @@ main_cleanup_and_quit (void);
             }
         }
     }
+}
+
+- (IBAction)relocateAction:(id)sender {
+    if (self.relocateWindowController != nil) {
+        return;
+    }
+
+    deadbeef->pl_lock ();
+    NSString *savedSource = @(deadbeef->conf_get_str_fast ("cocoaui.relocate.source_path", ""));
+    NSString *savedDest = @(deadbeef->conf_get_str_fast ("cocoaui.relocate.dest_path", ""));
+    deadbeef->pl_unlock ();
+
+    RelocateWindowController *controller = [[RelocateWindowController alloc] initWithSourcePath:savedSource
+                                                                                destinationPath:savedDest];
+    self.relocateWindowController = controller;
+
+    [_mainWindow.window beginSheet:controller.window completionHandler:^(NSModalResponse returnCode) {
+        self.relocateWindowController = nil;
+        if (returnCode != NSModalResponseOK) {
+            return;
+        }
+
+        NSString *sourcePath = controller.sourcePath;
+        NSString *destPath = controller.destinationPath;
+        deadbeef->conf_set_str ("cocoaui.relocate.source_path", sourcePath.UTF8String);
+        deadbeef->conf_set_str ("cocoaui.relocate.dest_path", destPath.UTF8String);
+        deadbeef->conf_save ();
+
+        ddb_relocate_result_t result = ddb_relocate_playlists (
+            deadbeef,
+            ddb_undo,
+            sourcePath.UTF8String,
+            destPath.UTF8String,
+            controller.scope);
+
+        NSAlert *alert = [NSAlert new];
+        if (result.modified_tracks == 0) {
+            alert.messageText = @"No Matching Tracks Found";
+            alert.informativeText = @"No playlist entries matched the specified source path.";
+        }
+        else {
+            alert.messageText = @"Relocation Complete";
+            NSString *trackWord = result.modified_tracks == 1 ? @"track" : @"tracks";
+            NSString *playlistWord = result.modified_playlists == 1 ? @"playlist" : @"playlists";
+            NSString *prep = result.modified_playlists == 1 ? @"in" : @"across";
+            alert.informativeText = [NSString stringWithFormat:@"Updated %zu %@ %@ %zu %@.",
+                result.modified_tracks, trackWord, prep, result.modified_playlists, playlistWord];
+        }
+        [alert beginSheetModalForWindow:self.mainWindow.window completionHandler:nil];
+    }];
 }
 
 - (IBAction)showAboutPanel:(id)sender {

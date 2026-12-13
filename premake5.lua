@@ -183,6 +183,17 @@ project "libplpaste"
   filter "platforms:not Windows"
     buildoptions {"-fPIC"}
 
+project "librelocate"
+  kind "StaticLib"
+  language "C"
+  targetdir "."
+  targetprefix ""
+  files {
+    "shared/relocate.c"
+  }
+  filter "platforms:not Windows"
+    buildoptions {"-fPIC"}
+
 project "libtftintutil"
   kind "StaticLib"
   language "C"

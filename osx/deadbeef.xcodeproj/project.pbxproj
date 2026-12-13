@@ -2757,6 +2757,10 @@
 		2DFF258C30952A10004C03E7 /* layoutmenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF258330952A10004C03E7 /* layoutmenu.h */; };
 		2DFF258E30952A10004C03E7 /* ui_layouts in Resources */ = {isa = PBXBuildFile; fileRef = 2DFF258D30952A10004C03E7 /* ui_layouts */; };
 		2DFF258F30952A10004C03E7 /* ui_layouts in Resources */ = {isa = PBXBuildFile; fileRef = 2DFF258D30952A10004C03E7 /* ui_layouts */; };
+		2DFF260130960001004C03E7 /* relocate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260030960001004C03E7 /* relocate.c */; };
+		2DFF260330960001004C03E7 /* RelocateWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF260230960001004C03E7 /* RelocateWindowController.h */; };
+		2DFF260530960001004C03E7 /* RelocateWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260430960001004C03E7 /* RelocateWindowController.m */; };
+		2DFF260730960001004C03E7 /* RelocateTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260630960001004C03E7 /* RelocateTests.cpp */; };
 		4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */; };
 		4D1B3E7E18379829003E6066 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		4D1B4A8F1837EC49003E6066 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F831837EC44003E6066 /* main.c */; };
@@ -7315,6 +7319,11 @@
 		2DFF258D30952A10004C03E7 /* ui_layouts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ui_layouts; sourceTree = "<group>"; };
 		2DFF259030953000004C03E7 /* plpaste.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = plpaste.c; sourceTree = "<group>"; };
 		2DFF259230953000004C03E7 /* plpaste.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = plpaste.h; sourceTree = "<group>"; };
+		2DFF260030960001004C03E7 /* relocate.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = relocate.c; sourceTree = "<group>"; };
+		2DFF260830960001004C03E7 /* relocate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = relocate.h; sourceTree = "<group>"; };
+		2DFF260230960001004C03E7 /* RelocateWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RelocateWindowController.h; sourceTree = "<group>"; };
+		2DFF260430960001004C03E7 /* RelocateWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RelocateWindowController.m; sourceTree = "<group>"; };
+		2DFF260630960001004C03E7 /* RelocateTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RelocateTests.cpp; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -11132,6 +11141,8 @@
 				2DFF259230953000004C03E7 /* plpaste.h */,
 				2D92D21729B92DF900218F1D /* pluginsettings.c */,
 				2D92D1FA29B92DF900218F1D /* pluginsettings.h */,
+				2DFF260030960001004C03E7 /* relocate.c */,
+				2DFF260830960001004C03E7 /* relocate.h */,
 				2D92D1F329B92DF900218F1D /* tftintutil.c */,
 				2D92D21629B92DF900218F1D /* tftintutil.h */,
 				2D92D1F129B92DF900218F1D /* trkproperties_shared.c */,
@@ -11802,6 +11813,7 @@
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
 				4DC416FD2180919D0056133E /* PlaylistTests.cpp */,
+				2DFF260630960001004C03E7 /* RelocateTests.cpp */,
 				4D31BECD1E9FB194001D1B89 /* ResamplerTests.cpp */,
 				2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */,
 				2DA21F4C298680990077BD4C /* RingBufTests.cpp */,
@@ -13549,6 +13561,8 @@
 				2DA30B7E23F1C9A3003D22E3 /* PropertySheetContentView.m */,
 				2D98612F226C814000BAACB1 /* PropertySheetViewController.h */,
 				2D98613D226C814000BAACB1 /* PropertySheetViewController.m */,
+				2DFF260230960001004C03E7 /* RelocateWindowController.h */,
+				2DFF260430960001004C03E7 /* RelocateWindowController.m */,
 				2D1A56481D9FFB10005E5CDD /* ReplayGainScannerController.h */,
 				2D1A56491D9FFB10005E5CDD /* ReplayGainScannerController.m */,
 			);
@@ -15090,6 +15104,7 @@
 				2DE1D3E619B11539009B5BC6 /* PlaceholderWidget.h in Headers */,
 				2D932AA13092896C00933201 /* cocoaui_api.h in Headers */,
 				2DDD781625E1578C00FA6FE5 /* SplitterWidget.h in Headers */,
+				2DFF260330960001004C03E7 /* RelocateWindowController.h in Headers */,
 				2D1A564A1D9FFB10005E5CDD /* ReplayGainScannerController.h in Headers */,
 				2DA5E341238DB1A8005832B7 /* EditColumnWindowController.h in Headers */,
 				2DD8865A2B71056E000434FB /* KeyboardShortcutConverter.h in Headers */,
@@ -17426,6 +17441,7 @@
 				2D7387E929BE5DA2003E3126 /* undomanager.c in Sources */,
 				2D01D7DB1AB2219C00BCD3C4 /* playlist.c in Sources */,
 				2DFF259130953000004C03E7 /* plpaste.c in Sources */,
+				2DFF260130960001004C03E7 /* relocate.c in Sources */,
 				2D92D33829B9320500218F1D /* growableBuffer.c in Sources */,
 				2DCF64811D54A2A4002282D3 /* cocoautil.m in Sources */,
 				2D2556A72E476F3400DA3757 /* scriptable_shared.c in Sources */,
@@ -18527,6 +18543,7 @@
 				2D92D4B02F2A000600AAAAAA /* SpectrogramTests.cpp in Sources */,
 				2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */,
 				4DC416FE2180919D0056133E /* PlaylistTests.cpp in Sources */,
+				2DFF260730960001004C03E7 /* RelocateTests.cpp in Sources */,
 				2D78C56027568FA100F96F9D /* medialibscanner.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -18962,6 +18979,7 @@
 				2D90EF9A2438A5A600AF6F4B /* ScriptableErrorViewer.m in Sources */,
 				2DDD781825E1578C00FA6FE5 /* SplitterWidget.m in Sources */,
 				2DD062CA2EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m in Sources */,
+				2DFF260530960001004C03E7 /* RelocateWindowController.m in Sources */,
 				2D1A564B1D9FFB10005E5CDD /* ReplayGainScannerController.m in Sources */,
 				2DC657D62749581900583E14 /* DdbTabStripViewController.m in Sources */,
 				2DD3774727404401007AD315 /* AppearancePreferencesViewController.m in Sources */,
