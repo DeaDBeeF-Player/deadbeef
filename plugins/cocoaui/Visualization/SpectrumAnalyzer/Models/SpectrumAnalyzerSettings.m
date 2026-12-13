@@ -9,4 +9,14 @@
 #import "SpectrumAnalyzerSettings.h"
 
 @implementation SpectrumAnalyzerSettings
+
+- (void)resetColorsToDefaults {
+    self.useCustomPeakColor = NO;
+    self.customPeakColor = nil;
+    self.useCustomBarColor = NO;
+    self.customBarColor = nil;
+    self.useCustomBackgroundColor = NO;
+    self.customBackgroundColor = nil;
+}
+
 @end

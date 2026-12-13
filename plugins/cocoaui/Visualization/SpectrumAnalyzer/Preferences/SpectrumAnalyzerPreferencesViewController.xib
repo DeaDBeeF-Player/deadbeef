@@ -65,6 +65,16 @@
                         <action selector="barColorWellAction:" target="-2" id="yIE-Cj-Nkt"/>
                     </connections>
                 </colorWell>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="rSt-Sp-001">
+                    <rect key="frame" x="145" y="1" width="139" height="32"/>
+                    <buttonCell key="cell" type="push" title="Reset to Defaults" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="rSt-Sp-002">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="resetButtonAction:" target="-2" id="rSt-Sp-003"/>
+                    </connections>
+                </button>
                 <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bWM-ep-BAu">
                     <rect key="frame" x="282" y="1" width="66" height="32"/>
                     <buttonCell key="cell" type="push" title="Done" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="T6e-pB-Uub">
@@ -114,6 +124,9 @@
                 <constraint firstItem="Hn3-Xe-eNq" firstAttribute="top" secondItem="5gQ-wp-oGw" secondAttribute="bottom" constant="6" symbolic="YES" id="JS6-aS-OEd"/>
                 <constraint firstItem="9ex-Ot-qaf" firstAttribute="top" secondItem="Hse-tX-LZt" secondAttribute="bottom" constant="8" id="LH7-9y-IBh"/>
                 <constraint firstAttribute="trailing" secondItem="bWM-ep-BAu" secondAttribute="trailing" constant="8" id="Nln-PT-Vqs"/>
+                <constraint firstItem="bWM-ep-BAu" firstAttribute="leading" secondItem="rSt-Sp-001" secondAttribute="trailing" constant="8" id="rSt-Sp-004"/>
+                <constraint firstItem="rSt-Sp-001" firstAttribute="centerY" secondItem="bWM-ep-BAu" secondAttribute="centerY" id="rSt-Sp-005"/>
+                <constraint firstItem="rSt-Sp-001" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="j5E-1s-OO1" secondAttribute="leading" constant="8" id="rSt-Sp-006"/>
                 <constraint firstItem="9ex-Ot-qaf" firstAttribute="leading" secondItem="j5E-1s-OO1" secondAttribute="leading" constant="8" id="PLj-WJ-Dd7"/>
                 <constraint firstItem="fED-pF-eD4" firstAttribute="trailing" secondItem="a18-4K-b4k" secondAttribute="trailing" id="RCV-dy-YUn"/>
                 <constraint firstItem="5gQ-wp-oGw" firstAttribute="top" secondItem="9ex-Ot-qaf" secondAttribute="bottom" constant="6" symbolic="YES" id="Tgz-h7-iCb"/>

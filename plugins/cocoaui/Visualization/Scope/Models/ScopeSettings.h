@@ -35,8 +35,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) ScopeFragmentDuration fragmentDuration;
 @property (nonatomic) BOOL useCustomColor;
 @property (nonatomic) BOOL useCustomBackgroundColor;
-@property (nonatomic) NSColor *customColor;
-@property (nonatomic) NSColor *customBackgroundColor;
+@property (nonatomic, nullable) NSColor *customColor;
+@property (nonatomic, nullable) NSColor *customBackgroundColor;
+
+- (void)resetColorsToDefaults;
 
 @end
 

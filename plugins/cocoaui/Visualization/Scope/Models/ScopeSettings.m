@@ -10,4 +10,11 @@
 
 @implementation ScopeSettings
 
+- (void)resetColorsToDefaults {
+    self.useCustomColor = NO;
+    self.customColor = nil;
+    self.useCustomBackgroundColor = NO;
+    self.customBackgroundColor = nil;
+}
+
 @end

@@ -42,6 +42,16 @@
                         <action selector="customColorWellAction:" target="-2" id="cuL-KP-x6Q"/>
                     </connections>
                 </colorWell>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="rSt-Sc-001">
+                    <rect key="frame" x="78" y="1" width="139" height="32"/>
+                    <buttonCell key="cell" type="push" title="Reset to Defaults" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="rSt-Sc-002">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="resetButtonAction:" target="-2" id="rSt-Sc-003"/>
+                    </connections>
+                </button>
                 <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cjR-V0-F1J">
                     <rect key="frame" x="215" y="1" width="66" height="32"/>
                     <buttonCell key="cell" type="push" title="Done" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="ass-8W-4zD">
@@ -99,6 +109,9 @@
                 <constraint firstItem="psv-Bc-4Yo" firstAttribute="top" secondItem="kMR-rt-HIw" secondAttribute="bottom" constant="6" symbolic="YES" id="lMP-VH-SdH"/>
                 <constraint firstItem="qM3-sx-yA4" firstAttribute="trailing" secondItem="j3C-y3-CQs" secondAttribute="trailing" id="pcJ-a6-nem"/>
                 <constraint firstAttribute="trailing" secondItem="cjR-V0-F1J" secondAttribute="trailing" constant="8" id="r11-g9-4aY"/>
+                <constraint firstItem="cjR-V0-F1J" firstAttribute="leading" secondItem="rSt-Sc-001" secondAttribute="trailing" constant="8" id="rSt-Sc-004"/>
+                <constraint firstItem="rSt-Sc-001" firstAttribute="centerY" secondItem="cjR-V0-F1J" secondAttribute="centerY" id="rSt-Sc-005"/>
+                <constraint firstItem="rSt-Sc-001" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="DPS-bt-Ro9" secondAttribute="leading" constant="8" id="rSt-Sc-006"/>
                 <constraint firstItem="kMR-rt-HIw" firstAttribute="leading" secondItem="DPS-bt-Ro9" secondAttribute="leading" constant="8" id="rof-A3-9on"/>
             </constraints>
             <point key="canvasLocation" x="139" y="138"/>

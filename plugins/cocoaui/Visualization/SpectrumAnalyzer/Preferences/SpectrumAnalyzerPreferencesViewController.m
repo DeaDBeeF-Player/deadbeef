@@ -77,6 +77,11 @@
     self.useCustomBackgroundColorButton.state = enabled ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
+- (IBAction)resetButtonAction:(id)sender {
+    [self.settings resetColorsToDefaults];
+    [self updateFromSettings];
+}
+
 - (IBAction)doneButtonAction:(id)sender {
     if (self.popover == nil) {
         [NSApp endSheet:self.view.window returnCode:NSModalResponseOK];
