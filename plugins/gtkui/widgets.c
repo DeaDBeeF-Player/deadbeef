@@ -1023,14 +1023,19 @@ w_container_remove (ddb_gtkui_widget_t *cont, ddb_gtkui_widget_t *child) {
 }
 
 typedef struct {
+    GtkWidget *check;
     GtkWidget *button;
     w_vis_color_row_t *row;
     gboolean *changed;
+    gboolean *updating;
 } vis_color_row_ctx_t;
 
 static void
 _vis_color_check_toggled (GtkToggleButton *check, gpointer user_data) {
     vis_color_row_ctx_t *ctx = user_data;
+    if (*ctx->updating) {
+        return;
+    }
     gboolean active = gtk_toggle_button_get_active (check);
     gtk_widget_set_sensitive (ctx->button, active);
     if (active && !*ctx->row->color_set) {
@@ -1045,6 +1050,9 @@ _vis_color_check_toggled (GtkToggleButton *check, gpointer user_data) {
 static void
 _vis_color_button_set (GtkColorButton *button, gpointer user_data) {
     vis_color_row_ctx_t *ctx = user_data;
+    if (*ctx->updating) {
+        return;
+    }
     gtk_color_button_get_color (button, ctx->row->color);
     *ctx->row->color_set = TRUE;
     *ctx->changed = TRUE;
@@ -1057,12 +1065,16 @@ w_vis_color_preferences_dialog (const char *title, w_vis_color_row_t *rows, int 
         title,
         GTK_WINDOW (mainwin),
         GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+        _("Reset to Defaults"),
+        GTK_RESPONSE_REJECT,
         _("Done"),
         GTK_RESPONSE_OK,
         NULL);
     gtk_window_set_resizable (GTK_WINDOW (dlg), FALSE);
+    gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_OK);
 
     gboolean changed = FALSE;
+    gboolean updating = FALSE;
     vis_color_row_ctx_t *contexts = calloc (row_count, sizeof (vis_color_row_ctx_t));
 
     GtkWidget *vbox = gtk_dialog_get_content_area (GTK_DIALOG (dlg));
@@ -1081,9 +1093,11 @@ w_vis_color_preferences_dialog (const char *title, w_vis_color_row_t *rows, int 
         gtk_widget_set_sensitive (button, *row->use_custom);
         gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (check), *row->use_custom);
 
+        ctx->check = check;
         ctx->button = button;
         ctx->row = row;
         ctx->changed = &changed;
+        ctx->updating = &updating;
 
         // connect after the initial state is set, so that opening the dialog doesn't count as a change
         g_signal_connect (check, "toggled", G_CALLBACK (_vis_color_check_toggled), ctx);
@@ -1095,7 +1109,27 @@ w_vis_color_preferences_dialog (const char *title, w_vis_color_row_t *rows, int 
     }
 
     gtk_widget_show_all (dlg);
-    gtk_dialog_run (GTK_DIALOG (dlg));
+
+    // Reset keeps the dialog open
+    gint response;
+    do {
+        response = gtk_dialog_run (GTK_DIALOG (dlg));
+        if (response == GTK_RESPONSE_REJECT) {
+            updating = TRUE;
+            for (int i = 0; i < row_count; i++) {
+                w_vis_color_row_t *row = &rows[i];
+                vis_color_row_ctx_t *ctx = &contexts[i];
+                *row->use_custom = FALSE;
+                *row->color_set = FALSE;
+                gtk_color_button_set_color (GTK_COLOR_BUTTON (ctx->button), &row->default_color);
+                gtk_widget_set_sensitive (ctx->button, FALSE);
+                gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (ctx->check), FALSE);
+            }
+            updating = FALSE;
+            changed = TRUE;
+        }
+    } while (response == GTK_RESPONSE_REJECT);
+
     gtk_widget_destroy (dlg);
     free (contexts);
 
