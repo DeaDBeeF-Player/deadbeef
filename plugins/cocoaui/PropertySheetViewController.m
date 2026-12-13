@@ -1,5 +1,4 @@
 #import "PropertySheetViewController.h"
-#import "PropertySheetViewController.h"
 #import "PropertySheetContentView.h"
 // FIXME: needed for referencing other object lists
 //#import "ItemListViewController.h"
@@ -7,22 +6,11 @@
 #include "pluginsettings.h"
 #import "BrowseButton.h"
 
-#pragma mark - BoxHandler
-
-@interface BoxHandler : NSObject
-
-@property (nonatomic) NSView *view;
-@property (nonatomic) NSView *firstLabel;
-@property (nonatomic) NSView *previousField;
-@property (nonatomic) BOOL isStackView;
-@property (nonatomic) BOOL noclip;
-@property (nonatomic) int itemWidth;
-
-@end
-
-@implementation BoxHandler
-
-@end
+static const CGFloat kDefaultLabelFixedWidth = 120;
+static const CGFloat kGridMargin = 8;
+static const CGFloat kGridRowSpacing = 8;
+static const CGFloat kGridColumnSpacing = 8;
+static const CGFloat kSliderValueFieldWidth = 100;
 
 #pragma mark - PropertySheetViewController
 
@@ -35,27 +23,48 @@
 @property (nonatomic) NSFont *fontLabel;
 @property (nonatomic) NSFont *fontContent;
 
+@property (nonatomic) NSArray<NSLayoutConstraint *> *clipViewConstraints;
+@property (nonatomic) NSLayoutConstraint *emptyHeightConstraint;
+
 @end
 
 @implementation PropertySheetViewController
 
-- (void)viewDidLoad {
-    [super viewDidLoad];
+- (instancetype)initWithNibName:(NSNibName)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
+    if (self) {
+        [self initDefaults];
+    }
+    return self;
+}
 
-    // Do view setup here.
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    self = [super initWithCoder:coder];
+    if (self) {
+        [self initDefaults];
+    }
+    return self;
+}
+
+- (void)initDefaults {
     _labelFontSize = [NSFont systemFontSize];
     _contentFontSize = [NSFont systemFontSize];
     _topMargin = 0;
     _autoAlignLabels = YES;
-    _labelFixedWidth = 76;
+    _labelFixedWidth = kDefaultLabelFixedWidth;
     _sliderLabelWidth = 76;
     _unitSpacing = 8;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
 
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(projectDataItemChanged:) name:@"ProjectDataItemChanged" object:nil];
 }
 
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    settings_data_free (&_settingsData);
 }
 
 - (void)projectDataItemChanged:(NSNotification *)notification {
@@ -99,199 +108,603 @@
     }
 }
 
-- (void)constrainCurrentField:(NSView *)currentField isVert:(BOOL)isVert boxHandler:(BoxHandler *)box currLabel:(NSView *)currLabel unalignedFields:(NSMutableArray<NSView *> *)unalignedFields view:(NSView *)view {
-    if (currentField) {
-        currentField.translatesAutoresizingMaskIntoConstraints = NO;
+#pragma mark - Grid / Widget Builders
 
-        if ([currentField isKindOfClass:NSStackView.class]) {
-            [currentField.leadingAnchor constraintEqualToAnchor:currentField.superview.leadingAnchor constant:0].active=YES;
+- (CGFloat)effectiveLabelWidth {
+    return self.labelFixedWidth > 0 ? self.labelFixedWidth : kDefaultLabelFixedWidth;
+}
+
+- (NSUInteger)skipItemAtIndex:(NSUInteger)index {
+    if (index >= (NSUInteger)_settingsData.nprops) {
+        return index;
+    }
+    int type = _settingsData.props[index].type;
+    if (type == PROP_HBOX || type == PROP_VBOX) {
+        char token[MAX_TOKEN];
+        const char *script = _settingsData.props[index].select_options;
+        script = gettoken (script, token);
+        if (!script) {
+            return index + 1;
         }
-        else if (box.firstLabel) {
-            if ([currentField isKindOfClass:NSButton.class]) {
-                [currentField.leadingAnchor constraintLessThanOrEqualToAnchor:box.firstLabel.trailingAnchor constant:8].active=YES;
-            }
-            else {
-                [currentField.leadingAnchor constraintEqualToAnchor:box.firstLabel.trailingAnchor constant:8].active=YES;
-            }
+        int nestedCount = atoi (token);
+        NSUInteger i = index + 1;
+        while (nestedCount-- > 0 && i < (NSUInteger)_settingsData.nprops) {
+            i = [self skipItemAtIndex:i];
+        }
+        return i;
+    }
+    return index + 1;
+}
+
+- (BOOL)rangeHasLabelsFromIndex:(NSUInteger)index count:(NSUInteger)count {
+    NSUInteger i = index;
+    NSUInteger remaining = count;
+    while (remaining-- && i < (NSUInteger)_settingsData.nprops) {
+        int type = _settingsData.props[i].type;
+        if (type == PROP_HBOX || type == PROP_VBOX) {
+            i = [self skipItemAtIndex:i];
+            continue;
+        }
+        if (type != PROP_LABEL && type != PROP_CHECKBOX && ![self isVerticalSliderAtIndex:i]) {
+            return YES;
+        }
+        i++;
+    }
+    return NO;
+}
+
+- (NSGridView *)createGridViewWithTwoColumns:(BOOL)twoColumns {
+    NSGridView *gridView = [NSGridView gridViewWithNumberOfColumns:twoColumns ? 2 : 1 rows:0];
+    gridView.translatesAutoresizingMaskIntoConstraints = NO;
+    gridView.rowSpacing = kGridRowSpacing;
+    gridView.columnSpacing = twoColumns ? kGridColumnSpacing : 0;
+    gridView.rowAlignment = twoColumns ? NSGridRowAlignmentFirstBaseline : NSGridRowAlignmentNone;
+    gridView.yPlacement = NSGridCellPlacementCenter;
+    [gridView setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    if (twoColumns) {
+        [gridView columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
+        [gridView columnAtIndex:0].width = [self effectiveLabelWidth];
+        [gridView columnAtIndex:1].xPlacement = NSGridCellPlacementFill;
+    }
+    else {
+        [gridView columnAtIndex:0].xPlacement = NSGridCellPlacementFill;
+    }
+    return gridView;
+}
+
+- (NSTextField *)createWrappingLabelWithTitle:(NSString *)title fixedWidth:(CGFloat)fixedWidth {
+    NSTextField *lbl = [NSTextField wrappingLabelWithString:title];
+    lbl.selectable = NO;
+    lbl.font = self.fontLabel;
+    lbl.toolTip = title;
+    lbl.alignment = fixedWidth > 0 ? NSTextAlignmentRight : NSTextAlignmentLeft;
+    lbl.translatesAutoresizingMaskIntoConstraints = NO;
+    if (fixedWidth > 0) {
+        lbl.preferredMaxLayoutWidth = fixedWidth;
+        [lbl.widthAnchor constraintEqualToConstant:fixedWidth].active = YES;
+    }
+    else {
+        [lbl setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+    }
+    [lbl setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationVertical];
+    [lbl setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+    return lbl;
+}
+
+- (BOOL)isVerticalSliderAtIndex:(NSUInteger)i {
+    if (_settingsData.props[i].type != PROP_SLIDER) {
+        return NO;
+    }
+    const char *opts = _settingsData.props[i].select_options;
+    if (!opts) {
+        return NO;
+    }
+    char token[MAX_TOKEN];
+    const char *script = opts;
+    while ((script = gettoken (script, token)) && strcmp (token, ";")) {
+        if (!strcmp (token, "vert")) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+- (NSView *)createVerticalSliderViewForIndex:(NSUInteger)i noclip:(BOOL)noclip itemWidth:(int)itemWidth isReadonly:(BOOL)isReadonly {
+    NSView *container = [NSView new];
+    container.translatesAutoresizingMaskIntoConstraints = NO;
+    if (noclip) {
+        container.wantsLayer = YES;
+        container.layer = [CALayer new];
+        container.layer.masksToBounds = NO;
+    }
+
+    NSString *title = @(_settingsData.props[i].title);
+    NSTextField *lbl = [NSTextField new];
+    lbl.stringValue = title;
+    lbl.bezeled = NO;
+    lbl.drawsBackground = NO;
+    lbl.editable = NO;
+    lbl.selectable = NO;
+    lbl.toolTip = title;
+    lbl.cell.truncatesLastVisibleLine = YES;
+    lbl.cell.scrollable = NO;
+    lbl.cell.wraps = NO;
+    lbl.cell.lineBreakMode = self.autoAlignLabels ? NSLineBreakByClipping : NSLineBreakByTruncatingTail;
+    lbl.font = self.fontLabel;
+    lbl.translatesAutoresizingMaskIntoConstraints = NO;
+    [container addSubview:lbl];
+
+    [lbl.topAnchor constraintEqualToAnchor:container.topAnchor constant:0].active = YES;
+    [lbl.centerXAnchor constraintEqualToAnchor:container.centerXAnchor constant:0].active = YES;
+    if (!noclip) {
+        [lbl.leftAnchor constraintGreaterThanOrEqualToAnchor:container.leftAnchor constant:0].active = YES;
+        [lbl.rightAnchor constraintLessThanOrEqualToAnchor:container.rightAnchor constant:0].active = YES;
+    }
+
+    NSString *propname = @(_settingsData.props[i].key);
+    NSString *def = @(_settingsData.props[i].def);
+    NSString *value = [self.dataSource propertySheet:self valueForKey:propname def:def item:self.item];
+
+    NSSlider *slider = [NSSlider new];
+    slider.vertical = YES;
+
+    const char *opts = _settingsData.props[i].select_options;
+    float min = 0, max = 1, step = 1;
+    sscanf (opts, "%f,%f,%f", &min, &max, &step);
+
+    if (min > max) {
+        slider.minValue = max;
+        slider.maxValue = min;
+    }
+    else {
+        slider.minValue = min;
+        slider.maxValue = max;
+    }
+    slider.continuous = YES;
+    if (step == 1) {
+        slider.intValue = value.intValue;
+    }
+    else {
+        slider.floatValue = value.floatValue;
+    }
+    slider.target = self;
+    slider.action = @selector(valueChanged:);
+    slider.enabled = !isReadonly;
+    slider.translatesAutoresizingMaskIntoConstraints = NO;
+    [container addSubview:slider];
+
+    NSTextField *valueedit = [NSTextField new];
+    valueedit.bezeled = NO;
+    valueedit.drawsBackground = NO;
+    valueedit.editable = NO;
+    valueedit.selectable = NO;
+    valueedit.cell.truncatesLastVisibleLine = YES;
+    valueedit.cell.scrollable = NO;
+    valueedit.cell.wraps = NO;
+    valueedit.font = self.fontLabel;
+    valueedit.alignment = NSTextAlignmentCenter;
+
+    NSNumberFormatter *f = [[NSNumberFormatter alloc] init];
+    f.allowsFloats = YES;
+    f.alwaysShowsDecimalSeparator = NO;
+    f.numberStyle = NSNumberFormatterDecimalStyle;
+    f.maximumFractionDigits = 2;
+    valueedit.cell.formatter = f;
+    valueedit.floatValue = value.floatValue;
+    valueedit.delegate = self;
+    valueedit.translatesAutoresizingMaskIntoConstraints = NO;
+    [container addSubview:valueedit];
+
+    [_bindings addObject:@{@"sender":slider,
+                           @"propname":propname,
+                           @"valueview":valueedit,
+                           @"isInteger":@(step == 1),
+                           @"isFloat":@(step != 1),
+                           @"default":@(_settingsData.props[i].def)
+    }];
+    [_bindings addObject:@{@"sender":valueedit,
+                           @"propname":propname,
+                           @"valueview":slider,
+                           @"isInteger":@(step == 1),
+                           @"isFloat":@(step != 1),
+                           @"default":@(_settingsData.props[i].def)
+    }];
+
+    [slider.topAnchor constraintEqualToAnchor:lbl.bottomAnchor constant:0].active = YES;
+    [slider.centerXAnchor constraintEqualToAnchor:container.centerXAnchor constant:0].active = YES;
+    if (!noclip) {
+        [slider.leadingAnchor constraintGreaterThanOrEqualToAnchor:container.leadingAnchor constant:0].active = YES;
+        [slider.trailingAnchor constraintLessThanOrEqualToAnchor:container.trailingAnchor constant:0].active = YES;
+    }
+    if (itemWidth >= 0) {
+        [slider.widthAnchor constraintEqualToConstant:itemWidth].active = YES;
+    }
+
+    [valueedit.topAnchor constraintEqualToAnchor:slider.bottomAnchor constant:0].active = YES;
+    if (noclip) {
+        [valueedit.centerXAnchor constraintEqualToAnchor:container.centerXAnchor constant:0].active = YES;
+    }
+    else {
+        [valueedit.leadingAnchor constraintEqualToAnchor:container.leadingAnchor constant:0].active = YES;
+        [valueedit.trailingAnchor constraintEqualToAnchor:container.trailingAnchor constant:0].active = YES;
+    }
+    [valueedit.bottomAnchor constraintEqualToAnchor:container.bottomAnchor constant:0].active = YES;
+
+    return container;
+}
+
+- (NSView *)createControlForPropertyIndex:(NSUInteger)i isReadonly:(BOOL)isReadonly {
+    NSString *propname = @(_settingsData.props[i].key);
+    NSString *def = @(_settingsData.props[i].def);
+    NSString *value = [self.dataSource propertySheet:self valueForKey:propname def:def item:self.item];
+
+    switch (_settingsData.props[i].type) {
+    case PROP_ENTRY:
+    case PROP_PASSWORD:
+    case PROP_FILE:
+    case PROP_DIR: {
+        NSTextField *tf = _settingsData.props[i].type == PROP_PASSWORD ? [NSSecureTextField new] : [NSTextField new];
+        tf.font = self.fontContent;
+        tf.usesSingleLineMode = YES;
+        tf.cell.scrollable = YES;
+        tf.stringValue = value;
+        tf.target = self;
+        tf.delegate = self;
+        tf.translatesAutoresizingMaskIntoConstraints = NO;
+        [tf setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [tf setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+        if (isReadonly) {
+            tf.enabled = YES;
+            tf.editable = NO;
+            tf.selectable = YES;
+        }
+
+        [_bindings addObject:@{@"sender":tf,
+                               @"propname":propname,
+                               @"default":@(_settingsData.props[i].def)
+        }];
+
+        if (_settingsData.props[i].type == PROP_FILE || _settingsData.props[i].type == PROP_DIR) {
+            BrowseButton *btn = [BrowseButton new];
+            btn.isDir = _settingsData.props[i].type == PROP_DIR;
+            btn.initialPath = value;
+            btn.enabled = !isReadonly;
+            btn.fileSelectedBlock = ^(NSString * _Nonnull path) {
+                tf.stringValue = path;
+                [self valueChanged:tf];
+            };
+            btn.translatesAutoresizingMaskIntoConstraints = NO;
+            [btn setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+            [btn setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+            NSStackView *rowStack = [NSStackView stackViewWithViews:@[tf, btn]];
+            rowStack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+            rowStack.distribution = NSStackViewDistributionFill;
+            rowStack.alignment = NSLayoutAttributeCenterY;
+            rowStack.spacing = 8;
+            rowStack.translatesAutoresizingMaskIntoConstraints = NO;
+            [rowStack setHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+            [rowStack setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+            [btn.heightAnchor constraintEqualToAnchor:tf.heightAnchor].active = YES;
+            return rowStack;
+        }
+
+        return tf;
+    }
+    case PROP_CHECKBOX: {
+        NSButton *checkbox = [NSButton new];
+        checkbox.buttonType = NSButtonTypeSwitch;
+        checkbox.title = @(_settingsData.props[i].title);
+        checkbox.state = value.intValue ? NSControlStateValueOn : NSControlStateValueOff;
+        checkbox.font = self.fontContent;
+        checkbox.target = self;
+        checkbox.action = @selector(valueChanged:);
+        checkbox.enabled = !isReadonly;
+        checkbox.translatesAutoresizingMaskIntoConstraints = NO;
+        [checkbox setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+        [_bindings addObject:@{@"sender":checkbox,
+                               @"propname":propname,
+                               @"default":@(_settingsData.props[i].def)
+        }];
+
+        return checkbox;
+    }
+    case PROP_SLIDER: {
+        NSSlider *slider = [NSSlider new];
+        const char *opts = _settingsData.props[i].select_options;
+        float min = 0, max = 1, step = 1;
+        sscanf (opts, "%f,%f,%f", &min, &max, &step);
+
+        if (min > max) {
+            slider.minValue = max;
+            slider.maxValue = min;
         }
         else {
-            [unalignedFields addObject:currentField];
+            slider.minValue = min;
+            slider.maxValue = max;
         }
-
-        CGFloat leadingOffs = 8;
-
-        if ([currentField isKindOfClass:NSStackView.class]) {
-            leadingOffs = 0;
-        }
-        [currentField.leadingAnchor constraintGreaterThanOrEqualToAnchor:view.leadingAnchor constant:leadingOffs].active=YES;
-
-        if (currLabel) {
-            [currentField.firstBaselineAnchor constraintEqualToAnchor:currLabel.firstBaselineAnchor].active=YES;
-        }
-        else if (box.previousField) {
-            [currentField.topAnchor constraintEqualToAnchor:box.previousField.bottomAnchor constant:8].active=YES;
+        slider.continuous = YES;
+        if (step == 1) {
+            slider.intValue = value.intValue;
         }
         else {
-            CGFloat topOffs = 8;
-            if ([currentField isKindOfClass:NSStackView.class]) {
-                topOffs = 0;
-            }
-            [currentField.topAnchor constraintEqualToAnchor:view.topAnchor constant:topOffs].active=YES;
+            slider.floatValue = value.floatValue;
         }
-        box.previousField = currentField;
+        slider.target = self;
+        slider.action = @selector(valueChanged:);
+        slider.enabled = !isReadonly;
+        slider.translatesAutoresizingMaskIntoConstraints = NO;
+        [slider setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [slider setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+        NSTextField *valueedit = [NSTextField new];
+        valueedit.font = self.fontContent;
+        valueedit.usesSingleLineMode = YES;
+        valueedit.cell.scrollable = YES;
+        valueedit.editable = !isReadonly;
+        valueedit.selectable = YES;
+        valueedit.floatValue = value.floatValue;
+        valueedit.delegate = self;
+        valueedit.translatesAutoresizingMaskIntoConstraints = NO;
+        [valueedit.widthAnchor constraintEqualToConstant:kSliderValueFieldWidth].active = YES;
+        [valueedit setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [valueedit setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+        [_bindings addObject:@{@"sender":slider,
+                               @"propname":propname,
+                               @"valueview":valueedit,
+                               @"isInteger":@(step == 1),
+                               @"isFloat":@(step != 1),
+                               @"default":@(_settingsData.props[i].def)
+        }];
+
+        [_bindings addObject:@{@"sender":valueedit,
+                               @"propname":propname,
+                               @"valueview":slider,
+                               @"isInteger":@(step == 1),
+                               @"isFloat":@(step != 1),
+                               @"default":@(_settingsData.props[i].def)
+        }];
+
+        NSStackView *rowStack = [NSStackView stackViewWithViews:@[slider, valueedit]];
+        rowStack.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+        rowStack.distribution = NSStackViewDistributionFill;
+        rowStack.alignment = NSLayoutAttributeFirstBaseline;
+        rowStack.spacing = 8;
+        rowStack.translatesAutoresizingMaskIntoConstraints = NO;
+        [rowStack setHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [rowStack setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        return rowStack;
+    }
+    case PROP_SELECT: {
+        NSPopUpButton *popUpButton = [NSPopUpButton new];
+        popUpButton.font = self.fontContent;
+
+        char token[MAX_TOKEN];
+        const char *script = _settingsData.props[i].select_options;
+        int selectedIdx = value.intValue;
+
+        while ((script = gettoken (script, token)) && strcmp (token, ";")) {
+            [popUpButton addItemWithTitle:@(token)];
+            if (selectedIdx == popUpButton.numberOfItems - 1) {
+                [popUpButton selectItemAtIndex:popUpButton.numberOfItems - 1];
+            }
+        }
+
+        [_bindings addObject:@{@"sender":popUpButton,
+                               @"propname":propname,
+                               @"default":@(_settingsData.props[i].def)
+        }];
+
+        popUpButton.target = self;
+        popUpButton.action = @selector(valueChanged:);
+        popUpButton.enabled = !isReadonly;
+        popUpButton.translatesAutoresizingMaskIntoConstraints = NO;
+        [popUpButton setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [popUpButton setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+        return popUpButton;
+    }
+    case PROP_ITEMSELECT: {
+        NSPopUpButton *popUpButton = [NSPopUpButton new];
+        popUpButton.font = self.fontContent;
+
+        [popUpButton addItemWithTitle:@""];
+
+        [self.dataSource propertySheet:self enumerateItemsOfType:@(_settingsData.props[i].itemlist_type) block:^BOOL(id item) {
+            NSString *name = [self.dataSource propertySheet:self valueForKey:@"name" def:@"Undefined" item:item];
+            [popUpButton addItemWithTitle:name];
+            if ([value isEqualToString:name]) {
+                [popUpButton selectItemAtIndex:popUpButton.numberOfItems - 1];
+            }
+            return NO;
+        }];
+
+        [_bindings addObject:@{@"sender":popUpButton,
+                               @"propname":propname,
+                               @"default":@(_settingsData.props[i].def)
+        }];
+
+        popUpButton.target = self;
+        popUpButton.action = @selector(valueChanged:);
+        popUpButton.enabled = !isReadonly;
+        popUpButton.translatesAutoresizingMaskIntoConstraints = NO;
+        [popUpButton setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [popUpButton setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+        return popUpButton;
+    }
+    default:
+        return nil;
     }
 }
 
-- (NSUInteger)addFieldsToBox:(BoxHandler *)box fromIndex:(NSUInteger)index count:(NSUInteger)count isReadonly:(BOOL)isReadonly {
-    NSView *view = box.view;
-    CGFloat unit_h = _contentFontSize + 13;
+- (NSUInteger)buildBoxViewAtIndex:(NSUInteger)index isReadonly:(BOOL)isReadonly outView:(NSView **)outView {
+    char token[MAX_TOKEN];
+    const char *script = _settingsData.props[index].select_options;
 
-    NSMutableArray<NSView *> *unalignedFields = [NSMutableArray new];
+    script = gettoken (script, token);
+    if (!script) {
+        *outView = nil;
+        return index + 1;
+    }
 
-    CGFloat contentWidth = self.contentSize.width;
-    CGFloat contentHeight = self.contentSize.height;
+    int nestedCount = atoi (token);
 
+    int hmg = 0;
+    int fill = 1;
+    __unused int expand = 1;
+    int border = 0;
+    int spacing = 0;
+    int width = -1;
+    int height = -1;
+    int noclip = 0;
+    int itemwidth = -1;
+
+    while ((script = gettoken (script, token)) && strcmp (token, ";")) {
+        if (!strcmp (token, "hmg")) {
+            hmg = 1;
+        }
+        else if (!strcmp (token, "fill")) {
+            fill = 1;
+        }
+        else if (!strcmp (token, "expand")) {
+            expand = 1;
+        }
+        else if (!strncmp (token, "border=", 7)) {
+            border = atoi (token + 7);
+        }
+        else if (!strncmp (token, "spacing=", 8)) {
+            spacing = atoi (token + 8);
+        }
+        else if (!strncmp (token, "width=", 6)) {
+            width = atoi (token + 6);
+        }
+        else if (!strncmp (token, "height=", 7)) {
+            height = atoi (token + 7);
+        }
+        else if (!strncmp (token, "noclip", 6)) {
+            noclip = 1;
+        }
+        else if (!strncmp (token, "itemwidth=", 10)) {
+            itemwidth = atoi (token + 10);
+        }
+    }
+
+    NSView *boxView = nil;
+    NSUInteger nextIndex = index + 1;
+
+    if (_settingsData.props[index].type == PROP_VBOX) {
+        BOOL hasLabels = [self rangeHasLabelsFromIndex:index + 1 count:nestedCount];
+        NSGridView *nestedGrid = [self createGridViewWithTwoColumns:hasLabels];
+        if (spacing > 0) {
+            nestedGrid.rowSpacing = spacing;
+        }
+        nextIndex = [self addFieldsToGrid:nestedGrid fromIndex:index + 1 count:nestedCount isReadonly:isReadonly];
+
+        if (border > 0) {
+            NSView *wrapper = [NSView new];
+            wrapper.translatesAutoresizingMaskIntoConstraints = NO;
+            [wrapper addSubview:nestedGrid];
+            [NSLayoutConstraint activateConstraints:@[
+                [nestedGrid.leadingAnchor constraintEqualToAnchor:wrapper.leadingAnchor constant:border],
+                [nestedGrid.trailingAnchor constraintEqualToAnchor:wrapper.trailingAnchor constant:-border],
+                [nestedGrid.topAnchor constraintEqualToAnchor:wrapper.topAnchor constant:border],
+                [nestedGrid.bottomAnchor constraintEqualToAnchor:wrapper.bottomAnchor constant:-border],
+            ]];
+            boxView = wrapper;
+        }
+        else {
+            boxView = nestedGrid;
+        }
+    }
+    else {
+        NSStackView *sv = [NSStackView new];
+        sv.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+        if (fill) {
+            sv.distribution = hmg ? NSStackViewDistributionFillEqually : NSStackViewDistributionFill;
+        }
+        sv.spacing = spacing;
+        CGFloat horizInset = noclip ? border + 8 : border;
+        sv.edgeInsets = NSEdgeInsetsMake(border, horizInset, border, horizInset);
+        sv.translatesAutoresizingMaskIntoConstraints = NO;
+
+        nextIndex = [self addFieldsToStackView:sv fromIndex:index + 1 count:nestedCount noclip:noclip itemWidth:itemwidth isReadonly:isReadonly];
+        boxView = sv;
+    }
+
+    if (height != -1) {
+        [boxView.heightAnchor constraintGreaterThanOrEqualToConstant:height].active = YES;
+    }
+    if (width != -1) {
+        NSLayoutConstraint *widthConstraint = [boxView.widthAnchor constraintGreaterThanOrEqualToConstant:width];
+        widthConstraint.priority = NSLayoutPriorityDefaultHigh;
+        widthConstraint.active = YES;
+    }
+
+    *outView = boxView;
+    return nextIndex;
+}
+
+- (NSUInteger)addFieldsToStackView:(NSStackView *)stackView fromIndex:(NSUInteger)index count:(NSUInteger)count noclip:(BOOL)noclip itemWidth:(int)itemWidth isReadonly:(BOOL)isReadonly {
     NSUInteger i = index;
     NSUInteger remaining = count;
 
-    if (box.isStackView && box.noclip) {
-        NSStackView *stackview = (NSStackView *)box.view;
-        NSView *spacingView = [NSView new];
-        [stackview addArrangedSubview:spacingView];
-    }
-
     while (remaining-- && i < (NSUInteger)_settingsData.nprops) {
-
-        if (box.isStackView) {
-            view = [NSView new];
-
-            if (box.noclip) {
-                view.wantsLayer = YES;
-                view.layer = [CALayer new];
-                view.layer.masksToBounds = NO;
-            }
-
-            NSStackView *stackview = (NSStackView *)box.view;
-            view.autoresizingMask = NSViewMinXMargin | NSViewMaxXMargin;
-            [stackview addArrangedSubview:view];
-        }
-
         if (_settingsData.props[i].type == PROP_HBOX || _settingsData.props[i].type == PROP_VBOX) {
-            NSStackView *sv;
-
-            // parse parameters
-            char token[MAX_TOKEN];
-            const char *script = _settingsData.props[i].select_options;
-
-            // count
-            script = gettoken (script, token);
-            if (!script) {
-                continue;
-            }
-
-            int nestedCount = atoi (token);
-
-            int hmg = 1;
-            int fill = 1;
-            __unused int expand = 1;
-            int border = 0;
-            int spacing = 0;
-            int width = -1;
-            int height = -1;
-            int noclip = 0;
-            int itemwidth = -1;
-
-            // other args
-            while ((script = gettoken (script, token)) && strcmp (token, ";")) {
-                if (!strcmp (token, "hmg")) {
-                    hmg = 1;
-                }
-                else if (!strcmp (token, "fill")) {
-                    fill = 1;
-                }
-                else if (!strcmp (token, "expand")) {
-                    expand = 1;
-                }
-                else if (!strncmp (token, "border=", 7)) {
-                    border = atoi(token+7);
-                }
-                else if (!strncmp (token, "spacing=", 8)) {
-                    spacing = atoi (token+8);
-                }
-                else if (!strncmp (token, "width=", 6)) {
-                    width = atoi (token+6);
-                }
-                else if (!strncmp (token, "height=", 7)) {
-                    height = atoi (token+7);
-                }
-                else if (!strncmp (token, "noclip", 6)) {
-                    noclip = 1;
-                }
-                else if (!strncmp (token, "itemwidth=", 10)) {
-                    itemwidth = atoi (token+10);
-                }
-            }
-
-
-            sv = [NSStackView new];
-
-            sv.orientation = _settingsData.props[i].type == PROP_VBOX
-            ? NSUserInterfaceLayoutOrientationVertical
-            : NSUserInterfaceLayoutOrientationHorizontal;
-
-            if (fill) {
-                if (hmg) {
-                    sv.distribution = NSStackViewDistributionFillEqually;
-                }
-                else {
-                    sv.distribution = NSStackViewDistributionFill;
-                }
-            }
-            sv.spacing = spacing;
-            sv.edgeInsets = NSEdgeInsetsMake(border, border, border, border);
-
-            sv.translatesAutoresizingMaskIntoConstraints = NO;
-            [view addSubview:sv];
-
-            BoxHandler *nestedBox = [BoxHandler new];
-            nestedBox.view = sv;
-            nestedBox.isStackView = YES;
-            nestedBox.noclip = noclip;
-            nestedBox.itemWidth = itemwidth;
-
-            [nestedBox.view.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:0].active=YES;
-
-            [self constrainCurrentField:sv isVert:NO boxHandler:box currLabel:nil unalignedFields:unalignedFields view:view];
-
-            if (height != -1) {
-                [sv.heightAnchor constraintEqualToConstant:height].active = YES;
-            }
-
-            i = [self addFieldsToBox:nestedBox fromIndex:i+1 count:nestedCount isReadonly:isReadonly];
-
-            if (width != -1) {
-                contentWidth = MAX(width, contentWidth);
-            }
-            if (height != -1) {
-                contentHeight += height;
+            NSView *nestedView = nil;
+            i = [self buildBoxViewAtIndex:i isReadonly:isReadonly outView:&nestedView];
+            if (nestedView) {
+                [stackView addArrangedSubview:nestedView];
             }
             continue;
         }
 
-        if (_settingsData.props[i].type == PROP_LABEL) {
-            NSTextField *lbl = [NSTextField new];
-            NSString *title = @(_settingsData.props[i].title);
-            lbl.stringValue = title;
-            lbl.bezeled = NO;
-            lbl.drawsBackground = NO;
-            lbl.editable = NO;
-            lbl.selectable = NO;
-            lbl.cell.truncatesLastVisibleLine = YES;
-            lbl.cell.scrollable = NO;
-            lbl.cell.wraps = NO;
-            lbl.cell.lineBreakMode = NSLineBreakByTruncatingTail;
-            lbl.font = self.fontLabel;
+        if ([self isVerticalSliderAtIndex:i]) {
+            NSView *sliderView = [self createVerticalSliderViewForIndex:i noclip:noclip itemWidth:itemWidth isReadonly:isReadonly];
+            [stackView addArrangedSubview:sliderView];
+            i++;
+            continue;
+        }
 
+        BOOL hasLabels = [self rangeHasLabelsFromIndex:i count:1];
+        NSGridView *itemGrid = [self createGridViewWithTwoColumns:hasLabels];
+        i = [self addFieldsToGrid:itemGrid fromIndex:i count:1 isReadonly:isReadonly];
+        [stackView addArrangedSubview:itemGrid];
+    }
+
+    return i;
+}
+
+- (NSUInteger)addFieldsToGrid:(NSGridView *)gridView fromIndex:(NSUInteger)index count:(NSUInteger)count isReadonly:(BOOL)isReadonly {
+    NSUInteger i = index;
+    NSUInteger remaining = count;
+    BOOL twoColumns = gridView.numberOfColumns == 2;
+
+    while (remaining-- && i < (NSUInteger)_settingsData.nprops) {
+        int type = _settingsData.props[i].type;
+
+        if (type == PROP_HBOX || type == PROP_VBOX) {
+            NSView *boxView = nil;
+            i = [self buildBoxViewAtIndex:i isReadonly:isReadonly outView:&boxView];
+            if (boxView) {
+                NSGridRow *row = twoColumns
+                    ? [gridView addRowWithViews:@[boxView, NSGridCell.emptyContentView]]
+                    : [gridView addRowWithViews:@[boxView]];
+                if (twoColumns) {
+                    [row mergeCellsInRange:NSMakeRange(0, 2)];
+                }
+                row.rowAlignment = NSGridRowAlignmentNone;
+                [row cellAtIndex:0].xPlacement = NSGridCellPlacementFill;
+                [row cellAtIndex:0].yPlacement = NSGridCellPlacementFill;
+            }
+            continue;
+        }
+
+        if (type == PROP_LABEL) {
+            NSString *title = @(_settingsData.props[i].title);
+            NSTextField *lbl = [self createWrappingLabelWithTitle:title fixedWidth:0];
             switch (_settingsData.props[i].label_alignment) {
             case PROP_LABEL_ALIGN_LEFT:
                 lbl.alignment = NSTextAlignmentLeft;
@@ -303,430 +716,54 @@
                 lbl.alignment = NSTextAlignmentCenter;
                 break;
             }
-
-            lbl.translatesAutoresizingMaskIntoConstraints = NO;
-            [view addSubview:lbl];
-
-            // the label spans the whole row, and doesn't take part in the label column alignment
-            CGFloat offs = box.isStackView ? 0 : 8;
-            [lbl.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:offs].active = YES;
-            [lbl.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active = YES;
-            if (box.previousField) {
-                [lbl.topAnchor constraintEqualToAnchor:box.previousField.bottomAnchor constant:8].active = YES;
+            NSGridRow *row = twoColumns
+                ? [gridView addRowWithViews:@[lbl, NSGridCell.emptyContentView]]
+                : [gridView addRowWithViews:@[lbl]];
+            if (twoColumns) {
+                [row mergeCellsInRange:NSMakeRange(0, 2)];
             }
-            else {
-                [lbl.topAnchor constraintEqualToAnchor:view.topAnchor constant:8].active = YES;
-            }
-            box.previousField = lbl;
-            contentHeight += unit_h;
-
+            row.rowAlignment = NSGridRowAlignmentNone;
+            [row cellAtIndex:0].xPlacement = NSGridCellPlacementFill;
             i++;
             continue;
         }
 
-        NSView *currLabel;
-
-        BOOL isVert = NO;
-
-        // set label
-        switch (_settingsData.props[i].type) {
-        case PROP_ENTRY:
-        case PROP_PASSWORD:
-        case PROP_SELECT:
-        case PROP_SLIDER:
-        case PROP_FILE:
-        case PROP_DIR:
-        case PROP_ITEMLIST:
-        case PROP_ITEMSELECT:
-            {
-                if (_settingsData.props[i].type == PROP_SLIDER) {
-                    const char *opts = _settingsData.props[i].select_options;
-                    if (opts) {
-                        char token[MAX_TOKEN];
-                        const char *script = opts;
-
-                        // count
-                        while ((script = gettoken (script, token)) && strcmp (token, ";")) {
-                            if (!strcmp (token, "vert")) {
-                                isVert = YES;
-                            }
-                        }
-                    }
-                }
-
-                NSTextField *lbl = [NSTextField new];
-                NSString *title = @(_settingsData.props[i].title);
-                lbl.stringValue = title;
-                lbl.bezeled = NO;
-                lbl.drawsBackground = NO;
-                lbl.editable = NO;
-                lbl.selectable = NO;
-                lbl.toolTip = title;
-                lbl.cell.truncatesLastVisibleLine = YES;
-                lbl.cell.scrollable = NO;
-                lbl.cell.wraps = NO;
-                if (_autoAlignLabels) {
-                    lbl.cell.lineBreakMode = NSLineBreakByClipping;
+        if (type == PROP_CHECKBOX) {
+            NSView *checkbox = [self createControlForPropertyIndex:i isReadonly:isReadonly];
+            if (checkbox) {
+                if (twoColumns) {
+                    [gridView addRowWithViews:@[NSGridCell.emptyContentView, checkbox]];
                 }
                 else {
-                    lbl.cell.lineBreakMode = NSLineBreakByTruncatingTail;
+                    [gridView addRowWithViews:@[checkbox]];
                 }
-
-                lbl.font = self.fontLabel;
-
-                lbl.translatesAutoresizingMaskIntoConstraints = NO;
-                [view addSubview:lbl];
-
-                if (!isVert) {
-                    // horz alignment, same size labels
-                    if (box.firstLabel) {
-                        [lbl.leadingAnchor constraintEqualToAnchor:box.firstLabel.leadingAnchor].active = YES;
-                        [lbl.trailingAnchor constraintEqualToAnchor:box.firstLabel.trailingAnchor].active = YES;
-                    }
-                    else {
-                        CGFloat offs = 8;
-                        if (box.isStackView) {
-                            offs = 0;
-                        }
-                        [lbl.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:offs].active = YES;
-                        box.firstLabel = lbl;
-                    }
-
-                    // vert spacing
-                    if (box.previousField) {
-                        [lbl.topAnchor constraintEqualToAnchor:box.previousField.bottomAnchor constant:8].active = YES;
-                    }
-                    else {
-                        [lbl.topAnchor constraintEqualToAnchor:view.topAnchor constant:8].active = YES;
-                    }
-                    [lbl setContentCompressionResistancePriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-                    [lbl setContentHuggingPriority:NSLayoutPriorityDefaultHigh-1 forOrientation:NSLayoutConstraintOrientationHorizontal];
-                }
-                else {
-                    [lbl.topAnchor constraintEqualToAnchor:view.topAnchor constant:0].active = YES;
-                    [lbl.centerXAnchor constraintEqualToAnchor:view.centerXAnchor constant:0].active = YES;
-                    if (!box.noclip) {
-                        [lbl.leftAnchor constraintGreaterThanOrEqualToAnchor:view.leftAnchor constant:0].active = YES;
-                        [lbl.rightAnchor constraintLessThanOrEqualToAnchor:view.rightAnchor constant:0].active = YES;
-                    }
-                }
-                currLabel = lbl;
             }
+            i++;
+            continue;
         }
 
-        // set entry
-        NSString *propname = @(_settingsData.props[i].key);
-        NSString *def = @(_settingsData.props[i].def);
-        NSString *value = [self.dataSource propertySheet:self valueForKey:propname def:def item:self.item];
-
-        NSControl *currentField;
-
-        switch (_settingsData.props[i].type) {
-        case PROP_ENTRY:
-        case PROP_PASSWORD:
-        case PROP_FILE:
-        case PROP_DIR:
-            {
-                NSTextField *tf = _settingsData.props[i].type == PROP_PASSWORD ? [NSSecureTextField new] : [NSTextField new];
-                tf.font = self.fontContent;
-                tf.usesSingleLineMode = YES;
-                tf.stringValue = value;
-                [view addSubview:tf];
-                [_bindings addObject:@{@"sender":tf,
-                                       @"propname":propname,
-                                       @"default":@(_settingsData.props[i].def)
-                }];
-                tf.target = self;
-                tf.delegate = self;
-
-                currentField = tf;
-
-                if (_settingsData.props[i].type == PROP_FILE || _settingsData.props[i].type == PROP_DIR) {
-                    BrowseButton *btn = [BrowseButton new];
-                    btn.isDir = _settingsData.props[i].type == PROP_DIR;
-                    btn.initialPath = value;
-                    btn.fileSelectedBlock = ^(NSString * _Nonnull path) {
-                        tf.stringValue = path;
-                        [self valueChanged:tf];
-                    };
-                    btn.translatesAutoresizingMaskIntoConstraints = NO;
-                    [view addSubview:btn];
-
-                    [btn.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active=YES;
-                    [btn.leadingAnchor constraintEqualToAnchor:currentField.trailingAnchor constant:8].active=YES;
-                    [btn.topAnchor constraintEqualToAnchor:currentField.topAnchor].active=YES;
-                    [btn.bottomAnchor constraintEqualToAnchor:currentField.bottomAnchor].active=YES;
-                }
-                else {
-                    [currentField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active=YES;
-                }
-
-                break;
+        if ([self isVerticalSliderAtIndex:i]) {
+            NSView *sliderView = [self createVerticalSliderViewForIndex:i noclip:NO itemWidth:-1 isReadonly:isReadonly];
+            NSGridRow *row = twoColumns
+                ? [gridView addRowWithViews:@[sliderView, NSGridCell.emptyContentView]]
+                : [gridView addRowWithViews:@[sliderView]];
+            if (twoColumns) {
+                [row mergeCellsInRange:NSMakeRange(0, 2)];
             }
-        case PROP_CHECKBOX:
-            {
-                NSButton *checkbox = [NSButton new];
-                checkbox.buttonType = NSButtonTypeSwitch;
-                checkbox.title = @(_settingsData.props[i].title);
-                checkbox.state = value.intValue ? NSControlStateValueOn : NSControlStateValueOff;
-                checkbox.font = self.fontContent;
-
-                [view addSubview:checkbox];
-                currentField = checkbox;
-
-                [_bindings addObject:@{@"sender":checkbox,
-                                       @"propname":propname,
-                                       @"default":@(_settingsData.props[i].def)
-                }];
-
-                checkbox.target = self;
-                checkbox.action = @selector(valueChanged:);
-
-                [currentField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active=YES;
-                break;
-            }
-        case PROP_SLIDER:
-            {
-                NSSlider *slider = [NSSlider new];
-                if (isVert) {
-                    slider.vertical = YES;
-                }
-                const char *opts = _settingsData.props[i].select_options;
-                float min, max, step;
-                sscanf (opts, "%f,%f,%f", &min, &max, &step);
-
-                if (min > max) {
-                    slider.minValue = max;
-                    slider.maxValue = min;
-                }
-                else {
-                    slider.minValue = min;
-                    slider.maxValue = max;
-                }
-                slider.continuous = YES;
-                if (step == 1) {
-                    slider.intValue = value.intValue;
-                }
-                else {
-                    slider.floatValue = value.floatValue;
-                }
-
-                NSTextField *valueedit = [NSTextField new];
-                valueedit.font = self.fontContent;
-                if (!isVert) {
-                    valueedit.editable = YES;
-                }
-                else {
-                    valueedit.bezeled = NO;
-                    valueedit.drawsBackground = NO;
-                    valueedit.editable = NO;
-                    valueedit.selectable = NO;
-                    valueedit.cell.truncatesLastVisibleLine = YES;
-                    valueedit.cell.scrollable = NO;
-                    valueedit.cell.wraps = NO;
-                    valueedit.font = self.fontLabel;
-                    valueedit.alignment = NSTextAlignmentCenter;
-
-                    NSNumberFormatter *f = [[NSNumberFormatter alloc] init];
-                    f.allowsFloats = YES;
-                    f.alwaysShowsDecimalSeparator = NO;
-                    f.numberStyle = NSNumberFormatterDecimalStyle;
-                    f.maximumFractionDigits = 2;
-                    valueedit.cell.formatter = f;
-
-                }
-                valueedit.floatValue = value.floatValue;
-
-                [_bindings addObject:@{@"sender":slider,
-                                       @"propname":propname,
-                                       @"valueview":valueedit,
-                                       @"isInteger":[NSNumber numberWithBool:step == 1 ? YES:NO],
-                                       @"isFloat":[NSNumber numberWithBool:step != 1 ? YES:NO],
-                                       @"default":@(_settingsData.props[i].def)
-                }];
-
-                [_bindings addObject:@{@"sender":valueedit,
-                                       @"propname":propname,
-                                       @"valueview":slider,
-                                       @"isInteger":[NSNumber numberWithBool:step == 1 ? YES:NO],
-                                       @"isFloat":[NSNumber numberWithBool:step != 1 ? YES:NO],
-                                       @"default":@(_settingsData.props[i].def)
-                }];
-
-                slider.target = self;
-                slider.action = @selector(valueChanged:);
-                currentField = slider;
-
-                valueedit.delegate = (id<NSTextFieldDelegate>)self;
-
-                [view addSubview:slider];
-
-                valueedit.translatesAutoresizingMaskIntoConstraints = NO;
-                [view addSubview:valueedit];
-
-                if (!isVert) {
-                    [valueedit.firstBaselineAnchor constraintEqualToAnchor:currentField.firstBaselineAnchor].active = YES;
-                    [valueedit.widthAnchor constraintEqualToConstant:100].active = YES;
-                    [valueedit.leadingAnchor constraintEqualToAnchor:currentField.trailingAnchor constant:8].active = YES;
-                    [valueedit.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active = YES;
-                }
-                else {
-                    slider.translatesAutoresizingMaskIntoConstraints = NO;
-                    [slider.topAnchor constraintEqualToAnchor:currLabel.bottomAnchor constant:0].active = YES;
-                    [slider.centerXAnchor constraintEqualToAnchor:view.centerXAnchor constant:0].active = YES;
-                    [slider.leadingAnchor constraintGreaterThanOrEqualToAnchor:view.leadingAnchor constant:0].active = YES;
-                    [slider.trailingAnchor constraintLessThanOrEqualToAnchor:view.trailingAnchor constant:0].active = YES;
-                    if (box.itemWidth >= 0) {
-                        [slider.widthAnchor constraintEqualToConstant:box.itemWidth].active = YES;
-                    }
-                    [valueedit.topAnchor constraintEqualToAnchor:slider.bottomAnchor constant:0].active = YES;
-                    if (box.noclip) {
-                        [valueedit.centerXAnchor constraintEqualToAnchor:view.centerXAnchor constant:0].active = YES;
-                    }
-                    else {
-                        [valueedit.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:0].active = YES;
-                        [valueedit.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:0].active = YES;
-                    }
-                    [valueedit.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:0].active = YES;
-                }
-                break;
-            }
-        case PROP_SELECT:
-            {
-                NSPopUpButton *popUpButton = [NSPopUpButton new];
-                popUpButton.font = self.fontContent;
-
-                char token[MAX_TOKEN];
-                const char *script = _settingsData.props[i].select_options;
-
-                int selectedIdx = value.intValue;
-
-                while ((script = gettoken (script, token)) && strcmp (token, ";")) {
-                    [popUpButton addItemWithTitle:@(token)];
-                    if (selectedIdx == popUpButton.numberOfItems-1) {
-                        [popUpButton selectItemAtIndex:popUpButton.numberOfItems-1];
-                    }
-                }
-
-                [_bindings addObject:@{@"sender":popUpButton,
-                                       @"propname":propname,
-                                       @"default":@(_settingsData.props[i].def)
-                }];
-
-                popUpButton.target = self;
-                popUpButton.action = @selector(valueChanged:);
-
-
-                popUpButton.translatesAutoresizingMaskIntoConstraints = NO;
-                [view addSubview:popUpButton];
-                currentField = popUpButton;
-                [currentField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active = YES;
-                break;
-            }
-#if 0
-            // FIXME: needed for referencing other object lists
-        case PROP_ITEMLIST:
-            {
-                // This should add a proper list view with a backing VC, with add/remove/edit buttons attached to it
-                ItemListViewController *vc = [[ItemListViewController alloc] initWithProp:&_settingsData.props[i] scriptable:[accessor getScriptable]];
-                [_bindings addObject:@{@"sender":vc,
-                                       @"propname":propname,
-                                       @"default":[NSString stringWithUTF8String:_settingsData.props[i].def]
-                }];
-                NSRect frame = NSMakeRect(0, 0, sz.width, sz.height);
-                vc.view.frame = frame;
-                [view addSubview:vc.view];
-                break;
-            }
-#endif
-        case PROP_ITEMSELECT:
-            {
-                NSPopUpButton *popUpButton = [NSPopUpButton new];
-                popUpButton.font = self.fontContent;
-
-                [popUpButton addItemWithTitle:@""];
-
-                [self.dataSource propertySheet:self enumerateItemsOfType:@(_settingsData.props[i].itemlist_type) block:^BOOL(id item) {
-                    NSString *name = [self.dataSource propertySheet:self valueForKey:@"name" def:@"Undefined" item:item];
-                    [popUpButton addItemWithTitle:name];
-                    if ([value isEqualToString:name]) {
-                        [popUpButton selectItemAtIndex:popUpButton.numberOfItems-1];
-                    }
-                    return NO;
-                }];
-
-                [_bindings addObject:@{@"sender":popUpButton,
-                                       @"propname":propname,
-                                       @"default":@(_settingsData.props[i].def)
-                }];
-
-                popUpButton.target = self;
-                popUpButton.action = @selector(valueChanged:);
-
-                popUpButton.translatesAutoresizingMaskIntoConstraints = NO;
-                [view addSubview:popUpButton];
-                currentField = popUpButton;
-                [currentField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20].active = YES;
-                break;
-            }
+            row.rowAlignment = NSGridRowAlignmentNone;
+            [row cellAtIndex:0].xPlacement = NSGridCellPlacementCenter;
+            i++;
+            continue;
         }
 
-        if (currentField && !isVert) {
-            [self constrainCurrentField:currentField isVert:isVert boxHandler:box currLabel:currLabel unalignedFields:unalignedFields view:view];
-            contentHeight += unit_h;
+        NSView *control = [self createControlForPropertyIndex:i isReadonly:isReadonly];
+        if (control) {
+            NSString *title = @(_settingsData.props[i].title);
+            NSTextField *lbl = [self createWrappingLabelWithTitle:title fixedWidth:[self effectiveLabelWidth]];
+            [gridView addRowWithViews:@[lbl, control]];
         }
-
-        if (isReadonly) {
-            if ([currentField isKindOfClass:NSTextField.class]) {
-                NSTextField *tf = (NSTextField *)currentField;
-                tf.enabled = YES;
-                tf.editable = NO;
-                tf.selectable = YES;
-            }
-            else {
-                currentField.enabled = NO;
-            }
-        }
-
         i++;
     }
-
-    if (box.isStackView && box.noclip) {
-        NSStackView *stackview = (NSStackView *)box.view;
-        NSView *spacingView = [NSView new];
-        [stackview addArrangedSubview:spacingView];
-    }
-
-    if (!box.isStackView) {
-        for (NSView *field in unalignedFields) {
-            if ([field isKindOfClass:NSStackView.class]) {
-                [field.leadingAnchor constraintEqualToAnchor:field.superview.leadingAnchor constant:8].active=YES;
-            }
-            else if (box.firstLabel) {
-                if ([field isKindOfClass:NSButton.class]) {
-                    [field.leadingAnchor constraintLessThanOrEqualToAnchor:box.firstLabel.trailingAnchor constant:8].active=YES;
-                }
-                else {
-                    [field.leadingAnchor constraintEqualToAnchor:box.firstLabel.trailingAnchor constant:8].active=YES;
-                }
-            }
-            else {
-                CGFloat leadingOffs = 8;
-                if ([field isKindOfClass:NSStackView.class]) {
-                    leadingOffs = 0;
-                }
-                [field.leadingAnchor constraintEqualToAnchor:field.superview.leadingAnchor constant:leadingOffs].active=YES;
-            }
-        }
-    }
-
-    // constrain to bottom
-    if (box.previousField) {
-        [box.previousField.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:-8].active = YES;
-    }
-
-    self.contentSize = NSMakeSize(contentWidth, contentHeight);
 
     return i;
 }
@@ -735,8 +772,8 @@
     _dataSource = dataSource;
 
     self.contentView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.contentView.contentSize = NSZeroSize;
 
-    NSView *view;
     _bindings = [NSMutableArray new];
 
     settings_data_free (&_settingsData);
@@ -747,16 +784,28 @@
     if ([dataSource respondsToSelector:@selector(propertySheet:itemIsReadonly:)]) {
         isReadonly = [dataSource propertySheet:self itemIsReadonly:self.item];
     }
-    if (!config || settings_data_init(&_settingsData, config.UTF8String) < 0) {
+    if (!config || settings_data_init (&_settingsData, config.UTF8String) < 0) {
         have_settings = NO;
     }
 
-    self.contentSize = NSMakeSize(NSWidth(self.view.frame)-2, 0);
-
-    view = self.contentView;
-
+    NSView *view = self.contentView;
     while (view.subviews.count > 0) {
         [view.subviews.lastObject removeFromSuperview];
+    }
+
+    NSClipView *clipView = [view.superview isKindOfClass:NSClipView.class] ? (NSClipView *)view.superview : nil;
+    if (clipView && !self.clipViewConstraints) {
+        self.clipViewConstraints = @[
+            [view.leadingAnchor constraintEqualToAnchor:clipView.leadingAnchor],
+            [view.trailingAnchor constraintEqualToAnchor:clipView.trailingAnchor],
+            [view.topAnchor constraintEqualToAnchor:clipView.topAnchor],
+        ];
+        [NSLayoutConstraint activateConstraints:self.clipViewConstraints];
+    }
+
+    if (self.emptyHeightConstraint) {
+        self.emptyHeightConstraint.active = NO;
+        self.emptyHeightConstraint = nil;
     }
 
     if (!have_settings) {
@@ -771,56 +820,39 @@
         [view addSubview:lbl];
         [lbl.centerXAnchor constraintEqualToAnchor:view.centerXAnchor].active = YES;
         [lbl.centerYAnchor constraintEqualToAnchor:view.centerYAnchor].active = YES;
-        self.contentView.contentSize = NSMakeSize(NSWidth(self.view.frame)-6, NSHeight(self.view.frame)-6);
+        if (clipView) {
+            self.emptyHeightConstraint = [view.heightAnchor constraintEqualToAnchor:clipView.heightAnchor];
+            self.emptyHeightConstraint.active = YES;
+        }
         return;
     }
-
-    self.contentSize = NSMakeSize(NSWidth(self.contentView.frame), 0);
 
     self.fontLabel = [NSFont systemFontOfSize:_labelFontSize weight:NSFontWeightRegular];
     self.fontContent = [NSFont systemFontOfSize:_contentFontSize weight:NSFontWeightRegular];
 
-//    if (_autoAlignLabels) {
-//        label_width = 0;
-//        NSMutableParagraphStyle *textStyle = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-//        textStyle.alignment = NSTextAlignmentLeft;
-//        textStyle.lineBreakMode = NSLineBreakByTruncatingTail;
-//
-//        NSDictionary *attrs = @{
-//                             NSParagraphStyleAttributeName: textStyle,
-//                             NSFontAttributeName:self.fontLabel
-//                             };
-//        for (int i = 0; i < _settingsData.nprops; i++) {
-//            // set label
-//            switch (_settingsData.props[i].type) {
-//                case PROP_ENTRY:
-//                case PROP_PASSWORD:
-//                case PROP_SELECT:
-//                case PROP_SLIDER:
-//                case PROP_FILE:
-//                case PROP_DIR:
-//                case PROP_ITEMLIST:
-//                case PROP_ITEMSELECT: {
-//                    NSString *title = [NSString stringWithUTF8String:_settingsData.props[i].title];
-//                    NSSize size = [title sizeWithAttributes:attrs];
-//                    if (size.width > label_width) {
-//                        label_width = size.width;
-//                    }
-//                    break;
-//                }
-//            }
-//        }
-//        label_width += 10;
-//    }
+    BOOL hasLabels = [self rangeHasLabelsFromIndex:0 count:self.settingsData.nprops];
+    NSGridView *gridView = [self createGridViewWithTwoColumns:hasLabels];
+    [self addFieldsToGrid:gridView fromIndex:0 count:self.settingsData.nprops isReadonly:isReadonly];
 
+    CGFloat margin = kGridMargin;
+    if (!clipView
+        && self.settingsData.nprops > 0
+        && (self.settingsData.props[0].type == PROP_HBOX || self.settingsData.props[0].type == PROP_VBOX)) {
+        margin = 0;
+    }
 
-    BoxHandler *box = [BoxHandler new];
-    box.view = view;
+    [view addSubview:gridView];
+    [NSLayoutConstraint activateConstraints:@[
+        [gridView.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:margin],
+        [gridView.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-margin],
+        [gridView.topAnchor constraintEqualToAnchor:view.topAnchor constant:margin + self.topMargin],
+        [gridView.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:-margin],
+    ]];
 
-    [self addFieldsToBox:box fromIndex:0 count:self.settingsData.nprops isReadonly:isReadonly];
-
-//    self.contentView.frame = NSMakeRect(0, 0, self.contentSize.width, self.contentSize.height);
-    self.contentView.contentSize = self.contentSize;
+    if (clipView) {
+        [clipView scrollToPoint:NSZeroPoint];
+        [clipView.enclosingScrollView reflectScrolledClipView:clipView];
+    }
 }
 
 - (void)save {

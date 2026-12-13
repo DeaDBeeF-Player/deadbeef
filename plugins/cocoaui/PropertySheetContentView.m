@@ -11,7 +11,10 @@
 @implementation PropertySheetContentView
 
 - (NSSize)intrinsicContentSize {
-    return self.contentSize;
+    return NSMakeSize(
+        self.contentSize.width > 0 ? self.contentSize.width : NSViewNoIntrinsicMetric,
+        self.contentSize.height > 0 ? self.contentSize.height : NSViewNoIntrinsicMetric
+    );
 }
 
 - (void)setContentSize:(NSSize)contentSize {
