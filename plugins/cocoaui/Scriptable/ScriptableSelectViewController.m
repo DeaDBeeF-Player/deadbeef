@@ -25,6 +25,44 @@
 
 @synthesize scriptableModel = _scriptableModel;
 
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 253, 21)];
+    rootView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+
+    NSPopUpButton *nameList = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    nameList.translatesAutoresizingMaskIntoConstraints = NO;
+    nameList.target = self;
+    nameList.action = @selector(nameSelectedAction:);
+    [nameList setContentHuggingPriority:249 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [nameList setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *browseButton = [NSButton buttonWithImage:[NSImage imageNamed:NSImageNameListViewTemplate] target:self action:@selector(browseButtonAction:)];
+    browseButton.translatesAutoresizingMaskIntoConstraints = NO;
+    browseButton.bezelStyle = NSBezelStyleRegularSquare;
+    browseButton.bordered = NO;
+    browseButton.imagePosition = NSImageOnly;
+    browseButton.imageScaling = NSImageScaleProportionallyDown;
+    [browseButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [rootView addSubview:nameList];
+    [rootView addSubview:browseButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [nameList.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [nameList.centerYAnchor constraintEqualToAnchor:rootView.centerYAnchor],
+        [nameList.heightAnchor constraintEqualToConstant:21],
+
+        [browseButton.leadingAnchor constraintEqualToAnchor:nameList.trailingAnchor constant:8],
+        [browseButton.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],
+        [browseButton.centerYAnchor constraintEqualToAnchor:rootView.centerYAnchor],
+        [browseButton.heightAnchor constraintEqualToConstant:21],
+    ]];
+
+    self.nameList = nameList;
+    self.browseButton = browseButton;
+    self.view = rootView;
+}
+
 - (void)setDataSource:(ScriptableTableDataSource *)dataSource {
     _dataSource = dataSource;
     [self reloadData];
