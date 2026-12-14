@@ -32,10 +32,16 @@
 extern DB_functions_t *deadbeef;
 
 int cocoaui_start(void) {
-    char *argv[1];
-    argv[0] = "FIXME";
-    UndoIntegrationInit();
-    return NSApplicationMain(1, (const char **)argv);
+    @autoreleasepool {
+        UndoIntegrationInit();
+        NSApplication *app = [NSApplication sharedApplication];
+        AppDelegate *delegate = [AppDelegate new];
+        app.delegate = delegate;
+        [delegate setupUI];
+        [app run];
+        (void)delegate;
+    }
+    return 0;
 }
 
 int cocoaui_stop(void) {

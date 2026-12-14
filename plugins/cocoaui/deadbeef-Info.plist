@@ -300,8 +300,6 @@
 	<string>DeaDBeeF captures the audio of Apple Music to show visualizations.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2009-@COPYRIGHT_DATE@ Oleksiy Yakovenko and other contributors. All rights reserved.</string>
-	<key>NSMainNibFile</key>
-	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>UTExportedTypeDeclarations</key>
