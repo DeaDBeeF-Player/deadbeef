@@ -36,6 +36,82 @@
 
 @implementation AddNewFieldWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 107, 412, 115)
+                                                styleMask:styleMask
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:NO];
+    panel.title = @"New Field";
+    panel.allowsToolTipsWhenApplicationIsInactive = NO;
+    panel.autorecalculatesKeyViewLoop = NO;
+    panel.hidesOnDeactivate = YES;
+    panel.releasedWhenClosed = NO;
+
+    NSView *contentView = panel.contentView;
+
+    NSTextField *fieldNameLabel = [NSTextField labelWithString:@"Field name:"];
+    fieldNameLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [fieldNameLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [fieldNameLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSTextField *addFieldName = [NSTextField textFieldWithString:@""];
+    addFieldName.translatesAutoresizingMaskIntoConstraints = NO;
+    addFieldName.usesSingleLineMode = YES;
+    addFieldName.lineBreakMode = NSLineBreakByClipping;
+    addFieldName.cell.scrollable = YES;
+    addFieldName.cell.sendsActionOnEndEditing = YES;
+    [addFieldName setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSTextField *addFieldAlreadyExists = [NSTextField labelWithString:@"The field already exists."];
+    addFieldAlreadyExists.translatesAutoresizingMaskIntoConstraints = NO;
+    addFieldAlreadyExists.font = [NSFont systemFontOfSize:11];
+    addFieldAlreadyExists.textColor = NSColor.redColor;
+    [addFieldAlreadyExists setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [addFieldAlreadyExists setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAddFieldPanelAction:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+    [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okAddFieldPanelAction:)];
+    okButton.translatesAutoresizingMaskIntoConstraints = NO;
+    okButton.keyEquivalent = @"\r";
+    [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [contentView addSubview:fieldNameLabel];
+    [contentView addSubview:addFieldName];
+    [contentView addSubview:addFieldAlreadyExists];
+    [contentView addSubview:cancelButton];
+    [contentView addSubview:okButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [fieldNameLabel.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:20],
+        [fieldNameLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [fieldNameLabel.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [addFieldName.topAnchor constraintEqualToAnchor:fieldNameLabel.bottomAnchor constant:8],
+        [addFieldName.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [addFieldName.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [okButton.topAnchor constraintEqualToAnchor:addFieldName.bottomAnchor constant:12],
+        [okButton.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [okButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+
+        [cancelButton.trailingAnchor constraintEqualToAnchor:okButton.leadingAnchor constant:-12],
+        [cancelButton.firstBaselineAnchor constraintEqualToAnchor:okButton.firstBaselineAnchor],
+
+        [addFieldAlreadyExists.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [addFieldAlreadyExists.trailingAnchor constraintLessThanOrEqualToAnchor:cancelButton.leadingAnchor constant:-8],
+        [addFieldAlreadyExists.centerYAnchor constraintEqualToAnchor:okButton.centerYAnchor],
+    ]];
+
+    self.addFieldName = addFieldName;
+    self.addFieldAlreadyExists = addFieldAlreadyExists;
+    self.window = panel;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
     

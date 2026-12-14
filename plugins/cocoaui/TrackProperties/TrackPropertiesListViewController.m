@@ -557,7 +557,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (IBAction)addNewField:(id)sender {
-    self.addNewFieldWindowController = [[AddNewFieldWindowController alloc] initWithWindowNibName:@"AddNewFieldWindowController"];
+    self.addNewFieldWindowController = [AddNewFieldWindowController new];
     self.addNewFieldWindowController.delegate = self;
 
     [self.view.window beginSheet:self.addNewFieldWindowController.window completionHandler:^(NSModalResponse returnCode) {
