@@ -2352,7 +2352,6 @@
 		2DC657A92746D9E400583E14 /* TabsWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657A62746D9E400583E14 /* TabsWidget.m */; };
 		2DC657BF2746F67600583E14 /* RenameTabViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657BC2746F67600583E14 /* RenameTabViewController.h */; };
 		2DC657C12746F67600583E14 /* RenameTabViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657BD2746F67600583E14 /* RenameTabViewController.m */; };
-		2DC657C32746F67600583E14 /* RenameTabViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC657BE2746F67600583E14 /* RenameTabViewController.xib */; };
 		2DC657C62748502F00583E14 /* SegmentedTabView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657C42748502F00583E14 /* SegmentedTabView.h */; };
 		2DC657C72748502F00583E14 /* SegmentedTabView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657C42748502F00583E14 /* SegmentedTabView.h */; };
 		2DC657C82748502F00583E14 /* SegmentedTabView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657C52748502F00583E14 /* SegmentedTabView.m */; };
@@ -6947,7 +6946,6 @@
 		2DC657A62746D9E400583E14 /* TabsWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TabsWidget.m; sourceTree = "<group>"; };
 		2DC657BC2746F67600583E14 /* RenameTabViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RenameTabViewController.h; sourceTree = "<group>"; };
 		2DC657BD2746F67600583E14 /* RenameTabViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenameTabViewController.m; sourceTree = "<group>"; };
-		2DC657BE2746F67600583E14 /* RenameTabViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = RenameTabViewController.xib; sourceTree = "<group>"; };
 		2DC657C42748502F00583E14 /* SegmentedTabView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SegmentedTabView.h; sourceTree = "<group>"; };
 		2DC657C52748502F00583E14 /* SegmentedTabView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SegmentedTabView.m; sourceTree = "<group>"; };
 		2DC657CA2749544000583E14 /* PlaylistWithTabsWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistWithTabsWidget.h; sourceTree = "<group>"; };
@@ -12018,7 +12016,6 @@
 			children = (
 				2DC657BC2746F67600583E14 /* RenameTabViewController.h */,
 				2DC657BD2746F67600583E14 /* RenameTabViewController.m */,
-				2DC657BE2746F67600583E14 /* RenameTabViewController.xib */,
 				2DC657A52746D9E400583E14 /* TabsWidget.h */,
 				2DC657A62746D9E400583E14 /* TabsWidget.m */,
 			);
@@ -17168,7 +17165,6 @@
 				2DC655862741955A00583E14 /* ScopePreferencesViewController.xib in Resources */,
 				2DF622BB1B335FF100C70C7D /* convpresets in Resources */,
 				2DFF25513095219D004C03E7 /* UILayouts in Resources */,
-				2DC657C32746F67600583E14 /* RenameTabViewController.xib in Resources */,
 				2DB05EB8252E47A00090635E /* iconNetworkTemplate.pdf in Resources */,
 				2D17F8461AB3391A00AF2853 /* MainMenu.xib in Resources */,
 				2D9C0C15238DC0E700CE8C10 /* GroupByCustomWindow.xib in Resources */,
