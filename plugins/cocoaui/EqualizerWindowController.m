@@ -88,18 +88,109 @@ extern DB_functions_t *deadbeef;
 
 #pragma mark -
 
-@interface EqualizerWindowController ()
+@interface EqualizerWindowController () <NSWindowDelegate>
 
-@property (strong) IBOutlet PropertySheetViewController *propertySheetViewController;
+@property (strong) PropertySheetViewController *propertySheetViewController;
 
 @property (nonatomic) EQPropertySheetDataSource *propertySheetDataSource;
 
-@property (weak) IBOutlet NSButton *enableButton;
-@property (strong) IBOutlet NSMenu *presetsMenu;
+@property (weak) NSButton *enableButton;
+@property (strong) NSMenu *presetsMenu;
 
 @end
 
 @implementation EqualizerWindowController
+
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 609, 180)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"Equalizer";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.releasedWhenClosed = NO;
+    window.frameAutosaveName = @"EqualizerWindow";
+    window.delegate = self;
+
+    NSView *contentView = window.contentView;
+
+    NSButton *enableButton = [NSButton checkboxWithTitle:@"Enable" target:self action:@selector(enableButtonAction:)];
+    enableButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [enableButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *zeroAllButton = [NSButton buttonWithTitle:@"Zero all" target:self action:@selector(zeroAllAction:)];
+    zeroAllButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [zeroAllButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *zeroPreampButton = [NSButton buttonWithTitle:@"Zero preamp" target:self action:@selector(zeroPreampAction:)];
+    zeroPreampButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [zeroPreampButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *zeroBandsButton = [NSButton buttonWithTitle:@"Zero bands" target:self action:@selector(zeroBandsAction:)];
+    zeroBandsButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [zeroBandsButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *presetsButton = [NSButton buttonWithTitle:@"Presets" target:self action:@selector(presetsButtonAction:)];
+    presetsButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [presetsButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    PropertySheetContentView *sheetContentView = [[PropertySheetContentView alloc] initWithFrame:NSMakeRect (20, 20, 569, 115)];
+    sheetContentView.translatesAutoresizingMaskIntoConstraints = NO;
+    [sheetContentView setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [sheetContentView setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    PropertySheetViewController *sheetVC = [PropertySheetViewController new];
+    sheetVC.contentView = sheetContentView;
+    sheetVC.view = sheetContentView;
+
+    NSMenu *presetsMenu = [[NSMenu alloc] initWithTitle:@""];
+    NSMenuItem *loadItem = [[NSMenuItem alloc] initWithTitle:@"Load Preset" action:@selector(loadPresetAction:) keyEquivalent:@""];
+    loadItem.target = self;
+    [presetsMenu addItem:loadItem];
+    NSMenuItem *saveItem = [[NSMenuItem alloc] initWithTitle:@"Save Preset" action:@selector(savePresetAction:) keyEquivalent:@""];
+    saveItem.target = self;
+    [presetsMenu addItem:saveItem];
+    NSMenuItem *importItem = [[NSMenuItem alloc] initWithTitle:@"Import Foobar2000 Preset" action:@selector(importFoobar2000PresetAction:) keyEquivalent:@""];
+    importItem.target = self;
+    [presetsMenu addItem:importItem];
+
+    [contentView addSubview:sheetContentView];
+    [contentView addSubview:enableButton];
+    [contentView addSubview:zeroAllButton];
+    [contentView addSubview:zeroPreampButton];
+    [contentView addSubview:zeroBandsButton];
+    [contentView addSubview:presetsButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [enableButton.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [enableButton.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:20],
+
+        [zeroAllButton.leadingAnchor constraintEqualToAnchor:enableButton.trailingAnchor constant:6],
+        [zeroAllButton.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:17],
+
+        [zeroPreampButton.leadingAnchor constraintEqualToAnchor:zeroAllButton.trailingAnchor constant:12],
+        [zeroPreampButton.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:17],
+
+        [zeroBandsButton.leadingAnchor constraintEqualToAnchor:zeroPreampButton.trailingAnchor constant:12],
+        [zeroBandsButton.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:17],
+
+        [presetsButton.leadingAnchor constraintEqualToAnchor:zeroBandsButton.trailingAnchor constant:12],
+        [presetsButton.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:17],
+        [presetsButton.trailingAnchor constraintLessThanOrEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [sheetContentView.topAnchor constraintEqualToAnchor:zeroAllButton.bottomAnchor constant:8],
+        [sheetContentView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [sheetContentView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [sheetContentView.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+    ]];
+
+    self.enableButton = enableButton;
+    self.propertySheetViewController = sheetVC;
+    self.presetsMenu = presetsMenu;
+    self.window = window;
+}
 
 - (void)windowDidLoad {
     [super windowDidLoad];

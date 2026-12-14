@@ -2682,7 +2682,6 @@
 		2DEAA7CE2789A256005416CA /* MediaLibTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAA405A269B6308006D2754 /* MediaLibTests.m */; };
 		2DEBA1D223E207A3000E4135 /* EqualizerWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DEBA1CF23E207A3000E4135 /* EqualizerWindowController.h */; };
 		2DEBA1D323E207A3000E4135 /* EqualizerWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA1D023E207A3000E4135 /* EqualizerWindowController.m */; };
-		2DEBA1D423E207A3000E4135 /* EqualizerWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DEBA1D123E207A3000E4135 /* EqualizerWindowController.xib */; };
 		AA17A9000000000000000001 /* applemusictap.m in Sources */ = {isa = PBXBuildFile; fileRef = AA17A9000000000000000002 /* applemusictap.m */; };
 		AA17A9000000000000000004 /* nowplaying.m in Sources */ = {isa = PBXBuildFile; fileRef = AA17A9000000000000000005 /* nowplaying.m */; };
 		2DEE302829BC8D1900A293AD /* coreaudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DEE302729BC8D1900A293AD /* coreaudio.c */; };
@@ -7243,7 +7242,6 @@
 		2DE92F2F1BAFFB4F00F37154 /* wavpack.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = wavpack.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DEBA1CF23E207A3000E4135 /* EqualizerWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EqualizerWindowController.h; sourceTree = "<group>"; };
 		2DEBA1D023E207A3000E4135 /* EqualizerWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = EqualizerWindowController.m; sourceTree = "<group>"; };
-		2DEBA1D123E207A3000E4135 /* EqualizerWindowController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = EqualizerWindowController.xib; sourceTree = "<group>"; };
 		AA17A9000000000000000002 /* applemusictap.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = applemusictap.m; sourceTree = "<group>"; };
 		AA17A9000000000000000005 /* nowplaying.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = nowplaying.m; sourceTree = "<group>"; };
 		AA17A9000000000000000006 /* nowplaying.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = nowplaying.h; sourceTree = "<group>"; };
@@ -9968,7 +9966,6 @@
 			children = (
 				2D2351271B13922400A62936 /* Converter.xib */,
 				2DA5E330238DB0C4005832B7 /* EditColumnPanel.xib */,
-				2DEBA1D123E207A3000E4135 /* EqualizerWindowController.xib */,
 				2D17F8451AB3391A00AF2853 /* MainMenu.xib */,
 				2D3EBD9C1A9379BD00E5E255 /* Preferences.xib */,
 				2D1A56391D9FF9A4005E5CDD /* ReplayGain.xib */,
@@ -17122,7 +17119,6 @@
 				2DBCA69D27944BB600D7432F /* ChangeLog in Resources */,
 				2DDF00A52EA565D000E03C13 /* AppIcon.icon in Resources */,
 				2DB05FFD252E53220090635E /* iconGUISettingsTemplate.pdf in Resources */,
-				2DEBA1D423E207A3000E4135 /* EqualizerWindowController.xib in Resources */,
 				2DC6C5FC294CE14B00A63CEB /* ChiptuneVoicesViewController.xib in Resources */,
 				2D3EBD9D1A9379BD00E5E255 /* Preferences.xib in Resources */,
 				2DC657EE274A605E00583E14 /* PlaylistBrowserViewController.xib in Resources */,

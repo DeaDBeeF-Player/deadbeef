@@ -382,7 +382,7 @@ static int file_added (ddb_fileadd_data_t *data, void *user_data) {
 
 - (void)initEqualizerWindow {
     if (!_equalizerWindow) {
-        _equalizerWindow = [[EqualizerWindowController alloc] initWithWindowNibName:@"EqualizerWindowController"];
+        _equalizerWindow = [EqualizerWindowController new];
         _equalizerWindow.window.excludedFromWindowsMenu = YES;
     }
 }
