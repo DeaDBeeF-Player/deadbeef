@@ -2529,7 +2529,6 @@
 		2DD377562741395D007AD315 /* SpectrumAnalyzerPreferencesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD377542741395D007AD315 /* SpectrumAnalyzerPreferencesWindowController.m */; };
 		2DD3775B27414BD9007AD315 /* ScopePreferencesWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD3775827414BD9007AD315 /* ScopePreferencesWindowController.h */; };
 		2DD3775C27414BD9007AD315 /* ScopePreferencesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD3775927414BD9007AD315 /* ScopePreferencesWindowController.m */; };
-		2DD3775D27414BD9007AD315 /* ScopePreferencesWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DD3775A27414BD9007AD315 /* ScopePreferencesWindowController.xib */; };
 		2DD3776027414BF6007AD315 /* ScopePreferencesViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD3775E27414BF6007AD315 /* ScopePreferencesViewController.h */; };
 		2DD3776127414BF6007AD315 /* ScopePreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD3775F27414BF6007AD315 /* ScopePreferencesViewController.m */; };
 		2DD3BC5C2F3D0A33002A9B62 /* UTF8Tests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DD3BC5B2F3D0A33002A9B62 /* UTF8Tests.cpp */; };
@@ -7117,7 +7116,6 @@
 		2DD377542741395D007AD315 /* SpectrumAnalyzerPreferencesWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SpectrumAnalyzerPreferencesWindowController.m; sourceTree = "<group>"; };
 		2DD3775827414BD9007AD315 /* ScopePreferencesWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScopePreferencesWindowController.h; sourceTree = "<group>"; };
 		2DD3775927414BD9007AD315 /* ScopePreferencesWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScopePreferencesWindowController.m; sourceTree = "<group>"; };
-		2DD3775A27414BD9007AD315 /* ScopePreferencesWindowController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ScopePreferencesWindowController.xib; sourceTree = "<group>"; };
 		2DD3775E27414BF6007AD315 /* ScopePreferencesViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScopePreferencesViewController.h; sourceTree = "<group>"; };
 		2DD3775F27414BF6007AD315 /* ScopePreferencesViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScopePreferencesViewController.m; sourceTree = "<group>"; };
 		2DD3BC5B2F3D0A33002A9B62 /* UTF8Tests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = UTF8Tests.cpp; sourceTree = "<group>"; };
@@ -12442,7 +12440,6 @@
 				2DC655852741955A00583E14 /* ScopePreferencesViewController.xib */,
 				2DD3775827414BD9007AD315 /* ScopePreferencesWindowController.h */,
 				2DD3775927414BD9007AD315 /* ScopePreferencesWindowController.m */,
-				2DD3775A27414BD9007AD315 /* ScopePreferencesWindowController.xib */,
 			);
 			path = Preferences;
 			sourceTree = "<group>";
@@ -17173,7 +17170,6 @@
 				2DC6C5FC294CE14B00A63CEB /* ChiptuneVoicesViewController.xib in Resources */,
 				2D828E5419E5679800EE874F /* Search.xib in Resources */,
 				2D3EBD9D1A9379BD00E5E255 /* Preferences.xib in Resources */,
-				2DD3775D27414BD9007AD315 /* ScopePreferencesWindowController.xib in Resources */,
 				2DC657EE274A605E00583E14 /* PlaylistBrowserViewController.xib in Resources */,
 				2DA5E331238DB0C4005832B7 /* EditColumnPanel.xib in Resources */,
 				2DB05E36252E3CF10090635E /* iconSoundTemplate.pdf in Resources */,
