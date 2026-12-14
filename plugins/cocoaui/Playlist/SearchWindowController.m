@@ -24,6 +24,59 @@
 
 @implementation SearchWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (504, 370, 480, 272)
+                                                styleMask:styleMask
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:NO];
+    panel.title = @"Find";
+    panel.allowsToolTipsWhenApplicationIsInactive = NO;
+    panel.autorecalculatesKeyViewLoop = NO;
+    panel.hidesOnDeactivate = YES;
+    panel.releasedWhenClosed = NO;
+    panel.frameAutosaveName = @"searchwin";
+    panel.minSize = NSMakeSize (480, 272);
+
+    SearchViewController *viewController = [SearchViewController new];
+
+    NSSearchField *searchField = [[NSSearchField alloc] initWithFrame:NSMakeRect (5, 245, 470, 22)];
+    searchField.translatesAutoresizingMaskIntoConstraints = NO;
+    searchField.placeholderString = @"Enter the search terms here";
+    searchField.font = [NSFont systemFontOfSize:11];
+    searchField.sendsSearchStringImmediately = YES;
+    searchField.automaticTextCompletionEnabled = NO;
+    searchField.bezelStyle = NSTextFieldRoundedBezel;
+    searchField.target = viewController;
+    searchField.action = @selector(searchFieldAction:);
+    searchField.delegate = viewController;
+    [searchField setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    viewController.entry = searchField;
+
+    NSView *listview = viewController.view;
+    listview.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSView *contentView = panel.contentView;
+    [contentView addSubview:searchField];
+    [contentView addSubview:listview];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [searchField.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:5],
+        [searchField.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:5],
+        [searchField.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-5],
+        [searchField.heightAnchor constraintEqualToConstant:22],
+
+        [listview.topAnchor constraintEqualToAnchor:searchField.bottomAnchor],
+        [listview.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
+        [listview.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
+        [listview.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor],
+    ]];
+
+    self.viewController = viewController;
+    self.window = panel;
+}
+
 - (void)reset {
     [self.viewController reset];
 }

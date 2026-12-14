@@ -282,7 +282,7 @@ static int file_added (ddb_fileadd_data_t *data, void *user_data) {
 }
 
 - (void)initSearchWindow {
-    _searchWindow = [[SearchWindowController alloc] initWithWindowNibName:@"Search"];
+    _searchWindow = [SearchWindowController new];
     _searchWindow.shouldCascadeWindows = NO;
 }
 

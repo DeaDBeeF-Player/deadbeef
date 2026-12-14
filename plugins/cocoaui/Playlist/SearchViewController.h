@@ -24,8 +24,11 @@
 #import "PlaylistView.h"
 #import "PlaylistViewController.h"
 
-@interface SearchViewController : PlaylistViewController
+@interface SearchViewController : PlaylistViewController <NSSearchFieldDelegate>
 
+@property (weak) NSSearchField *entry;
+
+- (IBAction)searchFieldAction:(NSSearchField *)sender;
 - (void)reset;
 
 @end

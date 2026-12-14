@@ -26,10 +26,7 @@
 
 extern DB_functions_t *deadbeef;
 
-@interface SearchViewController() <NSControlTextEditingDelegate>
-
-@property (unsafe_unretained) IBOutlet NSSearchField *entry;
-@property (unsafe_unretained) IBOutlet PlaylistView *listview;
+@interface SearchViewController ()
 
 @end
 
