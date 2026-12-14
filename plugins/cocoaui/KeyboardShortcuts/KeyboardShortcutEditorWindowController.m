@@ -23,16 +23,29 @@
 
 #import "KeyboardShortcutEditorWindowController.h"
 
-@interface KeyboardShortcutEditorWindowController ()
+@interface KeyboardShortcutEditorWindowController () <NSWindowDelegate>
 
 @end
 
 @implementation KeyboardShortcutEditorWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 800, 600)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"Keyboard Shortcut Editor";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.releasedWhenClosed = NO;
+    window.delegate = self;
+
+    self.window = window;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
-    
-    // Implement this method to handle any initialization after your window controller's window has been loaded from its nib file.
 }
 
 @end

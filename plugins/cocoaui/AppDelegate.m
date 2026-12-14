@@ -1383,7 +1383,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)editKeybooardShortcutsAction:(id)sender {
     if (self.keyboardShortcutEditorWindowController == nil) {
-        self.keyboardShortcutEditorWindowController = [[KeyboardShortcutEditorWindowController alloc] initWithWindowNibName:@"KeyboardShortcutEditorWindowController"];
+        self.keyboardShortcutEditorWindowController = [KeyboardShortcutEditorWindowController new];
         self.keyboardShortcutEditorViewController = [KeyboardShortcutEditorViewController new];
         self.keyboardShortcutEditorViewController.model = KeyboardShortcutManager.shared;
         self.keyboardShortcutEditorWindowController.window.contentView = self.keyboardShortcutEditorViewController.view;
