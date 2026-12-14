@@ -33,6 +33,32 @@
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
     NSUserInterfaceItemIdentifier ident = tableColumn.identifier;
     NSTableCellView *view = [tableView makeViewWithIdentifier:ident owner:self];
+    if (view == nil) {
+        view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, tableColumn.width, 19)];
+        view.identifier = ident;
+        NSTextField *tf = [[NSTextField alloc] initWithFrame:NSMakeRect (0, 0, tableColumn.width, 17)];
+        tf.translatesAutoresizingMaskIntoConstraints = NO;
+        tf.bordered = NO;
+        tf.drawsBackground = NO;
+        tf.lineBreakMode = NSLineBreakByTruncatingTail;
+        tf.cell.sendsActionOnEndEditing = YES;
+        if ([ident isEqualToString:@"Field"]) {
+            tf.editable = YES;
+            tf.selectable = YES;
+        }
+        else {
+            tf.editable = NO;
+            tf.selectable = NO;
+            tf.enabled = NO;
+        }
+        [view addSubview:tf];
+        view.textField = tf;
+        [NSLayoutConstraint activateConstraints:@[
+            [tf.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+            [tf.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+            [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+        ]];
+    }
     NSTextField *textView = view.textField;
     if ([ident isEqualToString:@"Index"]) {
         textView.stringValue = [NSString stringWithFormat:@"%d", (int)row+1];

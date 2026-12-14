@@ -427,7 +427,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     NSInteger idx = ind.firstIndex;
 
     if (self.numtracks != 1) {
-        self.editMultipleValuesWindowController = [[EditMultipleValuesWindowController alloc] initWithWindowNibName:@"EditMultipleValuesWindowController"];
+        self.editMultipleValuesWindowController = [EditMultipleValuesWindowController new];
         self.editMultipleValuesWindowController.delegate = self;
         (void)self.editMultipleValuesWindowController.window;
 

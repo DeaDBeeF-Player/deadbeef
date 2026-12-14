@@ -2494,7 +2494,6 @@
 		2DD062D82EC145D5006F3223 /* EditSingleValueWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD062D52EC145D5006F3223 /* EditSingleValueWindowController.h */; };
 		2DD062DA2EC145D5006F3223 /* EditSingleValueWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062D62EC145D5006F3223 /* EditSingleValueWindowController.m */; };
 		2DD062DF2EC14A1A006F3223 /* EditMultipleValuesWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD062DC2EC14A1A006F3223 /* EditMultipleValuesWindowController.h */; };
-		2DD062E02EC14A1A006F3223 /* EditMultipleValuesWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DD062DE2EC14A1A006F3223 /* EditMultipleValuesWindowController.xib */; };
 		2DD062E12EC14A1A006F3223 /* EditMultipleValuesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062DD2EC14A1A006F3223 /* EditMultipleValuesWindowController.m */; };
 		2DD376F92739B5FF007AD315 /* libavcodec.62.28.102.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DD376F12739B5B7007AD315 /* libavcodec.62.28.102.dylib */; };
 		2DD376FA2739B601007AD315 /* libavformat.62.12.102.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DD376F02739B5B7007AD315 /* libavformat.62.12.102.dylib */; };
@@ -7064,7 +7063,6 @@
 		2DD062D62EC145D5006F3223 /* EditSingleValueWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = EditSingleValueWindowController.m; sourceTree = "<group>"; };
 		2DD062DC2EC14A1A006F3223 /* EditMultipleValuesWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EditMultipleValuesWindowController.h; sourceTree = "<group>"; };
 		2DD062DD2EC14A1A006F3223 /* EditMultipleValuesWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = EditMultipleValuesWindowController.m; sourceTree = "<group>"; };
-		2DD062DE2EC14A1A006F3223 /* EditMultipleValuesWindowController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = EditMultipleValuesWindowController.xib; sourceTree = "<group>"; };
 		2DD376F02739B5B7007AD315 /* libavformat.62.12.102.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libavformat.62.12.102.dylib; path = deps/ffmpeg/lib/libavformat.62.12.102.dylib; sourceTree = "<group>"; };
 		2DD376F12739B5B7007AD315 /* libavcodec.62.28.102.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libavcodec.62.28.102.dylib; path = deps/ffmpeg/lib/libavcodec.62.28.102.dylib; sourceTree = "<group>"; };
 		2DD376F22739B5B8007AD315 /* libavutil.60.26.102.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libavutil.60.26.102.dylib; path = deps/ffmpeg/lib/libavutil.60.26.102.dylib; sourceTree = "<group>"; };
@@ -12363,7 +12361,6 @@
 			children = (
 				2DD062DC2EC14A1A006F3223 /* EditMultipleValuesWindowController.h */,
 				2DD062DD2EC14A1A006F3223 /* EditMultipleValuesWindowController.m */,
-				2DD062DE2EC14A1A006F3223 /* EditMultipleValuesWindowController.xib */,
 			);
 			path = EditMultipleValues;
 			sourceTree = "<group>";
@@ -17076,7 +17073,6 @@
 				2DDBDA392436678700C12A75 /* btnduplicateTemplate.pdf in Resources */,
 				2DB05F7B252E4F170090635E /* iconLibraryTemplate.pdf in Resources */,
 				2DBCA69B27944B2200D7432F /* COPYING.LGPLv2.1 in Resources */,
-				2DD062E02EC14A1A006F3223 /* EditMultipleValuesWindowController.xib in Resources */,
 				2D3E0E1C1B39AAC20007ECC3 /* btnBrowseTemplate.pdf in Resources */,
 				4D877B36183BBF1F008A114B /* btnplayTemplate.pdf in Resources */,
 				4D2A6CA3183BC29400AC6BF5 /* btnprevTemplate.pdf in Resources */,
