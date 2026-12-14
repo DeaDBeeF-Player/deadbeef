@@ -2372,7 +2372,6 @@
 		2DC657F8274A7C4600583E14 /* RenamePlaylistViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657F5274A7C4600583E14 /* RenamePlaylistViewController.h */; };
 		2DC657F9274A7C4600583E14 /* RenamePlaylistViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657F5274A7C4600583E14 /* RenamePlaylistViewController.h */; };
 		2DC657FA274A7C4600583E14 /* RenamePlaylistViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F6274A7C4600583E14 /* RenamePlaylistViewController.m */; };
-		2DC657FC274A7C4600583E14 /* RenamePlaylistViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC657F7274A7C4600583E14 /* RenamePlaylistViewController.xib */; };
 		2DC65807274A876300583E14 /* DeletePlaylistConfirmationController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC65805274A876300583E14 /* DeletePlaylistConfirmationController.h */; };
 		2DC65808274A876300583E14 /* DeletePlaylistConfirmationController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC65805274A876300583E14 /* DeletePlaylistConfirmationController.h */; };
 		2DC65809274A876300583E14 /* DeletePlaylistConfirmationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */; };
@@ -6953,7 +6952,6 @@
 		2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistContextMenu.m; sourceTree = "<group>"; };
 		2DC657F5274A7C4600583E14 /* RenamePlaylistViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RenamePlaylistViewController.h; sourceTree = "<group>"; };
 		2DC657F6274A7C4600583E14 /* RenamePlaylistViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenamePlaylistViewController.m; sourceTree = "<group>"; };
-		2DC657F7274A7C4600583E14 /* RenamePlaylistViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = RenamePlaylistViewController.xib; sourceTree = "<group>"; };
 		2DC65805274A876300583E14 /* DeletePlaylistConfirmationController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DeletePlaylistConfirmationController.h; sourceTree = "<group>"; };
 		2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DeletePlaylistConfirmationController.m; sourceTree = "<group>"; };
 		2DC6580B274A994100583E14 /* TableViewWithReturnAction.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TableViewWithReturnAction.h; sourceTree = "<group>"; };
@@ -9808,7 +9806,6 @@
 				2DDF87D824027DA500CA8E91 /* PluginActionMenuItem.m */,
 				2DC657F5274A7C4600583E14 /* RenamePlaylistViewController.h */,
 				2DC657F6274A7C4600583E14 /* RenamePlaylistViewController.m */,
-				2DC657F7274A7C4600583E14 /* RenamePlaylistViewController.xib */,
 				2DC657C42748502F00583E14 /* SegmentedTabView.h */,
 				2DC657C52748502F00583E14 /* SegmentedTabView.m */,
 				2DC6580B274A994100583E14 /* TableViewWithReturnAction.h */,
@@ -17149,7 +17146,6 @@
 				2D17F8461AB3391A00AF2853 /* MainMenu.xib in Resources */,
 				2D9C0C15238DC0E700CE8C10 /* GroupByCustomWindow.xib in Resources */,
 				2DBCA69D27944BB600D7432F /* ChangeLog in Resources */,
-				2DC657FC274A7C4600583E14 /* RenamePlaylistViewController.xib in Resources */,
 				2DDF00A52EA565D000E03C13 /* AppIcon.icon in Resources */,
 				2DB05FFD252E53220090635E /* iconGUISettingsTemplate.pdf in Resources */,
 				2DEBA1D423E207A3000E4135 /* EqualizerWindowController.xib in Resources */,
