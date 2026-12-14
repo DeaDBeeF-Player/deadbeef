@@ -287,7 +287,7 @@ static int file_added (ddb_fileadd_data_t *data, void *user_data) {
 }
 
 - (void)initLogWindow {
-    _logWindow = [[LogWindowController alloc] initWithWindowNibName:@"Log"];
+    _logWindow = [LogWindowController new];
     _logWindow.window.excludedFromWindowsMenu = YES;
 }
 

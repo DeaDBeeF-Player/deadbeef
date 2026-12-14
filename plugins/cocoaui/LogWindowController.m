@@ -40,6 +40,70 @@ static const int conf_autoopen_default = 1;
 
 @implementation LogWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 480, 270)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"Log";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.releasedWhenClosed = NO;
+    window.frameAutosaveName = @"logwindow";
+    window.minSize = NSMakeSize (200, 100);
+    window.delegate = self;
+
+    NSScrollView *scrollView = [NSTextView scrollableTextView];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSNoBorder;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = NO;
+
+    NSTextView *textView = scrollView.documentView;
+    textView.editable = NO;
+    textView.importsGraphics = NO;
+    textView.richText = NO;
+    textView.verticallyResizable = YES;
+    textView.usesFindPanel = YES;
+    textView.layoutManager.allowsNonContiguousLayout = YES;
+    textView.textColor = NSColor.textColor;
+    textView.backgroundColor = NSColor.textBackgroundColor;
+    textView.insertionPointColor = NSColor.controlTextColor;
+
+    NSButton *autoOpenButton = [NSButton checkboxWithTitle:@"Auto-open this window on errors" target:self action:@selector(autoOpenButtonAction:)];
+    autoOpenButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [autoOpenButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *clearButton = [NSButton buttonWithTitle:@"Clear" target:self action:@selector(clearAction:)];
+    clearButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [clearButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSView *contentView = window.contentView;
+    [contentView addSubview:scrollView];
+    [contentView addSubview:autoOpenButton];
+    [contentView addSubview:clearButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.topAnchor constraintEqualToAnchor:contentView.topAnchor],
+        [scrollView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
+
+        [clearButton.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:6],
+        [clearButton.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-8],
+        [clearButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-6],
+
+        [autoOpenButton.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:8],
+        [autoOpenButton.centerYAnchor constraintEqualToAnchor:clearButton.centerYAnchor],
+        [autoOpenButton.trailingAnchor constraintLessThanOrEqualToAnchor:clearButton.leadingAnchor constant:-8],
+    ]];
+
+    self.clipView = scrollView.contentView;
+    self.textView = textView;
+    self.autoOpenButton = autoOpenButton;
+    self.window = window;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
 
