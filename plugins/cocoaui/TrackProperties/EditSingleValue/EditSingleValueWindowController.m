@@ -29,6 +29,119 @@
 
 @implementation EditSingleValueWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 107, 412, 237)
+                                                styleMask:styleMask
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:NO];
+    panel.title = @"Edit Value";
+    panel.allowsToolTipsWhenApplicationIsInactive = NO;
+    panel.autorecalculatesKeyViewLoop = NO;
+    panel.hidesOnDeactivate = YES;
+    panel.releasedWhenClosed = NO;
+    panel.minSize = NSMakeSize (412, 237);
+
+    NSView *contentView = panel.contentView;
+
+    NSTextField *fieldNameLabel = [NSTextField labelWithString:@"Field name:"];
+    fieldNameLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [fieldNameLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [fieldNameLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSTextField *fieldName = [NSTextField textFieldWithString:@""];
+    fieldName.translatesAutoresizingMaskIntoConstraints = NO;
+    fieldName.editable = NO;
+    fieldName.selectable = YES;
+    fieldName.usesSingleLineMode = YES;
+    fieldName.lineBreakMode = NSLineBreakByClipping;
+    fieldName.cell.scrollable = YES;
+    [fieldName setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSTextField *fieldValueLabel = [NSTextField labelWithString:@"Field value:"];
+    fieldValueLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [fieldValueLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [fieldValueLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSScrollView *scrollView = [NSTextView scrollableTextView];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSBezelBorder;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = NO;
+
+    NSTextView *fieldValue = scrollView.documentView;
+    fieldValue.importsGraphics = NO;
+    fieldValue.verticallyResizable = YES;
+    fieldValue.usesFontPanel = YES;
+    fieldValue.usesFindPanel = YES;
+    fieldValue.continuousSpellCheckingEnabled = YES;
+    fieldValue.allowsUndo = YES;
+    fieldValue.usesRuler = YES;
+    fieldValue.automaticQuoteSubstitutionEnabled = YES;
+    fieldValue.automaticDashSubstitutionEnabled = YES;
+    fieldValue.smartInsertDeleteEnabled = YES;
+    fieldValue.textColor = NSColor.textColor;
+    fieldValue.backgroundColor = NSColor.textBackgroundColor;
+
+    NSTextField *hintLabel = [NSTextField labelWithString:@"Use ; character to separate multiple values."];
+    hintLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    hintLabel.font = [NSFont systemFontOfSize:11];
+    [hintLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [hintLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelEditValuePanelAction:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+    [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okEditValuePanelAction:)];
+    okButton.translatesAutoresizingMaskIntoConstraints = NO;
+    okButton.keyEquivalent = @"\r";
+    [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [contentView addSubview:fieldNameLabel];
+    [contentView addSubview:fieldName];
+    [contentView addSubview:fieldValueLabel];
+    [contentView addSubview:scrollView];
+    [contentView addSubview:hintLabel];
+    [contentView addSubview:cancelButton];
+    [contentView addSubview:okButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [fieldNameLabel.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:20],
+        [fieldNameLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [fieldNameLabel.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [fieldName.topAnchor constraintEqualToAnchor:fieldNameLabel.bottomAnchor constant:8],
+        [fieldName.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [fieldName.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [fieldValueLabel.topAnchor constraintEqualToAnchor:fieldName.bottomAnchor constant:8],
+        [fieldValueLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [fieldValueLabel.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [scrollView.topAnchor constraintEqualToAnchor:fieldValueLabel.bottomAnchor constant:8],
+        [scrollView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [scrollView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [scrollView.heightAnchor constraintGreaterThanOrEqualToConstant:88],
+
+        [okButton.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:12],
+        [okButton.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [okButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+
+        [cancelButton.trailingAnchor constraintEqualToAnchor:okButton.leadingAnchor constant:-12],
+        [cancelButton.firstBaselineAnchor constraintEqualToAnchor:okButton.firstBaselineAnchor],
+
+        [hintLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [hintLabel.trailingAnchor constraintLessThanOrEqualToAnchor:cancelButton.leadingAnchor constant:-8],
+        [hintLabel.centerYAnchor constraintEqualToAnchor:okButton.centerYAnchor],
+    ]];
+
+    self.fieldName = fieldName;
+    self.fieldValue = fieldValue;
+    self.window = panel;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
 

@@ -481,7 +481,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
         return;
     }
 
-    self.editSingleValueWindowController = [[EditSingleValueWindowController alloc] initWithWindowNibName:@"EditSingleValueWindowController"];
+    self.editSingleValueWindowController = [EditSingleValueWindowController new];
     self.editSingleValueWindowController.delegate = self;
     (void)self.editSingleValueWindowController.window;
 
