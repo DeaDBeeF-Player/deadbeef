@@ -22,8 +22,45 @@ extern DB_functions_t *deadbeef;
 
 @implementation DdbTabStripViewController
 
-- (void)awakeFromNib {
-    self.tabButton.bezelStyle = NSBezelStyleCircular;
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 480, 24)];
+    rootView.translatesAutoresizingMaskIntoConstraints = NO;
+
+    DdbTabStrip *tabStripView = [[DdbTabStrip alloc] initWithFrame:NSMakeRect (8, 0, 432, 24)];
+    tabStripView.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSBox *hiddenVertLine = [[NSBox alloc] initWithFrame:NSMakeRect (177, -36, 5, 96)];
+    hiddenVertLine.boxType = NSBoxSeparator;
+    hiddenVertLine.hidden = YES;
+    [tabStripView addSubview:hiddenVertLine];
+    tabStripView.hiddenVertLine = hiddenVertLine;
+
+    NSButton *tabButton = [NSButton buttonWithImage:[NSImage imageNamed:NSImageNameAddTemplate] target:self action:@selector(createNewPlaylistAction:)];
+    tabButton.translatesAutoresizingMaskIntoConstraints = NO;
+    tabButton.bezelStyle = NSBezelStyleCircular;
+    tabButton.imagePosition = NSImageOnly;
+    tabButton.imageScaling = NSImageScaleProportionallyDown;
+    [tabButton setContentHuggingPriority:751 forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [rootView addSubview:tabStripView];
+    [rootView addSubview:tabButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [tabStripView.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor constant:8],
+        [tabStripView.topAnchor constraintEqualToAnchor:rootView.topAnchor],
+        [tabStripView.bottomAnchor constraintEqualToAnchor:rootView.bottomAnchor],
+        [tabStripView.heightAnchor constraintEqualToConstant:24],
+
+        [tabButton.leadingAnchor constraintEqualToAnchor:tabStripView.trailingAnchor constant:8],
+        [tabButton.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-8],
+        [tabButton.centerYAnchor constraintEqualToAnchor:tabStripView.centerYAnchor],
+        [tabButton.heightAnchor constraintEqualToAnchor:tabStripView.heightAnchor],
+        [tabButton.widthAnchor constraintEqualToAnchor:tabButton.heightAnchor],
+    ]];
+
+    self.tabStripView = tabStripView;
+    self.tabButton = tabButton;
+    self.view = rootView;
 }
 
 - (void)dealloc {
