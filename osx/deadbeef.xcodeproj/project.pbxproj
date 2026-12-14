@@ -1786,7 +1786,6 @@
 		2D9EF3142B6FB0800042F6D8 /* KeyboardShortcutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D9EF3122B6FB0800042F6D8 /* KeyboardShortcutManager.m */; };
 		2D9EF3182B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D9EF3152B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.h */; };
 		2D9EF3192B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D9EF3162B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.m */; };
-		2D9EF31A2B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2D9EF3172B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.xib */; };
 		2D9EF31E2B6FBC390042F6D8 /* KeyboardShortcutEditorWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D9EF31B2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.h */; };
 		2D9EF31F2B6FBC390042F6D8 /* KeyboardShortcutEditorWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D9EF31C2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.m */; };
 		2D9F6534241BE78C00D9D16E /* SeekbarOverlay.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D9F6532241BE78C00D9D16E /* SeekbarOverlay.h */; };
@@ -6518,7 +6517,6 @@
 		2D9EF3122B6FB0800042F6D8 /* KeyboardShortcutManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutManager.m; sourceTree = "<group>"; };
 		2D9EF3152B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyboardShortcutEditorViewController.h; sourceTree = "<group>"; };
 		2D9EF3162B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutEditorViewController.m; sourceTree = "<group>"; };
-		2D9EF3172B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = KeyboardShortcutEditorViewController.xib; sourceTree = "<group>"; };
 		2D9EF31B2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyboardShortcutEditorWindowController.h; sourceTree = "<group>"; };
 		2D9EF31C2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutEditorWindowController.m; sourceTree = "<group>"; };
 		2D9F6532241BE78C00D9D16E /* SeekbarOverlay.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SeekbarOverlay.h; sourceTree = "<group>"; };
@@ -11297,7 +11295,6 @@
 				2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */,
 				2D9EF3152B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.h */,
 				2D9EF3162B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.m */,
-				2D9EF3172B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.xib */,
 				2D9EF31B2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.h */,
 				2D9EF31C2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.m */,
 				2D9EF3112B6FB0800042F6D8 /* KeyboardShortcutManager.h */,
@@ -17097,7 +17094,6 @@
 				2DB05EF9252E4A9D0090635E /* iconAppearanceTemplate.pdf in Resources */,
 				4D2A6CA4183BC29400AC6BF5 /* btnstopTemplate.pdf in Resources */,
 				4D2A6CA1183BC29400AC6BF5 /* btnnextTemplate.pdf in Resources */,
-				2D9EF31A2B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.xib in Resources */,
 				2DD062D32EC13F9E006F3223 /* TrackProperties.xib in Resources */,
 				2DB05E77252E3F3E0090635E /* iconPluginsTemplate.pdf in Resources */,
 				2D92D24329B92DFA00218F1D /* README in Resources */,

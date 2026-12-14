@@ -35,6 +35,73 @@
 
 @implementation KeyboardShortcutEditorViewController
 
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 550, 272)];
+
+    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Default" target:self action:@selector(resetToDefaultsAction:)];
+    resetButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (0, 0, 550, 236)];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+    scrollView.borderType = NSBezelBorder;
+
+    NSOutlineView *outlineView = [[NSOutlineView alloc] initWithFrame:NSMakeRect (0, 0, 548, 234)];
+    outlineView.headerView = nil;
+    outlineView.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
+    outlineView.style = NSTableViewStyleFullWidth;
+    outlineView.allowsColumnReordering = NO;
+    outlineView.allowsMultipleSelection = NO;
+    outlineView.rowHeight = 18;
+    outlineView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    outlineView.intercellSpacing = NSMakeSize (17, 0);
+    outlineView.indentationPerLevel = 96;
+    outlineView.dataSource = self;
+    outlineView.delegate = self;
+
+    NSTableColumn *col1 = [[NSTableColumn alloc] initWithIdentifier:@"TextCell1"];
+    col1.width = 375;
+    col1.minWidth = 375;
+    col1.maxWidth = 1000;
+    col1.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [outlineView addTableColumn:col1];
+    outlineView.outlineTableColumn = col1;
+
+    NSTableColumn *col2 = [[NSTableColumn alloc] initWithIdentifier:@"TextCell2"];
+    col2.width = 80;
+    col2.minWidth = 80;
+    col2.maxWidth = 1000;
+    col2.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [outlineView addTableColumn:col2];
+
+    NSTableColumn *col3 = [[NSTableColumn alloc] initWithIdentifier:@"ImageCell"];
+    col3.width = 16;
+    col3.minWidth = 10;
+    col3.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [outlineView addTableColumn:col3];
+
+    scrollView.documentView = outlineView;
+
+    [rootView addSubview:scrollView];
+    [rootView addSubview:resetButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [resetButton.topAnchor constraintEqualToAnchor:rootView.topAnchor constant:8],
+        [resetButton.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-20],
+
+        [scrollView.topAnchor constraintEqualToAnchor:resetButton.bottomAnchor constant:8],
+        [scrollView.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:rootView.bottomAnchor],
+    ]];
+
+    self.outlineView = outlineView;
+    self.view = rootView;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     [self.outlineView expandItem:nil expandChildren:YES];
@@ -117,11 +184,78 @@
     if (viewItem.children != nil) {
         if ([tableColumn.identifier isEqualToString:@"TextCell1"]) {
             view = [outlineView makeViewWithIdentifier:@"Group" owner:self];
+            if (view == nil) {
+                view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 373, 18)];
+                view.identifier = @"Group";
+                NSTextField *tf = [NSTextField labelWithString:@""];
+                tf.translatesAutoresizingMaskIntoConstraints = NO;
+                tf.font = [NSFont boldSystemFontOfSize:NSFont.smallSystemFontSize];
+                tf.lineBreakMode = NSLineBreakByTruncatingTail;
+                [view addSubview:tf];
+                view.textField = tf;
+                [NSLayoutConstraint activateConstraints:@[
+                    [tf.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+                    [tf.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+                    [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                ]];
+            }
             view.textField.stringValue = [viewItem.displayText stringByAppendingString:@" Menu"];
         }
     }
     else {
         view = [outlineView makeViewWithIdentifier:tableColumn.identifier owner:self];
+        if (view == nil) {
+            if ([tableColumn.identifier isEqualToString:@"TextCell1"]) {
+                view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 373, 18)];
+                view.identifier = @"TextCell1";
+                NSTextField *tf = [NSTextField labelWithString:@""];
+                tf.translatesAutoresizingMaskIntoConstraints = NO;
+                tf.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+                tf.lineBreakMode = NSLineBreakByTruncatingTail;
+                [view addSubview:tf];
+                view.textField = tf;
+                [NSLayoutConstraint activateConstraints:@[
+                    [tf.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+                    [tf.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+                    [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                ]];
+            }
+            else if ([tableColumn.identifier isEqualToString:@"TextCell2"]) {
+                view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 80, 18)];
+                view.identifier = @"TextCell2";
+                KeyboardShortcutTextField *tf = [[KeyboardShortcutTextField alloc] initWithFrame:NSMakeRect (0, 1, 80, 16)];
+                tf.translatesAutoresizingMaskIntoConstraints = NO;
+                tf.bordered = NO;
+                tf.drawsBackground = NO;
+                tf.editable = YES;
+                tf.selectable = YES;
+                tf.alignment = NSTextAlignmentCenter;
+                tf.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+                tf.lineBreakMode = NSLineBreakByTruncatingTail;
+                [view addSubview:tf];
+                view.textField = tf;
+                [NSLayoutConstraint activateConstraints:@[
+                    [tf.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+                    [tf.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+                    [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                ]];
+            }
+            else if ([tableColumn.identifier isEqualToString:@"ImageCell"]) {
+                view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 16, 16)];
+                view.identifier = @"ImageCell";
+                NSImageView *iv = [[NSImageView alloc] initWithFrame:NSMakeRect (0, 0, 16, 16)];
+                iv.translatesAutoresizingMaskIntoConstraints = NO;
+                iv.imageScaling = NSImageScaleProportionallyDown;
+                [view addSubview:iv];
+                view.imageView = iv;
+                [NSLayoutConstraint activateConstraints:@[
+                    [iv.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+                    [iv.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                    [iv.widthAnchor constraintEqualToConstant:16],
+                    [iv.heightAnchor constraintEqualToConstant:16],
+                ]];
+            }
+        }
 
         int is_modified = ddb_keyboard_shortcut_is_modified (viewItem.shortcut);
         if (is_modified) {
