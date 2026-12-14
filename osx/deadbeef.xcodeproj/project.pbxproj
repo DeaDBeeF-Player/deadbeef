@@ -2179,7 +2179,6 @@
 		2DC5A3072B0A169000CBDA66 /* scriptable_model.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DC5A3012B0A125000CBDA66 /* scriptable_model.c */; };
 		2DC5A3082B0A16A000CBDA66 /* scriptable_model.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DC5A3012B0A125000CBDA66 /* scriptable_model.c */; };
 		2DC655752741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC655742741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib */; };
-		2DC655862741955A00583E14 /* ScopePreferencesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC655852741955A00583E14 /* ScopePreferencesViewController.xib */; };
 		2DC6566E2744289C00583E14 /* ddbequalizer.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B57F2269BB4300AFF9AE /* ddbequalizer.h */; };
 		2DC6566F2744289C00583E14 /* callbacks.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B5AC2269BB4300AFF9AE /* callbacks.h */; };
 		2DC656702744289C00583E14 /* tfimport.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B5882269BB4300AFF9AE /* tfimport.h */; };
@@ -6920,7 +6919,6 @@
 		2DC5A3002B0A125000CBDA66 /* scriptable_model.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_model.h; sourceTree = "<group>"; };
 		2DC5A3012B0A125000CBDA66 /* scriptable_model.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable_model.c; sourceTree = "<group>"; };
 		2DC655742741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = SpectrumAnalyzerPreferencesViewController.xib; sourceTree = "<group>"; };
-		2DC655852741955A00583E14 /* ScopePreferencesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ScopePreferencesViewController.xib; sourceTree = "<group>"; };
 		2DC6565C2744287000583E14 /* gtk2.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = gtk2.xcconfig; sourceTree = "<group>"; };
 		2DC656DA2744289C00583E14 /* ddb_gui_GTK2.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = ddb_gui_GTK2.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DC6578C274428F200583E14 /* DeaDBeeF GTK2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "DeaDBeeF GTK2.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -12407,7 +12405,6 @@
 			children = (
 				2DD3775E27414BF6007AD315 /* ScopePreferencesViewController.h */,
 				2DD3775F27414BF6007AD315 /* ScopePreferencesViewController.m */,
-				2DC655852741955A00583E14 /* ScopePreferencesViewController.xib */,
 				2DD3775827414BD9007AD315 /* ScopePreferencesWindowController.h */,
 				2DD3775927414BD9007AD315 /* ScopePreferencesWindowController.m */,
 			);
@@ -17122,7 +17119,6 @@
 				2DE7A7B119A689E600F8C0B8 /* bufferingTemplate.pdf in Resources */,
 				4DA72BEC1838EAAB00A98C62 /* Images.xcassets in Resources */,
 				2DD5262F2062F1DF002609C5 /* help-cocoa.txt in Resources */,
-				2DC655862741955A00583E14 /* ScopePreferencesViewController.xib in Resources */,
 				2DF622BB1B335FF100C70C7D /* convpresets in Resources */,
 				2DFF25513095219D004C03E7 /* UILayouts in Resources */,
 				2DB05EB8252E47A00090635E /* iconNetworkTemplate.pdf in Resources */,
