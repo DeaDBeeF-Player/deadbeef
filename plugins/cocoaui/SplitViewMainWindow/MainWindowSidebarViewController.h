@@ -12,6 +12,7 @@
 @interface MainWindowSidebarViewController : NSViewController
 
 @property (nonatomic) MediaLibraryOutlineViewController *mediaLibraryOutlineViewController;
+@property (weak, readonly) NSView *tfQueryContainer;
 - (void)close;
 
 @end

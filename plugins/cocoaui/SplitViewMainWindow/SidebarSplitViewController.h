@@ -12,6 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SidebarSplitViewController : NSSplitViewController
 
+@property (nonatomic, nullable) NSViewController *sidebarViewController;
 @property (nonatomic, readonly) MainContentViewController* bodyViewController;
 
 @end

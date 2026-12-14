@@ -760,9 +760,51 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
         // Without album art use the text-only cell, so that no space is reserved for the image
         if (!showArt) {
             view = [outlineView makeViewWithIdentifier:@"TextCell" owner:self];
+            if (view == nil) {
+                view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 262, 24)];
+                view.identifier = @"TextCell";
+                NSTextField *tf = [NSTextField labelWithString:@""];
+                tf.translatesAutoresizingMaskIntoConstraints = NO;
+                tf.lineBreakMode = NSLineBreakByTruncatingTail;
+                [view addSubview:tf];
+                view.textField = tf;
+                [NSLayoutConstraint activateConstraints:@[
+                    [tf.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+                    [tf.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+                    [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                ]];
+            }
         }
         else {
             view = [outlineView makeViewWithIdentifier:@"ImageTextCell" owner:self];
+            if (view == nil) {
+                view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 262, 28)];
+                view.identifier = @"ImageTextCell";
+                NSImageView *iv = [[NSImageView alloc] initWithFrame:NSMakeRect (0, 0, 28, 28)];
+                iv.translatesAutoresizingMaskIntoConstraints = NO;
+                iv.wantsLayer = YES;
+                iv.imageScaling = NSImageScaleProportionallyDown;
+                [view addSubview:iv];
+                view.imageView = iv;
+
+                NSTextField *tf = [NSTextField labelWithString:@""];
+                tf.translatesAutoresizingMaskIntoConstraints = NO;
+                tf.lineBreakMode = NSLineBreakByTruncatingTail;
+                tf.allowsExpansionToolTips = YES;
+                [view addSubview:tf];
+                view.textField = tf;
+
+                [NSLayoutConstraint activateConstraints:@[
+                    [iv.topAnchor constraintEqualToAnchor:view.topAnchor],
+                    [iv.bottomAnchor constraintEqualToAnchor:view.bottomAnchor],
+                    [iv.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+                    [iv.widthAnchor constraintEqualToAnchor:iv.heightAnchor],
+
+                    [tf.leadingAnchor constraintEqualToAnchor:iv.trailingAnchor constant:10],
+                    [tf.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+                    [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                ]];
+            }
         }
         if (item == self.medialibRootItem) {
             [self updateMedialibStatusForView:view];

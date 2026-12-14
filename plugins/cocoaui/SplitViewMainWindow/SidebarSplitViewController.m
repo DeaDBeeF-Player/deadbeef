@@ -10,9 +10,6 @@
 
 @interface SidebarSplitViewController ()
 
-@property IBOutlet NSViewController* sidebarViewController;
-
-@property IBOutlet NSSplitView* splitView;
 @property (nonatomic,readwrite) MainContentViewController* bodyViewController;
 @property (nonatomic) id trackingItem;
 
@@ -21,11 +18,11 @@
 
 @implementation SidebarSplitViewController
 
-@dynamic splitView ;
-
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.splitView.wantsLayer = YES;
+    self.splitView.vertical = YES;
+    self.splitView.dividerStyle = NSSplitViewDividerStyleThin;
 
     NSSplitViewItem* sidebarItem = [NSSplitViewItem sidebarWithViewController:self.sidebarViewController];
     [self addSplitViewItem:sidebarItem];
@@ -34,13 +31,6 @@
 
     NSSplitViewItem* bodyItem = [NSSplitViewItem splitViewItemWithViewController:self.bodyViewController];
     [self addSplitViewItem:bodyItem];
-
-    if (@available(macOS 11.0, *)) {
-        NSToolbar* toolbar = self.view.window.toolbar;
-
-        [toolbar insertItemWithItemIdentifier:NSToolbarToggleSidebarItemIdentifier atIndex:0];
-        [toolbar insertItemWithItemIdentifier:NSToolbarSidebarTrackingSeparatorItemIdentifier atIndex:1];
-    }
 
     self.splitView.autosaveName = @"MainWindowSplitView";
 }

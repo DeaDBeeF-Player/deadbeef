@@ -27,7 +27,9 @@
 #import "DesignModeDeps.h"
 #import "DesignModeState.h"
 #import "GuiPreferencesWindowController.h"
+#import "MainWindow.h"
 #import "MainWindowController.h"
+#import "DdbVolumeBar.h"
 #import "MediaLibraryManager.h"
 #import "PlaylistWidget.h"
 #import "PlaylistWithTabsWidget.h"
@@ -42,7 +44,11 @@
 
 extern DB_functions_t *deadbeef;
 
-@interface MainWindowController () <NSMenuDelegate,DeletePlaylistConfirmationControllerDelegate,ScriptableSelectDelegate> {
+static NSToolbarItemIdentifier const kToolbarButtonBarItemIdentifier = @"DeaDBeeFButtonBar";
+static NSToolbarItemIdentifier const kToolbarSeekBarItemIdentifier = @"DeaDBeeFSeekBar";
+static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBeeFVolumeBar";
+
+@interface MainWindowController () <NSMenuDelegate,NSToolbarDelegate,DeletePlaylistConfirmationControllerDelegate,ScriptableSelectDelegate> {
     NSTimer *_updateTimer;
     char *_titlebar_playing_script;
     char *_titlebar_playing_subtitle_script;
@@ -74,6 +80,164 @@ extern DB_functions_t *deadbeef;
 
 
 @implementation MainWindowController
+
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskFullSizeContentView;
+    MainWindow *window = [[MainWindow alloc] initWithContentRect:NSMakeRect (196, 240, 980, 440)
+                                                       styleMask:styleMask
+                                                         backing:NSBackingStoreBuffered
+                                                           defer:NO];
+    window.title = @"DeaDBeeF";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.releasedWhenClosed = NO;
+    window.frameAutosaveName = @"SplitViewMainWindow";
+    window.tabbingMode = NSWindowTabbingModeDisallowed;
+    window.delegate = self;
+
+    // Volume scale context menu
+    NSMenu *volumeScaleMenu = [[NSMenu alloc] initWithTitle:@""];
+    volumeScaleMenu.delegate = self;
+
+    NSMenuItem *dbItem = [[NSMenuItem alloc] initWithTitle:@"dB Scale" action:@selector(selectDbScaleAction:) keyEquivalent:@""];
+    dbItem.target = self;
+    [volumeScaleMenu addItem:dbItem];
+
+    NSMenuItem *linearItem = [[NSMenuItem alloc] initWithTitle:@"Linear Scale" action:@selector(selectLinearScaleAction:) keyEquivalent:@""];
+    linearItem.target = self;
+    [volumeScaleMenu addItem:linearItem];
+
+    NSMenuItem *cubicItem = [[NSMenuItem alloc] initWithTitle:@"Cubic Scale" action:@selector(selectCubicScaleAction:) keyEquivalent:@""];
+    cubicItem.target = self;
+    [volumeScaleMenu addItem:cubicItem];
+
+    self.volumeScaleMenu = volumeScaleMenu;
+    self.volumeDbScaleItem = dbItem;
+    self.volumeLinearScaleItem = linearItem;
+    self.volumeCubicScaleItem = cubicItem;
+
+    // Toolbar controls
+    NSSegmentedControl *buttonBar = [[NSSegmentedControl alloc] initWithFrame:NSMakeRect (0, 0, 130, 24)];
+    buttonBar.segmentStyle = NSSegmentStyleRounded;
+    buttonBar.trackingMode = NSSegmentSwitchTrackingMomentary;
+    buttonBar.segmentCount = 5;
+    NSArray<NSString *> *buttonImages = @[@"btnprevTemplate", @"btnplayTemplate", @"btnpauseTemplate", @"btnstopTemplate", @"btnnextTemplate"];
+    for (NSInteger i = 0; i < 5; i++) {
+        [buttonBar setImage:[NSImage imageNamed:buttonImages[i]] forSegment:i];
+        [buttonBar setImageScaling:NSImageScaleProportionallyUpOrDown forSegment:i];
+        [buttonBar setWidth:24 forSegment:i];
+    }
+    buttonBar.target = self;
+    buttonBar.action = @selector(tbClicked:);
+    self.buttonBar = buttonBar;
+
+    DdbSeekBar *seekBar = [[DdbSeekBar alloc] initWithFrame:NSMakeRect (0, 0, 163, 26)];
+    seekBar.translatesAutoresizingMaskIntoConstraints = NO;
+    seekBar.target = self;
+    seekBar.action = @selector(seekBarAction:);
+    self.seekBar = seekBar;
+
+    DdbVolumeBar *volumeBar = [[DdbVolumeBar alloc] initWithFrame:NSMakeRect (0, 0, 96, 20)];
+    volumeBar.controlSize = NSControlSizeSmall;
+    volumeBar.continuous = YES;
+    volumeBar.minValue = 0;
+    volumeBar.maxValue = 100;
+    volumeBar.doubleValue = 50;
+    volumeBar.menu = volumeScaleMenu;
+    volumeBar.target = self;
+    volumeBar.action = @selector(volumeBarAction:);
+    self.volumeBar = volumeBar;
+
+    // Sidebar + SplitView
+    MainWindowSidebarViewController *sidebarVC = [MainWindowSidebarViewController new];
+    SidebarSplitViewController *splitVC = [SidebarSplitViewController new];
+    splitVC.sidebarViewController = sidebarVC;
+
+    NSView *splitView = splitVC.view;
+    splitView.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSTextField *statusBar = [NSTextField labelWithString:@"Label"];
+    statusBar.translatesAutoresizingMaskIntoConstraints = NO;
+    statusBar.font = [NSFont systemFontOfSize:9];
+    statusBar.lineBreakMode = NSLineBreakByTruncatingTail;
+    statusBar.usesSingleLineMode = YES;
+    statusBar.allowsEditingTextAttributes = NO;
+    [statusBar setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSView *contentView = window.contentView;
+    contentView.wantsLayer = YES;
+    [contentView addSubview:splitView];
+    [contentView addSubview:statusBar];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [splitView.topAnchor constraintEqualToAnchor:contentView.topAnchor],
+        [splitView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
+        [splitView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
+
+        [statusBar.topAnchor constraintEqualToAnchor:splitView.bottomAnchor constant:2],
+        [statusBar.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:8],
+        [statusBar.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-8],
+        [statusBar.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-2],
+    ]];
+
+    self.sidebarOutlineViewController = sidebarVC;
+    self.splitViewController = splitVC;
+    self.tfQueryContainer = sidebarVC.tfQueryContainer;
+    self.statusBar = statusBar;
+
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"DeaDBeeFMainToolbar"];
+    toolbar.delegate = self;
+    toolbar.allowsUserCustomization = NO;
+    toolbar.autosavesConfiguration = NO;
+    toolbar.showsBaselineSeparator = NO;
+    toolbar.displayMode = NSToolbarDisplayModeIconOnly;
+    toolbar.sizeMode = NSToolbarSizeModeRegular;
+    window.toolbar = toolbar;
+
+    self.window = window;
+}
+
+#pragma mark - NSToolbarDelegate
+
+- (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar {
+    if (@available(macOS 11.0, *)) {
+        return @[
+            NSToolbarToggleSidebarItemIdentifier,
+            NSToolbarSidebarTrackingSeparatorItemIdentifier,
+            kToolbarButtonBarItemIdentifier,
+            kToolbarSeekBarItemIdentifier,
+            kToolbarVolumeBarItemIdentifier,
+        ];
+    }
+    return @[
+        kToolbarButtonBarItemIdentifier,
+        kToolbarSeekBarItemIdentifier,
+        kToolbarVolumeBarItemIdentifier,
+    ];
+}
+
+- (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar {
+    return [self toolbarDefaultItemIdentifiers:toolbar];
+}
+
+- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag {
+    if ([itemIdentifier isEqualToString:kToolbarButtonBarItemIdentifier]) {
+        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
+        item.view = self.buttonBar;
+        item.visibilityPriority = 2;
+        return item;
+    }
+    if ([itemIdentifier isEqualToString:kToolbarSeekBarItemIdentifier]) {
+        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
+        item.view = self.seekBar;
+        return item;
+    }
+    if ([itemIdentifier isEqualToString:kToolbarVolumeBarItemIdentifier]) {
+        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
+        item.view = self.volumeBar;
+        return item;
+    }
+    return nil;
+}
 
 - (void)cleanup {
     // not releasing this timer explicitly causes a reference cycle

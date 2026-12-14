@@ -7,17 +7,104 @@
 //
 
 #import "MainWindowSidebarViewController.h"
+#import "MediaLibraryOutlineView.h"
 
 @interface MainWindowSidebarViewController ()
 
-@property (weak) IBOutlet NSOutlineView *outlineView;
-@property (weak) IBOutlet NSSearchField *searchField;
-@property (weak) IBOutlet NSPopUpButton *selectorPopup;
-
+@property (weak) NSOutlineView *outlineView;
+@property (weak) NSSearchField *searchField;
+@property (weak, readwrite) NSView *tfQueryContainer;
 
 @end
 
 @implementation MainWindowSidebarViewController
+
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 285, 350)];
+
+    NSView *tfQueryContainer = [[NSView alloc] initWithFrame:NSMakeRect (20, 258, 154, 20)];
+    tfQueryContainer.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *configureButton = [NSButton buttonWithTitle:@"Configure" target:nil action:@selector(openMedialibPrefs:)];
+    configureButton.translatesAutoresizingMaskIntoConstraints = NO;
+    configureButton.toolTip = @"Configure";
+    [configureButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [configureButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSSearchField *searchField = [[NSSearchField alloc] initWithFrame:NSMakeRect (20, 224, 245, 24)];
+    searchField.translatesAutoresizingMaskIntoConstraints = NO;
+    searchField.wantsLayer = YES;
+    searchField.focusRingType = NSFocusRingTypeNone;
+    searchField.automaticTextCompletionEnabled = NO;
+    searchField.usesSingleLineMode = YES;
+    searchField.bezelStyle = NSTextFieldRoundedBezel;
+    searchField.sendsSearchStringImmediately = YES;
+    [searchField setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (0, 0, 285, 216)];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.wantsLayer = YES;
+    scrollView.borderType = NSNoBorder;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+    scrollView.drawsBackground = NO;
+
+    MediaLibraryOutlineView *outlineView = [[MediaLibraryOutlineView alloc] initWithFrame:NSMakeRect (0, 0, 285, 216)];
+    outlineView.wantsLayer = YES;
+    outlineView.headerView = nil;
+    outlineView.selectionHighlightStyle = NSTableViewSelectionHighlightStyleSourceList;
+    outlineView.allowsColumnReordering = NO;
+    outlineView.allowsColumnResizing = NO;
+    outlineView.rowHeight = 28;
+    outlineView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    outlineView.floatsGroupRows = NO;
+    outlineView.indentationPerLevel = 13;
+    outlineView.intercellSpacing = NSMakeSize (3, 0);
+
+    NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:@"column"];
+    col.editable = NO;
+    col.width = 253;
+    col.minWidth = 40;
+    col.maxWidth = 1000;
+    col.resizingMask = NSTableColumnAutoresizingMask;
+    [outlineView addTableColumn:col];
+    outlineView.outlineTableColumn = col;
+
+    scrollView.documentView = outlineView;
+
+    [rootView addSubview:tfQueryContainer];
+    [rootView addSubview:configureButton];
+    [rootView addSubview:searchField];
+    [rootView addSubview:scrollView];
+
+    NSLayoutGuide *safeArea = rootView.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [tfQueryContainer.topAnchor constraintEqualToAnchor:safeArea.topAnchor constant:20],
+        [tfQueryContainer.leadingAnchor constraintEqualToAnchor:safeArea.leadingAnchor constant:20],
+        [tfQueryContainer.heightAnchor constraintEqualToConstant:20],
+
+        [configureButton.leadingAnchor constraintEqualToAnchor:tfQueryContainer.trailingAnchor constant:8],
+        [configureButton.trailingAnchor constraintEqualToAnchor:safeArea.trailingAnchor constant:-20],
+        [configureButton.centerYAnchor constraintEqualToAnchor:tfQueryContainer.centerYAnchor],
+
+        [searchField.topAnchor constraintEqualToAnchor:configureButton.bottomAnchor constant:8],
+        [searchField.leadingAnchor constraintEqualToAnchor:tfQueryContainer.leadingAnchor],
+        [searchField.trailingAnchor constraintEqualToAnchor:configureButton.trailingAnchor],
+
+        [scrollView.topAnchor constraintEqualToAnchor:searchField.bottomAnchor constant:8],
+        [scrollView.leadingAnchor constraintEqualToAnchor:safeArea.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:safeArea.trailingAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor],
+        [scrollView.heightAnchor constraintGreaterThanOrEqualToConstant:100],
+        [scrollView.widthAnchor constraintGreaterThanOrEqualToConstant:285],
+    ]];
+
+    self.tfQueryContainer = tfQueryContainer;
+    self.searchField = searchField;
+    self.outlineView = outlineView;
+    self.view = rootView;
+}
 
 - (void)close {
     self.mediaLibraryOutlineViewController = nil;
