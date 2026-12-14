@@ -73,7 +73,7 @@ static NSMutableArray *g_rgControllers;
 + (ReplayGainScannerController *)runScanner:(int)mode forTracks:(DB_playItem_t **)tracks count:(int)count {
     deadbeef->background_job_increment ();
 
-    ReplayGainScannerController *ctl = [[ReplayGainScannerController alloc] initWithWindowNibName:@"ReplayGain"];
+    ReplayGainScannerController *ctl = [ReplayGainScannerController new];
 
     if (!_title_tf) {
         _title_tf = deadbeef->tf_compile ("%title%");
@@ -90,7 +90,7 @@ static NSMutableArray *g_rgControllers;
 + (ReplayGainScannerController *)removeRgTagsFromTracks:(DB_playItem_t **)tracks count:(int)count {
     deadbeef->background_job_increment ();
 
-    ReplayGainScannerController *ctl = [[ReplayGainScannerController alloc] initWithWindowNibName:@"ReplayGain"];
+    ReplayGainScannerController *ctl = [ReplayGainScannerController new];
 
     [ctl removeRgTagsFromTracks:tracks count:count];
     if (!g_rgControllers) {
@@ -102,6 +102,207 @@ static NSMutableArray *g_rgControllers;
 
 + (void)cleanup {
     g_rgControllers = nil;
+}
+
+- (NSPanel *)createProgressPanelWithTitle:(NSString *)title
+                        frameAutosaveName:(NSString *)frameAutosaveName
+                             cancelAction:(SEL)cancelAction
+                             progressText:(NSTextField * __autoreleasing *)outProgressText
+                        progressIndicator:(NSProgressIndicator * __autoreleasing *)outProgressIndicator
+                              statusLabel:(NSTextField * __autoreleasing *)outStatusLabel {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (139, 81, 458, 114)
+                                                styleMask:styleMask
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:NO];
+    panel.title = title;
+    panel.allowsToolTipsWhenApplicationIsInactive = NO;
+    panel.autorecalculatesKeyViewLoop = NO;
+    panel.hidesOnDeactivate = YES;
+    panel.releasedWhenClosed = NO;
+    panel.frameAutosaveName = frameAutosaveName;
+    panel.minSize = NSMakeSize (458, 84);
+
+    NSView *contentView = panel.contentView;
+
+    NSTextField *currentFileLabel = [NSTextField labelWithString:@"Current File:"];
+    currentFileLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [currentFileLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *progressText = [NSTextField textFieldWithString:@""];
+    progressText.translatesAutoresizingMaskIntoConstraints = NO;
+    progressText.editable = NO;
+    progressText.usesSingleLineMode = YES;
+    progressText.lineBreakMode = NSLineBreakByTruncatingHead;
+    progressText.allowsEditingTextAttributes = NO;
+
+    NSProgressIndicator *progressIndicator = [[NSProgressIndicator alloc] initWithFrame:NSZeroRect];
+    progressIndicator.translatesAutoresizingMaskIntoConstraints = NO;
+    progressIndicator.style = NSProgressIndicatorStyleBar;
+    progressIndicator.indeterminate = NO;
+    progressIndicator.minValue = 0;
+    progressIndicator.maxValue = 100;
+
+    NSTextField *statusLabel = [NSTextField labelWithString:@""];
+    statusLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    statusLabel.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    statusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    statusLabel.usesSingleLineMode = YES;
+    [statusLabel setContentCompressionResistancePriority:250 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:cancelAction];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+
+    [contentView addSubview:currentFileLabel];
+    [contentView addSubview:progressText];
+    [contentView addSubview:progressIndicator];
+    [contentView addSubview:statusLabel];
+    [contentView addSubview:cancelButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [currentFileLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [progressText.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:18],
+        [progressText.leadingAnchor constraintEqualToAnchor:currentFileLabel.trailingAnchor constant:8],
+        [progressText.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [currentFileLabel.firstBaselineAnchor constraintEqualToAnchor:progressText.firstBaselineAnchor],
+
+        [progressIndicator.topAnchor constraintEqualToAnchor:progressText.bottomAnchor constant:8],
+        [progressIndicator.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [progressIndicator.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [cancelButton.topAnchor constraintEqualToAnchor:progressIndicator.bottomAnchor constant:8],
+        [cancelButton.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [cancelButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-16],
+
+        [statusLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [statusLabel.trailingAnchor constraintLessThanOrEqualToAnchor:cancelButton.leadingAnchor constant:-8],
+        [statusLabel.centerYAnchor constraintEqualToAnchor:cancelButton.centerYAnchor],
+    ]];
+
+    *outProgressText = progressText;
+    *outProgressIndicator = progressIndicator;
+    *outStatusLabel = statusLabel;
+    return panel;
+}
+
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 514, 270)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"ReplayGain Scan Results";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.releasedWhenClosed = NO;
+    window.frameAutosaveName = @"rgScanResults";
+
+    NSView *contentView = window.contentView;
+    contentView.wantsLayer = YES;
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (20, 55, 474, 195)];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+    scrollView.borderType = NSBezelBorder;
+
+    NSTableView *resultsTableView = [[NSTableView alloc] initWithFrame:NSMakeRect (0, 0, 472, 171)];
+    resultsTableView.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+    resultsTableView.usesAlternatingRowBackgroundColors = YES;
+    resultsTableView.allowsColumnReordering = NO;
+    resultsTableView.intercellSpacing = NSMakeSize (3, 2);
+
+    NSArray<NSDictionary *> *columns = @[
+        @{ @"id": @"name", @"title": @"Name", @"width": @114, @"min": @40 },
+        @{ @"id": @"status", @"title": @"Status", @"width": @72, @"min": @10 },
+        @{ @"id": @"albumGain", @"title": @"Album Gain", @"width": @67, @"min": @40 },
+        @{ @"id": @"trackGain", @"title": @"Track Gain", @"width": @61, @"min": @10 },
+        @{ @"id": @"albumPeak", @"title": @"Album Peak", @"width": @69, @"min": @10 },
+        @{ @"id": @"trackPeak", @"title": @"Track Peak", @"width": @68, @"min": @10 },
+    ];
+    for (NSDictionary *colInfo in columns) {
+        NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:colInfo[@"id"]];
+        col.title = colInfo[@"title"];
+        col.width = [colInfo[@"width"] doubleValue];
+        col.minWidth = [colInfo[@"min"] doubleValue];
+        col.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+        ((NSTextFieldCell *)col.dataCell).font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+        col.headerCell.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+        [resultsTableView addTableColumn:col];
+    }
+
+    scrollView.documentView = resultsTableView;
+
+    NSTextField *resultStatusLabel = [NSTextField labelWithString:@""];
+    resultStatusLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    resultStatusLabel.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    resultStatusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    resultStatusLabel.usesSingleLineMode = YES;
+    [resultStatusLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [resultStatusLabel setContentCompressionResistancePriority:250 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSButton *updateTagsButton = [NSButton buttonWithTitle:@"Update File Tags" target:self action:@selector(updateFileTagsAction:)];
+    updateTagsButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(resultsCancelAction:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+
+    [contentView addSubview:scrollView];
+    [contentView addSubview:resultStatusLabel];
+    [contentView addSubview:updateTagsButton];
+    [contentView addSubview:cancelButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:20],
+        [scrollView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [scrollView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [scrollView.heightAnchor constraintGreaterThanOrEqualToConstant:100],
+
+        [cancelButton.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:14],
+        [cancelButton.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [cancelButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+        [cancelButton.leadingAnchor constraintEqualToAnchor:updateTagsButton.trailingAnchor constant:12],
+
+        [updateTagsButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+        [updateTagsButton.leadingAnchor constraintGreaterThanOrEqualToAnchor:resultStatusLabel.trailingAnchor constant:8],
+
+        [resultStatusLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [resultStatusLabel.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+        [resultStatusLabel.widthAnchor constraintGreaterThanOrEqualToConstant:50],
+    ]];
+
+    NSTextField *scanProgressText = nil;
+    NSProgressIndicator *scanProgressIndicator = nil;
+    NSTextField *scanStatusLabel = nil;
+    self.scanProgressWindow = [self createProgressPanelWithTitle:@"ReplayGain Scan Progress"
+                                               frameAutosaveName:@"rgScannerProgress"
+                                                    cancelAction:@selector(progressCancelAction:)
+                                                    progressText:&scanProgressText
+                                               progressIndicator:&scanProgressIndicator
+                                                     statusLabel:&scanStatusLabel];
+    self.progressText = scanProgressText;
+    self.progressIndicator = scanProgressIndicator;
+    self.statusLabel = scanStatusLabel;
+
+    NSTextField *updateTagsProgressText = nil;
+    NSProgressIndicator *updateTagsProgressIndicator = nil;
+    NSTextField *updateTagsStatusLabel = nil;
+    self.updateTagsProgressWindow = [self createProgressPanelWithTitle:@"Updating File Tags Progress"
+                                                     frameAutosaveName:@"rgUpdateTagsProgress"
+                                                          cancelAction:@selector(updateTagsCancelAction:)
+                                                          progressText:&updateTagsProgressText
+                                                     progressIndicator:&updateTagsProgressIndicator
+                                                           statusLabel:&updateTagsStatusLabel];
+    self.updateTagsProgressText = updateTagsProgressText;
+    self.updateTagsProgressIndicator = updateTagsProgressIndicator;
+    self.updateTagsStatusLabel = updateTagsStatusLabel;
+
+    self.resultsTableView = resultsTableView;
+    self.resultStatusLabel = resultStatusLabel;
+    self.window = window;
 }
 
 - (void)dealloc {
