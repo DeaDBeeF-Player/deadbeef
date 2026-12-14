@@ -21,6 +21,66 @@
 
 @implementation ScriptableNodeEditorWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 364, 220)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"Window";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.releasedWhenClosed = NO;
+    window.minSize = NSMakeSize (364, 182);
+
+    NSView *contentView = window.contentView;
+    contentView.wantsLayer = YES;
+
+    NSTextField *title = [NSTextField labelWithString:@"Label"];
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+    [title setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [title setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSView *nodeEditorViewContainer = [[NSView alloc] initWithFrame:NSMakeRect (20, 48, 324, 128)];
+    nodeEditorViewContainer.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset" target:self action:@selector(resetAction:)];
+    resetButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *closeButton = [NSButton buttonWithTitle:@"Close" target:self action:@selector(closeAction:)];
+    closeButton.translatesAutoresizingMaskIntoConstraints = NO;
+    closeButton.keyEquivalent = @"\033";
+    [closeButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [contentView addSubview:title];
+    [contentView addSubview:nodeEditorViewContainer];
+    [contentView addSubview:resetButton];
+    [contentView addSubview:closeButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [title.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:20],
+        [title.leadingAnchor constraintEqualToAnchor:nodeEditorViewContainer.leadingAnchor],
+        [title.trailingAnchor constraintEqualToAnchor:nodeEditorViewContainer.trailingAnchor],
+
+        [nodeEditorViewContainer.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:8],
+        [nodeEditorViewContainer.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [nodeEditorViewContainer.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [closeButton.topAnchor constraintEqualToAnchor:nodeEditorViewContainer.bottomAnchor constant:8],
+        [closeButton.trailingAnchor constraintEqualToAnchor:nodeEditorViewContainer.trailingAnchor],
+        [closeButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+
+        [resetButton.leadingAnchor constraintEqualToAnchor:nodeEditorViewContainer.leadingAnchor],
+        [resetButton.firstBaselineAnchor constraintEqualToAnchor:closeButton.firstBaselineAnchor],
+    ]];
+
+    self.title = title;
+    self.nodeEditorViewContainer = nodeEditorViewContainer;
+    self.resetButton = resetButton;
+    self.window = window;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
 

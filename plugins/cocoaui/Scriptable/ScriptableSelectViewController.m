@@ -75,7 +75,7 @@
 }
 
 - (void)initNodeEditorWindowController {
-    self.nodeEditorWindowController = [[ScriptableNodeEditorWindowController alloc] initWithWindowNibName:@"ScriptableNodeEditorWindow"];
+    self.nodeEditorWindowController = [ScriptableNodeEditorWindowController new];
     self.nodeEditorWindowController.dataSource = self.dataSource;
     self.nodeEditorWindowController.delegate = self;
     self.nodeEditorWindowController.errorViewer = self.errorViewer;

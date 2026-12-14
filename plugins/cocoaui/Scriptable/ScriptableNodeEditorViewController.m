@@ -198,7 +198,7 @@
 
     if (scriptableItemFlags(item) & SCRIPTABLE_FLAG_IS_LIST) {
         // recurse!
-        self.nodeEditorWindowController = [[ScriptableNodeEditorWindowController alloc] initWithWindowNibName:@"ScriptableNodeEditorWindow"];
+        self.nodeEditorWindowController = [ScriptableNodeEditorWindowController new];
         self.nodeDataSource = [ScriptableTableDataSource dataSourceWithScriptable:item];
         self.nodeEditorWindowController.dataSource = self.nodeDataSource;
         self.nodeEditorWindowController.delegate = self.delegate;
