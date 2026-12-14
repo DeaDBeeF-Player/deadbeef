@@ -17,6 +17,21 @@
 
 @implementation SpectrumAnalyzerPreferencesWindowController
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 88, 291, 122)
+                                                styleMask:styleMask
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:NO];
+    panel.title = @"Spectrum Analyzer";
+    panel.allowsToolTipsWhenApplicationIsInactive = NO;
+    panel.autorecalculatesKeyViewLoop = NO;
+    panel.hidesOnDeactivate = YES;
+    panel.releasedWhenClosed = NO;
+
+    self.window = panel;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
 
