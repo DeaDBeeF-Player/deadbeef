@@ -22,6 +22,7 @@
 */
 
 #import "ConverterWindowController.h"
+#import "DdbTitleFormattingHelpButton.h"
 #import "ScriptableErrorViewer.h"
 #import "ScriptableTableDataSource.h"
 #import "ScriptableSelectViewController.h"
@@ -106,6 +107,335 @@ static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
 static NSMutableArray *g_converterControllers;
 
 @implementation ConverterWindowController
+
+- (NSTextField *)converterLabel:(NSString *)text {
+    NSTextField *label = [NSTextField labelWithString:text];
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    label.alignment = NSTextAlignmentRight;
+    label.font = [NSFont systemFontOfSize:10];
+    [label setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+    return label;
+}
+
+- (NSButton *)converterCheckbox:(NSString *)title action:(SEL)action {
+    NSButton *button = [NSButton checkboxWithTitle:title target:self action:action];
+    button.translatesAutoresizingMaskIntoConstraints = NO;
+    button.font = [NSFont systemFontOfSize:10];
+    return button;
+}
+
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 625, 303)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"Converter";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.frameAutosaveName = @"converter";
+    window.minSize = NSMakeSize (625, 303);
+
+    NSView *contentView = window.contentView;
+
+    // Left column labels
+    NSTextField *outputFolderLabel = [self converterLabel:@"Output folder"];
+    NSTextField *outputPathLabel = [self converterLabel:@"Output path format"];
+    NSTextField *encoderLabel = [self converterLabel:@"Encoder"];
+    NSTextField *dspPresetLabel = [self converterLabel:@"DSP preset"];
+    NSTextField *outputSampleFormatLabel = [self converterLabel:@"Output sample format"];
+    NSTextField *whenFileExistsLabel = [self converterLabel:@"When file exists"];
+
+    NSTextField *outputFolder = [NSTextField textFieldWithString:@""];
+    outputFolder.translatesAutoresizingMaskIntoConstraints = NO;
+    outputFolder.lineBreakMode = NSLineBreakByClipping;
+    outputFolder.cell.scrollable = YES;
+    outputFolder.cell.sendsActionOnEndEditing = YES;
+    outputFolder.delegate = self;
+
+    NSButton *browseButton = [NSButton buttonWithImage:[NSImage imageNamed:@"btnBrowseTemplate"] target:self action:@selector(openOutputFolderAction:)];
+    browseButton.translatesAutoresizingMaskIntoConstraints = NO;
+    browseButton.bezelStyle = NSBezelStyleRegularSquare;
+    browseButton.bordered = NO;
+    browseButton.imagePosition = NSImageOnly;
+    browseButton.imageScaling = NSImageScaleProportionallyDown;
+
+    NSButton *writeToSourceFolder = [self converterCheckbox:@"Write to the source track folder" action:@selector(writeToSourceFolderChanged:)];
+    NSButton *preserveFolderStructure = [self converterCheckbox:@"Preserve folder structure" action:@selector(preserveFolderStructureChanged:)];
+    NSButton *bypassSameFormat = [self converterCheckbox:@"Copy if the format doesn't change" action:@selector(bypassSameFormatChanged:)];
+    NSButton *retagAfterCopy = [self converterCheckbox:@"Re-tag after copy" action:@selector(retagAfterCopyChanged:)];
+
+    NSTextField *outputFileName = [NSTextField textFieldWithString:@""];
+    outputFileName.translatesAutoresizingMaskIntoConstraints = NO;
+    outputFileName.placeholderString = @"[%tracknumber%. ][%artist% - ]%title%";
+    outputFileName.toolTip = @"Default value: [%tracknumber%. ]%artist% - %title%";
+    outputFileName.lineBreakMode = NSLineBreakByClipping;
+    outputFileName.cell.scrollable = YES;
+    outputFileName.cell.sendsActionOnEndEditing = YES;
+    outputFileName.delegate = self;
+
+    DdbTitleFormattingHelpButton *helpButton = [[DdbTitleFormattingHelpButton alloc] initWithFrame:NSZeroRect];
+    helpButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSView *encoderPresetSelectorContainer = [[NSView alloc] initWithFrame:NSMakeRect (134, 126, 205, 22)];
+    encoderPresetSelectorContainer.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSView *dspPresetSelectorContainer = [[NSView alloc] initWithFrame:NSMakeRect (134, 100, 205, 22)];
+    dspPresetSelectorContainer.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSPopUpButton *outputFormat = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    outputFormat.translatesAutoresizingMaskIntoConstraints = NO;
+    [outputFormat addItemsWithTitles:@[
+        @"Keep source format",
+        @"8-bit signed int",
+        @"16-bit signed int",
+        @"24-bit signed int",
+        @"32-bit signed int",
+        @"32-bit float",
+    ]];
+    outputFormat.target = self;
+    outputFormat.action = @selector(outputFormatChanged:);
+
+    NSPopUpButton *fileExistsAction = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    fileExistsAction.translatesAutoresizingMaskIntoConstraints = NO;
+    [fileExistsAction addItemsWithTitles:@[@"Skip", @"Prompt", @"Overwrite"]];
+    fileExistsAction.target = self;
+    fileExistsAction.action = @selector(overwritePromptChanged:);
+
+    // Preview table
+    NSScrollView *previewScrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (350, 52, 255, 233)];
+    previewScrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    previewScrollView.hasVerticalScroller = YES;
+    previewScrollView.hasHorizontalScroller = YES;
+    previewScrollView.autohidesScrollers = YES;
+    previewScrollView.borderType = NSBezelBorder;
+
+    NSTableView *previewTableView = [[NSTableView alloc] initWithFrame:NSMakeRect (0, 0, 253, 215)];
+    previewTableView.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
+    previewTableView.usesAlternatingRowBackgroundColors = YES;
+    previewTableView.allowsColumnReordering = NO;
+    previewTableView.allowsMultipleSelection = NO;
+    previewTableView.intercellSpacing = NSMakeSize (3, 2);
+    previewTableView.dataSource = self;
+
+    NSTableColumn *previewCol = [[NSTableColumn alloc] initWithIdentifier:@"preview"];
+    previewCol.title = @"Preview";
+    previewCol.editable = NO;
+    previewCol.width = 250;
+    previewCol.minWidth = 40;
+    previewCol.maxWidth = 1000;
+    previewCol.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [previewTableView addTableColumn:previewCol];
+
+    previewScrollView.documentView = previewTableView;
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAction:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+
+    NSButton *convertButton = [NSButton buttonWithTitle:@"Convert" target:self action:@selector(okAction:)];
+    convertButton.translatesAutoresizingMaskIntoConstraints = NO;
+    convertButton.keyEquivalent = @"\r";
+
+    [contentView addSubview:previewScrollView];
+    [contentView addSubview:convertButton];
+    [contentView addSubview:cancelButton];
+    [contentView addSubview:outputFolderLabel];
+    [contentView addSubview:outputFolder];
+    [contentView addSubview:browseButton];
+    [contentView addSubview:writeToSourceFolder];
+    [contentView addSubview:preserveFolderStructure];
+    [contentView addSubview:bypassSameFormat];
+    [contentView addSubview:retagAfterCopy];
+    [contentView addSubview:outputPathLabel];
+    [contentView addSubview:outputFileName];
+    [contentView addSubview:helpButton];
+    [contentView addSubview:encoderLabel];
+    [contentView addSubview:encoderPresetSelectorContainer];
+    [contentView addSubview:dspPresetLabel];
+    [contentView addSubview:dspPresetSelectorContainer];
+    [contentView addSubview:outputSampleFormatLabel];
+    [contentView addSubview:outputFormat];
+    [contentView addSubview:whenFileExistsLabel];
+    [contentView addSubview:fileExistsAction];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [outputFolderLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [outputFolderLabel.widthAnchor constraintEqualToConstant:110],
+        [outputFolderLabel.firstBaselineAnchor constraintEqualToAnchor:outputFolder.firstBaselineAnchor],
+
+        [outputFolder.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:18],
+        [outputFolder.leadingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor constant:8],
+        [outputFolder.widthAnchor constraintEqualToConstant:183],
+
+        [browseButton.centerYAnchor constraintEqualToAnchor:outputFolder.centerYAnchor],
+        [browseButton.trailingAnchor constraintEqualToAnchor:helpButton.trailingAnchor],
+
+        [writeToSourceFolder.topAnchor constraintEqualToAnchor:outputFolder.bottomAnchor constant:9],
+        [writeToSourceFolder.leadingAnchor constraintEqualToAnchor:outputFolder.leadingAnchor],
+        [writeToSourceFolder.trailingAnchor constraintEqualToAnchor:outputFolder.trailingAnchor],
+
+        [preserveFolderStructure.topAnchor constraintEqualToAnchor:writeToSourceFolder.bottomAnchor constant:7],
+        [preserveFolderStructure.leadingAnchor constraintEqualToAnchor:writeToSourceFolder.leadingAnchor],
+        [preserveFolderStructure.trailingAnchor constraintEqualToAnchor:writeToSourceFolder.trailingAnchor],
+
+        [bypassSameFormat.topAnchor constraintEqualToAnchor:preserveFolderStructure.bottomAnchor constant:6],
+        [bypassSameFormat.leadingAnchor constraintEqualToAnchor:preserveFolderStructure.leadingAnchor],
+        [bypassSameFormat.trailingAnchor constraintEqualToAnchor:preserveFolderStructure.trailingAnchor],
+
+        [retagAfterCopy.topAnchor constraintEqualToAnchor:bypassSameFormat.bottomAnchor constant:6],
+        [retagAfterCopy.leadingAnchor constraintEqualToAnchor:bypassSameFormat.leadingAnchor constant:20],
+        [retagAfterCopy.trailingAnchor constraintEqualToAnchor:bypassSameFormat.trailingAnchor],
+
+        [outputFileName.topAnchor constraintEqualToAnchor:retagAfterCopy.bottomAnchor constant:8],
+        [outputFileName.leadingAnchor constraintEqualToAnchor:outputFolder.leadingAnchor],
+        [outputFileName.trailingAnchor constraintEqualToAnchor:outputFolder.trailingAnchor],
+        [outputPathLabel.leadingAnchor constraintEqualToAnchor:outputFolderLabel.leadingAnchor],
+        [outputPathLabel.trailingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor],
+        [outputPathLabel.firstBaselineAnchor constraintEqualToAnchor:outputFileName.firstBaselineAnchor],
+
+        [helpButton.leadingAnchor constraintEqualToAnchor:outputFileName.trailingAnchor constant:4],
+        [helpButton.centerYAnchor constraintEqualToAnchor:outputFileName.centerYAnchor],
+
+        [encoderPresetSelectorContainer.topAnchor constraintEqualToAnchor:outputFileName.bottomAnchor constant:3],
+        [encoderPresetSelectorContainer.leadingAnchor constraintEqualToAnchor:outputFileName.leadingAnchor],
+        [encoderPresetSelectorContainer.trailingAnchor constraintEqualToAnchor:helpButton.trailingAnchor],
+        [encoderPresetSelectorContainer.heightAnchor constraintEqualToConstant:22],
+        [encoderLabel.leadingAnchor constraintEqualToAnchor:outputFolderLabel.leadingAnchor],
+        [encoderLabel.trailingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor],
+        [encoderLabel.centerYAnchor constraintEqualToAnchor:encoderPresetSelectorContainer.centerYAnchor],
+
+        [dspPresetSelectorContainer.topAnchor constraintEqualToAnchor:encoderPresetSelectorContainer.bottomAnchor constant:4],
+        [dspPresetSelectorContainer.leadingAnchor constraintEqualToAnchor:encoderPresetSelectorContainer.leadingAnchor],
+        [dspPresetSelectorContainer.trailingAnchor constraintEqualToAnchor:encoderPresetSelectorContainer.trailingAnchor],
+        [dspPresetSelectorContainer.heightAnchor constraintEqualToConstant:22],
+        [dspPresetLabel.leadingAnchor constraintEqualToAnchor:outputFolderLabel.leadingAnchor],
+        [dspPresetLabel.trailingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor],
+        [dspPresetLabel.centerYAnchor constraintEqualToAnchor:dspPresetSelectorContainer.centerYAnchor],
+
+        [outputFormat.topAnchor constraintEqualToAnchor:dspPresetSelectorContainer.bottomAnchor constant:4],
+        [outputFormat.leadingAnchor constraintEqualToAnchor:outputFolder.leadingAnchor],
+        [outputFormat.trailingAnchor constraintEqualToAnchor:encoderPresetSelectorContainer.trailingAnchor],
+        [outputSampleFormatLabel.leadingAnchor constraintEqualToAnchor:outputFolderLabel.leadingAnchor],
+        [outputSampleFormatLabel.trailingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor],
+        [outputSampleFormatLabel.firstBaselineAnchor constraintEqualToAnchor:outputFormat.firstBaselineAnchor],
+
+        [fileExistsAction.topAnchor constraintEqualToAnchor:outputFormat.bottomAnchor constant:4],
+        [fileExistsAction.leadingAnchor constraintEqualToAnchor:outputFormat.leadingAnchor],
+        [fileExistsAction.trailingAnchor constraintEqualToAnchor:outputFormat.trailingAnchor],
+        [whenFileExistsLabel.leadingAnchor constraintEqualToAnchor:outputFolderLabel.leadingAnchor],
+        [whenFileExistsLabel.trailingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor],
+        [whenFileExistsLabel.firstBaselineAnchor constraintEqualToAnchor:fileExistsAction.firstBaselineAnchor],
+
+        [previewScrollView.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:18],
+        [previewScrollView.leadingAnchor constraintEqualToAnchor:helpButton.trailingAnchor constant:11],
+        [previewScrollView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+
+        [convertButton.topAnchor constraintEqualToAnchor:previewScrollView.bottomAnchor constant:11],
+        [convertButton.trailingAnchor constraintEqualToAnchor:previewScrollView.trailingAnchor],
+        [convertButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+        [convertButton.leadingAnchor constraintEqualToAnchor:cancelButton.trailingAnchor constant:12],
+
+        [cancelButton.topAnchor constraintEqualToAnchor:convertButton.topAnchor],
+    ]];
+
+    // Progress Panel
+    NSWindowStyleMask panelStyleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *progressPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect (560, 411, 397, 104)
+                                                        styleMask:panelStyleMask
+                                                          backing:NSBackingStoreBuffered
+                                                            defer:NO];
+    progressPanel.title = @"Converting";
+    progressPanel.allowsToolTipsWhenApplicationIsInactive = NO;
+    progressPanel.autorecalculatesKeyViewLoop = NO;
+    progressPanel.hidesOnDeactivate = YES;
+    progressPanel.releasedWhenClosed = NO;
+    progressPanel.frameAutosaveName = @"converterProgress";
+    progressPanel.minSize = NSMakeSize (397, 104);
+
+    NSView *panelContent = progressPanel.contentView;
+
+    NSTextField *progressText = [NSTextField textFieldWithString:@""];
+    progressText.translatesAutoresizingMaskIntoConstraints = NO;
+    progressText.editable = NO;
+    progressText.font = [NSFont systemFontOfSize:9];
+    progressText.lineBreakMode = NSLineBreakByTruncatingHead;
+    progressText.usesSingleLineMode = YES;
+    progressText.allowsEditingTextAttributes = NO;
+
+    NSTextField *progressOutText = [NSTextField textFieldWithString:@""];
+    progressOutText.translatesAutoresizingMaskIntoConstraints = NO;
+    progressOutText.editable = NO;
+    progressOutText.font = [NSFont systemFontOfSize:9];
+    progressOutText.lineBreakMode = NSLineBreakByTruncatingHead;
+    progressOutText.usesSingleLineMode = YES;
+    progressOutText.allowsEditingTextAttributes = NO;
+
+    NSButton *progressCancelButton = [NSButton buttonWithImage:[NSImage imageNamed:NSImageNameStopProgressTemplate] target:self action:@selector(progressCancelAction:)];
+    progressCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    progressCancelButton.bezelStyle = NSBezelStyleInline;
+    progressCancelButton.imagePosition = NSImageOnly;
+    progressCancelButton.keyEquivalent = @"\033";
+
+    NSProgressIndicator *progressBar = [[NSProgressIndicator alloc] initWithFrame:NSZeroRect];
+    progressBar.translatesAutoresizingMaskIntoConstraints = NO;
+    progressBar.style = NSProgressIndicatorStyleBar;
+    progressBar.indeterminate = NO;
+    progressBar.minValue = 0;
+    progressBar.maxValue = 100;
+
+    NSTextField *progressNumeric = [NSTextField labelWithString:@""];
+    progressNumeric.translatesAutoresizingMaskIntoConstraints = NO;
+    progressNumeric.alignment = NSTextAlignmentCenter;
+
+    [panelContent addSubview:progressText];
+    [panelContent addSubview:progressOutText];
+    [panelContent addSubview:progressCancelButton];
+    [panelContent addSubview:progressBar];
+    [panelContent addSubview:progressNumeric];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [progressText.topAnchor constraintEqualToAnchor:panelContent.topAnchor constant:20],
+        [progressText.leadingAnchor constraintEqualToAnchor:panelContent.leadingAnchor constant:20],
+
+        [progressCancelButton.leadingAnchor constraintEqualToAnchor:progressText.trailingAnchor constant:8],
+        [progressCancelButton.trailingAnchor constraintEqualToAnchor:panelContent.trailingAnchor constant:-15],
+        [progressCancelButton.centerYAnchor constraintEqualToAnchor:progressText.centerYAnchor],
+        [progressCancelButton.widthAnchor constraintEqualToConstant:21],
+
+        [progressOutText.topAnchor constraintEqualToAnchor:progressText.bottomAnchor constant:5],
+        [progressOutText.leadingAnchor constraintEqualToAnchor:progressText.leadingAnchor],
+        [progressOutText.trailingAnchor constraintEqualToAnchor:progressText.trailingAnchor],
+
+        [progressBar.topAnchor constraintEqualToAnchor:progressOutText.bottomAnchor constant:8],
+        [progressBar.leadingAnchor constraintEqualToAnchor:panelContent.leadingAnchor constant:20],
+        [progressBar.bottomAnchor constraintEqualToAnchor:panelContent.bottomAnchor constant:-19],
+
+        [progressNumeric.leadingAnchor constraintEqualToAnchor:progressBar.trailingAnchor constant:6],
+        [progressNumeric.trailingAnchor constraintEqualToAnchor:panelContent.trailingAnchor constant:-13],
+        [progressNumeric.centerYAnchor constraintEqualToAnchor:progressBar.centerYAnchor],
+        [progressNumeric.widthAnchor constraintEqualToConstant:66],
+    ]];
+
+    self.outputFolder = outputFolder;
+    self.writeToSourceFolder = writeToSourceFolder;
+    self.preserveFolderStructure = preserveFolderStructure;
+    self.bypassSameFormat = bypassSameFormat;
+    self.retagAfterCopy = retagAfterCopy;
+    self.outputFileName = outputFileName;
+    self.encoderPresetSelectorContainer = encoderPresetSelectorContainer;
+    self.dspPresetSelectorContainer = dspPresetSelectorContainer;
+    self.outputFormat = outputFormat;
+    self.fileExistsAction = fileExistsAction;
+    self.filenamePreviewTableView = previewTableView;
+    self.progressPanel = progressPanel;
+    self.progressText = progressText;
+    self.progressOutText = progressOutText;
+    self.progressBar = progressBar;
+    self.progressNumeric = progressNumeric;
+    self.window = window;
+}
 
 - (void)windowDidLoad {
     [super windowDidLoad];
@@ -590,7 +920,7 @@ static NSMutableArray *g_converterControllers;
 }
 
 + (void)runConverterWithTracks:(ddb_playItem_t **)tracks count:(NSInteger)count playlist:(ddb_playlist_t *)plt {
-    ConverterWindowController *conv = [[ConverterWindowController alloc] initWithWindowNibName:@"Converter"];
+    ConverterWindowController *conv = [ConverterWindowController new];
 
     if (!g_converterControllers) {
         g_converterControllers = [NSMutableArray new];
