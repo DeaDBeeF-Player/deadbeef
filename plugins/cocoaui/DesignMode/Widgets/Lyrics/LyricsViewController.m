@@ -30,6 +30,41 @@ static NSString * const lyricsNotAvailableString = @"Lyrics Not Available";
     }
 }
 
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 480, 272)];
+
+    NSScrollView *scrollView = [NSTextView scrollableTextView];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSNoBorder;
+    scrollView.autohidesScrollers = YES;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = NO;
+
+    NSTextView *textView = scrollView.documentView;
+    textView.editable = NO;
+    textView.importsGraphics = NO;
+    textView.richText = NO;
+    textView.verticallyResizable = YES;
+    textView.usesFindBar = YES;
+    textView.allowsCharacterPickerTouchBarItem = NO;
+    textView.automaticTextCompletionEnabled = NO;
+    textView.textColor = NSColor.textColor;
+    textView.backgroundColor = NSColor.textBackgroundColor;
+    textView.insertionPointColor = NSColor.textColor;
+
+    [rootView addSubview:scrollView];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],
+        [scrollView.topAnchor constraintEqualToAnchor:rootView.topAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:rootView.bottomAnchor],
+    ]];
+
+    self.textView = textView;
+    self.view = rootView;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.textView.textContainerInset = NSMakeSize(0, 10);

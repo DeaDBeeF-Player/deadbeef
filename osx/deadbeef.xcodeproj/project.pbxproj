@@ -2382,7 +2382,6 @@
 		2DC6580F274A994100583E14 /* TableViewWithReturnAction.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6580C274A994100583E14 /* TableViewWithReturnAction.m */; };
 		2DC65826274AB03800583E14 /* LyricsViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC65821274AB03700583E14 /* LyricsViewController.h */; };
 		2DC65827274AB03800583E14 /* LyricsWidget.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC65822274AB03700583E14 /* LyricsWidget.h */; };
-		2DC65828274AB03800583E14 /* LyricsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC65823274AB03700583E14 /* LyricsViewController.xib */; };
 		2DC65829274AB03800583E14 /* LyricsWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65824274AB03700583E14 /* LyricsWidget.m */; };
 		2DC6582A274AB03800583E14 /* LyricsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65825274AB03700583E14 /* LyricsViewController.m */; };
 		2DC6583D274C361C00583E14 /* HolderWidget.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC6583B274C361C00583E14 /* HolderWidget.h */; };
@@ -6963,7 +6962,6 @@
 		2DC6580C274A994100583E14 /* TableViewWithReturnAction.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TableViewWithReturnAction.m; sourceTree = "<group>"; };
 		2DC65821274AB03700583E14 /* LyricsViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LyricsViewController.h; sourceTree = "<group>"; };
 		2DC65822274AB03700583E14 /* LyricsWidget.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LyricsWidget.h; sourceTree = "<group>"; };
-		2DC65823274AB03700583E14 /* LyricsViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = LyricsViewController.xib; sourceTree = "<group>"; };
 		2DC65824274AB03700583E14 /* LyricsWidget.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LyricsWidget.m; sourceTree = "<group>"; };
 		2DC65825274AB03700583E14 /* LyricsViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LyricsViewController.m; sourceTree = "<group>"; };
 		2DC6583B274C361C00583E14 /* HolderWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HolderWidget.h; sourceTree = "<group>"; };
@@ -12038,7 +12036,6 @@
 			children = (
 				2DC65821274AB03700583E14 /* LyricsViewController.h */,
 				2DC65822274AB03700583E14 /* LyricsWidget.h */,
-				2DC65823274AB03700583E14 /* LyricsViewController.xib */,
 				2DC65824274AB03700583E14 /* LyricsWidget.m */,
 				2DC65825274AB03700583E14 /* LyricsViewController.m */,
 			);
@@ -17140,7 +17137,6 @@
 				4D2A6CA4183BC29400AC6BF5 /* btnstopTemplate.pdf in Resources */,
 				4D2A6CA1183BC29400AC6BF5 /* btnnextTemplate.pdf in Resources */,
 				2D9EF31A2B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.xib in Resources */,
-				2DC65828274AB03800583E14 /* LyricsViewController.xib in Resources */,
 				2DD062D32EC13F9E006F3223 /* TrackProperties.xib in Resources */,
 				2DD062D92EC145D5006F3223 /* EditSingleValueWindowController.xib in Resources */,
 				2DB05E77252E3F3E0090635E /* iconPluginsTemplate.pdf in Resources */,
