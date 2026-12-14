@@ -7,13 +7,15 @@
 //
 
 #import "ScriptableNodeEditorViewController.h"
+#import "FlippedClipView.h"
+#import "PropertySheetContentView.h"
 #import "PropertySheetViewController.h"
 #import "ScriptablePropertySheetDataSource.h"
 #import "ScriptableNodeEditorWindowController.h"
 
 #pragma mark - ScriptableNodeEditorViewController
 
-@interface ScriptableNodeEditorViewController () <ScriptableItemDelegate,NSMenuDelegate,NSTableViewDelegate>
+@interface ScriptableNodeEditorViewController () <ScriptableItemDelegate,NSMenuDelegate,NSTableViewDelegate,NSTextFieldDelegate>
 
 @property (unsafe_unretained) IBOutlet NSTableView *nodeList;
 @property (strong) IBOutlet NSPanel *propertiesPanel;
@@ -35,6 +37,166 @@
 @end
 
 @implementation ScriptableNodeEditorViewController
+
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 338, 181)];
+    rootView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (0, 20, 318, 161)];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+    scrollView.borderType = NSBezelBorder;
+
+    NSTableView *nodeList = [[NSTableView alloc] initWithFrame:NSMakeRect (0, 0, 316, 159)];
+    nodeList.headerView = nil;
+    nodeList.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+    nodeList.allowsColumnSelection = YES;
+    nodeList.allowsMultipleSelection = NO;
+    nodeList.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    nodeList.intercellSpacing = NSMakeSize (3, 2);
+    nodeList.delegate = self;
+
+    NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:@"node"];
+    column.editable = NO;
+    column.width = 304;
+    column.minWidth = 40;
+    column.maxWidth = 1000;
+    column.resizingMask = NSTableColumnAutoresizingMask;
+    [nodeList addTableColumn:column];
+
+    scrollView.documentView = nodeList;
+
+    NSButton *bottomBarBackground = [[NSButton alloc] initWithFrame:NSZeroRect];
+    bottomBarBackground.translatesAutoresizingMaskIntoConstraints = NO;
+    bottomBarBackground.bezelStyle = NSBezelStyleSmallSquare;
+    bottomBarBackground.title = @"";
+    bottomBarBackground.refusesFirstResponder = YES;
+    bottomBarBackground.enabled = NO;
+
+    NSSegmentedControl *segmentedControl = [[NSSegmentedControl alloc] initWithFrame:NSZeroRect];
+    segmentedControl.translatesAutoresizingMaskIntoConstraints = NO;
+    segmentedControl.segmentStyle = NSSegmentStyleSmallSquare;
+    segmentedControl.trackingMode = NSSegmentSwitchTrackingMomentary;
+    segmentedControl.segmentCount = 4;
+    [segmentedControl setImage:[NSImage imageNamed:NSImageNameAddTemplate] forSegment:0];
+    [segmentedControl setToolTip:@"Add" forSegment:0];
+    [segmentedControl setWidth:30 forSegment:0];
+    [segmentedControl setImage:[NSImage imageNamed:NSImageNameRemoveTemplate] forSegment:1];
+    [segmentedControl setToolTip:@"Remove" forSegment:1];
+    [segmentedControl setWidth:30 forSegment:1];
+    [segmentedControl setImage:[NSImage imageNamed:NSImageNameActionTemplate] forSegment:2];
+    [segmentedControl setToolTip:@"Configure" forSegment:2];
+    [segmentedControl setWidth:30 forSegment:2];
+    [segmentedControl setImage:[NSImage imageNamed:@"btnduplicateTemplate"] forSegment:3];
+    [segmentedControl setToolTip:@"Duplicate" forSegment:3];
+    [segmentedControl setWidth:30 forSegment:3];
+    segmentedControl.target = self;
+    segmentedControl.action = @selector(segmentedControlAction:);
+    [segmentedControl setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSSegmentedControl *customButtonsSegmentedControl = [[NSSegmentedControl alloc] initWithFrame:NSZeroRect];
+    customButtonsSegmentedControl.translatesAutoresizingMaskIntoConstraints = NO;
+    customButtonsSegmentedControl.segmentStyle = NSSegmentStyleSmallSquare;
+    customButtonsSegmentedControl.trackingMode = NSSegmentSwitchTrackingMomentary;
+    customButtonsSegmentedControl.segmentCount = 1;
+    customButtonsSegmentedControl.hidden = YES;
+    [customButtonsSegmentedControl setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [customButtonsSegmentedControl setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [rootView addSubview:scrollView];
+    [rootView addSubview:bottomBarBackground];
+    [rootView addSubview:segmentedControl];
+    [rootView addSubview:customButtonsSegmentedControl];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.topAnchor constraintEqualToAnchor:rootView.topAnchor],
+        [scrollView.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],
+
+        [bottomBarBackground.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:-1],
+        [bottomBarBackground.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [bottomBarBackground.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],
+        [bottomBarBackground.bottomAnchor constraintEqualToAnchor:rootView.bottomAnchor],
+        [bottomBarBackground.heightAnchor constraintEqualToConstant:23],
+
+        [segmentedControl.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [segmentedControl.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:-1],
+        [segmentedControl.bottomAnchor constraintEqualToAnchor:bottomBarBackground.bottomAnchor],
+
+        [customButtonsSegmentedControl.trailingAnchor constraintEqualToAnchor:scrollView.trailingAnchor],
+        [customButtonsSegmentedControl.topAnchor constraintEqualToAnchor:segmentedControl.topAnchor],
+        [customButtonsSegmentedControl.bottomAnchor constraintEqualToAnchor:segmentedControl.bottomAnchor],
+    ]];
+
+    // Property Sheet Panel
+    NSWindowStyleMask panelStyleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *propertiesPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 107, 591, 300)
+                                                          styleMask:panelStyleMask
+                                                            backing:NSBackingStoreBuffered
+                                                              defer:NO];
+    propertiesPanel.title = @"Property Sheet";
+    propertiesPanel.allowsToolTipsWhenApplicationIsInactive = NO;
+    propertiesPanel.autorecalculatesKeyViewLoop = NO;
+    propertiesPanel.hidesOnDeactivate = YES;
+    propertiesPanel.releasedWhenClosed = NO;
+    propertiesPanel.minSize = NSMakeSize (541, 259);
+
+    NSScrollView *sheetScrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (20, 48, 551, 230)];
+    sheetScrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    sheetScrollView.hasVerticalScroller = YES;
+    sheetScrollView.hasHorizontalScroller = YES;
+    sheetScrollView.autohidesScrollers = YES;
+    sheetScrollView.borderType = NSBezelBorder;
+
+    FlippedClipView *clipView = [[FlippedClipView alloc] initWithFrame:NSMakeRect (1, 1, 549, 228)];
+    sheetScrollView.contentView = clipView;
+
+    PropertySheetContentView *sheetContentView = [[PropertySheetContentView alloc] initWithFrame:NSMakeRect (0, 0, 549, 228)];
+    sheetContentView.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
+    sheetScrollView.documentView = sheetContentView;
+
+    PropertySheetViewController *propertiesViewController = [PropertySheetViewController new];
+    propertiesViewController.contentView = sheetContentView;
+    propertiesViewController.view = sheetScrollView;
+
+    NSButton *closeButton = [NSButton buttonWithTitle:@"Close" target:self action:@selector(configOkAction:)];
+    closeButton.translatesAutoresizingMaskIntoConstraints = NO;
+    closeButton.keyEquivalent = @"\033";
+    [closeButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to defaults" target:self action:@selector(configResetAction:)];
+    resetButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSView *panelContentView = propertiesPanel.contentView;
+    [panelContentView addSubview:sheetScrollView];
+    [panelContentView addSubview:resetButton];
+    [panelContentView addSubview:closeButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [sheetScrollView.topAnchor constraintEqualToAnchor:panelContentView.topAnchor constant:20],
+        [sheetScrollView.leadingAnchor constraintEqualToAnchor:panelContentView.leadingAnchor constant:20],
+        [sheetScrollView.trailingAnchor constraintEqualToAnchor:panelContentView.trailingAnchor constant:-20],
+        [sheetScrollView.heightAnchor constraintEqualToConstant:230],
+
+        [closeButton.topAnchor constraintEqualToAnchor:sheetScrollView.bottomAnchor constant:8],
+        [closeButton.trailingAnchor constraintEqualToAnchor:sheetScrollView.trailingAnchor],
+        [closeButton.bottomAnchor constraintEqualToAnchor:panelContentView.bottomAnchor constant:-20],
+
+        [resetButton.trailingAnchor constraintEqualToAnchor:closeButton.leadingAnchor constant:-12],
+        [resetButton.bottomAnchor constraintEqualToAnchor:closeButton.bottomAnchor],
+    ]];
+
+    self.nodeList = nodeList;
+    self.segmentedControl = segmentedControl;
+    self.customButtonsSegmentedControl = customButtonsSegmentedControl;
+    self.propertiesPanel = propertiesPanel;
+    self.propertiesPanelResetButton = resetButton;
+    self.propertiesViewController = propertiesViewController;
+    self.view = rootView;
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -324,6 +486,26 @@
 
 - (nullable NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(nullable NSTableColumn *)tableColumn row:(NSInteger)row {
     NSTableCellView *view = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
+    if (view == nil) {
+        view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 313, 17)];
+        view.identifier = tableColumn.identifier;
+        NSTextField *textField = [[NSTextField alloc] initWithFrame:NSMakeRect (0, 1, 313, 16)];
+        textField.translatesAutoresizingMaskIntoConstraints = NO;
+        textField.bordered = NO;
+        textField.drawsBackground = NO;
+        textField.lineBreakMode = NSLineBreakByTruncatingTail;
+        textField.cell.sendsActionOnEndEditing = YES;
+        textField.target = self;
+        textField.action = @selector(textEdited:);
+        textField.delegate = self;
+        [view addSubview:textField];
+        view.textField = textField;
+        [NSLayoutConstraint activateConstraints:@[
+            [textField.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
+            [textField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+            [textField.topAnchor constraintEqualToAnchor:view.topAnchor],
+        ]];
+    }
 
     scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)row);
     char *name = scriptableItemFormattedName(item);
