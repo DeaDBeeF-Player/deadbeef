@@ -25,7 +25,7 @@
     NSView *tfQueryContainer = [[NSView alloc] initWithFrame:NSMakeRect (20, 258, 154, 20)];
     tfQueryContainer.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *configureButton = [NSButton buttonWithTitle:@"Configure" target:nil action:@selector(openMedialibPrefs:)];
+    NSButton *configureButton = [NSButton buttonWithTitle:@"Configure" target:nil action:NSSelectorFromString(@"openMedialibPrefs:")];
     configureButton.translatesAutoresizingMaskIntoConstraints = NO;
     configureButton.toolTip = @"Configure";
     [configureButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];

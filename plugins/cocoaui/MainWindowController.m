@@ -48,7 +48,7 @@ static NSToolbarItemIdentifier const kToolbarButtonBarItemIdentifier = @"DeaDBee
 static NSToolbarItemIdentifier const kToolbarSeekBarItemIdentifier = @"DeaDBeeFSeekBar";
 static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBeeFVolumeBar";
 
-@interface MainWindowController () <NSMenuDelegate,NSToolbarDelegate,DeletePlaylistConfirmationControllerDelegate,ScriptableSelectDelegate> {
+@interface MainWindowController () <NSWindowDelegate,NSMenuDelegate,NSToolbarDelegate,DeletePlaylistConfirmationControllerDelegate,ScriptableSelectDelegate> {
     NSTimer *_updateTimer;
     char *_titlebar_playing_script;
     char *_titlebar_playing_subtitle_script;

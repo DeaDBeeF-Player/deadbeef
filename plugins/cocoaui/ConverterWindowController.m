@@ -34,7 +34,7 @@
 extern DB_functions_t *deadbeef;
 static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
 
-@interface ConverterWindowController () <ScriptableSelectDelegate,NSControlTextEditingDelegate,NSTableViewDataSource>
+@interface ConverterWindowController () <ScriptableSelectDelegate,NSTextFieldDelegate,NSTableViewDataSource>
 
 @property (nonatomic) ddb_converter_t *converter_plugin;
 
