@@ -2386,7 +2386,6 @@
 		2DC6C5F8294CE14B00A63CEB /* ChiptuneVoicesViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC6C5F5294CE14B00A63CEB /* ChiptuneVoicesViewController.h */; };
 		2DC6C5F9294CE14B00A63CEB /* ChiptuneVoicesViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC6C5F5294CE14B00A63CEB /* ChiptuneVoicesViewController.h */; };
 		2DC6C5FA294CE14B00A63CEB /* ChiptuneVoicesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6C5F6294CE14B00A63CEB /* ChiptuneVoicesViewController.m */; };
-		2DC6C5FC294CE14B00A63CEB /* ChiptuneVoicesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC6C5F7294CE14B00A63CEB /* ChiptuneVoicesViewController.xib */; };
 		2DC6C621294DE70F00A63CEB /* GTMGoogleTestRunner.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6C620294DE70E00A63CEB /* GTMGoogleTestRunner.mm */; };
 		2DC6C624294DE72D00A63CEB /* libgoogletest.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DC6C609294DE5C700A63CEB /* libgoogletest.dylib */; };
 		2DC6C64E294E1CB400A63CEB /* gtest-all.cc in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6C64D294E1CB300A63CEB /* gtest-all.cc */; };
@@ -6952,7 +6951,6 @@
 		2DC6C5E0294CE06B00A63CEB /* ChiptuneVoicesWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ChiptuneVoicesWidget.m; sourceTree = "<group>"; };
 		2DC6C5F5294CE14B00A63CEB /* ChiptuneVoicesViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ChiptuneVoicesViewController.h; sourceTree = "<group>"; };
 		2DC6C5F6294CE14B00A63CEB /* ChiptuneVoicesViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ChiptuneVoicesViewController.m; sourceTree = "<group>"; };
-		2DC6C5F7294CE14B00A63CEB /* ChiptuneVoicesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ChiptuneVoicesViewController.xib; sourceTree = "<group>"; };
 		2DC6C609294DE5C700A63CEB /* libgoogletest.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libgoogletest.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DC6C620294DE70E00A63CEB /* GTMGoogleTestRunner.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = GTMGoogleTestRunner.mm; sourceTree = "<group>"; };
 		2DC6C64D294E1CB300A63CEB /* gtest-all.cc */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "gtest-all.cc"; path = "googletest/googletest/src/gtest-all.cc"; sourceTree = "<group>"; };
@@ -12020,7 +12018,6 @@
 				2DC6C5E0294CE06B00A63CEB /* ChiptuneVoicesWidget.m */,
 				2DC6C5F5294CE14B00A63CEB /* ChiptuneVoicesViewController.h */,
 				2DC6C5F6294CE14B00A63CEB /* ChiptuneVoicesViewController.m */,
-				2DC6C5F7294CE14B00A63CEB /* ChiptuneVoicesViewController.xib */,
 			);
 			path = ChiptuneVoices;
 			sourceTree = "<group>";
@@ -17115,7 +17112,6 @@
 				2DBCA69D27944BB600D7432F /* ChangeLog in Resources */,
 				2DDF00A52EA565D000E03C13 /* AppIcon.icon in Resources */,
 				2DB05FFD252E53220090635E /* iconGUISettingsTemplate.pdf in Resources */,
-				2DC6C5FC294CE14B00A63CEB /* ChiptuneVoicesViewController.xib in Resources */,
 				2D3EBD9D1A9379BD00E5E255 /* Preferences.xib in Resources */,
 				2DC657EE274A605E00583E14 /* PlaylistBrowserViewController.xib in Resources */,
 				2DA5E331238DB0C4005832B7 /* EditColumnPanel.xib in Resources */,

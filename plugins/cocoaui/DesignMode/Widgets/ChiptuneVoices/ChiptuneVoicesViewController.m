@@ -43,6 +43,53 @@
 
 @implementation ChiptuneVoicesViewController
 
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 429, 298)];
+
+    NSTextField *label = [NSTextField labelWithString:@"Voices:"];
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    [label setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSMutableArray<NSView *> *arrangedViews = [NSMutableArray arrayWithObject:label];
+    NSMutableArray<NSButton *> *buttons = [NSMutableArray arrayWithCapacity:8];
+    for (NSInteger i = 0; i < 8; i++) {
+        NSButton *button = [NSButton checkboxWithTitle:@"" target:self action:@selector(voiceToggled:)];
+        button.translatesAutoresizingMaskIntoConstraints = NO;
+        button.tag = i;
+        button.state = NSControlStateValueOn;
+        [button setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+        [arrangedViews addObject:button];
+        [buttons addObject:button];
+    }
+
+    NSStackView *stackView = [NSStackView stackViewWithViews:arrangedViews];
+    stackView.translatesAutoresizingMaskIntoConstraints = NO;
+    stackView.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    stackView.alignment = NSLayoutAttributeCenterY;
+    stackView.distribution = NSStackViewDistributionFillProportionally;
+    stackView.detachesHiddenViews = YES;
+
+    [rootView addSubview:stackView];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [stackView.topAnchor constraintEqualToAnchor:rootView.topAnchor constant:8],
+        [stackView.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor constant:8],
+        [stackView.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-8],
+        [stackView.bottomAnchor constraintLessThanOrEqualToAnchor:rootView.bottomAnchor constant:-8],
+    ]];
+
+    self.voice1 = buttons[0];
+    self.voice2 = buttons[1];
+    self.voice3 = buttons[2];
+    self.voice4 = buttons[3];
+    self.voice5 = buttons[4];
+    self.voice6 = buttons[5];
+    self.voice7 = buttons[6];
+    self.voice8 = buttons[7];
+    self.view = rootView;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 
