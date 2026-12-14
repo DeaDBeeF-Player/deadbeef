@@ -94,7 +94,7 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic) EQPropertySheetDataSource *propertySheetDataSource;
 
-@property (nonatomic) BOOL enabled;
+@property (weak) IBOutlet NSButton *enableButton;
 @property (strong) IBOutlet NSMenu *presetsMenu;
 
 @end
@@ -112,8 +112,11 @@ extern DB_functions_t *deadbeef;
     self.propertySheetDataSource = [EQPropertySheetDataSource new];
     self.propertySheetViewController.dataSource = self.propertySheetDataSource;
 
-    [self willChangeValueForKey:@"enabled"];
-    [self didChangeValueForKey:@"enabled"];
+    self.enableButton.state = self.enabled ? NSControlStateValueOn : NSControlStateValueOff;
+}
+
+- (IBAction)enableButtonAction:(NSButton *)sender {
+    self.enabled = (sender.state == NSControlStateValueOn);
 }
 
 - (void)setEnabled:(BOOL)enabled {

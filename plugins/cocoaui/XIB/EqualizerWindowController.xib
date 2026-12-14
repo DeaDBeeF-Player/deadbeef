@@ -7,6 +7,7 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="EqualizerWindowController">
             <connections>
+                <outlet property="enableButton" destination="dJ6-Kn-sUc" id="EqE-nB-101"/>
                 <outlet property="presetsMenu" destination="emA-sG-JlZ" id="xD4-0H-teY"/>
                 <outlet property="propertySheetViewController" destination="SAn-ps-SLr" id="XTV-PW-kAe"/>
                 <outlet property="window" destination="F0z-JX-Cv5" id="gIp-Ho-8D9"/>
@@ -33,7 +34,7 @@
                             <font key="font" metaFont="system"/>
                         </buttonCell>
                         <connections>
-                            <binding destination="-2" name="value" keyPath="self.enabled" id="N6p-rf-2lC"/>
+                            <action selector="enableButtonAction:" target="-2" id="EqE-nA-102"/>
                         </connections>
                     </button>
                     <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="vPz-Hc-ylL">

@@ -14,146 +14,127 @@ extern DB_functions_t *deadbeef;
 
 @interface GuiPreferencesWindowController ()
 
-// GUI misc properties
-@property (nonatomic) BOOL enableShiftJISDetection;
-@property (nonatomic) BOOL enableCP1251Detection;
-@property (nonatomic) BOOL enableCP936Detection;
-@property (nonatomic) BOOL id3v2TPE2AlbumArtist;
-@property (nonatomic) NSString *titlebarPlaying;
-@property (nonatomic) NSString *titlebarStopped;
-@property (nonatomic) BOOL displaySelectionTimeInStatusBar;
+// GUI misc controls
+@property (weak) IBOutlet NSButton *enableShiftJISDetectionButton;
+@property (weak) IBOutlet NSButton *enableCP1251DetectionButton;
+@property (weak) IBOutlet NSButton *enableCP936DetectionButton;
+@property (weak) IBOutlet NSButton *id3v2TPE2AlbumArtistButton;
+@property (weak) IBOutlet NSTextField *titlebarPlayingTextField;
+@property (weak) IBOutlet NSTextField *titlebarStoppedTextField;
+@property (weak) IBOutlet NSButton *displaySelectionTimeInStatusBarButton;
 // 0: none, 1: folders, 2: tracks, 3: folders and tracks
-@property (nonatomic) NSInteger showMedialibCovers;
+@property (weak) IBOutlet NSPopUpButton *showMedialibCoversPopupButton;
 
-// GUI Playlist properties
-@property (nonatomic) BOOL mmbDeletePlaylist;
-@property (nonatomic) BOOL hideRemoveFromDisk;
-@property (nonatomic) BOOL namePlaylistFromFolder;
+// GUI Playlist controls
+@property (weak) IBOutlet NSButton *mmbDeletePlaylistButton;
+@property (weak) IBOutlet NSButton *hideRemoveFromDiskButton;
+@property (weak) IBOutlet NSButton *namePlaylistFromFolderButton;
 
-// Delete from Disk
-@property (nonatomic) BOOL deleteFromDiskUseBin;
-@property (nonatomic) BOOL deleteFromDiskEnableConfirmationDialog;
-@property (nonatomic) BOOL deleteFromDiskSkipDeletedTracks;
+// Delete from Disk controls
+@property (weak) IBOutlet NSButton *deleteFromDiskUseBinButton;
+@property (weak) IBOutlet NSButton *deleteFromDiskEnableConfirmationDialogButton;
+@property (weak) IBOutlet NSButton *deleteFromDiskSkipDeletedTracksButton;
 
 @end
 
 @implementation GuiPreferencesWindowController
 
-- (instancetype)initWithCoder:(NSCoder *)coder
-{
-    self = [super initWithCoder:coder];
-    if (!self) {
-        return nil;
-    }
+- (void)viewDidLoad {
+    [super viewDidLoad];
 
     // gui/misc -> player
-    _enableShiftJISDetection =  deadbeef->conf_get_int ("junk.enable_shift_jis_detection", 0) ? YES : NO;
-    _enableCP1251Detection =  deadbeef->conf_get_int ("junk.enable_cp1251_detection", 0) ? YES : NO;
-    _enableCP936Detection =  deadbeef->conf_get_int ("junk.enable_cp936_detection", 0) ? YES : NO;
-    _id3v2TPE2AlbumArtist = deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 1) ? YES : NO;
-    _titlebarPlaying = conf_get_nsstr ("cocoaui.titlebar_playing", DEFAULT_TITLEBAR_PLAYING_VALUE);
-    _titlebarStopped = conf_get_nsstr ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_STOPPED_VALUE);
-    _displaySelectionTimeInStatusBar = deadbeef->conf_get_int ("cocoaui.statusbar_seltime", 0) ? YES : NO;
-    _showMedialibCovers = deadbeef->conf_get_int ("cocoaui.show_medialib_covers", 1);
-    if (_showMedialibCovers < 0 || _showMedialibCovers > 3) {
-        _showMedialibCovers = 1;
+    self.enableShiftJISDetectionButton.state = deadbeef->conf_get_int ("junk.enable_shift_jis_detection", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.enableCP1251DetectionButton.state = deadbeef->conf_get_int ("junk.enable_cp1251_detection", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.enableCP936DetectionButton.state = deadbeef->conf_get_int ("junk.enable_cp936_detection", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.id3v2TPE2AlbumArtistButton.state = deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 1) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.titlebarPlayingTextField.stringValue = conf_get_nsstr ("cocoaui.titlebar_playing", DEFAULT_TITLEBAR_PLAYING_VALUE);
+    self.titlebarStoppedTextField.stringValue = conf_get_nsstr ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_STOPPED_VALUE);
+    self.displaySelectionTimeInStatusBarButton.state = deadbeef->conf_get_int ("cocoaui.statusbar_seltime", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+
+    NSInteger showMedialibCovers = deadbeef->conf_get_int ("cocoaui.show_medialib_covers", 1);
+    if (showMedialibCovers < 0 || showMedialibCovers > 3) {
+        showMedialibCovers = 1;
     }
+    [self.showMedialibCoversPopupButton selectItemAtIndex:showMedialibCovers];
 
     // gui/misc -> playlist
-    _mmbDeletePlaylist =  deadbeef->conf_get_int ("cocoaui.mmb_delete_playlist", 1) ? YES : NO;
-    _hideRemoveFromDisk =  deadbeef->conf_get_int ("cocoaui.hide_remove_from_disk", 0) ? YES : NO;
-    _namePlaylistFromFolder =  deadbeef->conf_get_int ("cocoaui.name_playlist_from_folder", 1) ? YES : NO;
+    self.mmbDeletePlaylistButton.state = deadbeef->conf_get_int ("cocoaui.mmb_delete_playlist", 1) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.hideRemoveFromDiskButton.state = deadbeef->conf_get_int ("cocoaui.hide_remove_from_disk", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.namePlaylistFromFolderButton.state = deadbeef->conf_get_int ("cocoaui.name_playlist_from_folder", 1) ? NSControlStateValueOn : NSControlStateValueOff;
 
     // delete from disk
-    _deleteFromDiskUseBin = deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1) ? YES : NO;
-    _deleteFromDiskEnableConfirmationDialog = deadbeef->conf_get_int ("cocoaui.delete_files_confirm", 1) ? YES : NO;
-    _deleteFromDiskSkipDeletedTracks = deadbeef->conf_get_int ("cocoaui.skip_deleted_tracks", 0) ? YES : NO;
-
-    return self;
+    self.deleteFromDiskUseBinButton.state = deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.deleteFromDiskEnableConfirmationDialogButton.state = deadbeef->conf_get_int ("cocoaui.delete_files_confirm", 1) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.deleteFromDiskSkipDeletedTracksButton.state = deadbeef->conf_get_int ("cocoaui.skip_deleted_tracks", 0) ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
-- (void)setEnableShiftJISDetection:(BOOL)enableShiftJISDetection {
-    _enableShiftJISDetection = enableShiftJISDetection;
-    deadbeef->conf_set_int ("junk.enable_shift_jis_detection", enableShiftJISDetection);
+- (IBAction)enableShiftJISDetectionAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("junk.enable_shift_jis_detection", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setEnableCP1251Detection:(BOOL)enableCP1251Detection {
-    _enableCP1251Detection = enableCP1251Detection;
-    deadbeef->conf_set_int ("junk.enable_cp1251_detection", enableCP1251Detection);
+- (IBAction)enableCP1251DetectionAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("junk.enable_cp1251_detection", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setEnableCP936Detection:(BOOL)enableCP936Detection {
-    _enableCP936Detection = enableCP936Detection;
-    deadbeef->conf_set_int ("junk.enable_cp936_detection", enableCP936Detection);
+- (IBAction)enableCP936DetectionAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("junk.enable_cp936_detection", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setId3v2TPE2AlbumArtist:(BOOL)id3v2TPE2AlbumArtist {
-    _id3v2TPE2AlbumArtist = id3v2TPE2AlbumArtist;
-    deadbeef->conf_set_int ("junk.id3v2_tpe2_album_artist", id3v2TPE2AlbumArtist);
+- (IBAction)id3v2TPE2AlbumArtistAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("junk.id3v2_tpe2_album_artist", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setTitlebarPlaying:(NSString *)titlebarPlaying {
-    _titlebarPlaying = titlebarPlaying;
-    conf_set_nsstr("cocoaui.titlebar_playing", titlebarPlaying);
+- (IBAction)titlebarPlayingAction:(NSTextField *)sender {
+    conf_set_nsstr ("cocoaui.titlebar_playing", sender.stringValue);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setTitlebarStopped:(NSString *)titlebarStopped {
-    _titlebarStopped = titlebarStopped;
-    conf_set_nsstr("cocoaui.titlebar_stopped", titlebarStopped);
+- (IBAction)titlebarStoppedAction:(NSTextField *)sender {
+    conf_set_nsstr ("cocoaui.titlebar_stopped", sender.stringValue);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setDisplaySelectionTimeInStatusBar:(BOOL)displaySelectionTimeInStatusBar {
-    _displaySelectionTimeInStatusBar = displaySelectionTimeInStatusBar;
-    deadbeef->conf_set_int ("cocoaui.statusbar_seltime", displaySelectionTimeInStatusBar);
+- (IBAction)displaySelectionTimeInStatusBarAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.statusbar_seltime", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setShowMedialibCovers:(NSInteger)showMedialibCovers {
-    _showMedialibCovers = showMedialibCovers;
-    deadbeef->conf_set_int ("cocoaui.show_medialib_covers", (int)showMedialibCovers);
+- (IBAction)showMedialibCoversAction:(NSPopUpButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.show_medialib_covers", (int)sender.indexOfSelectedItem);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setMmbDeletePlaylist:(BOOL)mmbDeletePlaylist {
-    _mmbDeletePlaylist = mmbDeletePlaylist;
-    deadbeef->conf_set_int ("cocoaui.mmb_delete_playlist", mmbDeletePlaylist);
+- (IBAction)mmbDeletePlaylistAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.mmb_delete_playlist", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setHideRemoveFromDisk:(BOOL)hideRemoveFromDisk {
-    _hideRemoveFromDisk = hideRemoveFromDisk;
-    deadbeef->conf_set_int ("cocoaui.hide_remove_from_disk", hideRemoveFromDisk);
+- (IBAction)hideRemoveFromDiskAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.hide_remove_from_disk", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setNamePlaylistFromFolder:(BOOL)namePlaylistFromFolder {
-    _namePlaylistFromFolder = namePlaylistFromFolder;
-    deadbeef->conf_set_int ("cocoaui.name_playlist_from_folder", namePlaylistFromFolder);
+- (IBAction)namePlaylistFromFolderAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.name_playlist_from_folder", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-
-- (void)setDeleteFromDiskUseBin:(BOOL)deleteFromDiskUseBin {
-    _deleteFromDiskUseBin = deleteFromDiskUseBin;
-    deadbeef->conf_set_int ("cocoaui.delete_use_bin", deleteFromDiskUseBin);
+- (IBAction)deleteFromDiskUseBinAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.delete_use_bin", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setDeleteFromDiskEnableConfirmationDialog:(BOOL)deleteFromDiskEnableConfirmationDialog {
-    _deleteFromDiskEnableConfirmationDialog = deleteFromDiskEnableConfirmationDialog;
-    deadbeef->conf_set_int ("cocoaui.delete_files_confirm", deleteFromDiskEnableConfirmationDialog);
+- (IBAction)deleteFromDiskEnableConfirmationDialogAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.delete_files_confirm", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setDeleteFromDiskSkipDeletedTracks:(BOOL)deleteFromDiskSkipDeletedTracks {
-    _deleteFromDiskSkipDeletedTracks = deleteFromDiskSkipDeletedTracks;
-    deadbeef->conf_set_int ("cocoaui.skip_deleted_tracks", deleteFromDiskSkipDeletedTracks);
+- (IBAction)deleteFromDiskSkipDeletedTracksAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.skip_deleted_tracks", sender.state == NSControlStateValueOn);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 

@@ -43,6 +43,13 @@
 // * store: array of TrackPropertiesListItem for each unique key
 
 @class MediaLibraryItem;
+@class TrackPropertiesListViewController;
+
+@protocol TrackPropertiesListViewControllerDelegate <NSObject>
+
+- (void)trackPropertiesListViewControllerDidChangeModified:(TrackPropertiesListViewController *)viewController;
+
+@end
 
 typedef NS_ENUM(NSUInteger, TrackPropertiesListFlag) {
     TrackPropertiesListFlagMetadata = 0x1,
@@ -54,6 +61,7 @@ typedef NS_ENUM(NSUInteger, TrackPropertiesListFlag) {
 
 @interface TrackPropertiesListViewController : NSViewController
 
+@property (weak, nonatomic) id<TrackPropertiesListViewControllerDelegate> delegate;
 @property (nonatomic) NSMutableArray<TrackPropertiesListItem *> *store;
 @property (nonatomic) BOOL isModified;
 @property (nonatomic,readonly) ddb_playItem_t **tracks;

@@ -37,7 +37,7 @@
 
 extern DB_functions_t *deadbeef;
 
-@interface TrackPropertiesWindowController ()
+@interface TrackPropertiesWindowController () <TrackPropertiesListViewControllerDelegate>
 
 @property (nonatomic) BOOL progress_aborted;
 @property (nonatomic) BOOL close_after_writing;
@@ -65,6 +65,7 @@ extern DB_functions_t *deadbeef;
 
 // trkproperties window
 @property (unsafe_unretained) IBOutlet NSTextField *filename;
+@property (weak) IBOutlet NSButton *applyButton;
 - (IBAction)applyTrackPropertiesAction:(id)sender;
 - (IBAction)configureTagWritingAction:(id)sender;
 - (IBAction)reloadTrackPropertiesAction:(id)sender;
@@ -147,7 +148,9 @@ extern DB_functions_t *deadbeef;
     self.window.delegate = self;
 
     self.metadataListViewController = [TrackPropertiesListViewController new];
+    self.metadataListViewController.delegate = self;
     self.propertiesListViewController = [TrackPropertiesListViewController new];
+    self.applyButton.enabled = self.metadataListViewController.isModified;
 
     self.metadataListViewController.view.translatesAutoresizingMaskIntoConstraints = NO;
     self.propertiesListViewController.view.translatesAutoresizingMaskIntoConstraints = NO;
@@ -167,6 +170,14 @@ extern DB_functions_t *deadbeef;
     ]];
 
     [self setupArtworkTab];
+}
+
+#pragma mark - TrackPropertiesListViewControllerDelegate
+
+- (void)trackPropertiesListViewControllerDidChangeModified:(TrackPropertiesListViewController *)viewController {
+    if (viewController == self.metadataListViewController) {
+        self.applyButton.enabled = viewController.isModified;
+    }
 }
 
 #pragma mark - Artwork tab

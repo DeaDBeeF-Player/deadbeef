@@ -19,11 +19,11 @@ extern DB_functions_t *deadbeef;
 @interface MediaLibraryPreferencesViewController () <NSTableViewDelegate,NSTableViewDataSource>
 
 @property (weak) IBOutlet NSTableView *tableView;
+@property (weak) IBOutlet NSButton *enabledButton;
 
 @property (nonatomic) DB_mediasource_t *medialibPlugin;
 @property (nonatomic) ddb_medialib_plugin_api_t *medialib;
 @property (nonatomic) ddb_mediasource_source_t *medialibSource;
-@property (nonatomic) BOOL enabled;
 
 @property (nonatomic) int listenerId;
 
@@ -46,7 +46,7 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
         case DDB_MEDIASOURCE_EVENT_ENABLED_DID_CHANGE:
             {
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    self.enabled = self.medialibPlugin->is_source_enabled(self.medialibSource);
+                    self.enabledButton.state = self.medialibPlugin->is_source_enabled(self.medialibSource) ? NSControlStateValueOn : NSControlStateValueOff;
                 });
             }
             break;
@@ -81,19 +81,20 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
 
     _listenerId = self.medialibPlugin->add_listener(self.medialibSource, _listener, (__bridge void *)(self));
 
-    _enabled = self.medialibPlugin->is_source_enabled(self.medialibSource);
-    [self willChangeValueForKey:@"enabled"];
-    [self didChangeValueForKey:@"enabled"];
+    self.enabledButton.state = self.medialibPlugin->is_source_enabled(self.medialibSource) ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
 - (BOOL)isAvailable {
     return self.medialibPlugin != nil;
 }
 
-- (void)setEnabled:(BOOL)enabled {
-    if (enabled != _enabled) {
-        _enabled = enabled;
-        self.medialibPlugin->set_source_enabled(self.medialibSource, _enabled);
+- (IBAction)enabledAction:(NSButton *)sender {
+    if (self.medialibPlugin == nil) {
+        return;
+    }
+    BOOL enabled = (sender.state == NSControlStateValueOn);
+    if (enabled != (BOOL)self.medialibPlugin->is_source_enabled(self.medialibSource)) {
+        self.medialibPlugin->set_source_enabled(self.medialibSource, enabled);
         self.medialibPlugin->refresh (self.medialibSource);
     }
 }

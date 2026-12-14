@@ -13,8 +13,6 @@
 
 extern DB_functions_t *deadbeef;
 
-static NSString *kContentTypeMappingChangedNotification = @"ContentTypeMappingChanged";
-
 @interface ContentTypeMap : NSObject
 
 - (instancetype)init NS_UNAVAILABLE;
@@ -25,115 +23,86 @@ static NSString *kContentTypeMappingChangedNotification = @"ContentTypeMappingCh
 
 @end
 
-
 @implementation ContentTypeMap
 
 - (instancetype)initWithContentType:(NSString *)contentType plugins:(NSString *)plugins {
     self = [super init];
+    if (!self) {
+        return nil;
+    }
 
     _contentType = contentType;
     _plugins = plugins;
 
     return self;
-}
-
-- (void)setContentType:(NSString *)contentType {
-    _contentType = contentType;
-    [NSNotificationCenter.defaultCenter postNotificationName:kContentTypeMappingChangedNotification object:self];
-}
-
-- (void)setPlugins:(NSString *)plugins {
-    _plugins = plugins;
-    [NSNotificationCenter.defaultCenter postNotificationName:kContentTypeMappingChangedNotification object:self];
 }
 
 @end
 
 #pragma mark -
 
-@interface NetworkPreferencesViewController ()
+@interface NetworkPreferencesViewController () <NSTableViewDataSource, NSTableViewDelegate>
 
-@property (nonatomic) BOOL enableNetworkProxy;
-@property (nonatomic) NSString *networkProxyAddress;
-@property (nonatomic) NSUInteger networkProxyPort;
-@property (nonatomic) NSUInteger networkProxyType;
-@property (nonatomic) NSString *networkProxyUserName;
-@property (nonatomic) NSString *networkProxyPassword;
-@property (nonatomic) NSString *networkProxyUserAgent;
+@property (weak) IBOutlet NSButton *enableNetworkProxyButton;
+@property (weak) IBOutlet NSTextField *networkProxyAddressTextField;
+@property (weak) IBOutlet NSTextField *networkProxyPortTextField;
+@property (weak) IBOutlet NSPopUpButton *networkProxyTypePopupButton;
+@property (weak) IBOutlet NSTextField *networkProxyUserNameTextField;
+@property (weak) IBOutlet NSSecureTextField *networkProxyPasswordTextField;
+@property (weak) IBOutlet NSTextField *networkProxyUserAgentTextField;
 
-@property (weak) IBOutlet NSArrayController *contentTypeMappingArrayController;
 @property (weak) IBOutlet NSTableView *contentTypeMappingTableView;
-
+@property (nonatomic) NSMutableArray<ContentTypeMap *> *contentTypeMappings;
 
 @end
 
 @implementation NetworkPreferencesViewController
 
-- (void)dealloc {
-    [NSNotificationCenter.defaultCenter removeObserver:self];
-}
-
-- (instancetype)initWithCoder:(NSCoder *)coder
-{
-    self = [super initWithCoder:coder];
-    if (!self) {
-        return nil;
-    }
-    // network
-    _enableNetworkProxy = deadbeef->conf_get_int ("network.proxy", 0);
-
-    _networkProxyAddress = conf_get_nsstr ("network.proxy.address", "");
-
-    _networkProxyPort = deadbeef->conf_get_int ("network.proxy.port", 8080);
-
-    NSString *t = conf_get_nsstr ("network.proxy.type", "HTTP");
-    const char *type = t.UTF8String;
-    if (!strcasecmp (type, "HTTP")) {
-        _networkProxyType = 0;
-    }
-    else if (!strcasecmp (type, "HTTP_1_0")) {
-        _networkProxyType = 1;
-    }
-    else if (!strcasecmp (type, "SOCKS4")) {
-        _networkProxyType = 2;
-    }
-    else if (!strcasecmp (type, "SOCKS5")) {
-        _networkProxyType = 3;
-    }
-    else if (!strcasecmp (type, "SOCKS4A")) {
-        _networkProxyType = 4;
-    }
-    else if (!strcasecmp (type, "SOCKS5_HOSTNAME")) {
-        _networkProxyType = 5;
-    }
-
-    _networkProxyUserName = conf_get_nsstr ("network.proxy.username", "");
-
-    _networkProxyPassword = conf_get_nsstr ("network.proxy.password", "");
-
-    _networkProxyUserAgent = conf_get_nsstr ("network.http_user_agent", "");
-
-    return self;
-}
-
 - (void)viewDidLoad {
     [super viewDidLoad];
 
+    // network
+    self.enableNetworkProxyButton.state = deadbeef->conf_get_int ("network.proxy", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.networkProxyAddressTextField.stringValue = conf_get_nsstr ("network.proxy.address", "");
+    self.networkProxyPortTextField.integerValue = deadbeef->conf_get_int ("network.proxy.port", 8080);
+
+    NSInteger networkProxyType = 0;
+    NSString *t = conf_get_nsstr ("network.proxy.type", "HTTP");
+    const char *type = t.UTF8String;
+    if (!strcasecmp (type, "HTTP")) {
+        networkProxyType = 0;
+    }
+    else if (!strcasecmp (type, "HTTP_1_0")) {
+        networkProxyType = 1;
+    }
+    else if (!strcasecmp (type, "SOCKS4")) {
+        networkProxyType = 2;
+    }
+    else if (!strcasecmp (type, "SOCKS5")) {
+        networkProxyType = 3;
+    }
+    else if (!strcasecmp (type, "SOCKS4A")) {
+        networkProxyType = 4;
+    }
+    else if (!strcasecmp (type, "SOCKS5_HOSTNAME")) {
+        networkProxyType = 5;
+    }
+    [self.networkProxyTypePopupButton selectItemAtIndex:networkProxyType];
+
+    self.networkProxyUserNameTextField.stringValue = conf_get_nsstr ("network.proxy.username", "");
+    self.networkProxyPasswordTextField.stringValue = conf_get_nsstr ("network.proxy.password", "");
+    self.networkProxyUserAgentTextField.stringValue = conf_get_nsstr ("network.http_user_agent", "");
+
     // Content-type mapping
     [self initContentTypeMapping];
-
-    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(contentTypeMappingChanged:) name:kContentTypeMappingChangedNotification object:nil];
-
 }
 
-- (void)contentTypeMappingChanged:(ContentTypeMap *)sender {
-    NSArray<ContentTypeMap *> *objects = self.contentTypeMappingArrayController.arrangedObjects;
-
+- (void)saveContentTypeMapping {
     char mapstr[2048] = "";
     int s = sizeof (mapstr);
     char *p = mapstr;
 
-    for (ContentTypeMap *m in objects) {
+    for (ContentTypeMap *m in self.contentTypeMappings) {
         const char *ct = m.contentType ? m.contentType.UTF8String : "";
         const char *plugins = m.plugins ? m.plugins.UTF8String : "";
         int l = snprintf (p, s, "\"%s\" {%s} ", ct, plugins);
@@ -153,30 +122,60 @@ static NSString *kContentTypeMappingChangedNotification = @"ContentTypeMappingCh
 - (IBAction)resetContentTypeMapping:(id)sender {
     deadbeef->conf_set_str ("network.ctmapping", DDB_DEFAULT_CTMAPPING);
     [self initContentTypeMapping];
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
-
 
 - (IBAction)segmentedControlAction:(NSSegmentedControl *)sender {
     NSInteger selectedSegment = sender.selectedSegment;
 
     switch (selectedSegment) {
-    case 0:
-        [self.contentTypeMappingArrayController add:sender];
+    case 0: {
+        ContentTypeMap *map = [[ContentTypeMap alloc] initWithContentType:@"" plugins:@""];
+        [self.contentTypeMappings addObject:map];
+        [self.contentTypeMappingTableView reloadData];
+        NSInteger newRow = self.contentTypeMappings.count - 1;
+        [self.contentTypeMappingTableView selectRowIndexes:[NSIndexSet indexSetWithIndex:newRow] byExtendingSelection:NO];
+        [self.contentTypeMappingTableView scrollRowToVisible:newRow];
+        [self saveContentTypeMapping];
         break;
-    case 1:
-        [self.contentTypeMappingArrayController remove:sender];
+    }
+    case 1: {
+        NSIndexSet *selectedRows = self.contentTypeMappingTableView.selectedRowIndexes;
+        if (selectedRows.count > 0) {
+            [self.contentTypeMappings removeObjectsAtIndexes:selectedRows];
+            [self.contentTypeMappingTableView reloadData];
+            [self saveContentTypeMapping];
+        }
         break;
+    }
     }
 }
 
+- (IBAction)contentTypeCellAction:(NSTextField *)sender {
+    NSInteger row = [self.contentTypeMappingTableView rowForView:sender];
+    if (row < 0 || row >= (NSInteger)self.contentTypeMappings.count) {
+        return;
+    }
+    self.contentTypeMappings[row].contentType = sender.stringValue;
+    [self saveContentTypeMapping];
+}
+
+- (IBAction)pluginsCellAction:(NSTextField *)sender {
+    NSInteger row = [self.contentTypeMappingTableView rowForView:sender];
+    if (row < 0 || row >= (NSInteger)self.contentTypeMappings.count) {
+        return;
+    }
+    self.contentTypeMappings[row].plugins = sender.stringValue;
+    [self saveContentTypeMapping];
+}
+
 - (void)initContentTypeMapping {
-    [self.contentTypeMappingArrayController setContent:nil];
+    self.contentTypeMappings = [NSMutableArray new];
 
     char ctmap_str[2048];
     deadbeef->conf_get_str ("network.ctmapping", DDB_DEFAULT_CTMAPPING, ctmap_str, sizeof (ctmap_str));
     ddb_ctmap_t *ctmap = ddb_ctmap_init_from_string (ctmap_str);
     if (ctmap) {
-
         ddb_ctmap_t *m = ctmap;
         while (m) {
             NSString *plugins = @"";
@@ -187,9 +186,8 @@ static NSString *kContentTypeMappingChangedNotification = @"ContentTypeMappingCh
                 plugins = [plugins stringByAppendingString:@(m->plugins[i])];
             }
 
-
             ContentTypeMap *map = [[ContentTypeMap alloc] initWithContentType:@(m->ct) plugins:plugins];
-            [self.contentTypeMappingArrayController addObject:map];
+            [self.contentTypeMappings addObject:map];
 
             m = m->next;
         }
@@ -200,28 +198,47 @@ static NSString *kContentTypeMappingChangedNotification = @"ContentTypeMappingCh
     [self.contentTypeMappingTableView reloadData];
 }
 
-- (void)setEnableNetworkProxy:(BOOL)enableNetworkProxy {
-    _enableNetworkProxy = enableNetworkProxy;
-    deadbeef->conf_set_int ("network.proxy", enableNetworkProxy);
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+#pragma mark - NSTableViewDataSource
+
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+    return self.contentTypeMappings.count;
 }
 
-- (void)setNetworkProxyAddress:(NSString *)networkProxyAddress {
-    _networkProxyAddress = networkProxyAddress;
-    deadbeef->conf_set_str ("network.proxy.address", (networkProxyAddress?:@"").UTF8String);
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+#pragma mark - NSTableViewDelegate
+
+- (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
+    NSTableCellView *cellView = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
+    ContentTypeMap *map = self.contentTypeMappings[row];
+    if ([tableColumn.identifier isEqualToString:@"contentType"]) {
+        cellView.textField.stringValue = map.contentType ?: @"";
+    }
+    else if ([tableColumn.identifier isEqualToString:@"plugins"]) {
+        cellView.textField.stringValue = map.plugins ?: @"";
+    }
+    return cellView;
 }
 
-- (void)setNetworkProxyPort:(NSUInteger)networkProxyPort {
-    _networkProxyPort = networkProxyPort;
-    deadbeef->conf_set_int ("network.proxy.port", (int)(networkProxyPort?:8080));
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+#pragma mark - Proxy actions
+
+- (IBAction)enableNetworkProxyAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("network.proxy", sender.state == NSControlStateValueOn);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setNetworkProxyType:(NSUInteger)networkProxyType {
-    _networkProxyType = networkProxyType;
+- (IBAction)networkProxyAddressAction:(NSTextField *)sender {
+    deadbeef->conf_set_str ("network.proxy.address", (sender.stringValue ?: @"").UTF8String);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+
+- (IBAction)networkProxyPortAction:(NSTextField *)sender {
+    NSInteger port = sender.integerValue;
+    deadbeef->conf_set_int ("network.proxy.port", (int)(port ?: 8080));
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+
+- (IBAction)networkProxyTypeAction:(NSPopUpButton *)sender {
     const char *type = NULL;
-    switch (networkProxyType) {
+    switch (sender.indexOfSelectedItem) {
     case 0:
         type = "HTTP";
         break;
@@ -246,25 +263,22 @@ static NSString *kContentTypeMappingChangedNotification = @"ContentTypeMappingCh
     }
 
     deadbeef->conf_set_str ("network.proxy.type", type);
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setNetworkProxyUserName:(NSString *)networkProxyUserName {
-    _networkProxyUserName = networkProxyUserName;
-    deadbeef->conf_set_str ("network.proxy.username", (networkProxyUserName?:@"").UTF8String);
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+- (IBAction)networkProxyUserNameAction:(NSTextField *)sender {
+    deadbeef->conf_set_str ("network.proxy.username", (sender.stringValue ?: @"").UTF8String);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setNetworkProxyPassword:(NSString *)networkProxyPassword {
-    _networkProxyPassword = networkProxyPassword;
-    deadbeef->conf_set_str ("network.proxy.password", (networkProxyPassword?:@"").UTF8String);
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+- (IBAction)networkProxyPasswordAction:(NSSecureTextField *)sender {
+    deadbeef->conf_set_str ("network.proxy.password", (sender.stringValue ?: @"").UTF8String);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
-- (void)setNetworkProxyUserAgent:(NSString *)networkProxyUserAgent {
-    _networkProxyUserAgent = networkProxyUserAgent;
-    deadbeef->conf_set_str ("network.http_user_agent", (networkProxyUserAgent?:@"").UTF8String);
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+- (IBAction)networkProxyUserAgentAction:(NSTextField *)sender {
+    deadbeef->conf_set_str ("network.http_user_agent", (sender.stringValue ?: @"").UTF8String);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
 @end

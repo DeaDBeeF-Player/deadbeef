@@ -296,6 +296,11 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     }
 }
 
+- (void)setIsModified:(BOOL)isModified {
+    _isModified = isModified;
+    [self.delegate trackPropertiesListViewControllerDidChangeModified:self];
+}
+
 - (void)fillStore {
     if (self.store == nil) {
         self.store = [NSMutableArray new];

@@ -12,6 +12,7 @@
                 <outlet property="apeStripID3v2" destination="5LG-8B-V5Y" id="UZU-sg-jNH"/>
                 <outlet property="apeWriteAPEv2" destination="pj6-4k-mZ8" id="ESB-BN-n5D"/>
                 <outlet property="apeWriteID3v2" destination="v1h-NM-qKW" id="Yg9-2w-Lls"/>
+                <outlet property="applyButton" destination="f09-Mu-e9x" id="ApB-01-x9Y"/>
                 <outlet property="currentTrackPath" destination="sXi-dN-WuM" id="zGD-YV-PWb"/>
                 <outlet property="filename" destination="z74-7V-xI3" id="CxU-qA-ghg"/>
                 <outlet property="metadataTableContainerView" destination="j5f-te-AAV" id="CyT-nB-Qz8"/>
@@ -124,7 +125,6 @@ Gw
                         </buttonCell>
                         <connections>
                             <action selector="applyTrackPropertiesAction:" target="-2" id="lL2-Sm-Jxc"/>
-                            <binding destination="-2" name="enabled" keyPath="self.metadataListViewController.isModified" id="MZZ-Fd-hf9"/>
                         </connections>
                     </button>
                 </subviews>

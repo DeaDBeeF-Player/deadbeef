@@ -33,7 +33,7 @@
 extern DB_functions_t *deadbeef;
 static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
 
-@interface ConverterWindowController () <ScriptableSelectDelegate,NSControlTextEditingDelegate>
+@interface ConverterWindowController () <ScriptableSelectDelegate,NSControlTextEditingDelegate,NSTableViewDataSource>
 
 @property (nonatomic) ddb_converter_t *converter_plugin;
 
@@ -75,7 +75,8 @@ static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
 @property (unsafe_unretained) IBOutlet NSButton *bypassSameFormat;
 @property (weak) IBOutlet NSButton *retagAfterCopy;
 @property (unsafe_unretained) IBOutlet NSTextField *outputFileName;
-@property (unsafe_unretained) IBOutlet NSArrayController *filenamePreviewController;
+@property (weak) IBOutlet NSTableView *filenamePreviewTableView;
+@property (nonatomic) NSArray<NSString *> *filenamePreviewItems;
 @property (unsafe_unretained) IBOutlet NSPopUpButton *outputFormat;
 @property (unsafe_unretained) IBOutlet NSPopUpButton *fileExistsAction;
 - (IBAction)cancelAction:(id)sender;
@@ -241,7 +242,8 @@ static NSMutableArray *g_converterControllers;
         }
     }
 
-    self.filenamePreviewController.content = convert_items_preview;
+    self.filenamePreviewItems = convert_items_preview;
+    [self.filenamePreviewTableView reloadData];
 }
 
 - (IBAction)writeToSourceFolderChanged:(NSButton *)sender {
@@ -628,6 +630,16 @@ static NSMutableArray *g_converterControllers;
         [self scriptableSelectItemSelected:selectedDspPreset];
         [self.dspSelectViewController reloadData];
     }
+}
+
+#pragma mark - NSTableViewDataSource
+
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+    return self.filenamePreviewItems.count;
+}
+
+- (id)tableView:(NSTableView *)tableView objectValueForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
+    return self.filenamePreviewItems[row];
 }
 
 @end

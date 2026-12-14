@@ -12,7 +12,7 @@
                 <outlet property="dspPresetSelectorContainer" destination="dn5-nJ-yUS" id="4EW-uu-M0J"/>
                 <outlet property="encoderPresetSelectorContainer" destination="y2e-61-6hc" id="RMa-z8-aie"/>
                 <outlet property="fileExistsAction" destination="v0z-m0-6CR" id="2hU-VA-83V"/>
-                <outlet property="filenamePreviewController" destination="ItZ-8Q-GON" id="N72-3c-meP"/>
+                <outlet property="filenamePreviewTableView" destination="wP3-lw-iE6" id="N72-3c-meP"/>
                 <outlet property="outputFileName" destination="lFC-nV-Fal" id="LjR-tW-TPL"/>
                 <outlet property="outputFolder" destination="fB2-eh-TCp" id="Glj-ov-3a1"/>
                 <outlet property="outputFormat" destination="OgZ-be-3hT" id="gQE-bj-SrE"/>
@@ -63,15 +63,11 @@
                                                 <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                             </textFieldCell>
                                             <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
-                                            <connections>
-                                                <binding destination="ItZ-8Q-GON" name="value" keyPath="arrangedObjects" id="rSh-cT-gYn">
-                                                    <dictionary key="options">
-                                                        <bool key="NSCreatesSortDescriptor" value="NO"/>
-                                                    </dictionary>
-                                                </binding>
-                                            </connections>
                                         </tableColumn>
                                     </tableColumns>
+                                    <connections>
+                                        <outlet property="dataSource" destination="-2" id="fPr-dS-101"/>
+                                    </connections>
                                 </tableView>
                             </subviews>
                         </clipView>
@@ -421,7 +417,6 @@ Gw
             </view>
             <point key="canvasLocation" x="273.5" y="545"/>
         </window>
-        <arrayController objectClassName="NSString" editable="NO" id="ItZ-8Q-GON"/>
     </objects>
     <resources>
         <image name="NSStopProgressTemplate" width="11" height="11"/>

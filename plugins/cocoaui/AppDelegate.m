@@ -60,6 +60,7 @@ extern DB_functions_t *deadbeef;
     int _listenerFileAddedIdentifier;
 }
 
+@property (weak) IBOutlet NSMenu *windowMenu;
 @property (unsafe_unretained) IBOutlet NSMenuItem *mainWindowToggleMenuItem;
 @property (unsafe_unretained) IBOutlet NSMenuItem *logWindowToggleMenuItem;
 @property (weak) IBOutlet NSMenuItem *equalizerWindowToggleMenuItem;
@@ -150,14 +151,12 @@ extern DB_functions_t *deadbeef;
 @property (unsafe_unretained) IBOutlet NSMenuItem *stopAfterPlaybackQueue;
 
 @property (nonatomic) NowPlayable *nowPlayable;
-@property (nonatomic) BOOL equalizerAvailable;
 
 @property (nonatomic) PreferencesWindowController *prefWindow;
 @property (nonatomic) SearchWindowController *searchWindow;
 @property (nonatomic) LogWindowController *logWindow;
 @property (nonatomic) HelpWindowController *helpWindow;
 @property (nonatomic) EqualizerWindowController *equalizerWindow;
-@property (weak) IBOutlet NSMenuItem *equalizerMenuItem;
 
 @property (nonatomic) NSMenuItem *dockMenuNPHeading;
 @property (nonatomic) NSMenuItem *dockMenuNPTitle;
@@ -271,9 +270,6 @@ static int file_added (ddb_fileadd_data_t *data, void *user_data) {
     [self initSearchWindow];
     [self initLogWindow];
     [self initEqualizerWindow];
-
-    [self bind];
-
 }
 
 - (void)initMainWindow {
@@ -423,7 +419,6 @@ main_cleanup_and_quit (void);
         [self.logWindow close];
         self.logWindow = nil;
 
-        [self unbind];
         [_mainWindow cleanup];
         [self.mainWindow.window close];
         self.mainWindow = nil;
@@ -444,22 +439,6 @@ main_cleanup_and_quit (void);
     for (;;) {
         usleep(10000000);
     }
-}
-
-- (void)bind {
-    [_mainWindowToggleMenuItem bind:@"state" toObject:_mainWindow.window withKeyPath:@"visible" options:nil];
-    [_logWindowToggleMenuItem bind:@"state" toObject:_logWindow.window withKeyPath:@"visible" options:nil];
-    [_equalizerWindowToggleMenuItem bind:@"state" toObject:_equalizerWindow.window withKeyPath:@"visible" options:nil];
-    [_equalizerMenuItem bind:@"hidden" toObject:self withKeyPath:@"equalizerAvailable" options:@{
-        NSValueTransformerNameBindingOption:NSNegateBooleanTransformerName
-    }];
-}
-
-- (void)unbind {
-    [_mainWindowToggleMenuItem unbind:@"state"];
-    [_logWindowToggleMenuItem unbind:@"state"];
-    [_equalizerWindowToggleMenuItem unbind:@"state"];
-    [_equalizerMenuItem unbind:@"hidden"];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
@@ -1421,6 +1400,14 @@ main_cleanup_and_quit (void);
 - (void)menuNeedsUpdate:(NSMenu *)menu {
     if (menu == self.uiLayoutsMenu) {
         [self updateUILayoutsMenu];
+        return;
+    }
+
+    if (menu == self.windowMenu) {
+        self.mainWindowToggleMenuItem.state = self.mainWindow.window.isVisible ? NSControlStateValueOn : NSControlStateValueOff;
+        self.logWindowToggleMenuItem.state = self.logWindow.window.isVisible ? NSControlStateValueOn : NSControlStateValueOff;
+        self.equalizerWindowToggleMenuItem.state = self.equalizerWindow.window.isVisible ? NSControlStateValueOn : NSControlStateValueOff;
+        self.equalizerWindowToggleMenuItem.hidden = ![self equalizerAvailable];
         return;
     }
 
