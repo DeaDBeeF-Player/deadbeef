@@ -58,6 +58,271 @@ extern DB_functions_t *deadbeef;
 
 @implementation NetworkPreferencesViewController
 
+- (void)loadView {
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 334)];
+    root.identifier = @"Network";
+
+    NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSZeroRect];
+    tabView.translatesAutoresizingMaskIntoConstraints = NO;
+    [root addSubview:tabView];
+
+    // --- Tab 1: General ---
+    NSView *generalView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 264)];
+
+    NSButton *enableProxy = [NSButton checkboxWithTitle:@"Enable proxy server" target:self action:@selector(enableNetworkProxyAction:)];
+    enableProxy.translatesAutoresizingMaskIntoConstraints = NO;
+    self.enableNetworkProxyButton = enableProxy;
+
+    NSTextField *addressLabel = [NSTextField labelWithString:@"Proxy server address:"];
+    addressLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [addressLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *addressField = [NSTextField textFieldWithString:@""];
+    addressField.translatesAutoresizingMaskIntoConstraints = NO;
+    addressField.target = self;
+    addressField.action = @selector(networkProxyAddressAction:);
+    self.networkProxyAddressTextField = addressField;
+
+    NSTextField *portLabel = [NSTextField labelWithString:@"Proxy server port:"];
+    portLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [portLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *portField = [NSTextField textFieldWithString:@""];
+    portField.translatesAutoresizingMaskIntoConstraints = NO;
+    portField.usesSingleLineMode = YES;
+    NSNumberFormatter *portFormatter = [NSNumberFormatter new];
+    portFormatter.formatterBehavior = NSNumberFormatterBehavior10_4;
+    portFormatter.localizesFormat = NO;
+    portFormatter.usesGroupingSeparator = NO;
+    portFormatter.minimumIntegerDigits = 1;
+    portFormatter.maximumIntegerDigits = 42;
+    portFormatter.minimum = @0;
+    portFormatter.maximum = @65535;
+    portField.formatter = portFormatter;
+    portField.target = self;
+    portField.action = @selector(networkProxyPortAction:);
+    self.networkProxyPortTextField = portField;
+
+    NSTextField *typeLabel = [NSTextField labelWithString:@"Proxy type:"];
+    typeLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [typeLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *typePopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    typePopup.translatesAutoresizingMaskIntoConstraints = NO;
+    [typePopup addItemsWithTitles:@[@"HTTP", @"HTTP_1_0", @"SOCKS4", @"SOCKS5", @"SOCKS4A", @"SOCKS5_HOSTNAME"]];
+    typePopup.target = self;
+    typePopup.action = @selector(networkProxyTypeAction:);
+    self.networkProxyTypePopupButton = typePopup;
+
+    NSTextField *userLabel = [NSTextField labelWithString:@"Proxy username:"];
+    userLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [userLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *userField = [NSTextField textFieldWithString:@""];
+    userField.translatesAutoresizingMaskIntoConstraints = NO;
+    userField.target = self;
+    userField.action = @selector(networkProxyUserNameAction:);
+    self.networkProxyUserNameTextField = userField;
+
+    NSTextField *passLabel = [NSTextField labelWithString:@"Proxy password:"];
+    passLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [passLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSSecureTextField *passField = [[NSSecureTextField alloc] initWithFrame:NSZeroRect];
+    passField.translatesAutoresizingMaskIntoConstraints = NO;
+    passField.bezeled = YES;
+    passField.bezelStyle = NSTextFieldSquareBezel;
+    passField.editable = YES;
+    passField.selectable = YES;
+    passField.usesSingleLineMode = YES;
+    passField.cell.scrollable = YES;
+    passField.cell.sendsActionOnEndEditing = YES;
+    passField.target = self;
+    passField.action = @selector(networkProxyPasswordAction:);
+    self.networkProxyPasswordTextField = passField;
+
+    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+    separator.boxType = NSBoxSeparator;
+
+    NSTextField *uaLabel = [NSTextField labelWithString:@"HTTP user agent:"];
+    uaLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [uaLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *uaField = [NSTextField textFieldWithString:@""];
+    uaField.translatesAutoresizingMaskIntoConstraints = NO;
+    uaField.target = self;
+    uaField.action = @selector(networkProxyUserAgentAction:);
+    self.networkProxyUserAgentTextField = uaField;
+
+    for (NSView *v in @[
+        enableProxy, addressLabel, addressField, portLabel, portField,
+        typeLabel, typePopup, userLabel, userField, passLabel, passField,
+        separator, uaLabel, uaField
+    ]) {
+        [generalView addSubview:v];
+    }
+
+    [NSLayoutConstraint activateConstraints:@[
+        [enableProxy.topAnchor constraintEqualToAnchor:generalView.topAnchor constant:8],
+        [enableProxy.trailingAnchor constraintEqualToAnchor:generalView.trailingAnchor constant:-8],
+
+        [addressField.topAnchor constraintEqualToAnchor:enableProxy.bottomAnchor constant:8],
+        [addressLabel.leadingAnchor constraintEqualToAnchor:generalView.leadingAnchor constant:8],
+        [addressLabel.firstBaselineAnchor constraintEqualToAnchor:addressField.firstBaselineAnchor],
+        [addressField.leadingAnchor constraintEqualToAnchor:addressLabel.trailingAnchor constant:18],
+        [addressField.leadingAnchor constraintEqualToAnchor:enableProxy.leadingAnchor],
+        [addressField.trailingAnchor constraintEqualToAnchor:enableProxy.trailingAnchor],
+
+        [portField.topAnchor constraintEqualToAnchor:addressField.bottomAnchor constant:8],
+        [portLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
+        [portLabel.firstBaselineAnchor constraintEqualToAnchor:portField.firstBaselineAnchor],
+        [portField.leadingAnchor constraintEqualToAnchor:addressField.leadingAnchor],
+        [portField.trailingAnchor constraintEqualToAnchor:addressField.trailingAnchor],
+
+        [typePopup.topAnchor constraintEqualToAnchor:portField.bottomAnchor constant:8],
+        [typeLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
+        [typeLabel.firstBaselineAnchor constraintEqualToAnchor:typePopup.firstBaselineAnchor],
+        [typePopup.leadingAnchor constraintEqualToAnchor:portField.leadingAnchor],
+        [typePopup.trailingAnchor constraintEqualToAnchor:portField.trailingAnchor],
+
+        [userField.topAnchor constraintEqualToAnchor:typePopup.bottomAnchor constant:8],
+        [userLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
+        [userLabel.firstBaselineAnchor constraintEqualToAnchor:userField.firstBaselineAnchor],
+        [userField.leadingAnchor constraintEqualToAnchor:typePopup.leadingAnchor],
+        [userField.trailingAnchor constraintEqualToAnchor:typePopup.trailingAnchor],
+
+        [passField.topAnchor constraintEqualToAnchor:userField.bottomAnchor constant:8],
+        [passLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
+        [passLabel.firstBaselineAnchor constraintEqualToAnchor:passField.firstBaselineAnchor],
+        [passField.leadingAnchor constraintEqualToAnchor:userField.leadingAnchor],
+        [passField.trailingAnchor constraintEqualToAnchor:userField.trailingAnchor],
+
+        [separator.topAnchor constraintEqualToAnchor:passField.bottomAnchor constant:8],
+        [separator.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
+        [separator.trailingAnchor constraintEqualToAnchor:passField.trailingAnchor],
+
+        [uaField.topAnchor constraintEqualToAnchor:separator.bottomAnchor constant:8],
+        [uaLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
+        [uaLabel.firstBaselineAnchor constraintEqualToAnchor:uaField.firstBaselineAnchor],
+        [uaField.leadingAnchor constraintEqualToAnchor:passField.leadingAnchor],
+        [uaField.trailingAnchor constraintEqualToAnchor:passField.trailingAnchor],
+    ]];
+
+    NSTabViewItem *generalTab = [[NSTabViewItem alloc] initWithIdentifier:@"General"];
+    generalTab.label = @"General";
+    generalTab.view = generalView;
+    [tabView addTabViewItem:generalTab];
+
+    // --- Tab 2: Content Types ---
+    NSView *ctView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 264)];
+
+    NSTextField *infoLabel = [NSTextField wrappingLabelWithString:@"This table defines the mapping between network stream content types and DeaDBeeF decoder plugins. For example, mp3 files can have content type \"audio/x-mpeg\", and need to be decoded by DeaDBeeF's own \"stdmpg\" plugin, or \"ffmpeg\" plugin."];
+    infoLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    infoLabel.font = [NSFont labelFontOfSize:11];
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSZeroRect];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSLineBorder;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+
+    NSTableView *tableView = [[NSTableView alloc] initWithFrame:NSZeroRect];
+    tableView.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+    tableView.allowsColumnSelection = YES;
+    tableView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    tableView.intercellSpacing = NSMakeSize(3, 2);
+    tableView.dataSource = self;
+    tableView.delegate = self;
+
+    NSTableColumn *ctCol = [[NSTableColumn alloc] initWithIdentifier:@"contentType"];
+    ctCol.title = @"Content-Type";
+    ctCol.width = 116;
+    ctCol.minWidth = 40;
+    ctCol.maxWidth = 1000;
+    ctCol.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [tableView addTableColumn:ctCol];
+
+    NSTableColumn *pluginsCol = [[NSTableColumn alloc] initWithIdentifier:@"plugins"];
+    pluginsCol.title = @"Plugins";
+    pluginsCol.width = 278;
+    pluginsCol.minWidth = 40;
+    pluginsCol.maxWidth = 1000;
+    pluginsCol.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [tableView addTableColumn:pluginsCol];
+
+    scrollView.documentView = tableView;
+    self.contentTypeMappingTableView = tableView;
+
+    NSButton *barBg = [[NSButton alloc] initWithFrame:NSZeroRect];
+    barBg.translatesAutoresizingMaskIntoConstraints = NO;
+    barBg.title = @"";
+    barBg.bezelStyle = NSBezelStyleSmallSquare;
+    barBg.bordered = YES;
+    barBg.enabled = NO;
+
+    NSSegmentedControl *addRemove = [NSSegmentedControl segmentedControlWithImages:@[
+        [NSImage imageNamed:NSImageNameAddTemplate],
+        [NSImage imageNamed:NSImageNameRemoveTemplate],
+    ] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(segmentedControlAction:)];
+    addRemove.translatesAutoresizingMaskIntoConstraints = NO;
+    addRemove.segmentStyle = NSSegmentStyleSmallSquare;
+    [addRemove setWidth:30 forSegment:0];
+    [addRemove setWidth:30 forSegment:1];
+    [addRemove setToolTip:@"Add" forSegment:0];
+    [addRemove setToolTip:@"Remove" forSegment:1];
+
+    NSSegmentedControl *resetControl = [NSSegmentedControl segmentedControlWithLabels:@[@"Reset"] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(resetContentTypeMapping:)];
+    resetControl.translatesAutoresizingMaskIntoConstraints = NO;
+    resetControl.segmentStyle = NSSegmentStyleSmallSquare;
+    [resetControl setWidth:52 forSegment:0];
+
+    [ctView addSubview:infoLabel];
+    [ctView addSubview:scrollView];
+    [ctView addSubview:barBg];
+    [ctView addSubview:addRemove];
+    [ctView addSubview:resetControl];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [infoLabel.topAnchor constraintEqualToAnchor:ctView.topAnchor constant:3],
+        [infoLabel.leadingAnchor constraintEqualToAnchor:ctView.leadingAnchor constant:17],
+        [infoLabel.trailingAnchor constraintEqualToAnchor:ctView.trailingAnchor constant:-17],
+
+        [scrollView.topAnchor constraintEqualToAnchor:infoLabel.bottomAnchor constant:8],
+        [scrollView.leadingAnchor constraintEqualToAnchor:infoLabel.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:infoLabel.trailingAnchor],
+
+        [barBg.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:-1],
+        [barBg.leadingAnchor constraintEqualToAnchor:scrollView.leadingAnchor],
+        [barBg.trailingAnchor constraintEqualToAnchor:scrollView.trailingAnchor],
+        [barBg.heightAnchor constraintEqualToConstant:23],
+        [barBg.bottomAnchor constraintEqualToAnchor:ctView.bottomAnchor constant:-20],
+
+        [addRemove.leadingAnchor constraintEqualToAnchor:barBg.leadingAnchor],
+        [addRemove.topAnchor constraintEqualToAnchor:barBg.topAnchor],
+        [addRemove.bottomAnchor constraintEqualToAnchor:barBg.bottomAnchor],
+
+        [resetControl.trailingAnchor constraintEqualToAnchor:barBg.trailingAnchor],
+        [resetControl.topAnchor constraintEqualToAnchor:barBg.topAnchor],
+        [resetControl.bottomAnchor constraintEqualToAnchor:barBg.bottomAnchor],
+    ]];
+
+    NSTabViewItem *ctTab = [[NSTabViewItem alloc] initWithIdentifier:@"ContentTypes"];
+    ctTab.label = @"Content Types";
+    ctTab.view = ctView;
+    [tabView addTabViewItem:ctTab];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [tabView.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [tabView.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+        [tabView.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+        [tabView.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+    ]];
+
+    self.view = root;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 
@@ -208,6 +473,28 @@ extern DB_functions_t *deadbeef;
 
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
     NSTableCellView *cellView = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
+    if (cellView == nil) {
+        cellView = [[NSTableCellView alloc] initWithFrame:NSMakeRect(0, 0, tableColumn.width, 17)];
+        cellView.identifier = tableColumn.identifier;
+        NSTextField *tf = [[NSTextField alloc] initWithFrame:cellView.bounds];
+        tf.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
+        tf.bordered = NO;
+        tf.drawsBackground = NO;
+        tf.editable = YES;
+        tf.selectable = YES;
+        tf.lineBreakMode = NSLineBreakByTruncatingTail;
+        tf.cell.sendsActionOnEndEditing = YES;
+        tf.font = [NSFont systemFontOfSize:NSFont.systemFontSize];
+        tf.target = self;
+        if ([tableColumn.identifier isEqualToString:@"contentType"]) {
+            tf.action = @selector(contentTypeCellAction:);
+        }
+        else if ([tableColumn.identifier isEqualToString:@"plugins"]) {
+            tf.action = @selector(pluginsCellAction:);
+        }
+        cellView.textField = tf;
+        [cellView addSubview:tf];
+    }
     ContentTypeMap *map = self.contentTypeMappings[row];
     if ([tableColumn.identifier isEqualToString:@"contentType"]) {
         cellView.textField.stringValue = map.contentType ?: @"";

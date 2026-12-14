@@ -17,6 +17,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface GuiPreferencesWindowController : NSViewController
 
+@property (nonatomic, readonly) NSView *appearancePaneContainerView;
+
 @end
 
 NS_ASSUME_NONNULL_END

@@ -1569,14 +1569,14 @@ main_cleanup_and_quit (void);
 
 - (IBAction)openPrefWindow:(id)sender {
     if (!_prefWindow) {
-        _prefWindow = [[PreferencesWindowController alloc] initWithWindowNibName:@"Preferences"];
+        _prefWindow = [PreferencesWindowController new];
     }
     [_prefWindow showWindow:self];
 }
 
 - (IBAction)openDSPSettings:(id)sender {
     if (!_prefWindow) {
-        _prefWindow = [[PreferencesWindowController alloc] initWithWindowNibName:@"Preferences"];
+        _prefWindow = [PreferencesWindowController new];
     }
     [_prefWindow switchToTab:@"DSP"];
     [_prefWindow showWindow:self];
@@ -1584,7 +1584,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)openMedialibPrefs:(id)sender {
     if (!_prefWindow) {
-        _prefWindow = [[PreferencesWindowController alloc] initWithWindowNibName:@"Preferences"];
+        _prefWindow = [PreferencesWindowController new];
     }
     [_prefWindow switchToTab:@"Medialib"];
     [_prefWindow showWindow:self];
@@ -1592,7 +1592,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)openHotkeysPrefs:(id)sender {
     if (!_prefWindow) {
-        _prefWindow = [[PreferencesWindowController alloc] initWithWindowNibName:@"Preferences"];
+        _prefWindow = [PreferencesWindowController new];
     }
     [_prefWindow switchToTab:@"Hotkeys"];
     [_prefWindow showWindow:self];

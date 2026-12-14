@@ -35,9 +35,233 @@ extern DB_functions_t *deadbeef;
 @property (weak) IBOutlet NSButton *deleteFromDiskEnableConfirmationDialogButton;
 @property (weak) IBOutlet NSButton *deleteFromDiskSkipDeletedTracksButton;
 
+@property (nonatomic, readwrite) NSView *appearancePaneContainerView;
+
 @end
 
 @implementation GuiPreferencesWindowController
+
+- (void)loadView {
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 275)];
+    root.identifier = @"GUI_Misc";
+
+    NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSZeroRect];
+    tabView.translatesAutoresizingMaskIntoConstraints = NO;
+    [root addSubview:tabView];
+
+    // --- Tab 1: Player ---
+    NSView *playerView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 205)];
+
+    NSButton *shiftJis = [NSButton checkboxWithTitle:@"Recode Japanese SHIFT-JIS" target:self action:@selector(enableShiftJISDetectionAction:)];
+    shiftJis.translatesAutoresizingMaskIntoConstraints = NO;
+    self.enableShiftJISDetectionButton = shiftJis;
+
+    NSButton *cp1251 = [NSButton checkboxWithTitle:@"Recode Cyrillic CP1251" target:self action:@selector(enableCP1251DetectionAction:)];
+    cp1251.translatesAutoresizingMaskIntoConstraints = NO;
+    self.enableCP1251DetectionButton = cp1251;
+
+    NSButton *cp936 = [NSButton checkboxWithTitle:@"Recode Chinese CP936" target:self action:@selector(enableCP936DetectionAction:)];
+    cp936.translatesAutoresizingMaskIntoConstraints = NO;
+    self.enableCP936DetectionButton = cp936;
+
+    NSButton *tpe2 = [NSButton checkboxWithTitle:@"Treat ID3v2 TPE2 frame as album artist instead of band" target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
+    tpe2.translatesAutoresizingMaskIntoConstraints = NO;
+    self.id3v2TPE2AlbumArtistButton = tpe2;
+
+    NSTextField *playingLabel = [NSTextField labelWithString:@"Titlebar text while playing:"];
+    playingLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [playingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *playingField = [NSTextField textFieldWithString:@""];
+    playingField.translatesAutoresizingMaskIntoConstraints = NO;
+    playingField.target = self;
+    playingField.action = @selector(titlebarPlayingAction:);
+    self.titlebarPlayingTextField = playingField;
+
+    NSTextField *stoppedLabel = [NSTextField labelWithString:@"Titlebar text while stopped:"];
+    stoppedLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [stoppedLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *stoppedField = [NSTextField textFieldWithString:@""];
+    stoppedField.translatesAutoresizingMaskIntoConstraints = NO;
+    stoppedField.target = self;
+    stoppedField.action = @selector(titlebarStoppedAction:);
+    self.titlebarStoppedTextField = stoppedField;
+
+    NSButton *selTime = [NSButton checkboxWithTitle:@"Display selection playback time in status bar" target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
+    selTime.translatesAutoresizingMaskIntoConstraints = NO;
+    self.displaySelectionTimeInStatusBarButton = selTime;
+
+    NSTextField *coversLabel = [NSTextField labelWithString:@"Show album art in media library:"];
+    coversLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [coversLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *coversPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    coversPopup.translatesAutoresizingMaskIntoConstraints = NO;
+    [coversPopup addItemsWithTitles:@[@"None", @"Folders", @"Tracks", @"Folders and tracks"]];
+    coversPopup.target = self;
+    coversPopup.action = @selector(showMedialibCoversAction:);
+    self.showMedialibCoversPopupButton = coversPopup;
+
+    [playerView addSubview:shiftJis];
+    [playerView addSubview:cp1251];
+    [playerView addSubview:cp936];
+    [playerView addSubview:tpe2];
+    [playerView addSubview:playingLabel];
+    [playerView addSubview:playingField];
+    [playerView addSubview:stoppedLabel];
+    [playerView addSubview:stoppedField];
+    [playerView addSubview:selTime];
+    [playerView addSubview:coversLabel];
+    [playerView addSubview:coversPopup];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [shiftJis.topAnchor constraintEqualToAnchor:playerView.topAnchor constant:4],
+        [shiftJis.leadingAnchor constraintEqualToAnchor:playerView.leadingAnchor constant:20],
+        [shiftJis.trailingAnchor constraintEqualToAnchor:playerView.trailingAnchor constant:-20],
+
+        [cp1251.topAnchor constraintEqualToAnchor:shiftJis.bottomAnchor constant:6],
+        [cp1251.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [cp1251.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+
+        [cp936.topAnchor constraintEqualToAnchor:cp1251.bottomAnchor constant:6],
+        [cp936.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [cp936.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+
+        [tpe2.topAnchor constraintEqualToAnchor:cp936.bottomAnchor constant:6],
+        [tpe2.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [tpe2.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+
+        [playingField.topAnchor constraintEqualToAnchor:tpe2.bottomAnchor constant:8],
+        [playingLabel.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [playingLabel.firstBaselineAnchor constraintEqualToAnchor:playingField.firstBaselineAnchor],
+        [playingField.leadingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor constant:8],
+        [playingField.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+
+        [stoppedField.topAnchor constraintEqualToAnchor:playingField.bottomAnchor constant:8],
+        [stoppedLabel.leadingAnchor constraintEqualToAnchor:playingLabel.leadingAnchor],
+        [stoppedLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
+        [stoppedLabel.firstBaselineAnchor constraintEqualToAnchor:stoppedField.firstBaselineAnchor],
+        [stoppedField.leadingAnchor constraintEqualToAnchor:playingField.leadingAnchor],
+        [stoppedField.trailingAnchor constraintEqualToAnchor:playingField.trailingAnchor],
+
+        [selTime.topAnchor constraintEqualToAnchor:stoppedField.bottomAnchor constant:8],
+        [selTime.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [selTime.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+
+        [coversLabel.topAnchor constraintEqualToAnchor:selTime.bottomAnchor constant:10],
+        [coversLabel.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [coversPopup.leadingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor constant:8],
+        [coversPopup.firstBaselineAnchor constraintEqualToAnchor:coversLabel.firstBaselineAnchor],
+        [coversPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
+    ]];
+
+    NSTabViewItem *playerTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
+    playerTab.label = @"Player";
+    playerTab.view = playerView;
+    [tabView addTabViewItem:playerTab];
+
+    // --- Tab 2: Playlist ---
+    NSView *playlistView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 185)];
+
+    NSButton *mmbDelete = [NSButton checkboxWithTitle:@"Close playlist tabs with middle mouse button" target:self action:@selector(mmbDeletePlaylistAction:)];
+    mmbDelete.translatesAutoresizingMaskIntoConstraints = NO;
+    self.mmbDeletePlaylistButton = mmbDelete;
+
+    NSButton *hideRemove = [NSButton checkboxWithTitle:@"Hide \"Delete from Disk\" context menu item" target:self action:@selector(hideRemoveFromDiskAction:)];
+    hideRemove.translatesAutoresizingMaskIntoConstraints = NO;
+    self.hideRemoveFromDiskButton = hideRemove;
+
+    NSButton *nameFromFolder = [NSButton checkboxWithTitle:@"Automatically name playlists when adding a single folder" target:self action:@selector(namePlaylistFromFolderAction:)];
+    nameFromFolder.translatesAutoresizingMaskIntoConstraints = NO;
+    self.namePlaylistFromFolderButton = nameFromFolder;
+
+    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+    separator.boxType = NSBoxSeparator;
+
+    NSTextField *deleteHeader = [NSTextField labelWithString:@"Delete from Disk"];
+    deleteHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    deleteHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+
+    NSButton *useBin = [NSButton checkboxWithTitle:@"Use Recycle Bin" target:self action:@selector(deleteFromDiskUseBinAction:)];
+    useBin.translatesAutoresizingMaskIntoConstraints = NO;
+    self.deleteFromDiskUseBinButton = useBin;
+
+    NSButton *confirmDialog = [NSButton checkboxWithTitle:@"Display confirmation dialog" target:self action:@selector(deleteFromDiskEnableConfirmationDialogAction:)];
+    confirmDialog.translatesAutoresizingMaskIntoConstraints = NO;
+    self.deleteFromDiskEnableConfirmationDialogButton = confirmDialog;
+
+    NSButton *skipDeleted = [NSButton checkboxWithTitle:@"Skip the currently playing track if it's deleted" target:self action:@selector(deleteFromDiskSkipDeletedTracksAction:)];
+    skipDeleted.translatesAutoresizingMaskIntoConstraints = NO;
+    self.deleteFromDiskSkipDeletedTracksButton = skipDeleted;
+
+    [playlistView addSubview:mmbDelete];
+    [playlistView addSubview:hideRemove];
+    [playlistView addSubview:nameFromFolder];
+    [playlistView addSubview:separator];
+    [playlistView addSubview:deleteHeader];
+    [playlistView addSubview:useBin];
+    [playlistView addSubview:confirmDialog];
+    [playlistView addSubview:skipDeleted];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [mmbDelete.topAnchor constraintEqualToAnchor:playlistView.topAnchor constant:4],
+        [mmbDelete.leadingAnchor constraintEqualToAnchor:playlistView.leadingAnchor constant:20],
+        [mmbDelete.trailingAnchor constraintEqualToAnchor:playlistView.trailingAnchor constant:-20],
+
+        [hideRemove.topAnchor constraintEqualToAnchor:mmbDelete.bottomAnchor constant:6],
+        [hideRemove.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+        [hideRemove.trailingAnchor constraintEqualToAnchor:mmbDelete.trailingAnchor],
+
+        [nameFromFolder.topAnchor constraintEqualToAnchor:hideRemove.bottomAnchor constant:6],
+        [nameFromFolder.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+        [nameFromFolder.trailingAnchor constraintEqualToAnchor:mmbDelete.trailingAnchor],
+
+        [separator.topAnchor constraintEqualToAnchor:nameFromFolder.bottomAnchor constant:8],
+        [separator.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+        [separator.trailingAnchor constraintEqualToAnchor:mmbDelete.trailingAnchor],
+
+        [deleteHeader.topAnchor constraintEqualToAnchor:separator.bottomAnchor constant:8],
+        [deleteHeader.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+
+        [useBin.topAnchor constraintEqualToAnchor:deleteHeader.bottomAnchor constant:8],
+        [useBin.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+        [useBin.trailingAnchor constraintEqualToAnchor:mmbDelete.trailingAnchor],
+
+        [confirmDialog.topAnchor constraintEqualToAnchor:useBin.bottomAnchor constant:6],
+        [confirmDialog.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+        [confirmDialog.trailingAnchor constraintEqualToAnchor:mmbDelete.trailingAnchor],
+
+        [skipDeleted.topAnchor constraintEqualToAnchor:confirmDialog.bottomAnchor constant:6],
+        [skipDeleted.leadingAnchor constraintEqualToAnchor:mmbDelete.leadingAnchor],
+        [skipDeleted.trailingAnchor constraintEqualToAnchor:mmbDelete.trailingAnchor],
+        [skipDeleted.bottomAnchor constraintLessThanOrEqualToAnchor:playlistView.bottomAnchor constant:-20],
+    ]];
+
+    NSTabViewItem *playlistTab = [[NSTabViewItem alloc] initWithIdentifier:@"2"];
+    playlistTab.label = @"Playlist";
+    playlistTab.view = playlistView;
+    [tabView addTabViewItem:playlistTab];
+
+    // --- Tab 3: Appearance ---
+    NSView *appearanceContainer = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 185)];
+    self.appearancePaneContainerView = appearanceContainer;
+
+    NSTabViewItem *appearanceTab = [[NSTabViewItem alloc] initWithIdentifier:@"Appearance"];
+    appearanceTab.label = @"Appearance";
+    appearanceTab.view = appearanceContainer;
+    [tabView addTabViewItem:appearanceTab];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [tabView.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [tabView.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+        [tabView.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+        [tabView.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+    ]];
+
+    self.view = root;
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];

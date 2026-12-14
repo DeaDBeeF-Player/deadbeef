@@ -31,6 +31,103 @@ extern DB_functions_t *deadbeef;
 
 @implementation MediaLibraryPreferencesViewController
 
+- (void)loadView {
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 330)];
+
+    NSButton *enabledButton = [NSButton checkboxWithTitle:@"Enable media library" target:self action:@selector(enabledAction:)];
+    enabledButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.enabledButton = enabledButton;
+
+    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+    separator.boxType = NSBoxSeparator;
+
+    NSTextField *foldersLabel = [NSTextField labelWithString:@"Add / remove music folders"];
+    foldersLabel.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSZeroRect];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSBezelBorder;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+
+    NSTableView *tableView = [[NSTableView alloc] initWithFrame:NSZeroRect];
+    tableView.headerView = nil;
+    tableView.columnAutoresizingStyle = NSTableViewNoColumnAutoresizing;
+    tableView.allowsMultipleSelection = NO;
+    tableView.allowsTypeSelect = NO;
+    tableView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    tableView.intercellSpacing = NSMakeSize(3, 2);
+    tableView.dataSource = self;
+    tableView.delegate = self;
+
+    NSTableColumn *folderCol = [[NSTableColumn alloc] initWithIdentifier:@"Folder"];
+    folderCol.editable = NO;
+    folderCol.width = 450;
+    folderCol.minWidth = 40;
+    folderCol.maxWidth = 1000;
+    folderCol.resizingMask = NSTableColumnAutoresizingMask;
+    [tableView addTableColumn:folderCol];
+
+    scrollView.documentView = tableView;
+    self.tableView = tableView;
+
+    NSButton *barBg = [[NSButton alloc] initWithFrame:NSZeroRect];
+    barBg.translatesAutoresizingMaskIntoConstraints = NO;
+    barBg.title = @"";
+    barBg.bezelStyle = NSBezelStyleSmallSquare;
+    barBg.bordered = YES;
+    barBg.enabled = NO;
+
+    NSSegmentedControl *addRemove = [NSSegmentedControl segmentedControlWithImages:@[
+        [NSImage imageNamed:NSImageNameAddTemplate],
+        [NSImage imageNamed:NSImageNameRemoveTemplate],
+    ] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(addRemoveAction:)];
+    addRemove.translatesAutoresizingMaskIntoConstraints = NO;
+    addRemove.segmentStyle = NSSegmentStyleSmallSquare;
+    [addRemove setWidth:30 forSegment:0];
+    [addRemove setWidth:30 forSegment:1];
+    [addRemove setToolTip:@"Add" forSegment:0];
+    [addRemove setToolTip:@"Remove" forSegment:1];
+
+    [root addSubview:enabledButton];
+    [root addSubview:separator];
+    [root addSubview:foldersLabel];
+    [root addSubview:scrollView];
+    [root addSubview:barBg];
+    [root addSubview:addRemove];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [enabledButton.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [enabledButton.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+
+        [separator.topAnchor constraintEqualToAnchor:enabledButton.bottomAnchor constant:8],
+        [separator.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:10],
+        [separator.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-10],
+
+        [foldersLabel.topAnchor constraintEqualToAnchor:separator.bottomAnchor constant:8],
+        [foldersLabel.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+        [foldersLabel.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+
+        [scrollView.topAnchor constraintEqualToAnchor:foldersLabel.bottomAnchor constant:8],
+        [scrollView.leadingAnchor constraintEqualToAnchor:foldersLabel.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:foldersLabel.trailingAnchor],
+
+        [barBg.topAnchor constraintEqualToAnchor:scrollView.bottomAnchor constant:-1],
+        [barBg.leadingAnchor constraintEqualToAnchor:scrollView.leadingAnchor],
+        [barBg.trailingAnchor constraintEqualToAnchor:scrollView.trailingAnchor],
+        [barBg.heightAnchor constraintEqualToConstant:24],
+        [barBg.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+
+        [addRemove.leadingAnchor constraintEqualToAnchor:barBg.leadingAnchor],
+        [addRemove.topAnchor constraintEqualToAnchor:barBg.topAnchor],
+        [addRemove.bottomAnchor constraintEqualToAnchor:barBg.bottomAnchor],
+    ]];
+
+    self.view = root;
+}
+
 - (void)dealloc
 {
     _medialibPlugin->remove_listener (_medialibSource, _listenerId);
@@ -160,6 +257,19 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
 
 - (nullable NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(nullable NSTableColumn *)tableColumn row:(NSInteger)row {
     NSTableCellView *view = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
+    if (view == nil) {
+        view = [[NSTableCellView alloc] initWithFrame:NSMakeRect(0, 0, tableColumn.width, 17)];
+        view.identifier = tableColumn.identifier;
+        NSTextField *tf = [NSTextField labelWithString:@""];
+        tf.frame = view.bounds;
+        tf.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
+        tf.lineBreakMode = NSLineBreakByTruncatingMiddle;
+        tf.selectable = YES;
+        tf.usesSingleLineMode = YES;
+        tf.allowsExpansionToolTips = YES;
+        view.textField = tf;
+        [view addSubview:tf];
+    }
     char folder[PATH_MAX];
     self.medialib->folder_at_index(self.medialibSource, (int)row, folder, sizeof (folder));
     view.textField.stringValue = @(folder);

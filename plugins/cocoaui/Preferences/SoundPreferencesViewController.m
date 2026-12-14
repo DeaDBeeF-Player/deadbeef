@@ -32,6 +32,147 @@ extern DB_functions_t *deadbeef;
 
 @implementation SoundPreferencesViewController
 
+- (void)loadView {
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 250)];
+
+    NSTextField *outputPluginLabel = [NSTextField labelWithString:@"Output Plugin"];
+    outputPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [outputPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *outputPluginsPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    outputPluginsPopup.translatesAutoresizingMaskIntoConstraints = NO;
+    outputPluginsPopup.target = self;
+    outputPluginsPopup.action = @selector(outputPluginAction:);
+    self.outputPluginsPopupButton = outputPluginsPopup;
+
+    NSTextField *outputDeviceLabel = [NSTextField labelWithString:@"Output Device"];
+    outputDeviceLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [outputDeviceLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *audioDevicesPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    audioDevicesPopup.translatesAutoresizingMaskIntoConstraints = NO;
+    audioDevicesPopup.target = self;
+    audioDevicesPopup.action = @selector(outputDeviceAction:);
+    self.audioDevicesPopupButton = audioDevicesPopup;
+
+    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+    separator.boxType = NSBoxSeparator;
+
+    NSButton *overrideButton = [NSButton checkboxWithTitle:@"Override Samplerate" target:self action:@selector(overrideSamplerateAction:)];
+    overrideButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.overrideSamplerateButton = overrideButton;
+
+    NSArray<NSString *> *samplerateValues = @[@"44100", @"48000", @"88200", @"96000", @"176400", @"192000"];
+
+    NSTextField *targetLabel = [NSTextField labelWithString:@"Target Samplerate"];
+    targetLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [targetLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.targetSamplerateLabel = targetLabel;
+
+    NSComboBox *targetCombo = [[NSComboBox alloc] initWithFrame:NSZeroRect];
+    targetCombo.translatesAutoresizingMaskIntoConstraints = NO;
+    targetCombo.completes = NO;
+    targetCombo.numberOfVisibleItems = 5;
+    [targetCombo addItemsWithObjectValues:samplerateValues];
+    targetCombo.target = self;
+    targetCombo.action = @selector(targetSamplerateAction:);
+    self.targetSamplerateComboBox = targetCombo;
+
+    NSButton *basedOnInputButton = [NSButton checkboxWithTitle:@"Based on input samplerate" target:self action:@selector(basedOnInputSamplerateAction:)];
+    basedOnInputButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.basedOnInputSamplerateButton = basedOnInputButton;
+
+    NSTextField *mult48Label = [NSTextField labelWithString:@"For multiples of 48 kHz (96, 192, \u2026)"];
+    mult48Label.translatesAutoresizingMaskIntoConstraints = NO;
+    [mult48Label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.samplerateForMultiplesOf48Label = mult48Label;
+
+    NSComboBox *mult48Combo = [[NSComboBox alloc] initWithFrame:NSZeroRect];
+    mult48Combo.translatesAutoresizingMaskIntoConstraints = NO;
+    mult48Combo.completes = NO;
+    mult48Combo.numberOfVisibleItems = 5;
+    [mult48Combo addItemsWithObjectValues:samplerateValues];
+    mult48Combo.target = self;
+    mult48Combo.action = @selector(samplerateForMultiplesOf48Action:);
+    self.samplerateForMultiplesOf48ComboBox = mult48Combo;
+
+    NSTextField *mult44Label = [NSTextField labelWithString:@"For multiples of 44.1 kHz (88.2, 176.4, \u2026)"];
+    mult44Label.translatesAutoresizingMaskIntoConstraints = NO;
+    [mult44Label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.samplerateForMultiplesOf44Label = mult44Label;
+
+    NSComboBox *mult44Combo = [[NSComboBox alloc] initWithFrame:NSZeroRect];
+    mult44Combo.translatesAutoresizingMaskIntoConstraints = NO;
+    mult44Combo.completes = NO;
+    mult44Combo.numberOfVisibleItems = 5;
+    [mult44Combo addItemsWithObjectValues:samplerateValues];
+    mult44Combo.target = self;
+    mult44Combo.action = @selector(samplerateForMultiplesOf44Action:);
+    self.samplerateForMultiplesOf44ComboBox = mult44Combo;
+
+    [root addSubview:outputPluginLabel];
+    [root addSubview:outputPluginsPopup];
+    [root addSubview:outputDeviceLabel];
+    [root addSubview:audioDevicesPopup];
+    [root addSubview:separator];
+    [root addSubview:overrideButton];
+    [root addSubview:targetLabel];
+    [root addSubview:targetCombo];
+    [root addSubview:basedOnInputButton];
+    [root addSubview:mult48Label];
+    [root addSubview:mult48Combo];
+    [root addSubview:mult44Label];
+    [root addSubview:mult44Combo];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [outputPluginLabel.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [outputPluginLabel.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+        [outputPluginLabel.firstBaselineAnchor constraintEqualToAnchor:outputPluginsPopup.firstBaselineAnchor],
+        [outputPluginsPopup.leadingAnchor constraintEqualToAnchor:outputPluginLabel.trailingAnchor constant:8],
+        [outputPluginsPopup.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+
+        [audioDevicesPopup.topAnchor constraintEqualToAnchor:outputPluginsPopup.bottomAnchor constant:7],
+        [outputDeviceLabel.leadingAnchor constraintEqualToAnchor:outputPluginLabel.leadingAnchor],
+        [outputDeviceLabel.firstBaselineAnchor constraintEqualToAnchor:audioDevicesPopup.firstBaselineAnchor],
+        [audioDevicesPopup.leadingAnchor constraintEqualToAnchor:outputDeviceLabel.trailingAnchor constant:8],
+        [audioDevicesPopup.trailingAnchor constraintEqualToAnchor:outputPluginsPopup.trailingAnchor],
+
+        [separator.topAnchor constraintEqualToAnchor:audioDevicesPopup.bottomAnchor constant:8],
+        [separator.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:8],
+        [separator.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-8],
+
+        [overrideButton.topAnchor constraintEqualToAnchor:separator.bottomAnchor constant:8],
+        [overrideButton.leadingAnchor constraintEqualToAnchor:outputDeviceLabel.leadingAnchor],
+        [overrideButton.trailingAnchor constraintEqualToAnchor:audioDevicesPopup.trailingAnchor],
+
+        [targetCombo.topAnchor constraintEqualToAnchor:overrideButton.bottomAnchor constant:10],
+        [targetLabel.leadingAnchor constraintEqualToAnchor:overrideButton.leadingAnchor constant:16],
+        [targetLabel.firstBaselineAnchor constraintEqualToAnchor:targetCombo.firstBaselineAnchor],
+        [targetCombo.leadingAnchor constraintEqualToAnchor:targetLabel.trailingAnchor constant:8],
+        [targetCombo.trailingAnchor constraintEqualToAnchor:overrideButton.trailingAnchor],
+
+        [basedOnInputButton.topAnchor constraintEqualToAnchor:targetCombo.bottomAnchor constant:9],
+        [basedOnInputButton.leadingAnchor constraintEqualToAnchor:targetLabel.leadingAnchor],
+        [basedOnInputButton.trailingAnchor constraintEqualToAnchor:targetCombo.trailingAnchor],
+
+        [mult48Combo.topAnchor constraintEqualToAnchor:basedOnInputButton.bottomAnchor constant:10],
+        [mult48Label.leadingAnchor constraintEqualToAnchor:basedOnInputButton.leadingAnchor constant:16],
+        [mult48Label.firstBaselineAnchor constraintEqualToAnchor:mult48Combo.firstBaselineAnchor],
+        [mult48Combo.leadingAnchor constraintEqualToAnchor:mult48Label.trailingAnchor constant:8],
+        [mult48Combo.trailingAnchor constraintEqualToAnchor:basedOnInputButton.trailingAnchor],
+
+        [mult44Combo.topAnchor constraintEqualToAnchor:mult48Combo.bottomAnchor constant:8],
+        [mult44Label.leadingAnchor constraintEqualToAnchor:mult48Label.leadingAnchor],
+        [mult44Label.firstBaselineAnchor constraintEqualToAnchor:mult44Combo.firstBaselineAnchor],
+        [mult44Combo.leadingAnchor constraintEqualToAnchor:mult44Label.trailingAnchor constant:8],
+        [mult44Combo.trailingAnchor constraintEqualToAnchor:mult48Combo.trailingAnchor],
+        [mult44Combo.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+    ]];
+
+    self.view = root;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 

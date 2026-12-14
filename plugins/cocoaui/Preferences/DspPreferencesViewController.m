@@ -30,7 +30,7 @@ extern DB_functions_t *deadbeef;
 
 //@property (nonatomic) scriptableItem_t *currentDspChain;
 
-@property (weak) IBOutlet NSPanel *dspPresetNamePanel;
+@property (strong) IBOutlet NSPanel *dspPresetNamePanel;
 @property (weak) IBOutlet NSTextField *dspPresetNameTextField;
 
 @property (nonatomic) scriptableItem_t *currentDspChain; // owned by this object, must be freed
@@ -38,6 +38,91 @@ extern DB_functions_t *deadbeef;
 @end
 
 @implementation DspPreferencesViewController
+
+- (void)loadView {
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 222)];
+    root.identifier = @"DSP";
+
+    NSView *nodeEditorContainer = [[NSView alloc] initWithFrame:NSMakeRect(20, 52, 480, 150)];
+    nodeEditorContainer.translatesAutoresizingMaskIntoConstraints = NO;
+    self.dspNodeEditorContainer = nodeEditorContainer;
+
+    NSTextField *presetLabel = [NSTextField labelWithString:@"DSP Preset:"];
+    presetLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [presetLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSView *presetSelectorContainer = [[NSView alloc] initWithFrame:NSMakeRect(101, 20, 399, 24)];
+    presetSelectorContainer.translatesAutoresizingMaskIntoConstraints = NO;
+    self.dspPresetSelectorContainer = presetSelectorContainer;
+
+    [root addSubview:nodeEditorContainer];
+    [root addSubview:presetLabel];
+    [root addSubview:presetSelectorContainer];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [nodeEditorContainer.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [nodeEditorContainer.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+        [nodeEditorContainer.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+        [nodeEditorContainer.heightAnchor constraintEqualToConstant:150],
+
+        [presetSelectorContainer.topAnchor constraintEqualToAnchor:nodeEditorContainer.bottomAnchor constant:8],
+        [presetSelectorContainer.leadingAnchor constraintEqualToAnchor:presetLabel.trailingAnchor constant:8],
+        [presetSelectorContainer.trailingAnchor constraintEqualToAnchor:nodeEditorContainer.trailingAnchor],
+        [presetSelectorContainer.heightAnchor constraintEqualToConstant:24],
+        [presetSelectorContainer.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+
+        [presetLabel.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+        [presetLabel.centerYAnchor constraintEqualToAnchor:presetSelectorContainer.centerYAnchor],
+    ]];
+
+    // Name new preset sheet panel
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 453, 71)
+                                                styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:YES];
+    panel.title = @"Window";
+    panel.releasedWhenClosed = NO;
+    panel.hidesOnDeactivate = YES;
+    NSView *panelContent = panel.contentView;
+
+    NSTextField *newPresetLabel = [NSTextField labelWithString:@"New preset"];
+    newPresetLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [newPresetLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *nameField = [NSTextField textFieldWithString:@""];
+    nameField.translatesAutoresizingMaskIntoConstraints = NO;
+    self.dspPresetNameTextField = nameField;
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(presetNameCancel:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+
+    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(presetNameOK:)];
+    okButton.translatesAutoresizingMaskIntoConstraints = NO;
+    okButton.keyEquivalent = @"\r";
+
+    [panelContent addSubview:newPresetLabel];
+    [panelContent addSubview:nameField];
+    [panelContent addSubview:cancelButton];
+    [panelContent addSubview:okButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [nameField.topAnchor constraintEqualToAnchor:panelContent.topAnchor constant:20],
+        [newPresetLabel.leadingAnchor constraintEqualToAnchor:panelContent.leadingAnchor constant:29],
+        [newPresetLabel.firstBaselineAnchor constraintEqualToAnchor:nameField.firstBaselineAnchor],
+        [nameField.leadingAnchor constraintEqualToAnchor:newPresetLabel.trailingAnchor constant:8],
+        [nameField.trailingAnchor constraintEqualToAnchor:panelContent.trailingAnchor constant:-20],
+
+        [okButton.topAnchor constraintEqualToAnchor:nameField.bottomAnchor constant:8],
+        [okButton.trailingAnchor constraintEqualToAnchor:nameField.trailingAnchor],
+        [okButton.bottomAnchor constraintEqualToAnchor:panelContent.bottomAnchor constant:-10],
+        [cancelButton.topAnchor constraintEqualToAnchor:okButton.topAnchor],
+        [okButton.leadingAnchor constraintEqualToAnchor:cancelButton.trailingAnchor constant:12],
+    ]];
+
+    self.dspPresetNamePanel = panel;
+    self.view = root;
+}
 
 - (void)setCurrentDspChain:(scriptableItem_t *)currentDspChain {
     if (_currentDspChain) {

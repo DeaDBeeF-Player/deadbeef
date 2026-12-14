@@ -41,6 +41,264 @@ extern DB_functions_t *deadbeef;
 
 @implementation PlaybackPreferencesViewController
 
+- (void)loadView {
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 405)];
+    root.identifier = @"Playback";
+
+    // ReplayGain section
+    NSTextField *rgHeader = [NSTextField labelWithString:@"ReplayGain"];
+    rgHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    rgHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+
+    NSTextField *rgSourceLabel = [NSTextField labelWithString:@"Source mode:"];
+    rgSourceLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [rgSourceLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *rgSourcePopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    rgSourcePopup.translatesAutoresizingMaskIntoConstraints = NO;
+    [rgSourcePopup addItemsWithTitles:@[@"By Playback Order", @"Track", @"Album"]];
+    rgSourcePopup.target = self;
+    rgSourcePopup.action = @selector(rgSourceModeAction:);
+    self.rgSourceModePopupButton = rgSourcePopup;
+
+    NSTextField *rgProcessingLabel = [NSTextField labelWithString:@"Processing:"];
+    rgProcessingLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [rgProcessingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *rgProcessingPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    rgProcessingPopup.translatesAutoresizingMaskIntoConstraints = NO;
+    [rgProcessingPopup addItemsWithTitles:@[
+        @"None",
+        @"Apply Gain",
+        @"Apply Gain And Prevent Clipping According To Peak",
+        @"Only Prevent Clipping",
+    ]];
+    rgProcessingPopup.target = self;
+    rgProcessingPopup.action = @selector(rgProcessingAction:);
+    self.rgProcessingPopupButton = rgProcessingPopup;
+
+    NSTextField *preampWithLabel = [NSTextField labelWithString:@"Preamp with RG info:"];
+    preampWithLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [preampWithLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSSlider *preampWithSlider = [NSSlider sliderWithValue:0 minValue:-12 maxValue:12 target:self action:@selector(rgPreampWithRgAction:)];
+    preampWithSlider.translatesAutoresizingMaskIntoConstraints = NO;
+    preampWithSlider.continuous = YES;
+    preampWithSlider.numberOfTickMarks = 25;
+    preampWithSlider.tickMarkPosition = NSTickMarkPositionBelow;
+    self.rgPreampWithRgSlider = preampWithSlider;
+
+    NSTextField *preampWithValue = [NSTextField labelWithString:@"+0dB"];
+    preampWithValue.translatesAutoresizingMaskIntoConstraints = NO;
+    preampWithValue.font = [NSFont labelFontOfSize:11];
+    [preampWithValue setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.rgPreampWithRgLabel = preampWithValue;
+
+    NSTextField *preampWithoutLabel = [NSTextField labelWithString:@"Preamp without RG info:"];
+    preampWithoutLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [preampWithoutLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSSlider *preampWithoutSlider = [NSSlider sliderWithValue:0 minValue:-12 maxValue:12 target:self action:@selector(rgPreampWithoutRgAction:)];
+    preampWithoutSlider.translatesAutoresizingMaskIntoConstraints = NO;
+    preampWithoutSlider.continuous = YES;
+    preampWithoutSlider.numberOfTickMarks = 25;
+    preampWithoutSlider.tickMarkPosition = NSTickMarkPositionBelow;
+    self.rgPreampWithoutRgSlider = preampWithoutSlider;
+
+    NSTextField *preampWithoutValue = [NSTextField labelWithString:@"+0dB"];
+    preampWithoutValue.translatesAutoresizingMaskIntoConstraints = NO;
+    preampWithoutValue.font = [NSFont labelFontOfSize:11];
+    [preampWithoutValue setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.rgPreampWithoutRgLabel = preampWithoutValue;
+
+    NSBox *sep1 = [[NSBox alloc] initWithFrame:NSZeroRect];
+    sep1.translatesAutoresizingMaskIntoConstraints = NO;
+    sep1.boxType = NSBoxSeparator;
+
+    // Incoming files section
+    NSTextField *incomingLabel = [NSTextField labelWithString:@"Incoming files playlist:"];
+    incomingLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [incomingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *incomingPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    incomingPopup.translatesAutoresizingMaskIntoConstraints = NO;
+    [incomingPopup addItemsWithTitles:@[
+        @"Default playlist specified below",
+        @"Create new playlist each time",
+    ]];
+    incomingPopup.target = self;
+    incomingPopup.action = @selector(cliIncomingPlaylistAction:);
+    self.cliIncomingPlaylistPopupButton = incomingPopup;
+
+    NSButton *defaultPlaylistButton = [NSButton checkboxWithTitle:@"Default playlist name:" target:self action:@selector(cliAddToSpecificPlaylistAction:)];
+    defaultPlaylistButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [defaultPlaylistButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.cliAddToSpecificPlaylistButton = defaultPlaylistButton;
+
+    NSTextField *defaultPlaylistField = [NSTextField textFieldWithString:@""];
+    defaultPlaylistField.translatesAutoresizingMaskIntoConstraints = NO;
+    defaultPlaylistField.target = self;
+    defaultPlaylistField.action = @selector(cliSpecificPlaylistAction:);
+    self.cliSpecificPlaylistTextField = defaultPlaylistField;
+
+    NSButton *enqueueButton = [NSButton checkboxWithTitle:@"Enqueue incoming files by default" target:self action:@selector(enqueueIncomingFilesAction:)];
+    enqueueButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.enqueueIncomingFilesButton = enqueueButton;
+
+    NSBox *sep2 = [[NSBox alloc] initWithFrame:NSZeroRect];
+    sep2.translatesAutoresizingMaskIntoConstraints = NO;
+    sep2.boxType = NSBoxSeparator;
+
+    // Session & playback checkboxes
+    NSButton *resumeButton = [NSButton checkboxWithTitle:@"Resume last session on startup" target:self action:@selector(resumeLastSessionAction:)];
+    resumeButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.resumeLastSessionButton = resumeButton;
+
+    NSButton *resumePausedButton = [NSButton checkboxWithTitle:@"Always resume session in paused state" target:self action:@selector(alwaysResumeSessionPausedAction:)];
+    resumePausedButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.alwaysResumeSessionPausedButton = resumePausedButton;
+
+    NSButton *ignoreArchivesButton = [NSButton checkboxWithTitle:@"Don't traverse archives when adding folders" target:self action:@selector(ignoreArchivesAction:)];
+    ignoreArchivesButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.ignoreArchivesButton = ignoreArchivesButton;
+
+    NSButton *stopCurrentButton = [NSButton checkboxWithTitle:@"Disable the \"Stop after current track\" option after triggering" target:self action:@selector(stopAfterCurrentResetAction:)];
+    stopCurrentButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.stopAfterCurrentResetButton = stopCurrentButton;
+
+    NSButton *stopAlbumButton = [NSButton checkboxWithTitle:@"Disable the \"Stop after current album\" option after triggering" target:self action:@selector(stopAfterCurrentAlbumResetAction:)];
+    stopAlbumButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.stopAfterCurrentAlbumResetButton = stopAlbumButton;
+
+    NSBox *sep3 = [[NSBox alloc] initWithFrame:NSZeroRect];
+    sep3.translatesAutoresizingMaskIntoConstraints = NO;
+    sep3.boxType = NSBoxSeparator;
+
+    // Visualization buffer
+    NSTextField *visLabel = [NSTextField labelWithString:@"Visualization buffer size:"];
+    visLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [visLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSSlider *visSlider = [NSSlider sliderWithValue:100 minValue:100 maxValue:1000 target:self action:@selector(visBufferSliderAction:)];
+    visSlider.translatesAutoresizingMaskIntoConstraints = NO;
+    visSlider.continuous = YES;
+    visSlider.numberOfTickMarks = 10;
+    visSlider.tickMarkPosition = NSTickMarkPositionAbove;
+    self.visBufferSlider = visSlider;
+
+    NSTextField *visValue = [NSTextField labelWithString:@""];
+    visValue.translatesAutoresizingMaskIntoConstraints = NO;
+    visValue.alignment = NSTextAlignmentRight;
+    visValue.placeholderString = @"100ms";
+    [visValue setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.visBufferValue = visValue;
+
+    for (NSView *v in @[
+        rgHeader, rgSourceLabel, rgSourcePopup, rgProcessingLabel, rgProcessingPopup,
+        preampWithLabel, preampWithSlider, preampWithValue,
+        preampWithoutLabel, preampWithoutSlider, preampWithoutValue,
+        sep1, incomingLabel, incomingPopup, defaultPlaylistButton, defaultPlaylistField, enqueueButton,
+        sep2, resumeButton, resumePausedButton, ignoreArchivesButton, stopCurrentButton, stopAlbumButton,
+        sep3, visLabel, visSlider, visValue
+    ]) {
+        [root addSubview:v];
+    }
+
+    [NSLayoutConstraint activateConstraints:@[
+        [rgHeader.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [rgHeader.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
+
+        [rgSourcePopup.topAnchor constraintEqualToAnchor:rgHeader.bottomAnchor constant:8],
+        [rgSourceLabel.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor constant:16],
+        [rgSourceLabel.firstBaselineAnchor constraintEqualToAnchor:rgSourcePopup.firstBaselineAnchor],
+        [rgSourcePopup.leadingAnchor constraintEqualToAnchor:rgSourceLabel.trailingAnchor constant:8],
+        [rgSourcePopup.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+
+        [rgProcessingPopup.topAnchor constraintEqualToAnchor:rgSourcePopup.bottomAnchor constant:7],
+        [rgProcessingLabel.leadingAnchor constraintEqualToAnchor:rgSourceLabel.leadingAnchor],
+        [rgProcessingLabel.firstBaselineAnchor constraintEqualToAnchor:rgProcessingPopup.firstBaselineAnchor],
+        [rgProcessingPopup.leadingAnchor constraintEqualToAnchor:rgProcessingLabel.trailingAnchor constant:8],
+        [rgProcessingPopup.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [preampWithSlider.topAnchor constraintEqualToAnchor:rgProcessingPopup.bottomAnchor constant:8],
+        [preampWithLabel.leadingAnchor constraintEqualToAnchor:rgProcessingLabel.leadingAnchor],
+        [preampWithLabel.trailingAnchor constraintEqualToAnchor:preampWithoutLabel.trailingAnchor],
+        [preampWithLabel.firstBaselineAnchor constraintEqualToAnchor:preampWithSlider.firstBaselineAnchor],
+        [preampWithValue.leadingAnchor constraintEqualToAnchor:preampWithSlider.trailingAnchor constant:2],
+        [preampWithValue.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+        [preampWithValue.firstBaselineAnchor constraintEqualToAnchor:preampWithSlider.firstBaselineAnchor],
+
+        [preampWithoutSlider.topAnchor constraintEqualToAnchor:preampWithSlider.bottomAnchor constant:8],
+        [preampWithoutLabel.leadingAnchor constraintEqualToAnchor:preampWithLabel.leadingAnchor],
+        [preampWithoutLabel.firstBaselineAnchor constraintEqualToAnchor:preampWithoutSlider.firstBaselineAnchor],
+        [preampWithoutSlider.leadingAnchor constraintEqualToAnchor:preampWithoutLabel.trailingAnchor constant:8],
+        [preampWithoutSlider.leadingAnchor constraintEqualToAnchor:preampWithSlider.leadingAnchor],
+        [preampWithoutValue.leadingAnchor constraintEqualToAnchor:preampWithoutSlider.trailingAnchor constant:2],
+        [preampWithoutValue.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+        [preampWithoutValue.firstBaselineAnchor constraintEqualToAnchor:preampWithoutSlider.firstBaselineAnchor],
+
+        [sep1.topAnchor constraintEqualToAnchor:preampWithoutSlider.bottomAnchor constant:8],
+        [sep1.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:8],
+        [sep1.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-8],
+
+        [incomingPopup.topAnchor constraintEqualToAnchor:sep1.bottomAnchor constant:8],
+        [incomingLabel.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [incomingLabel.firstBaselineAnchor constraintEqualToAnchor:incomingPopup.firstBaselineAnchor],
+        [incomingPopup.leadingAnchor constraintEqualToAnchor:incomingLabel.trailingAnchor constant:8],
+        [incomingPopup.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [defaultPlaylistField.topAnchor constraintEqualToAnchor:incomingPopup.bottomAnchor constant:8],
+        [defaultPlaylistButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [defaultPlaylistButton.firstBaselineAnchor constraintEqualToAnchor:defaultPlaylistField.firstBaselineAnchor],
+        [defaultPlaylistField.leadingAnchor constraintEqualToAnchor:defaultPlaylistButton.trailingAnchor constant:8],
+        [defaultPlaylistField.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [enqueueButton.topAnchor constraintEqualToAnchor:defaultPlaylistField.bottomAnchor constant:8],
+        [enqueueButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [enqueueButton.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [sep2.topAnchor constraintEqualToAnchor:enqueueButton.bottomAnchor constant:8],
+        [sep2.leadingAnchor constraintEqualToAnchor:sep1.leadingAnchor],
+        [sep2.trailingAnchor constraintEqualToAnchor:sep1.trailingAnchor],
+
+        [resumeButton.topAnchor constraintEqualToAnchor:sep2.bottomAnchor constant:8],
+        [resumeButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [resumeButton.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [resumePausedButton.topAnchor constraintEqualToAnchor:resumeButton.bottomAnchor constant:11],
+        [resumePausedButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [resumePausedButton.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [ignoreArchivesButton.topAnchor constraintEqualToAnchor:resumePausedButton.bottomAnchor constant:11],
+        [ignoreArchivesButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [ignoreArchivesButton.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [stopCurrentButton.topAnchor constraintEqualToAnchor:ignoreArchivesButton.bottomAnchor constant:11],
+        [stopCurrentButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [stopCurrentButton.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [stopAlbumButton.topAnchor constraintEqualToAnchor:stopCurrentButton.bottomAnchor constant:11],
+        [stopAlbumButton.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [stopAlbumButton.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+
+        [sep3.topAnchor constraintEqualToAnchor:stopAlbumButton.bottomAnchor constant:8],
+        [sep3.leadingAnchor constraintEqualToAnchor:sep1.leadingAnchor],
+        [sep3.trailingAnchor constraintEqualToAnchor:sep1.trailingAnchor],
+
+        [visSlider.topAnchor constraintEqualToAnchor:sep3.bottomAnchor constant:8],
+        [visLabel.leadingAnchor constraintEqualToAnchor:rgHeader.leadingAnchor],
+        [visLabel.firstBaselineAnchor constraintEqualToAnchor:visSlider.firstBaselineAnchor],
+        [visSlider.leadingAnchor constraintEqualToAnchor:visLabel.trailingAnchor constant:8],
+        [visValue.leadingAnchor constraintEqualToAnchor:visSlider.trailingAnchor constant:8],
+        [visValue.trailingAnchor constraintEqualToAnchor:rgSourcePopup.trailingAnchor],
+        [visValue.firstBaselineAnchor constraintEqualToAnchor:visSlider.firstBaselineAnchor],
+        [visValue.widthAnchor constraintGreaterThanOrEqualToConstant:70],
+        [visSlider.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+    ]];
+
+    self.view = root;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 
