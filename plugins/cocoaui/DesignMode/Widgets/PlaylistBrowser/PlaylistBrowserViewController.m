@@ -12,6 +12,7 @@
 #import "PlaylistContextMenu.h"
 #import "RenamePlaylistViewController.h"
 #import "DeletePlaylistConfirmationController.h"
+#import "TableViewWithReturnAction.h"
 #import "TrackPropertiesWindowController.h"
 #import "Weakify.h"
 
@@ -38,6 +39,104 @@ extern DB_functions_t *deadbeef;
 @end
 
 @implementation PlaylistBrowserViewController
+
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 480, 243)];
+
+    NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (0, 0, 480, 156)];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSNoBorder;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+
+    TableViewWithReturnAction *tableView = [[TableViewWithReturnAction alloc] initWithFrame:NSMakeRect (0, 0, 480, 128)];
+    tableView.style = NSTableViewStyleFullWidth;
+    tableView.allowsColumnReordering = NO;
+    tableView.allowsMultipleSelection = NO;
+    tableView.allowsEmptySelection = NO;
+    tableView.autosaveName = @"PlaylistBrowserViewController";
+    tableView.rowHeight = 19;
+    tableView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    tableView.intercellSpacing = NSMakeSize (17, 0);
+    tableView.target = self;
+    tableView.doubleAction = @selector(tableViewAction:);
+    tableView.dataSource = self;
+    tableView.delegate = self;
+
+    NSTableColumn *playingColumn = [[NSTableColumn alloc] initWithIdentifier:@"Playing"];
+    playingColumn.title = @"♫";
+    playingColumn.width = 20;
+    playingColumn.minWidth = 20;
+    playingColumn.maxWidth = 1000;
+    playingColumn.hidden = YES;
+    playingColumn.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [tableView addTableColumn:playingColumn];
+
+    NSTableColumn *nameColumn = [[NSTableColumn alloc] initWithIdentifier:@"Name"];
+    nameColumn.title = @"Name";
+    nameColumn.width = 468;
+    nameColumn.minWidth = 40;
+    nameColumn.maxWidth = 1000;
+    nameColumn.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [tableView addTableColumn:nameColumn];
+
+    NSTableColumn *itemsColumn = [[NSTableColumn alloc] initWithIdentifier:@"Items"];
+    itemsColumn.title = @"Items";
+    itemsColumn.width = 40;
+    itemsColumn.minWidth = 10;
+    itemsColumn.hidden = YES;
+    itemsColumn.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [tableView addTableColumn:itemsColumn];
+
+    NSTableColumn *durationColumn = [[NSTableColumn alloc] initWithIdentifier:@"Duration"];
+    durationColumn.title = @"Duration";
+    durationColumn.width = 50;
+    durationColumn.minWidth = 10;
+    durationColumn.hidden = YES;
+    durationColumn.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    [tableView addTableColumn:durationColumn];
+
+    NSMenu *headerMenu = [[NSMenu alloc] initWithTitle:@""];
+    headerMenu.delegate = self;
+    NSMenuItem *columnsItem = [[NSMenuItem alloc] initWithTitle:@"Columns:" action:nil keyEquivalent:@""];
+    columnsItem.enabled = NO;
+    [headerMenu addItem:columnsItem];
+
+    NSMenuItem *playingMenuItem = [[NSMenuItem alloc] initWithTitle:@"Playing" action:@selector(playingItemAction:) keyEquivalent:@""];
+    playingMenuItem.target = self;
+    [headerMenu addItem:playingMenuItem];
+
+    NSMenuItem *itemsMenuItem = [[NSMenuItem alloc] initWithTitle:@"Items" action:@selector(itemsItemAction:) keyEquivalent:@""];
+    itemsMenuItem.target = self;
+    [headerMenu addItem:itemsMenuItem];
+
+    NSMenuItem *durationMenuItem = [[NSMenuItem alloc] initWithTitle:@"Duration" action:@selector(durationItemAction:) keyEquivalent:@""];
+    durationMenuItem.target = self;
+    [headerMenu addItem:durationMenuItem];
+
+    tableView.headerView.menu = headerMenu;
+    scrollView.documentView = tableView;
+
+    [rootView addSubview:scrollView];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.topAnchor constraintEqualToAnchor:rootView.topAnchor],
+        [scrollView.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:rootView.bottomAnchor],
+    ]];
+
+    self.tableView = tableView;
+    self.playingColumn = playingColumn;
+    self.nameColumn = nameColumn;
+    self.itemsColumn = itemsColumn;
+    self.durationColumn = durationColumn;
+    self.playingMenuItem = playingMenuItem;
+    self.itemsMenuItem = itemsMenuItem;
+    self.durationMenuItem = durationMenuItem;
+    self.view = rootView;
+}
 
 - (void)dealloc {
     // force cleanup
@@ -212,6 +311,43 @@ extern DB_functions_t *deadbeef;
 
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
     NSTableCellView *view = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
+    if (view == nil) {
+        view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, tableColumn.width, 19)];
+        view.identifier = tableColumn.identifier;
+        if ([tableColumn.identifier isEqualToString:@"Playing"]) {
+            NSImageView *imageView = [[NSImageView alloc] initWithFrame:NSMakeRect (3, 0, 18, 18)];
+            imageView.translatesAutoresizingMaskIntoConstraints = NO;
+            imageView.imageScaling = NSImageScaleProportionallyDown;
+            [view addSubview:imageView];
+            view.imageView = imageView;
+
+            NSTextField *textField = [NSTextField labelWithString:@""];
+            textField.translatesAutoresizingMaskIntoConstraints = NO;
+            textField.lineBreakMode = NSLineBreakByTruncatingTail;
+            [view addSubview:textField];
+            view.textField = textField;
+
+            [NSLayoutConstraint activateConstraints:@[
+                [imageView.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:3],
+                [imageView.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+                [imageView.widthAnchor constraintEqualToConstant:18],
+                [imageView.heightAnchor constraintEqualToConstant:18],
+            ]];
+        }
+        else {
+            NSTextField *textField = [NSTextField labelWithString:@""];
+            textField.translatesAutoresizingMaskIntoConstraints = NO;
+            textField.lineBreakMode = NSLineBreakByTruncatingTail;
+            [view addSubview:textField];
+            view.textField = textField;
+
+            [NSLayoutConstraint activateConstraints:@[
+                [textField.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:2],
+                [textField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
+                [textField.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
+            ]];
+        }
+    }
 
     int plt_active = deadbeef->streamer_get_current_playlist ();
     // FIXME: UI

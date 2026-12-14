@@ -2358,7 +2358,6 @@
 		2DC657EA274A605E00583E14 /* PlaylistBrowserViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657E7274A605E00583E14 /* PlaylistBrowserViewController.h */; };
 		2DC657EB274A605E00583E14 /* PlaylistBrowserViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657E7274A605E00583E14 /* PlaylistBrowserViewController.h */; };
 		2DC657EC274A605E00583E14 /* PlaylistBrowserViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657E8274A605E00583E14 /* PlaylistBrowserViewController.m */; };
-		2DC657EE274A605E00583E14 /* PlaylistBrowserViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC657E9274A605E00583E14 /* PlaylistBrowserViewController.xib */; };
 		2DC657F1274A7A6900583E14 /* PlaylistContextMenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657EF274A7A6900583E14 /* PlaylistContextMenu.h */; };
 		2DC657F2274A7A6900583E14 /* PlaylistContextMenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC657EF274A7A6900583E14 /* PlaylistContextMenu.h */; };
 		2DC657F3274A7A6900583E14 /* PlaylistContextMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */; };
@@ -6928,7 +6927,6 @@
 		2DC657E1274A5F6000583E14 /* PlaylistBrowserWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistBrowserWidget.m; sourceTree = "<group>"; };
 		2DC657E7274A605E00583E14 /* PlaylistBrowserViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistBrowserViewController.h; sourceTree = "<group>"; };
 		2DC657E8274A605E00583E14 /* PlaylistBrowserViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistBrowserViewController.m; sourceTree = "<group>"; };
-		2DC657E9274A605E00583E14 /* PlaylistBrowserViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PlaylistBrowserViewController.xib; sourceTree = "<group>"; };
 		2DC657EF274A7A6900583E14 /* PlaylistContextMenu.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistContextMenu.h; sourceTree = "<group>"; };
 		2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistContextMenu.m; sourceTree = "<group>"; };
 		2DC657F5274A7C4600583E14 /* RenamePlaylistViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RenamePlaylistViewController.h; sourceTree = "<group>"; };
@@ -11989,7 +11987,6 @@
 			children = (
 				2DC657E7274A605E00583E14 /* PlaylistBrowserViewController.h */,
 				2DC657E8274A605E00583E14 /* PlaylistBrowserViewController.m */,
-				2DC657E9274A605E00583E14 /* PlaylistBrowserViewController.xib */,
 			);
 			path = PlaylistBrowser;
 			sourceTree = "<group>";
@@ -17106,7 +17103,6 @@
 				2DDF00A52EA565D000E03C13 /* AppIcon.icon in Resources */,
 				2DB05FFD252E53220090635E /* iconGUISettingsTemplate.pdf in Resources */,
 				2D3EBD9D1A9379BD00E5E255 /* Preferences.xib in Resources */,
-				2DC657EE274A605E00583E14 /* PlaylistBrowserViewController.xib in Resources */,
 				2DA5E331238DB0C4005832B7 /* EditColumnPanel.xib in Resources */,
 				2DB05E36252E3CF10090635E /* iconSoundTemplate.pdf in Resources */,
 				2D2351281B13922400A62936 /* Converter.xib in Resources */,
