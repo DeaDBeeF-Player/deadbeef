@@ -143,6 +143,331 @@ extern DB_functions_t *deadbeef;
 }
 
 
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *window = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 107, 480, 339)
+                                                 styleMask:styleMask
+                                                   backing:NSBackingStoreBuffered
+                                                     defer:NO];
+    window.title = @"Track Properties";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.hidesOnDeactivate = YES;
+    window.releasedWhenClosed = NO;
+    window.frameAutosaveName = @"trkproperties";
+    window.titlebarAppearsTransparent = YES;
+
+    NSView *contentView = window.contentView;
+
+    NSTextField *filename = [NSTextField textFieldWithString:@""];
+    filename.translatesAutoresizingMaskIntoConstraints = NO;
+    filename.editable = NO;
+    filename.selectable = YES;
+    filename.bezelStyle = NSTextFieldRoundedBezel;
+    filename.usesSingleLineMode = YES;
+    filename.lineBreakMode = NSLineBreakByClipping;
+    filename.cell.scrollable = YES;
+    [filename setContentCompressionResistancePriority:250 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSMakeRect (7, 36, 466, 277)];
+    tabView.translatesAutoresizingMaskIntoConstraints = NO;
+    tabView.drawsBackground = NO;
+
+    NSTabViewItem *metadataTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
+    metadataTab.label = @"Metadata";
+    NSView *metadataTableContainerView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 446, 231)];
+    metadataTableContainerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    metadataTab.view = metadataTableContainerView;
+    [tabView addTabViewItem:metadataTab];
+
+    NSTabViewItem *propertiesTab = [[NSTabViewItem alloc] initWithIdentifier:@"2"];
+    propertiesTab.label = @"Properties";
+    NSView *propertiesTableContainerView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 446, 231)];
+    propertiesTableContainerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    propertiesTab.view = propertiesTableContainerView;
+    [tabView addTabViewItem:propertiesTab];
+
+    NSButton *configureButton = [NSButton buttonWithTitle:@"Configure" target:self action:@selector(configureTagWritingAction:)];
+    configureButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *reloadButton = [NSButton buttonWithTitle:@"Reload" target:self action:@selector(reloadTrackPropertiesAction:)];
+    reloadButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *applyButton = [NSButton buttonWithTitle:@"Apply" target:self action:@selector(applyTrackPropertiesAction:)];
+    applyButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelTrackPropertiesAction:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+
+    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okTrackPropertiesAction:)];
+    okButton.translatesAutoresizingMaskIntoConstraints = NO;
+    okButton.keyEquivalent = @"\r";
+
+    [contentView addSubview:filename];
+    [contentView addSubview:tabView];
+    [contentView addSubview:configureButton];
+    [contentView addSubview:reloadButton];
+    [contentView addSubview:applyButton];
+    [contentView addSubview:cancelButton];
+    [contentView addSubview:okButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [filename.topAnchor constraintEqualToAnchor:contentView.topAnchor],
+        [filename.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:14],
+        [filename.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-14],
+
+        [tabView.topAnchor constraintEqualToAnchor:filename.bottomAnchor constant:8],
+        [tabView.leadingAnchor constraintEqualToAnchor:filename.leadingAnchor],
+        [tabView.trailingAnchor constraintEqualToAnchor:filename.trailingAnchor],
+
+        [configureButton.topAnchor constraintEqualToAnchor:tabView.bottomAnchor constant:8],
+        [configureButton.leadingAnchor constraintEqualToAnchor:tabView.leadingAnchor],
+        [configureButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-14],
+
+        [reloadButton.leadingAnchor constraintEqualToAnchor:configureButton.trailingAnchor constant:8],
+        [reloadButton.topAnchor constraintEqualToAnchor:configureButton.topAnchor],
+
+        [applyButton.leadingAnchor constraintGreaterThanOrEqualToAnchor:reloadButton.trailingAnchor constant:20],
+        [applyButton.topAnchor constraintEqualToAnchor:cancelButton.topAnchor],
+
+        [cancelButton.leadingAnchor constraintEqualToAnchor:applyButton.trailingAnchor constant:8],
+        [cancelButton.topAnchor constraintEqualToAnchor:okButton.topAnchor],
+
+        [okButton.leadingAnchor constraintEqualToAnchor:cancelButton.trailingAnchor constant:8],
+        [okButton.trailingAnchor constraintEqualToAnchor:tabView.trailingAnchor],
+        [okButton.topAnchor constraintEqualToAnchor:configureButton.topAnchor],
+    ]];
+
+    // Writing Progress panel
+    NSPanel *progressPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect (139, 149, 427, 91)
+                                                        styleMask:styleMask
+                                                          backing:NSBackingStoreBuffered
+                                                            defer:NO];
+    progressPanel.title = @"Writing Progress";
+    progressPanel.allowsToolTipsWhenApplicationIsInactive = NO;
+    progressPanel.autorecalculatesKeyViewLoop = NO;
+    progressPanel.hidesOnDeactivate = YES;
+    progressPanel.releasedWhenClosed = NO;
+
+    NSView *progressContent = progressPanel.contentView;
+    NSTextField *currentTrackPath = [NSTextField textFieldWithString:@""];
+    currentTrackPath.translatesAutoresizingMaskIntoConstraints = NO;
+    currentTrackPath.lineBreakMode = NSLineBreakByClipping;
+    currentTrackPath.cell.scrollable = YES;
+
+    NSButton *progressCancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelWritingAction:)];
+    progressCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    progressCancelButton.keyEquivalent = @"\033";
+
+    [progressContent addSubview:currentTrackPath];
+    [progressContent addSubview:progressCancelButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [currentTrackPath.topAnchor constraintEqualToAnchor:progressContent.topAnchor constant:20],
+        [currentTrackPath.leadingAnchor constraintEqualToAnchor:progressContent.leadingAnchor constant:20],
+        [currentTrackPath.trailingAnchor constraintEqualToAnchor:progressContent.trailingAnchor constant:-20],
+
+        [progressCancelButton.topAnchor constraintEqualToAnchor:currentTrackPath.bottomAnchor constant:12],
+        [progressCancelButton.trailingAnchor constraintEqualToAnchor:progressContent.trailingAnchor constant:-20],
+        [progressCancelButton.bottomAnchor constraintEqualToAnchor:progressContent.bottomAnchor constant:-16],
+    ]];
+
+    // Tag Writer Settings panel
+    NSWindowStyleMask settingsStyleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *tagWriterSettingsPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 107, 493, 263)
+                                                                 styleMask:settingsStyleMask
+                                                                   backing:NSBackingStoreBuffered
+                                                                     defer:NO];
+    tagWriterSettingsPanel.title = @"Tag Writer Settings";
+    tagWriterSettingsPanel.allowsToolTipsWhenApplicationIsInactive = NO;
+    tagWriterSettingsPanel.autorecalculatesKeyViewLoop = NO;
+    tagWriterSettingsPanel.hidesOnDeactivate = YES;
+    tagWriterSettingsPanel.releasedWhenClosed = NO;
+    tagWriterSettingsPanel.minSize = NSMakeSize (493, 263);
+
+    NSView *settingsContent = tagWriterSettingsPanel.contentView;
+
+    NSTextField *mp3Header = [NSTextField labelWithString:@"MP3"];
+    mp3Header.translatesAutoresizingMaskIntoConstraints = NO;
+    mp3Header.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+
+    NSButton *mp3WriteID3v2 = [NSButton checkboxWithTitle:@"Write ID3v2" target:self action:@selector(mp3WriteID3v2Action:)];
+    mp3WriteID3v2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *mp3WriteID3v1 = [NSButton checkboxWithTitle:@"Write ID3v1" target:self action:@selector(mp3WriteID3v1Action:)];
+    mp3WriteID3v1.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *mp3WriteAPEv2 = [NSButton checkboxWithTitle:@"Write APEv2" target:self action:@selector(mp3WriteAPEv2Action:)];
+    mp3WriteAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *mp3StripID3v2 = [NSButton checkboxWithTitle:@"Strip ID3v2" target:self action:@selector(mp3StripID3v2Action:)];
+    mp3StripID3v2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *mp3StripID3v1 = [NSButton checkboxWithTitle:@"Strip ID3v1" target:self action:@selector(mp3StripID3v1Action:)];
+    mp3StripID3v1.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *mp3StripAPEv2 = [NSButton checkboxWithTitle:@"Strip APEv2" target:self action:@selector(mp3StripAPEv2Action:)];
+    mp3StripAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSTextField *id3v2VersionLabel = [NSTextField labelWithString:@"ID3v2 version"];
+    id3v2VersionLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [id3v2VersionLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *mp3ID3v2Version = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    mp3ID3v2Version.translatesAutoresizingMaskIntoConstraints = NO;
+    [mp3ID3v2Version addItemsWithTitles:@[@"2.3 (Recommended)", @"2.4"]];
+    mp3ID3v2Version.target = self;
+    mp3ID3v2Version.action = @selector(mp3ID3v2VersionChangeAction:);
+
+    NSTextField *id3v1CharsetLabel = [NSTextField labelWithString:@"ID3v1 character encoding"];
+    id3v1CharsetLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [id3v1CharsetLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *mp3ID3v1Charset = [NSTextField textFieldWithString:@"iso8859-1"];
+    mp3ID3v1Charset.translatesAutoresizingMaskIntoConstraints = NO;
+    mp3ID3v1Charset.lineBreakMode = NSLineBreakByClipping;
+    mp3ID3v1Charset.cell.scrollable = YES;
+    mp3ID3v1Charset.cell.sendsActionOnEndEditing = YES;
+    mp3ID3v1Charset.target = self;
+    mp3ID3v1Charset.action = @selector(mp3ID3v1CharsetChangeAction:);
+
+    NSTextField *apeHeader = [NSTextField labelWithString:@"APE"];
+    apeHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    apeHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+
+    NSButton *apeWriteID3v2 = [NSButton checkboxWithTitle:@"Write ID3v2.4" target:self action:@selector(apeWriteID3v2Action:)];
+    apeWriteID3v2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *apeStripID3v2 = [NSButton checkboxWithTitle:@"Strip ID3v2" target:self action:@selector(apeStripID3v2Action:)];
+    apeStripID3v2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *apeWriteAPEv2 = [NSButton checkboxWithTitle:@"Write APEv2" target:self action:@selector(apeWriteAPEv2Action:)];
+    apeWriteAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *apeStripAPEv2 = [NSButton checkboxWithTitle:@"Strip APEv2" target:self action:@selector(apeStripAPEv2Action:)];
+    apeStripAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSTextField *wvHeader = [NSTextField labelWithString:@"WavPack"];
+    wvHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    wvHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
+
+    NSButton *wvWriteAPEv2 = [NSButton checkboxWithTitle:@"Write APEv2" target:self action:@selector(wvWriteAPEv2Action:)];
+    wvWriteAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *wvStripAPEv2 = [NSButton checkboxWithTitle:@"Strip APEv2" target:self action:@selector(wvStripAPEv2Action:)];
+    wvStripAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *wvWriteID3v1 = [NSButton checkboxWithTitle:@"Write ID3v1" target:self action:@selector(wvWriteID3v1Action:)];
+    wvWriteID3v1.translatesAutoresizingMaskIntoConstraints = NO;
+    NSButton *wvStripID3v1 = [NSButton checkboxWithTitle:@"Strip ID3v1" target:self action:@selector(wvStripID3v1Action:)];
+    wvStripID3v1.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *settingsCloseButton = [NSButton buttonWithTitle:@"Close" target:self action:@selector(tagWriterSettingsCloseAction:)];
+    settingsCloseButton.translatesAutoresizingMaskIntoConstraints = NO;
+    settingsCloseButton.keyEquivalent = @"\033";
+
+    [settingsContent addSubview:mp3Header];
+    [settingsContent addSubview:mp3WriteID3v2];
+    [settingsContent addSubview:mp3WriteID3v1];
+    [settingsContent addSubview:mp3WriteAPEv2];
+    [settingsContent addSubview:mp3StripID3v2];
+    [settingsContent addSubview:mp3StripID3v1];
+    [settingsContent addSubview:mp3StripAPEv2];
+    [settingsContent addSubview:id3v2VersionLabel];
+    [settingsContent addSubview:mp3ID3v2Version];
+    [settingsContent addSubview:id3v1CharsetLabel];
+    [settingsContent addSubview:mp3ID3v1Charset];
+    [settingsContent addSubview:apeHeader];
+    [settingsContent addSubview:apeWriteID3v2];
+    [settingsContent addSubview:apeStripID3v2];
+    [settingsContent addSubview:apeWriteAPEv2];
+    [settingsContent addSubview:apeStripAPEv2];
+    [settingsContent addSubview:wvHeader];
+    [settingsContent addSubview:wvWriteAPEv2];
+    [settingsContent addSubview:wvStripAPEv2];
+    [settingsContent addSubview:wvWriteID3v1];
+    [settingsContent addSubview:wvStripID3v1];
+    [settingsContent addSubview:settingsCloseButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [mp3Header.topAnchor constraintEqualToAnchor:settingsContent.topAnchor constant:20],
+        [mp3Header.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:20],
+
+        [mp3WriteID3v2.topAnchor constraintEqualToAnchor:mp3Header.bottomAnchor constant:8],
+        [mp3WriteID3v2.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:30],
+        [mp3WriteID3v1.centerYAnchor constraintEqualToAnchor:mp3WriteID3v2.centerYAnchor],
+        [mp3WriteID3v1.leadingAnchor constraintEqualToAnchor:mp3WriteID3v2.trailingAnchor constant:12],
+        [mp3WriteAPEv2.centerYAnchor constraintEqualToAnchor:mp3WriteID3v2.centerYAnchor],
+        [mp3WriteAPEv2.leadingAnchor constraintEqualToAnchor:mp3WriteID3v1.trailingAnchor constant:12],
+
+        [mp3StripID3v2.topAnchor constraintEqualToAnchor:mp3WriteID3v2.bottomAnchor constant:6],
+        [mp3StripID3v2.leadingAnchor constraintEqualToAnchor:mp3WriteID3v2.leadingAnchor],
+        [mp3StripID3v1.centerYAnchor constraintEqualToAnchor:mp3StripID3v2.centerYAnchor],
+        [mp3StripID3v1.leadingAnchor constraintEqualToAnchor:mp3WriteID3v1.leadingAnchor],
+        [mp3StripAPEv2.centerYAnchor constraintEqualToAnchor:mp3StripID3v2.centerYAnchor],
+        [mp3StripAPEv2.leadingAnchor constraintEqualToAnchor:mp3WriteAPEv2.leadingAnchor],
+
+        [mp3ID3v2Version.topAnchor constraintEqualToAnchor:mp3StripID3v2.bottomAnchor constant:10],
+        [id3v2VersionLabel.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:30],
+        [id3v2VersionLabel.firstBaselineAnchor constraintEqualToAnchor:mp3ID3v2Version.firstBaselineAnchor],
+        [mp3ID3v2Version.leadingAnchor constraintEqualToAnchor:id3v2VersionLabel.trailingAnchor constant:8],
+        [mp3ID3v2Version.trailingAnchor constraintEqualToAnchor:settingsContent.trailingAnchor constant:-20],
+
+        [mp3ID3v1Charset.topAnchor constraintEqualToAnchor:mp3ID3v2Version.bottomAnchor constant:8],
+        [id3v1CharsetLabel.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:30],
+        [id3v1CharsetLabel.firstBaselineAnchor constraintEqualToAnchor:mp3ID3v1Charset.firstBaselineAnchor],
+        [mp3ID3v1Charset.leadingAnchor constraintEqualToAnchor:id3v1CharsetLabel.trailingAnchor constant:8],
+        [mp3ID3v1Charset.trailingAnchor constraintEqualToAnchor:settingsContent.trailingAnchor constant:-20],
+
+        [apeHeader.topAnchor constraintEqualToAnchor:mp3ID3v1Charset.bottomAnchor constant:12],
+        [apeHeader.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:20],
+
+        [apeWriteID3v2.topAnchor constraintEqualToAnchor:apeHeader.bottomAnchor constant:8],
+        [apeWriteID3v2.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:30],
+        [apeWriteAPEv2.centerYAnchor constraintEqualToAnchor:apeWriteID3v2.centerYAnchor],
+        [apeWriteAPEv2.leadingAnchor constraintEqualToAnchor:apeWriteID3v2.trailingAnchor constant:12],
+
+        [apeStripID3v2.topAnchor constraintEqualToAnchor:apeWriteID3v2.bottomAnchor constant:6],
+        [apeStripID3v2.leadingAnchor constraintEqualToAnchor:apeWriteID3v2.leadingAnchor],
+        [apeStripAPEv2.centerYAnchor constraintEqualToAnchor:apeStripID3v2.centerYAnchor],
+        [apeStripAPEv2.leadingAnchor constraintEqualToAnchor:apeWriteAPEv2.leadingAnchor],
+
+        [wvHeader.topAnchor constraintEqualToAnchor:apeHeader.topAnchor],
+        [wvHeader.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:266],
+
+        [wvWriteAPEv2.topAnchor constraintEqualToAnchor:wvHeader.bottomAnchor constant:8],
+        [wvWriteAPEv2.leadingAnchor constraintEqualToAnchor:settingsContent.leadingAnchor constant:278],
+        [wvWriteID3v1.centerYAnchor constraintEqualToAnchor:wvWriteAPEv2.centerYAnchor],
+        [wvWriteID3v1.leadingAnchor constraintEqualToAnchor:wvWriteAPEv2.trailingAnchor constant:12],
+
+        [wvStripAPEv2.topAnchor constraintEqualToAnchor:wvWriteAPEv2.bottomAnchor constant:6],
+        [wvStripAPEv2.leadingAnchor constraintEqualToAnchor:wvWriteAPEv2.leadingAnchor],
+        [wvStripID3v1.centerYAnchor constraintEqualToAnchor:wvStripAPEv2.centerYAnchor],
+        [wvStripID3v1.leadingAnchor constraintEqualToAnchor:wvWriteID3v1.leadingAnchor],
+
+        [settingsCloseButton.topAnchor constraintEqualToAnchor:apeStripID3v2.bottomAnchor constant:14],
+        [settingsCloseButton.trailingAnchor constraintEqualToAnchor:settingsContent.trailingAnchor constant:-20],
+        [settingsCloseButton.bottomAnchor constraintEqualToAnchor:settingsContent.bottomAnchor constant:-16],
+    ]];
+
+    self.filename = filename;
+    self.metadataTableContainerView = metadataTableContainerView;
+    self.propertiesTableContainerView = propertiesTableContainerView;
+    self.applyButton = applyButton;
+    self.progressPanel = progressPanel;
+    self.currentTrackPath = currentTrackPath;
+    self.tagWriterSettingsPanel = tagWriterSettingsPanel;
+    self.mp3WriteID3v2 = mp3WriteID3v2;
+    self.mp3WriteID3v1 = mp3WriteID3v1;
+    self.mp3WriteAPEv2 = mp3WriteAPEv2;
+    self.mp3StripID3v2 = mp3StripID3v2;
+    self.mp3StripID3v1 = mp3StripID3v1;
+    self.mp3StripAPEv2 = mp3StripAPEv2;
+    self.mp3ID3v2Version = mp3ID3v2Version;
+    self.mp3ID3v1Charset = mp3ID3v1Charset;
+    self.apeWriteID3v2 = apeWriteID3v2;
+    self.apeWriteAPEv2 = apeWriteAPEv2;
+    self.apeStripID3v2 = apeStripID3v2;
+    self.apeStripAPEv2 = apeStripAPEv2;
+    self.wvWriteAPEv2 = wvWriteAPEv2;
+    self.wvWriteID3v1 = wvWriteID3v1;
+    self.wvStripAPEv2 = wvStripAPEv2;
+    self.wvStripID3v1 = wvStripID3v1;
+    self.window = window;
+}
+
 - (void)windowDidLoad {
     [super windowDidLoad];
     self.window.delegate = self;

@@ -924,7 +924,7 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
 
 - (void)trackContextMenuShowTrackProperties:(TrackContextMenu *)trackContextMenu {
     if (!self.trkProperties) {
-        self.trkProperties = [[TrackPropertiesWindowController alloc] initWithWindowNibName:@"TrackProperties"];
+        self.trkProperties = [TrackPropertiesWindowController new];
     }
     self.trkProperties.mediaLibraryItems = self.selectedItems;
     self.trkProperties.delegate = self;

@@ -1026,7 +1026,7 @@ static const int tab_close_btn_size = 12;
 
 - (void)trackContextMenuShowTrackProperties:(nonnull TrackContextMenu *)trackContextMenu {
     if (!self.trkProperties) {
-        self.trkProperties = [[TrackPropertiesWindowController alloc] initWithWindowNibName:@"TrackProperties"];
+        self.trkProperties = [TrackPropertiesWindowController new];
         self.trkProperties.delegate = self;
     }
     ddb_playlist_t *plt = deadbeef->plt_get_for_idx ((int)self.clickedTabIndex);

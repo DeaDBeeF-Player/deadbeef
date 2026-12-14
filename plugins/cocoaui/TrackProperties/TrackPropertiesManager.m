@@ -50,7 +50,7 @@ static TrackPropertiesManager *_shared;
 
 - (void)displayTrackProperties {
     if (!self.trkProperties) {
-        self.trkProperties = [[TrackPropertiesWindowController alloc] initWithWindowNibName:@"TrackProperties"];
+        self.trkProperties = [TrackPropertiesWindowController new];
         self.trkProperties.delegate = self;
     }
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();

@@ -2486,7 +2486,6 @@
 		2DD062CA2EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062C82EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m */; };
 		2DD062CF2EC13F61006F3223 /* AddNewFieldWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD062CC2EC13F61006F3223 /* AddNewFieldWindowController.h */; };
 		2DD062D12EC13F61006F3223 /* AddNewFieldWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062CD2EC13F61006F3223 /* AddNewFieldWindowController.m */; };
-		2DD062D32EC13F9E006F3223 /* TrackProperties.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DD062D22EC13F9E006F3223 /* TrackProperties.xib */; };
 		2DD062D82EC145D5006F3223 /* EditSingleValueWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD062D52EC145D5006F3223 /* EditSingleValueWindowController.h */; };
 		2DD062DA2EC145D5006F3223 /* EditSingleValueWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062D62EC145D5006F3223 /* EditSingleValueWindowController.m */; };
 		2DD062DF2EC14A1A006F3223 /* EditMultipleValuesWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD062DC2EC14A1A006F3223 /* EditMultipleValuesWindowController.h */; };
@@ -7050,7 +7049,6 @@
 		2DD062C82EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesMultipleFieldsTableData.m; sourceTree = "<group>"; };
 		2DD062CC2EC13F61006F3223 /* AddNewFieldWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AddNewFieldWindowController.h; sourceTree = "<group>"; };
 		2DD062CD2EC13F61006F3223 /* AddNewFieldWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AddNewFieldWindowController.m; sourceTree = "<group>"; };
-		2DD062D22EC13F9E006F3223 /* TrackProperties.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TrackProperties.xib; sourceTree = "<group>"; };
 		2DD062D52EC145D5006F3223 /* EditSingleValueWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EditSingleValueWindowController.h; sourceTree = "<group>"; };
 		2DD062D62EC145D5006F3223 /* EditSingleValueWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = EditSingleValueWindowController.m; sourceTree = "<group>"; };
 		2DD062DC2EC14A1A006F3223 /* EditMultipleValuesWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EditMultipleValuesWindowController.h; sourceTree = "<group>"; };
@@ -11868,7 +11866,6 @@
 				2DD062CB2EC13F21006F3223 /* AddField */,
 				2DD062DB2EC14A04006F3223 /* EditMultipleValues */,
 				2DD062D42EC145B2006F3223 /* EditSingleValue */,
-				2DD062D22EC13F9E006F3223 /* TrackProperties.xib */,
 				2DD062BB2EC1135E006F3223 /* TrackPropertiesListItem.h */,
 				2DD062BC2EC1135E006F3223 /* TrackPropertiesListItem.m */,
 				2DD062B72EC10E4E006F3223 /* TrackPropertiesListViewController.h */,
@@ -17071,7 +17068,6 @@
 				2DB05EF9252E4A9D0090635E /* iconAppearanceTemplate.pdf in Resources */,
 				4D2A6CA4183BC29400AC6BF5 /* btnstopTemplate.pdf in Resources */,
 				4D2A6CA1183BC29400AC6BF5 /* btnnextTemplate.pdf in Resources */,
-				2DD062D32EC13F9E006F3223 /* TrackProperties.xib in Resources */,
 				2DB05E77252E3F3E0090635E /* iconPluginsTemplate.pdf in Resources */,
 				2D92D24329B92DFA00218F1D /* README in Resources */,
 				2DBCA6962794492D00D7432F /* Credits.rtf in Resources */,
