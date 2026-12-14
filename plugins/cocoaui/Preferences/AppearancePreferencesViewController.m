@@ -24,6 +24,60 @@ extern DB_functions_t *deadbeef;
 
 @implementation AppearancePreferencesViewController
 
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 357, 178)];
+    rootView.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *overrideColorButton = [NSButton checkboxWithTitle:@"Custom visualization base color" target:self action:@selector(overrideBaseColorButtonAction:)];
+    overrideColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [overrideColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSColorWell *colorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
+    colorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    colorWell.target = self;
+    colorWell.action = @selector(colorWellAction:);
+
+    NSButton *overrideBackgroundColorButton = [NSButton checkboxWithTitle:@"Custom visualization background color" target:self action:@selector(overrideBackgroundColorButtonAction:)];
+    overrideBackgroundColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [overrideBackgroundColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSColorWell *backgroundColorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
+    backgroundColorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    backgroundColorWell.target = self;
+    backgroundColorWell.action = @selector(backgroundColorWellAction:);
+
+    [rootView addSubview:overrideColorButton];
+    [rootView addSubview:colorWell];
+    [rootView addSubview:overrideBackgroundColorButton];
+    [rootView addSubview:backgroundColorWell];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [overrideColorButton.topAnchor constraintEqualToAnchor:rootView.topAnchor constant:20],
+        [overrideColorButton.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor constant:20],
+
+        [colorWell.leadingAnchor constraintEqualToAnchor:overrideColorButton.trailingAnchor constant:8],
+        [colorWell.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-20],
+        [colorWell.centerYAnchor constraintEqualToAnchor:overrideColorButton.centerYAnchor],
+        [colorWell.widthAnchor constraintGreaterThanOrEqualToConstant:50],
+        [colorWell.heightAnchor constraintEqualToConstant:23],
+
+        [overrideBackgroundColorButton.topAnchor constraintEqualToAnchor:overrideColorButton.bottomAnchor constant:6],
+        [overrideBackgroundColorButton.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor constant:20],
+        [overrideBackgroundColorButton.trailingAnchor constraintEqualToAnchor:overrideColorButton.trailingAnchor],
+
+        [backgroundColorWell.leadingAnchor constraintEqualToAnchor:colorWell.leadingAnchor],
+        [backgroundColorWell.trailingAnchor constraintEqualToAnchor:colorWell.trailingAnchor],
+        [backgroundColorWell.centerYAnchor constraintEqualToAnchor:overrideBackgroundColorButton.centerYAnchor],
+        [backgroundColorWell.heightAnchor constraintEqualToConstant:23],
+    ]];
+
+    self.overrideColorButton = overrideColorButton;
+    self.colorWell = colorWell;
+    self.overrideBackgroundColorButton = overrideBackgroundColorButton;
+    self.backgroundColorWell = backgroundColorWell;
+    self.view = rootView;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 
