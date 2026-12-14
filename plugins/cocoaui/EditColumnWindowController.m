@@ -6,6 +6,7 @@
 //  Copyright © 2019 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "DdbTitleFormattingHelpButton.h"
 #import "PlaylistViewController.h"
 #import "EditColumnWindowController.h"
 #include <deadbeef/deadbeef.h>
@@ -23,6 +24,178 @@
 @end
 
 @implementation EditColumnWindowController
+
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (139, 81, 445, 245)
+                                                styleMask:styleMask
+                                                  backing:NSBackingStoreBuffered
+                                                    defer:NO];
+    panel.title = @"Add Column";
+    panel.allowsToolTipsWhenApplicationIsInactive = NO;
+    panel.autorecalculatesKeyViewLoop = NO;
+    panel.hidesOnDeactivate = YES;
+    panel.releasedWhenClosed = NO;
+    panel.minSize = NSMakeSize (278, 193);
+
+    NSView *contentView = panel.contentView;
+
+    NSTextField *titleLabel = [NSTextField labelWithString:@"Title:"];
+    titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [titleLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *titleTextField = [NSTextField textFieldWithString:@""];
+    titleTextField.translatesAutoresizingMaskIntoConstraints = NO;
+    titleTextField.placeholderString = @"Column Title";
+    titleTextField.lineBreakMode = NSLineBreakByClipping;
+    titleTextField.cell.scrollable = YES;
+    titleTextField.cell.sendsActionOnEndEditing = YES;
+
+    NSTextField *typeLabel = [NSTextField labelWithString:@"Type:"];
+    typeLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [typeLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *typePopUpButton = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    typePopUpButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [typePopUpButton addItemsWithTitles:@[
+        @"Item Index",
+        @"Playing",
+        @"Album Art",
+        @"Track Cover Art",
+        @"Artist - Album",
+        @"Artist",
+        @"Album",
+        @"Title",
+        @"Duration",
+        @"Track Number",
+        @"Album Artist",
+        @"Custom",
+    ]];
+    typePopUpButton.target = self;
+    typePopUpButton.action = @selector(addColumnTypeChanged:);
+
+    NSTextField *formatLabel = [NSTextField labelWithString:@"Format:"];
+    formatLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [formatLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *formatTextField = [NSTextField textFieldWithString:@""];
+    formatTextField.translatesAutoresizingMaskIntoConstraints = NO;
+    formatTextField.placeholderString = @"Title Formatting Script";
+    formatTextField.lineBreakMode = NSLineBreakByClipping;
+    formatTextField.cell.scrollable = YES;
+    formatTextField.cell.sendsActionOnEndEditing = YES;
+
+    DdbTitleFormattingHelpButton *helpButton = [[DdbTitleFormattingHelpButton alloc] initWithFrame:NSZeroRect];
+    helpButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [helpButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *sortFormatLabel = [NSTextField labelWithString:@"Sort Format:"];
+    sortFormatLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [sortFormatLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSTextField *sortFormatTextField = [NSTextField textFieldWithString:@""];
+    sortFormatTextField.translatesAutoresizingMaskIntoConstraints = NO;
+    sortFormatTextField.placeholderString = @"Title Formatting Script";
+    sortFormatTextField.lineBreakMode = NSLineBreakByClipping;
+    sortFormatTextField.cell.scrollable = YES;
+    sortFormatTextField.cell.sendsActionOnEndEditing = YES;
+
+    NSTextField *alignmentLabel = [NSTextField labelWithString:@"Alignment:"];
+    alignmentLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [alignmentLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSPopUpButton *alignmentPopUpButton = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    alignmentPopUpButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [alignmentPopUpButton addItemsWithTitles:@[@"Left", @"Center", @"Right"]];
+
+    NSButton *setColorButton = [NSButton checkboxWithTitle:@"Text Color:" target:self action:@selector(addColumnSetColorChanged:)];
+    setColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSColorWell *colorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
+    colorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    colorWell.color = NSColor.blackColor;
+
+    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(addColumnCancel:)];
+    cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
+    cancelButton.keyEquivalent = @"\033";
+
+    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(addColumnOK:)];
+    okButton.translatesAutoresizingMaskIntoConstraints = NO;
+    okButton.keyEquivalent = @"\r";
+
+    [contentView addSubview:titleLabel];
+    [contentView addSubview:titleTextField];
+    [contentView addSubview:typeLabel];
+    [contentView addSubview:typePopUpButton];
+    [contentView addSubview:formatLabel];
+    [contentView addSubview:formatTextField];
+    [contentView addSubview:helpButton];
+    [contentView addSubview:sortFormatLabel];
+    [contentView addSubview:sortFormatTextField];
+    [contentView addSubview:alignmentLabel];
+    [contentView addSubview:alignmentPopUpButton];
+    [contentView addSubview:setColorButton];
+    [contentView addSubview:colorWell];
+    [contentView addSubview:cancelButton];
+    [contentView addSubview:okButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [titleTextField.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:20],
+        [titleTextField.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [titleTextField.leadingAnchor constraintEqualToAnchor:titleLabel.trailingAnchor constant:8],
+        [titleLabel.firstBaselineAnchor constraintEqualToAnchor:titleTextField.firstBaselineAnchor],
+
+        [typePopUpButton.topAnchor constraintEqualToAnchor:titleTextField.bottomAnchor constant:10],
+        [typePopUpButton.leadingAnchor constraintEqualToAnchor:titleTextField.leadingAnchor],
+        [typePopUpButton.trailingAnchor constraintEqualToAnchor:titleTextField.trailingAnchor],
+        [typePopUpButton.leadingAnchor constraintEqualToAnchor:typeLabel.trailingAnchor constant:8],
+        [typeLabel.firstBaselineAnchor constraintEqualToAnchor:typePopUpButton.firstBaselineAnchor],
+
+        [formatTextField.topAnchor constraintEqualToAnchor:typePopUpButton.bottomAnchor constant:10],
+        [formatTextField.leadingAnchor constraintEqualToAnchor:typePopUpButton.leadingAnchor],
+        [formatTextField.leadingAnchor constraintEqualToAnchor:formatLabel.trailingAnchor constant:8],
+        [formatLabel.firstBaselineAnchor constraintEqualToAnchor:formatTextField.firstBaselineAnchor],
+
+        [helpButton.leadingAnchor constraintEqualToAnchor:formatTextField.trailingAnchor constant:8],
+        [helpButton.trailingAnchor constraintEqualToAnchor:typePopUpButton.trailingAnchor],
+        [helpButton.centerYAnchor constraintEqualToAnchor:formatTextField.centerYAnchor],
+
+        [sortFormatTextField.topAnchor constraintEqualToAnchor:formatTextField.bottomAnchor constant:10],
+        [sortFormatTextField.leadingAnchor constraintEqualToAnchor:formatTextField.leadingAnchor],
+        [sortFormatTextField.trailingAnchor constraintEqualToAnchor:titleTextField.trailingAnchor],
+        [sortFormatTextField.leadingAnchor constraintEqualToAnchor:sortFormatLabel.trailingAnchor constant:8],
+        [sortFormatLabel.firstBaselineAnchor constraintEqualToAnchor:sortFormatTextField.firstBaselineAnchor],
+
+        [alignmentPopUpButton.topAnchor constraintEqualToAnchor:sortFormatTextField.bottomAnchor constant:10],
+        [alignmentPopUpButton.leadingAnchor constraintEqualToAnchor:sortFormatTextField.leadingAnchor],
+        [alignmentPopUpButton.trailingAnchor constraintEqualToAnchor:sortFormatTextField.trailingAnchor],
+        [alignmentPopUpButton.leadingAnchor constraintEqualToAnchor:alignmentLabel.trailingAnchor constant:8],
+        [alignmentLabel.firstBaselineAnchor constraintEqualToAnchor:alignmentPopUpButton.firstBaselineAnchor],
+
+        [colorWell.topAnchor constraintEqualToAnchor:alignmentPopUpButton.bottomAnchor constant:10],
+        [colorWell.leadingAnchor constraintEqualToAnchor:alignmentPopUpButton.leadingAnchor],
+        [colorWell.trailingAnchor constraintEqualToAnchor:alignmentPopUpButton.trailingAnchor],
+        [colorWell.heightAnchor constraintEqualToConstant:24],
+        [colorWell.leadingAnchor constraintEqualToAnchor:setColorButton.trailingAnchor constant:8],
+        [setColorButton.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [setColorButton.centerYAnchor constraintEqualToAnchor:colorWell.centerYAnchor],
+
+        [okButton.topAnchor constraintEqualToAnchor:colorWell.bottomAnchor constant:12],
+        [okButton.trailingAnchor constraintEqualToAnchor:colorWell.trailingAnchor],
+        [okButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
+        [okButton.leadingAnchor constraintEqualToAnchor:cancelButton.trailingAnchor constant:12],
+        [cancelButton.bottomAnchor constraintEqualToAnchor:okButton.bottomAnchor],
+    ]];
+
+    self.titleTextField = titleTextField;
+    self.typePopUpButton = typePopUpButton;
+    self.formatTextField = formatTextField;
+    self.sortFormatTextField = sortFormatTextField;
+    self.alignmentPopUpButton = alignmentPopUpButton;
+    self.setColorButton = setColorButton;
+    self.colorWell = colorWell;
+    self.window = panel;
+}
 
 - (void)windowDidLoad {
     [super windowDidLoad];

@@ -216,7 +216,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 
 - (void)menuAddColumn:(id)sender {
     if (!self.editColumnWindowController) {
-        self.editColumnWindowController = [[EditColumnWindowController alloc] initWithWindowNibName:@"EditColumnPanel"];
+        self.editColumnWindowController = [EditColumnWindowController new];
     }
 
     [self.editColumnWindowController initAddColumnSheet];
@@ -235,7 +235,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 
 - (void)menuEditColumn:(id)sender {
     if (!self.editColumnWindowController) {
-        self.editColumnWindowController = [[EditColumnWindowController alloc] initWithWindowNibName:@"EditColumnPanel"];
+        self.editColumnWindowController = [EditColumnWindowController new];
     }
 
     uint8_t *c = self.columns[self.menuColumn].text_color;
