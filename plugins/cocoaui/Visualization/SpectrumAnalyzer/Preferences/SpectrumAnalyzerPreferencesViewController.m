@@ -24,6 +24,110 @@
 
 @implementation SpectrumAnalyzerPreferencesViewController
 
+- (void)loadView {
+    NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 349, 135)];
+
+    NSTextField *titleLabel = [NSTextField labelWithString:@"Spectrum Analyzer Preferences"];
+    titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    titleLabel.font = [NSFont preferredFontForTextStyle:NSFontTextStyleTitle3 options:@{}];
+    [titleLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [titleLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *useCustomPeakColorButton = [NSButton checkboxWithTitle:@"Use custom peak color" target:self action:@selector(useCustomPeakColorButtonAction:)];
+    useCustomPeakColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [useCustomPeakColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSColorWell *peakColorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
+    peakColorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    peakColorWell.target = self;
+    peakColorWell.action = @selector(peakColorWellAction:);
+
+    NSButton *useCustomBarColorButton = [NSButton checkboxWithTitle:@"Use custom bar color" target:self action:@selector(useCustomBarColorButtonAction:)];
+    useCustomBarColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [useCustomBarColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSColorWell *barColorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
+    barColorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    barColorWell.target = self;
+    barColorWell.action = @selector(barColorWellAction:);
+
+    NSButton *useCustomBackgroundColorButton = [NSButton checkboxWithTitle:@"Use custom background color" target:self action:@selector(useCustomBackgroundButtonAction:)];
+    useCustomBackgroundColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [useCustomBackgroundColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSColorWell *backgroundColorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
+    backgroundColorWell.translatesAutoresizingMaskIntoConstraints = NO;
+    backgroundColorWell.target = self;
+    backgroundColorWell.action = @selector(backgroundColorWellAction:);
+
+    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
+    resetButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
+    doneButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [doneButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    [rootView addSubview:titleLabel];
+    [rootView addSubview:useCustomPeakColorButton];
+    [rootView addSubview:peakColorWell];
+    [rootView addSubview:useCustomBarColorButton];
+    [rootView addSubview:barColorWell];
+    [rootView addSubview:useCustomBackgroundColorButton];
+    [rootView addSubview:backgroundColorWell];
+    [rootView addSubview:resetButton];
+    [rootView addSubview:doneButton];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [titleLabel.topAnchor constraintEqualToAnchor:rootView.topAnchor constant:8],
+        [titleLabel.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor constant:8],
+        [titleLabel.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-8],
+
+        [useCustomPeakColorButton.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:8],
+        [useCustomPeakColorButton.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor constant:8],
+
+        [peakColorWell.leadingAnchor constraintGreaterThanOrEqualToAnchor:useCustomPeakColorButton.trailingAnchor constant:20],
+        [peakColorWell.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-8],
+        [peakColorWell.centerYAnchor constraintEqualToAnchor:useCustomPeakColorButton.centerYAnchor],
+        [peakColorWell.widthAnchor constraintEqualToConstant:44],
+        [peakColorWell.heightAnchor constraintEqualToConstant:23],
+
+        [useCustomBarColorButton.topAnchor constraintEqualToAnchor:useCustomPeakColorButton.bottomAnchor constant:6],
+        [useCustomBarColorButton.leadingAnchor constraintEqualToAnchor:useCustomPeakColorButton.leadingAnchor],
+        [useCustomBarColorButton.trailingAnchor constraintEqualToAnchor:useCustomPeakColorButton.trailingAnchor],
+
+        [barColorWell.leadingAnchor constraintEqualToAnchor:peakColorWell.leadingAnchor],
+        [barColorWell.trailingAnchor constraintEqualToAnchor:peakColorWell.trailingAnchor],
+        [barColorWell.centerYAnchor constraintEqualToAnchor:useCustomBarColorButton.centerYAnchor],
+        [barColorWell.heightAnchor constraintEqualToConstant:23],
+
+        [useCustomBackgroundColorButton.topAnchor constraintEqualToAnchor:useCustomBarColorButton.bottomAnchor constant:6],
+        [useCustomBackgroundColorButton.leadingAnchor constraintEqualToAnchor:useCustomBarColorButton.leadingAnchor],
+        [useCustomBackgroundColorButton.trailingAnchor constraintEqualToAnchor:useCustomBarColorButton.trailingAnchor],
+
+        [backgroundColorWell.leadingAnchor constraintEqualToAnchor:barColorWell.leadingAnchor],
+        [backgroundColorWell.trailingAnchor constraintEqualToAnchor:barColorWell.trailingAnchor],
+        [backgroundColorWell.centerYAnchor constraintEqualToAnchor:useCustomBackgroundColorButton.centerYAnchor],
+        [backgroundColorWell.heightAnchor constraintEqualToConstant:23],
+
+        [doneButton.topAnchor constraintEqualToAnchor:backgroundColorWell.bottomAnchor constant:8],
+        [doneButton.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor constant:-8],
+        [doneButton.bottomAnchor constraintEqualToAnchor:rootView.bottomAnchor constant:-8],
+        [doneButton.leadingAnchor constraintEqualToAnchor:resetButton.trailingAnchor constant:8],
+
+        [resetButton.centerYAnchor constraintEqualToAnchor:doneButton.centerYAnchor],
+        [resetButton.leadingAnchor constraintGreaterThanOrEqualToAnchor:rootView.leadingAnchor constant:8],
+    ]];
+
+    self.useCustomPeakColorButton = useCustomPeakColorButton;
+    self.peakColorWell = peakColorWell;
+    self.useCustomBarColorButton = useCustomBarColorButton;
+    self.barColorWell = barColorWell;
+    self.useCustomBackgroundColorButton = useCustomBackgroundColorButton;
+    self.backgroundColorWell = backgroundColorWell;
+    self.view = rootView;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 

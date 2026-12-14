@@ -2178,7 +2178,6 @@
 		2DC5A3062B0A168F00CBDA66 /* scriptable_model.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DC5A3012B0A125000CBDA66 /* scriptable_model.c */; };
 		2DC5A3072B0A169000CBDA66 /* scriptable_model.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DC5A3012B0A125000CBDA66 /* scriptable_model.c */; };
 		2DC5A3082B0A16A000CBDA66 /* scriptable_model.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DC5A3012B0A125000CBDA66 /* scriptable_model.c */; };
-		2DC655752741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2DC655742741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib */; };
 		2DC6566E2744289C00583E14 /* ddbequalizer.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B57F2269BB4300AFF9AE /* ddbequalizer.h */; };
 		2DC6566F2744289C00583E14 /* callbacks.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B5AC2269BB4300AFF9AE /* callbacks.h */; };
 		2DC656702744289C00583E14 /* tfimport.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B5882269BB4300AFF9AE /* tfimport.h */; };
@@ -6916,7 +6915,6 @@
 		2DC5A2A22B05449800CBDA66 /* mlcellrendererpixbuf.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = mlcellrendererpixbuf.c; sourceTree = "<group>"; };
 		2DC5A3002B0A125000CBDA66 /* scriptable_model.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_model.h; sourceTree = "<group>"; };
 		2DC5A3012B0A125000CBDA66 /* scriptable_model.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable_model.c; sourceTree = "<group>"; };
-		2DC655742741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = SpectrumAnalyzerPreferencesViewController.xib; sourceTree = "<group>"; };
 		2DC6565C2744287000583E14 /* gtk2.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = gtk2.xcconfig; sourceTree = "<group>"; };
 		2DC656DA2744289C00583E14 /* ddb_gui_GTK2.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = ddb_gui_GTK2.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DC6578C274428F200583E14 /* DeaDBeeF GTK2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "DeaDBeeF GTK2.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -12387,7 +12385,6 @@
 			children = (
 				2DD3774F27412EDA007AD315 /* SpectrumAnalyzerPreferencesViewController.h */,
 				2DD3775027412EDA007AD315 /* SpectrumAnalyzerPreferencesViewController.m */,
-				2DC655742741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib */,
 				2DD377532741395D007AD315 /* SpectrumAnalyzerPreferencesWindowController.h */,
 				2DD377542741395D007AD315 /* SpectrumAnalyzerPreferencesWindowController.m */,
 			);
@@ -17092,7 +17089,6 @@
 				2DB05F7B252E4F170090635E /* iconLibraryTemplate.pdf in Resources */,
 				2DBCA69B27944B2200D7432F /* COPYING.LGPLv2.1 in Resources */,
 				2DD062E02EC14A1A006F3223 /* EditMultipleValuesWindowController.xib in Resources */,
-				2DC655752741921700583E14 /* SpectrumAnalyzerPreferencesViewController.xib in Resources */,
 				2D3E0E1C1B39AAC20007ECC3 /* btnBrowseTemplate.pdf in Resources */,
 				4D877B36183BBF1F008A114B /* btnplayTemplate.pdf in Resources */,
 				4D2A6CA3183BC29400AC6BF5 /* btnprevTemplate.pdf in Resources */,
