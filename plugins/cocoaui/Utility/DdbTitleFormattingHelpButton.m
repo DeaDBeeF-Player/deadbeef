@@ -25,6 +25,18 @@
 
 @implementation DdbTitleFormattingHelpButton
 
+- (instancetype)initWithFrame:(NSRect)frameRect {
+    self = [super initWithFrame:frameRect];
+    if (!self) {
+        return nil;
+    }
+    self.bezelStyle = NSBezelStyleHelpButton;
+    self.title = @"";
+    self.action = @selector(handleAction:);
+    self.target = self;
+    return self;
+}
+
 - (void)awakeFromNib {
     self.action = @selector(handleAction:);
     self.target = self;

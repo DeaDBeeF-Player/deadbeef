@@ -316,7 +316,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 
 - (void)menuGroupByCustom:(id)sender {
     if (!self.groupByCustomWindowController) {
-        self.groupByCustomWindowController = [[GroupByCustomWindowController alloc] initWithWindowNibName:@"GroupByCustomWindow"];
+        self.groupByCustomWindowController = [GroupByCustomWindowController new];
     }
 
     char buf[1000];
