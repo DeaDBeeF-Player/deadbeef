@@ -9,13 +9,63 @@
 #import <Foundation/Foundation.h>
 #import "HelpWindowController.h"
 
-@interface HelpWindowController ()
+@interface HelpWindowController () <NSWindowDelegate>
 
-@property (unsafe_unretained) IBOutlet NSTextView *textView;
+@property (unsafe_unretained) NSTextView *textView;
 
 @end
 
 @implementation HelpWindowController
+
+- (void)loadWindow {
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 631, 469)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
+    window.title = @"Help";
+    window.allowsToolTipsWhenApplicationIsInactive = NO;
+    window.autorecalculatesKeyViewLoop = NO;
+    window.releasedWhenClosed = NO;
+    window.frameAutosaveName = @"HelpViewer";
+    window.delegate = self;
+
+    NSScrollView *scrollView = [NSTextView scrollableTextView];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.borderType = NSNoBorder;
+    scrollView.autohidesScrollers = YES;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.hasHorizontalScroller = NO;
+
+    NSTextView *textView = scrollView.documentView;
+    textView.editable = NO;
+    textView.importsGraphics = NO;
+    textView.richText = NO;
+    textView.verticallyResizable = YES;
+    textView.usesFindPanel = YES;
+    textView.continuousSpellCheckingEnabled = YES;
+    textView.layoutManager.allowsNonContiguousLayout = YES;
+    textView.automaticQuoteSubstitutionEnabled = YES;
+    textView.automaticDashSubstitutionEnabled = YES;
+    textView.smartInsertDeleteEnabled = YES;
+    textView.textColor = NSColor.textColor;
+    textView.backgroundColor = NSColor.textBackgroundColor;
+    textView.insertionPointColor = NSColor.textColor;
+
+    NSView *contentView = window.contentView;
+    contentView.wantsLayer = YES;
+    [contentView addSubview:scrollView];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [scrollView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
+        [scrollView.topAnchor constraintEqualToAnchor:contentView.topAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor],
+    ]];
+
+    self.textView = textView;
+    self.window = window;
+}
 
 - (void)windowDidLoad {
     [super windowDidLoad];

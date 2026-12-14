@@ -1239,7 +1239,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)showHelp:(id)sender {
     if (!_helpWindow) {
-        _helpWindow = [[HelpWindowController alloc] initWithWindowNibName:@"HelpViewer"];
+        _helpWindow = [HelpWindowController new];
     }
     _helpWindow.contentURL = [NSBundle.mainBundle URLForResource:@"help-cocoa" withExtension:@"txt"];
 
@@ -1250,7 +1250,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)showChangelog:(id)sender {
     if (!_helpWindow) {
-        _helpWindow = [[HelpWindowController alloc] initWithWindowNibName:@"HelpViewer"];
+        _helpWindow = [HelpWindowController new];
     }
     _helpWindow.contentURL = [NSBundle.mainBundle URLForResource:@"ChangeLog" withExtension:@""];
 
@@ -1261,7 +1261,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)showGPL:(id)sender {
     if (!_helpWindow) {
-        _helpWindow = [[HelpWindowController alloc] initWithWindowNibName:@"HelpViewer"];
+        _helpWindow = [HelpWindowController new];
     }
     _helpWindow.contentURL = [NSBundle.mainBundle URLForResource:@"COPYING" withExtension:@"GPLv2"];
 
@@ -1272,7 +1272,7 @@ main_cleanup_and_quit (void);
 
 - (IBAction)showLGPL:(id)sender {
     if (!_helpWindow) {
-        _helpWindow = [[HelpWindowController alloc] initWithWindowNibName:@"HelpViewer"];
+        _helpWindow = [HelpWindowController new];
     }
     _helpWindow.contentURL = [NSBundle.mainBundle URLForResource:@"COPYING.LGPLv2" withExtension:@"1"];
 
