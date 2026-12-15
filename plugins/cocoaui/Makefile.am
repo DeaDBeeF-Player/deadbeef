@@ -294,28 +294,29 @@ ddb_gui_CocoaUI_la_LIBADD =libcriollo.la ../../external/libmp4p.la $(LDADD) $(CO
 ddb_gui_CocoaUI_la_CFLAGS =$(CFLAGS) -fPIC -fblocks $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
 ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
 
-# Images: the PDFs of Images/ (templates for the macOS asset catalog) converted to PNGs at twice their size in
+# Images: the PDFs of images/ (templates for the macOS asset catalog) converted to PNGs at twice their size in
 # points, which is what Criollo's +[NSImage imageNamed:] looks for ("name@2x.png"). They are installed with the
 # other pixmaps; the plugin adds that directory to the resource search path.
+# The folder is "images" in git: macOS does not care about the case, Linux does.
 
 cocoaui_pdf_images = \
-	Images/btnBrowseTemplate.pdf \
-	Images/btnduplicateTemplate.pdf \
-	Images/btnKeyboardTemplate.pdf \
-	Images/btnnextTemplate.pdf \
-	Images/btnpauseTemplate.pdf \
-	Images/btnplayTemplate.pdf \
-	Images/btnprevTemplate.pdf \
-	Images/btnstopTemplate.pdf \
-	Images/bufferingTemplate.pdf \
-	Images/iconAppearanceTemplate.pdf \
-	Images/iconDSPTemplate.pdf \
-	Images/iconGUISettingsTemplate.pdf \
-	Images/iconLibraryTemplate.pdf \
-	Images/iconNetworkTemplate.pdf \
-	Images/iconPlaybackTemplate.pdf \
-	Images/iconPluginsTemplate.pdf \
-	Images/iconSoundTemplate.pdf
+	images/btnBrowseTemplate.pdf \
+	images/btnduplicateTemplate.pdf \
+	images/btnKeyboardTemplate.pdf \
+	images/btnnextTemplate.pdf \
+	images/btnpauseTemplate.pdf \
+	images/btnplayTemplate.pdf \
+	images/btnprevTemplate.pdf \
+	images/btnstopTemplate.pdf \
+	images/bufferingTemplate.pdf \
+	images/iconAppearanceTemplate.pdf \
+	images/iconDSPTemplate.pdf \
+	images/iconGUISettingsTemplate.pdf \
+	images/iconLibraryTemplate.pdf \
+	images/iconNetworkTemplate.pdf \
+	images/iconPlaybackTemplate.pdf \
+	images/iconPluginsTemplate.pdf \
+	images/iconSoundTemplate.pdf
 
 cocoaui_png_images = \
 	btnBrowseTemplate@2x.png \
@@ -348,7 +349,7 @@ cocoauires_DATA = \
 	$(top_srcdir)/COPYING.LGPLv2.1
 
 if HAVE_PDFTOCAIRO
-%@2x.png: $(cocoaui_path)/Images/%.pdf
+%@2x.png: $(cocoaui_path)/images/%.pdf
 	$(AM_V_GEN)$(PDFTOCAIRO) -png -singlefile -transp -r 144 $< $*@2x
 
 cocoauiimagesdir = $(pkgdatadir)/pixmaps
