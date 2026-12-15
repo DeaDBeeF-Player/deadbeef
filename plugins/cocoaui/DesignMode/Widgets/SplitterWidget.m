@@ -146,10 +146,19 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
         break;
     }
 
+    // Lock the splitView's own size while applying the divider position, so that Auto Layout
+    // cannot satisfy setPosition: by resizing an ancestor NSSplitView instead of moving this divider.
+    NSLayoutDimension *sizeAnchor = self.splitView.isVertical ? self.splitView.widthAnchor : self.splitView.heightAnchor;
+    NSLayoutConstraint *lockSizeConstraint = [sizeAnchor constraintEqualToConstant:splitViewSize];
+    lockSizeConstraint.priority = NSLayoutPriorityRequired - 1;
+    lockSizeConstraint.active = YES;
+
     [self.splitView setPosition:position ofDividerAtIndex:0];
     // HACK: sometimes setPosition will not apply the change, and needs to be called twice.
     // This seems to be a framework bug.
     [self.splitView setPosition:position ofDividerAtIndex:0];
+
+    lockSizeConstraint.active = NO;
 }
 
 - (void)replaceChild:(id<WidgetProtocol>)child withChild:(id<WidgetProtocol>)newChild {
@@ -284,12 +293,13 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
     self.isPositionTrackingEnabled = NO;
 
     [self updateDividerPositionFromNormalized: self.normalizedDividerPosition];
+    [self.splitView layoutSubtreeIfNeeded];
+
+    [super configure];
 
     self.isPositionTrackingEnabled = YES;
 
     self.splitView.delegate = self;
-
-    [super configure];
 }
 
 - (NSArray<NSMenuItem *> *)menuItems {
