@@ -107,9 +107,10 @@ libcriollo_la_CCASFLAGS = $(CCASFLAGS) -fPIC
 
 # The plugin
 
-pkglib_LTLIBRARIES = cocoaui.la
+# GUI plugins are discovered by the core by the "ddb_gui_<Name>" file name, with "ddb_gui_<Name>_load" entry point.
+pkglib_LTLIBRARIES = ddb_gui_CocoaUI.la
 
-cocoaui_la_SOURCES = \
+ddb_gui_CocoaUI_la_SOURCES = \
 	../../src/utf8.c \
 	main.m \
 	AppDelegate.m \
@@ -288,9 +289,9 @@ cocoaui_la_SOURCES = \
 	../../shared/undo/undomanager.c \
 	../../shared/vectorscope/vectorscope.c
 
-cocoaui_la_LDFLAGS = -module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
-cocoaui_la_LIBADD = libcriollo.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
-cocoaui_la_CFLAGS = $(CFLAGS) -fPIC -fblocks $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
-cocoaui_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_CocoaUI_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
+ddb_gui_CocoaUI_la_LIBADD =libcriollo.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
+ddb_gui_CocoaUI_la_CFLAGS =$(CFLAGS) -fPIC -fblocks $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
 
 endif

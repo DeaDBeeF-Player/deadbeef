@@ -85,3 +85,10 @@ DB_plugin_t *cocoaui_load (DB_functions_t *_deadbeef) {
     deadbeef = _deadbeef;
     return (DB_plugin_t *)&plugin;
 }
+
+#ifdef __linux__
+// The core finds GUI plugins by the "ddb_gui_<Name>.so" file name, and calls "ddb_gui_<Name>_load".
+DB_plugin_t *ddb_gui_CocoaUI_load (DB_functions_t *_deadbeef) {
+    return cocoaui_load (_deadbeef);
+}
+#endif
