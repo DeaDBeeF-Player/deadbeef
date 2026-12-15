@@ -388,7 +388,6 @@ addSubmenu (NSMenu *parent, NSString *title) {
     // View menu
     NSMenu *viewMenu = addSubmenu (mainMenu, @"View");
     addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand);
-    addMenuItem (viewMenu, @"Customize Toolbar…", @selector(runToolbarCustomizationPalette:), nil, @"", 0);
     [viewMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, @"s", NSEventModifierFlagControl | NSEventModifierFlagCommand);
     addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, @"f", NSEventModifierFlagControl | NSEventModifierFlagCommand);
