@@ -338,6 +338,15 @@ cocoaui_png_images = \
 
 EXTRA_DIST += $(cocoaui_pdf_images)
 
+# The texts of the Help menu, which the app bundle holds on macOS: found through NSBundle resources, so the plugin
+# adds this directory to the resource search path too
+cocoauiresdir = $(pkgdatadir)/cocoaui
+cocoauires_DATA = \
+	$(cocoaui_path)/help-cocoa.txt \
+	$(top_srcdir)/ChangeLog \
+	$(top_srcdir)/COPYING.GPLv2 \
+	$(top_srcdir)/COPYING.LGPLv2.1
+
 if HAVE_PDFTOCAIRO
 %@2x.png: $(cocoaui_path)/Images/%.pdf
 	$(AM_V_GEN)$(PDFTOCAIRO) -png -singlefile -transp -r 144 $< $*@2x
