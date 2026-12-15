@@ -37,7 +37,6 @@ int cocoaui_start(void) {
         NSApplication *app = [NSApplication sharedApplication];
         AppDelegate *delegate = [AppDelegate new];
         app.delegate = delegate;
-        [delegate setupUI];
         [app run];
         (void)delegate;
     }

@@ -806,6 +806,10 @@ main_cleanup_and_quit (void);
     }
 }
 
+- (void)applicationWillFinishLaunching:(NSNotification *)notification {
+    [self setupUI];
+}
+
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
     // high sierra would terminate the app on SIGPIPE by default, which breaks converter error handling
     signal(SIGPIPE, SIG_IGN);

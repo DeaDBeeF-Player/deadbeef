@@ -27,6 +27,7 @@
 #import "DesignModeDeps.h"
 #import "DesignModeState.h"
 #import "GuiPreferencesWindowController.h"
+#import "CustomToolbarItem.h"
 #import "MainWindow.h"
 #import "MainWindowController.h"
 #import "DdbVolumeBar.h"
@@ -44,6 +45,7 @@
 
 extern DB_functions_t *deadbeef;
 
+static NSToolbarItemIdentifier const kToolbarSidebarTrackingSeparatorItemIdentifier = @"DeaDBeeFSidebarTrackingSeparator";
 static NSToolbarItemIdentifier const kToolbarButtonBarItemIdentifier = @"DeaDBeeFButtonBar";
 static NSToolbarItemIdentifier const kToolbarSeekBarItemIdentifier = @"DeaDBeeFSeekBar";
 static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBeeFVolumeBar";
@@ -66,6 +68,7 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
 @property (nonatomic,weak) IBOutlet NSView *designableContainerView;
 @property (nonatomic,weak) IBOutlet NSView *playlistWithTabsView;
 @property (nonatomic) IBOutlet SidebarSplitViewController *splitViewController;
+@property (nonatomic) NSSplitView *splitView;
 @property (nonatomic) MainContentViewController *mainContentViewController;
 
 @property (weak) NSMenuItem *designModeMenuItem;
@@ -94,7 +97,6 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     window.title = @"DeaDBeeF";
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.releasedWhenClosed = NO;
-    window.frameAutosaveName = @"SplitViewMainWindow";
     window.tabbingMode = NSWindowTabbingModeDisallowed;
     window.delegate = self;
 
@@ -152,12 +154,12 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     self.volumeBar = volumeBar;
 
     // Sidebar + SplitView
-    MainWindowSidebarViewController *sidebarVC = [MainWindowSidebarViewController new];
-    SidebarSplitViewController *splitVC = [SidebarSplitViewController new];
-    splitVC.sidebarViewController = sidebarVC;
-
-    NSView *splitView = splitVC.view;
+    NSSplitView *splitView = [[NSSplitView alloc] initWithFrame:NSMakeRect (0, 15, 980, 425)];
     splitView.translatesAutoresizingMaskIntoConstraints = NO;
+    splitView.wantsLayer = YES;
+    splitView.vertical = YES;
+    splitView.dividerStyle = NSSplitViewDividerStyleThin;
+    self.splitView = splitView;
 
     NSTextField *statusBar = [NSTextField labelWithString:@"Label"];
     statusBar.translatesAutoresizingMaskIntoConstraints = NO;
@@ -183,11 +185,6 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
         [statusBar.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-2],
     ]];
 
-    self.sidebarOutlineViewController = sidebarVC;
-    self.splitViewController = splitVC;
-    self.tfQueryContainer = sidebarVC.tfQueryContainer;
-    self.statusBar = statusBar;
-
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"DeaDBeeFMainToolbar"];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = NO;
@@ -196,6 +193,23 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     toolbar.displayMode = NSToolbarDisplayModeIconOnly;
     toolbar.sizeMode = NSToolbarSizeModeRegular;
     window.toolbar = toolbar;
+#if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 101600
+    if (@available(macOS 10.16, *)) {
+        window.toolbarStyle = NSWindowToolbarStyleUnified;
+    }
+#endif
+    window.frameAutosaveName = @"SplitViewMainWindow";
+
+    MainWindowSidebarViewController *sidebarVC = [MainWindowSidebarViewController new];
+    SidebarSplitViewController *splitVC = [SidebarSplitViewController new];
+    splitVC.sidebarViewController = sidebarVC;
+    splitVC.splitView = splitView;
+    (void)splitVC.view;
+
+    self.sidebarOutlineViewController = sidebarVC;
+    self.splitViewController = splitVC;
+    self.tfQueryContainer = sidebarVC.tfQueryContainer;
+    self.statusBar = statusBar;
 
     self.window = window;
 }
@@ -206,7 +220,7 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     if (@available(macOS 11.0, *)) {
         return @[
             NSToolbarToggleSidebarItemIdentifier,
-            NSToolbarSidebarTrackingSeparatorItemIdentifier,
+            kToolbarSidebarTrackingSeparatorItemIdentifier,
             kToolbarButtonBarItemIdentifier,
             kToolbarSeekBarItemIdentifier,
             kToolbarVolumeBarItemIdentifier,
@@ -224,6 +238,11 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag {
+    if (@available(macOS 11.0, *)) {
+        if ([itemIdentifier isEqualToString:kToolbarSidebarTrackingSeparatorItemIdentifier]) {
+            return [NSTrackingSeparatorToolbarItem trackingSeparatorToolbarItemWithIdentifier:itemIdentifier splitView:self.splitView dividerIndex:0];
+        }
+    }
     if ([itemIdentifier isEqualToString:kToolbarButtonBarItemIdentifier]) {
         NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
         item.view = self.buttonBar;
@@ -231,13 +250,16 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
         return item;
     }
     if ([itemIdentifier isEqualToString:kToolbarSeekBarItemIdentifier]) {
-        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
+        CustomToolbarItem *item = [[CustomToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
+        item.customView = self.seekBar;
         item.view = self.seekBar;
+        item.bordered = NO;
         return item;
     }
     if ([itemIdentifier isEqualToString:kToolbarVolumeBarItemIdentifier]) {
         NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
         item.view = self.volumeBar;
+        item.bordered = NO;
         return item;
     }
     return nil;

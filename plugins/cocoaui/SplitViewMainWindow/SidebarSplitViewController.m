@@ -18,6 +18,15 @@
 
 @implementation SidebarSplitViewController
 
+- (void)loadView {
+    if (self.splitView) {
+        self.view = self.splitView;
+    }
+    else {
+        [super loadView];
+    }
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.splitView.wantsLayer = YES;
