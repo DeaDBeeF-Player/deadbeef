@@ -344,6 +344,7 @@ EXTRA_DIST += $(cocoaui_pdf_images)
 cocoauiresdir = $(pkgdatadir)/cocoaui
 cocoauires_DATA = \
 	$(cocoaui_path)/help-cocoa.txt \
+	$(top_srcdir)/osx/Credits.rtf \
 	$(top_srcdir)/ChangeLog \
 	$(top_srcdir)/COPYING.GPLv2 \
 	$(top_srcdir)/COPYING.LGPLv2.1
