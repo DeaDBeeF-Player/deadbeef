@@ -14,6 +14,7 @@ LT_INIT([disable-static])
 AC_PROG_CC(clang)
 AC_PROG_CXX
 AC_PROG_OBJC
+AM_PROG_AS
 AC_STDC_HEADERS
 AC_PROG_INSTALL
 dnl AC_PROG_LIBTOOL
@@ -152,6 +153,7 @@ AC_ARG_ENABLE(sc68, [AS_HELP_STRING([--enable-sc68     ], [build sc68 Atari ST a
 AC_ARG_ENABLE(abstract_socket, [AS_HELP_STRING([--enable-abstract-socket      ], [use abstract UNIX socket for IPC (default: disabled)])], [enable_abstract_socket=$enableval], [enable_abstract_socket=no])
 AC_ARG_ENABLE(rgscanner, [AS_HELP_STRING([--disable-rgscanner], [build ReplayGain scanner plugin (default: enabled)])], [enable_rgscanner=$enableval], [enable_rgscanner=yes])
 AC_ARG_ENABLE(soundtouch,   [AS_HELP_STRING([--disable-soundtouch  ], [disable soundtouch plugin (default: enabled)])], [enable_soundtouch=$enableval], [enable_soundtouch=yes])
+AC_ARG_ENABLE(cocoaui, [AS_HELP_STRING([--enable-cocoaui], [build CocoaUI plugin on top of external/Criollo (default: disabled)])], [enable_cocoaui=$enableval], [enable_cocoaui=no])
 
 AS_IF([test "${enable_staticlink}" != "no"], [
     AC_DEFINE_UNQUOTED([STATICLINK], [1], [Define if building static version])
@@ -752,6 +754,13 @@ AS_IF([test "${enable_gme}" != "no" -a "${HAVE_ZLIB}" = "yes"], [
     HAVE_GME=yes
 ])
 
+dnl cocoaui plugin (Linux, via external/Criollo)
+AS_IF([test "${enable_cocoaui}" = "yes"], [
+    PKG_CHECK_MODULES(COCOAUI, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI=yes, HAVE_COCOAUI=no)
+    AC_SUBST(COCOAUI_LIBS)
+    AC_SUBST(COCOAUI_CFLAGS)
+])
+
 dnl mpris plugin
 AS_IF([test "${enable_mpris}" != "no"], [
     AS_IF([test "${enable_staticlink}" != "no"], [
@@ -885,7 +894,7 @@ AS_IF([test "${enable_soundtouch}" != "no"], [
     HAVE_SOUNDTOUCH=yes
 ])
 
-PLUGINS_DIRS="plugins/liboggedit plugins/lastfm plugins/mp3 plugins/vorbis plugins/opus plugins/flac plugins/wavpack plugins/sndfile plugins/vfs_curl plugins/cdda plugins/gtkui plugins/alsa plugins/ffmpeg plugins/hotkeys plugins/oss plugins/artwork plugins/adplug plugins/ffap plugins/sid plugins/nullout plugins/supereq plugins/vtx plugins/gme plugins/pulse plugins/notify plugins/musepack plugins/wildmidi plugins/tta plugins/dca plugins/aac plugins/mms plugins/shellexec plugins/shellexecui plugins/dsp_libsrc plugins/m3u plugins/vfs_zip plugins/converter plugins/dumb plugins/shn plugins/psf plugins/mono2stereo plugins/alac plugins/wma plugins/pltbrowser plugins/coreaudio plugins/sc68 plugins/rg_scanner plugins/soundtouch plugins/medialib plugins/lyrics plugins/mpris"
+PLUGINS_DIRS="plugins/liboggedit plugins/lastfm plugins/mp3 plugins/vorbis plugins/opus plugins/flac plugins/wavpack plugins/sndfile plugins/vfs_curl plugins/cdda plugins/gtkui plugins/alsa plugins/ffmpeg plugins/hotkeys plugins/oss plugins/artwork plugins/adplug plugins/ffap plugins/sid plugins/nullout plugins/supereq plugins/vtx plugins/gme plugins/pulse plugins/notify plugins/musepack plugins/wildmidi plugins/tta plugins/dca plugins/aac plugins/mms plugins/shellexec plugins/shellexecui plugins/dsp_libsrc plugins/m3u plugins/vfs_zip plugins/converter plugins/dumb plugins/shn plugins/psf plugins/mono2stereo plugins/alac plugins/wma plugins/pltbrowser plugins/coreaudio plugins/sc68 plugins/rg_scanner plugins/soundtouch plugins/medialib plugins/lyrics plugins/mpris plugins/cocoaui"
 
 AM_CONDITIONAL(APE_USE_NASM, test "x$APE_USE_NASM" = "xyes")
 AM_CONDITIONAL(APE_USE_AARCH64_ASM, test "x$APE_USE_AARCH64_ASM" = "xyes")
@@ -922,6 +931,7 @@ AM_CONDITIONAL(HAVE_LIBMAD, test "x$HAVE_LIBMAD" = "xyes")
 AM_CONDITIONAL(HAVE_LIBMPG123, test "x$HAVE_LIBMPG123" = "xyes")
 AM_CONDITIONAL(HAVE_LYRICS, test "x$HAVE_LYRICS" = "xyes")
 AM_CONDITIONAL(HAVE_MPRIS, test "x$HAVE_MPRIS" = "xyes")
+AM_CONDITIONAL(HAVE_COCOAUI, test "x$HAVE_COCOAUI" = "xyes")
 AM_CONDITIONAL(HAVE_OSS, test "x$HAVE_OSS" = "xyes")
 AM_CONDITIONAL(HAVE_SUPEREQ, test "x$HAVE_SUPEREQ" = "xyes")
 AM_CONDITIONAL(HAVE_NOTIFY, test "x$HAVE_NOTIFY" = "xyes")
@@ -1027,6 +1037,7 @@ plugins/soundtouch/Makefile
 plugins/medialib/Makefile
 plugins/lyrics/Makefile
 plugins/mpris/Makefile
+plugins/cocoaui/Makefile
 po/Makefile.in
 intl/Makefile
 deadbeef.desktop
@@ -1085,6 +1096,7 @@ PRINT_PLUGIN_INFO([mono2stereo],[mono2stereo DSP plugin],[test "x$HAVE_MONO2STER
 PRINT_PLUGIN_INFO([mp3],[mp3 plugin],[test "x$HAVE_MP3" = "xyes"])
 PRINT_PLUGIN_INFO([    libmad],[libmad backend for mp3 plugin],[test "x$HAVE_LIBMAD" = "xyes"])
 PRINT_PLUGIN_INFO([    libmpg123],[libmpg123 backend for mp3 plugin],[test "x$HAVE_LIBMPG123" = "xyes"])
+PRINT_PLUGIN_INFO([cocoaui],[CocoaUI (Criollo) user interface],[test "x$HAVE_COCOAUI" = "xyes"])
 PRINT_PLUGIN_INFO([mpris],[MPRIS plugin],[test "x$HAVE_MPRIS" = "xyes"])
 PRINT_PLUGIN_INFO([musepack],[musepack player plugin],[test "x$HAVE_MUSEPACK" = "xyes"])
 PRINT_PLUGIN_INFO([notify],[notification-daemon support plugin],[test "x$HAVE_NOTIFY" = "xyes"])

@@ -770,8 +770,10 @@ addSubmenu (NSMenu *parent, NSString *title) {
     return NSTerminateLater;
 }
 
+#ifndef __linux__
 extern void
 main_cleanup_and_quit (void);
+#endif
 
 - (void)applicationWillTerminate:(NSNotification *)notification {
     @autoreleasepool {
@@ -798,12 +800,16 @@ main_cleanup_and_quit (void);
         deadbeef->unlisten_file_add_beginend(_listenerFileAddBeginAddIdentifier);
         deadbeef->unlisten_file_added(_listenerFileAddedIdentifier);
     }
+#ifndef __linux__
     main_cleanup_and_quit();
     // main_cleanup_and_quit will call "exit" after async jobs finish, which may occur on another thread.
     // Therefore inifinite wait here.
     for (;;) {
         usleep(10000000);
     }
+#endif
+    // On Linux the application run loop returns after the DB_EV_TERMINATE sequence (same as in gtkui),
+    // and the core calls main_cleanup_and_quit from main().
 }
 
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
@@ -851,6 +857,12 @@ main_cleanup_and_quit (void);
 }
 
 - (void)addIncomingFiles:(NSArray<NSString *> *)filenames {
+#ifdef __linux__
+    // add_paths is internal to the core executable, and not available to plugins on Linux.
+    // Incoming files are not delivered to the application on this platform; the core handles command line and IPC.
+    (void)filenames;
+    return;
+#else
     // either replace the current playlist contents and start playback, or append to it
     int queue = deadbeef->conf_get_int ("cli_enqueue_incoming_files", 0);
     dispatch_queue_t aQueue = dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0);
@@ -861,6 +873,7 @@ main_cleanup_and_quit (void);
         NSString *paths =[sortedFilenames componentsJoinedByString:@"\0"];
         add_paths(paths.UTF8String, (int)[paths lengthOfBytesUsingEncoding:NSUTF8StringEncoding], queue, str, 100);
     });
+#endif
 }
 
 - (BOOL)application:(NSApplication *)theApplication openFile:(NSString *)filename {
