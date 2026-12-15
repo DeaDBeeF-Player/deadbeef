@@ -29,7 +29,13 @@
 #import "NSUndoManager+DdbUndoBuffer.h"
 #import "Undo/UndoIntegration.h"
 
+#ifdef __linux__
+// When built as a loadable plugin on Linux, the plugin owns the core API pointer.
+// On macOS it's defined by the application.
+DB_functions_t *deadbeef;
+#else
 extern DB_functions_t *deadbeef;
+#endif
 
 int cocoaui_start(void) {
     @autoreleasepool {
