@@ -104,6 +104,24 @@
         modifierMask &= ~NSEventModifierFlagFunction;
     }
 
+#ifdef __linux__
+    // The Mac modifier symbols are not in the fonts of most Linux systems, and the keys are Ctrl, Alt and Super
+    // there (the events carry Ctrl as Control, Alt as Option and Super as Command)
+    NSString *prefix = @"";
+    if (modifierMask & NSEventModifierFlagControl) {
+        prefix = [prefix stringByAppendingString:@"Ctrl+"];
+    }
+    if (modifierMask & NSEventModifierFlagOption) {
+        prefix = [prefix stringByAppendingString:@"Alt+"];
+    }
+    if (modifierMask & NSEventModifierFlagShift) {
+        prefix = [prefix stringByAppendingString:@"Shift+"];
+    }
+    if (modifierMask & NSEventModifierFlagCommand) {
+        prefix = [prefix stringByAppendingString:@"Super+"];
+    }
+    result = [prefix stringByAppendingString:result];
+#else
     if (modifierMask & NSEventModifierFlagCommand) {
         result = [@"⌘" stringByAppendingString:result];
     }
@@ -123,6 +141,7 @@
     if (modifierMask & NSEventModifierFlagFunction) {
         result = [@"🌐" stringByAppendingString:result];
     }
+#endif
 
     return result;
 }
