@@ -822,11 +822,15 @@ main_cleanup_and_quit (void);
 
     _firstSelected = -1;
 
+    // The tap is provided by a decoder plugin: show the item only where that plugin is loaded, and where the
+    // system is new enough for it to work (the plugin also loads on older macOS, but cannot capture there)
+    BOOL appleMusicTapAvailable = deadbeef->plug_get_for_id ("applemusictap") != NULL;
     if (@available(macOS 14.2, *)) {
     }
     else {
-        _appleMusicTapMenuItem.hidden = YES;
+        appleMusicTapAvailable = NO;
     }
+    _appleMusicTapMenuItem.hidden = !appleMusicTapAvailable;
 
     // initialize gui from settings
     [self configChanged];
