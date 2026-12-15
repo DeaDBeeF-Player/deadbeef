@@ -17,6 +17,10 @@
 
 @implementation GroupByCustomWindowController
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable;
     NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 212, 86)

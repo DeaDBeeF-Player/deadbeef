@@ -57,7 +57,7 @@ extern DB_functions_t *deadbeef;
     tableView.allowsEmptySelection = NO;
     tableView.autosaveName = @"PlaylistBrowserViewController";
     tableView.rowHeight = 19;
-    tableView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    tableView.rowSizeStyle = NSTableViewRowSizeStyleCustom;
     tableView.intercellSpacing = NSMakeSize (17, 0);
     tableView.target = self;
     tableView.doubleAction = @selector(tableViewAction:);

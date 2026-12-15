@@ -106,7 +106,8 @@ extern DB_functions_t *deadbeef;
     tableView.allowsColumnReordering = NO;
     tableView.allowsColumnResizing = NO;
     tableView.allowsMultipleSelection = NO;
-    tableView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    tableView.rowHeight = 17;
+    tableView.rowSizeStyle = NSTableViewRowSizeStyleCustom;
     tableView.intercellSpacing = NSMakeSize(3, 2);
 
     NSTableColumn *nameCol = [[NSTableColumn alloc] initWithIdentifier:@"PluginName"];

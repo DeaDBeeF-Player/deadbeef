@@ -54,7 +54,8 @@
     nodeList.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
     nodeList.allowsColumnSelection = YES;
     nodeList.allowsMultipleSelection = NO;
-    nodeList.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    nodeList.rowHeight = 17;
+    nodeList.rowSizeStyle = NSTableViewRowSizeStyleCustom;
     nodeList.intercellSpacing = NSMakeSize (3, 2);
     nodeList.delegate = self;
 

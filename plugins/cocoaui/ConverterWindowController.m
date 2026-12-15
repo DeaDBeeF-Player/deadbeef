@@ -125,6 +125,10 @@ static NSMutableArray *g_converterControllers;
     return button;
 }
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
     NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 625, 303)
@@ -216,6 +220,8 @@ static NSMutableArray *g_converterControllers;
     previewTableView.usesAlternatingRowBackgroundColors = YES;
     previewTableView.allowsColumnReordering = NO;
     previewTableView.allowsMultipleSelection = NO;
+    previewTableView.rowHeight = 17;
+    previewTableView.rowSizeStyle = NSTableViewRowSizeStyleCustom;
     previewTableView.intercellSpacing = NSMakeSize (3, 2);
     previewTableView.dataSource = self;
 
@@ -260,6 +266,9 @@ static NSMutableArray *g_converterControllers;
     [contentView addSubview:whenFileExistsLabel];
     [contentView addSubview:fileExistsAction];
 
+    NSLayoutConstraint *splitBalance = [previewScrollView.leadingAnchor constraintEqualToAnchor:contentView.centerXAnchor constant:10];
+    splitBalance.priority = NSLayoutPriorityDefaultLow;
+
     [NSLayoutConstraint activateConstraints:@[
         [outputFolderLabel.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
         [outputFolderLabel.widthAnchor constraintEqualToConstant:110],
@@ -267,7 +276,7 @@ static NSMutableArray *g_converterControllers;
 
         [outputFolder.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:18],
         [outputFolder.leadingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor constant:8],
-        [outputFolder.widthAnchor constraintEqualToConstant:183],
+        [outputFolder.widthAnchor constraintGreaterThanOrEqualToConstant:200],
 
         [browseButton.centerYAnchor constraintEqualToAnchor:outputFolder.centerYAnchor],
         [browseButton.trailingAnchor constraintEqualToAnchor:helpButton.trailingAnchor],
@@ -316,7 +325,6 @@ static NSMutableArray *g_converterControllers;
 
         [outputFormat.topAnchor constraintEqualToAnchor:dspPresetSelectorContainer.bottomAnchor constant:4],
         [outputFormat.leadingAnchor constraintEqualToAnchor:outputFolder.leadingAnchor],
-        [outputFormat.trailingAnchor constraintEqualToAnchor:encoderPresetSelectorContainer.trailingAnchor],
         [outputSampleFormatLabel.leadingAnchor constraintEqualToAnchor:outputFolderLabel.leadingAnchor],
         [outputSampleFormatLabel.trailingAnchor constraintEqualToAnchor:outputFolderLabel.trailingAnchor],
         [outputSampleFormatLabel.firstBaselineAnchor constraintEqualToAnchor:outputFormat.firstBaselineAnchor],
@@ -331,6 +339,8 @@ static NSMutableArray *g_converterControllers;
         [previewScrollView.topAnchor constraintEqualToAnchor:contentView.topAnchor constant:18],
         [previewScrollView.leadingAnchor constraintEqualToAnchor:helpButton.trailingAnchor constant:11],
         [previewScrollView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
+        [previewScrollView.widthAnchor constraintGreaterThanOrEqualToConstant:220],
+        splitBalance,
 
         [convertButton.topAnchor constraintEqualToAnchor:previewScrollView.bottomAnchor constant:11],
         [convertButton.trailingAnchor constraintEqualToAnchor:previewScrollView.trailingAnchor],

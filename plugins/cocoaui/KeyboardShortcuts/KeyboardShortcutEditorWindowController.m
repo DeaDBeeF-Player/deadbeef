@@ -29,6 +29,10 @@
 
 @implementation KeyboardShortcutEditorWindowController
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
     NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 800, 600)

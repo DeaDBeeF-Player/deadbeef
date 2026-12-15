@@ -50,15 +50,17 @@
     scrollView.borderType = NSBezelBorder;
 
     NSOutlineView *outlineView = [[NSOutlineView alloc] initWithFrame:NSMakeRect (0, 0, 548, 234)];
+    outlineView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     outlineView.headerView = nil;
     outlineView.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
     outlineView.style = NSTableViewStyleFullWidth;
     outlineView.allowsColumnReordering = NO;
     outlineView.allowsMultipleSelection = NO;
     outlineView.rowHeight = 18;
-    outlineView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    outlineView.rowSizeStyle = NSTableViewRowSizeStyleCustom;
     outlineView.intercellSpacing = NSMakeSize (17, 0);
     outlineView.indentationPerLevel = 96;
+    outlineView.autoresizesOutlineColumn = NO;
     outlineView.dataSource = self;
     outlineView.delegate = self;
 
@@ -74,13 +76,13 @@
     col2.width = 80;
     col2.minWidth = 80;
     col2.maxWidth = 1000;
-    col2.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    col2.resizingMask = NSTableColumnUserResizingMask;
     [outlineView addTableColumn:col2];
 
     NSTableColumn *col3 = [[NSTableColumn alloc] initWithIdentifier:@"ImageCell"];
     col3.width = 16;
     col3.minWidth = 10;
-    col3.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
+    col3.resizingMask = NSTableColumnUserResizingMask;
     [outlineView addTableColumn:col3];
 
     scrollView.documentView = outlineView;

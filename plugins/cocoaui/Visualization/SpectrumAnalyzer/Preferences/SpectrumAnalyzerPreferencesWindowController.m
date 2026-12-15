@@ -17,6 +17,10 @@
 
 @implementation SpectrumAnalyzerPreferencesWindowController
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
     NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 88, 291, 122)

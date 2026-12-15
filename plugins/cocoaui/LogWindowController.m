@@ -40,6 +40,10 @@ static const int conf_autoopen_default = 1;
 
 @implementation LogWindowController
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
     NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (196, 240, 480, 270)

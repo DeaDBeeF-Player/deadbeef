@@ -143,12 +143,16 @@ extern DB_functions_t *deadbeef;
 }
 
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
-    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
-    NSPanel *window = [[NSPanel alloc] initWithContentRect:NSMakeRect (167, 107, 480, 339)
-                                                 styleMask:styleMask
-                                                   backing:NSBackingStoreBuffered
-                                                     defer:NO];
+    NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+    NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (167, 107, 480, 339)
+                                                   styleMask:styleMask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
     window.title = @"Track Properties";
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;

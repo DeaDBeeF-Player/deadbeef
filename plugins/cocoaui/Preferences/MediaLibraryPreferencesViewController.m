@@ -57,7 +57,8 @@ extern DB_functions_t *deadbeef;
     tableView.columnAutoresizingStyle = NSTableViewNoColumnAutoresizing;
     tableView.allowsMultipleSelection = NO;
     tableView.allowsTypeSelect = NO;
-    tableView.rowSizeStyle = NSTableViewRowSizeStyleDefault;
+    tableView.rowHeight = 17;
+    tableView.rowSizeStyle = NSTableViewRowSizeStyleCustom;
     tableView.intercellSpacing = NSMakeSize(3, 2);
     tableView.dataSource = self;
     tableView.delegate = self;
@@ -179,6 +180,7 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
     _listenerId = self.medialibPlugin->add_listener(self.medialibSource, _listener, (__bridge void *)(self));
 
     self.enabledButton.state = self.medialibPlugin->is_source_enabled(self.medialibSource) ? NSControlStateValueOn : NSControlStateValueOff;
+    [self.tableView reloadData];
 }
 
 - (BOOL)isAvailable {

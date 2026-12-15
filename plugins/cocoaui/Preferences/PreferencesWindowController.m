@@ -61,6 +61,10 @@
     return [super initWithWindow:nil];
 }
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect(410, 584, 520, 172)
                                                    styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable
@@ -160,6 +164,29 @@
     return [self toolbarAllowedItemIdentifiers:toolbar];
 }
 
+static NSImage *
+toolbarIcon(NSString *name, NSSize targetSize) {
+    NSImage *source = [NSImage imageNamed:name];
+    if (!source) {
+        return nil;
+    }
+    NSSize canvasSize = NSMakeSize(32, 32);
+    NSImage *result = [NSImage imageWithSize:canvasSize flipped:NO drawingHandler:^BOOL(NSRect dstRect) {
+        NSSize srcSize = source.size;
+        if (srcSize.width <= 0 || srcSize.height <= 0) {
+            return NO;
+        }
+        CGFloat scale = MIN(targetSize.width / srcSize.width, targetSize.height / srcSize.height);
+        CGFloat w = srcSize.width * scale;
+        CGFloat h = srcSize.height * scale;
+        NSRect drawRect = NSMakeRect((canvasSize.width - w) * 0.5, (canvasSize.height - h) * 0.5, w, h);
+        [source drawInRect:drawRect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0];
+        return YES;
+    }];
+    result.template = YES;
+    return result;
+}
+
 - (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)itemIdentifier willBeInsertedIntoToolbar:(BOOL)flag {
     NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:itemIdentifier];
     item.target = self;
@@ -167,49 +194,49 @@
     if ([itemIdentifier isEqualToString:@"Sound"]) {
         item.label = @"Sound";
         item.paletteLabel = @"Sound";
-        item.image = [NSImage imageNamed:@"iconSoundTemplate"];
+        item.image = toolbarIcon(@"iconSoundTemplate", NSMakeSize(17, 22));
         item.action = @selector(soundAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Playback"]) {
         item.label = @"Playback";
         item.paletteLabel = @"Playback";
-        item.image = [NSImage imageNamed:@"iconPlaybackTemplate"];
+        item.image = toolbarIcon(@"iconPlaybackTemplate", NSMakeSize(22, 22));
         item.action = @selector(playbackAction:);
     }
     else if ([itemIdentifier isEqualToString:@"DSP"]) {
         item.label = @"DSP";
         item.paletteLabel = @"DSP";
-        item.image = [NSImage imageNamed:@"iconDSPTemplate"];
+        item.image = toolbarIcon(@"iconDSPTemplate", NSMakeSize(22, 22));
         item.action = @selector(dspAction:);
     }
     else if ([itemIdentifier isEqualToString:@"GUI"]) {
         item.label = @"GUI/Misc";
         item.paletteLabel = @"GUI/Misc";
-        item.image = [NSImage imageNamed:@"iconGUISettingsTemplate"];
+        item.image = toolbarIcon(@"iconGUISettingsTemplate", NSMakeSize(22, 22));
         item.action = @selector(guiAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Medialib"]) {
         item.label = @"Media Library";
         item.paletteLabel = @"Media Library";
-        item.image = [NSImage imageNamed:@"iconLibraryTemplate"];
+        item.image = toolbarIcon(@"iconLibraryTemplate", NSMakeSize(22, 22));
         item.action = @selector(medialibAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Network"]) {
         item.label = @"Network";
         item.paletteLabel = @"Network";
-        item.image = [NSImage imageNamed:@"iconNetworkTemplate"];
+        item.image = toolbarIcon(@"iconNetworkTemplate", NSMakeSize(22, 22));
         item.action = @selector(networkAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Hotkeys"]) {
         item.label = @"Hotkeys";
         item.paletteLabel = @"Hotkeys";
-        item.image = [NSImage imageNamed:@"btnKeyboardTemplate"];
+        item.image = toolbarIcon(@"btnKeyboardTemplate", NSMakeSize(22, 22));
         item.action = @selector(hotkeysAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Plugins"]) {
         item.label = @"Plugins";
         item.paletteLabel = @"Plugins";
-        item.image = [NSImage imageNamed:@"iconPluginsTemplate"];
+        item.image = toolbarIcon(@"iconPluginsTemplate", NSMakeSize(22, 22));
         item.action = @selector(pluginsAction:);
     }
 

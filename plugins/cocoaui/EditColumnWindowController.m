@@ -25,6 +25,10 @@
 
 @implementation EditColumnWindowController
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
     NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (139, 81, 445, 245)

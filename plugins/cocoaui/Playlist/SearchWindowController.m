@@ -24,6 +24,10 @@
 
 @implementation SearchWindowController
 
+- (NSNibName)windowNibName {
+    return @"";
+}
+
 - (void)loadWindow {
     NSWindowStyleMask styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow;
     NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect (504, 370, 480, 272)
