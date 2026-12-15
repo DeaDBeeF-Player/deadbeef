@@ -40,10 +40,12 @@ extern DB_functions_t *deadbeef;
 int cocoaui_start(void) {
     @autoreleasepool {
 #ifdef __linux__
-        // There is no app bundle: the images (PNGs made from the PDFs of Images/) are installed with the pixmaps
+        // There is no app bundle: the images (PNGs made from the PDFs of Images/) are installed with the pixmaps,
+        // the texts of the Help menu in the "cocoaui" directory next to them
         const char *pixmapDir = deadbeef->get_system_dir (DDB_SYS_DIR_PIXMAP);
         if (pixmapDir != NULL) {
             [NSBundle addResourceDirectory:@(pixmapDir)];
+            [NSBundle addResourceDirectory:[@(pixmapDir) stringByAppendingPathComponent:@"../cocoaui"]];
         }
 #endif
         UndoIntegrationInit();
