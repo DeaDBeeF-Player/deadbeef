@@ -59,6 +59,12 @@ int cocoaui_start(void) {
 }
 
 int cocoaui_stop(void) {
+#ifdef __linux__
+    // The run loop has already returned when the quit came from the UI: nothing would run the block below
+    if (!NSApp.isRunning) {
+        return 0;
+    }
+#endif
     dispatch_sync(dispatch_get_main_queue(), ^{
         [NSApp replyToApplicationShouldTerminate:YES];
     });
