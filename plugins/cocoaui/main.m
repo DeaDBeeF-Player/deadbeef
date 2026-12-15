@@ -28,6 +28,7 @@
 #import "DdbUndoBuffer.h"
 #import "NSUndoManager+DdbUndoBuffer.h"
 #import "Undo/UndoIntegration.h"
+#include "scriptable_dsp.h"
 
 #ifdef __linux__
 // When built as a loadable plugin on Linux, the plugin owns the core API pointer.
@@ -49,6 +50,9 @@ int cocoaui_start(void) {
         }
 #endif
         UndoIntegrationInit();
+        // The DSP scriptable code in this plugin is its own copy of shared/scriptable (not the core's), and it
+        // needs the API pointer (editing a DSP node's properties crashed without it), same as gtkui does
+        scriptableDspInit (deadbeef);
         NSApplication *app = [NSApplication sharedApplication];
         AppDelegate *delegate = [AppDelegate new];
         app.delegate = delegate;
