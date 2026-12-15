@@ -22,6 +22,9 @@
 */
 
 #include <sys/time.h>
+#if defined(__linux__) && defined(HAVE_CONFIG_H)
+#include <config.h>
+#endif
 #include <deadbeef/common.h>
 #include <deadbeef/deadbeef.h>
 #include "../../plugins/artwork/artwork.h"
@@ -1583,6 +1586,17 @@ main_cleanup_and_quit (void);
         // Xcode expands ${...} in Info.plist at build time, so the plist uses a different token
         options[@"Copyright"] = [copyright stringByReplacingOccurrencesOfString:@"@COPYRIGHT_DATE@" withString:yearString];
     }
+#ifdef __linux__
+    // There is no Info.plist on Linux: the panel gets the name, version and copyright from here
+    options[@"ApplicationName"] = @"DeaDBeeF";
+#ifdef VERSION
+    options[@"ApplicationVersion"] = @VERSION;
+#endif
+    if (!copyright) {
+        options[@"Copyright"] = [NSString stringWithFormat:@"Copyright © 2009-%@ Oleksiy Yakovenko and other contributors. All rights reserved.", yearString];
+    }
+    options[@"Website"] = @"https://deadbeef.sourceforge.io";
+#endif
 
     [NSApp orderFrontStandardAboutPanelWithOptions:options];
 }
