@@ -39,6 +39,13 @@ extern DB_functions_t *deadbeef;
 
 int cocoaui_start(void) {
     @autoreleasepool {
+#ifdef __linux__
+        // There is no app bundle: the images (PNGs made from the PDFs of Images/) are installed with the pixmaps
+        const char *pixmapDir = deadbeef->get_system_dir (DDB_SYS_DIR_PIXMAP);
+        if (pixmapDir != NULL) {
+            [NSBundle addResourceDirectory:@(pixmapDir)];
+        }
+#endif
         UndoIntegrationInit();
         NSApplication *app = [NSApplication sharedApplication];
         AppDelegate *delegate = [AppDelegate new];

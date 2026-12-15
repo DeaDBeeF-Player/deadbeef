@@ -759,6 +759,11 @@ AS_IF([test "${enable_cocoaui}" = "yes"], [
     PKG_CHECK_MODULES(COCOAUI, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI=yes, HAVE_COCOAUI=no)
     AC_SUBST(COCOAUI_LIBS)
     AC_SUBST(COCOAUI_CFLAGS)
+    dnl The images of CocoaUI are PDFs; Criollo does not draw PDFs, so they are converted to PNGs
+    AC_PATH_PROG([PDFTOCAIRO], [pdftocairo])
+    AS_IF([test -z "$PDFTOCAIRO"], [
+        AC_MSG_WARN([pdftocairo (poppler-utils) not found: CocoaUI will have no toolbar images])
+    ])
 ])
 
 dnl mpris plugin
@@ -932,6 +937,7 @@ AM_CONDITIONAL(HAVE_LIBMPG123, test "x$HAVE_LIBMPG123" = "xyes")
 AM_CONDITIONAL(HAVE_LYRICS, test "x$HAVE_LYRICS" = "xyes")
 AM_CONDITIONAL(HAVE_MPRIS, test "x$HAVE_MPRIS" = "xyes")
 AM_CONDITIONAL(HAVE_COCOAUI, test "x$HAVE_COCOAUI" = "xyes")
+AM_CONDITIONAL(HAVE_PDFTOCAIRO, test -n "$PDFTOCAIRO")
 AM_CONDITIONAL(HAVE_OSS, test "x$HAVE_OSS" = "xyes")
 AM_CONDITIONAL(HAVE_SUPEREQ, test "x$HAVE_SUPEREQ" = "xyes")
 AM_CONDITIONAL(HAVE_NOTIFY, test "x$HAVE_NOTIFY" = "xyes")

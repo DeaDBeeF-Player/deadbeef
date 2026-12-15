@@ -294,4 +294,57 @@ ddb_gui_CocoaUI_la_LIBADD =libcriollo.la ../../external/libmp4p.la $(LDADD) $(CO
 ddb_gui_CocoaUI_la_CFLAGS =$(CFLAGS) -fPIC -fblocks $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
 ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
 
+# Images: the PDFs of Images/ (templates for the macOS asset catalog) converted to PNGs at twice their size in
+# points, which is what Criollo's +[NSImage imageNamed:] looks for ("name@2x.png"). They are installed with the
+# other pixmaps; the plugin adds that directory to the resource search path.
+
+cocoaui_pdf_images = \
+	Images/btnBrowseTemplate.pdf \
+	Images/btnduplicateTemplate.pdf \
+	Images/btnKeyboardTemplate.pdf \
+	Images/btnnextTemplate.pdf \
+	Images/btnpauseTemplate.pdf \
+	Images/btnplayTemplate.pdf \
+	Images/btnprevTemplate.pdf \
+	Images/btnstopTemplate.pdf \
+	Images/bufferingTemplate.pdf \
+	Images/iconAppearanceTemplate.pdf \
+	Images/iconDSPTemplate.pdf \
+	Images/iconGUISettingsTemplate.pdf \
+	Images/iconLibraryTemplate.pdf \
+	Images/iconNetworkTemplate.pdf \
+	Images/iconPlaybackTemplate.pdf \
+	Images/iconPluginsTemplate.pdf \
+	Images/iconSoundTemplate.pdf
+
+cocoaui_png_images = \
+	btnBrowseTemplate@2x.png \
+	btnduplicateTemplate@2x.png \
+	btnKeyboardTemplate@2x.png \
+	btnnextTemplate@2x.png \
+	btnpauseTemplate@2x.png \
+	btnplayTemplate@2x.png \
+	btnprevTemplate@2x.png \
+	btnstopTemplate@2x.png \
+	bufferingTemplate@2x.png \
+	iconAppearanceTemplate@2x.png \
+	iconDSPTemplate@2x.png \
+	iconGUISettingsTemplate@2x.png \
+	iconLibraryTemplate@2x.png \
+	iconNetworkTemplate@2x.png \
+	iconPlaybackTemplate@2x.png \
+	iconPluginsTemplate@2x.png \
+	iconSoundTemplate@2x.png
+
+EXTRA_DIST += $(cocoaui_pdf_images)
+
+if HAVE_PDFTOCAIRO
+%@2x.png: $(cocoaui_path)/Images/%.pdf
+	$(AM_V_GEN)$(PDFTOCAIRO) -png -singlefile -transp -r 144 $< $*@2x
+
+cocoauiimagesdir = $(pkgdatadir)/pixmaps
+cocoauiimages_DATA = $(cocoaui_png_images)
+CLEANFILES = $(cocoaui_png_images)
+endif
+
 endif
