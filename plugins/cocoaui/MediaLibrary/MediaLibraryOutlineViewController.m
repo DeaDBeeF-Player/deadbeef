@@ -144,6 +144,12 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
     self.outlineView.menu = self.trackContextMenu;
     self.outlineView.menu.delegate = self;
 
+    // These are used by the cells, which are created while the tree is first loaded
+    self.albumArtCache = [NSMutableDictionary new];
+    self.albumArtMode = _album_art_mode_from_conf ();
+    self.selectedItems = [NSMutableArray new];
+    self.folderImage = [NSWorkspace.sharedWorkspace iconForFileType:NSFileTypeForHFSTypeCode(kGenericFolderIcon)];
+
     [self initializeTreeView];
 
     scriptableModel_t *model = self.mediaLibraryManager.model;
@@ -155,13 +161,6 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
 
     self.outlineView.doubleAction = @selector(outlineViewDoubleAction:);
     self.outlineView.target = self;
-
-    self.albumArtCache = [NSMutableDictionary new];
-    self.albumArtMode = _album_art_mode_from_conf ();
-
-    self.selectedItems = [NSMutableArray new];
-
-    self.folderImage = [NSWorkspace.sharedWorkspace iconForFileType:NSFileTypeForHFSTypeCode(kGenericFolderIcon)];
 
     return self;
 }
