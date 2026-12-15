@@ -505,9 +505,11 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 - (void)viewDidLoad {
     [super viewDidLoad];
     _artwork_plugin = (ddb_artwork_plugin_t *)deadbeef->plug_get_for_id ("artwork2");
-    _artwork_plugin->add_listener (artwork_listener, (__bridge void *)self);
+    if (_artwork_plugin != NULL) {
+        _artwork_plugin->add_listener (artwork_listener, (__bridge void *)self);
 
-    self.sourceId = _artwork_plugin->allocate_source_id();
+        self.sourceId = _artwork_plugin->allocate_source_id();
+    }
 
     PlaylistView *lv = (PlaylistView *)self.view;
     lv.delegate = self;
