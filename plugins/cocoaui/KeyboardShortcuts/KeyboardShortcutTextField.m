@@ -99,4 +99,12 @@
     return YES;
 }
 
+- (BOOL)resignFirstResponder {
+    if (self.eventMonitor != nil) {
+        [NSEvent removeMonitor:self.eventMonitor];
+        self.eventMonitor = nil;
+    }
+    return [super resignFirstResponder];
+}
+
 @end
