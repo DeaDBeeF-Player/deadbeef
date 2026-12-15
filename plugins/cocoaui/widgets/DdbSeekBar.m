@@ -358,6 +358,8 @@
 
     self.dragging = YES;
 
+    [self.overlayTimer invalidate];
+    self.overlayTimer = nil;
     self.overlay.hidden = NO;
 
     for (;;) {
