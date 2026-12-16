@@ -114,6 +114,8 @@
 
     NSButton *setColorButton = [NSButton checkboxWithTitle:@"Text Color:" target:self action:@selector(addColumnSetColorChanged:)];
     setColorButton.translatesAutoresizingMaskIntoConstraints = NO;
+    // the checkbox is the widest item in the label column, and defines its width
+    [setColorButton setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSColorWell *colorWell = [[NSColorWell alloc] initWithFrame:NSZeroRect];
     colorWell.translatesAutoresizingMaskIntoConstraints = NO;
@@ -148,14 +150,17 @@
         [titleTextField.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-20],
         [titleTextField.leadingAnchor constraintEqualToAnchor:titleLabel.trailingAnchor constant:8],
         [titleLabel.firstBaselineAnchor constraintEqualToAnchor:titleTextField.firstBaselineAnchor],
+        [titleLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:contentView.leadingAnchor constant:20],
 
-        [typePopUpButton.topAnchor constraintEqualToAnchor:titleTextField.bottomAnchor constant:10],
+        [typeLabel.topAnchor constraintEqualToAnchor:titleLabel.bottomAnchor constant:15],
+        [typeLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:contentView.leadingAnchor constant:20],
         [typePopUpButton.leadingAnchor constraintEqualToAnchor:titleTextField.leadingAnchor],
         [typePopUpButton.trailingAnchor constraintEqualToAnchor:titleTextField.trailingAnchor],
         [typePopUpButton.leadingAnchor constraintEqualToAnchor:typeLabel.trailingAnchor constant:8],
         [typeLabel.firstBaselineAnchor constraintEqualToAnchor:typePopUpButton.firstBaselineAnchor],
 
-        [formatTextField.topAnchor constraintEqualToAnchor:typePopUpButton.bottomAnchor constant:10],
+        [formatLabel.topAnchor constraintEqualToAnchor:typeLabel.bottomAnchor constant:15],
+        [formatLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:contentView.leadingAnchor constant:20],
         [formatTextField.leadingAnchor constraintEqualToAnchor:typePopUpButton.leadingAnchor],
         [formatTextField.leadingAnchor constraintEqualToAnchor:formatLabel.trailingAnchor constant:8],
         [formatLabel.firstBaselineAnchor constraintEqualToAnchor:formatTextField.firstBaselineAnchor],
@@ -164,19 +169,21 @@
         [helpButton.trailingAnchor constraintEqualToAnchor:typePopUpButton.trailingAnchor],
         [helpButton.centerYAnchor constraintEqualToAnchor:formatTextField.centerYAnchor],
 
-        [sortFormatTextField.topAnchor constraintEqualToAnchor:formatTextField.bottomAnchor constant:10],
+        [sortFormatLabel.topAnchor constraintEqualToAnchor:formatLabel.bottomAnchor constant:15],
+        [sortFormatLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:contentView.leadingAnchor constant:20],
         [sortFormatTextField.leadingAnchor constraintEqualToAnchor:formatTextField.leadingAnchor],
         [sortFormatTextField.trailingAnchor constraintEqualToAnchor:titleTextField.trailingAnchor],
         [sortFormatTextField.leadingAnchor constraintEqualToAnchor:sortFormatLabel.trailingAnchor constant:8],
         [sortFormatLabel.firstBaselineAnchor constraintEqualToAnchor:sortFormatTextField.firstBaselineAnchor],
 
-        [alignmentPopUpButton.topAnchor constraintEqualToAnchor:sortFormatTextField.bottomAnchor constant:10],
+        [alignmentLabel.topAnchor constraintEqualToAnchor:sortFormatLabel.bottomAnchor constant:15],
+        [alignmentLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:contentView.leadingAnchor constant:20],
         [alignmentPopUpButton.leadingAnchor constraintEqualToAnchor:sortFormatTextField.leadingAnchor],
         [alignmentPopUpButton.trailingAnchor constraintEqualToAnchor:sortFormatTextField.trailingAnchor],
         [alignmentPopUpButton.leadingAnchor constraintEqualToAnchor:alignmentLabel.trailingAnchor constant:8],
         [alignmentLabel.firstBaselineAnchor constraintEqualToAnchor:alignmentPopUpButton.firstBaselineAnchor],
 
-        [colorWell.topAnchor constraintEqualToAnchor:alignmentPopUpButton.bottomAnchor constant:10],
+        [setColorButton.topAnchor constraintEqualToAnchor:alignmentLabel.bottomAnchor constant:15],
         [colorWell.leadingAnchor constraintEqualToAnchor:alignmentPopUpButton.leadingAnchor],
         [colorWell.trailingAnchor constraintEqualToAnchor:alignmentPopUpButton.trailingAnchor],
         [colorWell.heightAnchor constraintEqualToConstant:24],
@@ -184,7 +191,7 @@
         [setColorButton.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
         [setColorButton.centerYAnchor constraintEqualToAnchor:colorWell.centerYAnchor],
 
-        [okButton.topAnchor constraintEqualToAnchor:colorWell.bottomAnchor constant:12],
+        [okButton.topAnchor constraintEqualToAnchor:colorWell.bottomAnchor constant:8],
         [okButton.trailingAnchor constraintEqualToAnchor:colorWell.trailingAnchor],
         [okButton.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-20],
         [okButton.leadingAnchor constraintEqualToAnchor:cancelButton.trailingAnchor constant:12],
