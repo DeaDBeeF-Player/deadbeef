@@ -555,6 +555,59 @@ show_save_playlist_error (const char *fname) {
     gtk_widget_destroy (dlg);
 }
 
+// Returns 1 if fname is a .dbpl file, the format that stores every track
+static int
+is_dbpl_file (const char *fname) {
+    const char *ext = strrchr (fname, '.');
+    return ext && !strcasecmp (ext + 1, "dbpl");
+}
+
+static int
+count_subtracks (ddb_playlist_t *plt) {
+    int count = 0;
+    deadbeef->pl_lock ();
+    ddb_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    while (it) {
+        if (deadbeef->pl_get_item_flags (it) & DDB_IS_SUBTRACK) {
+            count++;
+        }
+        ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        deadbeef->pl_item_unref (it);
+        it = next;
+    }
+    deadbeef->pl_unlock ();
+    return count;
+}
+
+// The m3u and pls writers skip tracks that are part of a CUE sheet or a multi-track file.
+// Returns 1 if saving can go ahead: nothing would be lost, or the user agreed to leave those tracks out.
+static int
+confirm_playlist_format (ddb_playlist_t *plt, const char *fname) {
+    if (is_dbpl_file (fname)) {
+        return 1;
+    }
+    int count = count_subtracks (plt);
+    if (!count) {
+        return 1;
+    }
+
+    char *name = g_path_get_basename (fname);
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING,
+                                             GTK_BUTTONS_NONE, _("Some tracks can't be saved to \"%s\""), name);
+    g_free (name);
+    gtk_message_dialog_format_secondary_text (
+        GTK_MESSAGE_DIALOG (dlg),
+        _("%d track(s) in this playlist come from CUE sheets or files with several tracks. This playlist format "
+          "can't store them, so they will be left out. To keep them, save the playlist as .dbpl instead."),
+        count);
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Cancel"), GTK_RESPONSE_NO);
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Save Anyway"), GTK_RESPONSE_YES);
+    int response = gtk_dialog_run (GTK_DIALOG (dlg));
+    gtk_widget_destroy (dlg);
+    return response == GTK_RESPONSE_YES;
+}
+
 gboolean
 action_save_playlist_handler_cb (void *data) {
     gchar *name = suggest_playlist_file_name ();
@@ -568,6 +621,10 @@ action_save_playlist_handler_cb (void *data) {
 
         if (fname) {
             ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+            if (plt && !confirm_playlist_format (plt, fname)) {
+                deadbeef->plt_unref (plt);
+                plt = NULL;
+            }
             if (plt) {
                 int res = deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL);
                 if (res < 0) {
