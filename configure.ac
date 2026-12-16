@@ -153,7 +153,7 @@ AC_ARG_ENABLE(sc68, [AS_HELP_STRING([--enable-sc68     ], [build sc68 Atari ST a
 AC_ARG_ENABLE(abstract_socket, [AS_HELP_STRING([--enable-abstract-socket      ], [use abstract UNIX socket for IPC (default: disabled)])], [enable_abstract_socket=$enableval], [enable_abstract_socket=no])
 AC_ARG_ENABLE(rgscanner, [AS_HELP_STRING([--disable-rgscanner], [build ReplayGain scanner plugin (default: enabled)])], [enable_rgscanner=$enableval], [enable_rgscanner=yes])
 AC_ARG_ENABLE(soundtouch,   [AS_HELP_STRING([--disable-soundtouch  ], [disable soundtouch plugin (default: enabled)])], [enable_soundtouch=$enableval], [enable_soundtouch=yes])
-AC_ARG_ENABLE(cocoaui, [AS_HELP_STRING([--enable-cocoaui], [build CocoaUI plugin on top of external/Criollo (default: disabled)])], [enable_cocoaui=$enableval], [enable_cocoaui=no])
+AC_ARG_ENABLE(cocoaui, [AS_HELP_STRING([--enable-cocoaui], [build CocoaUI plugin on top of external/ApeKitten (default: disabled)])], [enable_cocoaui=$enableval], [enable_cocoaui=no])
 
 AS_IF([test "${enable_staticlink}" != "no"], [
     AC_DEFINE_UNQUOTED([STATICLINK], [1], [Define if building static version])
@@ -754,12 +754,12 @@ AS_IF([test "${enable_gme}" != "no" -a "${HAVE_ZLIB}" = "yes"], [
     HAVE_GME=yes
 ])
 
-dnl cocoaui plugin (Linux, via external/Criollo)
+dnl cocoaui plugin (Linux, via external/ApeKitten)
 AS_IF([test "${enable_cocoaui}" = "yes"], [
     PKG_CHECK_MODULES(COCOAUI, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI=yes, HAVE_COCOAUI=no)
     AC_SUBST(COCOAUI_LIBS)
     AC_SUBST(COCOAUI_CFLAGS)
-    dnl The images of CocoaUI are PDFs; Criollo does not draw PDFs, so they are converted to PNGs
+    dnl The images of CocoaUI are PDFs; ApeKitten does not draw PDFs, so they are converted to PNGs
     AC_PATH_PROG([PDFTOCAIRO], [pdftocairo])
     AS_IF([test -z "$PDFTOCAIRO"], [
         AC_MSG_WARN([pdftocairo (poppler-utils) not found: CocoaUI will have no toolbar images])
@@ -1102,7 +1102,7 @@ PRINT_PLUGIN_INFO([mono2stereo],[mono2stereo DSP plugin],[test "x$HAVE_MONO2STER
 PRINT_PLUGIN_INFO([mp3],[mp3 plugin],[test "x$HAVE_MP3" = "xyes"])
 PRINT_PLUGIN_INFO([    libmad],[libmad backend for mp3 plugin],[test "x$HAVE_LIBMAD" = "xyes"])
 PRINT_PLUGIN_INFO([    libmpg123],[libmpg123 backend for mp3 plugin],[test "x$HAVE_LIBMPG123" = "xyes"])
-PRINT_PLUGIN_INFO([cocoaui],[CocoaUI (Criollo) user interface],[test "x$HAVE_COCOAUI" = "xyes"])
+PRINT_PLUGIN_INFO([cocoaui],[CocoaUI (ApeKitten) user interface],[test "x$HAVE_COCOAUI" = "xyes"])
 PRINT_PLUGIN_INFO([mpris],[MPRIS plugin],[test "x$HAVE_MPRIS" = "xyes"])
 PRINT_PLUGIN_INFO([musepack],[musepack player plugin],[test "x$HAVE_MUSEPACK" = "xyes"])
 PRINT_PLUGIN_INFO([notify],[notification-daemon support plugin],[test "x$HAVE_NOTIFY" = "xyes"])

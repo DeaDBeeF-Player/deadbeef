@@ -1,8 +1,8 @@
 if HAVE_COCOAUI
 
-# Linux build of the CocoaUI plugin on top of the Criollo AppKit/Foundation implementation (external/Criollo).
+# Linux build of the CocoaUI plugin on top of the ApeKitten AppKit/Foundation implementation (external/ApeKitten).
 
-criollo_path = $(top_srcdir)/external/Criollo
+apekitten_path = $(top_srcdir)/external/ApeKitten
 cocoaui_path = $(top_srcdir)/plugins/cocoaui
 
 EXTRA_DIST = \
@@ -12,9 +12,9 @@ EXTRA_DIST = \
 
 OBJC_RUNTIME_FLAGS = -fobjc-runtime=gnustep-2.0 -fobjc-arc -fblocks
 
-CRIOLLO_INCLUDES = \
-	-I$(criollo_path)/runtime \
-	-I$(criollo_path)/Criollo \
+APEKITTEN_INCLUDES = \
+	-I$(apekitten_path)/runtime \
+	-I$(apekitten_path)/ApeKitten \
 	-I/usr/local/include
 
 COCOAUI_INCLUDES = \
@@ -72,38 +72,38 @@ COCOAUI_INCLUDES = \
 	-I$(cocoaui_path)/Visualization/Vectorscope/Preferences \
 	-I$(cocoaui_path)/widgets
 
-# Criollo: Objective-C runtime, Foundation and AppKit on top of GTK4, as a convenience library
+# ApeKitten: Objective-C runtime, Foundation and AppKit on top of GTK4, as a convenience library
 
-noinst_LTLIBRARIES = libcriollo.la
+noinst_LTLIBRARIES = libapekitten.la
 
-libcriollo_la_SOURCES = \
-	../../external/Criollo/runtime/objc_runtime.c \
-	../../external/Criollo/runtime/objc_msgSend_aarch64.S \
-	../../external/Criollo/runtime/dispatch_glib_bridge.c \
-	../../external/Criollo/Criollo/Foundation/Foundation.m \
-	../../external/Criollo/Criollo/Foundation/NSCollections.m \
-	../../external/Criollo/Criollo/Foundation/NSServices.m \
-	../../external/Criollo/Criollo/Foundation/NSKeyedArchiver.m \
-	../../external/Criollo/Criollo/Foundation/NSFoundationNet.m \
-	../../external/Criollo/Criollo/Foundation/NSExtra.m \
-	../../external/Criollo/Criollo/Foundation/NSKeyValueObserving.m \
-	../../external/Criollo/Criollo/CoreGraphics/CoreGraphics.m \
-	../../external/Criollo/Criollo/Metal/Metal.m \
-	../../external/Criollo/Criollo/QuartzCore/QuartzCore.m \
-	../../external/Criollo/Criollo/MediaPlayer/MediaPlayer.m \
-	../../external/Criollo/Criollo/CoreImage/CoreImage.m \
-	../../external/Criollo/Criollo/UniformTypeIdentifiers/UniformTypeIdentifiers.m \
-	../../external/Criollo/Criollo/AppKit/NSGraphics.m \
-	../../external/Criollo/Criollo/AppKit/NSView.m \
-	../../external/Criollo/Criollo/AppKit/NSWidgets.m \
-	../../external/Criollo/Criollo/AppKit/NSAppKitCore.m \
-	../../external/Criollo/Criollo/AppKit/NSAppKitExtra.m \
-	../../external/Criollo/Criollo/AppKit/NSAppKitCompat.m \
-	../../external/Criollo/Criollo/AppKit/AppKit.m
+libapekitten_la_SOURCES = \
+	../../external/ApeKitten/runtime/objc_runtime.c \
+	../../external/ApeKitten/runtime/objc_msgSend_aarch64.S \
+	../../external/ApeKitten/runtime/dispatch_glib_bridge.c \
+	../../external/ApeKitten/ApeKitten/Foundation/Foundation.m \
+	../../external/ApeKitten/ApeKitten/Foundation/NSCollections.m \
+	../../external/ApeKitten/ApeKitten/Foundation/NSServices.m \
+	../../external/ApeKitten/ApeKitten/Foundation/NSKeyedArchiver.m \
+	../../external/ApeKitten/ApeKitten/Foundation/NSFoundationNet.m \
+	../../external/ApeKitten/ApeKitten/Foundation/NSExtra.m \
+	../../external/ApeKitten/ApeKitten/Foundation/NSKeyValueObserving.m \
+	../../external/ApeKitten/ApeKitten/CoreGraphics/CoreGraphics.m \
+	../../external/ApeKitten/ApeKitten/Metal/Metal.m \
+	../../external/ApeKitten/ApeKitten/QuartzCore/QuartzCore.m \
+	../../external/ApeKitten/ApeKitten/MediaPlayer/MediaPlayer.m \
+	../../external/ApeKitten/ApeKitten/CoreImage/CoreImage.m \
+	../../external/ApeKitten/ApeKitten/UniformTypeIdentifiers/UniformTypeIdentifiers.m \
+	../../external/ApeKitten/ApeKitten/AppKit/NSGraphics.m \
+	../../external/ApeKitten/ApeKitten/AppKit/NSView.m \
+	../../external/ApeKitten/ApeKitten/AppKit/NSWidgets.m \
+	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitCore.m \
+	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitExtra.m \
+	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitCompat.m \
+	../../external/ApeKitten/ApeKitten/AppKit/AppKit.m
 
-libcriollo_la_CFLAGS = $(CFLAGS) -fPIC $(CRIOLLO_INCLUDES) $(COCOAUI_CFLAGS)
-libcriollo_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) $(CRIOLLO_INCLUDES) $(COCOAUI_CFLAGS)
-libcriollo_la_CCASFLAGS = $(CCASFLAGS) -fPIC
+libapekitten_la_CFLAGS = $(CFLAGS) -fPIC $(APEKITTEN_INCLUDES) $(COCOAUI_CFLAGS)
+libapekitten_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) $(APEKITTEN_INCLUDES) $(COCOAUI_CFLAGS)
+libapekitten_la_CCASFLAGS = $(CCASFLAGS) -fPIC
 
 # The plugin
 
@@ -290,12 +290,12 @@ ddb_gui_CocoaUI_la_SOURCES = \
 	../../shared/vectorscope/vectorscope.c
 
 ddb_gui_CocoaUI_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
-ddb_gui_CocoaUI_la_LIBADD =libcriollo.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
-ddb_gui_CocoaUI_la_CFLAGS =$(CFLAGS) -fPIC -fblocks $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
-ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(CRIOLLO_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_CocoaUI_la_LIBADD =libapekitten.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
+ddb_gui_CocoaUI_la_CFLAGS =$(CFLAGS) -fPIC -fblocks $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
 
 # Images: the PDFs of images/ (templates for the macOS asset catalog) converted to PNGs at twice their size in
-# points, which is what Criollo's +[NSImage imageNamed:] looks for ("name@2x.png"). They are installed with the
+# points, which is what ApeKitten's +[NSImage imageNamed:] looks for ("name@2x.png"). They are installed with the
 # other pixmaps; the plugin adds that directory to the resource search path.
 # The folder is "images" in git: macOS does not care about the case, Linux does.
 

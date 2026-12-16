@@ -22,7 +22,7 @@
 [submodule "external/libresidfp"]
 	path = external/libresidfp
 	url = https://github.com/DeaDBeeF-Player/libresidfp.git
-[submodule "external/Criollo"]
-	path = external/Criollo
-	url = git@github.com:Oleksiy-Yakovenko/Criollo.git
+[submodule "external/ApeKitten"]
+	path = external/ApeKitten
+	url = git@github.com:DeaDBeeF-Player/ApeKitten.git
 	branch = main
