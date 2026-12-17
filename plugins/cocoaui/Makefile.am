@@ -1,14 +1,276 @@
-if HAVE_COCOAUI
-
 # Linux build of the CocoaUI plugin on top of the ApeKitten AppKit/Foundation implementation (external/ApeKitten).
 
-apekitten_path = $(top_srcdir)/external/ApeKitten
-cocoaui_path = $(top_srcdir)/plugins/cocoaui
+cocoaui_pdf_images = \
+	images/btnBrowseTemplate.pdf \
+	images/btnduplicateTemplate.pdf \
+	images/btnKeyboardTemplate.pdf \
+	images/btnnextTemplate.pdf \
+	images/btnpauseTemplate.pdf \
+	images/btnplayTemplate.pdf \
+	images/btnprevTemplate.pdf \
+	images/btnstopTemplate.pdf \
+	images/bufferingTemplate.pdf \
+	images/iconAppearanceTemplate.pdf \
+	images/iconDSPTemplate.pdf \
+	images/iconGUISettingsTemplate.pdf \
+	images/iconLibraryTemplate.pdf \
+	images/iconNetworkTemplate.pdf \
+	images/iconPlaybackTemplate.pdf \
+	images/iconPluginsTemplate.pdf \
+	images/iconSoundTemplate.pdf
+
+# EXTRA_DIST stays outside of the conditional: "make dist" must put these files into the tarball also when configured
+# without CocoaUI. The sources in the _SOURCES lists below are distributed either way, headers have to be listed here.
+cocoaui_headers = \
+	AppDelegate.h \
+	ConverterWindowController.h \
+	CoverManager.h \
+	DdbCocoaUI.h \
+	DdbTabStrip/DdbTabStrip.h \
+	DdbTabStrip/DdbTabStripViewController.h \
+	DesignMode/DesignModeDefs.h \
+	DesignMode/DesignModeDeps.h \
+	DesignMode/DesignModeEventHandler.h \
+	DesignMode/DesignModeState.h \
+	DesignMode/LayoutManager.h \
+	DesignMode/WidgetBase.h \
+	DesignMode/WidgetFactory.h \
+	DesignMode/WidgetMenuBuilder.h \
+	DesignMode/WidgetSerializer.h \
+	DesignMode/WidgetTopLevelView.h \
+	DesignMode/Widgets/AlbumArt/AlbumArtWidget.h \
+	DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.h \
+	DesignMode/Widgets/ChiptuneVoices/ChiptuneVoicesViewController.h \
+	DesignMode/Widgets/ChiptuneVoices/ChiptuneVoicesWidget.h \
+	DesignMode/Widgets/HolderWidget.h \
+	DesignMode/Widgets/Lyrics/LyricsViewController.h \
+	DesignMode/Widgets/Lyrics/LyricsWidget.h \
+	DesignMode/Widgets/PlaceholderWidget.h \
+	DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.h \
+	DesignMode/Widgets/PlaylistBrowserWidget.h \
+	DesignMode/Widgets/PlaylistWidget.h \
+	DesignMode/Widgets/PlaylistWithTabsWidget.h \
+	DesignMode/Widgets/PluginWidget.h \
+	DesignMode/Widgets/ScopeWidget.h \
+	DesignMode/Widgets/SelectionPropertiesWidget.h \
+	DesignMode/Widgets/SpectrogramWidget.h \
+	DesignMode/Widgets/SpectrumAnalyzerWidget.h \
+	DesignMode/Widgets/SplitterWidget.h \
+	DesignMode/Widgets/Tabs/RenameTabViewController.h \
+	DesignMode/Widgets/Tabs/TabsWidget.h \
+	DesignMode/Widgets/VectorscopeWidget.h \
+	EditColumnWindowController.h \
+	EqualizerWindowController.h \
+	GroupByCustomWindowController.h \
+	HelpWindowController.h \
+	KeyboardShortcuts/KeyboardShortcutConverter.h \
+	KeyboardShortcuts/KeyboardShortcutEditorViewController.h \
+	KeyboardShortcuts/KeyboardShortcutEditorWindowController.h \
+	KeyboardShortcuts/KeyboardShortcutManager+ViewController.h \
+	KeyboardShortcuts/KeyboardShortcutManager.h \
+	KeyboardShortcuts/KeyboardShortcutTextField.h \
+	KeyboardShortcuts/KeyboardShortcutViewItem.h \
+	KeyboardShortcuts/keyboard_shortcut_serializer.h \
+	KeyboardShortcuts/keyboard_shortcuts.h \
+	LogWindowController.h \
+	MainContentViewController.h \
+	MainWindow.h \
+	MainWindowController.h \
+	MediaLibrary/MediaLibraryItem.h \
+	MediaLibrary/MediaLibraryManager.h \
+	MediaLibrary/MediaLibraryOutlineView.h \
+	MediaLibrary/MediaLibraryOutlineViewController.h \
+	NowPlayable/NowPlayable.h \
+	Playlist/DdbListviewDelegate.h \
+	Playlist/DdbPlayItemPasteboardSerializer.h \
+	Playlist/PinnedGroupTitleView.h \
+	Playlist/PlaylistContentView.h \
+	Playlist/PlaylistDataModel.h \
+	Playlist/PlaylistDropHandler.h \
+	Playlist/PlaylistGroup.h \
+	Playlist/PlaylistHeaderView.h \
+	Playlist/PlaylistLocalDragDropHolder.h \
+	Playlist/PlaylistView.h \
+	Playlist/PlaylistViewController.h \
+	Playlist/SearchViewController.h \
+	Playlist/SearchWindowController.h \
+	Preferences/AppearancePreferencesViewController.h \
+	Preferences/DspPreferencesViewController.h \
+	Preferences/GuiPreferencesWindowController.h \
+	Preferences/MediaLibraryPreferencesViewController.h \
+	Preferences/NetworkPreferencesViewController.h \
+	Preferences/PlaybackPreferencesViewController.h \
+	Preferences/PluginsPreferencesViewController.h \
+	Preferences/PreferencesPluginEntry.h \
+	Preferences/PreferencesWindowController.h \
+	Preferences/SoundPreferencesViewController.h \
+	PropertySheetContentView.h \
+	PropertySheetViewController.h \
+	QuickLook/QuickLookViewController.h \
+	RelocateWindowController.h \
+	ReplayGainScannerController.h \
+	Scriptable/ScriptableErrorViewer.h \
+	Scriptable/ScriptableNodeEditorViewController.h \
+	Scriptable/ScriptableNodeEditorWindowController.h \
+	Scriptable/ScriptablePropertySheetDataSource.h \
+	Scriptable/ScriptableProtocols.h \
+	Scriptable/ScriptableSelectViewController.h \
+	Scriptable/ScriptableTableDataSource.h \
+	SplitViewMainWindow/MainWindowSidebarViewController.h \
+	SplitViewMainWindow/SidebarSplitViewController.h \
+	SplitViewMainWindow/SidebarSplitViewItem.h \
+	TrackProperties/AddField/AddNewFieldWindowController.h \
+	TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.h \
+	TrackProperties/EditSingleValue/EditSingleValueWindowController.h \
+	TrackProperties/TrackPropertiesListItem.h \
+	TrackProperties/TrackPropertiesListViewController.h \
+	TrackProperties/TrackPropertiesManager.h \
+	TrackProperties/TrackPropertiesMultipleFieldsTableData.h \
+	TrackProperties/TrackPropertiesNullFormatter.h \
+	TrackProperties/TrackPropertiesSingleLineFormatter.h \
+	TrackProperties/TrackPropertiesWindowController.h \
+	Undo/DdbUndoBuffer.h \
+	Undo/DdbUndoBufferRetainer.h \
+	Undo/NSUndoManager+DdbUndoBuffer.h \
+	Undo/UndoIntegration.h \
+	Utility/AlbumArtImageView.h \
+	Utility/BorderedTableRowView.h \
+	Utility/BrowseButton.h \
+	Utility/DdbShared.h \
+	Utility/DdbTableViewRightClickActivate.h \
+	Utility/DdbTitleFormattingHelpButton.h \
+	Utility/DeletePlaylistConfirmationController.h \
+	Utility/FlippedClipView.h \
+	Utility/NSImage+Additions.h \
+	Utility/NSMenu+ActionItems.h \
+	Utility/PlaylistContextMenu.h \
+	Utility/PluginActionMenuItem.h \
+	Utility/RenamePlaylistViewController.h \
+	Utility/SegmentedTabView.h \
+	Utility/TableViewWithReturnAction.h \
+	Utility/TrackContextMenu.h \
+	Utility/TrackPositionFormatter.h \
+	Utility/WeakRefWrapper.h \
+	Utility/Weakify.h \
+	Visualization/Scope/Models/ScopeSettings.h \
+	Visualization/Scope/Preferences/ScopePreferencesViewController.h \
+	Visualization/Scope/Preferences/ScopePreferencesWindowController.h \
+	Visualization/Scope/ScopeVisualizationViewController.h \
+	Visualization/Shared/MetalBufferLoop.h \
+	Visualization/Shared/MetalView.h \
+	Visualization/Shared/ScopeShaderTypes.h \
+	Visualization/Shared/ShaderRenderer.h \
+	Visualization/Shared/ShaderRendererTypes.h \
+	Visualization/Shared/SpectrogramShaderTypes.h \
+	Visualization/Shared/SpectrumShaderTypes.h \
+	Visualization/Shared/VectorscopeShaderTypes.h \
+	Visualization/Shared/VisualizationSettingsUtil.h \
+	Visualization/Shared/VisualizationViewController.h \
+	Visualization/Spectrogram/Models/SpectrogramSettings.h \
+	Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.h \
+	Visualization/Spectrogram/SpectrogramHistory.h \
+	Visualization/Spectrogram/SpectrogramLabelsView.h \
+	Visualization/Spectrogram/SpectrogramVisualizationViewController.h \
+	Visualization/SpectrumAnalyzer/Models/SpectrumAnalyzerSettings.h \
+	Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.h \
+	Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesWindowController.h \
+	Visualization/SpectrumAnalyzer/SpectrumAnalyzerLabelsView.h \
+	Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.h \
+	Visualization/Vectorscope/Models/VectorscopeSettings.h \
+	Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.h \
+	Visualization/Vectorscope/VectorscopeOverlayView.h \
+	Visualization/Vectorscope/VectorscopeRenderer.h \
+	Visualization/Vectorscope/VectorscopeVisualizationViewController.h \
+	cocoaui_api.h \
+	widgets/CustomToolbarItem.h \
+	widgets/DdbSeekBar.h \
+	widgets/DdbVolumeBar.h \
+	widgets/SeekbarOverlay.h
+
+apekitten_headers = \
+	../../external/ApeKitten/ApeKitten/AppKit/AppKit.h \
+	../../external/ApeKitten/ApeKitten/AppKit/CRCassowary.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSAlert.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitCompat.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSApplication.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSBezierPath.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSBox.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSButton.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSCell.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSColor.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSContainers.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSControl.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSControlsExtra.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSEvent.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSFont.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSGraphicsContext.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSImage.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSImageView.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSMenu.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSPanels.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSPasteboard.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSProgressIndicator.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSSlider.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSStackView.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSTableView.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSTextField.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSView.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSViewController.h \
+	../../external/ApeKitten/ApeKitten/AppKit/NSWindow.h \
+	../../external/ApeKitten/ApeKitten/AppKit/_CRAppKitInternal.h \
+	../../external/ApeKitten/ApeKitten/Cocoa/Cocoa.h \
+	../../external/ApeKitten/ApeKitten/CoreGraphics/CoreGraphics.h \
+	../../external/ApeKitten/ApeKitten/CoreImage/CIFilter.h \
+	../../external/ApeKitten/ApeKitten/CoreImage/CIFilterBuiltins.h \
+	../../external/ApeKitten/ApeKitten/Foundation/Foundation.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSArray.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSCharacterSet.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSData.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSDictionary.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSError.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSExtra.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSGeometry.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSIndexSet.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSKeyValueObserving.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSKeyedArchiver.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSNotification.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSNumber.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSObjCRuntime.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSObject.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSServices.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSString.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSTimer.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSURL.h \
+	../../external/ApeKitten/ApeKitten/Foundation/NSURLSession.h \
+	../../external/ApeKitten/ApeKitten/MediaPlayer/MediaPlayer.h \
+	../../external/ApeKitten/ApeKitten/Metal/Metal.h \
+	../../external/ApeKitten/ApeKitten/QuartzCore/CALayer.h \
+	../../external/ApeKitten/ApeKitten/QuartzCore/CAMetalLayer.h \
+	../../external/ApeKitten/ApeKitten/QuartzCore/CATextLayer.h \
+	../../external/ApeKitten/ApeKitten/QuartzCore/CATransaction.h \
+	../../external/ApeKitten/ApeKitten/QuartzCore/QuartzCore.h \
+	../../external/ApeKitten/ApeKitten/UniformTypeIdentifiers/UniformTypeIdentifiers.h \
+	../../external/ApeKitten/ApeKitten/simd/simd.h \
+	../../external/ApeKitten/runtime/objc/objc.h \
+	../../external/ApeKitten/runtime/objc/runtime.h
 
 EXTRA_DIST = \
 	deadbeef-Prefix.pch \
 	deadbeef-Info.plist \
-	help-cocoa.txt
+	help-cocoa.txt \
+	../../osx/Credits.rtf \
+	../../external/ApeKitten/LICENSE \
+	$(cocoaui_pdf_images) \
+	$(cocoaui_headers) \
+	$(apekitten_headers)
+
+# Built-in UI layouts (the file names have spaces, so the folder is distributed as a whole, like gtkui does)
+EXTRA_DIST += DesignMode/UILayouts
+
+if HAVE_COCOAUI
+
+apekitten_path = $(top_srcdir)/external/ApeKitten
+cocoaui_path = $(top_srcdir)/plugins/cocoaui
 
 OBJC_RUNTIME_FLAGS = -fobjc-runtime=gnustep-2.0 -fobjc-arc -fblocks
 
@@ -78,7 +340,6 @@ noinst_LTLIBRARIES = libapekitten.la
 
 libapekitten_la_SOURCES = \
 	../../external/ApeKitten/runtime/objc_runtime.c \
-	../../external/ApeKitten/runtime/objc_msgSend_aarch64.S \
 	../../external/ApeKitten/runtime/dispatch_glib_bridge.c \
 	../../external/ApeKitten/ApeKitten/Foundation/Foundation.m \
 	../../external/ApeKitten/ApeKitten/Foundation/NSCollections.m \
@@ -100,6 +361,13 @@ libapekitten_la_SOURCES = \
 	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitExtra.m \
 	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitCompat.m \
 	../../external/ApeKitten/ApeKitten/AppKit/AppKit.m
+
+# objc_msgSend for the target architecture (configure disables CocoaUI on the others); "make dist" takes both files
+if APEKITTEN_X86_64
+libapekitten_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_x86_64.S
+else
+libapekitten_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_aarch64.S
+endif
 
 libapekitten_la_CFLAGS = $(CFLAGS) -fPIC $(APEKITTEN_INCLUDES) $(COCOAUI_CFLAGS)
 libapekitten_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) $(APEKITTEN_INCLUDES) $(COCOAUI_CFLAGS)
@@ -299,25 +567,6 @@ ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include 
 # other pixmaps; the plugin adds that directory to the resource search path.
 # The folder is "images" in git: macOS does not care about the case, Linux does.
 
-cocoaui_pdf_images = \
-	images/btnBrowseTemplate.pdf \
-	images/btnduplicateTemplate.pdf \
-	images/btnKeyboardTemplate.pdf \
-	images/btnnextTemplate.pdf \
-	images/btnpauseTemplate.pdf \
-	images/btnplayTemplate.pdf \
-	images/btnprevTemplate.pdf \
-	images/btnstopTemplate.pdf \
-	images/bufferingTemplate.pdf \
-	images/iconAppearanceTemplate.pdf \
-	images/iconDSPTemplate.pdf \
-	images/iconGUISettingsTemplate.pdf \
-	images/iconLibraryTemplate.pdf \
-	images/iconNetworkTemplate.pdf \
-	images/iconPlaybackTemplate.pdf \
-	images/iconPluginsTemplate.pdf \
-	images/iconSoundTemplate.pdf
-
 cocoaui_png_images = \
 	btnBrowseTemplate@2x.png \
 	btnduplicateTemplate@2x.png \
@@ -337,8 +586,6 @@ cocoaui_png_images = \
 	iconPluginsTemplate@2x.png \
 	iconSoundTemplate@2x.png
 
-EXTRA_DIST += $(cocoaui_pdf_images)
-
 # The texts of the Help menu, which the app bundle holds on macOS: found through NSBundle resources, so the plugin
 # adds this directory to the resource search path too
 cocoauiresdir = $(pkgdatadir)/cocoaui
@@ -348,6 +595,26 @@ cocoauires_DATA = \
 	$(top_srcdir)/ChangeLog \
 	$(top_srcdir)/COPYING.GPLv2 \
 	$(top_srcdir)/COPYING.LGPLv2.1
+
+# Built-in UI layouts: Resources/UILayouts in the macOS app bundle, found through NSBundle resources, so they go next
+# to the Help texts in $(pkgdatadir)/cocoaui/UILayouts. gtkui's layouts are in $(libdir)/deadbeef/ui_layouts, no clash.
+# A loop, because automake's _DATA cannot take file names with spaces.
+cocoauilayoutsdir = $(cocoauiresdir)/UILayouts
+
+install-data-local:
+	$(MKDIR_P) "$(DESTDIR)$(cocoauilayoutsdir)" || exit 1; \
+	for f in $(cocoaui_path)/DesignMode/UILayouts/*.ddblayout; do \
+	  test -f "$$f" || continue; \
+	  echo " $(INSTALL_DATA) '$$f' '$(DESTDIR)$(cocoauilayoutsdir)'"; \
+	  $(INSTALL_DATA) "$$f" "$(DESTDIR)$(cocoauilayoutsdir)" || exit 1; \
+	done
+
+uninstall-local:
+	for f in $(cocoaui_path)/DesignMode/UILayouts/*.ddblayout; do \
+	  test -f "$$f" || continue; \
+	  echo " rm -f '$(DESTDIR)$(cocoauilayoutsdir)/$${f##*/}'"; \
+	  rm -f "$(DESTDIR)$(cocoauilayoutsdir)/$${f##*/}" || exit 1; \
+	done
 
 if HAVE_PDFTOCAIRO
 %@2x.png: $(cocoaui_path)/images/%.pdf

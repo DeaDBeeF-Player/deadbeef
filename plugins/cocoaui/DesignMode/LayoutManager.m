@@ -88,8 +88,13 @@ static LayoutManager *_sharedInstance;
 }
 
 - (instancetype)init {
-    return [self initWithBuiltInLayoutsDirectoryURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:kLayoutsFolderName isDirectory:YES]
-                            userLayoutsDirectoryURL:nil];
+    // Resources/UILayouts in the app bundle. On Linux the resource search path includes $(pkgdatadir)/cocoaui, where
+    // the layouts are installed; the bundle's own resource directory is the fallback.
+    NSURL *builtInURL = [NSBundle.mainBundle URLForResource:kLayoutsFolderName withExtension:nil];
+    if (builtInURL == nil) {
+        builtInURL = [NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:kLayoutsFolderName isDirectory:YES];
+    }
+    return [self initWithBuiltInLayoutsDirectoryURL:builtInURL userLayoutsDirectoryURL:nil];
 }
 
 - (NSArray<LayoutManagerEntry *> *)scanDirectory:(NSURL *)directoryURL {
