@@ -157,7 +157,6 @@ AC_ARG_ENABLE(sc68, [AS_HELP_STRING([--enable-sc68     ], [build sc68 Atari ST a
 AC_ARG_ENABLE(abstract_socket, [AS_HELP_STRING([--enable-abstract-socket      ], [use abstract UNIX socket for IPC (default: disabled)])], [enable_abstract_socket=$enableval], [enable_abstract_socket=no])
 AC_ARG_ENABLE(rgscanner, [AS_HELP_STRING([--disable-rgscanner], [build ReplayGain scanner plugin (default: enabled)])], [enable_rgscanner=$enableval], [enable_rgscanner=yes])
 AC_ARG_ENABLE(soundtouch,   [AS_HELP_STRING([--disable-soundtouch  ], [disable soundtouch plugin (default: enabled)])], [enable_soundtouch=$enableval], [enable_soundtouch=yes])
-AC_ARG_ENABLE(cocoaui, [AS_HELP_STRING([--enable-cocoaui], [same as --enable-cocoaui-gtk4 (default: disabled)])], [enable_cocoaui=$enableval], [enable_cocoaui=no])
 AC_ARG_ENABLE(cocoaui-gtk3, [AS_HELP_STRING([--enable-cocoaui-gtk3], [build the CocoaUI plugin on top of external/ApeKitten and GTK3, ddb_gui_cocoaui_GTK3 (default: disabled)])], [enable_cocoaui_gtk3=$enableval], [enable_cocoaui_gtk3=no])
 AC_ARG_ENABLE(cocoaui-gtk4, [AS_HELP_STRING([--enable-cocoaui-gtk4], [build the CocoaUI plugin on top of external/ApeKitten and GTK4, ddb_gui_cocoaui_GTK4 (default: disabled)])], [enable_cocoaui_gtk4=$enableval], [enable_cocoaui_gtk4=no])
 
@@ -762,10 +761,10 @@ AS_IF([test "${enable_gme}" != "no" -a "${HAVE_ZLIB}" = "yes"], [
 
 dnl cocoaui plugin (Linux, via external/ApeKitten)
 dnl One plugin per GTK version, ddb_gui_cocoaui_GTK3 and ddb_gui_cocoaui_GTK4: both can be built in one tree, but
-dnl only one can be loaded by a process (GTK3 and GTK4 cannot live together). --enable-cocoaui means GTK4.
+dnl only one can be loaded by a process (GTK3 and GTK4 cannot live together).
+dnl There is no plain --enable-cocoaui: name the GTK version.
 HAVE_COCOAUI_GTK3=no
 HAVE_COCOAUI_GTK4=no
-AS_IF([test "${enable_cocoaui}" = "yes"], [enable_cocoaui_gtk4=yes])
 AS_IF([test "${enable_cocoaui_gtk3}" = "yes"], [
     PKG_CHECK_MODULES(COCOAUI_GTK3, [gtk+-3.0 >= 3.24 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI_GTK3=yes, HAVE_COCOAUI_GTK3=no)
 ])

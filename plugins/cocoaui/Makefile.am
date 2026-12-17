@@ -337,7 +337,7 @@ COCOAUI_INCLUDES = \
 	-I$(cocoaui_path)/widgets
 
 # Two plugins, one per GTK version: ddb_gui_cocoaui_GTK3 (./configure --enable-cocoaui-gtk3) and ddb_gui_cocoaui_GTK4
-# (--enable-cocoaui-gtk4, also --enable-cocoaui). Both can be built in one tree (every target has its own flags, so
+# (--enable-cocoaui-gtk4). Both can be built in one tree (every target has its own flags, so
 # its own object files); a process can load only one of them, because GTK3 and GTK4 cannot live together.
 #
 # ApeKitten: Objective-C runtime, Foundation and AppKit on top of GTK3 or GTK4, as a convenience library per GTK
