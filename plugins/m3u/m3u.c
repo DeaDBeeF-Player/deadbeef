@@ -438,6 +438,7 @@ load_pls (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname, int *pab
             n = e-p;
             n = min (n, sizeof (length)-1);
             memcpy (length, p, n);
+            length[n] = 0;
             trace ("length%d=%s\n", idx, length);
         }
         else {

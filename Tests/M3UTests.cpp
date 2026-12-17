@@ -150,3 +150,18 @@ TEST_F(M3UTests, test_loadM3UFromBuffer_UnicodeBom_LoadsCorrectly) {
     deadbeef->plt_unref (plt);
 }
 
+TEST_F(M3UTests, test_loadPLS_ShorterLengthAfterLonger_LoadsCorrectDuration) {
+    char path[PATH_MAX];
+    snprintf (path, sizeof (path), "%s/TestData/Lengths.pls", dbplugindir);
+
+    DB_playlist_t *plugin = (DB_playlist_t *)m3u_load(deadbeef);
+    ddb_playlist_t *plt = deadbeef->plt_alloc("plt");
+
+    ddb_playItem_t *after = plugin->load(plt, NULL, path, NULL, NULL, NULL);
+
+    ASSERT_TRUE(after);
+    EXPECT_EQ(deadbeef->plt_get_item_count(plt, PL_MAIN), 2);
+    EXPECT_EQ(deadbeef->pl_get_item_duration(after), 87);
+
+    deadbeef->plt_unref (plt);
+}
