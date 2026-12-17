@@ -157,7 +157,9 @@ AC_ARG_ENABLE(sc68, [AS_HELP_STRING([--enable-sc68     ], [build sc68 Atari ST a
 AC_ARG_ENABLE(abstract_socket, [AS_HELP_STRING([--enable-abstract-socket      ], [use abstract UNIX socket for IPC (default: disabled)])], [enable_abstract_socket=$enableval], [enable_abstract_socket=no])
 AC_ARG_ENABLE(rgscanner, [AS_HELP_STRING([--disable-rgscanner], [build ReplayGain scanner plugin (default: enabled)])], [enable_rgscanner=$enableval], [enable_rgscanner=yes])
 AC_ARG_ENABLE(soundtouch,   [AS_HELP_STRING([--disable-soundtouch  ], [disable soundtouch plugin (default: enabled)])], [enable_soundtouch=$enableval], [enable_soundtouch=yes])
-AC_ARG_ENABLE(cocoaui, [AS_HELP_STRING([--enable-cocoaui], [build CocoaUI plugin on top of external/ApeKitten (default: disabled)])], [enable_cocoaui=$enableval], [enable_cocoaui=no])
+AC_ARG_ENABLE(cocoaui, [AS_HELP_STRING([--enable-cocoaui], [same as --enable-cocoaui-gtk4 (default: disabled)])], [enable_cocoaui=$enableval], [enable_cocoaui=no])
+AC_ARG_ENABLE(cocoaui-gtk3, [AS_HELP_STRING([--enable-cocoaui-gtk3], [build the CocoaUI plugin on top of external/ApeKitten and GTK3, ddb_gui_cocoaui_GTK3 (default: disabled)])], [enable_cocoaui_gtk3=$enableval], [enable_cocoaui_gtk3=no])
+AC_ARG_ENABLE(cocoaui-gtk4, [AS_HELP_STRING([--enable-cocoaui-gtk4], [build the CocoaUI plugin on top of external/ApeKitten and GTK4, ddb_gui_cocoaui_GTK4 (default: disabled)])], [enable_cocoaui_gtk4=$enableval], [enable_cocoaui_gtk4=no])
 
 AS_IF([test "${enable_staticlink}" != "no"], [
     AC_DEFINE_UNQUOTED([STATICLINK], [1], [Define if building static version])
@@ -759,14 +761,23 @@ AS_IF([test "${enable_gme}" != "no" -a "${HAVE_ZLIB}" = "yes"], [
 ])
 
 dnl cocoaui plugin (Linux, via external/ApeKitten)
-AS_IF([test "${enable_cocoaui}" = "yes"], [
-    PKG_CHECK_MODULES(COCOAUI, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI=yes, HAVE_COCOAUI=no)
-    AC_SUBST(COCOAUI_LIBS)
-    AC_SUBST(COCOAUI_CFLAGS)
+dnl One plugin per GTK version, ddb_gui_cocoaui_GTK3 and ddb_gui_cocoaui_GTK4: both can be built in one tree, but
+dnl only one can be loaded by a process (GTK3 and GTK4 cannot live together). --enable-cocoaui means GTK4.
+HAVE_COCOAUI_GTK3=no
+HAVE_COCOAUI_GTK4=no
+AS_IF([test "${enable_cocoaui}" = "yes"], [enable_cocoaui_gtk4=yes])
+AS_IF([test "${enable_cocoaui_gtk3}" = "yes"], [
+    PKG_CHECK_MODULES(COCOAUI_GTK3, [gtk+-3.0 >= 3.24 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI_GTK3=yes, HAVE_COCOAUI_GTK3=no)
+])
+AS_IF([test "${enable_cocoaui_gtk4}" = "yes"], [
+    PKG_CHECK_MODULES(COCOAUI_GTK4, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI_GTK4=yes, HAVE_COCOAUI_GTK4=no)
+])
+AS_IF([test "${enable_cocoaui_gtk3}" = "yes" -o "${enable_cocoaui_gtk4}" = "yes"], [
     dnl ApeKitten's objc_msgSend is written in assembly, one file per architecture
     AS_IF([test "x$APEKITTEN_ASM_AARCH64" != "xyes" -a "x$APEKITTEN_ASM_X86_64" != "xyes"], [
         AC_MSG_WARN([CocoaUI is not supported on $host (only aarch64 and x86_64 Linux), disabling])
-        HAVE_COCOAUI=no
+        HAVE_COCOAUI_GTK3=no
+        HAVE_COCOAUI_GTK4=no
     ])
     dnl The images of CocoaUI are PDFs; ApeKitten does not draw PDFs, so they are converted to PNGs
     AC_PATH_PROG([PDFTOCAIRO], [pdftocairo])
@@ -947,7 +958,9 @@ AM_CONDITIONAL(HAVE_LIBMAD, test "x$HAVE_LIBMAD" = "xyes")
 AM_CONDITIONAL(HAVE_LIBMPG123, test "x$HAVE_LIBMPG123" = "xyes")
 AM_CONDITIONAL(HAVE_LYRICS, test "x$HAVE_LYRICS" = "xyes")
 AM_CONDITIONAL(HAVE_MPRIS, test "x$HAVE_MPRIS" = "xyes")
-AM_CONDITIONAL(HAVE_COCOAUI, test "x$HAVE_COCOAUI" = "xyes")
+AM_CONDITIONAL(HAVE_COCOAUI, test "x$HAVE_COCOAUI_GTK3" = "xyes" -o "x$HAVE_COCOAUI_GTK4" = "xyes")
+AM_CONDITIONAL(HAVE_COCOAUI_GTK3, test "x$HAVE_COCOAUI_GTK3" = "xyes")
+AM_CONDITIONAL(HAVE_COCOAUI_GTK4, test "x$HAVE_COCOAUI_GTK4" = "xyes")
 AM_CONDITIONAL(HAVE_PDFTOCAIRO, test -n "$PDFTOCAIRO")
 AM_CONDITIONAL(HAVE_OSS, test "x$HAVE_OSS" = "xyes")
 AM_CONDITIONAL(HAVE_SUPEREQ, test "x$HAVE_SUPEREQ" = "xyes")
@@ -1113,7 +1126,8 @@ PRINT_PLUGIN_INFO([mono2stereo],[mono2stereo DSP plugin],[test "x$HAVE_MONO2STER
 PRINT_PLUGIN_INFO([mp3],[mp3 plugin],[test "x$HAVE_MP3" = "xyes"])
 PRINT_PLUGIN_INFO([    libmad],[libmad backend for mp3 plugin],[test "x$HAVE_LIBMAD" = "xyes"])
 PRINT_PLUGIN_INFO([    libmpg123],[libmpg123 backend for mp3 plugin],[test "x$HAVE_LIBMPG123" = "xyes"])
-PRINT_PLUGIN_INFO([cocoaui],[CocoaUI (ApeKitten) user interface],[test "x$HAVE_COCOAUI" = "xyes"])
+PRINT_PLUGIN_INFO([cocoaui-gtk3],[CocoaUI (ApeKitten) GTK3 user interface],[test "x$HAVE_COCOAUI_GTK3" = "xyes"])
+PRINT_PLUGIN_INFO([cocoaui-gtk4],[CocoaUI (ApeKitten) GTK4 user interface],[test "x$HAVE_COCOAUI_GTK4" = "xyes"])
 PRINT_PLUGIN_INFO([mpris],[MPRIS plugin],[test "x$HAVE_MPRIS" = "xyes"])
 PRINT_PLUGIN_INFO([musepack],[musepack player plugin],[test "x$HAVE_MUSEPACK" = "xyes"])
 PRINT_PLUGIN_INFO([notify],[notification-daemon support plugin],[test "x$HAVE_NOTIFY" = "xyes"])

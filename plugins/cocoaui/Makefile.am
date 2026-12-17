@@ -218,6 +218,8 @@ apekitten_headers = \
 	../../external/ApeKitten/ApeKitten/AppKit/NSViewController.h \
 	../../external/ApeKitten/ApeKitten/AppKit/NSWindow.h \
 	../../external/ApeKitten/ApeKitten/AppKit/_CRAppKitInternal.h \
+	../../external/ApeKitten/ApeKitten/AppKit/gtk/_cr_backend.h \
+	../../external/ApeKitten/ApeKitten/AppKit/gtk/_cr_gtk.h \
 	../../external/ApeKitten/ApeKitten/Cocoa/Cocoa.h \
 	../../external/ApeKitten/ApeKitten/CoreGraphics/CoreGraphics.h \
 	../../external/ApeKitten/ApeKitten/CoreImage/CIFilter.h \
@@ -334,11 +336,16 @@ COCOAUI_INCLUDES = \
 	-I$(cocoaui_path)/Visualization/Vectorscope/Preferences \
 	-I$(cocoaui_path)/widgets
 
-# ApeKitten: Objective-C runtime, Foundation and AppKit on top of GTK4, as a convenience library
+# Two plugins, one per GTK version: ddb_gui_cocoaui_GTK3 (./configure --enable-cocoaui-gtk3) and ddb_gui_cocoaui_GTK4
+# (--enable-cocoaui-gtk4, also --enable-cocoaui). Both can be built in one tree (every target has its own flags, so
+# its own object files); a process can load only one of them, because GTK3 and GTK4 cannot live together.
+#
+# ApeKitten: Objective-C runtime, Foundation and AppKit on top of GTK3 or GTK4, as a convenience library per GTK
+# version. The two libraries have the same sources, except for the files of AppKit/gtk3 or AppKit/gtk4 (the same
+# lists as in external/ApeKitten/Makefile). Both are named in _SOURCES below, so "make dist" takes the files of both
+# backends whatever configure chose.
 
-noinst_LTLIBRARIES = libapekitten.la
-
-libapekitten_la_SOURCES = \
+apekitten_common_sources = \
 	../../external/ApeKitten/runtime/objc_runtime.c \
 	../../external/ApeKitten/runtime/dispatch_glib_bridge.c \
 	../../external/ApeKitten/ApeKitten/Foundation/Foundation.m \
@@ -362,24 +369,53 @@ libapekitten_la_SOURCES = \
 	../../external/ApeKitten/ApeKitten/AppKit/NSAppKitCompat.m \
 	../../external/ApeKitten/ApeKitten/AppKit/AppKit.m
 
+# The files of one GTK backend: the same list as the "gtk3/*.m" or "gtk4/*.m" of external/ApeKitten/Makefile
+apekitten_gtk3_sources = \
+	../../external/ApeKitten/ApeKitten/AppKit/gtk3/CRViewWidget.m
+
+apekitten_gtk4_sources = \
+	../../external/ApeKitten/ApeKitten/AppKit/gtk4/CRViewWidget.m
+
+noinst_LTLIBRARIES =
+pkglib_LTLIBRARIES =
+
+if HAVE_COCOAUI_GTK3
+noinst_LTLIBRARIES += libapekitten-gtk3.la
+pkglib_LTLIBRARIES += ddb_gui_cocoaui_GTK3.la
+endif
+if HAVE_COCOAUI_GTK4
+noinst_LTLIBRARIES += libapekitten-gtk4.la
+pkglib_LTLIBRARIES += ddb_gui_cocoaui_GTK4.la
+endif
+
+libapekitten_gtk3_la_SOURCES = $(apekitten_common_sources) $(apekitten_gtk3_sources)
+libapekitten_gtk4_la_SOURCES = $(apekitten_common_sources) $(apekitten_gtk4_sources)
+
 # objc_msgSend for the target architecture (configure disables CocoaUI on the others); "make dist" takes both files
 if APEKITTEN_ASM_X86_64
-libapekitten_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_x86_64.S
+libapekitten_gtk3_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_x86_64.S
+libapekitten_gtk4_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_x86_64.S
 endif
 if APEKITTEN_ASM_AARCH64
-libapekitten_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_aarch64.S
+libapekitten_gtk3_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_aarch64.S
+libapekitten_gtk4_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_aarch64.S
 endif
 
-libapekitten_la_CFLAGS = $(CFLAGS) -fPIC $(APEKITTEN_INCLUDES) $(COCOAUI_CFLAGS)
-libapekitten_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) $(APEKITTEN_INCLUDES) $(COCOAUI_CFLAGS)
-libapekitten_la_CCASFLAGS = $(CCASFLAGS) -fPIC
+# -DCR_GTK selects the backend inside the shared sources (ApeKitten/AppKit/gtk/_cr_gtk.h), for the plugin too
+libapekitten_gtk3_la_CFLAGS = $(CFLAGS) -fPIC -DCR_GTK=3 $(APEKITTEN_INCLUDES) $(COCOAUI_GTK3_CFLAGS)
+libapekitten_gtk4_la_CFLAGS = $(CFLAGS) -fPIC -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_GTK4_CFLAGS)
+libapekitten_gtk3_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC -DCR_GTK=3 $(OBJC_RUNTIME_FLAGS) $(APEKITTEN_INCLUDES) $(COCOAUI_GTK3_CFLAGS)
+libapekitten_gtk4_la_OBJCFLAGS = $(OBJCFLAGS) -fPIC -DCR_GTK=4 $(OBJC_RUNTIME_FLAGS) $(APEKITTEN_INCLUDES) $(COCOAUI_GTK4_CFLAGS)
+libapekitten_gtk3_la_CCASFLAGS = $(CCASFLAGS) -fPIC
+libapekitten_gtk4_la_CCASFLAGS = $(CCASFLAGS) -fPIC
 
-# The plugin
+# The plugins
 
-# GUI plugins are discovered by the core by the "ddb_gui_<Name>" file name, with "ddb_gui_<Name>_load" entry point.
-pkglib_LTLIBRARIES = ddb_gui_CocoaUI.la
+# GUI plugins are discovered by the core by the "ddb_gui_<Name>" file name, with the "<file name without .so>_load"
+# entry point, so ddb_gui_cocoaui_GTK3.so needs "ddb_gui_cocoaui_GTK3_load". main.m names that function with the
+# COCOAUI_PLUGIN_LOAD macro, which each plugin defines for its own file name below.
 
-ddb_gui_CocoaUI_la_SOURCES = \
+cocoaui_sources = \
 	../../src/utf8.c \
 	main.m \
 	AppDelegate.m \
@@ -558,10 +594,17 @@ ddb_gui_CocoaUI_la_SOURCES = \
 	../../shared/undo/undomanager.c \
 	../../shared/vectorscope/vectorscope.c
 
-ddb_gui_CocoaUI_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
-ddb_gui_CocoaUI_la_LIBADD =libapekitten.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
-ddb_gui_CocoaUI_la_CFLAGS =$(CFLAGS) -fPIC -fblocks $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
-ddb_gui_CocoaUI_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK3_la_SOURCES = $(cocoaui_sources)
+ddb_gui_cocoaui_GTK3_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
+ddb_gui_cocoaui_GTK3_la_LIBADD =libapekitten-gtk3.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK3_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
+ddb_gui_cocoaui_GTK3_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=3 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK3_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=3 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
+
+ddb_gui_cocoaui_GTK4_la_SOURCES = $(cocoaui_sources)
+ddb_gui_cocoaui_GTK4_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
+ddb_gui_cocoaui_GTK4_la_LIBADD =libapekitten-gtk4.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK4_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
+ddb_gui_cocoaui_GTK4_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 
 # Images: the PDFs of images/ (templates for the macOS asset catalog) converted to PNGs at twice their size in
 # points, which is what ApeKitten's +[NSImage imageNamed:] looks for ("name@2x.png"). They are installed with the
