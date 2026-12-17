@@ -171,7 +171,12 @@ extern DB_functions_t *deadbeef;
     self.convertItem = [self addItemWithTitle:@"Convert" action:@selector(convertSelection) keyEquivalent:@""];
     self.convertItem.target = self;
 
-    self.showInFinderItem = [self addItemWithTitle:@"Show in Finder" action:@selector(showInFinder) keyEquivalent:@""];
+#if defined(__APPLE__)
+    NSString *showInFinderTitle = @"Show in Finder";
+#else
+    NSString *showInFinderTitle = @"Show in File Manager";
+#endif
+    self.showInFinderItem = [self addItemWithTitle:showInFinderTitle action:@selector(showInFinder) keyEquivalent:@""];
     self.showInFinderItem.target = self;
     self.deleteFromDiskItem = [self addItemWithTitle:@"Delete from Disk" action:@selector(deleteFromDisk) keyEquivalent:@""];
     self.deleteFromDiskItem.target = self;
