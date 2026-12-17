@@ -252,6 +252,7 @@
     [self.alignmentPopUpButton selectItemAtIndex:self.alignment];
     self.setColorButton.state = self.setTextColor;
     self.colorWell.enabled = self.setTextColor;
+    self.colorWell.color = self.textColor;
     NSColorPanel.sharedColorPanel.showsAlpha = YES;
 }
 
