@@ -2,7 +2,9 @@ dnl Process this file with autoconf to produce a configure script.
 
 dnl build_data/VERSION is a single DDB_VERSION=x.y.z line.
 dnl m4_include (rather than a shell command) makes autoconf track the file.
-AC_INIT([deadbeef], m4_bpatsubst(m4_chomp_all(m4_include([build_data/VERSION])), [^DDB_VERSION=]))
+dnl The macro keeps AC_INIT simple: intltool-update reads this file textually and breaks on parentheses there.
+m4_define([DDB_PACKAGE_VERSION], m4_bpatsubst(m4_chomp_all(m4_include([build_data/VERSION])), [^DDB_VERSION=]))
+AC_INIT([deadbeef], DDB_PACKAGE_VERSION)
 
 AC_CONFIG_HEADER(config.h)
 
@@ -759,6 +761,12 @@ AS_IF([test "${enable_cocoaui}" = "yes"], [
     PKG_CHECK_MODULES(COCOAUI, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI=yes, HAVE_COCOAUI=no)
     AC_SUBST(COCOAUI_LIBS)
     AC_SUBST(COCOAUI_CFLAGS)
+    dnl ApeKitten's objc_msgSend is written in assembly, one file per architecture
+    AS_CASE([$host_cpu],
+        [aarch64], [APEKITTEN_ARCH=aarch64],
+        [x86_64|amd64], [APEKITTEN_ARCH=x86_64],
+        [AC_MSG_WARN([CocoaUI is not supported on $host_cpu (only aarch64 and x86_64), disabling])
+         HAVE_COCOAUI=no])
     dnl The images of CocoaUI are PDFs; ApeKitten does not draw PDFs, so they are converted to PNGs
     AC_PATH_PROG([PDFTOCAIRO], [pdftocairo])
     AS_IF([test -z "$PDFTOCAIRO"], [
@@ -937,6 +945,7 @@ AM_CONDITIONAL(HAVE_LIBMPG123, test "x$HAVE_LIBMPG123" = "xyes")
 AM_CONDITIONAL(HAVE_LYRICS, test "x$HAVE_LYRICS" = "xyes")
 AM_CONDITIONAL(HAVE_MPRIS, test "x$HAVE_MPRIS" = "xyes")
 AM_CONDITIONAL(HAVE_COCOAUI, test "x$HAVE_COCOAUI" = "xyes")
+AM_CONDITIONAL(APEKITTEN_X86_64, test "x$APEKITTEN_ARCH" = "xx86_64")
 AM_CONDITIONAL(HAVE_PDFTOCAIRO, test -n "$PDFTOCAIRO")
 AM_CONDITIONAL(HAVE_OSS, test "x$HAVE_OSS" = "xyes")
 AM_CONDITIONAL(HAVE_SUPEREQ, test "x$HAVE_SUPEREQ" = "xyes")

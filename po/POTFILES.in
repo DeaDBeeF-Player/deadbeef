@@ -35,6 +35,7 @@ plugins/gtkui/prefwin/prefwinplayback.c
 plugins/gtkui/prefwin/prefwinplugins.c
 plugins/gtkui/prefwin/prefwinsound.c
 plugins/gtkui/progress.c
+plugins/gtkui/relocatedlg.c
 plugins/gtkui/rg.c
 plugins/gtkui/scriptable/gtkScriptable.c
 plugins/gtkui/scriptable/gtkScriptableListEditViewController.c
