@@ -85,14 +85,26 @@ cocoaui_get_api (void) {
     return DdbCocoaUI.sharedInstance;
 }
 
+#ifdef CR_GTK
+// The Linux build has one plugin per GTK version (see plugins/cocoaui/Makefile.am), with different ids and names,
+// like gtkui does: "cocoaui_gtk3" / "Cocoa UI (GTK3)". macOS has no CR_GTK and keeps "cocoaui" / "Cocoa UI".
+#    define COCOAUI_STRINGIFY_(x) #x
+#    define COCOAUI_STRINGIFY(x) COCOAUI_STRINGIFY_ (x)
+#    define COCOAUI_PLUGIN_ID "cocoaui_gtk" COCOAUI_STRINGIFY (CR_GTK)
+#    define COCOAUI_PLUGIN_NAME "Cocoa UI (GTK" COCOAUI_STRINGIFY (CR_GTK) ")"
+#else
+#    define COCOAUI_PLUGIN_ID "cocoaui"
+#    define COCOAUI_PLUGIN_NAME "Cocoa UI"
+#endif
+
 ddb_cocoaui_api_t plugin = {
     .gui.plugin.type = DB_PLUGIN_GUI,
     .gui.plugin.api_vmajor = DB_API_VERSION_MAJOR,
     .gui.plugin.api_vminor = DB_API_VERSION_MINOR,
     .gui.plugin.version_major = 1,
     .gui.plugin.version_minor = 0,
-    .gui.plugin.id = "cocoaui",
-    .gui.plugin.name = "Cocoa UI",
+    .gui.plugin.id = COCOAUI_PLUGIN_ID,
+    .gui.plugin.name = COCOAUI_PLUGIN_NAME,
     .gui.plugin.start = cocoaui_start,
     .gui.plugin.stop = cocoaui_stop,
     .gui.plugin.message = cocoaui_message,
@@ -106,8 +118,12 @@ DB_plugin_t *cocoaui_load (DB_functions_t *_deadbeef) {
 }
 
 #ifdef __linux__
-// The core finds GUI plugins by the "ddb_gui_<Name>.so" file name, and calls "ddb_gui_<Name>_load".
-DB_plugin_t *ddb_gui_CocoaUI_load (DB_functions_t *_deadbeef) {
+// The core finds GUI plugins by the "ddb_gui_<Name>.so" file name, and calls "ddb_gui_<Name>_load". The build passes
+// the name of the module, e.g. -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load for ddb_gui_cocoaui_GTK3.so.
+#ifndef COCOAUI_PLUGIN_LOAD
+#define COCOAUI_PLUGIN_LOAD ddb_gui_CocoaUI_load
+#endif
+DB_plugin_t *COCOAUI_PLUGIN_LOAD (DB_functions_t *_deadbeef) {
     return cocoaui_load (_deadbeef);
 }
 #endif
