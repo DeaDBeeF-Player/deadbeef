@@ -1,0 +1,9 @@
+[playlist]
+NumberOfEntries=2
+File1=chirp-1sec.mp3
+Title1=First
+Length1=245
+File2=tone1sec_id3v1.mp3
+Title2=Second
+Length2=87
+Version=2
