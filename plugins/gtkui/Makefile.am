@@ -186,7 +186,7 @@ uninstall-local:
 	@if test -n "$(GTKUI_INSTALL_UI_LAYOUTS)"; then \
 	  for f in $(srcdir)/ui_layouts/*.ddblayout; do \
 	    test -f "$$f" || continue; \
-	    echo " rm -f '$(DESTDIR)$(uilayoutsdir)/'`basename \"$$f\"`"; \
-	    rm -f "$(DESTDIR)$(uilayoutsdir)/"`basename "$$f"`; \
+	    echo " rm -f '$(DESTDIR)$(uilayoutsdir)/$${f##*/}'"; \
+	    rm -f "$(DESTDIR)$(uilayoutsdir)/$${f##*/}" || exit 1; \
 	  done; \
 	fi
