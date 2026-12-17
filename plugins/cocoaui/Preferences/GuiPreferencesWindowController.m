@@ -35,11 +35,25 @@ extern DB_functions_t *deadbeef;
 @property (weak) IBOutlet NSButton *deleteFromDiskEnableConfirmationDialogButton;
 @property (weak) IBOutlet NSButton *deleteFromDiskSkipDeletedTracksButton;
 
+// Only created if more than one GUI plugin is available
+@property (weak) NSPopUpButton *guiPluginPopupButton;
+@property (nonatomic) NSArray<NSString *> *guiPluginNames;
+
 @property (nonatomic, readwrite) NSView *appearancePaneContainerView;
 
 @end
 
 @implementation GuiPreferencesWindowController
+
+// Names of the installed ddb_gui_<name> plugins, as expected by the "gui_plugin" config variable.
+- (NSArray<NSString *> *)availableGuiPluginNames {
+    NSMutableArray<NSString *> *result = [NSMutableArray new];
+    const char **names = deadbeef->plug_get_gui_names ();
+    for (int i = 0; names && names[i]; i++) {
+        [result addObject:@(names[i])];
+    }
+    return result;
+}
 
 - (void)loadView {
     NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 275)];
@@ -155,6 +169,33 @@ extern DB_functions_t *deadbeef;
         [coversPopup.firstBaselineAnchor constraintEqualToAnchor:coversLabel.firstBaselineAnchor],
         [coversPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
     ]];
+
+    // The GUI plugin selector only makes sense if there's more than one GUI plugin to choose from.
+    self.guiPluginNames = [self availableGuiPluginNames];
+    if (self.guiPluginNames.count > 1) {
+        NSTextField *guiPluginLabel = [NSTextField labelWithString:@"GUI plugin:"];
+        guiPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        [guiPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+        NSPopUpButton *guiPluginPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+        guiPluginPopup.translatesAutoresizingMaskIntoConstraints = NO;
+        [guiPluginPopup addItemsWithTitles:self.guiPluginNames];
+        guiPluginPopup.target = self;
+        guiPluginPopup.action = @selector(guiPluginAction:);
+        guiPluginPopup.toolTip = @"Takes effect after restarting the player";
+        self.guiPluginPopupButton = guiPluginPopup;
+
+        [playerView addSubview:guiPluginLabel];
+        [playerView addSubview:guiPluginPopup];
+
+        [NSLayoutConstraint activateConstraints:@[
+            [guiPluginLabel.topAnchor constraintEqualToAnchor:coversLabel.bottomAnchor constant:10],
+            [guiPluginLabel.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+            [guiPluginPopup.leadingAnchor constraintEqualToAnchor:guiPluginLabel.trailingAnchor constant:8],
+            [guiPluginPopup.firstBaselineAnchor constraintEqualToAnchor:guiPluginLabel.firstBaselineAnchor],
+            [guiPluginPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
+        ]];
+    }
 
     NSTabViewItem *playerTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
     playerTab.label = @"Player";
@@ -281,6 +322,15 @@ extern DB_functions_t *deadbeef;
     }
     [self.showMedialibCoversPopupButton selectItemAtIndex:showMedialibCovers];
 
+    if (self.guiPluginPopupButton != nil) {
+        NSString *current = conf_get_nsstr ("gui_plugin", "GTK3");
+        NSUInteger index = [self.guiPluginNames indexOfObject:current];
+        if (index != NSNotFound) {
+            [self.guiPluginPopupButton selectItemAtIndex:index];
+        }
+        // else: the core falls back to the first available plugin, which is the first item
+    }
+
     // gui/misc -> playlist
     self.mmbDeletePlaylistButton.state = deadbeef->conf_get_int ("cocoaui.mmb_delete_playlist", 1) ? NSControlStateValueOn : NSControlStateValueOff;
     self.hideRemoveFromDiskButton.state = deadbeef->conf_get_int ("cocoaui.hide_remove_from_disk", 0) ? NSControlStateValueOn : NSControlStateValueOff;
@@ -330,6 +380,14 @@ extern DB_functions_t *deadbeef;
 - (IBAction)showMedialibCoversAction:(NSPopUpButton *)sender {
     deadbeef->conf_set_int ("cocoaui.show_medialib_covers", (int)sender.indexOfSelectedItem);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+
+- (IBAction)guiPluginAction:(NSPopUpButton *)sender {
+    NSInteger index = sender.indexOfSelectedItem;
+    if (index < 0 || index >= (NSInteger)self.guiPluginNames.count) {
+        return;
+    }
+    conf_set_nsstr ("gui_plugin", self.guiPluginNames[index]);
 }
 
 - (IBAction)mmbDeletePlaylistAction:(NSButton *)sender {
