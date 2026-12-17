@@ -371,6 +371,7 @@ apekitten_common_sources = \
 
 # The files of one GTK backend: the same list as the "gtk3/*.m" or "gtk4/*.m" of external/ApeKitten/Makefile
 apekitten_gtk3_sources = \
+	../../external/ApeKitten/ApeKitten/AppKit/gtk3/CRInput.m \
 	../../external/ApeKitten/ApeKitten/AppKit/gtk3/CRViewWidget.m
 
 apekitten_gtk4_sources = \
