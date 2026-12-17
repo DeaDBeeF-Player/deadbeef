@@ -363,9 +363,10 @@ libapekitten_la_SOURCES = \
 	../../external/ApeKitten/ApeKitten/AppKit/AppKit.m
 
 # objc_msgSend for the target architecture (configure disables CocoaUI on the others); "make dist" takes both files
-if APE_USE_X86_64_ASM
+if APEKITTEN_ASM_X86_64
 libapekitten_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_x86_64.S
-else
+endif
+if APEKITTEN_ASM_AARCH64
 libapekitten_la_SOURCES += ../../external/ApeKitten/runtime/objc_msgSend_aarch64.S
 endif
 
