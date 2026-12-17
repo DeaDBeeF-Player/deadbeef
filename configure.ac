@@ -64,7 +64,7 @@ case "$host" in
     LIB="static-deps/lib-x86-64"
     NASM_FLAGS="-f elf64 -D ARCH_X86_64 -DPIC"
     APE_USE_NASM=yes
-    APE_USE_X86_64_ASM=yes
+    APEKITTEN_ASM_X86_64=yes
     ;;
   powerpc-*-* )
     AC_DEFINE(ARCH_PPC_32, 1, [architecture is ppc32])
@@ -77,6 +77,7 @@ case "$host" in
   aarch64-*-* )
     AC_DEFINE(ARCH_AARCH64, 1, [architecture is aarch64])
     APE_USE_AARCH64_ASM=yes
+    APEKITTEN_ASM_AARCH64=yes
     LIB="static-deps/lib-aarch64"
     ;;
   *)
@@ -763,7 +764,7 @@ AS_IF([test "${enable_cocoaui}" = "yes"], [
     AC_SUBST(COCOAUI_LIBS)
     AC_SUBST(COCOAUI_CFLAGS)
     dnl ApeKitten's objc_msgSend is written in assembly, one file per architecture
-    AS_IF([test "x$APE_USE_AARCH64_ASM" != "xyes" -a "x$APE_USE_X86_64_ASM" != "xyes"], [
+    AS_IF([test "x$APEKITTEN_ASM_AARCH64" != "xyes" -a "x$APEKITTEN_ASM_X86_64" != "xyes"], [
         AC_MSG_WARN([CocoaUI is not supported on $host (only aarch64 and x86_64 Linux), disabling])
         HAVE_COCOAUI=no
     ])
@@ -911,7 +912,8 @@ PLUGINS_DIRS="plugins/liboggedit plugins/lastfm plugins/mp3 plugins/vorbis plugi
 
 AM_CONDITIONAL(APE_USE_NASM, test "x$APE_USE_NASM" = "xyes")
 AM_CONDITIONAL(APE_USE_AARCH64_ASM, test "x$APE_USE_AARCH64_ASM" = "xyes")
-AM_CONDITIONAL(APE_USE_X86_64_ASM, test "x$APE_USE_X86_64_ASM" = "xyes")
+AM_CONDITIONAL(APEKITTEN_ASM_X86_64, test "x$APEKITTEN_ASM_X86_64" = "xyes")
+AM_CONDITIONAL(APEKITTEN_ASM_AARCH64, test "x$APEKITTEN_ASM_AARCH64" = "xyes")
 AM_CONDITIONAL(HAVE_VORBIS, test "x$HAVE_VORBISPLUGIN" = "xyes")
 AM_CONDITIONAL(HAVE_OPUS, test "x$HAVE_OPUSPLUGIN" = "xyes")
 AM_CONDITIONAL(HAVE_OGG, test "x$HAVE_OGG" = "xyes")
