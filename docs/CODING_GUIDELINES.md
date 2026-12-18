@@ -77,6 +77,10 @@ within the target's build phases), not appended at the end.
   from the same sources with `-DCR_GTK=3|4`); a change in `plugins/cocoaui` must build for both. Changes in
   `external/ApeKitten` are made and tested in that repository first (`make test-all` there runs both backends, see its
   `docs/DEVELOPMENT.md`), and the submodule pointer is bumped in a separate commit.
+  The Linux CI builds (`scripts/static_build.sh`) build `ddb_gui_cocoaui_GTK3` from GTK 3.24 in `static-deps/gtk-3.24`
+  (`GTK3_324_CFLAGS`/`GTK3_324_LIBS`), never from system packages; without that directory the plugin is skipped. It
+  needs a clang that emits `objc_msgSend` for `-fobjc-runtime=gnustep-2.0` (18 is verified, Ubuntu 20.04's 10 and 12
+  are not: the build checks for that).
 - Unit tests are mostly GoogleTest (`TEST(SuiteName, case_name_expectation)`, e.g. `read_wrap_success`) in
   `Tests/*Tests.cpp`. They use the fake plugins `Tests/fakein.c`/`fakeout.c` and the bootstrap in `testbootstrap.c`.
   Add new test files to both `Tests.mk` and the Xcode `Tests` target.
