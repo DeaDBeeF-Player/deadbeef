@@ -73,6 +73,10 @@ within the target's build phases), not appended at the end.
   Objective-C, with no Swift and very little C++. A build that finishes in 1-2 seconds is normal, not a sign that it
   was skipped or is broken.
 - Linux unit tests: `make -f Tests.mk` (GoogleTest, output in `testbuild/`).
+- Linux build of cocoaui: `./configure --enable-cocoaui-gtk3` and/or `--enable-cocoaui-gtk4` (two separate plugins, built
+  from the same sources with `-DCR_GTK=3|4`); a change in `plugins/cocoaui` must build for both. Changes in
+  `external/ApeKitten` are made and tested in that repository first (`make test-all` there runs both backends, see its
+  `docs/DEVELOPMENT.md`), and the submodule pointer is bumped in a separate commit.
 - Unit tests are mostly GoogleTest (`TEST(SuiteName, case_name_expectation)`, e.g. `read_wrap_success`) in
   `Tests/*Tests.cpp`. They use the fake plugins `Tests/fakein.c`/`fakeout.c` and the bootstrap in `testbootstrap.c`.
   Add new test files to both `Tests.mk` and the Xcode `Tests` target.
