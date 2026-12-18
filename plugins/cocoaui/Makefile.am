@@ -615,29 +615,9 @@ ddb_gui_cocoaui_GTK4_la_LIBADD =libapekitten-gtk4.la ../../external/libmp4p.la $
 ddb_gui_cocoaui_GTK4_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 
-# Images: the PDFs of images/ (templates for the macOS asset catalog) converted to PNGs at twice their size in
-# points, which is what ApeKitten's +[NSImage imageNamed:] looks for ("name@2x.png"). They are installed with the
-# other pixmaps; the plugin adds that directory to the resource search path.
+# Images: the PDFs of images/ (templates for the macOS asset catalog) are installed with the other pixmaps; the plugin
+# adds that directory to the resource search path (see cocoauipdfimages_DATA below).
 # The folder is "images" in git: macOS does not care about the case, Linux does.
-
-cocoaui_png_images = \
-	btnBrowseTemplate@2x.png \
-	btnduplicateTemplate@2x.png \
-	btnKeyboardTemplate@2x.png \
-	btnnextTemplate@2x.png \
-	btnpauseTemplate@2x.png \
-	btnplayTemplate@2x.png \
-	btnprevTemplate@2x.png \
-	btnstopTemplate@2x.png \
-	bufferingTemplate@2x.png \
-	iconAppearanceTemplate@2x.png \
-	iconDSPTemplate@2x.png \
-	iconGUISettingsTemplate@2x.png \
-	iconLibraryTemplate@2x.png \
-	iconNetworkTemplate@2x.png \
-	iconPlaybackTemplate@2x.png \
-	iconPluginsTemplate@2x.png \
-	iconSoundTemplate@2x.png
 
 # The texts of the Help menu, which the app bundle holds on macOS: found through NSBundle resources, so the plugin
 # adds this directory to the resource search path too
@@ -669,18 +649,9 @@ uninstall-local:
 	  rm -f "$(DESTDIR)$(cocoauilayoutsdir)/$${f##*/}" || exit 1; \
 	done
 
-# The PDFs are installed next to the PNGs: +[NSImage imageNamed:] looks for "name.pdf" first and draws it from its
-# vectors at run time (ApeKitten/PDF); the PNGs above stay as the fallback until the conversion is removed.
+# The PDFs of images/ are installed as they are: +[NSImage imageNamed:] finds "name.pdf" in the pixmaps directory and
+# draws it from its vectors at run time (ApeKitten/PDF). Nothing is converted at build time.
 cocoauipdfimagesdir = $(pkgdatadir)/pixmaps
 cocoauipdfimages_DATA = $(cocoaui_pdf_images)
-
-if HAVE_PDFTOCAIRO
-%@2x.png: $(cocoaui_path)/images/%.pdf
-	$(AM_V_GEN)$(PDFTOCAIRO) -png -singlefile -transp -r 144 $< $*@2x
-
-cocoauiimagesdir = $(pkgdatadir)/pixmaps
-cocoauiimages_DATA = $(cocoaui_png_images)
-CLEANFILES = $(cocoaui_png_images)
-endif
 
 endif
