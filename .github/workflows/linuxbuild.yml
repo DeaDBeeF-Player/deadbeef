@@ -13,7 +13,14 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         apt-get -qq update
-        apt-get install -y -qq autopoint automake autoconf intltool libc6-dev nasm libglib2.0-bin perl wget zip bzip2 make libtool pkg-config fakeroot clang openssh-client rsync libglib2.0-dev-bin git
+        apt-get install -y -qq autopoint automake autoconf intltool libc6-dev nasm libglib2.0-bin perl wget zip bzip2 make libtool pkg-config fakeroot gnupg lsb-release software-properties-common ca-certificates openssh-client rsync libglib2.0-dev-bin git
+        # clang 18 is needed by CocoaUI (the apt clang of 20.04 emits objc_msg_lookup_sender, see scripts/static_build.sh)
+        wget -q https://apt.llvm.org/llvm.sh
+        chmod +x llvm.sh
+        ./llvm.sh 18
+        update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
+        update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
+        clang --version
     - name: Checkout for Linux
       uses: actions/checkout@v4
       with:
