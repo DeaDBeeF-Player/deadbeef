@@ -42,6 +42,11 @@ mkdir -p portable_out/build
 rm portable_out/build/$OUTNAME
 
 cd portable/$ARCH
+# CocoaUI (GTK3) is not built in every configuration, see static_build.sh
+COCOAUI_FILES=()
+if [ -f $PLUGDIR/ddb_gui_cocoaui_GTK3.so ]; then
+    COCOAUI_FILES=($PLUGDIR/ddb_gui_cocoaui_GTK3.so $SRCDIR/cocoaui)
+fi
 tar jcvf ../../portable_out/build/$OUTNAME\
     $SRCDIR/deadbeef\
     $SRCDIR/deadbeef.png\
@@ -55,6 +60,7 @@ tar jcvf ../../portable_out/build/$OUTNAME\
     $PLUGDIR/dca.so\
     $PLUGDIR/ddb_gui_GTK2.so\
     $PLUGDIR/ddb_gui_GTK3.so\
+    "${COCOAUI_FILES[@]}"\
     $PLUGDIR/ffap.so\
     $PLUGDIR/ffmpeg.so\
     $PLUGDIR/flac.so\

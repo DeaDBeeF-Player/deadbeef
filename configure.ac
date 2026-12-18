@@ -765,8 +765,21 @@ dnl only one can be loaded by a process (GTK3 and GTK4 cannot live together).
 dnl There is no plain --enable-cocoaui: name the GTK version.
 HAVE_COCOAUI_GTK3=no
 HAVE_COCOAUI_GTK4=no
+dnl GTK3: the static builds (scripts/static_build.sh) provide GTK3_324_CFLAGS/GTK3_324_LIBS, the GTK 3.24 of static-deps,
+dnl like GTK3_310_* for gtkui; otherwise the system's GTK 3.24 through pkg-config. Explicitly enabled, so a missing
+dnl dependency is an error: the CI builds would otherwise silently ship without the plugin.
 AS_IF([test "${enable_cocoaui_gtk3}" = "yes"], [
-    PKG_CHECK_MODULES(COCOAUI_GTK3, [gtk+-3.0 >= 3.24 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI_GTK3=yes, HAVE_COCOAUI_GTK3=no)
+    AS_IF([test -n "${GTK3_324_CFLAGS}" -a -n "${GTK3_324_LIBS}"], [
+        COCOAUI_GTK3_CFLAGS="${GTK3_324_CFLAGS}"
+        COCOAUI_GTK3_LIBS="${GTK3_324_LIBS}"
+        AC_SUBST(COCOAUI_GTK3_CFLAGS)
+        AC_SUBST(COCOAUI_GTK3_LIBS)
+        HAVE_COCOAUI_GTK3=yes
+    ], [
+        PKG_CHECK_MODULES(COCOAUI_GTK3, [gtk+-3.0 >= 3.24 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI_GTK3=yes, [
+            AC_MSG_ERROR([--enable-cocoaui-gtk3 needs GTK 3.24 or newer (libgtk-3-dev): $COCOAUI_GTK3_PKG_ERRORS])
+        ])
+    ])
 ])
 AS_IF([test "${enable_cocoaui_gtk4}" = "yes"], [
     PKG_CHECK_MODULES(COCOAUI_GTK4, [gtk4 cairo pango glib-2.0 gio-2.0], HAVE_COCOAUI_GTK4=yes, HAVE_COCOAUI_GTK4=no)

@@ -278,7 +278,6 @@ apekitten_path = $(top_srcdir)/external/ApeKitten
 cocoaui_path = $(top_srcdir)/plugins/cocoaui
 
 OBJC_RUNTIME_FLAGS = -fobjc-runtime=gnustep-2.0 -fobjc-arc -fblocks
-
 APEKITTEN_INCLUDES = \
 	-I$(apekitten_path)/runtime \
 	-I$(apekitten_path)/ApeKitten \
@@ -339,6 +338,10 @@ COCOAUI_INCLUDES = \
 	-I$(cocoaui_path)/Visualization/Vectorscope/Preferences \
 	-I$(cocoaui_path)/widgets
 
+# The prefix header is passed as "-include<file>" (joined, clang accepts both forms) on purpose: the CI builds use
+# external/apbuild/apgcc as the compiler, which doesn't know that "-include" takes an argument and would take a
+# separate "<file>" for a source file.
+#
 # Two plugins, one per GTK version: ddb_gui_cocoaui_GTK3 (./configure --enable-cocoaui-gtk3) and ddb_gui_cocoaui_GTK4
 # (--enable-cocoaui-gtk4). Both can be built in one tree (every target has its own flags, so
 # its own object files); a process can load only one of them, because GTK3 and GTK4 cannot live together.
@@ -607,13 +610,13 @@ ddb_gui_cocoaui_GTK3_la_SOURCES = $(cocoaui_sources)
 ddb_gui_cocoaui_GTK3_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
 ddb_gui_cocoaui_GTK3_la_LIBADD =libapekitten-gtk3.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK3_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lz -lpthread -lm
 ddb_gui_cocoaui_GTK3_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=3 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
-ddb_gui_cocoaui_GTK3_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=3 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK3_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=3 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load -include$(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
 
 ddb_gui_cocoaui_GTK4_la_SOURCES = $(cocoaui_sources)
 ddb_gui_cocoaui_GTK4_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
 ddb_gui_cocoaui_GTK4_la_LIBADD =libapekitten-gtk4.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK4_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lz -lpthread -lm
 ddb_gui_cocoaui_GTK4_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
-ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include$(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 
 # Images: the PDFs of images/ (templates for the macOS asset catalog) are installed with the other pixmaps; the plugin
 # adds that directory to the resource search path (see cocoauipdfimages_DATA below).

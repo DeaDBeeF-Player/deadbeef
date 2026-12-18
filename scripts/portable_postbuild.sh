@@ -91,6 +91,20 @@ else
     echo ./plugins/gtkui/.libs/ddb_gui_GTK3.so not found
 fi
 
+# CocoaUI on GTK3 (ApeKitten): linked dynamically against the GTK >= 3.24 of the user's system, the portable build keeps
+# working with gtkui when it can't be loaded. Its resources are found relative to the pixmaps directory: the PDF images in
+# pixmaps/, the rest in cocoaui/ (see plugins/cocoaui/Makefile.am: cocoauipdfimages_DATA, cocoauires_DATA).
+if [ -f ./plugins/cocoaui/.libs/ddb_gui_cocoaui_GTK3.so ]; then
+    cp ./plugins/cocoaui/.libs/ddb_gui_cocoaui_GTK3.so $PLUGDIR/ || exit 1
+    cp ./plugins/cocoaui/images/*.pdf $PIXMAPDIR/ || exit 1
+    COCOAUIDIR=$OUTDIR/cocoaui
+    mkdir -p $COCOAUIDIR/UILayouts
+    cp ./plugins/cocoaui/help-cocoa.txt ./osx/Credits.rtf ./ChangeLog ./COPYING.GPLv2 ./COPYING.LGPLv2.1 $COCOAUIDIR/ || exit 1
+    cp ./plugins/cocoaui/DesignMode/UILayouts/*.ddblayout $COCOAUIDIR/UILayouts/ || exit 1
+else
+    echo ./plugins/cocoaui/.libs/ddb_gui_cocoaui_GTK3.so not found
+fi
+
 cp ./external/ddb_output_pw/.libs/ddb_out_pw.so $PLUGDIR/
 cp ./external/ddb_dsp_libretro/.libs/ddb_dsp_libretro.so $PLUGDIR/
 
