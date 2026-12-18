@@ -175,6 +175,7 @@ extern DB_functions_t *deadbeef;
     if (self.guiPluginNames.count > 1) {
         NSTextField *guiPluginLabel = [NSTextField labelWithString:@"GUI plugin:"];
         guiPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        guiPluginLabel.alignment = NSTextAlignmentRight;
         [guiPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
         NSPopUpButton *guiPluginPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
@@ -190,8 +191,10 @@ extern DB_functions_t *deadbeef;
 
         [NSLayoutConstraint activateConstraints:@[
             [guiPluginLabel.topAnchor constraintEqualToAnchor:coversLabel.bottomAnchor constant:10],
-            [guiPluginLabel.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-            [guiPluginPopup.leadingAnchor constraintEqualToAnchor:guiPluginLabel.trailingAnchor constant:8],
+            // Same column as the "Show album art" row above: the label is right aligned, the popup lines up.
+            [guiPluginLabel.leadingAnchor constraintEqualToAnchor:coversLabel.leadingAnchor],
+            [guiPluginLabel.trailingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor],
+            [guiPluginPopup.leadingAnchor constraintEqualToAnchor:coversPopup.leadingAnchor],
             [guiPluginPopup.firstBaselineAnchor constraintEqualToAnchor:guiPluginLabel.firstBaselineAnchor],
             [guiPluginPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
         ]];
