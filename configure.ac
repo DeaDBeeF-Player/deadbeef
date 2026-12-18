@@ -778,11 +778,6 @@ AS_IF([test "${enable_cocoaui_gtk3}" = "yes" -o "${enable_cocoaui_gtk4}" = "yes"
         HAVE_COCOAUI_GTK3=no
         HAVE_COCOAUI_GTK4=no
     ])
-    dnl The images of CocoaUI are PDFs; ApeKitten does not draw PDFs, so they are converted to PNGs
-    AC_PATH_PROG([PDFTOCAIRO], [pdftocairo])
-    AS_IF([test -z "$PDFTOCAIRO"], [
-        AC_MSG_WARN([pdftocairo (poppler-utils) not found: CocoaUI will have no toolbar images])
-    ])
 ])
 
 dnl mpris plugin
@@ -960,7 +955,6 @@ AM_CONDITIONAL(HAVE_MPRIS, test "x$HAVE_MPRIS" = "xyes")
 AM_CONDITIONAL(HAVE_COCOAUI, test "x$HAVE_COCOAUI_GTK3" = "xyes" -o "x$HAVE_COCOAUI_GTK4" = "xyes")
 AM_CONDITIONAL(HAVE_COCOAUI_GTK3, test "x$HAVE_COCOAUI_GTK3" = "xyes")
 AM_CONDITIONAL(HAVE_COCOAUI_GTK4, test "x$HAVE_COCOAUI_GTK4" = "xyes")
-AM_CONDITIONAL(HAVE_PDFTOCAIRO, test -n "$PDFTOCAIRO")
 AM_CONDITIONAL(HAVE_OSS, test "x$HAVE_OSS" = "xyes")
 AM_CONDITIONAL(HAVE_SUPEREQ, test "x$HAVE_SUPEREQ" = "xyes")
 AM_CONDITIONAL(HAVE_NOTIFY, test "x$HAVE_NOTIFY" = "xyes")
