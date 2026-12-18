@@ -246,6 +246,9 @@ apekitten_headers = \
 	../../external/ApeKitten/ApeKitten/Foundation/NSURLSession.h \
 	../../external/ApeKitten/ApeKitten/MediaPlayer/MediaPlayer.h \
 	../../external/ApeKitten/ApeKitten/Metal/Metal.h \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon.h \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon_cg.h \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon_internal.h \
 	../../external/ApeKitten/ApeKitten/QuartzCore/CALayer.h \
 	../../external/ApeKitten/ApeKitten/QuartzCore/CAMetalLayer.h \
 	../../external/ApeKitten/ApeKitten/QuartzCore/CATextLayer.h \
@@ -356,6 +359,10 @@ apekitten_common_sources = \
 	../../external/ApeKitten/ApeKitten/Foundation/NSExtra.m \
 	../../external/ApeKitten/ApeKitten/Foundation/NSKeyValueObserving.m \
 	../../external/ApeKitten/ApeKitten/CoreGraphics/CoreGraphics.m \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon.c \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon_content.c \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon_flate.c \
+	../../external/ApeKitten/ApeKitten/PDF/pdficon_cg.m \
 	../../external/ApeKitten/ApeKitten/Metal/Metal.m \
 	../../external/ApeKitten/ApeKitten/QuartzCore/QuartzCore.m \
 	../../external/ApeKitten/ApeKitten/MediaPlayer/MediaPlayer.m \
@@ -598,13 +605,13 @@ cocoaui_sources = \
 
 ddb_gui_cocoaui_GTK3_la_SOURCES = $(cocoaui_sources)
 ddb_gui_cocoaui_GTK3_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
-ddb_gui_cocoaui_GTK3_la_LIBADD =libapekitten-gtk3.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK3_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
+ddb_gui_cocoaui_GTK3_la_LIBADD =libapekitten-gtk3.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK3_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lz -lpthread -lm
 ddb_gui_cocoaui_GTK3_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=3 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
 ddb_gui_cocoaui_GTK3_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=3 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
 
 ddb_gui_cocoaui_GTK4_la_SOURCES = $(cocoaui_sources)
 ddb_gui_cocoaui_GTK4_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
-ddb_gui_cocoaui_GTK4_la_LIBADD =libapekitten-gtk4.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK4_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lpthread -lm
+ddb_gui_cocoaui_GTK4_la_LIBADD =libapekitten-gtk4.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK4_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lz -lpthread -lm
 ddb_gui_cocoaui_GTK4_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include $(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 
@@ -661,6 +668,11 @@ uninstall-local:
 	  echo " rm -f '$(DESTDIR)$(cocoauilayoutsdir)/$${f##*/}'"; \
 	  rm -f "$(DESTDIR)$(cocoauilayoutsdir)/$${f##*/}" || exit 1; \
 	done
+
+# The PDFs are installed next to the PNGs: +[NSImage imageNamed:] looks for "name.pdf" first and draws it from its
+# vectors at run time (ApeKitten/PDF); the PNGs above stay as the fallback until the conversion is removed.
+cocoauipdfimagesdir = $(pkgdatadir)/pixmaps
+cocoauipdfimages_DATA = $(cocoaui_pdf_images)
 
 if HAVE_PDFTOCAIRO
 %@2x.png: $(cocoaui_path)/images/%.pdf
