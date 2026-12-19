@@ -16,7 +16,7 @@ if build['pipewire']
     # pw_time_print.c is not part of the plugin
     shared_library('ddb_out_pw',
         files(run_command(glob_cmd, meson.current_source_dir(), 'ddb_output_pw/*.c',
-            '--exclude', 'ddb_output_pw/pw_time_print.c', check: true).stdout().splitlines()),
+            '--exclude=ddb_output_pw/pw_time_print.c', check: true).stdout().splitlines()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
         c_args: '-DPW_ENABLE_DEPRECATED',
@@ -46,11 +46,11 @@ foreach ver : cocoaui_versions
     # swift_interop.c is for Swift programs only. objc_msgSend is in assembly, one file per architecture.
     sources = files(run_command(glob_cmd, meson.current_source_dir(),
         'ApeKitten/runtime/*.c',
-        'ApeKitten/runtime/objc_msgSend_' + cpu + '.S',
+        '--add=ApeKitten/runtime/objc_msgSend_' + cpu + '.S',
         'ApeKitten/ApeKitten/**/*.c',
         'ApeKitten/ApeKitten/**/*.m',
-        '--exclude', 'ApeKitten/runtime/swift_interop.c',
-        '--exclude', 'ApeKitten/ApeKitten/AppKit/gtk' + other + '/',
+        '--exclude=ApeKitten/runtime/swift_interop.c',
+        '--exclude=ApeKitten/ApeKitten/AppKit/gtk' + other + '/',
         check: true).stdout().splitlines())
     apekitten_inc = include_directories('ApeKitten/runtime', 'ApeKitten/ApeKitten')
     gtk_args = ['-DCR_GTK=' + ver]

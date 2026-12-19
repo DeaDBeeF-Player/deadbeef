@@ -15,13 +15,13 @@ if build['vorbis']
     artwork_args += '-DUSE_OGG=1'
     artwork_deps += deps['vorbis']
 else
-    artwork_exclude += ['--exclude', 'artwork_ogg.c']
+    artwork_exclude += '--exclude=artwork_ogg.c'
 endif
 if build['opus']
     artwork_args += '-DUSE_OPUS=1'
     artwork_deps += deps['opus']
 else
-    artwork_exclude += ['--exclude', 'artwork_opus.c']
+    artwork_exclude += '--exclude=artwork_opus.c'
 endif
 # libogg after the libraries which need it (static archives)
 if build['vorbis']
@@ -34,7 +34,7 @@ if build['artwork_network']
     artwork_deps += deps['jansson']
 else
     foreach file : ['albumartorg.c', 'escape.c', 'musicbrainz.c', 'wos.c']
-        artwork_exclude += ['--exclude', file]
+        artwork_exclude += '--exclude=' + file
     endforeach
 endif
 

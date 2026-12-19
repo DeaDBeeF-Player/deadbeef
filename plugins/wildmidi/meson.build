@@ -4,7 +4,7 @@ endif
 
 # src/wildmidi.c is the command line player
 shared_library('wildmidi',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'src/*.c', '--exclude', 'src/wildmidi.c',
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'src/*.c', '--exclude=src/wildmidi.c',
         check: true).stdout().splitlines()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('include'), ddb_inc],

@@ -10,12 +10,12 @@ gme_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.
     gme_path / 'gme/higan/**/*.cpp',
     gme_path / 'vgmplay/VGMPlay/*.c',
     gme_path / 'vgmplay/VGMPlay/chips/*.c',
-    '--exclude', '*/higan/processor/spc700/disassembler.cpp',
-    '--exclude', '*/higan/smp/memory.cpp',
-    '--exclude', '*/higan/smp/timing.cpp',
-    '--exclude', '*/VGMPlay/VGMPlayUI.c',
-    '--exclude', '*/VGMPlay/vgm2pcm.c',
-    '--exclude', '*/VGMPlay/chips/opl.c',
+    '--exclude=*/higan/processor/spc700/disassembler.cpp',
+    '--exclude=*/higan/smp/memory.cpp',
+    '--exclude=*/higan/smp/timing.cpp',
+    '--exclude=*/VGMPlay/VGMPlayUI.c',
+    '--exclude=*/VGMPlay/vgm2pcm.c',
+    '--exclude=*/VGMPlay/chips/opl.c',
     check: true).stdout().splitlines())
 
 gme_args = ['-DGME_VERSION_055']

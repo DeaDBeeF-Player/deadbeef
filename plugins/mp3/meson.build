@@ -10,7 +10,7 @@ foreach backend : ['mad', 'mpg123']
         mp3_args += '-DUSE_LIB@0@=1'.format(backend.to_upper())
         mp3_deps += deps[backend]
     else
-        mp3_exclude += ['--exclude', 'mp3_@0@.c'.format(backend)]
+        mp3_exclude += '--exclude=mp3_@0@.c'.format(backend)
     endif
 endforeach
 

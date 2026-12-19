@@ -3,7 +3,7 @@ if not build['ffap']
 endif
 
 # ffap_apple_intrin.c is for macOS. asm.S and int_neon.S are not used, x86inc.asm is %included.
-ffap_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude', 'ffap_apple_intrin.c',
+ffap_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=ffap_apple_intrin.c',
     check: true).stdout().splitlines())
 
 ffap_nasm_args = []

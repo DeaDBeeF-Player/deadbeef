@@ -9,7 +9,7 @@ endif
 cocoaui_inc_dirs = []
 foreach base : ['.', '../../shared']
     cocoaui_inc_dirs += base
-    foreach header : run_command(glob_cmd, meson.current_source_dir() / base, '**/*.h', '--exclude', 'windows/',
+    foreach header : run_command(glob_cmd, meson.current_source_dir() / base, '**/*.h', '--exclude=windows/',
             check: true).stdout().splitlines()
         parts = header.split('/')
         dir = base

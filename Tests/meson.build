@@ -17,17 +17,17 @@ endif
 
 test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '*.c',
-    'gtest-runner.cpp',
+    '--add=gtest-runner.cpp',
     '*Tests.cpp',
-    '../external/googletest/googletest/src/gtest-all.cc',
+    '--add=../external/googletest/googletest/src/gtest-all.cc',
     '../external/mp4p/src/*.c',
     '../external/wcwidth/*.c',
-    '../plugins/gtkui/layoutmanager.c',
+    '--add=../plugins/gtkui/layoutmanager.c',
     '../plugins/m3u/*.c',
     '../plugins/mp3/*.c',
     '../plugins/nullout/*.c',
     '../plugins/shellexec/*.c',
-    '../plugins/sid/sldb.c',
+    '--add=../plugins/sid/sldb.c',
     '../plugins/vfs_curl/*.c',
     '../plugins/vfs_zip/*.c',
     '../shared/**/*.c',
@@ -36,9 +36,9 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '../src/md5/*.c',
     '../src/scriptable/*.c',
     '../src/undo/*.c',
-    '--exclude', '../shared/scope/', # no test uses it
-    '--exclude', '../shared/windows/',
-    '--exclude', '../src/main.c',
+    '--exclude=../shared/scope/', # no test uses it
+    '--exclude=../shared/windows/',
+    '--exclude=../src/main.c',
     check: true).stdout().splitlines())
 
 test_inc = include_directories(

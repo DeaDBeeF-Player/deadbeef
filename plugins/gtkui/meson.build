@@ -9,9 +9,9 @@ foreach ver : gtk_versions
     name = 'ddb_gui_GTK' + ver
 
     # gtkui-gresources.c is generated here, but an in-tree autotools build leaves one in the source folder too
-    exclude = ['--exclude', 'gtkui-gresources.c']
+    exclude = ['--exclude=gtkui-gresources.c']
     if ver == '2'
-        exclude += ['--exclude', 'deadbeefapp.c'] # GtkApplication
+        exclude += '--exclude=deadbeefapp.c' # GtkApplication
     endif
     sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', exclude,
         check: true).stdout().splitlines())

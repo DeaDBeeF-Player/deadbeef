@@ -18,8 +18,8 @@ sid_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.
     residfp / 'resample/*.cpp',
     residfp / 'residfp/*.cpp',
     # unit tests and a benchmark of the upstream projects
-    '--exclude', '*/test/*',
-    '--exclude', '*/resample/test.cpp',
+    '--exclude=*/test/*',
+    '--exclude=*/resample/test.cpp',
     check: true).stdout().splitlines())
 
 sid_cpp_args = [

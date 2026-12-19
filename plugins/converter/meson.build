@@ -15,8 +15,8 @@ foreach ver : gtk_versions
     name = 'converter_gtk' + ver
     # callbacks.c is empty Glade output, autotools never built it
     shared_library(name,
-        files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude', 'converter.c',
-            '--exclude', 'callbacks.c', check: true).stdout().splitlines()),
+        files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=converter.c',
+            '--exclude=callbacks.c', check: true).stdout().splitlines()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
         dependencies: [plugin_export[name], deps['gtk' + ver]],

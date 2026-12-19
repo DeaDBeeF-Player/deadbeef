@@ -6,7 +6,7 @@ endif
 foreach ver : gtk_versions
     name = 'lyrics_gtk' + ver
     # support.c is only for the GTK2 version
-    exclude = ver == '3' ? ['--exclude', 'support.c'] : []
+    exclude = ver == '3' ? ['--exclude=support.c'] : []
     shared_library(name,
         files(run_command(glob_cmd, meson.current_source_dir(), '*.c', exclude,
             check: true).stdout().splitlines()),
