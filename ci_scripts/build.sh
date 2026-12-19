@@ -33,21 +33,20 @@ case "$BUILD_OS_NAME" in
             esac
         fi
 #        echo "building for i686"
-#        ARCH=i686 ./scripts/static_build.sh
+#        ARCH=i686 ./scripts/static_build_meson.sh
 #        ARCH=i686 ./scripts/portable_package_static.sh
         if [[ "$HOST_ARCH" != "$BUILD_ARCH" && "$BUILD_ARCH" == "x86_64" ]]; then
             export STRIP="x86_64-linux-gnu-strip"
         fi
         echo "Building for $BUILD_ARCH"
-        ARCH=$BUILD_ARCH ./scripts/static_build.sh $@
+        ARCH=$BUILD_ARCH ./scripts/static_build_meson.sh $@
         ARCH=$BUILD_ARCH ./scripts/portable_package_static.sh $@
         if ! $DEBUG; then
             echo "Making deb package"
             ARCH=$BUILD_ARCH ./tools/packages/debian.sh
             echo "Making arch package"
             ARCH=$BUILD_ARCH ./tools/packages/arch.sh
-            echo "Running make dist"
-            make dist
+            # TODO(meson migration 2.3): the source tarball (was "make dist")
         fi
     ;;
     osx)
