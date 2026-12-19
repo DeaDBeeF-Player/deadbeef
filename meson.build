@@ -186,6 +186,13 @@ subdir('external')
 subdir('shared')
 subdir('src')
 
+# Every plugins/<name> with a meson.build. liboggedit goes first: other plugins link it.
+subdir('plugins/liboggedit')
+foreach file : run_command(glob_cmd, meson.project_source_root(), 'plugins/*/meson.build',
+        '--exclude', 'plugins/liboggedit/meson.build', check: true).stdout().splitlines()
+    subdir(fs.parent(file))
+endforeach
+
 #### Summary
 
 summary({
