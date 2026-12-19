@@ -1,0 +1,33 @@
+# How every plugin is declared (the autotools -module -avoid-version -export-symbols-regex):
+# no "lib" prefix, no version (SONAME = file name), installed to $libdir/deadbeef, only <file name>_load exported.
+#
+#   shared_library('mp3', sources,
+#       kwargs: plugin_kwargs,
+#       c_args: ['-std=c99'],
+#       dependencies: [plugin_export['mp3'], deps['mad'], deps['m']])
+#
+# plugin_export['<file name>'] adds the linker version script; every plugin needs it in its dependencies.
+
+plugin_kwargs = {
+    'name_prefix': '',
+    'name_suffix': 'so',
+    'install': true,
+    'install_dir': ddb_plugindir,
+}
+
+# File names of all plugins (without ".so")
+plugin_names = [
+    'aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'converter_gtk2', 'converter_gtk3', 'coreaudio',
+    'dca', 'ddb_dsp_libretro', 'ddb_dumb', 'ddb_gui_GTK2', 'ddb_gui_GTK3', 'ddb_gui_cocoaui_GTK3',
+    'ddb_gui_cocoaui_GTK4', 'ddb_mono2stereo', 'ddb_out_pw', 'ddb_shn', 'ddb_soundtouch', 'dsp_libsrc', 'ffap',
+    'ffmpeg', 'flac', 'gme', 'hotkeys', 'in_sc68', 'lastfm', 'lyrics_gtk2', 'lyrics_gtk3', 'm3u', 'medialib', 'mms',
+    'mp3', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser_gtk2', 'pltbrowser_gtk3', 'psf',
+    'pulse', 'rg_scanner', 'shellexec', 'shellexecui_gtk2', 'shellexecui_gtk3', 'sid', 'sndfile', 'supereq', 'tta',
+    'vfs_curl', 'vfs_zip', 'vorbis', 'vtx', 'wavpack', 'wildmidi', 'wma',
+]
+
+plugin_export = {}
+foreach name : plugin_names
+    map = configure_file(input: 'plugin.map.in', output: name + '.map', configuration: {'NAME': name})
+    plugin_export += {name: declare_dependency(link_args: '-Wl,--version-script=' + meson.current_build_dir() / name + '.map')}
+endforeach

@@ -1,0 +1,4 @@
+{
+    global: @NAME@_load;
+    local: *;
+};

@@ -1,0 +1,82 @@
+# One option per --enable-*/--disable-* switch of the former configure.ac.
+# "auto" features are built when their dependencies are found, "enabled" ones fail when they are not.
+
+option('nls', type: 'boolean', value: true, description: 'Localization (gettext)')
+option('staticlink', type: 'boolean', value: false,
+    description: 'Link with static-deps (no pkg-config); CFLAGS/LDFLAGS must point there, see meson/deps')
+option('static_deps', type: 'string', value: '',
+    description: 'With staticlink: the static-deps folder of the target arch (default: static-deps/lib-<arch>)')
+option('portable', type: 'combo', choices: ['false', 'true', 'full'], value: 'false',
+    description: 'Portable build (needs staticlink); "full" also keeps the configuration in the application folder')
+option('abstract_socket', type: 'boolean', value: false, description: 'Use an abstract UNIX socket for IPC')
+
+# User interfaces
+option('gtk2', type: 'feature', description: 'GTK2 version of the gtkui plugin')
+option('gtk3', type: 'feature', description: 'GTK3 version of the gtkui plugin')
+option('cocoaui_gtk3', type: 'feature', value: 'disabled', description: 'CocoaUI plugin on ApeKitten and GTK3')
+option('cocoaui_gtk4', type: 'feature', value: 'disabled', description: 'CocoaUI plugin on ApeKitten and GTK4')
+
+# Outputs
+option('alsa', type: 'feature', description: 'ALSA output')
+option('coreaudio', type: 'feature', description: 'CoreAudio output')
+option('nullout', type: 'feature', description: 'NULL output')
+option('oss', type: 'feature', description: 'OSS output')
+option('pipewire', type: 'feature', description: 'PipeWire output')
+option('pulse', type: 'feature', description: 'PulseAudio output')
+
+# Decoders
+option('aac', type: 'feature', description: 'AAC decoder (FAAD2)')
+option('adplug', type: 'feature', description: 'AdPlug (OPL2/OPL3) player')
+option('alac', type: 'feature', description: 'ALAC decoder')
+option('cdda', type: 'feature', description: 'CD audio')
+option('cdda_paranoia', type: 'feature', description: 'CD audio error correction during ripping (libcdparanoia)')
+option('dca', type: 'feature', description: 'DTS decoder (libdca)')
+option('dumb', type: 'feature', description: 'DUMB module player')
+option('ffap', type: 'feature', description: 'Monkey\'s Audio decoder (nasm on x86)')
+option('ffmpeg', type: 'feature', description: 'FFmpeg decoder')
+option('flac', type: 'feature', description: 'FLAC decoder')
+option('gme', type: 'feature', description: 'Game Music Emu')
+option('mp3', type: 'feature', description: 'MP3 decoder')
+option('libmad', type: 'feature', description: 'libmad backend of the mp3 plugin')
+option('libmpg123', type: 'feature', description: 'libmpg123 backend of the mp3 plugin')
+option('musepack', type: 'feature', description: 'Musepack decoder')
+option('opus', type: 'feature', description: 'Ogg Opus decoder')
+option('psf', type: 'feature', description: 'PSF player (Audio Overload SDK)')
+option('sc68', type: 'feature', description: 'sc68 Atari ST and Amiga player')
+option('shn', type: 'feature', description: 'Shorten decoder')
+option('sid', type: 'feature', description: 'C64 SID player (libsidplayfp)')
+option('sndfile', type: 'feature', description: 'PCM decoder (libsndfile)')
+option('tta', type: 'feature', description: 'TTA decoder')
+option('vorbis', type: 'feature', description: 'Ogg Vorbis decoder')
+option('vtx', type: 'feature', description: 'VTX player (libayemu)')
+option('wavpack', type: 'feature', description: 'WavPack decoder')
+option('wildmidi', type: 'feature', description: 'WildMidi player')
+option('wma', type: 'feature', description: 'WMA decoder')
+
+# VFS and playlists
+option('m3u', type: 'feature', description: 'M3U and PLS playlists')
+option('mms', type: 'feature', description: 'MMS streaming')
+option('vfs_curl', type: 'feature', description: 'HTTP/FTP streaming (libcurl)')
+option('vfs_zip', type: 'feature', description: 'ZIP archives')
+
+# DSP
+option('libretro', type: 'feature', description: 'Libretro resampler')
+option('mono2stereo', type: 'feature', description: 'Mono to stereo DSP')
+option('soundtouch', type: 'feature', description: 'SoundTouch time stretching and pitch shifting')
+option('src', type: 'feature', description: 'Sample rate conversion (libsamplerate)')
+option('supereq', type: 'feature', description: 'SuperEQ equalizer')
+
+# Other
+option('artwork', type: 'feature', description: 'Album art')
+option('artwork_network', type: 'feature', description: 'Album art downloading (needs vfs_curl)')
+option('converter', type: 'feature', description: 'File converter')
+option('hotkeys', type: 'feature', description: 'Local and global hotkeys')
+option('lfm', type: 'feature', description: 'Last.fm / Libre.fm scrobbler')
+option('lyrics', type: 'feature', description: 'Lyrics viewer')
+option('medialib', type: 'feature', description: 'Media library')
+option('mpris', type: 'feature', description: 'MPRIS')
+option('notify', type: 'feature', description: 'Desktop notifications')
+option('pltbrowser', type: 'feature', description: 'Playlist browser')
+option('rgscanner', type: 'feature', description: 'ReplayGain scanner')
+option('shellexec', type: 'feature', description: 'Shell commands')
+option('shellexecui', type: 'feature', description: 'GTK user interface of shellexec')
