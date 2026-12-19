@@ -4,7 +4,8 @@
 build = {}
 missing = '@0@: "@1@" is missing'
 
-# Plugins with no other conditions than their dependencies (deps: names in deps, option: default is the name)
+# Plugins with no other conditions than their dependencies (deps: names in deps, option: default is the name,
+# submodule: a file under external/ which is there when the submodule with the plugin is checked out)
 simple_table = {
     'aac': {'deps': ['faad']},
     'adplug': {},
@@ -21,7 +22,7 @@ simple_table = {
     'gtkui': {'option': 'gtk2', 'deps': ['gtk2', 'jansson']},
     'hotkeys': {},
     'lastfm': {'option': 'lfm', 'deps': ['curl']},
-    'libretro': {},
+    'libretro': {'submodule': 'ddb_dsp_libretro/libretro.cpp'},
     'm3u': {},
     'medialib': {'deps': ['jansson']},
     'mms': {},
@@ -32,7 +33,7 @@ simple_table = {
     'nullout': {},
     'opus': {'deps': ['opus', 'ogg']},
     'oss': {},
-    'pipewire': {'deps': ['pipewire']},
+    'pipewire': {'deps': ['pipewire'], 'submodule': 'ddb_output_pw/pw.c'},
     'psf': {'deps': ['zlib']},
     'pulse': {'deps': ['pulse']},
     'rgscanner': {},
@@ -58,6 +59,11 @@ foreach name, entry : simple_table
     foreach dep : entry.get('deps', [])
         feature = feature.require(deps[dep].found(), error_message: missing.format(name, dep))
     endforeach
+    if entry.has_key('submodule')
+        file = 'external' / entry['submodule']
+        feature = feature.require(fs.is_file(meson.project_source_root() / file),
+            error_message: missing.format(name, 'the ' + fs.parent(file) + ' submodule'))
+    endif
     if name == 'oss'
         feature = feature.require(cc.has_header('sys/soundcard.h'),
             error_message: missing.format(name, 'sys/soundcard.h'))

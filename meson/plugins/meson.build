@@ -27,7 +27,7 @@ plugin_names = [
 ]
 
 # The C++ library of a plugin in static builds (NOCPPLIB of autotools): there C++ is compiled and linked with apgcc,
-# which doesn't add it. Every C++ plugin needs this in its dependencies.
+# which doesn't add it. Every C++ plugin which had NOCPPLIB needs this in its dependencies (all but ddb_dsp_libretro).
 plugin_cpp_dep = declare_dependency(
     link_args: staticlink and host_machine.system() == 'linux' ? ['-lstdc++'] : [])
 

@@ -10,6 +10,32 @@ mp4p_lib = static_library('mp4p',
 
 mp4p_dep = declare_dependency(link_with: mp4p_lib, include_directories: mp4p_inc)
 
+# The plugins in the ddb_output_pw and ddb_dsp_libretro submodules. Their own build files are not used (the meson.build
+# of ddb_output_pw is a separate project).
+if build['pipewire']
+    # pw_time_print.c is not part of the plugin
+    shared_library('ddb_out_pw',
+        files(run_command(glob_cmd, meson.current_source_dir(), 'ddb_output_pw/*.c',
+            '--exclude', 'ddb_output_pw/pw_time_print.c', check: true).stdout().splitlines()),
+        kwargs: plugin_kwargs,
+        include_directories: ddb_inc,
+        c_args: '-DPW_ENABLE_DEPRECATED',
+        dependencies: [plugin_export['ddb_out_pw'], deps['pipewire']],
+        override_options: ['c_std=c99'])
+endif
+
+if build['libretro']
+    # No plugin_cpp_dep: autotools did not give this plugin a NOCPPLIB, static builds don't link it to libstdc++
+    shared_library('ddb_dsp_libretro',
+        files(run_command(glob_cmd, meson.current_source_dir(), 'ddb_dsp_libretro/*.cpp',
+            check: true).stdout().splitlines()),
+        kwargs: plugin_kwargs,
+        include_directories: ddb_inc,
+        cpp_args: is_x86 and cxx.has_argument('-msse3') ? ['-msse3'] : [],
+        dependencies: plugin_export['ddb_dsp_libretro'],
+        override_options: ['cpp_std=c++11'])
+endif
+
 # ApeKitten (Objective-C runtime, Foundation and AppKit on top of GTK3 or GTK4), used by the CocoaUI plugins: a dynamic
 # library per GTK version, libapekitten-gtk<version>.so, in apekitten_deps['<version>']. The submodule's Makefile is not
 # used. The two libraries differ in the files of AppKit/gtk3 or AppKit/gtk4, and -DCR_GTK selects the backend inside
