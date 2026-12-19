@@ -227,6 +227,10 @@ if staticlink and host_machine.system() == 'linux'
         static_deps / 'lib', ddb_bindir, ddb_libdir, '2.17')
 endif
 
+#### Source tarball
+
+meson.add_dist_script(python3, meson.project_source_root() / 'meson' / 'dist.py')
+
 #### Tests
 
 subdir('Tests')

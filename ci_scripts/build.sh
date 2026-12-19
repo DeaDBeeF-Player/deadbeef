@@ -46,7 +46,23 @@ case "$BUILD_OS_NAME" in
             ARCH=$BUILD_ARCH ./tools/packages/debian.sh
             echo "Making arch package"
             ARCH=$BUILD_ARCH ./tools/packages/arch.sh
-            # TODO(meson migration 2.3): the source tarball (was "make dist")
+            echo "Making source tarball"
+            # The content of HEAD and of the checked out submodules, but for what meson/dist.py removes.
+            # --no-tests: the check of meson dist would build everything a second time, the workflows run the tests
+            # by themselves.
+            # --allow-dirty: build_data/BUILD_NUMBER was overwritten above.
+            DIST_BUILD=${BUILD_DIR:-build/static-$BUILD_ARCH}
+            (
+                if [ -n "$CI" ]; then
+                    # The checkout of a CI container can be owned by another user, which git refuses to read
+                    export XDG_CONFIG_HOME="$(mktemp -d)"
+                    trap 'rm -rf "$XDG_CONFIG_HOME"' EXIT
+                    mkdir "$XDG_CONFIG_HOME/git"
+                    printf '[safe]\n\tdirectory = *\n' > "$XDG_CONFIG_HOME/git/config"
+                fi
+                meson dist -C "$DIST_BUILD" --formats bztar --no-tests --allow-dirty
+            )
+            cp "$DIST_BUILD/meson-dist/deadbeef-$VERSION.tar.bz2" .
         fi
     ;;
     osx)
