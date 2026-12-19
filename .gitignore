@@ -13,7 +13,7 @@ test
 shots
 bin/*
 obj/*
-windows-cross/
+/windows-cross/
 deadbeef-windows-deps/
 deadbeef.desktop
 .vimrc

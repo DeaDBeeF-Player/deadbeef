@@ -5,6 +5,7 @@
 
 tests_feature = get_option('tests').require(fs.is_file('../external/googletest/googletest/src/gtest-all.cc'),
     error_message: 'tests: the external/googletest submodule is missing')
+tests_feature = tests_feature.require(not is_windows, error_message: 'tests are not ported to Windows')
 test_deps = []
 foreach name : ['mad', 'mpg123', 'curl', 'zip', 'zlib', 'jansson', 'dispatch']
     tests_feature = tests_feature.require(deps[name].found(), error_message: 'tests: "@0@" is missing'.format(name))

@@ -34,6 +34,8 @@ cp -v ChangeLog help.txt COPYING.GPLv2 COPYING.LGPLv2.1 about.txt translators.tx
 
 # Translations
 for i in po/*.gmo ; do
+	# Meson builds install the translations themselves, there are no .gmo files then
+	[ -e "$i" ] || continue
 	base=`basename $i .gmo`
 	mkdir -pv "$1/locale/$base/LC_MESSAGES"
 	cp -v "$i" "$1/locale/$base/LC_MESSAGES/deadbeef.mo"
@@ -70,6 +72,9 @@ cp -v "$WINDOWS_CROSS_SYSROOT"/bin/libssl*.dll "$WINDOWS_CROSS_SYSROOT"/bin/libc
 # Clean up
 rm -fv "$1"/plugins/*.lib
 rm -fv "$1"/*.lib
+# installed by Meson, not part of the application: import libraries and the plugin API headers
+rm -fv "$1"/plugins/*.dll.a
+rm -rf "$1/include"
 
 # gtk2 theme
 mkdir -pv "$1/lib/gtk-2.0/2.10.0/engines"

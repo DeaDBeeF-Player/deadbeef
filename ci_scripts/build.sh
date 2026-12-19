@@ -85,7 +85,6 @@ case "$BUILD_OS_NAME" in
         # The Windows build is cross-compiled on Linux, using llvm-mingw (clang), MSYS2 packages for the
         # dependencies, and wine to run the installer compiler.
         LLVM_MINGW_VERSION="20261202"
-        PREMAKE_VERSION="5.0.0-beta2"
         DEPS_URL="https://github.com/kuba160/deadbeef-windows-deps.git"
         # Inno Setup installed in wine, see .github/workflows/windowsbuild.yml
         ISCC="${ISCC:-C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe}"
@@ -109,19 +108,6 @@ case "$BUILD_OS_NAME" in
         mkdir -p "$WINDOWS_CROSS_DIR/llvm-mingw"
         tar xf "$WINDOWS_CROSS_DIR/llvm-mingw.tar.xz" -C "$WINDOWS_CROSS_DIR/llvm-mingw" --strip-components=1
 
-        echo "Getting premake..."
-        if [ "$HOST_ARCH" = "x86_64" ]; then
-            wget -q "https://github.com/premake/premake-core/releases/download/v$PREMAKE_VERSION/premake-$PREMAKE_VERSION-linux.tar.gz" -O "$WINDOWS_CROSS_DIR/premake.tar.gz"
-            tar xf "$WINDOWS_CROSS_DIR/premake.tar.gz" -C "$WINDOWS_CROSS_DIR" ./premake5
-        else
-            # no prebuilt binary for this architecture
-            wget -q "https://github.com/premake/premake-core/releases/download/v$PREMAKE_VERSION/premake-$PREMAKE_VERSION-src.zip" -O "$WINDOWS_CROSS_DIR/premake-src.zip"
-            unzip -q -o "$WINDOWS_CROSS_DIR/premake-src.zip" -d "$WINDOWS_CROSS_DIR/premake-src"
-            (cd "$WINDOWS_CROSS_DIR"/premake-src/premake-*/ && make -f Bootstrap.mak linux)
-            cp "$WINDOWS_CROSS_DIR"/premake-src/premake-*/bin/release/premake5 "$WINDOWS_CROSS_DIR/premake5"
-        fi
-        PREMAKE="$WINDOWS_CROSS_DIR/premake5"
-
         echo "Extracting MSYS2 packages..."
         python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
             libzip dlfcn jansson gtk3 gtk2 mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile opus \
@@ -133,10 +119,7 @@ case "$BUILD_OS_NAME" in
         git clone "$DEPS_URL"
 
         echo "Building for x86_64"
-        "$PREMAKE" --os=windows --standard gmake2
-        make -j"$(nproc)" verbose=1 config=release_windows CC="$CC" CXX="$CXX" AR="$AR"
-        "$PREMAKE" --os=windows --standard --debug-console gmake2
-        make -j"$(nproc)" verbose=1 config=debug_windows CC="$CC" CXX="$CXX" AR="$AR"
+        ci_scripts/windows_build.sh
         cp -r deadbeef-windows-deps/Windows-10 bin/debug/share/themes/Windows-10
         cp -r deadbeef-windows-deps/Windows-10 bin/release/share/themes/Windows-10
         cp -r deadbeef-windows-deps/Windows-10-Icons bin/debug/share/icons/Windows-10-Icons

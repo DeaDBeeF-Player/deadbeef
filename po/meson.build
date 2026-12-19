@@ -15,6 +15,7 @@ if nls
     i18n = import('i18n')
     i18n.gettext('deadbeef',
         preset: 'glib',
+        install_dir: ddb_localedir,
         # keywords and format flags which the preset lacks
         args: [
             '--keyword=Q_',

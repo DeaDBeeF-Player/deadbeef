@@ -109,6 +109,10 @@ read_gzfile (const char *fname, char **buffer, int *size) {
             // This is as insecure as mkstemp, but (hopefully) won't be bugged by static analyzers
             snprintf (tmpnm, sizeof (tmpnm), "%s/ddbgme%03d.vgz", tmp, idx);
             fd = open (tmpnm, O_RDWR|O_CREAT|O_TRUNC);
+#elif defined(__MINGW32__)
+            // no mkstemps; O_BINARY, or the data would be written as text
+            snprintf (tmpnm, sizeof (tmpnm), "%s/ddbgme%03d.vgz", tmp, idx);
+            fd = open (tmpnm, O_RDWR|O_CREAT|O_TRUNC|O_BINARY, 0600);
 #else
             snprintf (tmpnm, sizeof (tmpnm), "%s/ddbgmeXXXXXX.vgz", tmp);
             fd = mkstemps (tmpnm, 4);

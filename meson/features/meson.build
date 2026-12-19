@@ -34,6 +34,7 @@ simple_table = {
     'opus': {'deps': ['opus', 'ogg']},
     'oss': {},
     'pipewire': {'deps': ['pipewire'], 'submodule': 'ddb_output_pw/pw.c'},
+    'portaudio': {'deps': ['portaudio']},
     'psf': {'deps': ['zlib']},
     'pulse': {'deps': ['pulse']},
     'rgscanner': {},
@@ -49,13 +50,27 @@ simple_table = {
     'vfs_zip': {'deps': ['zlib', 'zip']},
     'vorbis': {'deps': ['vorbis', 'ogg']},
     'vtx': {},
+    'waveout': {},
     'wavpack': {'deps': ['wavpack']},
     'wildmidi': {},
     'wma': {},
 }
 
+# The outputs of Windows are only nullout, portaudio and waveout
+# mms is written for POSIX sockets, which the MinGW toolchain doesn't have. notify needs a D-Bus notification service,
+# which Windows doesn't have. cdda is not shipped on Windows.
+not_on_windows = ['alsa', 'cdda', 'mms', 'mpris', 'notify', 'oss', 'pipewire', 'pulse']
+only_on_windows = ['portaudio', 'waveout']
+
 foreach name, entry : simple_table
     feature = get_option(entry.get('option', name))
+    if is_windows
+        feature = feature.require(not not_on_windows.contains(name),
+            error_message: name + ' is not available on Windows')
+    else
+        feature = feature.require(not only_on_windows.contains(name),
+            error_message: name + ' is only built on Windows')
+    endif
     foreach dep : entry.get('deps', [])
         feature = feature.require(deps[dep].found(), error_message: missing.format(name, dep))
     endforeach
@@ -147,6 +162,9 @@ cocoaui_versions = []
 foreach ver : ['3', '4']
     name = 'cocoaui_gtk' + ver
     feature = get_option(name)
+    if is_windows
+        feature = feature.require(false, error_message: name + ' is not available on Windows')
+    endif
     if not feature.disabled()
         # ApeKitten's objc_msgSend is written in assembly, one file per architecture
         feature = feature.require(cpu == 'x86_64' or cpu == 'aarch64',
@@ -182,6 +200,6 @@ build += {
 summary_order = ['aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'coreaudio', 'dca', 'dsp_src',
     'dumb', 'ffap', 'ffmpeg', 'flac', 'gme', 'gtkui3', 'gtkui', 'hotkeys', 'lastfm', 'libretro', 'lyrics', 'm3u',
     'medialib', 'mms', 'mono2stereo', 'mp3', '    libmad', '    libmpg123', 'cocoaui-gtk3', 'cocoaui-gtk4', 'mpris',
-    'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser', 'psf', 'pipewire', 'pulse', 'rgscanner', 'sc68',
+    'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser', 'portaudio', 'psf', 'pipewire', 'pulse','rgscanner', 'sc68',
     'shellexec', 'shellexecui', 'shn', 'sid', 'sndfile', 'soundtouch', 'stdio', 'supereq', 'tta', 'vfs_curl',
-    'vfs_zip', 'vorbis', 'vtx', 'wavpack', 'wildmidi', 'wma']
+    'vfs_zip', 'vorbis', 'vtx', 'waveout', 'wavpack', 'wildmidi', 'wma']

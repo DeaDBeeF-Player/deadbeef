@@ -54,6 +54,7 @@ endif
 #### Host
 
 cpu = host_machine.cpu_family()
+is_windows = host_machine.system() == 'windows'
 is_x86 = cpu == 'x86' or cpu == 'x86_64'
 
 # ffap is assembled with nasm on x86; see plugins/ffap
@@ -87,6 +88,13 @@ ddb_pixmapdir = ddb_pkgdatadir / 'pixmaps'
 ddb_docdir = ddb_datadir / 'doc' / 'deadbeef'
 ddb_localedir = get_option('localedir')
 ddb_sdkdir = get_option('includedir') / 'deadbeef'
+# Windows has everything next to the executable; scripts/windows_postbuild.sh completes that folder
+if is_windows
+    ddb_bindir = prefix
+    ddb_plugindir = 'plugins'
+    ddb_pixmapdir = 'pixmaps'
+    ddb_localedir = 'locale'
+endif
 
 #### Helpers
 
@@ -173,6 +181,14 @@ add_project_arguments('-U_GLIBCXX_ASSERTIONS', language: 'cpp')
 # Additional c_args of the core (src/)
 core_c_args = ['-DLOCALEDIR="@0@"'.format(prefix / ddb_localedir)]
 
+#### Platform
+
+# Every binary links platform_dep
+platform_dep = declare_dependency()
+if is_windows
+    subdir('shared/windows')
+endif
+
 #### Plugin conventions
 
 subdir('meson/plugins')
@@ -210,15 +226,18 @@ subdir('icons')
 subdir('pixmaps')
 subdir('po')
 
-install_data('README', 'help.txt', 'about.txt', 'translators.txt', 'ChangeLog', 'COPYING.GPLv2', 'COPYING.LGPLv2.1',
-    install_dir: ddb_docdir,
-    install_mode: 'rw-r--r--')
+if not is_windows # scripts/windows_postbuild.sh copies the documents
+    install_data('README', 'help.txt', 'about.txt', 'translators.txt', 'ChangeLog', 'COPYING.GPLv2',
+        'COPYING.LGPLv2.1',
+        install_dir: ddb_docdir,
+        install_mode: 'rw-r--r--')
 
-# The desktop files have no substitutions, and their translations are written by hand
-install_data('deadbeef.desktop.in', 'deadbeef_enqueue.desktop.in',
-    rename: ['deadbeef.desktop', 'deadbeef_enqueue.desktop'],
-    install_dir: ddb_datadir / 'applications',
-    install_mode: 'rw-r--r--')
+    # The desktop files have no substitutions, and their translations are written by hand
+    install_data('deadbeef.desktop.in', 'deadbeef_enqueue.desktop.in',
+        rename: ['deadbeef.desktop', 'deadbeef_enqueue.desktop'],
+        install_dir: ddb_datadir / 'applications',
+        install_mode: 'rw-r--r--')
+endif
 
 # The public API, for building plugins (the headers of plugins are installed by their meson.build)
 install_headers('include/deadbeef/deadbeef.h', install_dir: ddb_sdkdir, install_mode: 'rw-r--r--')

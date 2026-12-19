@@ -24,6 +24,8 @@ option('nullout', type: 'feature', description: 'NULL output')
 option('oss', type: 'feature', description: 'OSS output')
 option('pipewire', type: 'feature', description: 'PipeWire output')
 option('pulse', type: 'feature', description: 'PulseAudio output')
+option('portaudio', type: 'feature', description: 'PortAudio output (Windows)')
+option('waveout', type: 'feature', description: 'WaveOut output (Windows)')
 
 # Decoders
 option('aac', type: 'feature', description: 'AAC decoder (FAAD2)')
