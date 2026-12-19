@@ -96,6 +96,9 @@ fi
 # pixmaps/, the rest in cocoaui/ (see plugins/cocoaui/Makefile.am: cocoauipdfimages_DATA, cocoauires_DATA).
 if [ -f ./plugins/cocoaui/.libs/ddb_gui_cocoaui_GTK3.so ]; then
     cp ./plugins/cocoaui/.libs/ddb_gui_cocoaui_GTK3.so $PLUGDIR/ || exit 1
+    # the ApeKitten library of the plugin, found through the rpath relative to the plugin (see the "dynamic libs" below)
+    mkdir -p $OUTDIR/lib
+    cp ./shared/.libs/libapekitten-gtk3.so $OUTDIR/lib/ || exit 1
     cp ./plugins/cocoaui/images/*.pdf $PIXMAPDIR/ || exit 1
     COCOAUIDIR=$OUTDIR/cocoaui
     mkdir -p $COCOAUIDIR/UILayouts

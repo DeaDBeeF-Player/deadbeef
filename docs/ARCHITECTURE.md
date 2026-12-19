@@ -22,8 +22,11 @@ Build systems: autotools (`configure.ac`, `Makefile.am` per dir) for Linux, prem
 Xcode for macOS. The Linux build of CocoaUI is part of the autotools build and is off by default:
 `--enable-cocoaui-gtk3` builds `ddb_gui_cocoaui_GTK3.so`, `--enable-cocoaui-gtk4` builds `ddb_gui_cocoaui_GTK4.so`
 (both can be enabled; there is no plain `--enable-cocoaui`). GTK3 is the default and primary backend, GTK4 is
-supported too. The same `plugins/cocoaui` sources and the
-`external/ApeKitten` sources are compiled once per plugin, with `-DCR_GTK=3` or `-DCR_GTK=4`; start one with
-`--gui cocoaui_GTK3` or `--gui cocoaui_GTK4`. New ApeKitten files must be added to `plugins/cocoaui/Makefile.am`.
+supported too. The `plugins/cocoaui` sources are compiled once per plugin, with `-DCR_GTK=3` or `-DCR_GTK=4`; start one
+with `--gui cocoaui_GTK3` or `--gui cocoaui_GTK4`. The `external/ApeKitten` sources are built (through the autotools
+only, not the submodule's own Makefile) as a dynamic library per GTK version, `libapekitten-gtk3.so` and
+`libapekitten-gtk4.so`, in `shared/Makefile.am`; they are installed to `$(libdir)` next to the other dynamic libraries
+(libdispatch, libcurl), and the plugins find them through the rpath. New ApeKitten files must be added to
+`shared/Makefile.am`.
 Generated files (`Makefile.in`, `configure`, `config.h`, `autom4te.cache`, `testbuild/`) are untracked
 build artifacts; don't edit them.
