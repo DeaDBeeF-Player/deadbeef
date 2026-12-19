@@ -13,7 +13,7 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         apt-get -qq update
-        apt-get install -y -qq libc6-dev nasm libglib2.0-bin perl wget zip bzip2 pkg-config fakeroot gnupg lsb-release software-properties-common ca-certificates openssh-client rsync libglib2.0-dev-bin git gettext python3 python3-pip
+        apt-get install -y -qq libc6-dev nasm libglib2.0-bin perl wget zip bzip2 xz-utils pkg-config fakeroot gnupg lsb-release software-properties-common ca-certificates openssh-client rsync libglib2.0-dev-bin git gettext python3 python3-pip
         # the meson of 20.04 is too old
         pip3 install meson==1.9.1 ninja==1.11.1.4
         # clang 18 is needed by CocoaUI (the apt clang of 20.04 emits objc_msg_lookup_sender, see meson/check_objc_msgsend.m)
