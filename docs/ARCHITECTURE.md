@@ -43,4 +43,7 @@ take `static-deps/` from the latest artifact of the `DeaDBeeF-Player/deadbeef-st
 The source tarball is made with `meson dist -C <builddir> --formats bztar`: what is committed (`HEAD`) plus the
 checked-out submodules, but for what `meson/dist.py` removes.
 
+To reproduce these builds locally, [tools/docker/README.md](../tools/docker/README.md) describes two Ubuntu 20.04
+containers: one like the Linux workflows, and one for builds against the distribution libraries.
+
 Build folders (`build/`, `static/`, `portable/`) are untracked; don't edit what is in them.
