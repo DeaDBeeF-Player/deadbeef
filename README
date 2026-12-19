@@ -15,7 +15,7 @@ Usually, you also need to install all runtime dependencies before building as we
 * libdispatch
 * libblockruntime
 * NASM: required to build assembly portions of ffap plugin on supported platforms (x86, x86_64)
-* Meson 1.9.1 or newer, and Ninja. If your distribution has an older Meson: pip3 install meson ninja
+* Meson 0.61 or newer, and Ninja. If your distribution has an older Meson: pip3 install meson ninja
 * Python 3
 * pkg-config
 * gettext: required for localization. If you don't need translations -- use the -Dnls=false option

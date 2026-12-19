@@ -34,7 +34,7 @@ or visit the [wiki page](https://github.com/DeaDBeeF-Player/deadbeef/wiki/Detail
 
 If you have the dependencies - follow these simple steps:
 
-* Install Git, Clang toolchain, Meson (1.9.1 or newer) and Ninja
+* Install Git, Clang toolchain, Meson (0.61 or newer) and Ninja
 * Remember to get submodules: `git submodule update --init`
 * Install dependencies
 * Run `CC=clang CXX=clang++ OBJC=clang meson setup build`, followed with `meson compile -C build` and `sudo meson install -C build`.
