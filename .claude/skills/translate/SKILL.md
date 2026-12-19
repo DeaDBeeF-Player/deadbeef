@@ -12,6 +12,23 @@ The UI strings live in `po/<lang>.po` (gettext). The English source terms are in
 **Never edit `.po` files directly** (no Edit/Write, no sed/python one-liners on them). Use `scripts/po_tool.py`,
 which only rewrites `msgstr` blocks and keeps comments, references, headers and wrapping intact.
 
+## Refreshing from the sources
+
+When the sources have strings which the `.po` file lacks, merge them in first:
+
+1. `python3 scripts/i18n_sources.py update` regenerates `translation/plugins.c` (strings of the plugin configuration
+   dialogs and actions; needs perl with `File::Find::Rule` and `HTML::Entities`) and `po/POTFILES.in` (the source files
+   with strings, found by globs: never edit it by hand). `meson test potfiles` fails when the latter is stale.
+2. `meson compile -C <builddir> deadbeef-pot` regenerates `po/deadbeef.pot`, in any Meson build folder with the `nls`
+   option on.
+3. Merge it into the language being translated: `msgmerge -U --backup=none po/<lang>.po po/deadbeef.pot`.
+   `meson compile -C <builddir> deadbeef-update-po` does steps 2 and 3 for every language of `po/LINGUAS`: use it only
+   when all of them are to be updated.
+
+A new language also needs a line in `po/LINGUAS` and `po/LANGNAMES` (then `scripts/gen_langnames.sh`).
+
+`scripts/tx-sync.sh` (the Transifex synchronization) is for the maintainer only: don't run it.
+
 ## Workflow
 
 1. **Terminology first.** If `docs/translation/terminology/<lang>.md` does not exist, create it:

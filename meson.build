@@ -206,6 +206,7 @@ endforeach
 
 subdir('icons')
 subdir('pixmaps')
+subdir('po')
 
 install_data('README', 'help.txt', 'about.txt', 'translators.txt', 'ChangeLog', 'COPYING.GPLv2', 'COPYING.LGPLv2.1',
     install_dir: ddb_docdir,
