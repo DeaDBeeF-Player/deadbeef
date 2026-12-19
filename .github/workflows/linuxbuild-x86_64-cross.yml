@@ -14,13 +14,17 @@ jobs:
       run: |
         apt-get -qq update
         apt-get install -y -qq \
-          autopoint automake autoconf intltool libc6-dev nasm libglib2.0-bin \
-          perl wget zip bzip2 make libtool pkg-config fakeroot \
+          libc6-dev nasm libglib2.0-bin \
+          perl wget zip bzip2 pkg-config fakeroot \
           gnupg lsb-release software-properties-common ca-certificates \
           openssh-client rsync libglib2.0-dev-bin git bsdmainutils \
+          gettext python3 python3-pip \
           gcc-x86-64-linux-gnu g++-x86-64-linux-gnu binutils-x86-64-linux-gnu binutils-multiarch
 
-        # clang 18 is needed by CocoaUI (the apt clang of 20.04 emits objc_msg_lookup_sender, see scripts/static_build.sh)
+        # the meson of 20.04 is too old
+        pip3 install meson==1.9.1 ninja==1.11.1.4
+
+        # clang 18 is needed by CocoaUI (the apt clang of 20.04 emits objc_msg_lookup_sender, see meson/check_objc_msgsend.m)
         wget -q https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
         ./llvm.sh 18
