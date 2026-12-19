@@ -1,4 +1,4 @@
-# The unit tests (the former Tests.mk): one program, "runtests", which "meson test" builds and runs; a plain build
+# The unit tests: one program, "runtests", which "meson test" builds and runs; a plain build
 # doesn't. A part of the suites: GTEST_FILTER='PlaylistTests.*' meson test -C BUILDDIR
 #
 # It has its own copy of the sources, compiled without config.h and with its own flags, whatever features are chosen.

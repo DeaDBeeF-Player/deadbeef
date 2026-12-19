@@ -15,7 +15,7 @@ if nls
     i18n = import('i18n')
     i18n.gettext('deadbeef',
         preset: 'glib',
-        # what intltool had besides the preset
+        # keywords and format flags which the preset lacks
         args: [
             '--keyword=Q_',
             '--keyword=g_dgettext:2',

@@ -13,7 +13,7 @@ shared_library('converter',
 # converter_gtk2 and converter_gtk3
 foreach ver : gtk_versions
     name = 'converter_gtk' + ver
-    # callbacks.c is empty Glade output, autotools never built it
+    # callbacks.c is empty Glade output, not compiled
     shared_library(name,
         files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=converter.c',
             '--exclude=callbacks.c', check: true).stdout().splitlines()),

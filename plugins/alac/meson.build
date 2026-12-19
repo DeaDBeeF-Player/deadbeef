@@ -2,7 +2,7 @@ if not build['alac']
     subdir_done()
 endif
 
-# libfaad is not used, autotools linked it (the same FAAD2_LIBS as aac)
+# The sources don't use libfaad, but the plugin is linked with it when it is found, as aac is
 alac_deps = [plugin_export['alac'], shared_dep]
 if deps['faad'].found()
     alac_deps += deps['faad']

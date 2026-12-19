@@ -1,2 +1,5 @@
 #!/bin/sh
-make -j8 || exit 1
+if [ ! -f build/build.ninja ]; then
+    CC="${CC:-clang}" CXX="${CXX:-clang++}" OBJC="${OBJC:-clang}" meson setup build || exit 1
+fi
+meson compile -C build || exit 1

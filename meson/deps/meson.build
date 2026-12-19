@@ -26,7 +26,7 @@ if staticlink and not fs.is_dir(static_deps)
     error('staticlink: no static-deps folder "@0@", see the "static_deps" option'.format(static_deps))
 endif
 
-# Libraries without a .pc file in the distributions, or searched by name by autotools too
+# Libraries without a .pc file in the distributions, or which are searched by name
 dep_table = {
     'm': {'libs': ['m']},
     'dispatch': {'libs': ['dispatch', 'BlocksRuntime'], 'headers': ['dispatch/dispatch.h', 'Block.h'],
@@ -47,8 +47,7 @@ dep_table = {
     'faad': {'libs': ['faad'], 'static_libs': ['faad', 'm'], 'headers': ['neaacdec.h']},
     'ffmpeg': {'pkg': ['libavformat|>=52.0.0', 'libavcodec|>=51.0.0', 'libavutil'],
         'libs': ['avformat', 'avcodec', 'avutil'],
-        # configure also had -lpthread, before the archives, where --as-needed dropped it. Meson puts the libraries in
-        # a --start-group, in which it would become a NEEDED entry.
+        # No pthread here: Meson puts the libraries in a --start-group, in which it would become a NEEDED entry.
         'static_libs': ['avformat', 'avcodec', 'avutil', 'z', 'opencore-amrnb', 'opencore-amrwb', 'opus', 'm'],
         'headers': ['libavformat/avformat.h', 'libavcodec/avcodec.h']},
     'flac': {'libs': ['FLAC'], 'static_libs': ['FLAC', 'm'], 'headers': ['FLAC/stream_decoder.h']},
@@ -148,7 +147,7 @@ endif
 
 #### CocoaUI
 # libapekitten and the CocoaUI plugins take libdispatch and its BlocksRuntime from /usr/local/lib, where
-# distributions don't have libdispatch and it is built from source: autotools had -L and the rpath of it hard-coded.
+# distributions don't have libdispatch and it is built from source: hence the fixed -L and rpath.
 # With -L, that BlocksRuntime is taken rather than one of the distribution.
 cocoaui_dispatch_libdir = '/usr/local/lib'
 # The rpath is a link argument and not install_rpath, which Meson would put before the other entries: in static builds

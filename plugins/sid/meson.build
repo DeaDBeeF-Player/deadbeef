@@ -39,7 +39,8 @@ sid_cpp_args = [
     '-I' + meson.current_source_dir() / residfp,
 ]
 
-# autotools had -pthread on the link line: with the -nostdlib of a system C++ link that adds no libpthread, apgcc does
+# -pthread is on the link line of static builds only: with the -nostdlib of a system C++ link it adds no libpthread,
+# with apgcc it does
 sid_threads = staticlink ? deps['threads'] : deps['threads'].partial_dependency(compile_args: true)
 
 shared_library('sid',
@@ -47,6 +48,6 @@ shared_library('sid',
     kwargs: plugin_kwargs,
     include_directories: [include_directories(sidplayfp), ddb_inc],
     cpp_args: sid_cpp_args,
-    # no plugin_cpp_dep: autotools didn't link libstdc++ in static builds, the plugin gets it through libdispatch
+    # no plugin_cpp_dep: static builds don't link libstdc++ to it, the plugin gets it through libdispatch
     dependencies: [plugin_export['sid'], sid_threads, deps['m']],
     override_options: ['c_std=c99', 'cpp_std=c++17'])

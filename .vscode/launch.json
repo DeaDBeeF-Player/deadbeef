@@ -38,7 +38,7 @@
             "MIMode": "gdb"
         },
         {
-            "name": "(gdb) Launch Debug Linux (Autotools)",
+            "name": "(gdb) Launch Debug Linux (Meson, installed)",
             "type": "cppdbg",
             "request": "launch",
             "program": "/usr/local/bin/deadbeef",

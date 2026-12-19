@@ -3,13 +3,13 @@ project('deadbeef', 'c', 'cpp',
     version: run_command('cut', '-d=', '-f2', 'build_data/VERSION', check: true).stdout().strip(),
     meson_version: '>=1.9.1',
     default_options: [
-        # autotools: -g -O2 and no warning options
+        # -g -O2 and no warning options
         'buildtype=debugoptimized',
         'warning_level=0',
-        # autotools installs to $prefix/lib, not to the multiarch folder which Meson picks on Debian
+        # $prefix/lib, not the multiarch folder which Meson picks on Debian
         'libdir=lib',
-        # Binaries link as autotools linked them: every library named is a NEEDED entry (apgcc adds its own
-        # --as-needed in static builds), and undefined symbols don't fail the link
+        # Every library named is a NEEDED entry (apgcc adds its own --as-needed in static builds), and undefined
+        # symbols don't fail the link: not every plugin resolves everything, least of all in static builds
         'b_asneeded=false',
         'b_lundef=false',
     ])
@@ -20,9 +20,9 @@ fs = import('fs')
 assert(fs.read('build_data/VERSION').strip() == 'DDB_VERSION=' + meson.project_version(),
     'build_data/VERSION must be a single DDB_VERSION=x.y.z line')
 
-# The sources include "../../config.h": an in-tree one left by autotools would be picked before the generated one
+# The sources include "../../config.h": one in the source folder would be picked before the generated one
 if fs.exists('config.h')
-    error('Remove config.h from the source folder (left by an autotools build, "make distclean")')
+    error('Remove config.h from the source folder (left by an in-tree build of an older version)')
 endif
 
 #### Compilers
@@ -140,7 +140,7 @@ conf.set('USE_ABSTRACT_SOCKET_NAME', get_option('abstract_socket') ? 1 : false)
 
 configure_file(output: 'config.h', configuration: conf)
 
-#### Arguments of all targets (what autotools put into CFLAGS/CXXFLAGS)
+#### Arguments of all targets
 
 # config.h is in the root of the build folder; sources in subfolders also include it as "../../config.h"
 common_args = [
@@ -163,9 +163,9 @@ if need_objc
     languages += 'objc'
 endif
 add_project_arguments(common_args, language: languages)
-# libdispatch is on every link line (configure had it in LIBS)
+# libdispatch is on every link line
 add_project_link_arguments('-ldispatch', language: languages)
-# Meson turns the libstdc++ assertions on unless b_ndebug is set; autotools built without them
+# Meson turns the libstdc++ assertions on unless b_ndebug is set: keep them off
 add_project_arguments('-U_GLIBCXX_ASSERTIONS', language: 'cpp')
 
 # Additional c_args of the core (src/)
@@ -185,7 +185,7 @@ ddb_inc = include_directories('include')
 #   deps['<name>']    dependencies (meson/deps)
 #   plugin_kwargs, plugin_export['<file name>']   how to declare a plugin (meson/plugins)
 #   glob_cmd          file lists (meson/list_files.py)
-# Plugins compiled with -std=c99 by autotools need override_options: ['c_std=c99'] or c_args: '-std=c99'.
+# Plugins which are to be compiled with -std=c99 need override_options: ['c_std=c99'] or c_args: '-std=c99'.
 #   ddb_inc          the public API headers
 #   mp4p_dep         external/mp4p
 #   shared_dep       everything in shared/ (also brings ddb_inc, mp4p_dep and -fblocks, but no libraries: a target

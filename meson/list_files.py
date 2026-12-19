@@ -18,7 +18,7 @@ reconfigures the whole project. Hence a file name must be a part of its option (
 forms ("--exclude main.c", a plain "main.c") are errors.
 
 Meson does not notice added or removed files by itself: run "meson setup --reconfigure BUILDDIR" after that.
-Untracked files match too, so exclude whatever an in-tree autotools build may have left behind.
+Untracked files match too, so exclude whatever other builds may leave in the source folder.
 """
 
 import argparse

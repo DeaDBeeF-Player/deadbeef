@@ -1,4 +1,4 @@
-# How every plugin is declared (the autotools -module -avoid-version -export-symbols-regex):
+# How every plugin is declared:
 # no "lib" prefix, no version (SONAME = file name), installed to $libdir/deadbeef, only <file name>_load exported.
 #
 #   shared_library('mp3', sources,
@@ -26,8 +26,8 @@ plugin_names = [
     'vfs_curl', 'vfs_zip', 'vorbis', 'vtx', 'wavpack', 'wildmidi', 'wma',
 ]
 
-# The C++ library of a plugin in static builds (NOCPPLIB of autotools): there C++ is compiled and linked with apgcc,
-# which doesn't add it. Every C++ plugin which had NOCPPLIB needs this in its dependencies (all but ddb_dsp_libretro).
+# The C++ library of a plugin in static builds: there C++ is compiled and linked with apgcc, which doesn't add it.
+# A C++ plugin which is to be linked to it has this in its dependencies (not all are: see sid and ddb_dsp_libretro).
 plugin_cpp_dep = declare_dependency(
     link_args: staticlink and host_machine.system() == 'linux' ? ['-lstdc++'] : [])
 

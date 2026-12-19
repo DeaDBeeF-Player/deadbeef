@@ -35,8 +35,8 @@
             {
                 "isBuildCommand": true,
                 "taskName": "Clean",
-                "command": "make",
-                "args": ["clean"]
+                "command": "meson",
+                "args": ["compile", "-C", "build", "--clean"]
             }
         ]
     },
@@ -52,9 +52,12 @@
         },
         {
             "label": "Clean",
-            "command": "make",
+            "command": "meson",
             "args": [
-                "clean"
+                "compile",
+                "-C",
+                "build",
+                "--clean"
             ],
             "problemMatcher": [],
             "group": {

@@ -8,7 +8,7 @@ endif
 foreach ver : gtk_versions
     name = 'ddb_gui_GTK' + ver
 
-    # gtkui-gresources.c is generated here, but an in-tree autotools build leaves one in the source folder too
+    # gtkui-gresources.c is generated here: a copy in the source folder, left by another build, is not compiled
     exclude = ['--exclude=gtkui-gresources.c']
     if ver == '2'
         exclude += '--exclude=deadbeefapp.c' # GtkApplication

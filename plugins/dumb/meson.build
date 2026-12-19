@@ -27,7 +27,7 @@ shared_library('ddb_dumb',
     kwargs: plugin_kwargs,
     include_directories: dumb_inc,
     c_args: dumb_c_args,
-    # autotools used CFLAGS for C++ too: no -std
+    # The C flags for C++ too, without a -std
     cpp_args: dumb_c_args + ['-fno-exceptions', '-fno-rtti', '-fno-unwind-tables'],
     link_with: dumb_libs,
     dependencies: [plugin_export['ddb_dumb'], plugin_cpp_dep, deps['m']],

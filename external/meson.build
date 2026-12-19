@@ -25,7 +25,7 @@ if build['pipewire']
 endif
 
 if build['libretro']
-    # No plugin_cpp_dep: autotools did not give this plugin a NOCPPLIB, static builds don't link it to libstdc++
+    # No plugin_cpp_dep: static builds don't link this plugin to libstdc++
     shared_library('ddb_dsp_libretro',
         files(run_command(glob_cmd, meson.current_source_dir(), 'ddb_dsp_libretro/*.cpp',
             check: true).stdout().splitlines()),

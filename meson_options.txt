@@ -1,4 +1,4 @@
-# One option per --enable-*/--disable-* switch of the former configure.ac.
+# One option per feature and build switch.
 # "auto" features are built when their dependencies are found, "enabled" ones fail when they are not.
 
 option('nls', type: 'boolean', value: true, description: 'Localization (gettext)')
