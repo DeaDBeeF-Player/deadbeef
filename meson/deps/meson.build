@@ -225,7 +225,7 @@ else
             foreach lib : entry[2]
                 largs += '-l' + lib
             endforeach
-            if name == 'gtk2' or name == 'gtk3'
+            if name == 'gtk2' or name == 'gtk3' or name == 'cocoaui_gtk3'
                 # The lists above don't name everything the GTK plugins use (atk, pangocairo, dlopen): the libraries
                 # of the machine which runs the player provide it. Overrides --no-undefined of b_lundef.
                 largs += '-Wl,-z,undefs'

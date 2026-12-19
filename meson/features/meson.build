@@ -136,7 +136,10 @@ endif
 build += {'artwork': have_artwork, 'artwork_network': have_artwork_network}
 
 # CocoaUI: disabled by default, one plugin per GTK version
-foreach name : ['cocoaui_gtk3', 'cocoaui_gtk4']
+# The plugins and libapekitten are built once per entry of cocoaui_versions, with deps['cocoaui_gtk<version>']
+cocoaui_versions = []
+foreach ver : ['3', '4']
+    name = 'cocoaui_gtk' + ver
     feature = get_option(name)
     if not feature.disabled()
         # ApeKitten's objc_msgSend is written in assembly, one file per architecture
@@ -150,7 +153,18 @@ foreach name : ['cocoaui_gtk3', 'cocoaui_gtk4']
             feature = feature.require(deps[dep].found(), error_message: missing.format(name, dep))
         endforeach
     endif
+    # A clang which is too old builds a plugin which doesn't load
+    if feature.allowed()
+        asm = run_command(objc.cmd_array(), '-fobjc-runtime=gnustep-2.0', '-S', '-o', '-',
+            meson.project_source_root() / 'meson' / 'check_objc_msgsend.m', check: false)
+        feature = feature.require(
+            asm.returncode() == 0 and not asm.stdout().contains('objc_msg_lookup_sender'),
+            error_message: missing.format(name, 'a newer clang (18 or newer), which emits objc_msgSend'))
+    endif
     build += {name.replace('_', '-'): feature.allowed()}
+    if feature.allowed()
+        cocoaui_versions += ver
+    endif
 endforeach
 
 build += {
