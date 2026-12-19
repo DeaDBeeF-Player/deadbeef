@@ -702,10 +702,8 @@ destroy_file_chooser(GtkFileChooser *dlg)
 
 
 GSList *
-show_file_chooser (const gchar          *title,
-                   enum GtkuiFileChooserType type,
-                   gboolean             select_multiple)
-{
+show_file_chooser_with_name (const gchar *title, enum GtkuiFileChooserType type, gboolean select_multiple,
+                             const char *initial_name) {
     GtkFileChooserAction action;
     switch (type) {
     case GTKUI_FILECHOOSER_OPENFOLDER:
@@ -731,7 +729,7 @@ show_file_chooser (const gchar          *title,
         break;
     case GTKUI_FILECHOOSER_SAVEPLAYLIST:
         gtk_file_chooser_set_do_overwrite_confirmation (GTK_FILE_CHOOSER (dlg), TRUE);
-        gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dlg), "untitled.dbpl");
+        gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dlg), initial_name ? initial_name : "untitled.dbpl");
         set_file_filter_saveplaylist(dlg);
         break;
     case GTKUI_FILECHOOSER_OPENFOLDER:
@@ -775,6 +773,14 @@ show_file_chooser (const gchar          *title,
 
     destroy_file_chooser (dlg);
     return lst;
+}
+
+GSList *
+show_file_chooser (const gchar          *title,
+                   enum GtkuiFileChooserType type,
+                   gboolean             select_multiple)
+{
+    return show_file_chooser_with_name (title, type, select_multiple, NULL);
 }
 
 char *

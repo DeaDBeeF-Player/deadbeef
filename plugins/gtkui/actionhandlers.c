@@ -487,6 +487,21 @@ set_playlist_title_from_file (ddb_playlist_t *plt, const char *fname) {
     g_free (title);
 }
 
+// Returns "<tab name>.dbpl" for the current playlist (free with g_free), or NULL if it has no name
+static gchar *
+suggest_playlist_file_name (void) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return NULL;
+    }
+    char title[1000];
+    deadbeef->plt_get_title (plt, title, sizeof (title));
+    deadbeef->plt_unref (plt);
+    // a tab name can contain characters that aren't allowed in file names
+    g_strdelimit (title, "/\\:*?\"<>|", '_');
+    return *title ? g_strdup_printf ("%s.dbpl", title) : NULL;
+}
+
 static void
 load_playlist_thread (void *data) {
     char *fname = data;
@@ -542,7 +557,9 @@ show_save_playlist_error (const char *fname) {
 
 gboolean
 action_save_playlist_handler_cb (void *data) {
-    GSList *lst = show_file_chooser(_("Save Playlist As"), GTKUI_FILECHOOSER_SAVEPLAYLIST, FALSE);
+    gchar *name = suggest_playlist_file_name ();
+    GSList *lst = show_file_chooser_with_name (_("Save Playlist As"), GTKUI_FILECHOOSER_SAVEPLAYLIST, FALSE, name);
+    g_free (name);
 
 
     if (lst)
