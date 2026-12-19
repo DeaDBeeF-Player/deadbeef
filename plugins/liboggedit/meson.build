@@ -13,8 +13,9 @@ liboggedit_lib = static_library('oggedit',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().splitlines()),
     c_args: liboggedit_args,
     include_directories: ddb_inc,
-    dependencies: deps['ogg'],
+    dependencies: deps['ogg'].partial_dependency(compile_args: true, includes: true),
     override_options: ['c_std=c99'],
     pic: true)
 
-liboggedit_dep = declare_dependency(link_with: liboggedit_lib, dependencies: deps['ogg'])
+# Without libogg: flac links it, opus and vorbis get it through libopusfile and libvorbis, as with autotools
+liboggedit_dep = declare_dependency(link_with: liboggedit_lib)

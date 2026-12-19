@@ -4,7 +4,7 @@ endif
 
 artwork_args = []
 artwork_exclude = []
-artwork_deps = [plugin_export['artwork'], shared_dep]
+artwork_deps = [plugin_export['artwork'], shared_dep, deps['dispatch']]
 
 # embedded covers of the formats which have a plugin
 if build['flac']
@@ -13,7 +13,7 @@ if build['flac']
 endif
 if build['vorbis']
     artwork_args += '-DUSE_OGG=1'
-    artwork_deps += [deps['ogg'], deps['vorbis']]
+    artwork_deps += deps['vorbis']
 else
     artwork_exclude += ['--exclude', 'artwork_ogg.c']
 endif
@@ -22,6 +22,10 @@ if build['opus']
     artwork_deps += deps['opus']
 else
     artwork_exclude += ['--exclude', 'artwork_opus.c']
+endif
+# libogg after the libraries which need it (static archives)
+if build['vorbis']
+    artwork_deps += deps['ogg']
 endif
 
 # downloading

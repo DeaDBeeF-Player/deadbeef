@@ -47,10 +47,10 @@ foreach ver : cocoaui_versions
         objc_args: args + ['-fobjc-runtime=gnustep-2.0', '-fobjc-arc',
             '-DCOCOAUI_PLUGIN_LOAD=' + name + '_load', cocoaui_prefix],
         dependencies: [plugin_export[name], apekitten_deps[ver], shared_dep, deps['cocoaui_gtk' + ver],
-            deps['jansson'], deps['curl'], deps['zlib'], deps['threads'], deps['m']],
-        # As libapekitten, see external/meson.build
-        link_args: '-L/usr/local/lib',
-        install_rpath: '/usr/local/lib')
+            deps['jansson'], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'], deps['m']],
+        # see meson/deps
+        link_args: '-L' + cocoaui_dispatch_libdir,
+        install_rpath: cocoaui_dispatch_libdir)
 endforeach
 
 # The PDFs of images/ (templates for the macOS asset catalog) are installed as they are: +[NSImage imageNamed:] finds

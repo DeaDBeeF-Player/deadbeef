@@ -27,7 +27,8 @@ foreach ver : gtk_versions
         kwargs: plugin_kwargs,
         c_args: ['-Werror', '-DGLIB_DISABLE_DEPRECATION_WARNINGS', '-DGDK_DISABLE_DEPRECATION_WARNINGS',
             '-DGTK_DISABLE_DEPRECATION_WARNINGS'],
-        dependencies: [plugin_export[name], shared_dep, deps['gtk' + ver], deps['jansson'], deps['m']],
+        dependencies: [plugin_export[name], shared_dep, deps['gtk' + ver], deps['m'], deps['jansson'],
+            deps['dispatch']],
         override_options: ['c_std=c99'])
 endforeach
 

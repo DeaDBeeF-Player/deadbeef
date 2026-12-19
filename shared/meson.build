@@ -1,7 +1,9 @@
 # Code used by the player and the plugins, in one static library: the linker takes only the object files which a binary
 # refers to. Every consumer links shared_dep.
 
-shared_deps = [mp4p_dep, deps['dispatch'], deps['m']]
+#
+# It brings no libraries (Meson would add them to every consumer): which of them a binary links, its meson.build says.
+shared_deps = [mp4p_dep, deps['dispatch'].partial_dependency(compile_args: true)]
 
 shared_lib = static_library('shared',
     files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', '--exclude', 'windows/',

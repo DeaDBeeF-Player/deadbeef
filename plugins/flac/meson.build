@@ -7,7 +7,7 @@ flac_deps = [plugin_export['flac'], deps['flac']]
 # tag editing of Ogg FLAC
 if build['liboggedit']
     flac_args += '-DUSE_OGGEDIT=1'
-    flac_deps += liboggedit_dep
+    flac_deps += [liboggedit_dep, deps['ogg']]
 endif
 
 shared_library('flac',

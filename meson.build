@@ -8,6 +8,10 @@ project('deadbeef', 'c', 'cpp',
         'warning_level=0',
         # autotools installs to $prefix/lib, not to the multiarch folder which Meson picks on Debian
         'libdir=lib',
+        # Binaries link as autotools linked them: every library named is a NEEDED entry (apgcc adds its own
+        # --as-needed in static builds), and undefined symbols don't fail the link
+        'b_asneeded=false',
+        'b_lundef=false',
     ])
 
 fs = import('fs')
@@ -159,6 +163,8 @@ if need_objc
     languages += 'objc'
 endif
 add_project_arguments(common_args, language: languages)
+# libdispatch is on every link line (configure had it in LIBS)
+add_project_link_arguments('-ldispatch', language: languages)
 # Meson turns the libstdc++ assertions on unless b_ndebug is set; autotools built without them
 add_project_arguments('-U_GLIBCXX_ASSERTIONS', language: 'cpp')
 
@@ -182,7 +188,8 @@ ddb_inc = include_directories('include')
 # Plugins compiled with -std=c99 by autotools need override_options: ['c_std=c99'] or c_args: '-std=c99'.
 #   ddb_inc          the public API headers
 #   mp4p_dep         external/mp4p
-#   shared_dep       everything in shared/ (also brings ddb_inc, mp4p_dep, libdispatch with -fblocks, libm)
+#   shared_dep       everything in shared/ (also brings ddb_inc, mp4p_dep and -fblocks, but no libraries: a target
+#                    which uses blocks or libm adds deps['dispatch'] or deps['m'] itself)
 
 subdir('external')
 subdir('shared')

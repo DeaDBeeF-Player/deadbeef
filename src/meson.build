@@ -7,7 +7,7 @@ deadbeef_sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*
 executable('deadbeef', deadbeef_sources,
     # the root of the source folder: sources include "shared/..." and "external/..."
     include_directories: include_directories('..'),
-    dependencies: [shared_dep, deps['dl'], deps['threads'], deps['iconv'], deps['intl']],
+    dependencies: [shared_dep, deps['dl'], deps['m'], deps['threads'], deps['dispatch'], deps['iconv'], deps['intl']],
     c_args: core_c_args,
     override_options: ['c_std=c99'],
     install: true)

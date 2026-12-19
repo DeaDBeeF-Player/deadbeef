@@ -34,20 +34,22 @@ dep_table = {
     'zlib': {'libs': ['z'], 'headers': ['zlib.h']},
     'zip': {'pkg': ['libzip'], 'libs': ['zip', 'z'], 'headers': ['zip.h']},
     'jansson': {'pkg': ['jansson'], 'libs': ['jansson'], 'headers': ['jansson.h']},
-    'curl': {'libs': ['curl'], 'static_libs': ['curl', 'pthread', 'rt', 'z'], 'headers': ['curl/curl.h']},
+    'curl': {'libs': ['curl'], 'static_libs': ['pthread', 'rt', 'curl', 'z'], 'headers': ['curl/curl.h']},
 
     'alsa': {'pkg': ['alsa'], 'libs': ['asound'], 'headers': ['alsa/asoundlib.h']},
     'pulse': {'pkg': ['libpulse-simple'], 'libs': ['pulse-simple'], 'headers': ['pulse/simple.h']},
     'pipewire': {'pkg': ['libpipewire-0.3'], 'libs': ['pipewire-0.3'], 'headers': ['pipewire/pipewire.h'],
         'static_inc': ['include/pipewire-0.3', 'include/spa-0.2'], 'static_cargs': ['-D_REENTRANT']},
 
-    'cdda': {'libs': ['cdio', 'cddb'], 'static_libs': ['cdio', 'udf', 'iso9660', 'cddb'],
+    'cdda': {'libs': ['cdio', 'cddb'],
+        'static_libs': ['cdio', 'cdio_cdda', 'cdio_paranoia', 'udf', 'iso9660', 'cddb'],
         'headers': ['cdio/cdio.h', 'cddb/cddb.h']},
     'faad': {'libs': ['faad'], 'static_libs': ['faad', 'm'], 'headers': ['neaacdec.h']},
     'ffmpeg': {'pkg': ['libavformat|>=52.0.0', 'libavcodec|>=51.0.0', 'libavutil'],
         'libs': ['avformat', 'avcodec', 'avutil'],
-        'static_libs': ['avformat', 'avcodec', 'avutil', 'z', 'opencore-amrnb', 'opencore-amrwb', 'opus', 'm',
-            'pthread'],
+        # configure also had -lpthread, before the archives, where --as-needed dropped it. Meson puts the libraries in
+        # a --start-group, in which it would become a NEEDED entry.
+        'static_libs': ['avformat', 'avcodec', 'avutil', 'z', 'opencore-amrnb', 'opencore-amrwb', 'opus', 'm'],
         'headers': ['libavformat/avformat.h', 'libavcodec/avcodec.h']},
     'flac': {'libs': ['FLAC'], 'static_libs': ['FLAC', 'm'], 'headers': ['FLAC/stream_decoder.h']},
     'mad': {'libs': ['mad'], 'headers': ['mad.h']},
@@ -121,15 +123,17 @@ endif
 paranoia_args = ['-DUSE_PARANOIA']
 paranoia_libs = []
 if staticlink
-    paranoia_libs = ['cdio_cdda', 'cdio_paranoia']
+    # Linked by deps['cdda'], which has them in the order of the static archives
     paranoia_args += '-DUSE_PARANOIA_10_2'
+    paranoia_found = cc.find_library('cdio_cdda', required: false).found() \
+        and cc.find_library('cdio_paranoia', required: false).found()
 else
     paranoia_libs = ['cdda_interface', 'cdda_paranoia']
     if cc.has_header('cdda/cdda_interface.h')
         paranoia_args += '-DUSE_CDDA_SUBDIR'
     endif
 endif
-found = true
+found = staticlink ? paranoia_found : true
 parts = []
 foreach lib : paranoia_libs
     part = cc.find_library(lib, required: false)
@@ -141,6 +145,12 @@ if found
 else
     deps += {'cdda_paranoia': notfound}
 endif
+
+#### CocoaUI
+# libapekitten and the CocoaUI plugins take libdispatch and its BlocksRuntime from /usr/local/lib, where
+# distributions don't have libdispatch and it is built from source: shared/Makefile.am and plugins/cocoaui/Makefile.am
+# hard-coded -L and the rpath. With -L, that BlocksRuntime is taken rather than one of the distribution.
+cocoaui_dispatch_libdir = '/usr/local/lib'
 
 #### GLib and GTK
 # mpris, notify, gtk2 (gtkui), gtk3 (gtkui), cocoaui_gtk3, cocoaui_gtk4
@@ -198,7 +208,7 @@ else
 
     # name: [root, include folders, libraries, header which must exist]
     static_glib_table = {
-        'mpris': [root_310, gtk3_inc, glib_libs, 'include/glib-2.0/glib.h'],
+        'mpris': [root_310, gtk3_inc, ['glib-2.0', 'gio-2.0', 'gthread-2.0'], 'include/glib-2.0/glib.h'],
         'notify_glib': [root_216, gtk2_inc, ['gdk_pixbuf-2.0', 'gobject-2.0', 'gthread-2.0', 'glib-2.0'],
             'include/glib-2.0/glib.h'],
         'gtk2': [root_216, gtk2_inc, gtk2_libs, 'include/gtk-2.0/gtk/gtk.h'],
@@ -225,11 +235,6 @@ else
             foreach lib : entry[2]
                 largs += '-l' + lib
             endforeach
-            if name == 'gtk2' or name == 'gtk3' or name == 'cocoaui_gtk3'
-                # The lists above don't name everything the GTK plugins use (atk, pangocairo, dlopen): the libraries
-                # of the machine which runs the player provide it. Overrides --no-undefined of b_lundef.
-                largs += '-Wl,-z,undefs'
-            endif
             deps += {name: declare_dependency(compile_args: cargs, link_args: largs)}
         else
             deps += {name: notfound}
