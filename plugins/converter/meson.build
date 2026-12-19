@@ -16,7 +16,7 @@ foreach ver : gtk_versions
     # callbacks.c is empty Glade output, not compiled
     shared_library(name,
         files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=converter.c',
-            '--exclude=callbacks.c', check: true).stdout().splitlines()),
+            '--exclude=callbacks.c', check: true).stdout().split()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
         dependencies: [plugin_export[name], deps['gtk' + ver]],

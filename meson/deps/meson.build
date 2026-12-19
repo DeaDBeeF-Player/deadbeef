@@ -32,7 +32,7 @@ dep_table = {
     'dispatch': {'libs': ['dispatch', 'BlocksRuntime'], 'headers': ['dispatch/dispatch.h', 'Block.h'],
         'cargs': ['-fblocks']},
     'zlib': {'libs': ['z'], 'headers': ['zlib.h']},
-    'zip': {'pkg': ['libzip'], 'libs': ['zip', 'z'], 'headers': ['zip.h']},
+    'zip': {'pkg': ['libzip|>1.5.1'], 'libs': ['zip', 'z'], 'headers': ['zip.h']},
     'jansson': {'pkg': ['jansson'], 'libs': ['jansson'], 'headers': ['jansson.h']},
     'curl': {'libs': ['curl'], 'static_libs': ['pthread', 'rt', 'curl', 'z'], 'headers': ['curl/curl.h']},
 
@@ -107,7 +107,7 @@ endforeach
 
 # Built into Meson
 deps += {
-    'dl': dependency('dl', required: false),
+    'dl': cc.find_library('dl', required: false),
     'threads': dependency('threads'),
     'iconv': dependency('iconv', required: false),
     'intl': nls ? dependency('intl') : notfound,

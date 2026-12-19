@@ -4,7 +4,7 @@ endif
 
 shared_library('vtx',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'libayemu/*.c',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('libayemu'), ddb_inc],
     dependencies: plugin_export['vtx'],

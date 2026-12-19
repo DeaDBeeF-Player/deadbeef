@@ -18,7 +18,7 @@ psf_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'ao
     '--exclude=aosdk/eng_ssf/m68k_in.c',
     '--exclude=aosdk/eng_ssf/m68kmake.c',
     '--exclude=aosdk/eng_ssf/scsplfo.c',
-    check: true).stdout().splitlines())
+    check: true).stdout().split())
 
 # No -std
 shared_library('psf',

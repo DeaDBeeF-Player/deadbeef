@@ -3,7 +3,7 @@
 mp4p_inc = include_directories('mp4p/include')
 
 mp4p_lib = static_library('mp4p',
-    files(run_command(glob_cmd, meson.current_source_dir(), 'mp4p/src/*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), 'mp4p/src/*.c', check: true).stdout().split()),
     include_directories: [mp4p_inc, ddb_inc],
     override_options: ['c_std=c99'],
     pic: true)
@@ -16,7 +16,7 @@ if build['pipewire']
     # pw_time_print.c is not part of the plugin
     shared_library('ddb_out_pw',
         files(run_command(glob_cmd, meson.current_source_dir(), 'ddb_output_pw/*.c',
-            '--exclude=ddb_output_pw/pw_time_print.c', check: true).stdout().splitlines()),
+            '--exclude=ddb_output_pw/pw_time_print.c', check: true).stdout().split()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
         c_args: '-DPW_ENABLE_DEPRECATED',
@@ -28,7 +28,7 @@ if build['libretro']
     # No plugin_cpp_dep: static builds don't link this plugin to libstdc++
     shared_library('ddb_dsp_libretro',
         files(run_command(glob_cmd, meson.current_source_dir(), 'ddb_dsp_libretro/*.cpp',
-            check: true).stdout().splitlines()),
+            check: true).stdout().split()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
         cpp_args: is_x86 and cxx.has_argument('-msse3') ? ['-msse3'] : [],
@@ -51,7 +51,7 @@ foreach ver : cocoaui_versions
         'ApeKitten/ApeKitten/**/*.m',
         '--exclude=ApeKitten/runtime/swift_interop.c',
         '--exclude=ApeKitten/ApeKitten/AppKit/gtk' + other + '/',
-        check: true).stdout().splitlines())
+        check: true).stdout().split())
     apekitten_inc = include_directories('ApeKitten/runtime', 'ApeKitten/ApeKitten')
     gtk_args = ['-DCR_GTK=' + ver]
 

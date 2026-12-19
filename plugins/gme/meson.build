@@ -16,7 +16,7 @@ gme_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.
     '--exclude=*/VGMPlay/VGMPlayUI.c',
     '--exclude=*/VGMPlay/vgm2pcm.c',
     '--exclude=*/VGMPlay/chips/opl.c',
-    check: true).stdout().splitlines())
+    check: true).stdout().split())
 
 gme_args = ['-DGME_VERSION_055']
 

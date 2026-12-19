@@ -11,7 +11,7 @@ if build['liboggedit']
 endif
 
 shared_library('flac',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     c_args: flac_args,
     include_directories: ddb_inc,

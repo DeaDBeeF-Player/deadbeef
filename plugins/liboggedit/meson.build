@@ -10,7 +10,7 @@ if cc.has_function('ogg_stream_flush_fill', dependencies: deps['ogg'])
 endif
 
 liboggedit_lib = static_library('oggedit',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().split()),
     c_args: liboggedit_args,
     include_directories: ddb_inc,
     dependencies: deps['ogg'].partial_dependency(compile_args: true, includes: true),

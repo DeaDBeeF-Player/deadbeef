@@ -20,7 +20,7 @@ sid_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.
     # unit tests and a benchmark of the upstream projects
     '--exclude=*/test/*',
     '--exclude=*/resample/test.cpp',
-    check: true).stdout().splitlines())
+    check: true).stdout().split())
 
 sid_cpp_args = [
     # libsidplayfp headers would otherwise include DeaDBeeF's config.h, whose PACKAGE_*/VERSION macros conflict

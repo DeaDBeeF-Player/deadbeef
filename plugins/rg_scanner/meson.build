@@ -9,7 +9,7 @@ endif
 
 shared_library('rg_scanner',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'ebur128/*.c',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: ddb_inc,
     c_args: rg_scanner_args,

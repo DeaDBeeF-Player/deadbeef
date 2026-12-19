@@ -9,7 +9,7 @@ foreach ver : gtk_versions
     exclude = ver == '3' ? ['--exclude=support.c'] : []
     shared_library(name,
         files(run_command(glob_cmd, meson.current_source_dir(), '*.c', exclude,
-            check: true).stdout().splitlines()),
+            check: true).stdout().split()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
         dependencies: [plugin_export[name], deps['gtk' + ver]],

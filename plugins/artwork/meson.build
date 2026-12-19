@@ -40,7 +40,7 @@ endif
 
 shared_library('artwork',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', artwork_exclude,
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     kwargs: plugin_kwargs,
     c_args: artwork_args,
     dependencies: artwork_deps,

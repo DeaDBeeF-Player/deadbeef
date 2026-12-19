@@ -10,7 +10,7 @@ cocoaui_inc_dirs = []
 foreach base : ['.', '../../shared']
     cocoaui_inc_dirs += base
     foreach header : run_command(glob_cmd, meson.current_source_dir() / base, '**/*.h', '--exclude=windows/',
-            check: true).stdout().splitlines()
+            check: true).stdout().split()
         parts = header.split('/')
         dir = base
         foreach i : range(parts.length() - 1)
@@ -24,7 +24,7 @@ endforeach
 cocoaui_inc = include_directories(cocoaui_inc_dirs, '../../src', '../artwork', '../medialib', '../rg_scanner')
 
 cocoaui_sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', '**/*.m',
-    check: true).stdout().splitlines())
+    check: true).stdout().split())
 cocoaui_sources += files('../../src/utf8.c')
 
 # The prefix header is passed as "-include<file>" (joined, clang accepts both forms) on purpose: static builds use
@@ -54,7 +54,7 @@ endforeach
 # The PDFs of images/ (templates for the macOS asset catalog) are installed as they are: +[NSImage imageNamed:] finds
 # "name.pdf" in the pixmaps directory and draws it from its vectors at run time (ApeKitten/PDF).
 install_data(
-    files(run_command(glob_cmd, meson.current_source_dir(), 'images/*.pdf', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), 'images/*.pdf', check: true).stdout().split()),
     install_dir: ddb_pixmapdir)
 
 # The texts of the Help menu and the built-in UI layouts, which the app bundle holds on macOS: found through NSBundle

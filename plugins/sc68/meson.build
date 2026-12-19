@@ -19,7 +19,7 @@ sc68_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c',
     '--exclude=libsc68/libsc68/io68/ym_atarist_table.c',
     '--exclude=libsc68/libsc68/io68/ym_linear_table.c',
     '--exclude=libsc68/unice68/unice68.c',
-    check: true).stdout().splitlines())
+    check: true).stdout().split())
 
 sc68_args = [
     '-DSC68_SHARED_DATA_PATH="."',
@@ -63,6 +63,6 @@ shared_library('in_sc68',
 # Replay routines of the 68000 players, loaded at run time. Only *.bin: the folder has other files too.
 install_data(
     files(run_command(glob_cmd, meson.current_source_dir(), 'libsc68/file68/data68/Replay/*.bin',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     install_dir: ddb_plugindir / 'data68/Replay',
     install_mode: 'rw-r--r--')

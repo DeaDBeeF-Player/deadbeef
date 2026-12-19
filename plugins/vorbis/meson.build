@@ -3,7 +3,7 @@ if not build['vorbis']
 endif
 
 shared_library('vorbis',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: ddb_inc,
     dependencies: [plugin_export['vorbis'], liboggedit_dep, deps['vorbis'], deps['m']],

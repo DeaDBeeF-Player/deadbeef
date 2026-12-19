@@ -10,7 +10,7 @@ endif
 # The x86 specific sources are empty on other architectures
 shared_library('ddb_soundtouch',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.cpp', 'soundtouch/source/SoundTouch/*.cpp',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('soundtouch/include'), ddb_inc],
     cpp_args: soundtouch_cpp_args,

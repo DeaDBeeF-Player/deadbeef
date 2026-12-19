@@ -2,7 +2,7 @@
 # cocoautil.m is for macOS.
 
 deadbeef_sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', '../external/wcwidth/*.c',
-    '--exclude=Apple/', '--exclude=ConvertUTF/', check: true).stdout().splitlines())
+    '--exclude=Apple/', '--exclude=ConvertUTF/', check: true).stdout().split())
 
 executable('deadbeef', deadbeef_sources,
     # the root of the source folder: sources include "shared/..." and "external/..."

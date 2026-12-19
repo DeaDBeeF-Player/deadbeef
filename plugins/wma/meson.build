@@ -4,7 +4,7 @@ endif
 
 shared_library('wma',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'libasf/*.c', 'libwma/*.c',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('.'), ddb_inc],
     dependencies: plugin_export['wma'],

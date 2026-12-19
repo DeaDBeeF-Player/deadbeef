@@ -3,7 +3,7 @@ if not build['oss']
 endif
 
 shared_library('oss',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: ddb_inc,
     dependencies: plugin_export['oss'],

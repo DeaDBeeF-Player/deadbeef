@@ -3,7 +3,7 @@ if not build['tta']
 endif
 
 shared_library('tta',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'libtta/*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'libtta/*.c', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('libtta'), ddb_inc],
     dependencies: plugin_export['tta'],

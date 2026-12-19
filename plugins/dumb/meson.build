@@ -23,7 +23,7 @@ endif
 shared_library('ddb_dumb',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.cpp', 'dumb-kode54/src/core/*.c',
         'dumb-kode54/src/helpers/*.c', 'dumb-kode54/src/it/*.c',
-        '--exclude=dumb-kode54/src/helpers/resampler_sse2.c', check: true).stdout().splitlines()),
+        '--exclude=dumb-kode54/src/helpers/resampler_sse2.c', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: dumb_inc,
     c_args: dumb_c_args,

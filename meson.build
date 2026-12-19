@@ -1,7 +1,7 @@
 project('deadbeef', 'c', 'cpp',
     # build_data/VERSION is a single DDB_VERSION=x.y.z line
     version: run_command('cut', '-d=', '-f2', 'build_data/VERSION', check: true).stdout().strip(),
-    meson_version: '>=1.9.1',
+    meson_version: '>=0.61',
     default_options: [
         # -g -O2 and no warning options
         'buildtype=debugoptimized',
@@ -59,7 +59,9 @@ is_x86 = cpu == 'x86' or cpu == 'x86_64'
 # ffap is assembled with nasm on x86; see plugins/ffap
 have_nasm = false
 if is_x86 and not get_option('ffap').disabled()
-    have_nasm = add_languages('nasm', native: false, required: get_option('ffap'))
+    # Not add_languages('nasm'), which needs Meson 0.64
+    nasm = find_program('nasm', required: get_option('ffap'))
+    have_nasm = nasm.found()
 endif
 
 #### Options
@@ -198,7 +200,7 @@ subdir('src')
 # Every plugins/<name> with a meson.build. liboggedit goes first: other plugins link it.
 subdir('plugins/liboggedit')
 foreach file : run_command(glob_cmd, meson.project_source_root(), 'plugins/*/meson.build',
-        '--exclude=plugins/liboggedit/meson.build', check: true).stdout().splitlines()
+        '--exclude=plugins/liboggedit/meson.build', check: true).stdout().split()
     subdir(fs.parent(file))
 endforeach
 

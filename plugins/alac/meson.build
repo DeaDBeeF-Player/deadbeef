@@ -9,7 +9,7 @@ if deps['faad'].found()
 endif
 
 shared_library('alac',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().splitlines()),
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     dependencies: alac_deps,
     override_options: ['c_std=c99'])

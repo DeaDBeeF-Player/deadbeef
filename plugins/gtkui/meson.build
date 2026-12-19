@@ -14,7 +14,7 @@ foreach ver : gtk_versions
         exclude += '--exclude=deadbeefapp.c' # GtkApplication
     endif
     sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', exclude,
-        check: true).stdout().splitlines())
+        check: true).stdout().split())
     sources += files('../../src/utf8.c')
 
     if ver == '3'

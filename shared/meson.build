@@ -7,7 +7,7 @@ shared_deps = [mp4p_dep, deps['dispatch'].partial_dependency(compile_args: true)
 
 shared_lib = static_library('shared',
     files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', '--exclude=windows/',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     include_directories: ddb_inc,
     dependencies: shared_deps,
     override_options: ['c_std=c99'],

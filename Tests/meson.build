@@ -39,7 +39,7 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--exclude=../shared/scope/', # no test uses it
     '--exclude=../shared/windows/',
     '--exclude=../src/main.c',
-    check: true).stdout().splitlines())
+    check: true).stdout().split())
 
 test_inc = include_directories(
     '../external/googletest/googletest',

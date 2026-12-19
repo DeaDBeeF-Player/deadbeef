@@ -6,7 +6,7 @@ supereq_args = ['-DUSE_OOURA']
 
 shared_library('supereq',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', 'libsupereq/*.c', 'libsupereq/*.cpp',
-        check: true).stdout().splitlines()),
+        check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('libsupereq'), ddb_inc],
     c_args: supereq_args,

@@ -4,7 +4,7 @@ endif
 
 shared_library('adplug',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.cpp', 'adplug/*.c', 'adplug/*.cpp',
-        'libbinio/*.cpp', check: true).stdout().splitlines()),
+        'libbinio/*.cpp', check: true).stdout().split()),
     kwargs: plugin_kwargs,
     include_directories: [include_directories('adplug', 'libbinio'), ddb_inc],
     cpp_args: ['-Dstricmp=strcasecmp', '-DVERSION="trunk_a6706ba"'],
