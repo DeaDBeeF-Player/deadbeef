@@ -167,6 +167,9 @@ core_c_args = ['-DLOCALEDIR="@0@"'.format(prefix / ddb_localedir)]
 
 subdir('meson/plugins')
 
+# The public API, <deadbeef/...>
+ddb_inc = include_directories('include')
+
 #### Targets
 # Each part adds its subdir() here, in dependency order (shared and the external libraries first, then src, plugins,
 # data, translations, tests). What they can use:
@@ -175,6 +178,13 @@ subdir('meson/plugins')
 #   plugin_kwargs, plugin_export['<file name>']   how to declare a plugin (meson/plugins)
 #   glob_cmd          file lists (meson/list_files.py)
 # Plugins compiled with -std=c99 by autotools need override_options: ['c_std=c99'] or c_args: '-std=c99'.
+#   ddb_inc          the public API headers
+#   mp4p_dep         external/mp4p
+#   shared_dep       everything in shared/ (also brings ddb_inc, mp4p_dep, libdispatch with -fblocks, libm)
+
+subdir('external')
+subdir('shared')
+subdir('src')
 
 #### Summary
 
