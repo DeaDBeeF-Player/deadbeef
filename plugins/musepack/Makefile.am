@@ -24,7 +24,7 @@ mpc/streaminfo.h\
 mpc/mpc_types.h\
 mpc/minimax.h
 
-musepack_la_LDFLAGS = -module -avoid-version
+musepack_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^musepack_load$$'
 musepack_la_LIBADD = $(LDADD) -lm
 
 musepack_la_CFLAGS = $(CFLAGS) -fPIC -std=c99 -I@top_srcdir@/include

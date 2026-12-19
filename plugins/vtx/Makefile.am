@@ -9,7 +9,7 @@ vtx_la_SOURCES =\
 	libayemu/lh5dec.c\
 	libayemu/vtxfile.c
 
-vtx_la_LDFLAGS = -module -avoid-version
+vtx_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^vtx_load$$'
 
 vtxpath=@top_srcdir@/plugins/vtx
 vtx_la_CFLAGS = $(CFLAGS) -std=c99 -I@top_srcdir@/include -I$(vtxpath)/libayemu

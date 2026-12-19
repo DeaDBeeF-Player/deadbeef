@@ -22,7 +22,7 @@ dca_la_SOURCES = dcaplug.c\
 	libdca/tables_vq.h\
 	libdca/tendra.h
 
-dca_la_LDFLAGS = -module -avoid-version
+dca_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^dca_load$$'
 dca_la_LIBADD = $(LDADD) -lm
 
 dcapath=@top_srcdir@/plugins/dca

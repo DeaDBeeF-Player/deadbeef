@@ -14,7 +14,7 @@ mms_la_SOURCES = mmsplug.c\
 	libmms/mmsx.h\
 	libmms/uri.h
 
-mms_la_LDFLAGS = -module -avoid-version
+mms_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^mms_load$$'
 
 mms_la_LIBADD = $(LDADD) $(LIBMMS_LIBS)
 mms_la_CFLAGS = $(CFLAGS) -std=c99 -I@top_srcdir@/include

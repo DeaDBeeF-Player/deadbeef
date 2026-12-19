@@ -1,0 +1,6 @@
+{
+  global:
+    adplug_load;
+  local:
+    *;
+};

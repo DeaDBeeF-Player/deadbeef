@@ -1,0 +1,6 @@
+{
+  global:
+    ddb_dumb_load;
+  local:
+    *;
+};

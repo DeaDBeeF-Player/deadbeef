@@ -12,7 +12,7 @@ USE_LIBMPG123 = -DUSE_LIBMPG123=1
 endif
 
 mp3_la_SOURCES = mp3.c mp3.h mp3parser.c mp3parser.h $(SOURCES_LIBMAD) $(SOURCES_LIBMPG123)
-mp3_la_LDFLAGS = -module -avoid-version
+mp3_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^mp3_load$$'
 
 mp3_la_LIBADD = $(LDADD) $(MAD_LIBS) $(MPG123_LIBS) -lm
 mp3_la_CFLAGS = $(CFLAGS) $(MAD_CFLAGS) $(USE_LIBMAD) $(MPG123_CFLAGS) $(USE_LIBMPG123) -std=c99 -fPIC -I@top_srcdir@/include

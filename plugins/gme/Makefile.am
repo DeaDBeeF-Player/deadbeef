@@ -319,7 +319,10 @@ gme_la_SOURCES = cgme.c gmewrap.cpp gmewrap.h\
 	game-music-emu-0.6pre/vgmplay/VGMPlay/VGMPlay.h\
 	game-music-emu-0.6pre/vgmplay/VGMPlay/VGMPlay_Intf.h
 
-gme_la_LDFLAGS = -module -avoid-version -lm $(NOCPPLIB)
+# Only gme_load is exported. For C++ libtool passes -export-symbols-regex as -retain-symbols-file, which does not
+# restrict the dynamic symbols, so a linker version script is used.
+gme_la_LDFLAGS = -module -avoid-version -Wl,--version-script=$(srcdir)/gme.map -lm $(NOCPPLIB)
+EXTRA_DIST += gme.map
 gme_la_LIBADD = $(ZLIB_LIBS)
 
 gme_la_CFLAGS = $(CFLAGS) $(ZLIB_CFLAGS) -I$(gmepath) -std=c99 -DGME_VERSION_055 -I@top_srcdir@/include

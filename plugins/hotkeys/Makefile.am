@@ -1,7 +1,7 @@
 if HAVE_HOTKEYS
 pkglib_LTLIBRARIES = hotkeys.la
 hotkeys_la_SOURCES = hotkeys.c hotkeys.h
-hotkeys_la_LDFLAGS = -module -avoid-version
+hotkeys_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^hotkeys_load$$'
 
 EXTRA_hotkeys_la_SOURCES = keysyms.inc
 

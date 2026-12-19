@@ -9,7 +9,7 @@ tta_la_SOURCES =\
 	libtta/ttadec.c\
 	libtta/ttadec.h
 
-tta_la_LDFLAGS = -module -avoid-version
+tta_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^tta_load$$'
 
 ttapath=@top_srcdir@/plugins/tta
 tta_la_CFLAGS = $(CFLAGS) -std=c99 -fPIC -I@top_srcdir@/include -I$(ttapath)/libtta

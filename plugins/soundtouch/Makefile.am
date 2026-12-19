@@ -4,7 +4,10 @@ soundtouchpath=@top_srcdir@/plugins/soundtouch/soundtouch
 pkglib_LTLIBRARIES = ddb_soundtouch.la
 
 ddb_soundtouch_la_CFLAGS = $(CFLAGS) -std=c99 -I$(soundtouchpath)/include -I$(soundtouchpath)/source/soundtouch -I@top_srcdir@/include -fPIC
-ddb_soundtouch_la_LDFLAGS = -module -avoid-version $(NOCPPLIB) -lm
+# Only ddb_soundtouch_load is exported. For C++ libtool passes -export-symbols-regex as -retain-symbols-file, which
+# does not restrict the dynamic symbols, so a linker version script is used.
+ddb_soundtouch_la_LDFLAGS = -module -avoid-version -Wl,--version-script=$(srcdir)/ddb_soundtouch.map $(NOCPPLIB) -lm
+EXTRA_DIST = ddb_soundtouch.map
 
 ddb_soundtouch_la_CXXFLAGS = $(CXXFLAGS) -I$(soundtouchpath)/include -I$(soundtouchpath)/source/soundtouch -I@top_srcdir@/include
 if HAVE_SSE2

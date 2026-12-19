@@ -6,7 +6,10 @@ pkglib_LTLIBRARIES = ddb_dumb.la
 
 ddb_dumb_la_CFLAGS = $(CFLAGS) $(ALLOCA_H_CFLAGS) -I$(dumbpath)/include -I@top_srcdir@/include -std=gnu99
 ddb_dumb_la_CXXFLAGS = $(CFLAGS) $(ALLOCA_H_CFLAGS) -I$(dumbpath)/include -I@top_srcdir@/include -fno-exceptions -fno-rtti -fno-unwind-tables
-ddb_dumb_la_LDFLAGS = -module -avoid-version -lm $(NOCPPLIB)
+# Only ddb_dumb_load is exported. For C++ libtool passes -export-symbols-regex as -retain-symbols-file, which does not
+# restrict the dynamic symbols, so a linker version script is used.
+ddb_dumb_la_LDFLAGS = -module -avoid-version -Wl,--version-script=$(srcdir)/ddb_dumb.map -lm $(NOCPPLIB)
+EXTRA_DIST += ddb_dumb.map
 if HAVE_SSE2
 noinst_LTLIBRARIES = libdumbsse2.la
 libdumbsse2_la_SOURCES = dumb-kode54/src/helpers/resampler_sse2.c

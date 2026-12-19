@@ -127,7 +127,7 @@ if HAVE_GTK2
 GTKUI_SOURCES_GTK2 = $(GTKUI_SOURCES)
 
 ddb_gui_GTK2_la_SOURCES = $(GTKUI_SOURCES_GTK2)
-ddb_gui_GTK2_la_LDFLAGS = -module -avoid-version -lm
+ddb_gui_GTK2_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^ddb_gui_GTK2_load$$' -lm
 
 ddb_gui_GTK2_la_LIBADD = $(LDADD) $(GTK2_DEPS_LIBS) $(SM_LIBADD) ../../shared/libtrkpropertiesutil.la ../../shared/libeqpreset.la ../../shared/libdeletefromdisk.la ../../shared/libplpaste.la ../../shared/librelocate.la ../../shared/libtftintutil.la ../../shared/analyzer/libanalyzer.la ../../shared/scope/libscope.la ../../shared/spectrogram/libspectrogram.la ../../shared/vectorscope/libvectorscope.la ../../shared/scriptable/libscriptable.la ../../shared/libgrowablebuffer.la ../../shared/libpluginsettings.la ../../shared/libparser.la $(JANSSON_LIBS) $(DISPATCH_LIBS)
 
@@ -139,7 +139,7 @@ if HAVE_GTK3
 GTKUI_SOURCES_GTK3 = deadbeefapp.c deadbeefapp.h $(GTKUI_SOURCES)
 
 ddb_gui_GTK3_la_SOURCES = $(GTKUI_SOURCES_GTK3)
-ddb_gui_GTK3_la_LDFLAGS = -module -avoid-version -lm
+ddb_gui_GTK3_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^ddb_gui_GTK3_load$$' -lm
 
 ddb_gui_GTK3_la_LIBADD = $(LDADD) $(GTK3_DEPS_LIBS) $(SM_LIBADD) ../../shared/libtrkpropertiesutil.la ../../shared/libeqpreset.la ../../shared/libdeletefromdisk.la ../../shared/libplpaste.la ../../shared/librelocate.la ../../shared/libtftintutil.la ../../shared/analyzer/libanalyzer.la ../../shared/scope/libscope.la ../../shared/spectrogram/libspectrogram.la ../../shared/vectorscope/libvectorscope.la ../../shared/scriptable/libscriptable.la ../../shared/libgrowablebuffer.la ../../shared/libpluginsettings.la ../../shared/libparser.la $(JANSSON_LIBS) $(DISPATCH_LIBS)
 

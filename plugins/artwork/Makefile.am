@@ -26,7 +26,7 @@ sdk_HEADERS = artwork.h
 
 artwork_la_SOURCES = artwork.c artwork.h base64.c base64.h cache.c cache.h artwork_internal.c artwork_internal.h artwork_flac.c artwork_flac.h coverinfo.c coverinfo.h ogg_shared.c ogg_shared.h $(artwork_net_sources) $(ogg_sources) $(opus_sources)
 
-artwork_la_LDFLAGS = -module -avoid-version
+artwork_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^artwork_load$$'
 
 if HAVE_FLAC
 FLAC_DEPS=$(FLAC_LIBS)

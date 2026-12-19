@@ -15,7 +15,7 @@ ddb_shn_la_SOURCES =\
 	libshn/wave.c\
 	libshn/bitshift.h
 
-ddb_shn_la_LDFLAGS = -module -avoid-version
+ddb_shn_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^ddb_shn_load$$'
 
 ddb_shn_la_LIBADD = $(LDADD) -lm
 

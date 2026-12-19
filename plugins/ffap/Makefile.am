@@ -28,7 +28,7 @@ if APE_USE_NASM
 endif
 endif
 
-ffap_la_LDFLAGS = -module -avoid-version -lm
+ffap_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^ffap_load$$' -lm
 
 ffap_la_CFLAGS = $(CFLAGS) -fPIC -std=c99 -I@top_srcdir@/include
 endif

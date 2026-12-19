@@ -88,7 +88,7 @@ psf_la_SOURCES = plugin.c\
 	aosdk/osd_cpu.h\
 	aosdk/psfmain.c
 
-psf_la_LDFLAGS = -module -avoid-version $(ZLIB_LIBS) -lm
+psf_la_LDFLAGS = -module -avoid-version -export-symbols-regex '^psf_load$$' $(ZLIB_LIBS) -lm
 
 psf_la_LIBADD = $(LDADD)
 

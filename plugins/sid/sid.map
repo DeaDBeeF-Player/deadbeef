@@ -1,0 +1,6 @@
+{
+  global:
+    sid_load;
+  local:
+    *;
+};

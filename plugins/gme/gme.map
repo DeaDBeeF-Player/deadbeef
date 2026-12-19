@@ -1,0 +1,6 @@
+{
+  global:
+    gme_load;
+  local:
+    *;
+};

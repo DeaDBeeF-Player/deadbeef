@@ -4,7 +4,10 @@ adplugpath=@top_srcdir@/plugins/adplug
 pkglib_LTLIBRARIES = adplug.la
 
 adplug_la_CFLAGS = $(CFLAGS) -std=c99 -I$(adplugpath)/adplug -I$(adplugpath)/libbinio -I@top_srcdir@/include -fPIC
-adplug_la_LDFLAGS = -module -avoid-version $(NOCPPLIB) -lm
+# Only adplug_load is exported. For C++ libtool passes -export-symbols-regex as -retain-symbols-file, which does not
+# restrict the dynamic symbols, so a linker version script is used.
+adplug_la_LDFLAGS = -module -avoid-version -Wl,--version-script=$(srcdir)/adplug.map $(NOCPPLIB) -lm
+EXTRA_DIST = adplug.map
 adplug_la_CXXFLAGS = $(CXXFLAGS) -std=c++11 -Dstricmp=strcasecmp -DVERSION=\"trunk_a6706ba\" -I$(adplugpath)/adplug -I$(adplugpath)/libbinio -I@top_srcdir@/include
 
 adplug_la_SOURCES = plugin.c\

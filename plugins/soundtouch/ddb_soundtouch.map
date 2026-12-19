@@ -1,0 +1,6 @@
+{
+  global:
+    ddb_soundtouch_load;
+  local:
+    *;
+};

@@ -183,7 +183,10 @@ sid_la_SOURCES = plugin.c csid.cpp csid.h sldb.c sldb.h\
     $(residfppath)/residfp/residfp_defs.h\
     $(residfppath)/residfp/sidversion.h
 
-sid_la_LDFLAGS = -module -avoid-version -lm -pthread
+# Only sid_load is exported. For C++ libtool passes -export-symbols-regex as -retain-symbols-file, which does not
+# restrict the dynamic symbols, so a linker version script is used.
+sid_la_LDFLAGS = -module -avoid-version -Wl,--version-script=$(srcdir)/sid.map -lm -pthread
+EXTRA_DIST += sid.map
 
 sid_la_CFLAGS = $(CFLAGS) -std=c99 -I$(sidpath) -fPIC -I@top_srcdir@/include
 # -UHAVE_CONFIG_H: libsidplayfp headers would otherwise include DeaDBeeF's config.h,
