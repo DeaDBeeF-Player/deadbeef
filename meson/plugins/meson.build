@@ -26,6 +26,11 @@ plugin_names = [
     'vfs_curl', 'vfs_zip', 'vorbis', 'vtx', 'wavpack', 'wildmidi', 'wma',
 ]
 
+# The C++ library of a plugin in static builds (NOCPPLIB of autotools): there C++ is compiled and linked with apgcc,
+# which doesn't add it. Every C++ plugin needs this in its dependencies.
+plugin_cpp_dep = declare_dependency(
+    link_args: staticlink and host_machine.system() == 'linux' ? ['-lstdc++'] : [])
+
 plugin_export = {}
 foreach name : plugin_names
     map = configure_file(input: 'plugin.map.in', output: name + '.map', configuration: {'NAME': name})

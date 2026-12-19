@@ -159,6 +159,8 @@ if need_objc
     languages += 'objc'
 endif
 add_project_arguments(common_args, language: languages)
+# Meson turns the libstdc++ assertions on unless b_ndebug is set; autotools built without them
+add_project_arguments('-U_GLIBCXX_ASSERTIONS', language: 'cpp')
 
 # Additional c_args of the core (src/)
 core_c_args = ['-DLOCALEDIR="@0@"'.format(prefix / ddb_localedir)]
