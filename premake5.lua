@@ -47,7 +47,7 @@ filter "configurations:debug"
   symbols "On"
 
 filter "configurations:release"
-  buildoptions { "-O2" }
+  buildoptions { "-O2", "-ffunction-sections", "-fdata-sections" }
 
 filter "configurations:debug or release"
   includedirs {
@@ -83,9 +83,6 @@ filter "platforms:Windows"
     "-include shared/windows/mingw32_layer.h",
     "-fno-builtin"
   }
-  linkoptions {
-    "-Wl,--export-all-symbols"
-  }
   includedirs {
     "shared/windows/include",
     WINDOWS_SYSTEM_PREFIX .. "/include/opus"
@@ -103,6 +100,20 @@ filter "platforms:Windows"
     links {"intl"}
   end
   links {"ws2_32", "psapi", "shlwapi", "iconv", "libwin", "dl"}
+
+-- A plugin DLL exports only its entry point, <dll name>_load: the core finds it by the file name (src/plugins.c), and
+-- everything else is reached through the structures it returns. Without an export list the clang/lld MinGW toolchain
+-- exports every global symbol of a DLL, which makes all code reachable, so unused code can not be dropped.
+-- The export list is generated before linking, from the name of the DLL, and passed to the linker as an input file.
+filter { "platforms:Windows", "kind:SharedLib" }
+  prebuildcommands {
+    'mkdir -p "%{cfg.objdir}" && printf "EXPORTS\\n%s_load\\n" "%{cfg.buildtarget.basename}" > "%{cfg.objdir}/%{cfg.buildtarget.basename}.def"'
+  }
+  linkoptions { "%{cfg.objdir}/%{cfg.buildtarget.basename}.def" }
+
+-- Release: drop unused code and data (--gc-sections, with -ffunction-sections above), and strip the symbol table
+filter { "platforms:Windows", "configurations:release" }
+  linkoptions { "-Wl,--gc-sections", "-s" }
 
 -- clang preset in premake5 does not support icon compiling, define it here
 filter 'files:**.rc'
