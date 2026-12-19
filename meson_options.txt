@@ -9,6 +9,7 @@ option('static_deps', type: 'string', value: '',
 option('portable', type: 'combo', choices: ['false', 'true', 'full'], value: 'false',
     description: 'Portable build (needs staticlink); "full" also keeps the configuration in the application folder')
 option('abstract_socket', type: 'boolean', value: false, description: 'Use an abstract UNIX socket for IPC')
+option('tests', type: 'feature', description: 'Unit tests, built by "meson test" only')
 
 # User interfaces
 option('gtk2', type: 'feature', description: 'GTK2 version of the gtkui plugin')

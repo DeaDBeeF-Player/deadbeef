@@ -221,6 +221,10 @@ install_data('deadbeef.desktop.in', 'deadbeef_enqueue.desktop.in',
 # The public API, for building plugins (the headers of plugins are installed by their meson.build)
 install_headers('include/deadbeef/deadbeef.h', install_dir: ddb_sdkdir, install_mode: 'rw-r--r--')
 
+#### Tests
+
+subdir('Tests')
+
 #### Summary
 
 summary({
@@ -230,6 +234,7 @@ summary({
     'portable': get_option('portable'),
     'localization': nls,
     'abstract socket': get_option('abstract_socket'),
+    'unit tests': have_tests,
 }, section: 'Configuration', bool_yn: true)
 
 plugin_summary = {}
