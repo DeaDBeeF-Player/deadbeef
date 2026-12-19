@@ -157,5 +157,12 @@ if ! $DEBUG; then
     if [ $OSTYPE != 'Darwin' ];then
         ${STRIP:-strip} --strip-unneeded $OUTDIR/deadbeef
         for i in $PLUGDIR/*.so ; do ${STRIP:-strip} --strip-unneeded $i ; done
+        # dynamic libs (ApeKitten, and the ones from static-deps): the version symlinks (libcurl.so -> libcurl.so.4)
+        # are skipped, strip would replace them with copies
+        for i in $OUTDIR/lib/*.so* ; do
+            if [ -f $i ] && [ ! -L $i ]; then
+                ${STRIP:-strip} --strip-unneeded $i
+            fi
+        done
     fi
 fi

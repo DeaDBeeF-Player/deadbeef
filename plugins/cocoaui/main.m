@@ -123,7 +123,8 @@ DB_plugin_t *cocoaui_load (DB_functions_t *_deadbeef) {
 #ifndef COCOAUI_PLUGIN_LOAD
 #define COCOAUI_PLUGIN_LOAD ddb_gui_CocoaUI_load
 #endif
-DB_plugin_t *COCOAUI_PLUGIN_LOAD (DB_functions_t *_deadbeef) {
+// The plugin is built with -fvisibility=hidden (Makefile.am), the load function is the only symbol the core needs.
+__attribute__((visibility("default"))) DB_plugin_t *COCOAUI_PLUGIN_LOAD (DB_functions_t *_deadbeef) {
     return cocoaui_load (_deadbeef);
 }
 #endif

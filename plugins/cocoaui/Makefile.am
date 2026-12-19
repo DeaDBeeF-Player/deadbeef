@@ -547,14 +547,14 @@ cocoaui_sources = \
 ddb_gui_cocoaui_GTK3_la_SOURCES = $(cocoaui_sources)
 ddb_gui_cocoaui_GTK3_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
 ddb_gui_cocoaui_GTK3_la_LIBADD =../../shared/libapekitten-gtk3.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK3_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lz -lpthread -lm
-ddb_gui_cocoaui_GTK3_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=3 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
-ddb_gui_cocoaui_GTK3_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=3 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load -include$(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK3_la_CFLAGS =$(CFLAGS) -fPIC -fvisibility=hidden -fblocks -DCR_GTK=3 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK3_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC -fvisibility=hidden $(OBJC_RUNTIME_FLAGS) -DCR_GTK=3 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK3_load -include$(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK3_CFLAGS) $(JANSSON_CFLAGS)
 
 ddb_gui_cocoaui_GTK4_la_SOURCES = $(cocoaui_sources)
 ddb_gui_cocoaui_GTK4_la_LDFLAGS =-module -avoid-version -L/usr/local/lib -Wl,-rpath,/usr/local/lib
 ddb_gui_cocoaui_GTK4_la_LIBADD =../../shared/libapekitten-gtk4.la ../../external/libmp4p.la $(LDADD) $(COCOAUI_GTK4_LIBS) $(JANSSON_LIBS) -ldispatch -lBlocksRuntime -lcurl -lz -lpthread -lm
-ddb_gui_cocoaui_GTK4_la_CFLAGS =$(CFLAGS) -fPIC -fblocks -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
-ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include$(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK4_la_CFLAGS =$(CFLAGS) -fPIC -fvisibility=hidden -fblocks -DCR_GTK=4 $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
+ddb_gui_cocoaui_GTK4_la_OBJCFLAGS =$(OBJCFLAGS) -fPIC -fvisibility=hidden $(OBJC_RUNTIME_FLAGS) -DCR_GTK=4 -DCOCOAUI_PLUGIN_LOAD=ddb_gui_cocoaui_GTK4_load -include$(cocoaui_path)/deadbeef-Prefix.pch $(APEKITTEN_INCLUDES) $(COCOAUI_INCLUDES) $(COCOAUI_GTK4_CFLAGS) $(JANSSON_CFLAGS)
 
 # Images: the PDFs of images/ (templates for the macOS asset catalog) are installed with the other pixmaps; the plugin
 # adds that directory to the resource search path (see cocoauipdfimages_DATA below).
