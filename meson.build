@@ -202,6 +202,24 @@ foreach file : run_command(glob_cmd, meson.project_source_root(), 'plugins/*/mes
     subdir(fs.parent(file))
 endforeach
 
+#### Data
+
+subdir('icons')
+subdir('pixmaps')
+
+install_data('README', 'help.txt', 'about.txt', 'translators.txt', 'ChangeLog', 'COPYING.GPLv2', 'COPYING.LGPLv2.1',
+    install_dir: ddb_docdir,
+    install_mode: 'rw-r--r--')
+
+# The desktop files have no substitutions, and their translations are written by hand
+install_data('deadbeef.desktop.in', 'deadbeef_enqueue.desktop.in',
+    rename: ['deadbeef.desktop', 'deadbeef_enqueue.desktop'],
+    install_dir: ddb_datadir / 'applications',
+    install_mode: 'rw-r--r--')
+
+# The public API, for building plugins (the headers of plugins are installed by their meson.build)
+install_headers('include/deadbeef/deadbeef.h', install_dir: ddb_sdkdir, install_mode: 'rw-r--r--')
+
 #### Summary
 
 summary({
