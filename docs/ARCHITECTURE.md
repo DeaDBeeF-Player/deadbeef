@@ -14,19 +14,33 @@
 | `Tests/` | Unit tests (GoogleTest `*.cpp`, plus some XCTest `*.m`/`*.mm`), test data in `Tests/TestData` |
 | `external/` | Third-party / separate repos (mostly git submodules) |
 | `po/`, `translation/` | gettext translations (GTK side) |
+| `meson/` | Parts of the Meson build: dependencies, features, plugin conventions, machine files of the static build, helper scripts |
 | `scripts/`, `ci_scripts/`, `tools/`, `.github/workflows/` | Build, packaging, CI |
 
 ## Build systems
 
-Build systems: autotools (`configure.ac`, `Makefile.am` per dir) for Linux, premake (`premake5.lua`) for Windows,
-Xcode for macOS. The Linux build of CocoaUI is part of the autotools build and is off by default:
-`--enable-cocoaui-gtk3` builds `ddb_gui_cocoaui_GTK3.so`, `--enable-cocoaui-gtk4` builds `ddb_gui_cocoaui_GTK4.so`
-(both can be enabled; there is no plain `--enable-cocoaui`). GTK3 is the default and primary backend, GTK4 is
-supported too. The `plugins/cocoaui` sources are compiled once per plugin, with `-DCR_GTK=3` or `-DCR_GTK=4`; start one
-with `--gui cocoaui_GTK3` or `--gui cocoaui_GTK4`. The `external/ApeKitten` sources are built (through the autotools
-only, not the submodule's own Makefile) as a dynamic library per GTK version, `libapekitten-gtk3.so` and
-`libapekitten-gtk4.so`, in `shared/Makefile.am`; they are installed to `$(libdir)` next to the other dynamic libraries
-(libdispatch, libcurl), and the plugins find them through the rpath. New ApeKitten files must be added to
-`shared/Makefile.am`.
-Generated files (`Makefile.in`, `configure`, `config.h`, `autom4te.cache`, `testbuild/`) are untracked
-build artifacts; don't edit them.
+Build systems: Meson (`meson.build`, `meson_options.txt`, `meson/`) for Linux, premake (`premake5.lua`) for Windows,
+Xcode for macOS.
+
+The Meson build has one `meson.build` per folder; every `plugins/<name>/meson.build` is picked up automatically. Source
+files are not listed: `meson/list_files.py` globs them. `config.h` is generated into the build folder. What gets built is
+decided in `meson/features` from the options and the dependencies of `meson/deps`.
+
+The Linux build of CocoaUI is off by default: `-Dcocoaui_gtk3=enabled` builds `ddb_gui_cocoaui_GTK3.so`,
+`-Dcocoaui_gtk4=enabled` builds `ddb_gui_cocoaui_GTK4.so` (both can be enabled). GTK3 is the default and primary
+backend, GTK4 is supported too. The `plugins/cocoaui` sources are compiled once per plugin, with `-DCR_GTK=3` or
+`-DCR_GTK=4`; start one with `--gui cocoaui_GTK3` or `--gui cocoaui_GTK4`. The `external/ApeKitten` sources are built
+(through `external/meson.build`, not the submodule's own Makefile) as a dynamic library per GTK version,
+`libapekitten-gtk3.so` and `libapekitten-gtk4.so`; they are installed to `libdir` next to the other dynamic libraries
+(libdispatch, libcurl), and the plugins find them through the rpath.
+
+Release packages are static builds: `scripts/static_build_meson.sh [--debug]` (`ARCH=x86_64` cross-builds on aarch64)
+links against the prebuilt libraries in `static-deps/` with `external/apbuild`, and installs into `static/<arch>/`. It
+uses the machine files of `meson/machines/` and the build folder `build/static-<arch>`, which is made anew on every run.
+`ci_scripts/build.sh` (with `BUILD_OS_NAME=linux`) runs it and makes the packages and the source tarball. The workflows
+take `static-deps/` from the latest artifact of the `DeaDBeeF-Player/deadbeef-staticdeps` repository.
+
+The source tarball is made with `meson dist -C <builddir> --formats bztar`: what is committed (`HEAD`) plus the
+checked-out submodules, but for what `meson/dist.py` removes.
+
+Build folders (`build/`, `static/`, `portable/`) are untracked; don't edit what is in them.

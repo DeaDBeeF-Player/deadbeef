@@ -22,8 +22,8 @@ The 17 vector icons in `plugins/cocoaui/Images/*.pdf` become reproducible from s
 ## Inventory: all PDF icons
 
 Found with `find . -name '*.pdf'` outside `osx/deps` and `external`: exactly 17 icons, all in
-`plugins/cocoaui/Images/` and all registered in `osx/deadbeef.xcodeproj` (Resources) and, for GTK builds, in
-`plugins/cocoaui/Makefile.am`. The other PDFs in the tree (`plugins/fdk/documentation/*.pdf`, `osx/deps/**`) are
+`plugins/cocoaui/Images/` and all registered in `osx/deadbeef.xcodeproj` (Resources); GTK builds install all of them
+(`plugins/cocoaui/meson.build`). The other PDFs in the tree (`plugins/fdk/documentation/*.pdf`, `osx/deps/**`) are
 documentation, not icons.
 
 Size is the PDF MediaBox in points; the SVG must use the same `width`, `height` and `viewBox="0 0 W H"`. All icons are
@@ -43,7 +43,7 @@ has exactly one page). "Shown at" is the size the code sets when it draws the im
 | 7 | `btnprevTemplate` | 74.47022 x 74.65225 | previous track: bar and two triangles | `MainWindowController.m` | transport button |
 | 8 | `btnstopTemplate` | 74.47022 x 74.65225 | solid square | `MainWindowController.m` | transport button |
 | 9 | `bufferingTemplate` | 74.47022 x 74.65225 | three squares in a row (ellipsis) | `Playlist/PlaylistViewController.m` | playlist column |
-| 10 | `iconAppearanceTemplate` | 72 x 72.6 | user bust in a circle with a magnifier | listed in `Makefile.am` only; no literal reference in the sources | not used at present |
+| 10 | `iconAppearanceTemplate` | 72 x 72.6 | user bust in a circle with a magnifier | installed by GTK builds; no literal reference in the sources | not used at present |
 | 11 | `iconDSPTemplate` | 72 x 72 | sound wave bars in a ring | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 12 | `iconGUISettingsTemplate` | 72 x 72 | gear outline | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 13 | `iconLibraryTemplate` | 72 x 72 | library building with columns | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |

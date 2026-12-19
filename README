@@ -15,26 +15,41 @@ Usually, you also need to install all runtime dependencies before building as we
 * libdispatch
 * libblockruntime
 * NASM: required to build assembly portions of ffap plugin on supported platforms (x86, x86_64)
-* intltool: required for localization. If you don't need translations -- run ./configure --disable-nls (in this case you won't need to install intltool, as long as the configure script is already generated)
+* Meson 1.9.1 or newer, and Ninja. If your distribution has an older Meson: pip3 install meson ninja
+* Python 3
+* pkg-config
+* gettext: required for localization. If you don't need translations -- use the -Dnls=false option
 
 1.1 Compiling from git
 
-If you're building from git, more things are needed:
+The source tarball has everything included. A git checkout needs the submodules:
 
-* autoconf
-* automake,
-* libtool,
-* autopoint
-
-Run ./autogen.sh to generate configure script
+    git submodule update --init
 
 1.2 Compiling
 
-* Set CC and CXX environment variables to clang and clang++ respectively.
-* Run `./configure --prefix=/usr`, and wait until it finishes. you may want to change prefix to another value. consult INSTALL file for more info. If you're new to the process, it may help to run `./configure --help`.
-* Make sure all desired plugins have "Yes" status in the list that's printed by configure. If not -- install missing dependencies, and rerun configure. This is especially important for GTKUI, and ALSA or OSS plugins. Otherwise you won't get GUI and/or sound output.
-* After satisfying all dependencies, run "make -j5" (change -j number to suit your number of CPUs/cores, e.g. 5 is quite good for single CPU dual-core machines).
-* After the build finishes, run "make install" as root
+    CC=clang CXX=clang++ OBJC=clang meson setup build --prefix=/usr
+    meson compile -C build
+    sudo meson install -C build
+
+* "build" is the build folder; it can have any name. The compiler variables are only needed by "meson setup".
+* The default prefix is /usr/local.
+* "meson setup" ends with a "Plugin Summary". Make sure all desired plugins have "YES" status there. If not -- install missing dependencies, and run "meson setup --reconfigure build". This is especially important for GTKUI, and ALSA or OSS plugins. Otherwise you won't get GUI and/or sound output.
+* "sudo ninja -C build uninstall" removes the installed files.
+
+1.3 Build options
+
+Options are passed to "meson setup" as -Dname=value, and can be changed later with "meson configure build -Dname=value". "meson configure build" lists them all, see also meson_options.txt.
+
+* Plugins and features are "auto" by default (built when the dependencies are found), and can be set to "enabled" (a missing dependency is an error) or "disabled". For example: -Dgtk2=disabled -Dvfs_curl=enabled
+* -Dnls=false builds without localization, gettext is not needed then.
+* CocoaUI is disabled by default: -Dcocoaui_gtk3=enabled or -Dcocoaui_gtk4=enabled (needs clang 18 or newer, and GTK 3.24 or GTK4).
+
+1.4 Other commands
+
+* Build a single plugin: meson compile -C build mp3 (the plugin's file name without ".so", e.g. ddb_gui_GTK3).
+* After source files were added or removed: meson setup --reconfigure build
+* Run the unit tests (needs the external/googletest submodule, libmad, libmpg123, libcurl, libzip, zlib and jansson): meson test -C build --print-errorlogs
 
 2. Runtime dependencies
 
@@ -43,12 +58,10 @@ Many of the dependencies listed here are optional, which means deadbeef will bui
     libsamplerate: for dsp_libsrc plugin (resampler)
     gtk+-2.0 >= 2.16 (+ gthread, + glib): GTK+ 2.0 user interface
     gtk+-3.0 >= 3.10 (+ gthread, + glib): GTK+ 3.0 user interface
-    jansson: mandatory for both gtk2 and gtk3 UIs, used for column configuration loading; also required by the artwork plugin, unless built with --disable-artwork-network
+    jansson: mandatory for both gtk2 and gtk3 UIs, used for column configuration loading; also required for downloading album art (-Dartwork_network)
     alsa-lib: ALSA support
     libvorbis and libogg: for ogg vorbis plugin, and for ogg container metadata in other formats, such as OggFlac
     libcurl >= 7.10: for last.fm, vfs_curl (shoutcast/icecast), artwork plugins
-    imlib2: for artwork plugin; see libjpeg and libpng below
-    libjpeg and libpng: for artwork plugin (when imlib2 is not installed, or --disable-artwork-imlib2 is used)
     libmad (optional): for mp3 plugin
     libmpg123 (optional): for mp3 plugin
         NOTE: the mp3 plugin has multiple backends since deadbeef 0.7, both libmad and libmpg123 are supported at the same time, and can be selected by the user from plugin configuration dialog. At least one of them is required to satisfy mp3 plugin dependencies. But having both is preferred. 

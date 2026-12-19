@@ -58,10 +58,18 @@ GTK UI:
 
 ## Adding and removing source files
 
-When adding or removing source files, update **every** relevant build system: the
-`Makefile.am` of that dir, `premake5.lua`, and the Xcode project (use the Xcode tools to add files to targets).
+When adding or removing source files, update **every** relevant build system: Meson (Linux), `premake5.lua`
+(Windows), and the Xcode project (macOS; use the Xcode tools to add files to targets).
 Every file added to the Xcode project must be inserted at its alphabetically sorted position within its group (and
 within the target's build phases), not appended at the end.
+
+Meson:
+- The `meson.build` files glob the sources (`glob_cmd`, see `meson/list_files.py`), so a new file is usually not listed
+  anywhere. Check the `meson.build` of its folder: the glob may not reach it, or it may need to be excluded. The syntax
+  is `--exclude=PATTERN` (ending with `/` for a folder) and `--add=FILE` for a single file, always with `=`.
+- Meson does not notice added or removed files: run `meson setup --reconfigure <builddir>`.
+- A new plugin needs `plugins/<name>/meson.build`, its file name in `plugin_names` (`meson/plugins`), an option in
+  `meson_options.txt`, and an entry in `meson/features` (including `summary_order`).
 
 ## Tests and building
 
@@ -72,18 +80,23 @@ within the target's build phases), not appended at the end.
 - Builds are fast (incremental builds often take only a few seconds), because the project is almost entirely C and
   Objective-C, with no Swift and very little C++. A build that finishes in 1-2 seconds is normal, not a sign that it
   was skipped or is broken.
-- Linux unit tests: `make -f Tests.mk` (GoogleTest, output in `testbuild/`).
-- Linux build of cocoaui: `./configure --enable-cocoaui-gtk3` and/or `--enable-cocoaui-gtk4` (two separate plugins, built
+- Linux: `CC=clang CXX=clang++ OBJC=clang meson setup build` (once), then `meson compile -C build`. A single target:
+  `meson compile -C build <target>`, e.g. `mp3` or `ddb_gui_GTK3`. See [README](../README) for the options.
+- Linux unit tests: `meson test -C build --print-errorlogs` (GoogleTest; a part of the suites:
+  `GTEST_FILTER='PlaylistTests.*'`). A plain `meson compile` doesn't build them, and with `-Dtests=auto` (the default)
+  they are silently left out when a dependency is missing; `-Dtests=enabled` makes that an error.
+- Linux build of cocoaui: `-Dcocoaui_gtk3=enabled` and/or `-Dcocoaui_gtk4=enabled` (two separate plugins, built
   from the same sources with `-DCR_GTK=3|4`); a change in `plugins/cocoaui` must build for both. Changes in
   `external/ApeKitten` are made and tested in that repository first (`make test-all` there runs both backends, see its
   `docs/DEVELOPMENT.md`), and the submodule pointer is bumped in a separate commit.
-  The Linux CI builds (`scripts/static_build.sh`) build `ddb_gui_cocoaui_GTK3` from GTK 3.24 in `static-deps/gtk-3.24`
-  (`GTK3_324_CFLAGS`/`GTK3_324_LIBS`), never from system packages; without that directory the plugin is skipped. It
-  needs a clang that emits `objc_msgSend` for `-fobjc-runtime=gnustep-2.0` (18 is verified, Ubuntu 20.04's 10 and 12
-  are not: the build checks for that).
+  The Linux CI builds (`scripts/static_build_meson.sh`) build `ddb_gui_cocoaui_GTK3` from GTK 3.24 in the `gtk-3.24`
+  folder of the static-deps of the architecture (`static-deps/lib-x86-64` or `lib-aarch64`), never from system packages;
+  without that folder the plugin is skipped (an error when `CI` is set). It needs a clang that emits `objc_msgSend` for `-fobjc-runtime=gnustep-2.0` (18 is verified, Ubuntu
+  20.04's 10 and 12 are not: `meson setup` checks for that).
 - Unit tests are mostly GoogleTest (`TEST(SuiteName, case_name_expectation)`, e.g. `read_wrap_success`) in
   `Tests/*Tests.cpp`. They use the fake plugins `Tests/fakein.c`/`fakeout.c` and the bootstrap in `testbootstrap.c`.
-  Add new test files to both `Tests.mk` and the Xcode `Tests` target.
+  A new `Tests/*Tests.cpp` or `*.c` file is picked up by `Tests/meson.build` (sources under test from other folders may
+  have to be added there); add new test files to the Xcode `Tests` target too.
 - Xcode runs GoogleTest cases through `Tests/GoogleTestRunner/GTMGoogleTestRunner.mm`, which registers them with XCTest
   at runtime, so Xcode sees all of them as a single `GTMGoogleTestRunner` item. There is no way to execute individual
   GoogleTest cases or suites through Xcode or `xcodebuild` (`-only-testing` on a case or suite name runs 0 tests);
@@ -92,6 +105,13 @@ within the target's build phases), not appended at the end.
 
 ## Translations
 
+- After changing translatable strings, the files generated from the sources are updated with targets of a Meson build
+  folder (with `nls` on), which write into the source folder:
+  - `meson compile -C build deadbeef-sources`: `translation/plugins.c` and the file list `po/POTFILES.in` (needs perl
+    with `File::Find::Rule` and `HTML::Entities`). Never edit these by hand; `meson test -C build potfiles` fails when
+    the list is stale.
+  - `meson compile -C build deadbeef-pot`: `po/deadbeef.pot`.
+  - `meson compile -C build deadbeef-update-po`: `po/deadbeef.pot`, merged into every `po/*.po`.
 - Never edit `po/*.po` by hand. Use the `translate` skill ([.claude/skills/translate/SKILL.md](../.claude/skills/translate/SKILL.md)),
   which drives `scripts/po_tool.py` (`stats`, `todo`, `grep`, `apply`, `check`) and the per-language terminology files in
   `docs/translation/terminology/` (`en.md` is the source list; `uk.md` is the reference example).
@@ -102,7 +122,7 @@ within the target's build phases), not appended at the end.
 - Commit subject: `<area>: <lowercase summary>`, where the area is a plugin or core module name (`junklib:`, `cocoaui:`,
   `gtkui:`, `mp4:`, `osx:`, `build:`, `streamer:`). Append `(fixes #NNNN)` when closing an issue. Short single-line subjects.
 - The default branch is `master`. Big changes should be discussed first (see `CONTRIBUTING.md`).
-- Don't commit generated autotools output, `testbuild/`, `.DS_Store`, or vim `*.un~` files.
+- Don't commit build folders (`build/`, `static/`, `portable/`), `static-deps/`, `.DS_Store`, or vim `*.un~` files.
 
 ## Writing the ChangeLog
 
