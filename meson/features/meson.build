@@ -66,6 +66,14 @@ foreach name, entry : simple_table
 endforeach
 
 have_gtk = build['gtkui'] or build['gtkui3']
+# GTK plugins are built once per entry, as <name>_gtk<version> with deps['gtk<version>']
+gtk_versions = []
+if build['gtkui']
+    gtk_versions += '2'
+endif
+if build['gtkui3']
+    gtk_versions += '3'
+endif
 
 # Need a GTK version
 foreach name : ['converter', 'lyrics', 'pltbrowser']

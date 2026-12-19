@@ -225,6 +225,11 @@ else
             foreach lib : entry[2]
                 largs += '-l' + lib
             endforeach
+            if name == 'gtk2' or name == 'gtk3'
+                # The lists above don't name everything the GTK plugins use (atk, pangocairo, dlopen): the libraries
+                # of the machine which runs the player provide it. Overrides --no-undefined of b_lundef.
+                largs += '-Wl,-z,undefs'
+            endif
             deps += {name: declare_dependency(compile_args: cargs, link_args: largs)}
         else
             deps += {name: notfound}
