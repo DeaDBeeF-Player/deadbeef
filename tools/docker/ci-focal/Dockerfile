@@ -12,7 +12,7 @@ RUN apt-get -qq update && apt-get install -y -qq \
     software-properties-common ca-certificates openssh-client rsync libglib2.0-dev-bin git gettext bsdmainutils \
     python3 python3-pip
 
-# clang 18 is needed by CocoaUI (the apt clang of 20.04 emits objc_msg_lookup_sender, see scripts/static_build.sh)
+# clang 18 is needed by CocoaUI (the apt clang of 20.04 emits objc_msg_lookup_sender, see meson/check_objc_msgsend.m)
 RUN wget -q https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && ./llvm.sh 18 && rm llvm.sh \
     && update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100 \
     && update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100

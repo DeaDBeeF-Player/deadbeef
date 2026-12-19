@@ -42,7 +42,7 @@ mkdir -p portable_out/build
 rm portable_out/build/$OUTNAME
 
 cd portable/$ARCH
-# CocoaUI (GTK3) is not built in every configuration, see static_build.sh
+# CocoaUI (GTK3) is not built in every configuration, see static_build_meson.sh
 COCOAUI_FILES=()
 if [ -f $PLUGDIR/ddb_gui_cocoaui_GTK3.so ]; then
     COCOAUI_FILES=($PLUGDIR/ddb_gui_cocoaui_GTK3.so $SRCDIR/cocoaui)

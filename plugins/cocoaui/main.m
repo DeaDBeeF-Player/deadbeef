@@ -86,7 +86,7 @@ cocoaui_get_api (void) {
 }
 
 #ifdef CR_GTK
-// The Linux build has one plugin per GTK version (see plugins/cocoaui/Makefile.am), with different ids and names,
+// The Linux build has one plugin per GTK version (see plugins/cocoaui/meson.build), with different ids and names,
 // like gtkui does: "cocoaui_gtk3" / "Cocoa UI (GTK3)". macOS has no CR_GTK and keeps "cocoaui" / "Cocoa UI".
 #    define COCOAUI_STRINGIFY_(x) #x
 #    define COCOAUI_STRINGIFY(x) COCOAUI_STRINGIFY_ (x)
@@ -123,7 +123,7 @@ DB_plugin_t *cocoaui_load (DB_functions_t *_deadbeef) {
 #ifndef COCOAUI_PLUGIN_LOAD
 #define COCOAUI_PLUGIN_LOAD ddb_gui_CocoaUI_load
 #endif
-// The plugin is built with -fvisibility=hidden (Makefile.am), the load function is the only symbol the core needs.
+// The plugin is built with -fvisibility=hidden (meson.build), the load function is the only symbol the core needs.
 __attribute__((visibility("default"))) DB_plugin_t *COCOAUI_PLUGIN_LOAD (DB_functions_t *_deadbeef) {
     return cocoaui_load (_deadbeef);
 }

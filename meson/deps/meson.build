@@ -12,7 +12,7 @@
 # were built on, and do not list everything needed to link statically. The libraries are linked by name, so the compiler
 # must find static-deps by itself: CFLAGS/CXXFLAGS/OBJCFLAGS="-I<static_deps>/include" and LDFLAGS="-L<static_deps>/lib
 # -L<static_deps>/lib/<triplet>" in the environment, or c_args, c_link_args etc. in a cross or native file (required
-# for cross builds). The same as scripts/static_build.sh does for configure.
+# for cross builds), as scripts/static_build_meson.sh and meson/machines do.
 
 static_triplets = {'x86': 'i386-linux-gnu', 'x86_64': 'x86_64-linux-gnu', 'aarch64': 'aarch64-linux-gnu'}
 static_dirnames = {'x86': 'lib-x86-32', 'x86_64': 'lib-x86-64', 'aarch64': 'lib-aarch64'}
@@ -148,8 +148,8 @@ endif
 
 #### CocoaUI
 # libapekitten and the CocoaUI plugins take libdispatch and its BlocksRuntime from /usr/local/lib, where
-# distributions don't have libdispatch and it is built from source: shared/Makefile.am and plugins/cocoaui/Makefile.am
-# hard-coded -L and the rpath. With -L, that BlocksRuntime is taken rather than one of the distribution.
+# distributions don't have libdispatch and it is built from source: autotools had -L and the rpath of it hard-coded.
+# With -L, that BlocksRuntime is taken rather than one of the distribution.
 cocoaui_dispatch_libdir = '/usr/local/lib'
 # The rpath is a link argument and not install_rpath, which Meson would put before the other entries: in static builds
 # the $ORIGIN ones of apgcc have to be searched first, or libraries of /usr/local/lib would be taken instead of the
@@ -189,7 +189,7 @@ if not staticlink
         endif
     endforeach
 else
-    # Static builds have GTK under static_deps, with the flags which scripts/static_build.sh passes to configure
+    # Static builds have GTK under static_deps, with the include folders and libraries listed here
     gtk_inc = ['include/at-spi-2.0', 'include/at-spi2-atk/2.0', 'include/atk-1.0', 'include/cairo',
         'include/dbus-1.0', 'include/freetype2', 'include/gdk-pixbuf-2.0', 'include/gio-unix-2.0',
         'include/glib-2.0', 'include/harfbuzz', 'include/libpng12', 'include/libpng16', 'include/mirclient',
