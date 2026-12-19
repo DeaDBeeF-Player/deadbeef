@@ -151,6 +151,10 @@ endif
 # distributions don't have libdispatch and it is built from source: shared/Makefile.am and plugins/cocoaui/Makefile.am
 # hard-coded -L and the rpath. With -L, that BlocksRuntime is taken rather than one of the distribution.
 cocoaui_dispatch_libdir = '/usr/local/lib'
+# The rpath is a link argument and not install_rpath, which Meson would put before the other entries: in static builds
+# the $ORIGIN ones of apgcc have to be searched first, or libraries of /usr/local/lib would be taken instead of the
+# shipped ones
+cocoaui_link_args = ['-L' + cocoaui_dispatch_libdir, '-Wl,-rpath,' + cocoaui_dispatch_libdir]
 
 #### GLib and GTK
 # mpris, notify, gtk2 (gtkui), gtk3 (gtkui), cocoaui_gtk3, cocoaui_gtk4

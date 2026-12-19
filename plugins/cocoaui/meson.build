@@ -48,9 +48,7 @@ foreach ver : cocoaui_versions
             '-DCOCOAUI_PLUGIN_LOAD=' + name + '_load', cocoaui_prefix],
         dependencies: [plugin_export[name], apekitten_deps[ver], shared_dep, deps['cocoaui_gtk' + ver],
             deps['jansson'], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'], deps['m']],
-        # see meson/deps
-        link_args: '-L' + cocoaui_dispatch_libdir,
-        install_rpath: cocoaui_dispatch_libdir)
+        link_args: cocoaui_link_args)
 endforeach
 
 # The PDFs of images/ (templates for the macOS asset catalog) are installed as they are: +[NSImage imageNamed:] finds

@@ -62,8 +62,7 @@ foreach ver : cocoaui_versions
         objc_args: gtk_args + ['-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks'],
         dependencies: [deps['cocoaui_gtk' + ver], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'],
             deps['m']],
-        link_args: '-L' + cocoaui_dispatch_libdir,
-        install_rpath: cocoaui_dispatch_libdir,
+        link_args: cocoaui_link_args,
         install: true,
         install_dir: ddb_libdir)
 

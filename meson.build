@@ -221,6 +221,12 @@ install_data('deadbeef.desktop.in', 'deadbeef_enqueue.desktop.in',
 # The public API, for building plugins (the headers of plugins are installed by their meson.build)
 install_headers('include/deadbeef/deadbeef.h', install_dir: ddb_sdkdir, install_mode: 'rw-r--r--')
 
+# Static builds are shipped with some libraries of static-deps and have to run on old distributions
+if staticlink and host_machine.system() == 'linux'
+    meson.add_install_script(python3, meson.project_source_root() / 'meson' / 'static_install.py',
+        static_deps / 'lib', ddb_bindir, ddb_libdir, '2.17')
+endif
+
 #### Tests
 
 subdir('Tests')
