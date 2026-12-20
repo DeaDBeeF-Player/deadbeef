@@ -42,7 +42,8 @@ if not cc.has_argument('-fblocks')
     error('The C compiler does not support -fblocks')
 endif
 
-need_objc = not get_option('cocoaui_gtk3').disabled() or not get_option('cocoaui_gtk4').disabled()
+need_objc = not get_option('cocoaui_gtk3').disabled() or not get_option('cocoaui_gtk4').disabled() \
+    or not get_option('cocoaui_windows').disabled()
 if need_objc
     add_languages('objc', native: false)
     objc = meson.get_compiler('objc')

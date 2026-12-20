@@ -191,6 +191,18 @@ foreach ver : ['3', '4']
     endif
 endforeach
 
+# CocoaUI on Windows: ApeKitten's Win32 backend, libapekitten.dll
+feature = get_option('cocoaui_windows')
+if not feature.disabled()
+    feature = feature.require(is_windows, error_message: 'cocoaui_windows is only built on Windows')
+    feature = feature.require(cpu == 'x86_64', error_message: missing.format('cocoaui_windows', 'x86_64'))
+    feature = feature.require(
+        fs.is_file(meson.project_source_root() / 'external/ApeKitten/runtime/dispatch_win32_bridge.c'),
+        error_message: missing.format('cocoaui_windows', 'the external/ApeKitten submodule with its Windows backend'))
+    feature = feature.require(deps['zlib'].found(), error_message: missing.format('cocoaui_windows', 'zlib'))
+endif
+build += {'cocoaui-windows': feature.allowed()}
+
 build += {
     'stdio': true,
     # Ogg tag editing, a static library used by vorbis, opus and flac
@@ -199,7 +211,8 @@ build += {
 
 summary_order = ['aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'coreaudio', 'dca', 'dsp_src',
     'dumb', 'ffap', 'ffmpeg', 'flac', 'gme', 'gtkui3', 'gtkui', 'hotkeys', 'lastfm', 'libretro', 'lyrics', 'm3u',
-    'medialib', 'mms', 'mono2stereo', 'mp3', '    libmad', '    libmpg123', 'cocoaui-gtk3', 'cocoaui-gtk4', 'mpris',
-    'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser', 'portaudio', 'psf', 'pipewire', 'pulse','rgscanner', 'sc68',
+    'medialib', 'mms', 'mono2stereo', 'mp3', '    libmad', '    libmpg123', 'cocoaui-gtk3', 'cocoaui-gtk4',
+    'cocoaui-windows', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser', 'portaudio', 'psf',
+    'pipewire', 'pulse','rgscanner', 'sc68',
     'shellexec', 'shellexecui', 'shn', 'sid', 'sndfile', 'soundtouch', 'stdio', 'supereq', 'tta', 'vfs_curl',
     'vfs_zip', 'vorbis', 'vtx', 'waveout', 'wavpack', 'wildmidi', 'wma']

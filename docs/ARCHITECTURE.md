@@ -33,6 +33,20 @@ backend, GTK4 is supported too. The `plugins/cocoaui` sources are compiled once 
 `libapekitten-gtk3.so` and `libapekitten-gtk4.so`; they are installed to `libdir` next to the other dynamic libraries
 (libdispatch, libcurl), and the plugins find them through the rpath.
 
+The Windows build of Meson is cross-compiled with llvm-mingw and MSYS2 packages; on macOS (without Docker), with
+ninja, pkg-config, nasm, gettext and glib from Homebrew:
+
+```sh
+scripts/setup_windows_cross.sh      # once: toolchain, libraries and Meson (if missing), into windows-cross/
+git submodule update --init external/mp4p external/libsidplayfp external/libresidfp external/ddb_dsp_libretro
+bash -c '. ci_scripts/windows_cross_env.sh && DDB_MESON_ARGS=-Dcocoaui_windows=enabled ci_scripts/windows_build.sh release'
+```
+
+The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `-Dcocoaui_windows=enabled`, off
+by default, adds `libapekitten.dll` (ApeKitten's Win32 backend); there is no CocoaUI plugin for Windows yet.
+`DDB_MESON_ARGS` only applies to a new build folder (`build/windows-<config>`). The process is made per monitor DPI
+aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that, since it would change the GTK UIs.
+
 Release packages are static builds: `scripts/static_build_meson.sh [--debug]` (`ARCH=x86_64` cross-builds on aarch64)
 links against the prebuilt libraries in `static-deps/` with `external/apbuild`, and installs into `static/<arch>/`. It
 uses the machine files of `meson/machines/` and the build folder `build/static-<arch>`, which is made anew on every run.

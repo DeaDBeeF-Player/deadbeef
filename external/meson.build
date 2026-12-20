@@ -39,8 +39,64 @@ endif
 # ApeKitten (Objective-C runtime, Foundation and AppKit on top of GTK3 or GTK4), used by the CocoaUI plugins: a dynamic
 # library per GTK version, libapekitten-gtk<version>.so, in apekitten_deps['<version>']. The submodule's Makefile is not
 # used. The two libraries differ in the files of AppKit/gtk3 or AppKit/gtk4, and -DCR_GTK selects the backend inside
-# the sources.
+# the sources. On Windows there is one library on top of Win32, libapekitten.dll, in apekitten_deps['windows'].
 apekitten_deps = {}
+
+if build['cocoaui-windows']
+    # What external/ApeKitten/Makefile.windows builds into its DLL
+    sources = files(run_command(glob_cmd, meson.current_source_dir(),
+        '--add=ApeKitten/runtime/objc_runtime.c',
+        '--add=ApeKitten/runtime/objc_pin_win32.c',
+        '--add=ApeKitten/runtime/objc_msgSend_x86_64.S',
+        '--add=ApeKitten/runtime/dispatch_win32_bridge.c',
+        'ApeKitten/ApeKitten/**/*.c',
+        'ApeKitten/ApeKitten/**/*.m',
+        'ApeKitten/ApeKitten/AppKit/win32/*.cpp',
+        '--exclude=ApeKitten/ApeKitten/AppKit/gtk*/',
+        '--exclude=ApeKitten/ApeKitten/Foundation/posix/',
+        check: true).stdout().split())
+    # the manifest of the DLL: common controls 6 (CRActCtx.m)
+    sources += import('windows').compile_resources('ApeKitten/ApeKitten/AppKit/win32/app_dll.rc',
+        depend_files: files('ApeKitten/ApeKitten/AppKit/win32/app.manifest'),
+        include_directories: include_directories('ApeKitten/ApeKitten/AppKit/win32'))
+
+    apekitten_inc = include_directories('ApeKitten/runtime', 'ApeKitten/ApeKitten', 'ApeKitten/runtime/win32/include')
+
+    # Undo the project-wide flags of shared/windows (the compatibility layer of the player, which renames stat, rename
+    # and others), and keep every section: nothing is to be dropped from the library
+    win_args = ['-U_POSIX_C_SOURCE', '-D_MINGW32_LAYER_H_', '-fbuiltin', '-fno-function-sections',
+        '-fno-data-sections', '-DUNICODE', '-D_UNICODE']
+
+    apekitten_lib = shared_library('apekitten',
+        sources,
+        include_directories: apekitten_inc,
+        c_args: win_args,
+        # -O2 also in debug builds, as in ApeKitten's makefile: without it a COM class refers to __cxa_pure_virtual,
+        # of a C++ library
+        cpp_args: win_args + ['-fno-exceptions', '-fno-rtti', '-fno-threadsafe-statics', '-O2'],
+        objc_args: ['-DUNICODE', '-D_UNICODE', '-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks',
+            '-fno-exceptions', '-fno-objc-exceptions'],
+        dependencies: [deps['dispatch'], deps['zlib'], deps['threads']],
+        link_args: [
+            '-lwinhttp', '-lshell32', '-lole32', '-luuid', '-lgdiplus', '-lgdi32', '-ldwmapi', '-ladvapi32',
+            '-lcomctl32', '-lcomdlg32', '-lshcore', '-luser32',
+            '-Wl,--no-gc-sections',
+            # every symbol is exported; the class of constant strings also has to be exported by name, as data
+            '-Wl,--export-all-symbols',
+            '-Xlinker', '-Xlink=-export:$_OBJC_CLASS_NSConstantString,data',
+            # clang refers to that class as if it came from a DLL, lld resolves it
+            '-Wl,-Xlink=-ignore:4217',
+        ],
+        # the C++ files offer a C interface and need nothing of a C++ library
+        link_language: 'c',
+        override_options: ['cpp_std=c++14'],
+        install: true,
+        install_dir: ddb_bindir)
+
+    apekitten_deps += {'windows': declare_dependency(link_with: apekitten_lib, include_directories: apekitten_inc,
+        link_args: ['-lgdi32', '-luser32', '-Wl,-Xlink=-ignore:4217'])}
+endif
+
 foreach ver : cocoaui_versions
     other = ver == '3' ? '4' : '3'
     # swift_interop.c is for Swift programs only. objc_msgSend is in assembly, one file per architecture. The win32

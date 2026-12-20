@@ -14,6 +14,10 @@ export WINDOWS_CROSS_SYSROOT="$WINDOWS_CROSS_DIR/sysroot/ucrt64"
 export WINDOWS_CROSS_RUNTIME_BIN="$LLVM_MINGW/x86_64-w64-mingw32/bin"
 
 export PATH="$LLVM_MINGW/bin:$PATH"
+# Meson of scripts/setup_windows_cross.sh, on hosts which have none
+if [ -d "$WINDOWS_CROSS_DIR/venv/bin" ]; then
+    export PATH="$PATH:$WINDOWS_CROSS_DIR/venv/bin"
+fi
 
 # The compilers, flags and pkg-config folders are in meson/machines/windows-x86_64.ini, which needs this file first.
 # No CC, CFLAGS etc. here: Meson would take them for the tools of the build machine.

@@ -40,6 +40,10 @@ rm -fv "$1"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.a
 # DLLs are looked up in the sysroot first, then in the toolchain runtime directory
 # (libc++.dll, libunwind.dll). Everything else is expected to be provided by Windows.
 queue=("$1/deadbeef.exe" "$1"/plugins/*.dll "$1"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll)
+if [ -f "$1/libapekitten.dll" ]; then
+	# (CocoaUI, -Dcocoaui_windows=enabled)
+	queue+=("$1/libapekitten.dll")
+fi
 seen=" "
 while [ ${#queue[@]} -gt 0 ]; do
 	file="${queue[0]}"
@@ -62,7 +66,7 @@ cp -v "$WINDOWS_CROSS_SYSROOT"/bin/libssl*.dll "$WINDOWS_CROSS_SYSROOT"/bin/libc
 
 # Clean up
 # installed by Meson, not part of the application: import libraries and the plugin API headers
-rm -fv "$1"/plugins/*.dll.a
+rm -fv "$1"/plugins/*.dll.a "$1"/*.dll.a
 rm -rf "$1/include"
 
 # gtk2 theme
