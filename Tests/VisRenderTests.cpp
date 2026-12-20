@@ -356,7 +356,7 @@ TEST (VisRenderTests, spectrogram_silence_has_the_background_color) {
 TEST (VisRenderTests, spectrogram_grid_is_dashed_and_the_lowest_line_stays_inside) {
     Image image (6, 4);
     const float positions[] = { 0, 3, 10 };
-    ddb_spectrogram_render_grid (&image.surface, positions, 3, 4, 1, 1);
+    ddb_spectrogram_render_grid (&image.surface, positions, 3, 1, 1);
 
     uint32_t line = ddb_vis_blend (kWhite, kBlack, 0.2f);
     for (int y : { 1, 3 }) {
@@ -367,6 +367,17 @@ TEST (VisRenderTests, spectrogram_grid_is_dashed_and_the_lowest_line_stays_insid
     }
     EXPECT_EQ (image.at (0, 0), kBlack);
     EXPECT_EQ (image.at (0, 2), kBlack);
+}
+
+TEST (VisRenderTests, spectrogram_grid_scaled_lowest_line_stays_inside) {
+    Image image (6, 8);
+    const float positions[] = { 0 };
+    ddb_spectrogram_render_grid (&image.surface, positions, 1, 2, 2);
+
+    uint32_t line = ddb_vis_blend (kWhite, kBlack, 0.2f);
+    EXPECT_EQ (image.at (0, 5), kBlack);
+    EXPECT_EQ (image.at (0, 6), line);
+    EXPECT_EQ (image.at (0, 7), line);
 }
 
 TEST (VisRenderTests, mask_reset_forgets_the_previous_shape) {

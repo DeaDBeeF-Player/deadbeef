@@ -85,15 +85,14 @@ ddb_spectrogram_render_image (
     const ddb_spectrogram_colors_t *colors);
 
 /// Draw the dashed lines of the frequency grid across the whole width of the surface.
-/// @c positions and @c image_height are in the units of the draw data, the positions are measured from the bottom of
-/// the image. @c scale is the number of pixels per unit, and @c line_width the thickness of the lines in pixels.
-/// The line of the lowest position is below the image: if the surface has no room for it, it is moved up.
+/// The surface covers the image. @c positions are in the units of the draw data, measured from the bottom of the image.
+/// @c scale is the number of pixels per unit, and @c line_width the thickness of the lines in pixels.
+/// The lines at the bottom edge are moved up, so that they stay inside the image.
 void
 ddb_spectrogram_render_grid (
     const ddb_vis_surface_t *surface,
     const float *positions,
     int count,
-    int image_height,
     float scale,
     float line_width);
 

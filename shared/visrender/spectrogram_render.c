@@ -172,9 +172,9 @@ ddb_spectrogram_render_grid (
     const ddb_vis_surface_t *surface,
     const float *positions,
     int count,
-    int image_height,
     float scale,
     float line_width) {
+    float image_height = surface->height / scale;
     for (int i = 0; i < count; i++) {
         float y = image_height - positions[i];
         if (y < 0 || y > image_height) {

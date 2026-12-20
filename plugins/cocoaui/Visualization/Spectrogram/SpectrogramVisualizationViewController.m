@@ -452,7 +452,6 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
         surface,
         _draw_data.label_freq_positions,
         _draw_data.label_freq_count,
-        surface->height,
         1,
         (float)[self backingScaleFactor]);
     return YES;

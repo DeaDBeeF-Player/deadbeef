@@ -259,8 +259,7 @@ _draw_plot (w_spectrogram_t *w, cairo_t *cr, int image_width, int image_height) 
     // The image keeps its logical resolution, and the grid is drawn at the device resolution.
     int scale = _spectrogram_scale_factor (w);
     int width = image_width * scale;
-    // one more row for the grid line of the lowest frequency, which is below the image
-    int height = (image_height + 1) * scale;
+    int height = image_height * scale;
 
     if (w->frame_surf != NULL
         && (cairo_image_surface_get_width (w->frame_surf) != width
@@ -282,8 +281,6 @@ _draw_plot (w_spectrogram_t *w, cairo_t *cr, int image_width, int image_height) 
     if (surface.pixels == NULL) {
         return;
     }
-    ddb_vis_fill (&surface, ddb_vis_rgb (w->background_color[0], w->background_color[1], w->background_color[2]));
-    cairo_surface_mark_dirty (w->frame_surf);
 
 #if GTK_CHECK_VERSION(3, 10, 0) && CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 14, 0)
     cairo_surface_set_device_scale (w->frame_surf, scale, scale);
@@ -299,13 +296,12 @@ _draw_plot (w_spectrogram_t *w, cairo_t *cr, int image_width, int image_height) 
         &surface,
         w->draw_data.label_freq_positions,
         w->draw_data.label_freq_count,
-        image_height,
         scale,
         scale);
     cairo_surface_mark_dirty (w->frame_surf);
 
     cairo_set_source_surface (cr, w->frame_surf, SpectrogramLeftMargin, SpectrogramVerticalMargin);
-    cairo_rectangle (cr, SpectrogramLeftMargin, SpectrogramVerticalMargin, image_width, image_height + 1);
+    cairo_rectangle (cr, SpectrogramLeftMargin, SpectrogramVerticalMargin, image_width, image_height);
     cairo_fill (cr);
 }
 
