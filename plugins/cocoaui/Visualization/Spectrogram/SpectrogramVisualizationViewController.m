@@ -21,17 +21,22 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/QuartzCore.h>
 #include <deadbeef/deadbeef.h>
-#import "MetalView.h"
-#import "ShaderRenderer.h"
-#import "SpectrogramHistory.h"
+#import "SoftwareView.h"
 #import "SpectrogramLabelsView.h"
 #import "SpectrogramPreferencesViewController.h"
-#import "SpectrogramShaderTypes.h"
 #import "SpectrogramVisualizationViewController.h"
 #import "VisualizationSettingsUtil.h"
 #include "spectrogram.h"
+#include "spectrogram_render.h"
+#ifndef DISABLE_METAL
+#import <QuartzCore/CAMetalLayer.h>
+#import "MetalView.h"
+#import "ShaderRenderer.h"
+#import "SpectrogramHistory.h"
+#import "SpectrogramShaderTypes.h"
+#endif
 
 extern DB_functions_t *deadbeef;
 
@@ -43,8 +48,17 @@ static const float kMaxFrameDuration = 0.1f;
 static const int kScrollSpeeds[] = { 50, 100, 200, 400 };
 static NSString * const kScrollSpeedTitles[] = { @"Slow", @"Normal", @"Fast", @"Very Fast" };
 
-@interface SpectrogramVisualizationViewController () <MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate> {
+@interface SpectrogramVisualizationViewController () <SoftwareViewDelegate
+#ifndef DISABLE_METAL
+    , MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate
+#endif
+> {
+#ifndef DISABLE_METAL
     ShaderRenderer *_renderer;
+#endif
+    // the history and the colors of the software rendering path
+    ddb_spectrogram_history_t _softwareHistory;
+    ddb_spectrogram_colors_t _colors;
     ddb_spectrogram_t _spectrogram;
     ddb_spectrogram_draw_data_t _draw_data;
     ddb_waveformat_t _fmt;
@@ -54,7 +68,9 @@ static NSString * const kScrollSpeedTitles[] = { @"Slow", @"Normal", @"Fast", @"
 
 @property (nonatomic) SpectrogramLabelsView *labelsView;
 @property (nonatomic) NSView *visualizationView;
+#ifndef DISABLE_METAL
 @property (nonatomic) SpectrogramHistory *history;
+#endif
 @property (nonatomic) BOOL isListening;
 @property (nonatomic) NSPopover *preferencesPopover;
 
@@ -97,6 +113,7 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
     ddb_spectrogram_dealloc (&_spectrogram);
     ddb_spectrogram_draw_data_dealloc (&_draw_data);
+    ddb_spectrogram_history_dealloc (&_softwareHistory);
     free (_input_data.data);
     _input_data.data = NULL;
 }
@@ -115,8 +132,15 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     _spectrogram.db_upper_bound = settings.dbUpperBound;
     _spectrogram.columns_per_second = settings.scrollSpeed * [self backingScaleFactor];
 
+#ifndef DISABLE_METAL
     self.history.palette = settings.palette;
+#endif
     [self.labelsView updateSettings:settings];
+
+    // the software view doesn't redraw by itself while the playback is stopped
+    if (!self.usesMetal) {
+        self.visualizationView.needsDisplay = YES;
+    }
 }
 
 - (CGFloat)backingScaleFactor {
@@ -127,16 +151,35 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)loadView {
     self.labelsView = [SpectrogramLabelsView new];
-    MetalView *metalView = [MetalView new];
-    metalView.delegate = self;
-    self.visualizationView = metalView;
-    self.visualizationView.wantsLayer = YES;
-    self.visualizationView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
-    [self setupMetalRenderer];
-
     self.labelsView.translatesAutoresizingMaskIntoConstraints = NO;
-    self.visualizationView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self setupPlotView];
 
+    self.view = self.labelsView;
+    [super loadView];
+}
+
+/// Create the spectrogram view inside of the labels view, or replace it. The history starts empty.
+- (void)setupPlotView {
+    [self.visualizationView removeFromSuperview];
+    ddb_spectrogram_history_dealloc (&_softwareHistory);
+#ifndef DISABLE_METAL
+    _renderer = nil;
+    self.history = nil;
+    if (self.usesMetal) {
+        MetalView *metalView = [MetalView new];
+        metalView.delegate = self;
+        metalView.wantsLayer = YES;
+        metalView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
+        self.visualizationView = metalView;
+    }
+    else
+#endif
+    {
+        SoftwareView *softwareView = [SoftwareView new];
+        softwareView.delegate = self;
+        self.visualizationView = softwareView;
+    }
+    self.visualizationView.translatesAutoresizingMaskIntoConstraints = NO;
     [self.labelsView addSubview:self.visualizationView];
 
     [NSLayoutConstraint activateConstraints:@[
@@ -150,10 +193,22 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
                                                             constant:-SpectrogramLabelsView.verticalMargin],
     ]];
 
-    self.view = self.labelsView;
-    [super loadView];
+#ifndef DISABLE_METAL
+    if (self.usesMetal) {
+        [self setupMetalRenderer];
+    }
+#endif
 }
 
+- (void)renderingPathDidChange {
+    [self setupPlotView];
+    if (self.settings != nil) {
+        [self updateSpectrogramSettings:self.settings];
+    }
+    self.labelsView.needsDisplay = YES;
+}
+
+#ifndef DISABLE_METAL
 - (void)setupMetalRenderer {
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
 
@@ -169,6 +224,31 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     _renderer.delegate = self;
 
     self.history = [[SpectrogramHistory alloc] initWithMetalDevice:device];
+}
+#endif
+
+/// Resize the history of the current rendering path, to the size in pixels
+- (void)resizeHistoryToSize:(NSSize)size {
+    int width = size.width > 0 ? (int)size.width : 0;
+    int height = size.height > 0 ? (int)size.height : 0;
+#ifndef DISABLE_METAL
+    if (self.usesMetal) {
+        [self.history resizeToWidth:width height:height];
+        return;
+    }
+#endif
+    ddb_spectrogram_history_resize (&_softwareHistory, width, height);
+}
+
+/// Append the current column to the history of the current rendering path
+- (void)appendColumnWithCount:(int)count {
+#ifndef DISABLE_METAL
+    if (self.usesMetal) {
+        [self.history appendColumn:_spectrogram.column rowCount:_spectrogram.rows_count count:count];
+        return;
+    }
+#endif
+    ddb_spectrogram_history_append (&_softwareHistory, _spectrogram.column, _spectrogram.rows_count, count);
 }
 
 - (void)viewDidLoad {
@@ -254,9 +334,8 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 
     NSSize size = [self backingSize];
-    int width = (int)size.width;
     int height = (int)size.height;
-    [self.history resizeToWidth:width > 0 ? width : 0 height:height > 0 ? height : 0];
+    [self resizeHistoryToSize:size];
 
     if (height > 0) {
         _spectrogram.row_count = height;
@@ -270,7 +349,7 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
         int count = ddb_spectrogram_tick (&_spectrogram, dt);
         if (count > 0) {
-            [self.history appendColumn:_spectrogram.column rowCount:_spectrogram.rows_count count:count];
+            [self appendColumnWithCount:count];
         }
         ddb_spectrogram_get_draw_data (&_spectrogram, height, &_draw_data);
         [self.labelsView updateDrawData:&_draw_data];
@@ -283,6 +362,8 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     if (_id == DB_EV_CONFIGCHANGED) {
         dispatch_async (dispatch_get_main_queue (), ^{
             self.labelsView.needsDisplay = YES;
+            // the background color may have changed
+            self.visualizationView.needsDisplay = YES;
         });
     }
     [super message:_id ctx:ctx p1:p1 p2:p2];
@@ -342,12 +423,47 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     return YES;
 }
 
+#pragma mark - SoftwareViewDelegate
+
+- (CGFloat)pixelsPerPointForSoftwareView:(SoftwareView *)view {
+    return [self backingScaleFactor];
+}
+
+// May be called more than once per frame: the history is only advanced by the draw timer.
+- (BOOL)softwareView:(SoftwareView *)view renderIntoSurface:(const ddb_vis_surface_t *)surface isNew:(BOOL)isNew {
+    // resizing here keeps the newest columns on screen while the draw timer is not running
+    ddb_spectrogram_history_resize (&_softwareHistory, surface->width, surface->height);
+    if (_softwareHistory.levels == NULL) {
+        return NO;
+    }
+
+    NSColor *color = self.settings != nil ? self.settings.backgroundColor : VisualizationSettingsUtil.shared.backgroundColor;
+    uint32_t pixel = VisPixelFromColor (color);
+    float background[3] = {
+        ((pixel >> 16) & 0xff) / 255.f,
+        ((pixel >> 8) & 0xff) / 255.f,
+        (pixel & 0xff) / 255.f,
+    };
+    ddb_spectrogram_colors_update (&_colors, self.settings.palette, background);
+
+    ddb_spectrogram_render_image (surface, &_softwareHistory, &_colors);
+    // the label positions are in the pixels of the view already
+    ddb_spectrogram_render_grid (
+        surface,
+        _draw_data.label_freq_positions,
+        _draw_data.label_freq_count,
+        surface->height,
+        1,
+        (float)[self backingScaleFactor]);
+    return YES;
+}
+
+#ifndef DISABLE_METAL
 #pragma mark - MetalViewDelegate
 
 - (void)metalViewDidResize:(NSView *)view {
     NSSize size = [self backingSize];
-    [self.history resizeToWidth:size.width > 0 ? (NSUInteger)size.width : 0
-                         height:size.height > 0 ? (NSUInteger)size.height : 0];
+    [self resizeHistoryToSize:size];
     [_renderer drawableResize:size];
 }
 
@@ -402,5 +518,6 @@ vec4color (NSColor *color) {
 
     return YES;
 }
+#endif
 
 @end

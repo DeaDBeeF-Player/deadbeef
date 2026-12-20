@@ -25,6 +25,7 @@
 #include <math.h>
 #include <vector>
 #include "../shared/visrender/scope_render.h"
+#include "../shared/visrender/spectrogram_render.h"
 #include "../shared/visrender/spectrum_render.h"
 #include "../shared/visrender/vectorscope_render.h"
 #include "../shared/visrender/visrender.h"
@@ -254,6 +255,80 @@ TEST (VisRenderTests, vectorscope_graticule_stays_inside_of_the_plot) {
         EXPECT_EQ (image.at (20, i), kBlack);
     }
     ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, spectrogram_history_resize_keeps_the_newest_columns_at_the_right) {
+    ddb_spectrogram_history_t history = {};
+    ddb_spectrogram_history_resize (&history, 3, 1);
+    for (float value : { 0.2f, 0.4f, 0.6f, 0.8f }) {
+        ddb_spectrogram_history_append (&history, &value, 1, 1);
+    }
+
+    EXPECT_EQ (ddb_spectrogram_history_resize (&history, 2, 1), 1);
+    EXPECT_EQ (history.levels[0], 153);
+    EXPECT_EQ (history.levels[1], 204);
+
+    ddb_spectrogram_history_resize (&history, 3, 1);
+    EXPECT_EQ (history.levels[0], 0);
+    EXPECT_EQ (history.levels[1], 153);
+    EXPECT_EQ (history.levels[2], 204);
+
+    // a different height clears the history
+    ddb_spectrogram_history_resize (&history, 3, 2);
+    for (int i = 0; i < 6; i++) {
+        EXPECT_EQ (history.levels[i], 0);
+    }
+    ddb_spectrogram_history_dealloc (&history);
+}
+
+TEST (VisRenderTests, spectrogram_image_has_the_oldest_column_left_and_the_first_row_at_the_bottom) {
+    ddb_spectrogram_history_t history = {};
+    ddb_spectrogram_history_resize (&history, 3, 2);
+    const float low_loud[] = { 2, -1 }; // out of range values are clamped
+    const float high_loud[] = { 0, 1 };
+    ddb_spectrogram_history_append (&history, low_loud, 2, 3);
+    ddb_spectrogram_history_append (&history, high_loud, 2, 1);
+    // a column of a different height is ignored
+    EXPECT_EQ (ddb_spectrogram_history_append (&history, high_loud, 1, 1), 0);
+
+    ddb_spectrogram_colors_t colors = {};
+    const float background[3] = { 0, 0, 0 };
+    ddb_spectrogram_colors_update (&colors, DDB_SPECTROGRAM_PALETTE_GRAYSCALE, background);
+
+    Image image (3, 2);
+    ddb_spectrogram_render_image (&image.surface, &history, &colors);
+    EXPECT_EQ (image.at (0, 1), kWhite);
+    EXPECT_EQ (image.at (0, 0), kBlack);
+    EXPECT_EQ (image.at (2, 0), kWhite);
+    EXPECT_EQ (image.at (2, 1), kBlack);
+    ddb_spectrogram_history_dealloc (&history);
+}
+
+TEST (VisRenderTests, spectrogram_silence_has_the_background_color) {
+    ddb_spectrogram_colors_t colors = {};
+    const float background[3] = { 1, 0, 0 };
+    EXPECT_EQ (ddb_spectrogram_colors_update (&colors, DDB_SPECTROGRAM_PALETTE_GRAYSCALE, background), 1);
+    EXPECT_EQ (colors.lut[0], 0xffff0000u);
+    // the palette takes over above 3% of the range
+    EXPECT_EQ (colors.lut[128], 0xff808080u);
+    EXPECT_EQ (colors.lut[255], kWhite);
+    EXPECT_EQ (ddb_spectrogram_colors_update (&colors, DDB_SPECTROGRAM_PALETTE_GRAYSCALE, background), 0);
+}
+
+TEST (VisRenderTests, spectrogram_grid_is_dashed_and_the_lowest_line_stays_inside) {
+    Image image (6, 4);
+    const float positions[] = { 0, 3, 10 };
+    ddb_spectrogram_render_grid (&image.surface, positions, 3, 4, 1, 1);
+
+    uint32_t line = ddb_vis_blend (kWhite, kBlack, 0.2f);
+    for (int y : { 1, 3 }) {
+        EXPECT_EQ (image.at (0, y), line);
+        EXPECT_EQ (image.at (1, y), kBlack);
+        EXPECT_EQ (image.at (2, y), kBlack);
+        EXPECT_EQ (image.at (3, y), line);
+    }
+    EXPECT_EQ (image.at (0, 0), kBlack);
+    EXPECT_EQ (image.at (0, 2), kBlack);
 }
 
 TEST (VisRenderTests, mask_reset_forgets_the_previous_shape) {

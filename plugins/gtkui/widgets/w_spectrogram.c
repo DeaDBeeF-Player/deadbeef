@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../../shared/spectrogram/spectrogram.h"
+#include "../../../shared/visrender/spectrogram_render.h"
 #include "../drawing.h"
 #include "../gtkui.h"
 #include "../support.h"
@@ -44,8 +45,6 @@
 #define LegendBarWidth 8
 #define LegendBarGap 6
 #define LegendGradientColorCount 32
-
-#define LEVEL_COUNT 256
 
 // Number of draw timer ticks (3 seconds at 30 fps) to keep drawing after the playback stops,
 // to fill the history with silence.
@@ -96,25 +95,16 @@ typedef struct {
     gboolean custom_background_color_set;
     GdkColor custom_background_color;
 
-    // History of the levels, 0..255, in a ring buffer of columns.
-    // Row 0 is the lowest frequency. The size is the size of the image.
-    uint8_t *levels;
-    int history_width;
-    int history_height;
-    // index of the column, which is overwritten by the next appended column, i.e. the oldest column
-    int write_column;
-    uint8_t *column_buffer;
-    int column_buffer_size;
+    // the size of the history is the size of the image
+    ddb_spectrogram_history_t history;
 
     // The image is rendered from the history, whenever it changes
     cairo_surface_t *surf;
     gboolean image_is_dirty;
+    // the image with the grid over it, in the device pixels
+    cairo_surface_t *frame_surf;
 
-    // level to color
-    uint32_t palette_lut[LEVEL_COUNT];
-    gboolean palette_lut_is_valid;
-    ddb_spectrogram_palette_t palette_lut_palette;
-    uint32_t palette_lut_background;
+    ddb_spectrogram_colors_t colors;
 
     float background_color[3];
     float grid_color[3];
@@ -182,87 +172,7 @@ _reset_settings_to_defaults (w_spectrogram_t *w) {
     w->custom_background_color_set = FALSE;
 }
 
-#pragma mark - History
-
-static void
-_history_resize (w_spectrogram_t *w, int width, int height) {
-    if (width == w->history_width && height == w->history_height) {
-        return;
-    }
-
-    uint8_t *levels = NULL;
-    if (width > 0 && height > 0) {
-        levels = calloc ((size_t)width * height, 1);
-
-        if (w->levels != NULL && height == w->history_height) {
-            // keep the newest columns, and put them to the right edge
-            int keep = width < w->history_width ? width : w->history_width;
-            for (int i = 0; i < keep; i++) {
-                int source = (w->write_column + w->history_width - keep + i) % w->history_width;
-                int destination = width - keep + i;
-                for (int y = 0; y < height; y++) {
-                    levels[(size_t)y * width + destination] = w->levels[(size_t)y * w->history_width + source];
-                }
-            }
-        }
-    }
-
-    free (w->levels);
-    w->levels = levels;
-    w->history_width = levels != NULL ? width : 0;
-    w->history_height = levels != NULL ? height : 0;
-    w->write_column = 0;
-    w->image_is_dirty = TRUE;
-}
-
-/// Append the column of normalized values (0..1) the specified number of times
-static void
-_history_append (w_spectrogram_t *w, const float *values, int row_count, int count) {
-    if (w->levels == NULL || row_count != w->history_height || count <= 0) {
-        return;
-    }
-
-    // all the columns would be overwritten
-    if (count > w->history_width) {
-        count = w->history_width;
-    }
-
-    if (w->column_buffer_size < row_count) {
-        free (w->column_buffer);
-        w->column_buffer = malloc (row_count);
-        w->column_buffer_size = row_count;
-    }
-
-    for (int r = 0; r < row_count; r++) {
-        float value = values[r];
-        if (value < 0) {
-            value = 0;
-        }
-        else if (value > 1) {
-            value = 1;
-        }
-        w->column_buffer[r] = (uint8_t)(value * (LEVEL_COUNT - 1) + 0.5f);
-    }
-
-    for (int i = 0; i < count; i++) {
-        int column = w->write_column;
-        for (int r = 0; r < row_count; r++) {
-            w->levels[(size_t)r * w->history_width + column] = w->column_buffer[r];
-        }
-        w->write_column = (column + 1) % w->history_width;
-    }
-    w->image_is_dirty = TRUE;
-}
-
 #pragma mark - Colors
-
-static uint32_t
-_pack_color (float red, float green, float blue) {
-    uint32_t r = (uint32_t)(red * 255.f + 0.5f);
-    uint32_t g = (uint32_t)(green * 255.f + 0.5f);
-    uint32_t b = (uint32_t)(blue * 255.f + 0.5f);
-    return 0xff000000 | (r << 16) | (g << 8) | b;
-}
 
 static void
 _update_colors (w_spectrogram_t *w) {
@@ -281,43 +191,21 @@ _update_colors (w_spectrogram_t *w) {
     w->grid_color[1] = 0.5f;
     w->grid_color[2] = 0.5f;
 
-    uint32_t background = _pack_color (w->background_color[0], w->background_color[1], w->background_color[2]);
-    if (w->palette_lut_is_valid && w->palette_lut_palette == w->palette && w->palette_lut_background == background) {
-        return;
+    if (ddb_spectrogram_colors_update (&w->colors, w->palette, w->background_color)) {
+        w->image_is_dirty = TRUE;
     }
-
-    // The silence is drawn with the background color: the lowest levels fade from it into the palette.
-    uint8_t rgba[LEVEL_COUNT * 4];
-    ddb_spectrogram_palette_fill (w->palette, rgba, LEVEL_COUNT);
-
-    for (int i = 0; i < LEVEL_COUNT; i++) {
-        float t = (float)i / (LEVEL_COUNT - 1) / 0.03f;
-        if (t > 1) {
-            t = 1;
-        }
-        float blend = t * t * (3 - 2 * t);
-        float red = w->background_color[0] + (rgba[i * 4] / 255.f - w->background_color[0]) * blend;
-        float green = w->background_color[1] + (rgba[i * 4 + 1] / 255.f - w->background_color[1]) * blend;
-        float blue = w->background_color[2] + (rgba[i * 4 + 2] / 255.f - w->background_color[2]) * blend;
-        w->palette_lut[i] = _pack_color (red, green, blue);
-    }
-
-    w->palette_lut_is_valid = TRUE;
-    w->palette_lut_palette = w->palette;
-    w->palette_lut_background = background;
-    w->image_is_dirty = TRUE;
 }
 
 #pragma mark - Image
 
 static void
 _render_image (w_spectrogram_t *w) {
-    if (w->levels == NULL) {
+    if (w->history.levels == NULL) {
         return;
     }
 
-    int width = w->history_width;
-    int height = w->history_height;
+    int width = w->history.width;
+    int height = w->history.height;
 
     if (w->surf != NULL
         && (cairo_image_surface_get_width (w->surf) != width || cairo_image_surface_get_height (w->surf) != height)) {
@@ -334,29 +222,91 @@ _render_image (w_spectrogram_t *w) {
     }
 
     cairo_surface_flush (w->surf);
-    unsigned char *data = cairo_image_surface_get_data (w->surf);
-    if (data == NULL) {
+    ddb_vis_surface_t surface = {
+        .pixels = (uint32_t *)cairo_image_surface_get_data (w->surf),
+        .width = width,
+        .height = height,
+        .stride = cairo_image_surface_get_stride (w->surf),
+    };
+    if (surface.pixels == NULL) {
         return;
     }
-    int stride = cairo_image_surface_get_stride (w->surf);
 
-    // The oldest column goes to the left edge.
-    int first_part = width - w->write_column;
-    for (int y = 0; y < height; y++) {
-        // row 0 of the history is at the bottom of the image
-        const uint8_t *levels = w->levels + (size_t)(height - 1 - y) * width;
-        uint32_t *pixels = (uint32_t *)(data + (size_t)y * stride);
-
-        for (int x = 0; x < first_part; x++) {
-            pixels[x] = w->palette_lut[levels[w->write_column + x]];
-        }
-        for (int x = 0; x < w->write_column; x++) {
-            pixels[first_part + x] = w->palette_lut[levels[x]];
-        }
-    }
+    ddb_spectrogram_render_image (&surface, &w->history, &w->colors);
 
     cairo_surface_mark_dirty (w->surf);
     w->image_is_dirty = FALSE;
+}
+
+/// The number of device pixels in a logical pixel, which the grid is rendered at
+static int
+_spectrogram_scale_factor (w_spectrogram_t *w) {
+#if GTK_CHECK_VERSION(3, 10, 0) && CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 14, 0)
+    int scale = gtk_widget_get_scale_factor (w->drawarea);
+    return scale > 0 ? scale : 1;
+#else
+    return 1;
+#endif
+}
+
+/// The image, which has the size of the history, with the grid over it
+static void
+_draw_plot (w_spectrogram_t *w, cairo_t *cr, int image_width, int image_height) {
+    if (w->surf == NULL) {
+        return;
+    }
+
+    // The image keeps its logical resolution, and the grid is drawn at the device resolution.
+    int scale = _spectrogram_scale_factor (w);
+    int width = image_width * scale;
+    // one more row for the grid line of the lowest frequency, which is below the image
+    int height = (image_height + 1) * scale;
+
+    if (w->frame_surf != NULL
+        && (cairo_image_surface_get_width (w->frame_surf) != width
+            || cairo_image_surface_get_height (w->frame_surf) != height)) {
+        cairo_surface_destroy (w->frame_surf);
+        w->frame_surf = NULL;
+    }
+    if (w->frame_surf == NULL) {
+        w->frame_surf = cairo_image_surface_create (CAIRO_FORMAT_RGB24, width, height);
+    }
+
+    cairo_surface_flush (w->frame_surf);
+    ddb_vis_surface_t surface = {
+        .pixels = (uint32_t *)cairo_image_surface_get_data (w->frame_surf),
+        .width = width,
+        .height = height,
+        .stride = cairo_image_surface_get_stride (w->frame_surf),
+    };
+    if (surface.pixels == NULL) {
+        return;
+    }
+    ddb_vis_fill (&surface, ddb_vis_rgb (w->background_color[0], w->background_color[1], w->background_color[2]));
+    cairo_surface_mark_dirty (w->frame_surf);
+
+#if GTK_CHECK_VERSION(3, 10, 0) && CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 14, 0)
+    cairo_surface_set_device_scale (w->frame_surf, scale, scale);
+#endif
+    cairo_t *frame_cr = cairo_create (w->frame_surf);
+    cairo_set_source_surface (frame_cr, w->surf, 0, 0);
+    cairo_rectangle (frame_cr, 0, 0, image_width, image_height);
+    cairo_fill (frame_cr);
+    cairo_destroy (frame_cr);
+
+    cairo_surface_flush (w->frame_surf);
+    ddb_spectrogram_render_grid (
+        &surface,
+        w->draw_data.label_freq_positions,
+        w->draw_data.label_freq_count,
+        image_height,
+        scale,
+        scale);
+    cairo_surface_mark_dirty (w->frame_surf);
+
+    cairo_set_source_surface (cr, w->frame_surf, SpectrogramLeftMargin, SpectrogramVerticalMargin);
+    cairo_rectangle (cr, SpectrogramLeftMargin, SpectrogramVerticalMargin, image_width, image_height + 1);
+    cairo_fill (cr);
 }
 
 #pragma mark - Vis data
@@ -420,15 +370,16 @@ w_spectrogram_destroy (ddb_gtkui_widget_t *widget) {
         cairo_surface_destroy (w->surf);
         w->surf = NULL;
     }
+    if (w->frame_surf) {
+        cairo_surface_destroy (w->frame_surf);
+        w->frame_surf = NULL;
+    }
 
     ddb_spectrogram_dealloc (&w->spectrogram);
     ddb_spectrogram_draw_data_dealloc (&w->draw_data);
     free (w->input_data.data);
     w->input_data.data = NULL;
-    free (w->levels);
-    w->levels = NULL;
-    free (w->column_buffer);
-    w->column_buffer = NULL;
+    ddb_spectrogram_history_dealloc (&w->history);
 
     if (w->mutex) {
         deadbeef->mutex_free (w->mutex);
@@ -495,31 +446,6 @@ _draw_frequency_labels (w_spectrogram_t *w, cairo_t *cr, int image_height) {
 }
 
 static void
-_draw_grid (w_spectrogram_t *w, cairo_t *cr, int image_width, int image_height) {
-    if (w->draw_data.label_freq_count == 0) {
-        return;
-    }
-
-    cairo_set_source_rgba (cr, 1, 1, 1, 0.2);
-    cairo_set_line_width (cr, 1);
-    for (int i = 0; i < w->draw_data.label_freq_count; i++) {
-        float y = SpectrogramVerticalMargin + image_height - w->draw_data.label_freq_positions[i];
-        if (y < SpectrogramVerticalMargin || y > SpectrogramVerticalMargin + image_height) {
-            continue;
-        }
-        // align the 1px line with the pixels
-        double line_y = floor (y) + 0.5;
-        cairo_move_to (cr, SpectrogramLeftMargin, line_y);
-        cairo_line_to (cr, SpectrogramLeftMargin + image_width, line_y);
-    }
-
-    static const double dash[2] = { 1, 2 };
-    cairo_set_dash (cr, dash, 2, 0);
-    cairo_stroke (cr);
-    cairo_set_dash (cr, NULL, 0, 0);
-}
-
-static void
 _draw_legend (w_spectrogram_t *w, cairo_t *cr, int image_width, int image_height) {
     double bar_x = SpectrogramLeftMargin + image_width + LegendBarGap;
     double bar_y = SpectrogramVerticalMargin;
@@ -582,7 +508,9 @@ _spectrogram_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         return FALSE;
     }
 
-    _history_resize (w, image_width, image_height);
+    if (ddb_spectrogram_history_resize (&w->history, image_width, image_height)) {
+        w->image_is_dirty = TRUE;
+    }
 
     double dt = g_timer_elapsed (w->frame_timer, NULL);
     g_timer_start (w->frame_timer);
@@ -610,20 +538,16 @@ _spectrogram_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         w->spectrogram.row_count = image_height;
         ddb_spectrogram_process (&w->spectrogram, w->input_data.fmt->samplerate, w->input_data.fmt->channels, w->input_data.data, w->input_data.nframes);
         int count = ddb_spectrogram_tick (&w->spectrogram, (float)dt);
-        _history_append (w, w->spectrogram.column, w->spectrogram.rows_count, count);
+        if (ddb_spectrogram_history_append (&w->history, w->spectrogram.column, w->spectrogram.rows_count, count)) {
+            w->image_is_dirty = TRUE;
+        }
     }
 
     ddb_spectrogram_get_draw_data (&w->spectrogram, image_height, &w->draw_data);
     deadbeef->mutex_unlock (w->mutex);
 
     _render_image (w);
-    if (w->surf != NULL) {
-        cairo_set_source_surface (cr, w->surf, SpectrogramLeftMargin, SpectrogramVerticalMargin);
-        cairo_rectangle (cr, SpectrogramLeftMargin, SpectrogramVerticalMargin, image_width, image_height);
-        cairo_fill (cr);
-    }
-
-    _draw_grid (w, cr, image_width, image_height);
+    _draw_plot (w, cr, image_width, image_height);
     _draw_frequency_labels (w, cr, image_height);
     _draw_legend (w, cr, image_width, image_height);
 

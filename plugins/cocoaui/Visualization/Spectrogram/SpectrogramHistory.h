@@ -21,6 +21,8 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#ifndef DISABLE_METAL
+
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #include "spectrogram.h"
@@ -64,3 +66,5 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
+
+#endif
