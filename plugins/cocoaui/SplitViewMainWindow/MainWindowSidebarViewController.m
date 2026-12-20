@@ -54,6 +54,7 @@
     outlineView.wantsLayer = YES;
     outlineView.headerView = nil;
     outlineView.selectionHighlightStyle = NSTableViewSelectionHighlightStyleSourceList;
+    outlineView.allowsMultipleSelection = YES;
     outlineView.allowsColumnReordering = NO;
     outlineView.allowsColumnResizing = NO;
     outlineView.rowHeight = 28;
