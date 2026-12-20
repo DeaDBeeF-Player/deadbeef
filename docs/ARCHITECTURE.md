@@ -19,8 +19,7 @@
 
 ## Build systems
 
-Build systems: Meson (`meson.build`, `meson_options.txt`, `meson/`) for Linux, premake (`premake5.lua`) for Windows,
-Xcode for macOS.
+Build systems: Meson (`meson.build`, `meson_options.txt`, `meson/`) for Linux and Windows, Xcode for macOS.
 
 The Meson build has one `meson.build` per folder; every `plugins/<name>/meson.build` is picked up automatically. Source
 files are not listed: `meson/list_files.py` globs them. `config.h` is generated into the build folder. What gets built is
@@ -40,10 +39,18 @@ uses the machine files of `meson/machines/` and the build folder `build/static-<
 `ci_scripts/build.sh` (with `BUILD_OS_NAME=linux`) runs it and makes the packages and the source tarball. The workflows
 take `static-deps/` from the latest artifact of the `DeaDBeeF-Player/deadbeef-staticdeps` repository.
 
+The Windows build (x86_64) is cross-compiled on Linux with llvm-mingw and the MSYS2 packages of the dependencies.
+`ci_scripts/build.sh` (with `BUILD_OS_NAME=windows`) downloads both into `windows-cross/`, runs
+`ci_scripts/windows_build.sh`, and makes the zip packages and installers (`tools/windows-installer/`).
+`windows_build.sh` uses the cross file `meson/machines/windows-x86_64.ini` and the build folders
+`build/windows-release` and `build/windows-debug`, and installs into `bin/release` and `bin/debug`, which
+`scripts/windows_postbuild.sh` completes with the DLLs and other files of the dependencies.
+
 The source tarball is made with `meson dist -C <builddir> --formats bztar`: what is committed (`HEAD`) plus the
 checked-out submodules, but for what `meson/dist.py` removes.
 
 To reproduce these builds locally, [tools/docker/README.md](../tools/docker/README.md) describes two Ubuntu 20.04
-containers: one like the Linux workflows, and one for builds against the distribution libraries.
+containers: one like the Linux workflows, and one for builds against the distribution libraries. The Windows cross
+build has its own image, `tools/docker/windows-cross/Dockerfile`.
 
 Build folders (`build/`, `static/`, `portable/`) are untracked; don't edit what is in them.

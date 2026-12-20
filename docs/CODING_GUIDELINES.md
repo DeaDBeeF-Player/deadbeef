@@ -58,8 +58,8 @@ GTK UI:
 
 ## Adding and removing source files
 
-When adding or removing source files, update **every** relevant build system: Meson (Linux), `premake5.lua`
-(Windows), and the Xcode project (macOS; use the Xcode tools to add files to targets).
+When adding or removing source files, update **every** relevant build system: Meson (Linux, Windows), and the Xcode
+project (macOS; use the Xcode tools to add files to targets).
 Every file added to the Xcode project must be inserted at its alphabetically sorted position within its group (and
 within the target's build phases), not appended at the end.
 

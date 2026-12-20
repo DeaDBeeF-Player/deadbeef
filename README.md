@@ -58,31 +58,24 @@ If you have the dependencies - follow these simple steps:
 
 ### Windows
 
-#### Prerequisites
-
-* MSYS2: Install the 64-bit version of [msys2](https://www.msys2.org/) and ensure to run `pacman -Syu`
-* Premake5: [v5.0.0-beta1](https://premake.github.io/download)
-* Toolchain
-```
-pacman -S mingw-w64-x86_64-libzip mingw-w64-x86_64-pkg-config mingw-w64-x86_64-dlfcn mingw-w64-x86_64-clang mingw-w64-x86_64-libblocksruntime git make tar xz
-```
-* Dependencies:
-```
-pacman -S mingw-w64-x86_64-jansson mingw-w64-x86_64-gtk3 mingw-w64-x86_64-gtk2 mingw-w64-x86_64-mpg123 mingw-w64-x86_64-flac mingw-w64-x86_64-portaudio
-```
-* Plugin dependencies: follow the [Windows plugin status page ](https://github.com/DeaDBeeF-Player/deadbeef/wiki/Windows-plugin-status) to find out dependencies of the plugins, and install them too.
+The Windows version (x86_64) is cross-compiled on Linux with Meson, using the llvm-mingw toolchain and the MSYS2 packages of the dependencies. The simplest way is the Docker image which has all of them.
 
 #### Compiling
 
-* Ensure that you are in mingw64 shell (run mingw64.exe) and clone this git
-  repository
-* From deadbeef main directory run `premake5 --standard gmake2` using your corresponding path to `premake5.exe`
-* Compile with `make config=debug_windows` (debug build) or `make config=release_windows` (stripped/release build)
-* Find the resulting binaries in `bin/debug` or `bin/release`
+* Clone the deadbeef git repository on the host, and get the submodules: `git submodule update --init`
+* Build the image, start a container, copy the sources into it, and compile:
+```
+docker build -t ddb-windows-cross -f tools/docker/windows-cross/Dockerfile ci_scripts
+docker run -d --name ddb-windows-cross ddb-windows-cross sleep infinity
+tools/docker/sync.sh ddb-windows-cross
+docker exec ddb-windows-cross bash /src/tools/docker/windows-cross/build.sh
+```
+* The results are in the container, in `/src/bin/release` and `/src/bin/debug` (with a console). Copy them out with `docker cp ddb-windows-cross:/src/bin .`
+* The zip packages and installers are made by `BUILD_OS_NAME=windows ci_scripts/build.sh`, as in [the Windows workflow](.github/workflows/windowsbuild.yml), which lists the needed tools.
 
 #### Other notes
 
-* GTK3 uses [Windows-10](https://github.com/B00merang-Project/Windows-10) theme and [Windows-10-Icons](https://github.com/B00merang-Artwork/Windows-10) by default. If they are not in msys2 tree, then they must be manually placed in the `share/icons` and `share/themes`. A different theme can be specified by editing the `etc/gtk-3.0/settings.ini` file.
+* GTK3 uses [Windows-10](https://github.com/B00merang-Project/Windows-10) theme and [Windows-10-Icons](https://github.com/B00merang-Artwork/Windows-10) by default. The release packages include them; in your own build they must be manually placed in the `share/icons` and `share/themes`. A different theme can be specified by editing the `etc/gtk-3.0/settings.ini` file.
 
 ## Supporting this project
 

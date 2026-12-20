@@ -26,18 +26,6 @@
             "MIMode": "lldb"
         },
         {
-            "name": "(gdb) Launch Debug Linux",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${workspaceRoot}/bin/debug/deadbeef",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${workspaceRoot}",
-            "environment": [],
-            "externalConsole": true,
-            "MIMode": "gdb"
-        },
-        {
             "name": "(gdb) Launch Debug Linux (Meson, installed)",
             "type": "cppdbg",
             "request": "launch",
