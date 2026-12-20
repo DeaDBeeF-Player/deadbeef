@@ -158,6 +158,8 @@ common_args = [
     '-DHAVE_CONFIG_H',
     '-D_GNU_SOURCE',
     '-DDDB_WARN_DEPRECATED=1',
+    # Meson builds for Linux and Windows, which have no Metal: the visualizations are drawn in software
+    '-DDISABLE_METAL=1',
 ]
 if portable
     common_args += ['-DPREFIX=donotuse', '-DLIBDIR=donotuse', '-DDOCDIR=donotuse']
