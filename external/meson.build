@@ -43,7 +43,8 @@ endif
 apekitten_deps = {}
 foreach ver : cocoaui_versions
     other = ver == '3' ? '4' : '3'
-    # swift_interop.c is for Swift programs only. objc_msgSend is in assembly, one file per architecture.
+    # swift_interop.c is for Swift programs only. objc_msgSend is in assembly, one file per architecture. The win32
+    # folders and dispatch_win32_bridge.c are the Windows backend.
     sources = files(run_command(glob_cmd, meson.current_source_dir(),
         'ApeKitten/runtime/*.c',
         '--add=ApeKitten/runtime/objc_msgSend_' + cpu + '.S',
@@ -51,6 +52,8 @@ foreach ver : cocoaui_versions
         'ApeKitten/ApeKitten/**/*.m',
         '--exclude=ApeKitten/runtime/swift_interop.c',
         '--exclude=ApeKitten/ApeKitten/AppKit/gtk' + other + '/',
+        '--exclude=ApeKitten/ApeKitten/*/win32/',
+        '--exclude=ApeKitten/runtime/dispatch_win32_bridge.c',
         check: true).stdout().split())
     apekitten_inc = include_directories('ApeKitten/runtime', 'ApeKitten/ApeKitten')
     gtk_args = ['-DCR_GTK=' + ver]
