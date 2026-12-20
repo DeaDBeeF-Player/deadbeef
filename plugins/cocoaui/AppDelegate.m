@@ -22,7 +22,7 @@
 */
 
 #include <sys/time.h>
-#if defined(__linux__) && defined(HAVE_CONFIG_H)
+#if !defined(__APPLE__) && defined(HAVE_CONFIG_H)
 #include <config.h>
 #endif
 #include <deadbeef/common.h>
@@ -772,7 +772,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     return NSTerminateLater;
 }
 
-#ifndef __linux__
+#ifdef __APPLE__
 extern void
 main_cleanup_and_quit (void);
 #endif
@@ -802,7 +802,7 @@ main_cleanup_and_quit (void);
         deadbeef->unlisten_file_add_beginend(_listenerFileAddBeginAddIdentifier);
         deadbeef->unlisten_file_added(_listenerFileAddedIdentifier);
     }
-#ifndef __linux__
+#ifdef __APPLE__
     main_cleanup_and_quit();
     // main_cleanup_and_quit will call "exit" after async jobs finish, which may occur on another thread.
     // Therefore inifinite wait here.
@@ -810,7 +810,7 @@ main_cleanup_and_quit (void);
         usleep(10000000);
     }
 #endif
-    // On Linux the application run loop returns after the DB_EV_TERMINATE sequence (same as in gtkui),
+    // On Linux and Windows the application run loop returns after the DB_EV_TERMINATE sequence (same as in gtkui),
     // and the core calls main_cleanup_and_quit from main().
 }
 
@@ -819,8 +819,10 @@ main_cleanup_and_quit (void);
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
+#ifdef SIGPIPE // not on Windows
     // high sierra would terminate the app on SIGPIPE by default, which breaks converter error handling
     signal(SIGPIPE, SIG_IGN);
+#endif
 
     _firstSelected = -1;
 
@@ -863,8 +865,8 @@ main_cleanup_and_quit (void);
 }
 
 - (void)addIncomingFiles:(NSArray<NSString *> *)filenames {
-#ifdef __linux__
-    // add_paths is internal to the core executable, and not available to plugins on Linux.
+#ifndef __APPLE__
+    // add_paths is internal to the core executable, and not available to plugins on Linux and Windows.
     // Incoming files are not delivered to the application on this platform; the core handles command line and IPC.
     (void)filenames;
     return;
@@ -1575,7 +1577,7 @@ main_cleanup_and_quit (void);
     }];
 }
 
-#ifdef __linux__
+#ifndef __APPLE__
 // The About panel's credits are the same Credits.rtf the macOS panel shows. There is no RTF reader on Linux, and
 // this file only uses a few things: paragraphs, bold headings, \'xx and \uN characters. This reads those into
 // lines, each with whether it is all bold (a heading).
@@ -1803,8 +1805,8 @@ _add_credits_options (NSMutableDictionary *options) {
         // Xcode expands ${...} in Info.plist at build time, so the plist uses a different token
         options[@"Copyright"] = [copyright stringByReplacingOccurrencesOfString:@"@COPYRIGHT_DATE@" withString:yearString];
     }
-#ifdef __linux__
-    // There is no Info.plist on Linux: the panel gets the name, version and copyright from here
+#ifndef __APPLE__
+    // There is no Info.plist on Linux and Windows: the panel gets the name, version and copyright from here
     options[@"ApplicationName"] = @"DeaDBeeF";
 #ifdef VERSION
     options[@"ApplicationVersion"] = @VERSION;

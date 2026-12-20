@@ -1,7 +1,7 @@
-# Linux build of the CocoaUI plugin on top of the ApeKitten AppKit/Foundation implementation (external/ApeKitten,
-# see external/meson.build). macOS builds the plugin with Xcode.
+# Linux and Windows builds of the CocoaUI plugin on top of the ApeKitten AppKit/Foundation implementation
+# (external/ApeKitten, see external/meson.build). macOS builds the plugin with Xcode.
 
-if cocoaui_versions.length() == 0
+if cocoaui_versions.length() == 0 and not build['cocoaui-windows']
     subdir_done()
 endif
 
@@ -51,6 +51,31 @@ foreach ver : cocoaui_versions
         link_args: cocoaui_link_args)
 endforeach
 
+# On Windows: one plugin, on libapekitten.dll. The core finds it by the same "ddb_gui_" prefix, and makes the process DPI
+# aware for GUI plugins whose names start with "cocoaui" (src/plugins.c).
+if build['cocoaui-windows']
+    name = 'ddb_gui_cocoaui_windows'
+    args = ['-fblocks', '-fvisibility=hidden']
+    # The compatibility layer of the player (UTF-8 paths in stat, rename and so on), which shared/windows adds to the C
+    # files only
+    layer_args = ['-include' + meson.project_source_root() / 'shared/windows/mingw32_layer.h',
+        '-I' + meson.project_source_root() / 'shared/windows/include']
+
+    shared_library(name,
+        cocoaui_sources,
+        kwargs: plugin_kwargs,
+        include_directories: cocoaui_inc,
+        c_args: args,
+        objc_args: args + layer_args + ['-DUNICODE', '-D_UNICODE', '-fobjc-runtime=gnustep-2.0', '-fobjc-arc',
+            '-fno-exceptions', '-fno-objc-exceptions', '-DCOCOAUI_PLUGIN_LOAD=' + name + '_load', cocoaui_prefix],
+        dependencies: [plugin_export[name], apekitten_deps['windows'], shared_dep, deps['jansson'], deps['dispatch'],
+            deps['zlib'], deps['threads'], deps['m']],
+        # Release builds drop unused sections (shared/windows), which would take the lists of Objective-C classes,
+        # selectors and categories with them: nothing refers to those
+        link_args: '-Wl,--no-gc-sections',
+        link_language: 'c')
+endif
+
 # The PDFs of images/ (templates for the macOS asset catalog) are installed as they are: +[NSImage imageNamed:] finds
 # "name.pdf" in the pixmaps directory and draws it from its vectors at run time (ApeKitten/PDF).
 install_data(
@@ -59,7 +84,8 @@ install_data(
 
 # The texts of the Help menu and the built-in UI layouts, which the app bundle holds on macOS: found through NSBundle
 # resources, so the plugin adds this directory to the resource search path
-cocoaui_resdir = ddb_pkgdatadir / 'cocoaui'
+# (on Windows everything is next to the executable, see the root meson.build)
+cocoaui_resdir = is_windows ? 'cocoaui' : ddb_pkgdatadir / 'cocoaui'
 install_data(
     files('help-cocoa.txt', '../../osx/Credits.rtf', '../../ChangeLog', '../../COPYING.GPLv2',
         '../../COPYING.LGPLv2.1'),

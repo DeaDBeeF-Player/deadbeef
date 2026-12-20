@@ -43,7 +43,9 @@ bash -c '. ci_scripts/windows_cross_env.sh && DDB_MESON_ARGS=-Dcocoaui_windows=e
 ```
 
 The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `-Dcocoaui_windows=enabled`, off
-by default, adds `libapekitten.dll` (ApeKitten's Win32 backend); there is no CocoaUI plugin for Windows yet.
+by default, adds `libapekitten.dll` (ApeKitten's Win32 backend) and the CocoaUI plugin
+`plugins/ddb_gui_cocoaui_windows.dll` (select it with `gui_plugin cocoaui_windows` in the config file; it is not complete
+yet). Its link must not drop unused sections (`--no-gc-sections`): the Objective-C classes would go with them.
 `DDB_MESON_ARGS` only applies to a new build folder (`build/windows-<config>`). The process is made per monitor DPI
 aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that, since it would change the GTK UIs.
 

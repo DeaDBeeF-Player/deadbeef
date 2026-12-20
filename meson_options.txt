@@ -17,7 +17,7 @@ option('gtk3', type: 'feature', description: 'GTK3 version of the gtkui plugin')
 option('cocoaui_gtk3', type: 'feature', value: 'disabled', description: 'CocoaUI plugin on ApeKitten and GTK3')
 option('cocoaui_gtk4', type: 'feature', value: 'disabled', description: 'CocoaUI plugin on ApeKitten and GTK4')
 option('cocoaui_windows', type: 'feature', value: 'disabled',
-    description: 'CocoaUI on ApeKitten and Win32 (so far only libapekitten.dll is built)')
+    description: 'CocoaUI plugin on ApeKitten and Win32')
 
 # Outputs
 option('alsa', type: 'feature', description: 'ALSA output')
