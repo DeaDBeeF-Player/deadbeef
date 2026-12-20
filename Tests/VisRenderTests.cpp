@@ -25,6 +25,7 @@
 #include <math.h>
 #include <vector>
 #include "../shared/visrender/scope_render.h"
+#include "../shared/visrender/spectrum_render.h"
 #include "../shared/visrender/visrender.h"
 
 static const uint32_t kBlack = 0xff000000;
@@ -119,6 +120,44 @@ TEST (VisRenderTests, scope_with_more_points_than_width_is_clipped) {
     ddb_scope_render (&image.surface, &data, kWhite, kBlack);
     EXPECT_EQ (image.at (0, 1), kWhite);
     EXPECT_EQ (image.at (0, 2), kBlack);
+}
+
+TEST (VisRenderTests, touching_rects_of_one_mask_leave_no_seam) {
+    Image image (4, 1);
+    ddb_vis_mask_t mask = {};
+    ddb_vis_mask_reset (&mask, 4, 1);
+    ddb_vis_mask_add_rect (&mask, 0, 0, 1.5f, 1);
+    ddb_vis_mask_add_rect (&mask, 1.5f, 0, 1.5f, 1);
+    ddb_vis_mask_composite (&mask, &image.surface, kWhite, 1);
+    EXPECT_EQ (image.at (1, 0), kWhite);
+    EXPECT_EQ (image.at (2, 0), kWhite);
+    EXPECT_EQ (image.at (3, 0), kBlack);
+    ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, spectrum_bars_and_peaks_grow_from_the_bar_bottom) {
+    Image image (4, 10);
+    ddb_analyzer_draw_bar_t bar = { 1, 8, 4 };
+    ddb_analyzer_draw_data_t data = {};
+    data.mode = DDB_ANALYZER_MODE_OCTAVE_NOTE_BANDS;
+    data.bar_count = 1;
+    data.bars = &bar;
+    data.bar_width = 2;
+    ddb_spectrum_render_params_t params = {};
+    params.background_color = kBlack;
+    params.bar_color = kWhite;
+    params.peak_color = 0xffff0000;
+    params.bar_bottom = 10;
+    params.scale = 1;
+    params.line_width = 1;
+    ddb_vis_mask_t mask = {};
+    ddb_spectrum_render (&image.surface, &data, &params, &mask);
+    EXPECT_EQ (image.at (0, 9), kBlack);
+    EXPECT_EQ (image.at (1, 9), kWhite);
+    EXPECT_EQ (image.at (2, 6), kWhite);
+    EXPECT_EQ (image.at (1, 5), kBlack);
+    EXPECT_EQ (image.at (1, 1), 0xffff0000u);
+    ddb_vis_mask_dealloc (&mask);
 }
 
 TEST (VisRenderTests, mask_reset_forgets_the_previous_shape) {

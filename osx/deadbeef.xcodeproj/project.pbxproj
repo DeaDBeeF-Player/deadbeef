@@ -1697,6 +1697,9 @@
 		2DF15E000000000000000211 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
 		2DF15E000000000000000311 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
 		2DF15E000000000000000403 /* SoftwareView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000402 /* SoftwareView.m */; };
+		2DF15E000000000000000121 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
+		2DF15E000000000000000221 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
+		2DF15E000000000000000321 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
 		2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */; };
 		2D92D4F02F2E001500AAAAAA /* VectorscopeSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E001100AAAAAA /* VectorscopeSettings.m */; };
 		2D92D4F02F2E002500AAAAAA /* VectorscopeOverlayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E002100AAAAAA /* VectorscopeOverlayView.m */; };
@@ -6322,6 +6325,8 @@
 		2DF15E000000000000000011 /* scope_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = scope_render.c; sourceTree = "<group>"; };
 		2DF15E000000000000000012 /* scope_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = scope_render.h; sourceTree = "<group>"; };
 		2DF15E000000000000000401 /* SoftwareView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SoftwareView.h; sourceTree = "<group>"; };
+		2DF15E000000000000000021 /* spectrum_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrum_render.c; sourceTree = "<group>"; };
+		2DF15E000000000000000022 /* spectrum_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrum_render.h; sourceTree = "<group>"; };
 		2DF15E000000000000000402 /* SoftwareView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SoftwareView.m; sourceTree = "<group>"; };
 		2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeRenderer.h; sourceTree = "<group>"; };
 		2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeRenderer.m; sourceTree = "<group>"; };
@@ -11028,6 +11033,8 @@
 			children = (
 				2DF15E000000000000000011 /* scope_render.c */,
 				2DF15E000000000000000012 /* scope_render.h */,
+				2DF15E000000000000000021 /* spectrum_render.c */,
+				2DF15E000000000000000022 /* spectrum_render.h */,
 				2DF15E000000000000000001 /* visrender.c */,
 				2DF15E000000000000000002 /* visrender.h */,
 			);
@@ -18270,6 +18277,7 @@
 				2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */,
 				2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */,
 				2DF15E000000000000000111 /* scope_render.c in Sources */,
+				2DF15E000000000000000121 /* spectrum_render.c in Sources */,
 				2DF15E000000000000000101 /* visrender.c in Sources */,
 				2DF15E000000000000000103 /* VisRenderTests.cpp in Sources */,
 				2DA21F4D298680990077BD4C /* RingBufTests.cpp in Sources */,
@@ -18544,6 +18552,7 @@
 				2D92D4D02F2C000600AAAAAA /* spectrogram.c in Sources */,
 				2D92D4F02F2F000600AAAAAA /* vectorscope.c in Sources */,
 				2DF15E000000000000000211 /* scope_render.c in Sources */,
+				2DF15E000000000000000221 /* spectrum_render.c in Sources */,
 				2DF15E000000000000000201 /* visrender.c in Sources */,
 				2DE3B7E42269BF3100AFF9AE /* search.c in Sources */,
 				2DE3B7EC2269BF3100AFF9AE /* ddbequalizer.c in Sources */,
@@ -18786,6 +18795,7 @@
 				2D92D4B02F2A000400AAAAAA /* spectrogram.c in Sources */,
 				2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */,
 				2DF15E000000000000000311 /* scope_render.c in Sources */,
+				2DF15E000000000000000321 /* spectrum_render.c in Sources */,
 				2DF15E000000000000000301 /* visrender.c in Sources */,
 				2D747E3A24B64E7600BBB987 /* SidebarSplitViewController.m in Sources */,
 				2D932AB83092913800933201 /* PluginWidget.m in Sources */,

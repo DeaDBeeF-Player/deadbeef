@@ -1,17 +1,20 @@
 #include <assert.h>
 #include <deadbeef/deadbeef.h>
-#import <QuartzCore/CAMetalLayer.h>
-#import "MetalView.h"
-#import "MetalBufferLoop.h"
-#import "ShaderRenderer.h"
+#import "SoftwareView.h"
 #import "SpectrumAnalyzerPreferencesWindowController.h"
 #import "SpectrumAnalyzerPreferencesViewController.h"
 #import "SpectrumAnalyzerVisualizationViewController.h"
 #import "SpectrumAnalyzerLabelsView.h"
 #import "VisualizationSettingsUtil.h"
-#import "SpectrumShaderTypes.h"
 #include "analyzer.h"
-#include <deadbeef/deadbeef.h>
+#include "spectrum_render.h"
+#ifndef DISABLE_METAL
+#import <QuartzCore/CAMetalLayer.h>
+#import "MetalView.h"
+#import "MetalBufferLoop.h"
+#import "ShaderRenderer.h"
+#import "SpectrumShaderTypes.h"
+#endif
 
 extern DB_functions_t *deadbeef;
 
@@ -22,8 +25,15 @@ extern DB_functions_t *deadbeef;
 static NSString * const kWindowIsVisibleKey = @"view.window.isVisible";
 static void *kIsVisibleContext = &kIsVisibleContext;
 
-@interface SpectrumAnalyzerVisualizationViewController() <MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate> {
+@interface SpectrumAnalyzerVisualizationViewController() <SoftwareViewDelegate
+#ifndef DISABLE_METAL
+    , MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate
+#endif
+> {
+#ifndef DISABLE_METAL
     ShaderRenderer *_renderer;
+#endif
+    ddb_vis_mask_t _mask;
     ddb_analyzer_t _analyzer;
     ddb_analyzer_draw_data_t _draw_data;
     ddb_waveformat_t _fmt;
@@ -37,8 +47,10 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 
 @property (nonatomic) BOOL isListening;
 
+#ifndef DISABLE_METAL
 @property (nonatomic) MetalBufferLoop *bufferLoop;
 @property (nonatomic) MetalBufferLoop *lookupBufferLoop;
+#endif
 
 @end
 
@@ -78,6 +90,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
     ddb_analyzer_dealloc(&_analyzer);
     ddb_analyzer_draw_data_dealloc(&_draw_data);
+    ddb_vis_mask_dealloc(&_mask);
     free (_input_data.data);
     _input_data.data = NULL;
     [self removeObserver:self forKeyPath:kWindowIsVisibleKey];
@@ -97,16 +110,35 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)loadView {
     self.labelsView = [SpectrumAnalyzerLabelsView new];
-    MetalView *metalView = [MetalView new];
-    metalView.delegate = self;
-    self.visualizationView = metalView;
-    self.visualizationView.wantsLayer = YES;
-    self.visualizationView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
-    [self setupMetalRenderer];
-
     self.labelsView.translatesAutoresizingMaskIntoConstraints = NO;
-    self.visualizationView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self setupPlotView];
 
+    self.view = self.labelsView;
+    [super loadView];
+}
+
+/// Create the plot view inside of the labels view, or replace it
+- (void)setupPlotView {
+    [self.visualizationView removeFromSuperview];
+#ifndef DISABLE_METAL
+    _renderer = nil;
+    self.bufferLoop = nil;
+    self.lookupBufferLoop = nil;
+    if (self.usesMetal) {
+        MetalView *metalView = [MetalView new];
+        metalView.delegate = self;
+        metalView.wantsLayer = YES;
+        metalView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
+        self.visualizationView = metalView;
+    }
+    else
+#endif
+    {
+        SoftwareView *softwareView = [SoftwareView new];
+        softwareView.delegate = self;
+        self.visualizationView = softwareView;
+    }
+    self.visualizationView.translatesAutoresizingMaskIntoConstraints = NO;
     [self.labelsView addSubview:self.visualizationView];
 
     [NSLayoutConstraint activateConstraints:@[
@@ -116,8 +148,15 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
         [self.visualizationView.bottomAnchor constraintEqualToAnchor:self.labelsView.bottomAnchor],
     ]];
 
-    self.view = self.labelsView;
-    [super loadView];
+#ifndef DISABLE_METAL
+    if (self.usesMetal) {
+        [self setupMetalRenderer];
+    }
+#endif
+}
+
+- (void)renderingPathDidChange {
+    [self setupPlotView];
 }
 
 - (void)updateVisListening {
@@ -148,6 +187,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 }
 
+#ifndef DISABLE_METAL
 - (void)setupMetalRenderer {
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
 
@@ -166,6 +206,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     self.bufferLoop = [[MetalBufferLoop alloc] initWithMetalDevice:device bufferCount:3];
     self.lookupBufferLoop = [[MetalBufferLoop alloc] initWithMetalDevice:device bufferCount:3];
 }
+#endif
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -211,8 +252,6 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     _isListening = NO;
 
     [self addObserver:self forKeyPath:kWindowIsVisibleKey options:NSKeyValueObservingOptionInitial context:kIsVisibleContext];
-
-    [self setupMetalRenderer];
 }
 
 - (BOOL)updateDrawData {
@@ -415,6 +454,35 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     return [NSColor.whiteColor colorWithAlphaComponent:0.4];
 }
 
+#pragma mark - SoftwareViewDelegate
+
+- (CGFloat)pixelsPerPointForSoftwareView:(SoftwareView *)view {
+    return view.window.backingScaleFactor;
+}
+
+- (BOOL)softwareView:(SoftwareView *)view renderIntoSurface:(const ddb_vis_surface_t *)surface isNew:(BOOL)isNew {
+    float scale = (float)view.window.backingScaleFactor;
+    // the draw data is in the pixels of the view already
+    ddb_spectrum_render_params_t params = {
+        .background_color = VisPixelFromColor (self.backgroundColor),
+        .bar_color = VisPixelFromColor (self.barColor),
+        .peak_color = VisPixelFromColor (self.peakColor),
+        .grid_color = VisPixelFromColor (self.lineColor),
+        .grid_alpha = (float)self.lineColor.alphaComponent,
+        .plot_left = 0,
+        .grid_right = surface->width,
+        .grid_top = 0,
+        .grid_height = surface->height,
+        .grid_line_count = -LOWER_BOUND / 10,
+        .bar_bottom = surface->height,
+        .scale = 1,
+        .line_width = scale,
+    };
+    ddb_spectrum_render (surface, &_draw_data, &params, &_mask);
+    return YES;
+}
+
+#ifndef DISABLE_METAL
 static inline vector_float4 vec4color (NSColor *color) {
     CGFloat components[4];
     [[color colorUsingColorSpace:NSColorSpace.sRGBColorSpace] getComponents:components];
@@ -524,4 +592,6 @@ static inline vector_float4 vec4color (NSColor *color) {
 
     return YES;
 }
+#endif
+
 @end

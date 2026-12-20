@@ -230,6 +230,24 @@ ddb_vis_mask_add_line (ddb_vis_mask_t *mask, float x0, float y0, float x1, float
 }
 
 void
+ddb_vis_mask_add_rect (ddb_vis_mask_t *mask, float x, float y, float width, float height) {
+    int left, top, right, bottom;
+    if (!(width > 0) || !(height > 0)
+        || !_mask_box (mask, x, y, x + width, y + height, &left, &top, &right, &bottom)) {
+        return;
+    }
+
+    for (int row = top; row < bottom; row++) {
+        uint8_t *values = mask->values + (size_t)row * mask->width;
+        float row_coverage = _coverage_1d (row, y, y + height) * 255.f;
+        for (int column = left; column < right; column++) {
+            int value = values[column] + (int)(row_coverage * _coverage_1d (column, x, x + width) + 0.5f);
+            values[column] = value < 255 ? value : 255;
+        }
+    }
+}
+
+void
 ddb_vis_mask_add_circle (ddb_vis_mask_t *mask, float cx, float cy, float radius, float thickness) {
     float reach = thickness / 2 + 0.5f;
     float outer = radius + reach;

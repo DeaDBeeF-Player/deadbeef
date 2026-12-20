@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../../shared/analyzer/analyzer.h"
+#include "../../../shared/visrender/spectrum_render.h"
 #include "../drawing.h"
 #include "../gtkui.h"
 #include "../support.h"
@@ -71,6 +72,7 @@ typedef struct {
     GdkColor custom_background_color;
 
     cairo_surface_t *surf;
+    ddb_vis_mask_t mask;
 
     gboolean updating_menu; // suppress menu event handlers
     GtkWidget *menu;
@@ -108,6 +110,7 @@ w_spectrum_destroy (ddb_gtkui_widget_t *w) {
 
     ddb_analyzer_dealloc (&s->analyzer);
     ddb_analyzer_draw_data_dealloc (&s->draw_data);
+    ddb_vis_mask_dealloc (&s->mask);
     free (s->input_data.data);
     s->input_data.data = NULL;
 
@@ -208,23 +211,72 @@ _spectrum_update_preferences (w_spectrum_t *spectrum) {
     }
 }
 
-static void
-_spectrum_draw_grid (w_spectrum_t *w, cairo_t *cr, GtkAllocation size) {
-    // horz lines, db scale
-    float lower = -floor (w->analyzer.db_lower_bound);
-    for (int db = 0; db < lower; db += 10) {
-        float y = (float)(db / lower) * (size.height - SpectrumVisYOffset);
+/// The number of device pixels in a logical pixel, which the plot is rendered at
+static int
+_spectrum_scale_factor (w_spectrum_t *w) {
+#if GTK_CHECK_VERSION(3, 10, 0) && CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 14, 0)
+    int scale = gtk_widget_get_scale_factor (w->drawarea);
+    return scale > 0 ? scale : 1;
+#else
+    return 1;
+#endif
+}
 
-        cairo_move_to (cr, SpectrumVisXOffset, y + SpectrumVisYOffset);
-        cairo_line_to (cr, size.width - 1, y + SpectrumVisYOffset);
+/// The grid, the bars and the peaks
+static void
+_spectrum_draw_plot (w_spectrum_t *w, cairo_t *cr, GtkAllocation size) {
+    int scale = _spectrum_scale_factor (w);
+    int width = size.width * scale;
+    int height = size.height * scale;
+
+    if (w->surf != NULL
+        && (cairo_image_surface_get_width (w->surf) != width || cairo_image_surface_get_height (w->surf) != height)) {
+        cairo_surface_destroy (w->surf);
+        w->surf = NULL;
+    }
+    if (w->surf == NULL) {
+        w->surf = cairo_image_surface_create (CAIRO_FORMAT_RGB24, width, height);
     }
 
-    static const double dash[2] = { 1, 2 };
-    cairo_set_dash (cr, dash, 2, 0);
-    cairo_stroke (cr);
-    cairo_set_dash (cr, NULL, 0, 0);
+    cairo_surface_flush (w->surf);
+    ddb_vis_surface_t surface = {
+        .pixels = (uint32_t *)cairo_image_surface_get_data (w->surf),
+        .width = width,
+        .height = height,
+        .stride = cairo_image_surface_get_stride (w->surf),
+    };
+    if (surface.pixels == NULL) {
+        return;
+    }
 
-    // db text
+    ddb_spectrum_render_params_t params = {
+        .background_color = ddb_vis_rgb (w->background_color[0], w->background_color[1], w->background_color[2]),
+        .bar_color = ddb_vis_rgb (w->bar_color[0], w->bar_color[1], w->bar_color[2]),
+        .peak_color = ddb_vis_rgb (w->peak_color[0], w->peak_color[1], w->peak_color[2]),
+        .grid_color = ddb_vis_rgb (w->grid_color[0], w->grid_color[1], w->grid_color[2]),
+        .grid_alpha = 1,
+        .plot_left = SpectrumVisXOffset * scale,
+        .grid_right = (size.width - 1) * scale,
+        .grid_top = SpectrumVisYOffset * scale,
+        .grid_height = (size.height - SpectrumVisYOffset) * scale,
+        .grid_line_count = (int)ceil (-floor (w->analyzer.db_lower_bound) / 10),
+        .bar_bottom = (size.height + SpectrumVisYOffset) * scale,
+        .scale = scale,
+        .line_width = scale,
+    };
+    ddb_spectrum_render (&surface, &w->draw_data, &params, &w->mask);
+    cairo_surface_mark_dirty (w->surf);
+
+#if GTK_CHECK_VERSION(3, 10, 0) && CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1, 14, 0)
+    cairo_surface_set_device_scale (w->surf, scale, scale);
+#endif
+    cairo_set_source_surface (cr, w->surf, 0, 0);
+    cairo_paint (cr);
+}
+
+static void
+_spectrum_draw_db_labels (w_spectrum_t *w, cairo_t *cr, GtkAllocation size) {
+    float lower = -floor (w->analyzer.db_lower_bound);
     cairo_set_font_size (cr, 10);
 
     for (int db = 0; db < lower; db += 10) {
@@ -276,38 +328,11 @@ spectrum_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     ddb_analyzer_get_draw_data (&w->analyzer, a.width - SpectrumVisXOffset, a.height - SpectrumVisYOffset, &w->draw_data);
     deadbeef->mutex_unlock (w->mutex);
 
+    _spectrum_draw_plot (w, cr, a);
+
     cairo_set_source_rgb (cr, w->grid_color[0], w->grid_color[1], w->grid_color[2]);
-    _spectrum_draw_grid (w, cr, a);
+    _spectrum_draw_db_labels (w, cr, a);
     _spectrum_draw_frequency_labels (w, cr, a);
-
-    // bars
-    ddb_analyzer_draw_bar_t *bar = w->draw_data.bars;
-    cairo_set_source_rgb (cr, w->bar_color[0], w->bar_color[1], w->bar_color[2]);
-    for (int i = 0; i < w->draw_data.bar_count; i++, bar++) {
-        if (w->analyzer.mode == DDB_ANALYZER_MODE_FREQUENCIES) {
-            cairo_move_to (cr, bar->xpos + SpectrumVisXOffset, a.height - bar->bar_height + SpectrumVisYOffset);
-            cairo_line_to (cr, bar->xpos + SpectrumVisXOffset, a.height - 1);
-        }
-        else {
-            cairo_rectangle (cr, bar->xpos + SpectrumVisXOffset, a.height - bar->bar_height + SpectrumVisYOffset, w->draw_data.bar_width, bar->bar_height);
-        }
-    }
-
-    if (w->analyzer.mode == DDB_ANALYZER_MODE_FREQUENCIES) {
-        cairo_set_line_width (cr, 1);
-        cairo_stroke (cr);
-    }
-    else {
-        cairo_fill (cr);
-    }
-
-    // peaks
-    bar = w->draw_data.bars;
-    cairo_set_source_rgb (cr, w->peak_color[0], w->peak_color[1], w->peak_color[2]);
-    for (int i = 0; i < w->draw_data.bar_count; i++, bar++) {
-        cairo_rectangle (cr, bar->xpos + SpectrumVisXOffset, a.height - bar->peak_ypos - 1 + SpectrumVisYOffset, w->draw_data.bar_width, 1);
-    }
-    cairo_fill (cr);
 
     return FALSE;
 }

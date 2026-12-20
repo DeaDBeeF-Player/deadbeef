@@ -95,6 +95,11 @@ ddb_vis_mask_reset (ddb_vis_mask_t *mask, int width, int height);
 void
 ddb_vis_mask_add_line (ddb_vis_mask_t *mask, float x0, float y0, float x1, float y1, float thickness);
 
+/// Add an anti-aliased rectangle. Unlike the lines, the coverage of the rectangles adds up, so that rectangles which
+/// touch each other leave no seam.
+void
+ddb_vis_mask_add_rect (ddb_vis_mask_t *mask, float x, float y, float width, float height);
+
 /// Add a circle outline
 void
 ddb_vis_mask_add_circle (ddb_vis_mask_t *mask, float cx, float cy, float radius, float thickness);
