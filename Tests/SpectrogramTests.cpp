@@ -371,6 +371,19 @@ TEST (SpectrogramTests, labels_linear_scale_use_even_steps_within_the_range) {
     ddb_spectrogram_dealloc (&spectrogram);
 }
 
+TEST (SpectrogramTests, labels_can_be_updated_without_fft_data) {
+    ddb_spectrogram_t spectrogram = make_spectrogram ();
+    ddb_spectrogram_update_labels (&spectrogram);
+
+    ddb_spectrogram_draw_data_t draw_data = {};
+    ddb_spectrogram_get_draw_data (&spectrogram, 100, &draw_data);
+    ASSERT_GT (draw_data.label_freq_count, 3);
+    EXPECT_STREQ (draw_data.label_freq_texts[0], "20");
+
+    ddb_spectrogram_draw_data_dealloc (&draw_data);
+    ddb_spectrogram_dealloc (&spectrogram);
+}
+
 TEST (SpectrogramTests, palette_fill_starts_and_ends_with_the_gradient_colors) {
     uint8_t rgba[256 * 4];
 

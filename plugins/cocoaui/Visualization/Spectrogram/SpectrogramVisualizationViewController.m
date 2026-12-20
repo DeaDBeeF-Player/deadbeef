@@ -136,10 +136,24 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     self.history.palette = settings.palette;
 #endif
     [self.labelsView updateSettings:settings];
+    [self updateLabels];
 
-    // the software view doesn't redraw by itself while the playback is stopped
-    if (!self.usesMetal) {
-        self.visualizationView.needsDisplay = YES;
+    // the view doesn't redraw by itself while the playback is stopped
+    self.visualizationView.needsDisplay = YES;
+}
+
+/// Recompute the label and grid positions for the height in pixels, without advancing the history
+- (void)computeLabelsForHeight:(int)height {
+    ddb_spectrogram_update_labels (&_spectrogram);
+    ddb_spectrogram_get_draw_data (&_spectrogram, height, &_draw_data);
+}
+
+/// Must not be called while drawing, since it invalidates the labels view
+- (void)updateLabels {
+    int height = (int)[self backingSize].height;
+    if (height > 0) {
+        [self computeLabelsForHeight:height];
+        [self.labelsView updateDrawData:&_draw_data];
     }
 }
 
@@ -446,6 +460,15 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     };
     ddb_spectrogram_colors_update (&_colors, self.settings.palette, background);
 
+    // the size changed: there may be no timer tick to recompute for it, e.g. while stopped
+    if (isNew) {
+        [self computeLabelsForHeight:surface->height];
+        // the labels view can't be invalidated while drawing
+        dispatch_async (dispatch_get_main_queue (), ^{
+            [self.labelsView updateDrawData:&self->_draw_data];
+        });
+    }
+
     ddb_spectrogram_render_image (surface, &_softwareHistory, &_colors);
     // the label positions are in the pixels of the view already
     ddb_spectrogram_render_grid (
@@ -463,7 +486,9 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 - (void)metalViewDidResize:(NSView *)view {
     NSSize size = [self backingSize];
     [self resizeHistoryToSize:size];
+    [self updateLabels];
     [_renderer drawableResize:size];
+    self.visualizationView.needsDisplay = YES;
 }
 
 #pragma mark - CALayerDelegate

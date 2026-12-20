@@ -232,6 +232,11 @@ ddb_spectrogram_clear (ddb_spectrogram_t *spectrogram) {
 }
 
 void
+ddb_spectrogram_update_labels (ddb_spectrogram_t *spectrogram) {
+    _generate_frequency_labels (spectrogram);
+}
+
+void
 ddb_spectrogram_get_draw_data (ddb_spectrogram_t *spectrogram, int view_height, ddb_spectrogram_draw_data_t *draw_data) {
     if (draw_data->row_count != spectrogram->rows_count) {
         free (draw_data->values);

@@ -140,6 +140,10 @@ ddb_spectrogram_tick (ddb_spectrogram_t *spectrogram, float dt);
 void
 ddb_spectrogram_clear (ddb_spectrogram_t *spectrogram);
 
+/// Regenerate the frequency labels from the settings, without waiting for new fft data
+void
+ddb_spectrogram_update_labels (ddb_spectrogram_t *spectrogram);
+
 void
 ddb_spectrogram_get_draw_data (ddb_spectrogram_t *spectrogram, int view_height, ddb_spectrogram_draw_data_t *draw_data);
 
