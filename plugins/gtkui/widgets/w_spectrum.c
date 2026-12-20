@@ -260,7 +260,7 @@ _spectrum_draw_plot (w_spectrum_t *w, cairo_t *cr, GtkAllocation size) {
         .grid_top = SpectrumVisYOffset * scale,
         .grid_height = (size.height - SpectrumVisYOffset) * scale,
         .grid_line_count = (int)ceil (-floor (w->analyzer.db_lower_bound) / 10),
-        .bar_bottom = (size.height + SpectrumVisYOffset) * scale,
+        .bar_bottom = size.height * scale,
         .scale = scale,
         .line_width = scale,
     };
