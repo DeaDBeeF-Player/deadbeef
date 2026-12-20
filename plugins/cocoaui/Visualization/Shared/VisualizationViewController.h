@@ -22,6 +22,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// Must be called on the main thread.
 @property (nonatomic, readonly) BOOL isVisDataNeeded;
 
+/// Whether to render with Metal: the "cocoaui.use_metal" setting. Always NO in DISABLE_METAL builds.
+@property (nonatomic, readonly) BOOL usesMetal;
+
+// Override to replace the Metal views with the software ones, or back, according to usesMetal.
+// Called on the main thread when usesMetal has changed.
+- (void)renderingPathDidChange;
+
 // Override to draw the content
 - (void)draw;
 

@@ -97,6 +97,10 @@ cocoaui_get_api (void) {
 #    define COCOAUI_PLUGIN_NAME "Cocoa UI"
 #endif
 
+#ifndef DISABLE_METAL
+static const char settings_dlg[] = "property \"Use Metal for visualizations\" checkbox cocoaui.use_metal 1;\n";
+#endif
+
 ddb_cocoaui_api_t plugin = {
     .gui.plugin.type = DB_PLUGIN_GUI,
     .gui.plugin.api_vmajor = DB_API_VERSION_MAJOR,
@@ -108,6 +112,9 @@ ddb_cocoaui_api_t plugin = {
     .gui.plugin.start = cocoaui_start,
     .gui.plugin.stop = cocoaui_stop,
     .gui.plugin.message = cocoaui_message,
+#ifndef DISABLE_METAL
+    .gui.plugin.configdialog = settings_dlg,
+#endif
     // NSApplicationMain doesn't return, so it doesn't seem it's possible to cleanup
     .get_api = cocoaui_get_api,
 };

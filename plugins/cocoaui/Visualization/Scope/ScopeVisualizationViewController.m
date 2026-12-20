@@ -7,25 +7,35 @@
 //
 
 #include <deadbeef/deadbeef.h>
+#import "ScopePreferencesViewController.h"
+#import "ScopePreferencesWindowController.h"
+#import "ScopeVisualizationViewController.h"
+#import "SoftwareView.h"
+#import "VisualizationSettingsUtil.h"
+#include "scope.h"
+#include "scope_render.h"
+#ifndef DISABLE_METAL
 #import <QuartzCore/CAMetalLayer.h>
 #import "MetalView.h"
 #import "MetalBufferLoop.h"
-#import "ScopePreferencesViewController.h"
-#import "ScopePreferencesWindowController.h"
 #import "ScopeShaderTypes.h"
-#import "ScopeVisualizationViewController.h"
 #import "ShaderRenderer.h"
 #import "ShaderRendererTypes.h"
-#import "VisualizationSettingsUtil.h"
-#include "scope.h"
+#endif
 
 extern DB_functions_t *deadbeef;
 
 static NSString * const kWindowIsVisibleKey = @"view.window.isVisible";
 static void *kIsVisibleContext = &kIsVisibleContext;
 
-@interface ScopeVisualizationViewController() <MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate>
+@interface ScopeVisualizationViewController() <SoftwareViewDelegate
+#ifndef DISABLE_METAL
+    , MetalViewDelegate, CALayerDelegate, ShaderRendererDelegate
+#endif
+>
 
+/// Fills self.view: a MetalView or a SoftwareView
+@property (nonatomic) NSView *plotView;
 @property (nonatomic) BOOL isListening;
 @property (nonatomic) ScopeScaleMode scaleMode;
 @property (nonatomic) NSPopover *preferencesPopover;
@@ -33,7 +43,9 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 @property (nonatomic) NSColor *baseColor;
 @property (nonatomic) NSColor *backgroundColor;
 
+#ifndef DISABLE_METAL
 @property (nonatomic) MetalBufferLoop *bufferLoop;
+#endif
 
 @end
 
@@ -41,7 +53,9 @@ static void *kIsVisibleContext = &kIsVisibleContext;
     ddb_waveformat_t _fmt;
     ddb_scope_t _scope;
     ddb_scope_draw_data_t _draw_data;
+#ifndef DISABLE_METAL
     ShaderRenderer *_renderer;
+#endif
 }
 
 static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
@@ -66,19 +80,56 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 }
 
 - (void)loadView {
-    MetalView *metalView = [MetalView new];
-    metalView.delegate = self;
-    self.view = metalView;
-    self.view.wantsLayer = YES;
-    self.view.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
-    [self setupMetalRenderer];
+    self.view = [NSView new];
     self.view.translatesAutoresizingMaskIntoConstraints = NO;
+    [self setupPlotView];
     [super loadView];
 }
 
+- (void)setupPlotView {
+    [self.plotView removeFromSuperview];
+#ifndef DISABLE_METAL
+    _renderer = nil;
+    self.bufferLoop = nil;
+    if (self.usesMetal) {
+        MetalView *metalView = [MetalView new];
+        metalView.delegate = self;
+        metalView.wantsLayer = YES;
+        metalView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
+        self.plotView = metalView;
+    }
+    else
+#endif
+    {
+        SoftwareView *softwareView = [SoftwareView new];
+        softwareView.delegate = self;
+        self.plotView = softwareView;
+    }
+
+    self.plotView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:self.plotView];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.plotView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [self.plotView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [self.plotView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [self.plotView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+    ]];
+
+#ifndef DISABLE_METAL
+    if (self.usesMetal) {
+        [self setupMetalRenderer];
+    }
+#endif
+}
+
+- (void)renderingPathDidChange {
+    [self setupPlotView];
+}
+
+#ifndef DISABLE_METAL
 - (void)setupMetalRenderer {
-    CAMetalLayer *metalLayer = (CAMetalLayer *)self.view.layer;
-    self.view.layer.delegate = self;
+    CAMetalLayer *metalLayer = (CAMetalLayer *)self.plotView.layer;
+    metalLayer.delegate = self;
     metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
     metalLayer.device = MTLCreateSystemDefaultDevice();
     metalLayer.framebufferOnly = YES;
@@ -90,6 +141,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     _renderer.delegate = self;
     self.bufferLoop = [[MetalBufferLoop alloc] initWithMetalDevice:metalLayer.device bufferCount:3];
 }
+#endif
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -127,7 +179,6 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     ddb_scope_init(&_scope);
     _scope.mode = DDB_SCOPE_MULTICHANNEL;
 
-    [self setupMetalRenderer];
     self.baseColor = VisualizationSettingsUtil.shared.baseColor;
 }
 
@@ -270,7 +321,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 }
 
-- (BOOL)updateDrawDataWithViewParams:(ShaderRendererParams)params {
+- (BOOL)updateDrawDataWithBackingScaleFactor:(CGFloat)backingScaleFactor size:(NSSize)size {
     [self updateVisListening];
 
     if (!self.isVisualizationVisible) {
@@ -278,14 +329,14 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 
     @synchronized (self) {
-        CGFloat scale = [self scaleFactorForBackingScaleFactor:params.backingScaleFactor];
+        CGFloat scale = [self scaleFactorForBackingScaleFactor:backingScaleFactor];
 
         // When stopped, draw zero signal, ignoring any data delivered before or during the stop
         if (deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_STOPPED) {
             ddb_scope_clear(&_scope);
         }
         ddb_scope_tick(&_scope);
-        ddb_scope_get_draw_data(&_scope, (int)(params.bounds.size.width * scale), (int)(params.bounds.size.height * scale), 1, &_draw_data);
+        ddb_scope_get_draw_data(&_scope, (int)(size.width * scale), (int)(size.height * scale), 1, &_draw_data);
     }
 
     return YES;
@@ -374,9 +425,24 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 // Called by the timer in superclass
 - (void)draw {
-    self.view.needsDisplay = YES;
+    self.plotView.needsDisplay = YES;
 }
 
+#pragma mark - SoftwareViewDelegate
+
+- (CGFloat)pixelsPerPointForSoftwareView:(SoftwareView *)view {
+    return [self scaleFactorForBackingScaleFactor:view.window.backingScaleFactor];
+}
+
+- (BOOL)softwareView:(SoftwareView *)view renderIntoSurface:(const ddb_vis_surface_t *)surface isNew:(BOOL)isNew {
+    if (![self updateDrawDataWithBackingScaleFactor:view.window.backingScaleFactor size:view.bounds.size]) {
+        return NO;
+    }
+    ddb_scope_render (surface, &_draw_data, VisPixelFromColor (self.baseColor), VisPixelFromColor (self.backgroundColor));
+    return YES;
+}
+
+#ifndef DISABLE_METAL
 #pragma mark - MetalViewDelegate
 
 - (void)metalViewDidResize:(NSView *)view {
@@ -394,7 +460,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
         .isVisible = self.view.window.isVisible,
         .bounds = self.view.bounds
     };
-    if (![self updateDrawDataWithViewParams:params]) {
+    if (![self updateDrawDataWithBackingScaleFactor:params.backingScaleFactor size:params.bounds.size]) {
         return;
     }
 
@@ -441,5 +507,6 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
     return YES;
 }
+#endif
 
 @end

@@ -19,8 +19,19 @@ static void *kIsVisibleContext = &kIsVisibleContext;
 /// to let it fall off smoothly.
 static const int kCoolDownTicks = 90;
 
+static BOOL
+_is_metal_enabled (void) {
+#ifdef DISABLE_METAL
+    return NO;
+#else
+    return deadbeef->conf_get_int ("cocoaui.use_metal", 1) != 0;
+#endif
+}
+
 @interface VisualizationViewController () {
     int _coolDown;
+    BOOL _usesMetal;
+    BOOL _usesMetalIsKnown;
 }
 
 @property (nonatomic) NSTimer *tickTimer;
@@ -36,6 +47,29 @@ static const int kCoolDownTicks = 90;
 }
 
 - (void)loadView {
+}
+
+- (BOOL)usesMetal {
+    if (!_usesMetalIsKnown) {
+        _usesMetal = _is_metal_enabled ();
+        _usesMetalIsKnown = YES;
+    }
+    return _usesMetal;
+}
+
+- (void)updateRenderingPath {
+    BOOL usesMetal = _is_metal_enabled ();
+    if (usesMetal == self.usesMetal) {
+        return;
+    }
+    _usesMetal = usesMetal;
+    if (self.isViewLoaded) {
+        [self renderingPathDidChange];
+        [self draw];
+    }
+}
+
+- (void)renderingPathDidChange {
 }
 
 - (void)viewDidLoad {
@@ -149,6 +183,9 @@ static const int kCoolDownTicks = 90;
 - (void)message:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {
     if (_id == DB_EV_PLAYBACK_STATE_DID_CHANGE) {
         [self performSelectorOnMainThread:@selector(visibilityDidChange) withObject:nil waitUntilDone:NO];
+    }
+    else if (_id == DB_EV_CONFIGCHANGED) {
+        [self performSelectorOnMainThread:@selector(updateRenderingPath) withObject:nil waitUntilDone:NO];
     }
 }
 

@@ -1696,6 +1696,7 @@
 		2DF15E000000000000000111 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
 		2DF15E000000000000000211 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
 		2DF15E000000000000000311 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
+		2DF15E000000000000000403 /* SoftwareView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000402 /* SoftwareView.m */; };
 		2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */; };
 		2D92D4F02F2E001500AAAAAA /* VectorscopeSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E001100AAAAAA /* VectorscopeSettings.m */; };
 		2D92D4F02F2E002500AAAAAA /* VectorscopeOverlayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E002100AAAAAA /* VectorscopeOverlayView.m */; };
@@ -6320,6 +6321,8 @@
 		2DF15E000000000000000003 /* VisRenderTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VisRenderTests.cpp; sourceTree = "<group>"; };
 		2DF15E000000000000000011 /* scope_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = scope_render.c; sourceTree = "<group>"; };
 		2DF15E000000000000000012 /* scope_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = scope_render.h; sourceTree = "<group>"; };
+		2DF15E000000000000000401 /* SoftwareView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SoftwareView.h; sourceTree = "<group>"; };
+		2DF15E000000000000000402 /* SoftwareView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SoftwareView.m; sourceTree = "<group>"; };
 		2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeRenderer.h; sourceTree = "<group>"; };
 		2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeRenderer.m; sourceTree = "<group>"; };
 		2D92D4F02F2E000300AAAAAA /* VectorscopeShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeShaderTypes.h; sourceTree = "<group>"; };
@@ -8557,6 +8560,8 @@
 				2D7C1FAB2946001B00163538 /* ShaderRenderer.h */,
 				2D7C1FAC2946001B00163538 /* ShaderRenderer.m */,
 				2D7C1FAF2946025600163538 /* ShaderRendererTypes.h */,
+				2DF15E000000000000000401 /* SoftwareView.h */,
+				2DF15E000000000000000402 /* SoftwareView.m */,
 				2D92D4C02F2B000500AAAAAA /* SpectrogramShaderTypes.h */,
 				2D7C1FD62946392F00163538 /* SpectrumShaderTypes.h */,
 				2D92D4F02F2E000300AAAAAA /* VectorscopeShaderTypes.h */,
@@ -18808,6 +18813,7 @@
 				2DC657C12746F67600583E14 /* RenameTabViewController.m in Sources */,
 				2DC6C5E3294CE06B00A63CEB /* ChiptuneVoicesWidget.m in Sources */,
 				2D5F86B02C480776000457B3 /* MetalView.m in Sources */,
+				2DF15E000000000000000403 /* SoftwareView.m in Sources */,
 				2D9F6535241BE78C00D9D16E /* SeekbarOverlay.m in Sources */,
 				2DEBA1D323E207A3000E4135 /* EqualizerWindowController.m in Sources */,
 				2DD886532B6FD4C2000434FB /* KeyboardShortcutViewItem.m in Sources */,
