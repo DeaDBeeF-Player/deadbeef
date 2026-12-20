@@ -43,6 +43,9 @@ typedef struct {
 
     /// How much of the previous image is replaced with the background, 0..1: 1 means no persistence
     float fade;
+
+    /// Number of the rendered frame, incremented by the caller every time: see ddb_vis_fade
+    uint32_t fade_step;
 } ddb_vectorscope_render_params_t;
 
 /// Fade the persistence image, and draw the trace over it. The image is the square plot area: it keeps its contents

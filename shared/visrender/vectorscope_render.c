@@ -32,7 +32,7 @@ ddb_vectorscope_render_trace (
     const ddb_vectorscope_draw_data_t *draw_data,
     const ddb_vectorscope_render_params_t *params,
     ddb_vis_mask_t *mask) {
-    ddb_vis_fade (image, params->background_color, params->fade);
+    ddb_vis_fade (image, params->background_color, params->fade, params->fade_step);
 
     const ddb_vectorscope_point_t *points = draw_data->points;
     int count = draw_data->point_count;

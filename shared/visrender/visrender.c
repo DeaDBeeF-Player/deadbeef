@@ -42,13 +42,20 @@ ddb_vis_rgb (float red, float green, float blue) {
     return 0xff000000 | (r << 16) | (g << 8) | b;
 }
 
-// weight is 0..256
+// weight is 0..256, rounding is 0..255: each channel is rounded up if its fraction is at least (256 - rounding) / 256
+static inline uint32_t
+_blend256_rounding (uint32_t color, uint32_t background, uint32_t weight, uint32_t rounding) {
+    uint32_t inverse = 256 - weight;
+    uint32_t rb =
+        (((color & 0xff00ff) * weight + (background & 0xff00ff) * inverse + rounding * 0x010001) >> 8) & 0xff00ff;
+    uint32_t g = (((color & 0x00ff00) * weight + (background & 0x00ff00) * inverse + (rounding << 8)) >> 8) & 0x00ff00;
+    return 0xff000000 | rb | g;
+}
+
+// weight is 0..256, rounding to the nearest
 static inline uint32_t
 _blend256 (uint32_t color, uint32_t background, uint32_t weight) {
-    uint32_t inverse = 256 - weight;
-    uint32_t rb = (((color & 0xff00ff) * weight + (background & 0xff00ff) * inverse + 0x800080) >> 8) & 0xff00ff;
-    uint32_t g = (((color & 0x00ff00) * weight + (background & 0x00ff00) * inverse + 0x008000) >> 8) & 0x00ff00;
-    return 0xff000000 | rb | g;
+    return _blend256_rounding (color, background, weight, 128);
 }
 
 uint32_t
@@ -66,16 +73,27 @@ ddb_vis_fill (const ddb_vis_surface_t *surface, uint32_t color) {
     }
 }
 
+static uint32_t
+_reverse_bits8 (uint32_t value) {
+    value = ((value & 0xf0) >> 4) | ((value & 0x0f) << 4);
+    value = ((value & 0xcc) >> 2) | ((value & 0x33) << 2);
+    return ((value & 0xaa) >> 1) | ((value & 0x55) << 1);
+}
+
 void
-ddb_vis_fade (const ddb_vis_surface_t *surface, uint32_t color, float alpha) {
+ddb_vis_fade (const ddb_vis_surface_t *surface, uint32_t color, float alpha, uint32_t step) {
     uint32_t weight = (uint32_t)(_clamp01 (alpha) * 256.f + 0.5f);
     if (weight == 0) {
         return;
     }
+    // Rounding to the nearest would stop short of the color, where a step is less than half of a level. Instead, the
+    // rounding changes from step to step, taking all 256 values evenly: on average the fade is exact. The first step
+    // rounds to the nearest.
+    uint32_t rounding = _reverse_bits8 (step & 0xff) ^ 0x80;
     for (int y = 0; y < surface->height; y++) {
         uint32_t *row = ddb_vis_row (surface, y);
         for (int x = 0; x < surface->width; x++) {
-            row[x] = _blend256 (color, row[x], weight);
+            row[x] = _blend256_rounding (color, row[x], weight, rounding);
         }
     }
 }

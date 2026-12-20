@@ -61,6 +61,7 @@ static NSString * const kGainTitles[] = { @"0.5x", @"1x", @"2x", @"4x" };
     ddb_vis_mask_t _trace_mask;
     ddb_vis_mask_t _graticule_mask;
     uint32_t _imageBackground;
+    uint32_t _fadeStep;
 
     ddb_vectorscope_t _vectorscope;
     ddb_vectorscope_draw_data_t _draw_data;
@@ -459,6 +460,7 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
             .line_width = settings.lineWidth > 0 ? (float)settings.lineWidth : (float)scale,
             .opacity = persistence ? 0.85f : 1.f,
             .fade = persistence ? _pendingFade : 1.f,
+            .fade_step = _fadeStep++,
         };
         ddb_vectorscope_render_trace (&_image, &_draw_data, &params, &_trace_mask);
         _pendingFade = 0;

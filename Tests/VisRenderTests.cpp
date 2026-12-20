@@ -239,6 +239,44 @@ TEST (VisRenderTests, vectorscope_previous_trace_fades_towards_the_background) {
     ddb_vis_mask_dealloc (&mask);
 }
 
+// 2000 ms of persistence at 30 fps: a single step is less than half of a level near the target
+TEST (VisRenderTests, fade_reaches_the_color_exactly_from_both_sides) {
+    const float alpha = 1 - expf (-1.f / 30 / 2);
+    const uint32_t targets[] = { kBlack, kWhite, 0xff1e8001u };
+    const uint32_t sources[] = { kBlack, kWhite, 0xff1f7f00u, 0xffc80ac8u };
+    for (uint32_t target : targets) {
+        for (uint32_t source : sources) {
+            Image image (1, 1);
+            image.pixels[0] = source;
+            for (uint32_t step = 0; step < 2000; step++) {
+                uint32_t previous = image.pixels[0];
+                ddb_vis_fade (&image.surface, target, alpha, step);
+                for (int shift = 0; shift < 24; shift += 8) {
+                    int goal = (target >> shift) & 0xff;
+                    int before = (previous >> shift) & 0xff;
+                    int after = (image.pixels[0] >> shift) & 0xff;
+                    // towards the target, never past it
+                    ASSERT_LE (abs (goal - after), abs (goal - before));
+                    ASSERT_GE ((goal - after) * (goal - before), 0);
+                }
+            }
+            EXPECT_EQ (image.pixels[0], target);
+        }
+    }
+}
+
+TEST (VisRenderTests, fade_speed_follows_the_persistence_time) {
+    const float alpha = 1 - expf (-1.f / 30 / 2);
+    // the alpha is applied in units of 1/256
+    const float per_step = 1 - floorf (alpha * 256 + 0.5f) / 256;
+    Image image (1, 1);
+    image.pixels[0] = kWhite;
+    for (uint32_t step = 0; step < 240; step++) {
+        ddb_vis_fade (&image.surface, kBlack, alpha, step);
+        EXPECT_NEAR ((int)(image.pixels[0] & 0xff), 255 * powf (per_step, step + 1.f), 3);
+    }
+}
+
 TEST (VisRenderTests, vectorscope_graticule_stays_inside_of_the_plot) {
     Image image (24, 24);
     ddb_vis_mask_t mask = {};

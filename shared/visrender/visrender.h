@@ -70,9 +70,10 @@ ddb_vis_row (const ddb_vis_surface_t *surface, int y) {
 void
 ddb_vis_fill (const ddb_vis_surface_t *surface, uint32_t color);
 
-/// Blend the whole surface towards @c color, by @c alpha in the range 0..1
+/// Blend the whole surface towards @c color, by @c alpha in the range 0..1, for fading it out over many calls:
+/// pass the number of the call in @c step, incremented every time. Repeated fading reaches the color exactly.
 void
-ddb_vis_fade (const ddb_vis_surface_t *surface, uint32_t color, float alpha);
+ddb_vis_fade (const ddb_vis_surface_t *surface, uint32_t color, float alpha, uint32_t step);
 
 /// Copy @c source to the position @c x, @c y of the surface, clipped to the surface
 void

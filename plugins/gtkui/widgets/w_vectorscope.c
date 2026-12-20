@@ -102,6 +102,7 @@ typedef struct {
     cairo_surface_t *surf;
     int surf_size;
     gboolean surf_is_idle_cleared;
+    uint32_t fade_step;
     ddb_vis_mask_t trace_mask;
 
     // The persistence image with the graticule over it, at the device resolution
@@ -357,6 +358,7 @@ _surface_draw_trace (w_vectorscope_t *w, double fade) {
         .line_width = w->line_width > 0 ? (float)w->line_width / scale : 1,
         .opacity = w->persistence ? 0.85f : 1.f,
         .fade = (float)fade,
+        .fade_step = w->fade_step++,
     };
 
     cairo_surface_flush (w->surf);
