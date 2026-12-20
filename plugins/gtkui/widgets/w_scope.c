@@ -27,8 +27,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include <deadbeef/fastftoi.h>
 #include "../../../shared/scope/scope.h"
+#include "../../../shared/visrender/scope_render.h"
 #include "../drawing.h"
 #include "../gtkui.h"
 #include "../support.h"
@@ -37,9 +37,6 @@
 #endif
 #include "../widgets.h"
 #include "w_scope.h"
-
-#define min(x, y) ((x) < (y) ? (x) : (y))
-#define max(x, y) ((x) > (y) ? (x) : (y))
 
 typedef enum {
     SCOPE_SCALE_AUTO,
@@ -135,51 +132,6 @@ scope_wavedata_listener (void *ctx, const ddb_audio_data_t *data) {
     deadbeef->mutex_lock (w->mutex);
     ddb_scope_process (&w->scope, data->fmt->samplerate, data->fmt->channels, data->data, data->nframes);
     deadbeef->mutex_unlock (w->mutex);
-}
-
-static inline uint32_t
-_alpha_blend (uint32_t color, uint32_t background_color, float alpha) {
-    uint32_t sr = color & 0xff;
-    uint32_t sg = (color & 0xff00) >> 8;
-    uint32_t sb = (color & 0xff0000) >> 16;
-
-    uint32_t dr = background_color & 0xff;
-    uint32_t dg = (background_color & 0xff00) >> 8;
-    uint32_t db = (background_color & 0xff0000) >> 16;
-
-    uint32_t r = min (0xff, ftoi (sr * alpha + dr * (1 - alpha)));
-    uint32_t g = min (0xff, ftoi (sg * alpha + dg * (1 - alpha)));
-    uint32_t b = min (0xff, ftoi (sb * alpha + db * (1 - alpha)));
-
-    uint32_t res = r | (g << 8) | (b << 16) | 0xff000000;
-    return res;
-}
-
-static inline void
-_draw_vline_aa (uint8_t *restrict data, int stride, int x0, float y0, float y1, uint32_t color, uint32_t background_color) {
-    int floor_y0 = ftoi (floorf (y0));
-    int ceil_y1 = ftoi (ceilf (y1));
-    uint32_t *ptr = (uint32_t *)&data[floor_y0 * stride + x0 * 4];
-    int y = floor_y0;
-    while (y <= ceil_y1) {
-        float d = y0 - y;
-
-        uint32_t final_color = color;
-
-        if (d > 0 && d < 1) {
-            final_color = _alpha_blend (color, background_color, 1 - d);
-        }
-        else {
-            d = y - y1;
-            if (d > 0 && d < 1) {
-                final_color = _alpha_blend (color, background_color, 1 - d);
-            }
-        }
-
-        *ptr = final_color;
-        y++;
-        ptr += stride / sizeof (uint32_t);
-    }
 }
 
 static uint32_t
@@ -282,45 +234,16 @@ scope_draw_cairo (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     }
 
     cairo_surface_flush (w->surf);
-    unsigned char *data = cairo_image_surface_get_data (w->surf);
-    if (!data) {
+    ddb_vis_surface_t surface = {
+        .pixels = (uint32_t *)cairo_image_surface_get_data (w->surf),
+        .width = draw_rect.width,
+        .height = draw_rect.height,
+        .stride = cairo_image_surface_get_stride (w->surf),
+    };
+    if (surface.pixels == NULL) {
         return FALSE;
     }
-    int stride = cairo_image_surface_get_stride (w->surf);
-
-    //    memset (data, 0, draw_rect.height * stride);
-
-    // fill with background color
-    uint8_t *color_data = data;
-    for (int y = 0; y < draw_rect.height; y++) {
-        uint32_t *row_data = (uint32_t *)color_data;
-        for (int x = 0; x < draw_rect.width; x++) {
-            *row_data = w->background_color;
-            row_data++;
-        }
-        color_data += stride;
-    }
-
-    if (w->draw_data.point_count != 0 && draw_rect.height > 2) {
-
-        int width = w->draw_data.point_count;
-        ddb_scope_point_t *minmax = w->draw_data.points;
-        int channels = w->draw_data.mode == DDB_SCOPE_MONO ? 1 : w->draw_data.channels;
-
-        fpu_control ctl = 0;
-        fpu_setround (&ctl);
-
-        for (int c = 0; c < channels; c++) {
-            for (int x = 0; x < width; x++) {
-                float ymin = min (draw_rect.height - 1, max (0, minmax->ymin));
-                float ymax = min (draw_rect.height - 1, max (0, minmax->ymax));
-                _draw_vline_aa (data, stride, x, ymin, ymax, w->draw_color, w->background_color);
-                minmax++;
-            }
-        }
-
-        fpu_restore (ctl);
-    }
+    ddb_scope_render (&surface, &w->draw_data, w->draw_color, w->background_color);
     cairo_surface_mark_dirty (w->surf);
     cairo_save (cr);
 

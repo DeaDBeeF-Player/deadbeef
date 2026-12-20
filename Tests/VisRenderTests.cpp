@@ -24,6 +24,7 @@
 #include <gtest/gtest.h>
 #include <math.h>
 #include <vector>
+#include "../shared/visrender/scope_render.h"
 #include "../shared/visrender/visrender.h"
 
 static const uint32_t kBlack = 0xff000000;
@@ -94,6 +95,30 @@ TEST (VisRenderTests, overlapping_lines_of_one_mask_do_not_accumulate) {
     EXPECT_EQ (image.at (4, 1), 0xff808080u);
     EXPECT_EQ (image.at (4, 0), kBlack);
     ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, scope_draws_the_minmax_range_of_every_channel) {
+    Image image (2, 8);
+    ddb_scope_point_t points[4] = { { 1, 2 }, { 1, 2 }, { 5, 6 }, { -10, 100 } };
+    ddb_scope_draw_data_t data = { DDB_SCOPE_MULTICHANNEL, 2, 2, points };
+    ddb_scope_render (&image.surface, &data, kWhite, kBlack);
+    EXPECT_EQ (image.at (0, 0), kBlack);
+    EXPECT_EQ (image.at (0, 1), kWhite);
+    EXPECT_EQ (image.at (0, 2), kWhite);
+    EXPECT_EQ (image.at (0, 3), kBlack);
+    EXPECT_EQ (image.at (0, 5), kWhite);
+    // out of range values are clamped to the surface
+    EXPECT_EQ (image.at (1, 0), kWhite);
+    EXPECT_EQ (image.at (1, 7), kWhite);
+}
+
+TEST (VisRenderTests, scope_with_more_points_than_width_is_clipped) {
+    Image image (1, 4);
+    ddb_scope_point_t points[3] = { { 1, 1 }, { 2, 2 }, { 3, 3 } };
+    ddb_scope_draw_data_t data = { DDB_SCOPE_MONO, 1, 3, points };
+    ddb_scope_render (&image.surface, &data, kWhite, kBlack);
+    EXPECT_EQ (image.at (0, 1), kWhite);
+    EXPECT_EQ (image.at (0, 2), kBlack);
 }
 
 TEST (VisRenderTests, mask_reset_forgets_the_previous_shape) {
