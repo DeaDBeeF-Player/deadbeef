@@ -101,6 +101,7 @@ typedef struct {
     // The persistence image: the trace is drawn over the faded previous frame.
     cairo_surface_t *surf;
     int surf_size;
+    uint32_t surf_background; // the color of the last background fill
     gboolean surf_is_idle_cleared;
     uint32_t fade_step;
     ddb_vis_mask_t trace_mask;
@@ -331,7 +332,8 @@ static void
 _surface_fill_background (w_vectorscope_t *w) {
     cairo_surface_flush (w->surf);
     ddb_vis_surface_t image = _vis_surface (w->surf);
-    ddb_vis_fill (&image, _background_pixel (w));
+    w->surf_background = _background_pixel (w);
+    ddb_vis_fill (&image, w->surf_background);
     cairo_surface_mark_dirty (w->surf);
 }
 
@@ -584,8 +586,8 @@ _vectorscope_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         double smoothing = 1 - exp (-dt / CORRELATION_SMOOTHING_TIME);
         w->smoothed_correlation += (w->draw_data.correlation - w->smoothed_correlation) * smoothing;
     }
-    else if (!w->surf_is_idle_cleared) {
-        // whatever is left of the afterglow is gone
+    else if (!w->surf_is_idle_cleared || w->surf_background != _background_pixel (w)) {
+        // whatever is left of the afterglow is gone, or the background color has changed
         _surface_fill_background (w);
         w->smoothed_correlation = 0;
         w->surf_is_idle_cleared = TRUE;
