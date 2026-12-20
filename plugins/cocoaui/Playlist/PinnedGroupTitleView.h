@@ -13,7 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface PinnedGroupTitleView : NSView
 
-@property (nonatomic) PlaylistGroup *group;
+@property (nonatomic, nullable) PlaylistGroup *group;
 @property (nonatomic, weak) id<DdbListviewDelegate> delegate;
 
 @end
