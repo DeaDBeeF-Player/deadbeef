@@ -26,6 +26,7 @@
 #include <vector>
 #include "../shared/visrender/scope_render.h"
 #include "../shared/visrender/spectrum_render.h"
+#include "../shared/visrender/vectorscope_render.h"
 #include "../shared/visrender/visrender.h"
 
 static const uint32_t kBlack = 0xff000000;
@@ -157,6 +158,101 @@ TEST (VisRenderTests, spectrum_bars_and_peaks_grow_from_the_bar_bottom) {
     EXPECT_EQ (image.at (2, 6), kWhite);
     EXPECT_EQ (image.at (1, 5), kBlack);
     EXPECT_EQ (image.at (1, 1), 0xffff0000u);
+    ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, blit_is_clipped_to_the_surface) {
+    Image image (3, 3);
+    Image source (2, 2);
+    source.pixels = { kWhite, kWhite, kWhite, 0xffff0000 };
+    source.surface.pixels = source.pixels.data ();
+    ddb_vis_blit (&image.surface, &source.surface, -1, -1);
+    ddb_vis_blit (&image.surface, &source.surface, 2, 2);
+    ddb_vis_blit (&image.surface, &source.surface, 5, 0);
+    EXPECT_EQ (image.at (0, 0), 0xffff0000u);
+    EXPECT_EQ (image.at (1, 0), kBlack);
+    EXPECT_EQ (image.at (2, 2), kWhite);
+}
+
+TEST (VisRenderTests, mask_steep_and_shallow_lines_have_no_gaps) {
+    ddb_vis_mask_t mask = {};
+    ddb_vis_mask_reset (&mask, 64, 64);
+    ddb_vis_mask_add_line (&mask, 0.5f, 0.5f, 3.5f, 63.5f, 1);
+    ddb_vis_mask_add_line (&mask, 0.5f, 0.5f, 63.5f, 3.5f, 1);
+    Image image (64, 64);
+    ddb_vis_mask_composite (&mask, &image.surface, kWhite, 1);
+    for (int i = 0; i < 64; i++) {
+        int rowSum = 0;
+        int columnSum = 0;
+        for (int j = 0; j < 4; j++) {
+            rowSum += image.at (j, i) & 0xff;
+            columnSum += image.at (i, j) & 0xff;
+        }
+        EXPECT_GT (rowSum, 100);
+        EXPECT_GT (columnSum, 100);
+    }
+    ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, vectorscope_single_point_is_a_dot_in_the_center) {
+    Image image (9, 9);
+    ddb_vectorscope_point_t point = { 0, 0 };
+    ddb_vectorscope_draw_data_t data = {};
+    data.points = &point;
+    data.point_count = 1;
+    ddb_vectorscope_render_params_t params = { kBlack, kWhite, 1, 1, 1 };
+    ddb_vis_mask_t mask = {};
+    ddb_vectorscope_render_trace (&image.surface, &data, &params, &mask);
+    EXPECT_EQ (image.at (4, 4), kWhite);
+    EXPECT_EQ (image.at (6, 4), kBlack);
+    ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, vectorscope_overlapping_segments_do_not_accumulate) {
+    Image image (9, 9);
+    ddb_vectorscope_point_t points[3] = { { -0.5f, 0 }, { 0.5f, 0 }, { -0.5f, 0 } };
+    ddb_vectorscope_draw_data_t data = {};
+    data.points = points;
+    data.point_count = 3;
+    ddb_vectorscope_render_params_t params = { kBlack, kWhite, 1, 0.5f, 1 };
+    ddb_vis_mask_t mask = {};
+    ddb_vectorscope_render_trace (&image.surface, &data, &params, &mask);
+    EXPECT_EQ (image.at (4, 4), 0xff808080u);
+    ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, vectorscope_previous_trace_fades_towards_the_background) {
+    Image image (9, 9);
+    image.pixels[0] = kWhite;
+    ddb_vectorscope_draw_data_t data = {};
+    ddb_vectorscope_render_params_t params = { kBlack, kWhite, 1, 1, 0 };
+    ddb_vis_mask_t mask = {};
+    ddb_vectorscope_render_trace (&image.surface, &data, &params, &mask);
+    EXPECT_EQ (image.at (0, 0), kWhite);
+    params.fade = 0.5f;
+    ddb_vectorscope_render_trace (&image.surface, &data, &params, &mask);
+    EXPECT_EQ (image.at (0, 0), 0xff808080u);
+    params.fade = 1;
+    ddb_vectorscope_render_trace (&image.surface, &data, &params, &mask);
+    EXPECT_EQ (image.at (0, 0), kBlack);
+    ddb_vis_mask_dealloc (&mask);
+}
+
+TEST (VisRenderTests, vectorscope_graticule_stays_inside_of_the_plot) {
+    Image image (24, 24);
+    ddb_vis_mask_t mask = {};
+    ddb_vectorscope_render_graticule (&image.surface, 12, 12, 8, 1, &mask);
+    const uint32_t line = ddb_vis_blend (kWhite, kBlack, 0.15f);
+    EXPECT_EQ (image.at (6, 12), line); // horizontal axis
+    EXPECT_EQ (image.at (12, 6), line); // vertical axis
+    EXPECT_EQ (image.at (4, 7), line); // frame
+    EXPECT_EQ (image.at (19, 7), line);
+    for (int i = 0; i < 24; i++) {
+        EXPECT_EQ (image.at (i, 3), kBlack);
+        EXPECT_EQ (image.at (i, 20), kBlack);
+        EXPECT_EQ (image.at (3, i), kBlack);
+        EXPECT_EQ (image.at (20, i), kBlack);
+    }
     ddb_vis_mask_dealloc (&mask);
 }
 

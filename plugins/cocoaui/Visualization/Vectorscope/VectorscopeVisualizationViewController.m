@@ -21,15 +21,19 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/QuartzCore.h>
 #include <deadbeef/deadbeef.h>
-#import "MetalView.h"
+#import "SoftwareView.h"
 #import "VectorscopeOverlayView.h"
 #import "VectorscopePreferencesViewController.h"
-#import "VectorscopeRenderer.h"
 #import "VectorscopeVisualizationViewController.h"
 #import "VisualizationSettingsUtil.h"
 #include "vectorscope.h"
+#include "vectorscope_render.h"
+#ifndef DISABLE_METAL
+#import "MetalView.h"
+#import "VectorscopeRenderer.h"
+#endif
 
 extern DB_functions_t *deadbeef;
 
@@ -44,19 +48,34 @@ static const float kCorrelationSmoothingTime = 0.15f;
 static const float kGains[] = { 0.5f, 1.f, 2.f, 4.f };
 static NSString * const kGainTitles[] = { @"0.5x", @"1x", @"2x", @"4x" };
 
-@interface VectorscopeVisualizationViewController () <MetalViewDelegate, CALayerDelegate> {
+@interface VectorscopeVisualizationViewController () <SoftwareViewDelegate
+#ifndef DISABLE_METAL
+    , MetalViewDelegate, CALayerDelegate
+#endif
+> {
+#ifndef DISABLE_METAL
     VectorscopeRenderer *_renderer;
+#endif
+    // The persistence image of the software rendering: the square plot area, without the graticule
+    ddb_vis_surface_t _image;
+    ddb_vis_mask_t _trace_mask;
+    ddb_vis_mask_t _graticule_mask;
+    uint32_t _imageBackground;
+
     ddb_vectorscope_t _vectorscope;
     ddb_vectorscope_draw_data_t _draw_data;
     CFTimeInterval _lastDrawTime;
 
-    // How much of the persistence texture is going to be replaced by the next rendered frame
+    // How much of the persistence image is going to be replaced by the next rendered frame
     float _pendingFade;
     float _smoothedCorrelation;
 }
 
 @property (nonatomic) VectorscopeOverlayView *overlayView;
+/// The container of plotView, the first subview of overlayView
 @property (nonatomic) NSView *visualizationView;
+/// Fills visualizationView: a MetalView or a SoftwareView
+@property (nonatomic) NSView *plotView;
 @property (nonatomic) NSLayoutConstraint *bottomConstraint;
 @property (nonatomic) BOOL isListening;
 @property (nonatomic) NSPopover *preferencesPopover;
@@ -84,6 +103,9 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
     ddb_vectorscope_dealloc (&_vectorscope);
     ddb_vectorscope_draw_data_dealloc (&_draw_data);
+    free (_image.pixels);
+    ddb_vis_mask_dealloc (&_trace_mask);
+    ddb_vis_mask_dealloc (&_graticule_mask);
 }
 
 #pragma mark - Settings
@@ -98,7 +120,7 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     self.bottomConstraint.constant = settings.showCorrelation ? -VectorscopeOverlayView.meterHeight : 0;
 
     [self.overlayView updateSettings:settings];
-    self.visualizationView.needsDisplay = YES;
+    self.plotView.needsDisplay = YES;
 }
 
 - (CGFloat)backingScaleFactor {
@@ -109,12 +131,8 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)loadView {
     self.overlayView = [VectorscopeOverlayView new];
-    MetalView *metalView = [MetalView new];
-    metalView.delegate = self;
-    self.visualizationView = metalView;
-    self.visualizationView.wantsLayer = YES;
-    self.visualizationView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
-    [self setupMetalRenderer];
+    self.visualizationView = [NSView new];
+    [self setupPlotView];
 
     self.overlayView.translatesAutoresizingMaskIntoConstraints = NO;
     self.visualizationView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -133,10 +151,53 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [super loadView];
 }
 
+- (void)setupPlotView {
+    [self.plotView removeFromSuperview];
+    // the afterglow of an earlier software view is not restored
+    free (_image.pixels);
+    _image = (ddb_vis_surface_t){ 0 };
+#ifndef DISABLE_METAL
+    _renderer = nil;
+    if (self.usesMetal) {
+        MetalView *metalView = [MetalView new];
+        metalView.delegate = self;
+        metalView.wantsLayer = YES;
+        metalView.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
+        self.plotView = metalView;
+    }
+    else
+#endif
+    {
+        SoftwareView *softwareView = [SoftwareView new];
+        softwareView.delegate = self;
+        self.plotView = softwareView;
+    }
+
+    self.plotView.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.visualizationView addSubview:self.plotView];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.plotView.leadingAnchor constraintEqualToAnchor:self.visualizationView.leadingAnchor],
+        [self.plotView.trailingAnchor constraintEqualToAnchor:self.visualizationView.trailingAnchor],
+        [self.plotView.topAnchor constraintEqualToAnchor:self.visualizationView.topAnchor],
+        [self.plotView.bottomAnchor constraintEqualToAnchor:self.visualizationView.bottomAnchor],
+    ]];
+
+#ifndef DISABLE_METAL
+    if (self.usesMetal) {
+        [self setupMetalRenderer];
+    }
+#endif
+}
+
+- (void)renderingPathDidChange {
+    [self setupPlotView];
+}
+
+#ifndef DISABLE_METAL
 - (void)setupMetalRenderer {
     id<MTLDevice> device = MTLCreateSystemDefaultDevice();
 
-    CAMetalLayer *metalLayer = (CAMetalLayer *)self.visualizationView.layer;
+    CAMetalLayer *metalLayer = (CAMetalLayer *)self.plotView.layer;
     metalLayer.delegate = self;
     metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
     metalLayer.device = device;
@@ -144,6 +205,7 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
     _renderer = [[VectorscopeRenderer alloc] initWithMetalDevice:device drawablePixelFormat:metalLayer.pixelFormat];
 }
+#endif
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -214,10 +276,6 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 }
 
-- (NSSize)backingSize {
-    return [self.view convertSizeToBacking:self.visualizationView.bounds.size];
-}
-
 // Called by the timer in superclass
 - (void)draw {
     [self updateVisListening];
@@ -256,14 +314,14 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     _smoothedCorrelation += (_draw_data.correlation - _smoothedCorrelation) * smoothing;
     [self.overlayView updateCorrelation:_smoothedCorrelation];
 
-    self.visualizationView.needsDisplay = YES;
+    self.plotView.needsDisplay = YES;
 }
 
 - (void)message:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {
     if (_id == DB_EV_CONFIGCHANGED) {
         dispatch_async (dispatch_get_main_queue (), ^{
             self.overlayView.needsDisplay = YES;
-            self.visualizationView.needsDisplay = YES;
+            self.plotView.needsDisplay = YES;
         });
     }
     [super message:_id ctx:ctx p1:p1 p2:p2];
@@ -337,10 +395,96 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     return YES;
 }
 
+#pragma mark - SoftwareViewDelegate
+
+- (CGFloat)pixelsPerPointForSoftwareView:(SoftwareView *)view {
+    return [self backingScaleFactor];
+}
+
+/// Make the persistence image of the specified size.
+/// @return YES if it has been created or cleared
+- (BOOL)setupImageWithSize:(int)size background:(uint32_t)background {
+    if (_image.width != size) {
+        free (_image.pixels);
+        _image = (ddb_vis_surface_t){
+            .pixels = malloc ((size_t)size * size * sizeof (uint32_t)),
+            .width = size,
+            .height = size,
+            .stride = size * (int)sizeof (uint32_t),
+        };
+        if (_image.pixels == NULL) {
+            _image = (ddb_vis_surface_t){ 0 };
+            return NO;
+        }
+    }
+    else if (_imageBackground == background) {
+        return NO;
+    }
+    ddb_vis_fill (&_image, background);
+    _imageBackground = background;
+    return YES;
+}
+
+- (BOOL)softwareView:(SoftwareView *)view renderIntoSurface:(const ddb_vis_surface_t *)surface isNew:(BOOL)isNew {
+    VectorscopeSettings *settings = self.settings;
+    CGFloat scale = [self backingScaleFactor];
+    uint32_t background = VisPixelFromColor (settings != nil ? settings.backgroundColor : VisualizationSettingsUtil.shared.backgroundColor);
+
+    if (isNew) {
+        // the labels follow the size of the plot
+        self.overlayView.needsDisplay = YES;
+        free (_image.pixels);
+        _image = (ddb_vis_surface_t){ 0 };
+    }
+
+    ddb_vis_fill (surface, background);
+
+    CGFloat halfSize = VectorscopePlotHalfSize (CGSizeMake (surface->width, surface->height), VectorscopePlotMargin * scale);
+    int size = (int)(halfSize * 2);
+    if (size <= 0) {
+        return YES;
+    }
+
+    BOOL isCleared = [self setupImageWithSize:size background:background];
+    if (_image.pixels == NULL) {
+        return YES;
+    }
+
+    // Drawing the same frame again, e.g. after a resize, must not change the persistence image
+    BOOL persistence = settings.persistence;
+    if (isCleared || !persistence || _pendingFade > 0) {
+        ddb_vectorscope_render_params_t params = {
+            .background_color = background,
+            .trace_color = VisPixelFromColor (settings != nil ? settings.traceColor : VisualizationSettingsUtil.shared.baseColor),
+            .line_width = settings.lineWidth > 0 ? (float)settings.lineWidth : (float)scale,
+            .opacity = persistence ? 0.85f : 1.f,
+            .fade = persistence ? _pendingFade : 1.f,
+        };
+        ddb_vectorscope_render_trace (&_image, &_draw_data, &params, &_trace_mask);
+        _pendingFade = 0;
+    }
+
+    int x = (surface->width - size) / 2;
+    int y = (surface->height - size) / 2;
+    ddb_vis_blit (surface, &_image, x, y);
+
+    if (settings.showGraticule) {
+        ddb_vectorscope_render_graticule (
+            surface,
+            floorf (x + size / 2.f),
+            floorf (y + size / 2.f),
+            size / 2.f,
+            (float)scale,
+            &_graticule_mask);
+    }
+    return YES;
+}
+
+#ifndef DISABLE_METAL
 #pragma mark - MetalViewDelegate
 
 - (void)metalViewDidResize:(NSView *)view {
-    [_renderer drawableResize:[self backingSize]];
+    [_renderer drawableResize:[view convertSizeToBacking:view.bounds.size]];
     [self.overlayView setNeedsDisplay:YES];
 }
 
@@ -378,5 +522,6 @@ vec4color (NSColor *color) {
                        pointCount:_draw_data.point_count
                            params:params];
 }
+#endif
 
 @end

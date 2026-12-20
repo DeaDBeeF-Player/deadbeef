@@ -70,6 +70,14 @@ ddb_vis_row (const ddb_vis_surface_t *surface, int y) {
 void
 ddb_vis_fill (const ddb_vis_surface_t *surface, uint32_t color);
 
+/// Blend the whole surface towards @c color, by @c alpha in the range 0..1
+void
+ddb_vis_fade (const ddb_vis_surface_t *surface, uint32_t color, float alpha);
+
+/// Copy @c source to the position @c x, @c y of the surface, clipped to the surface
+void
+ddb_vis_blit (const ddb_vis_surface_t *surface, const ddb_vis_surface_t *source, int x, int y);
+
 /// Anti-aliased rectangle, clipped to the surface
 void
 ddb_vis_fill_rect (const ddb_vis_surface_t *surface, float x, float y, float width, float height, uint32_t color, float alpha);

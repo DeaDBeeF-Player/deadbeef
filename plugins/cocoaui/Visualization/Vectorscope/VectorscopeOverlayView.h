@@ -26,6 +26,16 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Space between the plot and the edge of the view, points
+#define VectorscopePlotMargin 8
+
+/// Half of the side of the square plot area, which is centered in a view of the given size. Same units as the size.
+static inline CGFloat
+VectorscopePlotHalfSize (CGSize viewSize, CGFloat margin) {
+    CGFloat side = MIN (viewSize.width, viewSize.height) - margin * 2;
+    return side > 0 ? side / 2 : 0;
+}
+
 /// The container of the vectorscope: draws the background, the channel labels around the plot,
 /// and the correlation meter below the first subview (the vectorscope itself).
 @interface VectorscopeOverlayView : NSView

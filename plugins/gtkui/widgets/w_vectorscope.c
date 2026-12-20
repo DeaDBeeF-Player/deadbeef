@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../../shared/vectorscope/vectorscope.h"
+#include "../../../shared/visrender/vectorscope_render.h"
 #include "../drawing.h"
 #include "../gtkui.h"
 #include "../support.h"
@@ -101,6 +102,12 @@ typedef struct {
     cairo_surface_t *surf;
     int surf_size;
     gboolean surf_is_idle_cleared;
+    ddb_vis_mask_t trace_mask;
+
+    // The persistence image with the graticule over it, at the device resolution
+    cairo_surface_t *graticule_surf;
+    int graticule_surf_size;
+    ddb_vis_mask_t graticule_mask;
 
     float background_color[3];
     float trace_color[3];
@@ -237,6 +244,12 @@ w_vectorscope_destroy (ddb_gtkui_widget_t *widget) {
         cairo_surface_destroy (w->surf);
         w->surf = NULL;
     }
+    if (w->graticule_surf) {
+        cairo_surface_destroy (w->graticule_surf);
+        w->graticule_surf = NULL;
+    }
+    ddb_vis_mask_dealloc (&w->trace_mask);
+    ddb_vis_mask_dealloc (&w->graticule_mask);
 
     ddb_vectorscope_dealloc (&w->vectorscope);
     ddb_vectorscope_draw_data_dealloc (&w->draw_data);
@@ -286,12 +299,39 @@ _plot_for_allocation (w_vectorscope_t *w, GtkAllocation a) {
     return plot;
 }
 
+static uint32_t
+_background_pixel (w_vectorscope_t *w) {
+    return ddb_vis_rgb (w->background_color[0], w->background_color[1], w->background_color[2]);
+}
+
+/// The background of the widget, with the same rounding as in the pixel buffers, to avoid a visible plot square
+static void
+_set_source_background (w_vectorscope_t *w, cairo_t *cr) {
+    uint32_t pixel = _background_pixel (w);
+    cairo_set_source_rgb (cr, ((pixel >> 16) & 0xff) / 255.0, ((pixel >> 8) & 0xff) / 255.0, (pixel & 0xff) / 255.0);
+}
+
+/// Direct access to the pixels of an image surface. Call cairo_surface_flush before, and cairo_surface_mark_dirty after.
+static ddb_vis_surface_t
+_vis_surface (cairo_surface_t *surf) {
+    ddb_vis_surface_t surface = {
+        .pixels = (uint32_t *)cairo_image_surface_get_data (surf),
+        .width = cairo_image_surface_get_width (surf),
+        .height = cairo_image_surface_get_height (surf),
+        .stride = cairo_image_surface_get_stride (surf),
+    };
+    if (surface.pixels == NULL) {
+        surface.width = surface.height = 0;
+    }
+    return surface;
+}
+
 static void
 _surface_fill_background (w_vectorscope_t *w) {
-    cairo_t *cr = cairo_create (w->surf);
-    cairo_set_source_rgb (cr, w->background_color[0], w->background_color[1], w->background_color[2]);
-    cairo_paint (cr);
-    cairo_destroy (cr);
+    cairo_surface_flush (w->surf);
+    ddb_vis_surface_t image = _vis_surface (w->surf);
+    ddb_vis_fill (&image, _background_pixel (w));
+    cairo_surface_mark_dirty (w->surf);
 }
 
 static void
@@ -309,73 +349,63 @@ _surface_ensure (w_vectorscope_t *w, int size) {
 
 /// Fade the previous frame towards the background, and draw the trace over it
 static void
-_surface_draw_trace (w_vectorscope_t *w, double fade, double half) {
-    cairo_t *cr = cairo_create (w->surf);
-
-    cairo_set_source_rgba (cr, w->background_color[0], w->background_color[1], w->background_color[2], fade);
-    cairo_paint (cr);
-
+_surface_draw_trace (w_vectorscope_t *w, double fade) {
     int scale = _scale_factor (w);
-    double line_width = w->line_width > 0 ? (double)w->line_width / scale : 1;
+    ddb_vectorscope_render_params_t params = {
+        .background_color = _background_pixel (w),
+        .trace_color = ddb_vis_rgb (w->trace_color[0], w->trace_color[1], w->trace_color[2]),
+        .line_width = w->line_width > 0 ? (float)w->line_width / scale : 1,
+        .opacity = w->persistence ? 0.85f : 1.f,
+        .fade = (float)fade,
+    };
 
-    double center = w->surf_size / 2.0;
-    const ddb_vectorscope_point_t *points = w->draw_data.points;
-    int count = w->draw_data.point_count;
-
-    cairo_set_line_width (cr, line_width);
-    cairo_set_line_cap (cr, CAIRO_LINE_CAP_ROUND);
-    cairo_set_line_join (cr, CAIRO_LINE_JOIN_ROUND);
-    cairo_set_source_rgba (cr, w->trace_color[0], w->trace_color[1], w->trace_color[2], w->persistence ? 0.85 : 1.0);
-
-    if (count >= 2) {
-        cairo_move_to (cr, center + points[0].x * half, center - points[0].y * half);
-        for (int i = 1; i < count; i++) {
-            cairo_line_to (cr, center + points[i].x * half, center - points[i].y * half);
-        }
-    }
-    else if (count == 1) {
-        // a single point, drawn as a dot by the round caps
-        double x = center + points[0].x * half;
-        double y = center - points[0].y * half;
-        cairo_move_to (cr, x, y);
-        cairo_line_to (cr, x, y);
-    }
-    cairo_stroke (cr);
-
-    cairo_destroy (cr);
+    cairo_surface_flush (w->surf);
+    ddb_vis_surface_t image = _vis_surface (w->surf);
+    ddb_vectorscope_render_trace (&image, &w->draw_data, &params, &w->trace_mask);
+    cairo_surface_mark_dirty (w->surf);
 }
 
+/// Paint the persistence image with the graticule over it
 static void
-_draw_graticule (w_vectorscope_t *w, cairo_t *cr, double cx, double cy, double half) {
+_draw_plot_with_graticule (w_vectorscope_t *w, cairo_t *cr, plot_t plot) {
+    int scale = _scale_factor (w);
+    // the graticule of an odd sized plot reaches half a pixel outside of the image, hence 1 pixel of padding
+    double x = floor (plot.cx - plot.half) - 1;
+    double y = floor (plot.cy - plot.half) - 1;
+    int size = (w->surf_size + 2) * scale;
+
+    if (w->graticule_surf == NULL || w->graticule_surf_size != size) {
+        if (w->graticule_surf != NULL) {
+            cairo_surface_destroy (w->graticule_surf);
+        }
+        w->graticule_surf = cairo_image_surface_create (CAIRO_FORMAT_RGB24, size, size);
+        w->graticule_surf_size = size;
+    }
+
+    cairo_t *frame_cr = cairo_create (w->graticule_surf);
+    _set_source_background (w, frame_cr);
+    cairo_paint (frame_cr);
+    cairo_scale (frame_cr, scale, scale);
+    cairo_set_source_surface (frame_cr, w->surf, 1, 1);
+    cairo_paint (frame_cr);
+    cairo_destroy (frame_cr);
+
+    cairo_surface_flush (w->graticule_surf);
+    ddb_vis_surface_t frame = _vis_surface (w->graticule_surf);
+    ddb_vectorscope_render_graticule (
+        &frame,
+        (float)((floor (plot.cx) - x) * scale),
+        (float)((floor (plot.cy) - y) * scale),
+        (float)(plot.half * scale),
+        (float)scale,
+        &w->graticule_mask);
+    cairo_surface_mark_dirty (w->graticule_surf);
+
     cairo_save (cr);
-    cairo_rectangle (cr, cx - half, cy - half, half * 2, half * 2);
-    cairo_clip (cr);
-
-    cairo_set_source_rgba (cr, 1, 1, 1, 0.15);
-    cairo_set_line_width (cr, 1);
-
-    // axes
-    cairo_move_to (cr, cx - half, floor (cy) + 0.5);
-    cairo_line_to (cr, cx + half, floor (cy) + 0.5);
-    cairo_move_to (cr, floor (cx) + 0.5, cy - half);
-    cairo_line_to (cr, floor (cx) + 0.5, cy + half);
-
-    // diagonals
-    cairo_move_to (cr, cx - half, cy - half);
-    cairo_line_to (cr, cx + half, cy + half);
-    cairo_move_to (cr, cx - half, cy + half);
-    cairo_line_to (cr, cx + half, cy - half);
-    cairo_stroke (cr);
-
-    // the circle, which touches the sides of the plot
-    cairo_new_sub_path (cr);
-    cairo_arc (cr, cx, cy, half - 0.5, 0, 2 * M_PI);
-    cairo_stroke (cr);
-
-    // the frame
-    cairo_rectangle (cr, cx - half + 0.5, cy - half + 0.5, half * 2 - 1, half * 2 - 1);
-    cairo_stroke (cr);
-
+    cairo_translate (cr, x, y);
+    cairo_scale (cr, 1.0 / scale, 1.0 / scale);
+    cairo_set_source_surface (cr, w->graticule_surf, 0, 0);
+    cairo_paint (cr);
     cairo_restore (cr);
 }
 
@@ -500,7 +530,7 @@ _vectorscope_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     _vectorscope_update_listening (w);
     _update_colors (w);
 
-    cairo_set_source_rgb (cr, w->background_color[0], w->background_color[1], w->background_color[2]);
+    _set_source_background (w, cr);
     cairo_paint (cr);
 
     GtkAllocation a;
@@ -546,7 +576,7 @@ _vectorscope_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
             double tau = (w->persistence_time > 1 ? w->persistence_time : 1) / 1000.0;
             fade = 1 - exp (-dt / tau);
         }
-        _surface_draw_trace (w, fade, plot.half);
+        _surface_draw_trace (w, fade);
         w->surf_is_idle_cleared = FALSE;
 
         double smoothing = 1 - exp (-dt / CORRELATION_SMOOTHING_TIME);
@@ -559,12 +589,13 @@ _vectorscope_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         w->surf_is_idle_cleared = TRUE;
     }
 
-    cairo_set_source_surface (cr, w->surf, floor (plot.cx - plot.half), floor (plot.cy - plot.half));
-    cairo_paint (cr);
-
     if (w->show_graticule) {
-        _draw_graticule (w, cr, floor (plot.cx), floor (plot.cy), plot.half);
+        _draw_plot_with_graticule (w, cr, plot);
         _draw_labels (w, cr, plot);
+    }
+    else {
+        cairo_set_source_surface (cr, w->surf, floor (plot.cx - plot.half), floor (plot.cy - plot.half));
+        cairo_paint (cr);
     }
     if (w->show_correlation) {
         _draw_correlation_meter (w, cr, a, plot);

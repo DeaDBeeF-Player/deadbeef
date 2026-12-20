@@ -22,7 +22,6 @@
 */
 
 #import "VectorscopeOverlayView.h"
-#import "VectorscopeRenderer.h"
 #import "VisualizationSettingsUtil.h"
 
 static const CGFloat kMeterHeight = 28;

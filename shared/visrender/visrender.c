@@ -66,6 +66,34 @@ ddb_vis_fill (const ddb_vis_surface_t *surface, uint32_t color) {
     }
 }
 
+void
+ddb_vis_fade (const ddb_vis_surface_t *surface, uint32_t color, float alpha) {
+    uint32_t weight = (uint32_t)(_clamp01 (alpha) * 256.f + 0.5f);
+    if (weight == 0) {
+        return;
+    }
+    for (int y = 0; y < surface->height; y++) {
+        uint32_t *row = ddb_vis_row (surface, y);
+        for (int x = 0; x < surface->width; x++) {
+            row[x] = _blend256 (color, row[x], weight);
+        }
+    }
+}
+
+void
+ddb_vis_blit (const ddb_vis_surface_t *surface, const ddb_vis_surface_t *source, int x, int y) {
+    int left = x > 0 ? x : 0;
+    int top = y > 0 ? y : 0;
+    int right = x + source->width < surface->width ? x + source->width : surface->width;
+    int bottom = y + source->height < surface->height ? y + source->height : surface->height;
+    if (left >= right) {
+        return;
+    }
+    for (int row = top; row < bottom; row++) {
+        memcpy (ddb_vis_row (surface, row) + left, ddb_vis_row (source, row - y) + (left - x), (right - left) * sizeof (uint32_t));
+    }
+}
+
 /// The part of the pixel [index, index+1] which is inside of [start, end]
 static inline float
 _coverage_1d (int index, float start, float end) {
@@ -219,7 +247,16 @@ ddb_vis_mask_add_line (ddb_vis_mask_t *mask, float x0, float y0, float x1, float
 
     for (int y = top; y < bottom; y++) {
         float py = y + 0.5f - y0;
-        for (int x = left; x < right; x++) {
+        // only visit the pixels near the line: the bounding box of a long diagonal line is large
+        int first = left;
+        int end = right;
+        if (fabsf (dy) > 0.001f) {
+            float center = x0 + dx * py / dy;
+            float half_span = reach * sqrtf (length_squared) / fabsf (dy) + 1;
+            first = (int)fmaxf (left, fminf (right, floorf (center - half_span)));
+            end = (int)fmaxf (left, fminf (right, ceilf (center + half_span)));
+        }
+        for (int x = first; x < end; x++) {
             float px = x + 0.5f - x0;
             float t = length_squared > 0 ? _clamp01 ((px * dx + py * dy) / length_squared) : 0;
             float ex = px - t * dx;

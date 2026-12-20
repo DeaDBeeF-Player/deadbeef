@@ -21,6 +21,8 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#ifndef DISABLE_METAL
+
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
@@ -28,16 +30,6 @@
 #include "vectorscope.h"
 
 NS_ASSUME_NONNULL_BEGIN
-
-/// Space between the plot and the edge of the view, points
-#define VectorscopePlotMargin 8
-
-/// Half of the side of the square plot area, which is centered in a view of the given size. Same units as the size.
-static inline CGFloat
-VectorscopePlotHalfSize (CGSize viewSize, CGFloat margin) {
-    CGFloat side = MIN (viewSize.width, viewSize.height) - margin * 2;
-    return side > 0 ? side / 2 : 0;
-}
 
 typedef struct {
     vector_float4 traceColor;
@@ -85,3 +77,5 @@ typedef struct {
 @end
 
 NS_ASSUME_NONNULL_END
+
+#endif
