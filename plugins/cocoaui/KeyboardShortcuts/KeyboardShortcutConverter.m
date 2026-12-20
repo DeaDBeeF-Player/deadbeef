@@ -55,6 +55,9 @@
     else if (uc == 0x0d) {
         result = @"⏎";
     }
+    else if (uc == 0x03) {
+        result = @"⌤"; // keypad enter
+    }
     else if (uc == 63276) {
         result = @"⇞"; // pgup
         modifierMask &= ~NSEventModifierFlagFunction;

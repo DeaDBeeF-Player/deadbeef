@@ -11,7 +11,8 @@
 @implementation TableViewWithReturnAction
 
 - (void)keyDown:(NSEvent *)event {
-    if (event.characters.length == 1 && event.keyCode == 36) {
+    // Return (36) or Enter on the keypad (76)
+    if (event.characters.length == 1 && (event.keyCode == 36 || event.keyCode == 76)) {
         [self sendAction:self.doubleAction to:self.target];
     }
     else {

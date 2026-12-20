@@ -49,22 +49,24 @@
         self.stringValue = @"";
         return nil;
     }
-    if (event.modifierFlags & NSEventModifierFlagShift) {
+    // "ignoring modifiers" still applies Shift, so a letter arrives in uppercase:
+    // store it in lowercase, with Shift kept as a modifier
+    NSString *lowercaseKey = key.lowercaseString;
+    if (lowercaseKey.length == 1 && ![lowercaseKey isEqualToString:key.uppercaseString]) {
+        key = lowercaseKey;
+    }
+#ifdef __APPLE__
+    // A symbol typed with Shift, such as "!", is matched by AppKit without Shift, and with Control or Option only
+    // without it. The other keys (space, Return, Tab, arrows, F-keys, keypad) need Shift to stay.
+    // ApeKitten compares the modifiers exactly, so it needs Shift for the symbols too.
+    else if (!(modifierFlags & NSEventModifierFlagNumericPad)) {
         unichar uc = [key characterAtIndex:0];
-
-        // uppercase letter: remove shift and lowercase the char
-        if (uc < 128 && isupper(uc)) {
-            char buf[] = { tolower(uc), 0 };
-            key = [NSString stringWithUTF8String:buf];
-            modifierFlags &= ~NSEventModifierFlagShift;
-        }
-        // any non-alpha character which was pressed with shift,
-        // but doesn't require shift for assigning to menu item:
-        // remove shift modifier
-        else if (!isalpha(uc) && [key isEqualToString:event.characters])  {
+        BOOL isFunctionKey = uc >= 0xf700 && uc <= 0xf8ff;
+        if (uc > ' ' && uc != 0x7f && !isFunctionKey) {
             modifierFlags &= ~NSEventModifierFlagShift;
         }
     }
+#endif
 
     self.key = key;
     self.modifierFlags = modifierFlags;
