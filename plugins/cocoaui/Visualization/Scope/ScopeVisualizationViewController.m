@@ -414,15 +414,6 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [super message:_id ctx:ctx p1:p1 p2:p2];
 }
 
-- (NSColor *)baselor {
-#ifdef MAC_OS_X_VERSION_10_14
-    if (@available(macOS 10.14, *)) {
-        return NSColor.controlAccentColor;
-    }
-#endif
-    return NSColor.alternateSelectedControlColor;
-}
-
 // Called by the timer in superclass
 - (void)draw {
     self.plotView.needsDisplay = YES;
