@@ -39,13 +39,15 @@ ninja, pkg-config, nasm, gettext and glib from Homebrew:
 ```sh
 scripts/setup_windows_cross.sh      # once: toolchain, libraries and Meson (if missing), into windows-cross/
 git submodule update --init external/mp4p external/libsidplayfp external/libresidfp external/ddb_dsp_libretro
-bash -c '. ci_scripts/windows_cross_env.sh && DDB_MESON_ARGS=-Dcocoaui_windows=enabled ci_scripts/windows_build.sh release'
+bash -c '. ci_scripts/windows_cross_env.sh && ci_scripts/windows_build.sh release'
 ```
 
-The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `-Dcocoaui_windows=enabled`, off
-by default, adds `libapekitten.dll` (ApeKitten's Win32 backend) and the CocoaUI plugin
-`plugins/ddb_gui_cocoaui_windows.dll` (select it with `gui_plugin cocoaui_windows` in the config file; it is not complete
-yet). Its link must not drop unused sections (`--no-gc-sections`): the Objective-C classes would go with them.
+The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `windows_build.sh` turns on
+`-Dcocoaui_windows` (off by default in Meson), which adds `libapekitten.dll` (ApeKitten's Win32 backend) and the CocoaUI
+plugin `plugins/ddb_gui_cocoaui_windows.dll`; it is not complete yet, and GTK3 stays the default UI. To use it, choose
+`cocoaui_windows` as the GUI plugin in the preferences (GUI/Misc) and restart, or quit and run
+`deadbeef.exe --gui cocoaui_windows` (`--gui GTK3` goes back). Its link must not drop unused sections
+(`--no-gc-sections`): the Objective-C classes would go with them.
 `DDB_MESON_ARGS` only applies to a new build folder (`build/windows-<config>`). The process is made per monitor DPI
 aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that, since it would change the GTK UIs.
 
