@@ -480,20 +480,24 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     params.scale = scale;
     [encoder setFragmentBytes:&params length:sizeof (params) atIndex:0];
 
+    // the property may be reset while the frame is in flight, but the loop which the buffer is taken from
+    // must be signalled, so the completion handler needs to keep it
+    MetalBufferLoop *bufferLoop = self.bufferLoop;
+
     if (_draw_data.points == NULL) {
-        id<MTLBuffer> buffer = [self.bufferLoop nextBufferForSize:12];
+        id<MTLBuffer> buffer = [bufferLoop nextBufferForSize:12];
         memset(buffer.contents, 0, 12);
         [encoder setFragmentBuffer:buffer offset:0 atIndex:1];
     }
     else {
         NSUInteger size = _draw_data.point_count * sizeof (ddb_scope_point_t) * params.channels;
-        id<MTLBuffer> buffer = [self.bufferLoop nextBufferForSize:size];
+        id<MTLBuffer> buffer = [bufferLoop nextBufferForSize:size];
         memcpy (buffer.contents, _draw_data.points, size);
         [encoder setFragmentBuffer:buffer offset:0 atIndex:1];
     }
 
     [commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull completedCommandBuffer) {
-        [self.bufferLoop signalCompletion];
+        [bufferLoop signalCompletion];
     }];
 
     return YES;

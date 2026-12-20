@@ -28,6 +28,8 @@
 
 @interface SpectrumAnalyzerLabelsView() {
     ddb_analyzer_draw_data_t *_draw_data;
+    float _drawnPositions[DDB_ANALYZER_MAX_LABEL_FREQS];
+    int _drawnCount;
 }
 
 @property (nonatomic) SpectrumAnalyzerSettings *settings;
@@ -76,6 +78,9 @@
 - (void)drawFrequencyLabels {
     NSRect spectrumFrame = self.subviews[0].frame;
     CGFloat xOffset = spectrumFrame.origin.x;
+
+    _drawnCount = _draw_data->label_freq_count;
+    memcpy (_drawnPositions, _draw_data->label_freq_positions, _drawnCount * sizeof (float));
 
     // octaves text
     for (int i = 0; i < _draw_data->label_freq_count; i++) {
@@ -134,7 +139,10 @@
 }
 
 - (void)updateDrawData:(ddb_analyzer_draw_data_t *)drawData {
-    if (_draw_data == NULL) {
+    // the positions depend on the size of the plot view, which may not be known yet when the data is first computed
+    if (_draw_data == NULL
+        || drawData->label_freq_count != _drawnCount
+        || memcmp (drawData->label_freq_positions, _drawnPositions, _drawnCount * sizeof (float))) {
         self.needsDisplay = YES;
     }
     _draw_data = drawData;

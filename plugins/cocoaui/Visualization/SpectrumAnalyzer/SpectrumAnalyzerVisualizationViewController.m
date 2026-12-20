@@ -462,6 +462,20 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (BOOL)softwareView:(SoftwareView *)view renderIntoSurface:(const ddb_vis_surface_t *)surface isNew:(BOOL)isNew {
     float scale = (float)view.window.backingScaleFactor;
+
+    // the size changed: there may be no new data to recompute for it, e.g. while stopped
+    if (isNew) {
+        @synchronized (self) {
+            ddb_analyzer_get_draw_data (&_analyzer, surface->width, surface->height, &_draw_data);
+        }
+        if (_draw_data.label_freq_count > 0) {
+            // the labels view can't be invalidated while drawing
+            dispatch_async (dispatch_get_main_queue (), ^{
+                [self.labelsView updateDrawData:&self->_draw_data];
+            });
+        }
+    }
+
     // the draw data is in the pixels of the view already
     ddb_spectrum_render_params_t params = {
         .background_color = VisPixelFromColor (self.backgroundColor),
@@ -510,6 +524,9 @@ static inline vector_float4 vec4color (NSColor *color) {
     @synchronized (self) {
         ddb_analyzer_get_draw_data(&_analyzer, size.width, size.height, &_draw_data);
     }
+    if (_draw_data.label_freq_count > 0) {
+        [self.labelsView updateDrawData:&_draw_data];
+    }
 
     [_renderer drawableResize:size];
 }
@@ -549,24 +566,30 @@ static inline vector_float4 vec4color (NSColor *color) {
     assert(sizeof(struct SpectrumFragBar) == sizeof (ddb_analyzer_draw_bar_t));
 
     // bar data
+
+    // the properties may be reset while the frame is in flight, but the loops which the buffers are taken from
+    // must be signalled, so the completion handler needs to keep them
+    MetalBufferLoop *bufferLoop = self.bufferLoop;
+    MetalBufferLoop *lookupBufferLoop = self.lookupBufferLoop;
+
     if (_draw_data.bars == NULL) {
         // unused / empty
         NSUInteger size = sizeof (struct SpectrumFragBar);
-        id<MTLBuffer> buffer = [self.bufferLoop nextBufferForSize:size];
+        id<MTLBuffer> buffer = [bufferLoop nextBufferForSize:size];
         memset(buffer.contents, 0, size);
         [encoder setFragmentBuffer:buffer offset:0 atIndex:1];
-        id<MTLBuffer> lookupBuffer = [self.lookupBufferLoop nextBufferForSize:4];
+        id<MTLBuffer> lookupBuffer = [lookupBufferLoop nextBufferForSize:4];
         memset(lookupBuffer.contents, 0, 4);
         [encoder setFragmentBuffer:lookupBuffer offset:0 atIndex:2];
     }
     else if (_draw_data.mode == DDB_ANALYZER_MODE_FREQUENCIES) {
         NSUInteger size = _draw_data.bar_count * sizeof (struct SpectrumFragBar);
-        id<MTLBuffer> buffer = [self.bufferLoop nextBufferForSize:size];
+        id<MTLBuffer> buffer = [bufferLoop nextBufferForSize:size];
         memcpy (buffer.contents, _draw_data.bars, size);
         [encoder setFragmentBuffer:buffer offset:0 atIndex:1];
 
         NSUInteger lookupSize = _draw_data.bar_index_for_x_coordinate_table_size * sizeof (int);
-        id<MTLBuffer> lookupBuffer = [self.lookupBufferLoop nextBufferForSize:lookupSize];
+        id<MTLBuffer> lookupBuffer = [lookupBufferLoop nextBufferForSize:lookupSize];
         if (_draw_data.bar_index_for_x_coordinate_table != NULL) {
             memcpy (lookupBuffer.contents, _draw_data.bar_index_for_x_coordinate_table, lookupSize);
         } else {
@@ -576,18 +599,18 @@ static inline vector_float4 vec4color (NSColor *color) {
     }
     else {
         NSUInteger size = _draw_data.bar_count * sizeof (struct SpectrumFragBar);
-        id<MTLBuffer> buffer = [self.bufferLoop nextBufferForSize:size];
+        id<MTLBuffer> buffer = [bufferLoop nextBufferForSize:size];
         memcpy (buffer.contents, _draw_data.bars, size);
         [encoder setFragmentBuffer:buffer offset:0 atIndex:1];
         // unused / empty
-        id<MTLBuffer> lookupBuffer = [self.lookupBufferLoop nextBufferForSize:4];
+        id<MTLBuffer> lookupBuffer = [lookupBufferLoop nextBufferForSize:4];
         memset (lookupBuffer.contents, 0, 4);
         [encoder setFragmentBuffer:lookupBuffer offset:0 atIndex:2];
     }
 
     [commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull completedCommandBuffer) {
-        [self.bufferLoop signalCompletion];
-        [self.lookupBufferLoop signalCompletion];
+        [bufferLoop signalCompletion];
+        [lookupBufferLoop signalCompletion];
     }];
 
     return YES;
