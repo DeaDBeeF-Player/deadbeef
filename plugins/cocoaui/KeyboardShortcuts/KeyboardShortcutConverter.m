@@ -109,9 +109,10 @@
 
 #ifndef __APPLE__
     // The Mac modifier symbols are not in the fonts of most Linux and Windows systems, and the keys are Ctrl, Alt and
-    // Super (the Windows key) there (the events carry Ctrl as Control, Alt as Option and Super as Command)
+    // Super (the Windows key) there. These are the modifiers of a key equivalent, where Command stands for Ctrl and
+    // Control for Super (ApeKitten matches menu items so).
     NSString *prefix = @"";
-    if (modifierMask & NSEventModifierFlagControl) {
+    if (modifierMask & NSEventModifierFlagCommand) {
         prefix = [prefix stringByAppendingString:@"Ctrl+"];
     }
     if (modifierMask & NSEventModifierFlagOption) {
@@ -120,7 +121,7 @@
     if (modifierMask & NSEventModifierFlagShift) {
         prefix = [prefix stringByAppendingString:@"Shift+"];
     }
-    if (modifierMask & NSEventModifierFlagCommand) {
+    if (modifierMask & NSEventModifierFlagControl) {
 #ifdef _WIN32
         prefix = [prefix stringByAppendingString:@"Win+"];
 #else

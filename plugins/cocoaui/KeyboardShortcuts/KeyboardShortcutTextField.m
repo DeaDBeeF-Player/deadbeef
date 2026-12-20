@@ -67,6 +67,17 @@
         }
     }
 #endif
+#ifndef __APPLE__
+    // An event carries Ctrl as Control and Super as Command; a key equivalent has them the other way round
+    NSEventModifierFlags swapped = modifierFlags & ~(NSEventModifierFlagControl | NSEventModifierFlagCommand);
+    if (modifierFlags & NSEventModifierFlagControl) {
+        swapped |= NSEventModifierFlagCommand;
+    }
+    if (modifierFlags & NSEventModifierFlagCommand) {
+        swapped |= NSEventModifierFlagControl;
+    }
+    modifierFlags = swapped;
+#endif
 
     self.key = key;
     self.modifierFlags = modifierFlags;

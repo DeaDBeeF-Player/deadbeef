@@ -334,6 +334,8 @@ static int grouptitleheight = 22;
     }
     else {
         self.pinnedGroupTitleView.hidden = YES;
+        // else its group keeps drawing its album art as a pinned one, at the top of the view
+        self.pinnedGroupTitleView.group = nil;
     }
 
     if ([self.delegate respondsToSelector:@selector(scrollChanged:)]) {

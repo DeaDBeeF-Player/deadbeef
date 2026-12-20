@@ -14,7 +14,8 @@ extern DB_functions_t *deadbeef;
 
 @interface SoundPreferencesViewController ()
 
-@property NSMutableArray<NSString *> *audioDevices;
+@property NSMutableArray<NSString *> *audioDevices; // what goes into the config
+@property NSMutableArray<NSString *> *audioDeviceTitles; // what the user sees
 
 @property (weak) IBOutlet NSPopUpButton *outputPluginsPopupButton;
 @property (weak) IBOutlet NSPopUpButton *audioDevicesPopupButton;
@@ -207,9 +208,17 @@ extern DB_functions_t *deadbeef;
 
 static void
 ca_enum_callback (const char *s, const char *d, void *userdata) {
-    NSMutableArray<NSString *> *devices = (__bridge NSMutableArray<NSString *> *)userdata;
+    SoundPreferencesViewController *controller = (__bridge SoundPreferencesViewController *)userdata;
 
-    [devices addObject:@(s)];
+    // some plugins (e.g. PortAudio) identify a device by a number, and have its name in the description
+    [controller.audioDevices addObject:@(s)];
+    NSString *name = @(d != NULL && *d ? d : s);
+    NSString *title = name;
+    // -[NSPopUpButton addItemWithTitle:] would merge two devices of the same name
+    for (int i = 2; [controller.audioDeviceTitles containsObject:title]; i++) {
+        title = [NSString stringWithFormat:@"%@ (%d)", name, i];
+    }
+    [controller.audioDeviceTitles addObject:title];
 }
 
 - (void)initAudioDeviceList {
@@ -217,9 +226,10 @@ ca_enum_callback (const char *s, const char *d, void *userdata) {
 
     self.audioDevices = [NSMutableArray new];
     [self.audioDevices addObject:@"System Default"];
+    self.audioDeviceTitles = [NSMutableArray arrayWithObject:@"System Default"];
 
     if (output->enum_soundcards) {
-        output->enum_soundcards (ca_enum_callback, (__bridge void *)(self.audioDevices));
+        output->enum_soundcards (ca_enum_callback, (__bridge void *)self);
     }
 
     NSString *conf_name = [@(output->plugin.id) stringByAppendingString:@"_soundcard"];
@@ -233,7 +243,9 @@ ca_enum_callback (const char *s, const char *d, void *userdata) {
             selectedIndex = index;
         }
         index++;
-        [self.audioDevicesPopupButton addItemWithTitle:dev];
+    }
+    for (NSString *title in self.audioDeviceTitles) {
+        [self.audioDevicesPopupButton addItemWithTitle:title];
     }
     [self.audioDevicesPopupButton selectItemAtIndex:selectedIndex];
 }
