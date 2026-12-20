@@ -24,6 +24,14 @@
 #include <dlfcn.h>
 #include "utils.h"
 
+// Altered from the original: the fallback fopen is that of the C runtime which the program is built for, since the
+// caller reads and closes the FILE * with that one.
+#ifdef _UCRT
+#define SYSTEM_CRT_DLL "ucrtbase.dll"
+#else
+#define SYSTEM_CRT_DLL "msvcrt.dll"
+#endif
+
 char dlopened = 0;
 void *dlhandle =0;
 // pointer to default fopen, dynamically loaded
@@ -44,7 +52,7 @@ FILE * fopen (const char *filename, const char *mode) {
     int ret = win_charset_conv (filename_c, strlen(filename_c)+1, (char *) filename_w, strlen(filename_c)*2+2, "UTF-8", "WCHAR_T");
     int ret2 = win_charset_conv (mode, strlen(mode)+1, (char *) mode_w, strlen(mode)*2+2, "UTF-8", "WCHAR_T");
     if (!dlopened) {
-        dlhandle = dlopen ("msvcrt.dll", RTLD_LAZY);
+        dlhandle = dlopen (SYSTEM_CRT_DLL, RTLD_LAZY);
         dlopened = 1;
         fopen_sys = (FILE *(*)(const char*, const char*))(dlsym (dlhandle, "fopen"));
     }
