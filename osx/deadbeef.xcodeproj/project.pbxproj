@@ -1689,6 +1689,10 @@
 		2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */; };
+		2DF15E000000000000000101 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000201 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000301 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000103 /* VisRenderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000003 /* VisRenderTests.cpp */; };
 		2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */; };
 		2D92D4F02F2E001500AAAAAA /* VectorscopeSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E001100AAAAAA /* VectorscopeSettings.m */; };
 		2D92D4F02F2E002500AAAAAA /* VectorscopeOverlayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E002100AAAAAA /* VectorscopeOverlayView.m */; };
@@ -6308,6 +6312,9 @@
 		2D92D4E02F2D000100AAAAAA /* vectorscope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope.c; sourceTree = "<group>"; };
 		2D92D4E02F2D000200AAAAAA /* vectorscope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vectorscope.h; sourceTree = "<group>"; };
 		2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VectorscopeTests.cpp; sourceTree = "<group>"; };
+		2DF15E000000000000000001 /* visrender.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = visrender.c; sourceTree = "<group>"; };
+		2DF15E000000000000000002 /* visrender.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = visrender.h; sourceTree = "<group>"; };
+		2DF15E000000000000000003 /* VisRenderTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VisRenderTests.cpp; sourceTree = "<group>"; };
 		2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeRenderer.h; sourceTree = "<group>"; };
 		2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeRenderer.m; sourceTree = "<group>"; };
 		2D92D4F02F2E000300AAAAAA /* VectorscopeShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeShaderTypes.h; sourceTree = "<group>"; };
@@ -10907,6 +10914,7 @@
 				2D92D1F629B92DF900218F1D /* scope */,
 				2D92D4B02F2A000300AAAAAA /* spectrogram */,
 				2D92D4E02F2D000300AAAAAA /* vectorscope */,
+				2DF15E000000000000000000 /* visrender */,
 				2DB4E1382AE2D4FA00028624 /* windows */,
 				2D92D1FB29B92DF900218F1D /* README */,
 				2D92D21E29B92DF900218F1D /* ctmap.c */,
@@ -11003,6 +11011,15 @@
 				2D92D4E02F2D000100AAAAAA /* vectorscope.c */,
 			);
 			path = vectorscope;
+			sourceTree = "<group>";
+		};
+		2DF15E000000000000000000 /* visrender */ = {
+			isa = PBXGroup;
+			children = (
+				2DF15E000000000000000001 /* visrender.c */,
+				2DF15E000000000000000002 /* visrender.h */,
+			);
+			path = visrender;
 			sourceTree = "<group>";
 		};
 		2D92D4F02F2E000400AAAAAA /* Vectorscope */ = {
@@ -11668,6 +11685,7 @@
 				2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */,
 				2D92D4B02F2A000700AAAAAA /* SpectrogramTests.cpp */,
 				2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */,
+				2DF15E000000000000000003 /* VisRenderTests.cpp */,
 				2DA66EC71EDF4EF800E20989 /* StreamerTests.cpp */,
 				2D0F90C11CCFF094003FA197 /* TaggingTests.mm */,
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
@@ -18239,6 +18257,8 @@
 				2D92D4A02F1A000100AAAAAA /* analyzer.c in Sources */,
 				2D92D4B02F2A000500AAAAAA /* spectrogram.c in Sources */,
 				2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */,
+				2DF15E000000000000000101 /* visrender.c in Sources */,
+				2DF15E000000000000000103 /* VisRenderTests.cpp in Sources */,
 				2DA21F4D298680990077BD4C /* RingBufTests.cpp in Sources */,
 				4D90AAFF20EA5CA500D13537 /* DDBTestInitializer.m in Sources */,
 				2D04C3D12433B3B9003C2AAC /* GrowableBufferTests.cpp in Sources */,
@@ -18510,6 +18530,7 @@
 				2D92D31829B92F8700218F1D /* analyzer.c in Sources */,
 				2D92D4D02F2C000600AAAAAA /* spectrogram.c in Sources */,
 				2D92D4F02F2F000600AAAAAA /* vectorscope.c in Sources */,
+				2DF15E000000000000000201 /* visrender.c in Sources */,
 				2DE3B7E42269BF3100AFF9AE /* search.c in Sources */,
 				2DE3B7EC2269BF3100AFF9AE /* ddbequalizer.c in Sources */,
 				2D932A9530926E5800933201 /* trkproperties_artwork.c in Sources */,
@@ -18750,6 +18771,7 @@
 				2D92D33C29B9323600218F1D /* analyzer.c in Sources */,
 				2D92D4B02F2A000400AAAAAA /* spectrogram.c in Sources */,
 				2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */,
+				2DF15E000000000000000301 /* visrender.c in Sources */,
 				2D747E3A24B64E7600BBB987 /* SidebarSplitViewController.m in Sources */,
 				2D932AB83092913800933201 /* PluginWidget.m in Sources */,
 				2DB1641B24FAB13400034E11 /* MediaLibraryManager.m in Sources */,
