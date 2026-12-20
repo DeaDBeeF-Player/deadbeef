@@ -529,8 +529,11 @@ _spectrogram_draw (GtkWidget *widget, cairo_t *cr, gpointer user_data) {
         }
     }
 
+    // the labels and grid don't wait for the fft data: there is none before the first playback
+    _spectrogram_apply_settings (w);
+    ddb_spectrogram_update_labels (&w->spectrogram);
+
     if (w->cool_down > 0 && w->input_data.nframes != 0) {
-        _spectrogram_apply_settings (w);
         w->spectrogram.row_count = image_height;
         ddb_spectrogram_process (&w->spectrogram, w->input_data.fmt->samplerate, w->input_data.fmt->channels, w->input_data.data, w->input_data.nframes);
         int count = ddb_spectrogram_tick (&w->spectrogram, (float)dt);
