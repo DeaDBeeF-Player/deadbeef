@@ -31,6 +31,8 @@
 // The persistence texture needs more precision than the drawable has: with 8 bits the fade stops short of the
 // background color, as soon as a single step is less than half of a level.
 static const MTLPixelFormat kTracePixelFormat = MTLPixelFormatRGBA16Unorm;
+// Not every GPU has the above. With this one the faded traces leave a faint ghost, but the vectorscope works.
+static const MTLPixelFormat kFallbackTracePixelFormat = MTLPixelFormatBGRA8Unorm;
 
 /// The nearest color which the 8 bit drawable can represent: the remains of the faded trace, which are much less than
 /// half of a level, then look exactly the same as the background.
@@ -52,6 +54,7 @@ _quantizeColor (vector_float4 color) {
     CGSize _drawableSize;
 
     // The persistence texture, same size as the drawable
+    MTLPixelFormat _tracePixelFormat;
     id<MTLTexture> _traceTexture;
     BOOL _traceTextureNeedsClear;
 
@@ -90,7 +93,8 @@ _quantizeColor (vector_float4 color) {
 
     // Fade and trace render into the persistence texture, present renders into the drawable
     MTLRenderPipelineDescriptor *descriptor = [MTLRenderPipelineDescriptor new];
-    descriptor.colorAttachments[0].pixelFormat = kTracePixelFormat;
+    _tracePixelFormat = kTracePixelFormat;
+    descriptor.colorAttachments[0].pixelFormat = _tracePixelFormat;
     MTLRenderPipelineColorAttachmentDescriptor *attachment = descriptor.colorAttachments[0];
 
     // Fade and trace: source-over blending
@@ -106,6 +110,12 @@ _quantizeColor (vector_float4 color) {
     descriptor.vertexFunction = fullscreenVertex;
     descriptor.fragmentFunction = fadeFragment;
     _fadePipeline = [self pipelineForDescriptor:descriptor];
+    if (_fadePipeline == nil) {
+        NSLog (@"VectorscopeRenderer: falling back to the 8 bit persistence texture");
+        _tracePixelFormat = kFallbackTracePixelFormat;
+        attachment.pixelFormat = _tracePixelFormat;
+        _fadePipeline = [self pipelineForDescriptor:descriptor];
+    }
 
     descriptor.label = @"Vectorscope trace";
     descriptor.vertexFunction = traceVertex;
@@ -151,7 +161,7 @@ _quantizeColor (vector_float4 color) {
         return;
     }
 
-    MTLTextureDescriptor *descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:kTracePixelFormat
+    MTLTextureDescriptor *descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:_tracePixelFormat
                                                                                           width:width
                                                                                          height:height
                                                                                       mipmapped:NO];
