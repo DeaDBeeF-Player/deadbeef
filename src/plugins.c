@@ -42,6 +42,9 @@
 #endif
 #include "gettext.h"
 #include "plugins.h"
+#ifdef __MINGW32__
+#include "../shared/windows/utils.h"
+#endif
 #include "md5/md5.h"
 #include "messagepump.h"
 #include "threading.h"
@@ -986,6 +989,17 @@ load_plugin (const char *plugdir, const char *d_name, int l) {
     return 0;
 }
 
+#ifdef __MINGW32__
+// CocoaUI draws at the DPI of each monitor, and only the executable's process can ask for that (libapekitten.dll
+// doesn't). Not for other UIs: GTK3 asks for system DPI awareness itself, and GTK2 windows are scaled by Windows.
+static void
+gui_plugin_loaded (const char *gui_name) {
+    if (!strncmp (gui_name, "cocoaui", 7)) {
+        windows_set_per_monitor_dpi_awareness ();
+    }
+}
+#endif
+
 static int
 load_gui_plugin (const char **plugdirs) {
 #if defined HAVE_COCOAUI || defined HAVE_XGUI
@@ -1004,6 +1018,9 @@ load_gui_plugin (const char **plugdirs) {
             for (int n = 0; plugdirs[n]; n++) {
                 snprintf (name, sizeof (name), "ddb_gui_%s" PLUGINEXT, conf_gui_plug);
                 if (!load_plugin (plugdirs[n], name, (int)strlen (name))) {
+#ifdef __MINGW32__
+                    gui_plugin_loaded (conf_gui_plug);
+#endif
                     return 0;
                 }
             }
@@ -1017,6 +1034,9 @@ load_gui_plugin (const char **plugdirs) {
         for (int n = 0; plugdirs[n]; n++) {
             snprintf (name, sizeof (name), "ddb_gui_%s" PLUGINEXT, g_gui_names[i]);
             if (!load_plugin (plugdirs[n], name, (int)strlen (name))) {
+#ifdef __MINGW32__
+                gui_plugin_loaded (g_gui_names[i]);
+#endif
                 return 0;
             }
             else {

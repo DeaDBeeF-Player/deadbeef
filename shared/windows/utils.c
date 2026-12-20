@@ -190,6 +190,16 @@ void startup_fixes() {
     // End of fixes
 }
 
+void windows_set_per_monitor_dpi_awareness (void) {
+    // not in Windows before 10 1703
+    typedef BOOL (WINAPI *set_context_t) (HANDLE);
+    set_context_t set_context = (set_context_t)(void *)GetProcAddress (GetModuleHandleW (L"user32.dll"),
+        "SetProcessDpiAwarenessContext");
+    if (set_context) {
+        set_context ((HANDLE)(intptr_t)-4); // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+    }
+}
+
 void windows_arg_fix(int *argc, char **argv) {
     wchar_t *wcmd = GetCommandLineW();
     wchar_t **wargv = CommandLineToArgvW(wcmd, argc);

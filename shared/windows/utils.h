@@ -31,5 +31,9 @@ int path_short(const char * path_in, char * path_out, int len);
 // path_long expands given path
 int path_long(const char * path_in, char * path_out, int len);
 
+// declare the process per monitor DPI aware (version 2), to be called before it makes a window; not for the GTK UIs,
+// for which GTK sets up its own DPI awareness
+void windows_set_per_monitor_dpi_awareness (void);
+
 // replace arguments with UTF-8 formatted arguments from win32 api
 void windows_arg_fix(int *argc, char **argv);
