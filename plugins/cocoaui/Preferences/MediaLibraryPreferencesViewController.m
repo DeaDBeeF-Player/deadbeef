@@ -54,7 +54,13 @@ extern DB_functions_t *deadbeef;
 
     NSTableView *tableView = [[NSTableView alloc] initWithFrame:NSZeroRect];
     tableView.headerView = nil;
+#ifdef __APPLE__
     tableView.columnAutoresizingStyle = NSTableViewNoColumnAutoresizing;
+#else
+    // The table's margins and the 450 points of the column are a little more than the pane shows, which made a
+    // horizontal scroll bar appear: the column takes what there is
+    tableView.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+#endif
     tableView.allowsMultipleSelection = NO;
     tableView.allowsTypeSelect = NO;
     tableView.rowHeight = 17;
