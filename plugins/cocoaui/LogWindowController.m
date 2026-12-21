@@ -182,7 +182,13 @@ _cocoaui_logger_callback (DB_plugin_t *plugin, uint32 layers, const char *text, 
 
         if (autoopen && layers == DDB_LOG_LAYER_DEFAULT) {
             if (!(self.window).visible) {
+#ifdef __APPLE__
                 [self showWindow:self];
+#else
+                // ApeKitten: the window opens by itself (at start, while the main window is being shown), it must not
+                // take the typed keys from the window the user works in; the Log Window menu item makes it key
+                [self.window orderFront:nil];
+#endif
             }
         }
     });
