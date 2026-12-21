@@ -5,6 +5,14 @@ if cocoaui_versions.length() == 0 and not build['cocoaui-windows']
     subdir_done()
 endif
 
+# Selectors of different shared objects (this plugin, libapekitten) are different pointers, so "action == @selector(x)"
+# never matches here: sel_isEqual is required. The test (meson test, suite cocoaui) fails when a source of the plugin
+# compares selectors with == or != (a line which is fine gets "// check-selector-compare: ok"); ci_scripts/windows_build.sh
+# runs the same script.
+test('cocoaui selector comparisons', find_program('sh'),
+    args: [files('../../external/ApeKitten/scripts/check-selector-compare.sh'), meson.current_source_dir()],
+    suite: 'cocoaui')
+
 # Every folder of this one and of shared/ which has headers, and the folders above it
 cocoaui_inc_dirs = []
 foreach base : ['.', '../../shared']

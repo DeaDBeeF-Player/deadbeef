@@ -19,6 +19,14 @@ if [ $# = 0 ]; then
     set -- release debug
 fi
 
+# Selectors of different modules are different pointers (plugin and libapekitten.dll): "== @selector(x)" never matches,
+# sel_isEqual is required. Fails the build when plugins/cocoaui has such a comparison (a line which is fine gets the
+# comment "// check-selector-compare: ok"). Unless the plugin is not built.
+case " $options $DDB_MESON_ARGS " in
+*" -Dcocoaui_windows=disabled "*) ;;
+*) external/ApeKitten/scripts/check-selector-compare.sh plugins/cocoaui ;;
+esac
+
 for config in "$@"; do
     build="build/windows-$config"
     if [ "$config" = debug ]; then

@@ -33,6 +33,11 @@ backend, GTK4 is supported too. The `plugins/cocoaui` sources are compiled once 
 `libapekitten-gtk3.so` and `libapekitten-gtk4.so`; they are installed to `libdir` next to the other dynamic libraries
 (libdispatch, libcurl), and the plugins find them through the rpath.
 
+Selectors of different shared objects (the plugin, ApeKitten) are different pointers, so CocoaUI code must compare them
+with `sel_isEqual`, never `==`/`!=` (it only works by accident on macOS). `meson test --suite cocoaui` (when a CocoaUI
+plugin is configured) and `ci_scripts/windows_build.sh` run `external/ApeKitten/scripts/check-selector-compare.sh
+plugins/cocoaui` and fail on a hit; a line which is fine gets the comment `// check-selector-compare: ok`.
+
 The Windows build of Meson is cross-compiled with llvm-mingw and MSYS2 packages; on macOS (without Docker), with
 ninja, pkg-config, nasm, gettext and glib from Homebrew:
 
