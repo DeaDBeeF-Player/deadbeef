@@ -109,8 +109,8 @@
 
 #ifndef __APPLE__
     // The Mac modifier symbols are not in the fonts of most Linux and Windows systems, and the keys are Ctrl, Alt and
-    // Super (the Windows key) there. These are the modifiers of a key equivalent, where Command stands for Ctrl and
-    // Control for Super (ApeKitten matches menu items so).
+    // Super (the Windows key) there. These are the modifiers of a stored shortcut, where Command stands for Ctrl and
+    // Control for Super (menuItemModifiersFromKeyEquivalentModifiers: maps them to the keys of a menu item).
     NSString *prefix = @"";
     if (modifierMask & NSEventModifierFlagCommand) {
         prefix = [prefix stringByAppendingString:@"Ctrl+"];
@@ -152,6 +152,37 @@
 #endif
 
     return result;
+}
+
+#ifndef __APPLE__
+// Command and Control change places; an involution, so both directions are the same
+static NSEventModifierFlags
+swapCommandAndControl (NSEventModifierFlags modifierMask) {
+    NSEventModifierFlags swapped = modifierMask & ~(NSEventModifierFlagControl | NSEventModifierFlagCommand);
+    if (modifierMask & NSEventModifierFlagControl) {
+        swapped |= NSEventModifierFlagCommand;
+    }
+    if (modifierMask & NSEventModifierFlagCommand) {
+        swapped |= NSEventModifierFlagControl;
+    }
+    return swapped;
+}
+#endif
+
+- (NSEventModifierFlags)menuItemModifiersFromKeyEquivalentModifiers:(NSEventModifierFlags)modifierMask {
+#ifndef __APPLE__
+    return swapCommandAndControl (modifierMask);
+#else
+    return modifierMask;
+#endif
+}
+
+- (NSEventModifierFlags)keyEquivalentModifiersFromMenuItemModifiers:(NSEventModifierFlags)modifierMask {
+#ifndef __APPLE__
+    return swapCommandAndControl (modifierMask);
+#else
+    return modifierMask;
+#endif
 }
 
 - (ddb_keyboard_shortcut_modifiers_t)ddbModifiersFromAppKitModifiers:(NSEventModifierFlags)modifierMask {

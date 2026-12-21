@@ -715,7 +715,7 @@ static const int tab_close_btn_size = 12;
     _clickedTabIndex = [self tabUnderCursor:coord];
     if ((theEvent.type == NSEventTypeRightMouseDown || theEvent.type == NSEventTypeLeftMouseDown)
         && (theEvent.buttonNumber == 1
-            || (theEvent.buttonNumber == 0 && (theEvent.modifierFlags & NSEventModifierFlagControl)))) {
+            || (DdbControlClickOpensContextMenu && theEvent.buttonNumber == 0 && (theEvent.modifierFlags & NSEventModifierFlagControl)))) {
         PlaylistContextMenu *menu = [[PlaylistContextMenu alloc] initWithView:self];
         menu.parentView = self;
         menu.clickPoint = coord;

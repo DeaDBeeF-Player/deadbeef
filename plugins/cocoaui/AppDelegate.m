@@ -182,6 +182,18 @@ extern DB_functions_t *deadbeef;
 @end
 
 @implementation AppDelegate
+
+#ifndef __APPLE__
++ (void)initialize {
+    // AppKit toggles a row of a table with Command; ApeKitten does not map the keys, so the tables take Ctrl, the key of
+    // the Mac's Command here (DdbCommandModifierFlag). The class default covers the tables made by the stock code
+    // (the media library, Track Properties, the preferences), which the playlist view, with its own mouse handling, is not.
+    if (self == [AppDelegate class]) {
+        [NSTableView setDefaultToggleSelectionModifierMask:DdbCommandModifierFlag];
+    }
+}
+#endif
+
 - (instancetype)init {
     self = [super init];
     if (self == nil) {
@@ -269,6 +281,13 @@ static NSMenuItem *
 addMenuItem (NSMenu *menu, NSString *title, SEL action, id target, NSString *keyEquivalent, NSEventModifierFlags modifierMask) {
     NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title action:action keyEquivalent:keyEquivalent ?: @""];
     item.target = target;
+#ifndef __APPLE__
+    // ApeKitten matches key equivalents literally (Control is Ctrl, Command is the Super/Windows key): the Mac's
+    // Command shortcuts are Ctrl+key here (DdbCommandModifierFlag)
+    if (modifierMask & NSEventModifierFlagCommand) {
+        modifierMask = (modifierMask & ~NSEventModifierFlagCommand) | DdbCommandModifierFlag;
+    }
+#endif
     item.keyEquivalentModifierMask = modifierMask;
     [menu addItem:item];
     return item;
@@ -313,7 +332,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (fileMenu, @"Open File(s)", @selector(openFilesAction:), self, @"o", NSEventModifierFlagCommand);
     [fileMenu addItem:NSMenuItem.separatorItem];
 #ifndef __APPLE__
-    // ApeKitten maps Command to Ctrl and Control to Super/Win, so Control+Command would show as Ctrl+Super+W
+    // The Mac's Control+Command+W has no counterpart here: Ctrl+W closes the tab, Ctrl+Shift+W the window
     addMenuItem (fileMenu, @"Close Window", @selector(performClose:), nil, @"w", NSEventModifierFlagCommand | NSEventModifierFlagShift);
     addMenuItem (fileMenu, @"Close Tab", NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagCommand);
 #else
@@ -417,7 +436,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     // View menu
     NSMenu *viewMenu = addSubmenu (mainMenu, @"View");
 #ifndef __APPLE__
-    // Ctrl+Alt+T is "open a terminal" on many Linux desktops; Control+Command would show as Ctrl+Super
+    // Ctrl+Alt+T is "open a terminal" on many Linux desktops; the Mac's Control+Command items are F9 and F11 here
     addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift);
     [viewMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF9FunctionKey], 0);

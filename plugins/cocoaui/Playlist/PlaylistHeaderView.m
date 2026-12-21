@@ -9,6 +9,7 @@
 #import "PlaylistView.h"
 #import "PlaylistHeaderView.h"
 #import "PlaylistContentView.h"
+#import "DdbShared.h"
 #include <deadbeef/deadbeef.h>
 
 @interface PlaylistHeaderView()
@@ -384,7 +385,7 @@
 - (NSMenu *)menuForEvent:(NSEvent *)event {
     if ((event.type == NSEventTypeRightMouseDown || event.type == NSEventTypeLeftMouseDown)
         && (event.buttonNumber == 1
-        || (event.buttonNumber == 0 && (event.modifierFlags & NSEventModifierFlagControl)))) {
+        || (DdbControlClickOpensContextMenu && event.buttonNumber == 0 && (event.modifierFlags & NSEventModifierFlagControl)))) {
         id <DdbListviewDelegate> delegate = (self.listview).delegate;
         DdbListviewCol_t col = [self columnIndexForCoord:event.locationInWindow];
         return [delegate contextMenuForColumn:col withEvent:event forView:self];

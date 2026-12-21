@@ -520,7 +520,7 @@ static int grouptitleheight = 22;
 - (NSMenu *)menuForEvent:(NSEvent *)event {
     if ((event.type == NSEventTypeRightMouseDown || event.type == NSEventTypeLeftMouseDown)
         && (event.buttonNumber == 1
-            || (event.buttonNumber == 0 && (event.modifierFlags & NSEventModifierFlagControl))))
+            || (DdbControlClickOpensContextMenu && event.buttonNumber == 0 && (event.modifierFlags & NSEventModifierFlagControl))))
     {
         if (event.buttonNumber == 0) {
             // ctrl+click blocks the mouseDown handler, do it now
@@ -580,10 +580,10 @@ static int grouptitleheight = 22;
     }
 
     // single selection
-    if (event.buttonNumber != 0 || !(event.modifierFlags & (NSEventModifierFlagCommand|NSEventModifierFlagShift))) {
+    if (event.buttonNumber != 0 || !(event.modifierFlags & (DdbCommandModifierFlag|NSEventModifierFlagShift))) {
         [self clickSelection:convPt grp:grp grp_index:grp_index sel:sel dnd:YES button:1];
     }
-    else if (event.buttonNumber == 0 && (event.modifierFlags & NSEventModifierFlagCommand)) {
+    else if (event.buttonNumber == 0 && (event.modifierFlags & DdbCommandModifierFlag)) {
         // toggle selection
         if (sel != -1) {
             DdbListviewRow_t it = [self.dataModel rowForIndex:sel];
@@ -1044,7 +1044,7 @@ static int grouptitleheight = 22;
 
         switch (keyChar) {
         case NSDownArrowFunctionKey:
-            if (theEvent.modifierFlags & NSEventModifierFlagCommand) {
+            if (theEvent.modifierFlags & DdbCommandModifierFlag) {
                 cursor = self.dataModel.rowCount-1;
             }
             else {
@@ -1054,7 +1054,7 @@ static int grouptitleheight = 22;
             }
             break;
         case NSUpArrowFunctionKey:
-            if (theEvent.modifierFlags & NSEventModifierFlagCommand) {
+            if (theEvent.modifierFlags & DdbCommandModifierFlag) {
                 cursor = 0;
             }
             else {

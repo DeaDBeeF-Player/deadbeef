@@ -68,15 +68,8 @@
     }
 #endif
 #ifndef __APPLE__
-    // An event carries Ctrl as Control and Super as Command; a key equivalent has them the other way round
-    NSEventModifierFlags swapped = modifierFlags & ~(NSEventModifierFlagControl | NSEventModifierFlagCommand);
-    if (modifierFlags & NSEventModifierFlagControl) {
-        swapped |= NSEventModifierFlagCommand;
-    }
-    if (modifierFlags & NSEventModifierFlagCommand) {
-        swapped |= NSEventModifierFlagControl;
-    }
-    modifierFlags = swapped;
+    // An event carries Ctrl as Control and Super as Command; a stored shortcut has them the other way round
+    modifierFlags = [KeyboardShortcutConverter.shared keyEquivalentModifiersFromMenuItemModifiers:modifierFlags];
 #endif
 
     self.key = key;
