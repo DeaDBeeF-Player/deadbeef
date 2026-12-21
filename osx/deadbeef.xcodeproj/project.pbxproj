@@ -3051,6 +3051,7 @@
 		4DA72BED1838EAAB00A98C62 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 4DA72BE61838EAAB00A98C62 /* main.m */; };
 		4DAF343F19B75FF500EE96ED /* ddb_dumb.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D44E66E19B7530A00F780FC /* ddb_dumb.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4DC416FE2180919D0056133E /* PlaylistTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4DC416FD2180919D0056133E /* PlaylistTests.cpp */; };
+		4DF1A0E2275A0B1C00A1B2C3 /* FileURITests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4DF1A0E1275A0B1C00A1B2C3 /* FileURITests.cpp */; };
 		4DC96E701E4CC9670093CFD3 /* dsp.h in Headers */ = {isa = PBXBuildFile; fileRef = 4DC96E6E1E4CC9670093CFD3 /* dsp.h */; };
 		83BA8E501D542D0D00D345EE /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83BA8E4F1D542D0D00D345EE /* VideoToolbox.framework */; };
 		83BA8E5F1D542D2700D345EE /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 83BA8E5E1D542D2700D345EE /* CoreMedia.framework */; };
@@ -7640,6 +7641,7 @@
 		4DA72BE51838EAAB00A98C62 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		4DA72BE61838EAAB00A98C62 /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		4DC416FD2180919D0056133E /* PlaylistTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PlaylistTests.cpp; sourceTree = "<group>"; };
+		4DF1A0E1275A0B1C00A1B2C3 /* FileURITests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FileURITests.cpp; sourceTree = "<group>"; };
 		4DC96E6D1E4CC9670093CFD3 /* dsp.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = dsp.c; sourceTree = "<group>"; };
 		4DC96E6E1E4CC9670093CFD3 /* dsp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = dsp.h; sourceTree = "<group>"; };
 		7A1C0DE02F0000010000AAA1 /* convpresets_macos */ = {isa = PBXFileReference; lastKnownFileType = folder; path = convpresets_macos; sourceTree = "<group>"; };
@@ -11710,6 +11712,7 @@
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
 				4DC416FD2180919D0056133E /* PlaylistTests.cpp */,
+				4DF1A0E1275A0B1C00A1B2C3 /* FileURITests.cpp */,
 				2DFF260630960001004C03E7 /* RelocateTests.cpp */,
 				4D31BECD1E9FB194001D1B89 /* ResamplerTests.cpp */,
 				2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */,
@@ -18363,6 +18366,7 @@
 				2D92D4B02F2A000600AAAAAA /* SpectrogramTests.cpp in Sources */,
 				2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */,
 				4DC416FE2180919D0056133E /* PlaylistTests.cpp in Sources */,
+				4DF1A0E2275A0B1C00A1B2C3 /* FileURITests.cpp in Sources */,
 				2DFF260730960001004C03E7 /* RelocateTests.cpp in Sources */,
 				2D78C56027568FA100F96F9D /* medialibscanner.c in Sources */,
 			);
