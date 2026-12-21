@@ -294,11 +294,11 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (appMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
     addMenuItem (appMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
     addMenuItem (appMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
+#ifdef __APPLE__
+    // Services, hiding the application and the other applications is a macOS concept
     [appMenu addItem:NSMenuItem.separatorItem];
     NSMenu *servicesMenu = addSubmenu (appMenu, @"Services");
     NSApp.servicesMenu = servicesMenu;
-#ifdef __APPLE__
-    // Hiding the application and the other applications is a macOS concept
     [appMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (appMenu, @"Hide DeaDBeeF", @selector(hide:), nil, @"h", NSEventModifierFlagCommand);
     addMenuItem (appMenu, @"Hide Others", @selector(hideOtherApplications:), nil, @"h", NSEventModifierFlagOption | NSEventModifierFlagCommand);
@@ -339,7 +339,9 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (editMenu, @"Cut", @selector(cut:), nil, @"x", NSEventModifierFlagCommand);
     addMenuItem (editMenu, @"Copy", @selector(copy:), nil, @"c", NSEventModifierFlagCommand);
     addMenuItem (editMenu, @"Paste", @selector(paste:), nil, @"v", NSEventModifierFlagCommand);
+#ifdef __APPLE__
     addMenuItem (editMenu, @"Paste and Match Style", @selector(pasteAsPlainText:), nil, @"V", NSEventModifierFlagOption | NSEventModifierFlagCommand);
+#endif
     addMenuItem (editMenu, @"Delete", @selector(delete:), nil, @"\b", 0);
     addMenuItem (editMenu, @"Select All", @selector(selectAll:), nil, @"a", NSEventModifierFlagCommand);
     addMenuItem (editMenu, @"Deselect All", NSSelectorFromString (@"deselectAll:"), nil, @"", 0);
@@ -369,6 +371,8 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (findMenu, @"Use Selection for Find", @selector(performFindPanelAction:), nil, @"e", NSEventModifierFlagCommand).tag = 7;
     addMenuItem (findMenu, @"Jump to Selection", @selector(centerSelectionInVisibleArea:), nil, @"j", NSEventModifierFlagCommand);
 
+#ifdef __APPLE__
+    // Spelling, substitutions, transformations and speech are services of macOS text views
     NSMenu *spellingMenu = addSubmenu (editMenu, @"Spelling and Grammar");
     spellingMenu.title = @"Spelling";
     addMenuItem (spellingMenu, @"Show Spelling and Grammar", @selector(showGuessPanel:), nil, @":", NSEventModifierFlagCommand);
@@ -396,6 +400,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     NSMenu *speechMenu = addSubmenu (editMenu, @"Speech");
     addMenuItem (speechMenu, @"Start Speaking", @selector(startSpeaking:), nil, @"", 0);
     addMenuItem (speechMenu, @"Stop Speaking", @selector(stopSpeaking:), nil, @"", 0);
+#endif
 
     // View menu
     NSMenu *viewMenu = addSubmenu (mainMenu, @"View");
@@ -450,8 +455,10 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (windowMenu, @"Minimize", @selector(performMiniaturize:), nil, @"m", NSEventModifierFlagCommand);
     addMenuItem (windowMenu, @"Zoom", @selector(performZoom:), nil, @"", 0);
     [windowMenu addItem:NSMenuItem.separatorItem];
+#ifdef __APPLE__
     addMenuItem (windowMenu, @"Bring All to Front", @selector(arrangeInFront:), nil, @"", 0);
     [windowMenu addItem:NSMenuItem.separatorItem];
+#endif
     self.mainWindowToggleMenuItem = addMenuItem (windowMenu, @"Main Window", @selector(showMainWinAction:), self, @"", 0);
     self.mainWindowToggleMenuItem.state = NSControlStateValueOn;
     self.equalizerWindowToggleMenuItem = addMenuItem (windowMenu, @"Equalizer Window", @selector(showEqualizerWindowAction:), self, @"", 0);
