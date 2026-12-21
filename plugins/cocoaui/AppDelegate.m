@@ -286,6 +286,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
 - (void)buildMainMenu {
     NSMenu *mainMenu = [[NSMenu alloc] initWithTitle:@"AMainMenu"];
 
+#ifdef __APPLE__
     // App menu
     NSMenu *appMenu = addSubmenu (mainMenu, @"deadbeef");
     addMenuItem (appMenu, @"About DeaDBeeF", @selector(showAboutPanel:), self, @"", 0);
@@ -294,7 +295,6 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (appMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
     addMenuItem (appMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
     addMenuItem (appMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
-#ifdef __APPLE__
     // Services, hiding the application and the other applications is a macOS concept
     [appMenu addItem:NSMenuItem.separatorItem];
     NSMenu *servicesMenu = addSubmenu (appMenu, @"Services");
@@ -303,9 +303,10 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (appMenu, @"Hide DeaDBeeF", @selector(hide:), nil, @"h", NSEventModifierFlagCommand);
     addMenuItem (appMenu, @"Hide Others", @selector(hideOtherApplications:), nil, @"h", NSEventModifierFlagOption | NSEventModifierFlagCommand);
     addMenuItem (appMenu, @"Show All", @selector(unhideAllApplications:), nil, @"", 0);
-#endif
     [appMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (appMenu, @"Quit DeaDBeeF", @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
+#endif
+    // Off Apple there is no application menu: its items are the last ones of the File, Edit and Help menus
 
     // File menu
     NSMenu *fileMenu = addSubmenu (mainMenu, @"File");
@@ -330,6 +331,10 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (fileMenu, @"Save Playlist", @selector(savePlaylistAction:), self, @"", 0);
     [fileMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (fileMenu, @"Relocate…", @selector(relocateAction:), self, @"", 0);
+#ifndef __APPLE__
+    [fileMenu addItem:NSMenuItem.separatorItem];
+    addMenuItem (fileMenu, @"Quit DeaDBeeF", @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
+#endif
 
     // Edit menu
     NSMenu *editMenu = addSubmenu (mainMenu, @"Edit");
@@ -371,6 +376,13 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (findMenu, @"Use Selection for Find", @selector(performFindPanelAction:), nil, @"e", NSEventModifierFlagCommand).tag = 7;
     addMenuItem (findMenu, @"Jump to Selection", @selector(centerSelectionInVisibleArea:), nil, @"j", NSEventModifierFlagCommand);
 
+#ifndef __APPLE__
+    [editMenu addItem:NSMenuItem.separatorItem];
+    addMenuItem (editMenu, @"Preferences…", @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
+    addMenuItem (editMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
+    addMenuItem (editMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
+#endif
 #ifdef __APPLE__
     // Spelling, substitutions, transformations and speech are services of macOS text views
     NSMenu *spellingMenu = addSubmenu (editMenu, @"Spelling and Grammar");
@@ -472,6 +484,10 @@ addSubmenu (NSMenu *parent, NSString *title) {
     [helpMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (helpMenu, @"GPLv2", @selector(showGPL:), self, @"", 0);
     addMenuItem (helpMenu, @"LGPLv2.1", @selector(showLGPL:), self, @"", 0);
+#ifndef __APPLE__
+    [helpMenu addItem:NSMenuItem.separatorItem];
+    addMenuItem (helpMenu, @"About DeaDBeeF", @selector(showAboutPanel:), self, @"", 0);
+#endif
 
     self.mainMenu = mainMenu;
     NSApp.mainMenu = mainMenu;
