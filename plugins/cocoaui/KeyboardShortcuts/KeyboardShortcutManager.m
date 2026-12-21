@@ -27,6 +27,7 @@
 #import "KeyboardShortcutViewItem.h"
 #import "keyboard_shortcuts.h"
 #import "keyboard_shortcut_serializer.h"
+#import <objc/runtime.h>
 
 extern DB_functions_t *deadbeef;
 
@@ -217,7 +218,7 @@ extern DB_functions_t *deadbeef;
             [self findMenuItems:item.submenu.itemArray matchingTitle:title action:action performBlock:block];
         }
         else {
-            if ([item.title isEqualToString:title] && item.action == action) {
+            if ([item.title isEqualToString:title] && sel_isEqual(item.action, action)) {
                 block(item);
             }
         }

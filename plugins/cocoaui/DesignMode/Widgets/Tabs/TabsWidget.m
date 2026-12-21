@@ -10,6 +10,7 @@
 #import "PlaceholderWidget.h"
 #import "RenameTabViewController.h"
 #import "SegmentedTabView.h"
+#import <objc/runtime.h>
 
 @interface TabsWidget() <NSMenuDelegate, NSTabViewDelegate, RenameTabViewControllerDelegate>
 
@@ -95,21 +96,23 @@
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
+    // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
+    SEL action = menuItem.action;
     if (self.clickedItem == nil
-        && (menuItem.action == @selector(renameTab:)
-            || menuItem.action == @selector(removeTab:)
-            || menuItem.action == @selector(moveTabLeft:)
-            || menuItem.action == @selector(moveTabRight:))) {
+        && (sel_isEqual(action, @selector(renameTab:))
+            || sel_isEqual(action, @selector(removeTab:))
+            || sel_isEqual(action, @selector(moveTabLeft:))
+            || sel_isEqual(action, @selector(moveTabRight:)))) {
         return NO;
     }
 
     NSInteger index = [self.segmentedTabView indexOfTabViewItem:self.clickedItem];
 
-    if (menuItem.action == @selector(moveTabLeft:) && index < 1) {
+    if (sel_isEqual(action, @selector(moveTabLeft:)) && index < 1) {
         return NO;
     }
 
-    if (menuItem.action == @selector(moveTabRight:) && index >= self.segmentedTabView.numberOfTabViewItems-1) {
+    if (sel_isEqual(action, @selector(moveTabRight:)) && index >= self.segmentedTabView.numberOfTabViewItems-1) {
         return NO;
     }
 

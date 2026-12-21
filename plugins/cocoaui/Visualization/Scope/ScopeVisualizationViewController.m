@@ -21,6 +21,7 @@
 #import "ScopeShaderTypes.h"
 #import "ShaderRenderer.h"
 #import "ShaderRendererTypes.h"
+#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;
@@ -343,40 +344,42 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
-    if (menuItem.action == @selector(setScaleAuto:) && self.settings.scaleMode == ScopeScaleModeAuto) {
+    // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
+    SEL action = menuItem.action;
+    if (sel_isEqual(action, @selector(setScaleAuto:)) && self.settings.scaleMode == ScopeScaleModeAuto) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setScale1x:) && self.settings.scaleMode == ScopeScaleMode1x) {
+    else if (sel_isEqual(action, @selector(setScale1x:)) && self.settings.scaleMode == ScopeScaleMode1x) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setScale2x:) && self.settings.scaleMode == ScopeScaleMode2x) {
+    else if (sel_isEqual(action, @selector(setScale2x:)) && self.settings.scaleMode == ScopeScaleMode2x) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setScale3x:) && self.settings.scaleMode == ScopeScaleMode3x) {
+    else if (sel_isEqual(action, @selector(setScale3x:)) && self.settings.scaleMode == ScopeScaleMode3x) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setScale4x:) && self.settings.scaleMode == ScopeScaleMode4x) {
+    else if (sel_isEqual(action, @selector(setScale4x:)) && self.settings.scaleMode == ScopeScaleMode4x) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFragmentDuration50ms:) && self.settings.fragmentDuration == ScopeFragmentDuration50) {
+    else if (sel_isEqual(action, @selector(setFragmentDuration50ms:)) && self.settings.fragmentDuration == ScopeFragmentDuration50) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFragmentDuration100ms:) && self.settings.fragmentDuration == ScopeFragmentDuration100) {
+    else if (sel_isEqual(action, @selector(setFragmentDuration100ms:)) && self.settings.fragmentDuration == ScopeFragmentDuration100) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFragmentDuration200ms:) && self.settings.fragmentDuration == ScopeFragmentDuration200) {
+    else if (sel_isEqual(action, @selector(setFragmentDuration200ms:)) && self.settings.fragmentDuration == ScopeFragmentDuration200) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFragmentDuration300ms:) && self.settings.fragmentDuration == ScopeFragmentDuration300) {
+    else if (sel_isEqual(action, @selector(setFragmentDuration300ms:)) && self.settings.fragmentDuration == ScopeFragmentDuration300) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFragmentDuration500ms:) && self.settings.fragmentDuration == ScopeFragmentDuration500) {
+    else if (sel_isEqual(action, @selector(setFragmentDuration500ms:)) && self.settings.fragmentDuration == ScopeFragmentDuration500) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setMultichannelRenderingMode:) && self.settings.renderMode == DDB_SCOPE_MULTICHANNEL) {
+    else if (sel_isEqual(action, @selector(setMultichannelRenderingMode:)) && self.settings.renderMode == DDB_SCOPE_MULTICHANNEL) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setMonoRenderingMode:) && self.settings.renderMode == DDB_SCOPE_MONO) {
+    else if (sel_isEqual(action, @selector(setMonoRenderingMode:)) && self.settings.renderMode == DDB_SCOPE_MONO) {
         menuItem.state = NSControlStateValueOn;
     }
     else {

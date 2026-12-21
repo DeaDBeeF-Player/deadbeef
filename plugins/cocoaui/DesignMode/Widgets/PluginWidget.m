@@ -22,6 +22,7 @@
 */
 
 #import "PluginWidget.h"
+#import <objc/runtime.h>
 
 @interface PluginWidget()
 
@@ -97,10 +98,11 @@
 // The callers check these with respondsToSelector, so they're only reported
 // as implemented if the plugin's object implements them.
 - (BOOL)respondsToSelector:(SEL)aSelector {
-    if (aSelector == @selector(didFinishLoading)
-        || aSelector == @selector(cleanup)
-        || aSelector == @selector(makeFirstResponder)
-        || aSelector == @selector(menuItems)) {
+    // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
+    if (sel_isEqual(aSelector, @selector(didFinishLoading))
+        || sel_isEqual(aSelector, @selector(cleanup))
+        || sel_isEqual(aSelector, @selector(makeFirstResponder))
+        || sel_isEqual(aSelector, @selector(menuItems))) {
         return [self.content respondsToSelector:aSelector];
     }
     return [super respondsToSelector:aSelector];

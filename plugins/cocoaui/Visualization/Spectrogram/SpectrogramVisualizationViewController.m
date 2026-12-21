@@ -36,6 +36,7 @@
 #import "ShaderRenderer.h"
 #import "SpectrogramHistory.h"
 #import "SpectrogramShaderTypes.h"
+#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;
@@ -421,16 +422,18 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
     BOOL on = NO;
-    if (menuItem.action == @selector(setPalette:)) {
+    // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
+    SEL action = menuItem.action;
+    if (sel_isEqual(action, @selector(setPalette:))) {
         on = self.settings.palette == menuItem.tag;
     }
-    else if (menuItem.action == @selector(setLogarithmicScale:)) {
+    else if (sel_isEqual(action, @selector(setLogarithmicScale:))) {
         on = self.settings.logarithmicScale;
     }
-    else if (menuItem.action == @selector(setLinearScale:)) {
+    else if (sel_isEqual(action, @selector(setLinearScale:))) {
         on = !self.settings.logarithmicScale;
     }
-    else if (menuItem.action == @selector(setScrollSpeed:)) {
+    else if (sel_isEqual(action, @selector(setScrollSpeed:))) {
         on = self.settings.scrollSpeed == menuItem.tag;
     }
     menuItem.state = on ? NSControlStateValueOn : NSControlStateValueOff;

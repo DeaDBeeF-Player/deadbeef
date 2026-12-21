@@ -14,6 +14,7 @@
 #import "MetalBufferLoop.h"
 #import "ShaderRenderer.h"
 #import "SpectrumShaderTypes.h"
+#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;
@@ -356,43 +357,45 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
-    if (menuItem.action == @selector(setDiscreteFrequenciesMode:) && self.settings.mode == DDB_ANALYZER_MODE_FREQUENCIES) {
+    // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
+    SEL action = menuItem.action;
+    if (sel_isEqual(action, @selector(setDiscreteFrequenciesMode:)) && self.settings.mode == DDB_ANALYZER_MODE_FREQUENCIES) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(set12BarsPerOctaveMode:) && self.settings.mode == DDB_ANALYZER_MODE_OCTAVE_NOTE_BANDS && self.settings.barGranularity == 2) {
+    else if (sel_isEqual(action, @selector(set12BarsPerOctaveMode:)) && self.settings.mode == DDB_ANALYZER_MODE_OCTAVE_NOTE_BANDS && self.settings.barGranularity == 2) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(set24BarsPerOctaveMode:) && self.settings.mode == DDB_ANALYZER_MODE_OCTAVE_NOTE_BANDS && self.settings.barGranularity == 1) {
+    else if (sel_isEqual(action, @selector(set24BarsPerOctaveMode:)) && self.settings.mode == DDB_ANALYZER_MODE_OCTAVE_NOTE_BANDS && self.settings.barGranularity == 1) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setNoGap:) && self.settings.distanceBetweenBars == 0) {
+    else if (sel_isEqual(action, @selector(setNoGap:)) && self.settings.distanceBetweenBars == 0) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setHalfGap:) && self.settings.distanceBetweenBars == 2) {
+    else if (sel_isEqual(action, @selector(setHalfGap:)) && self.settings.distanceBetweenBars == 2) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setThirdGap:) && self.settings.distanceBetweenBars == 3) {
+    else if (sel_isEqual(action, @selector(setThirdGap:)) && self.settings.distanceBetweenBars == 3) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFourthGap:) && self.settings.distanceBetweenBars == 4) {
+    else if (sel_isEqual(action, @selector(setFourthGap:)) && self.settings.distanceBetweenBars == 4) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setFifthGap:) && self.settings.distanceBetweenBars == 5) {
+    else if (sel_isEqual(action, @selector(setFifthGap:)) && self.settings.distanceBetweenBars == 5) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setSixthGap:) && self.settings.distanceBetweenBars == 6) {
+    else if (sel_isEqual(action, @selector(setSixthGap:)) && self.settings.distanceBetweenBars == 6) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setSeventhGap:) && self.settings.distanceBetweenBars == 7) {
+    else if (sel_isEqual(action, @selector(setSeventhGap:)) && self.settings.distanceBetweenBars == 7) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setEighthGap:) && self.settings.distanceBetweenBars == 8) {
+    else if (sel_isEqual(action, @selector(setEighthGap:)) && self.settings.distanceBetweenBars == 8) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setNinthGap:) && self.settings.distanceBetweenBars == 9) {
+    else if (sel_isEqual(action, @selector(setNinthGap:)) && self.settings.distanceBetweenBars == 9) {
         menuItem.state = NSControlStateValueOn;
     }
-    else if (menuItem.action == @selector(setTenthGap:) && self.settings.distanceBetweenBars == 10) {
+    else if (sel_isEqual(action, @selector(setTenthGap:)) && self.settings.distanceBetweenBars == 10) {
         menuItem.state = NSControlStateValueOn;
     }
     else {

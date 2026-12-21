@@ -33,6 +33,7 @@
 #ifndef DISABLE_METAL
 #import "MetalView.h"
 #import "VectorscopeRenderer.h"
+#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;
@@ -374,22 +375,24 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
     BOOL on = NO;
-    if (menuItem.action == @selector(setMode:)) {
+    // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
+    SEL action = menuItem.action;
+    if (sel_isEqual(action, @selector(setMode:))) {
         on = self.settings.mode == menuItem.tag;
     }
-    else if (menuItem.action == @selector(setGain:)) {
+    else if (sel_isEqual(action, @selector(setGain:))) {
         on = self.settings.gain == kGains[menuItem.tag];
     }
-    else if (menuItem.action == @selector(setLineWidth:)) {
+    else if (sel_isEqual(action, @selector(setLineWidth:))) {
         on = self.settings.lineWidth == menuItem.tag;
     }
-    else if (menuItem.action == @selector(togglePersistence:)) {
+    else if (sel_isEqual(action, @selector(togglePersistence:))) {
         on = self.settings.persistence;
     }
-    else if (menuItem.action == @selector(toggleGraticule:)) {
+    else if (sel_isEqual(action, @selector(toggleGraticule:))) {
         on = self.settings.showGraticule;
     }
-    else if (menuItem.action == @selector(toggleCorrelation:)) {
+    else if (sel_isEqual(action, @selector(toggleCorrelation:))) {
         on = self.settings.showCorrelation;
     }
     menuItem.state = on ? NSControlStateValueOn : NSControlStateValueOff;
