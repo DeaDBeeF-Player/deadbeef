@@ -802,6 +802,18 @@ server_close (void) {
     }
 }
 
+// Winsock does not set errno: a non-blocking socket (accepted sockets inherit the flag of the listening one)
+// reports WSAEWOULDBLOCK through WSAGetLastError.
+static int
+socket_would_block (void) {
+#ifdef __MINGW32__
+    int err = WSAGetLastError ();
+    return err == WSAEWOULDBLOCK || err == WSAEINPROGRESS;
+#else
+    return errno == EAGAIN || errno == EWOULDBLOCK;
+#endif
+}
+
 // Read the whole message till end-of-stream
 char *
 read_entire_message (int sockfd, int *size) {
@@ -822,7 +834,7 @@ read_entire_message (int sockfd, int *size) {
 
         ssize_t rd = recv (sockfd, buf + rdp, bufsize - rdp, 0);
         if (rd < 0) {
-            if (errno == EAGAIN || errno == EWOULDBLOCK) {
+            if (socket_would_block ()) {
                 usleep (50000);
                 continue;
             }
@@ -845,7 +857,7 @@ server_update (void) {
     int t = sizeof (srv_remote);
     int s2;
     s2 = accept (srv_socket, (struct sockaddr *)&srv_remote, &t);
-    if (s2 == -1 && errno != EAGAIN && errno != EWOULDBLOCK) {
+    if (s2 == -1 && !socket_would_block ()) {
         perror ("accept");
         return -1;
     }
