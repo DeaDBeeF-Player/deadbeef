@@ -308,8 +308,14 @@ addSubmenu (NSMenu *parent, NSString *title) {
     NSMenu *fileMenu = addSubmenu (mainMenu, @"File");
     addMenuItem (fileMenu, @"Open File(s)", @selector(openFilesAction:), self, @"o", NSEventModifierFlagCommand);
     [fileMenu addItem:NSMenuItem.separatorItem];
+#ifndef __APPLE__
+    // ApeKitten maps Command to Ctrl and Control to Super/Win, so Control+Command would show as Ctrl+Super+W
+    addMenuItem (fileMenu, @"Close Window", @selector(performClose:), nil, @"w", NSEventModifierFlagCommand | NSEventModifierFlagShift);
+    addMenuItem (fileMenu, @"Close Tab", NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagCommand);
+#else
     addMenuItem (fileMenu, @"Close Window", @selector(performClose:), nil, @"w", NSEventModifierFlagCommand);
     addMenuItem (fileMenu, @"Close Tab", NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagControl | NSEventModifierFlagCommand);
+#endif
     [fileMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (fileMenu, @"Add File(s)", @selector(addFilesAction:), self, @"", 0);
     addMenuItem (fileMenu, @"Add Folder(s)", @selector(addFoldersAction:), self, @"", 0);
@@ -390,10 +396,18 @@ addSubmenu (NSMenu *parent, NSString *title) {
 
     // View menu
     NSMenu *viewMenu = addSubmenu (mainMenu, @"View");
+#ifndef __APPLE__
+    // Ctrl+Alt+T is "open a terminal" on many Linux desktops; Control+Command would show as Ctrl+Super
+    addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift);
+    [viewMenu addItem:NSMenuItem.separatorItem];
+    addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)0xF70C /* NSF9FunctionKey, not in ApeKitten's AppKit compat header */], 0);
+    addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, [NSString stringWithFormat:@"%C", (unichar)0xF70E /* NSF11FunctionKey */], 0);
+#else
     addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand);
     [viewMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, @"s", NSEventModifierFlagControl | NSEventModifierFlagCommand);
     addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, @"f", NSEventModifierFlagControl | NSEventModifierFlagCommand);
+#endif
     [viewMenu addItem:NSMenuItem.separatorItem];
     self.designModeMenuItem = addMenuItem (viewMenu, @"Design Mode", NSSelectorFromString (@"toggleDesignModeAction:"), nil, @"", 0);
 
