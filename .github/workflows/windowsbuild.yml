@@ -25,6 +25,8 @@ jobs:
         test -f "$HOME/.wine/drive_c/Program Files (x86)/Inno Setup 6/ISCC.exe"
     - name: Build for Windows
       run: BUILD_OS_NAME=windows ci_scripts/build.sh
+    - name: Build installers with Inno Setup
+      run: ci_scripts/windows_innosetup.sh
     - name: Smoke test with wine
       run: |
         xvfb-run wine "$PWD/bin/release/deadbeef.exe" --version

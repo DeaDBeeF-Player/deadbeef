@@ -83,11 +83,9 @@ case "$BUILD_OS_NAME" in
     ;;
     windows)
         # The Windows build is cross-compiled on Linux, using llvm-mingw (clang), MSYS2 packages for the
-        # dependencies, and wine to run the installer compiler.
+        # dependencies. The installers are built separately, see ci_scripts/windows_innosetup.sh.
         LLVM_MINGW_VERSION="20261202"
         DEPS_URL="https://github.com/kuba160/deadbeef-windows-deps.git"
-        # Inno Setup installed in wine, see .github/workflows/windowsbuild.yml
-        ISCC="${ISCC:-C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe}"
 
         export WINDOWS_CROSS_DIR="$PWD/windows-cross"
         mkdir -p "$WINDOWS_CROSS_DIR"
@@ -127,8 +125,5 @@ case "$BUILD_OS_NAME" in
         echo "Making zip packages"
         mv bin/release bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/release
         mv bin/debug bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64_DEBUG.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/debug
-        echo "Making installer packages"
-        wine "$ISCC" /Obin /Qp tools/windows-installer/deadbeef.iss
-        wine "$ISCC" /DDEBUG /Obin /Qp tools/windows-installer/deadbeef.iss
     ;;
 esac
