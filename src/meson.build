@@ -7,9 +7,21 @@ deadbeef_sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*
 exe_kwargs = {}
 if is_windows
     windows = import('windows')
+    # The icon of the executable (Explorer, task bar, Alt+Tab, the windows of the UIs): an .ico with the PNG icons of
+    # the other platforms, made at build time. The resource script finds it in the build folder.
+    ico_sizes = ['16x16', '24x24', '32x32', '48x48', '64x64', '128x128', '256x256']
+    ico_pngs = []
+    foreach size : ico_sizes
+        ico_pngs += files('../icons' / size / 'deadbeef.png')
+    endforeach
+    deadbeef_ico = custom_target('deadbeef.ico',
+        input: ico_pngs,
+        output: 'deadbeef.ico',
+        command: [python3, files('../icons/make_ico.py'), '@OUTPUT@', '@INPUT@'])
     deadbeef_sources += windows.compile_resources('../icons/deadbeef-icon.rc', '../shared/windows/Resources.rc',
         args: ['--define', 'VERSION="@0@"'.format(meson.project_version())],
-        include_directories: include_directories('../icons'))
+        depends: deadbeef_ico,
+        include_directories: include_directories('.'))
     # debug builds have a console, for the log
     exe_kwargs = {'win_subsystem': get_option('debug') ? 'console' : 'windows', 'install_dir': ddb_bindir}
 endif
