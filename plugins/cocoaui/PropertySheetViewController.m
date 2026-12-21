@@ -513,14 +513,17 @@ static const CGFloat kSliderValueFieldWidth = 100;
 
         [popUpButton addItemWithTitle:@""];
 
-        [self.dataSource propertySheet:self enumerateItemsOfType:@(_settingsData.props[i].itemlist_type) block:^BOOL(id item) {
-            NSString *name = [self.dataSource propertySheet:self valueForKey:@"name" def:@"Undefined" item:item];
-            [popUpButton addItemWithTitle:name];
-            if ([value isEqualToString:name]) {
-                [popUpButton selectItemAtIndex:popUpButton.numberOfItems - 1];
-            }
-            return NO;
-        }];
+        // enumerateItemsOfType is optional and no data source implements it yet: without it the list stays empty.
+        if ([self.dataSource respondsToSelector:@selector(propertySheet:enumerateItemsOfType:block:)]) {
+            [self.dataSource propertySheet:self enumerateItemsOfType:@(_settingsData.props[i].itemlist_type) block:^BOOL(id item) {
+                NSString *name = [self.dataSource propertySheet:self valueForKey:@"name" def:@"Undefined" item:item];
+                [popUpButton addItemWithTitle:name];
+                if ([value isEqualToString:name]) {
+                    [popUpButton selectItemAtIndex:popUpButton.numberOfItems - 1];
+                }
+                return NO;
+            }];
+        }
 
         [_bindings addObject:@{@"sender":popUpButton,
                                @"propname":propname,

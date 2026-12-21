@@ -265,6 +265,15 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     return nil;
 }
 
+#ifndef __APPLE__
+// There is no menu bar or Dock to bring a closed main window back, so closing it (Close Window, the close
+// button) quits the application through the normal terminate path, also when auxiliary windows are open.
+- (BOOL)windowShouldClose:(NSWindow *)sender {
+    [NSApp terminate:sender];
+    return NO;
+}
+#endif
+
 - (void)cleanup {
     // not releasing this timer explicitly causes a reference cycle
     if (_updateTimer) {
