@@ -8,13 +8,13 @@
 #import "VisualizationSettingsUtil.h"
 #include "analyzer.h"
 #include "spectrum_render.h"
+#import <objc/runtime.h>
 #ifndef DISABLE_METAL
 #import <QuartzCore/CAMetalLayer.h>
 #import "MetalView.h"
 #import "MetalBufferLoop.h"
 #import "ShaderRenderer.h"
 #import "SpectrumShaderTypes.h"
-#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;

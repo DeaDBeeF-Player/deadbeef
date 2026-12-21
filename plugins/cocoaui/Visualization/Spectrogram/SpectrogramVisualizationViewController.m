@@ -30,13 +30,13 @@
 #import "VisualizationSettingsUtil.h"
 #include "spectrogram.h"
 #include "spectrogram_render.h"
+#import <objc/runtime.h>
 #ifndef DISABLE_METAL
 #import <QuartzCore/CAMetalLayer.h>
 #import "MetalView.h"
 #import "ShaderRenderer.h"
 #import "SpectrogramHistory.h"
 #import "SpectrogramShaderTypes.h"
-#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;

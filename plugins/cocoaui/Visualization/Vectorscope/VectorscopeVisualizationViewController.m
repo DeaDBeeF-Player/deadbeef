@@ -30,10 +30,10 @@
 #import "VisualizationSettingsUtil.h"
 #include "vectorscope.h"
 #include "vectorscope_render.h"
+#import <objc/runtime.h>
 #ifndef DISABLE_METAL
 #import "MetalView.h"
 #import "VectorscopeRenderer.h"
-#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;

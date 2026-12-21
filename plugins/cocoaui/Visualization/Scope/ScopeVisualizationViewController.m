@@ -14,6 +14,7 @@
 #import "VisualizationSettingsUtil.h"
 #include "scope.h"
 #include "scope_render.h"
+#import <objc/runtime.h>
 #ifndef DISABLE_METAL
 #import <QuartzCore/CAMetalLayer.h>
 #import "MetalView.h"
@@ -21,7 +22,6 @@
 #import "ScopeShaderTypes.h"
 #import "ShaderRenderer.h"
 #import "ShaderRendererTypes.h"
-#import <objc/runtime.h>
 #endif
 
 extern DB_functions_t *deadbeef;
