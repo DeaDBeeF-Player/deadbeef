@@ -42,8 +42,8 @@ _undo_process_action (struct ddb_undobuffer_s *undobuffer, const char *action_na
     NSUndoManager *undoManager = appDelegate.mainWindow.window.undoManager;
     DdbUndoBuffer *buffer = [[DdbUndoBuffer alloc] initWithUndoBuffer:undobuffer];
 
+    // The action name is shown literally in the Undo/Redo menu titles on all platforms (no `&` doubling here).
     NSString *actionName = @(action_name ?: "");
-    actionName = [actionName stringByReplacingOccurrencesOfString:@"&" withString:@"&&"];
     [undoManager setActionName:actionName];
     [undoManager registerUndoBuffer:buffer];
 
