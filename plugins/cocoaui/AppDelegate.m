@@ -297,10 +297,13 @@ addSubmenu (NSMenu *parent, NSString *title) {
     [appMenu addItem:NSMenuItem.separatorItem];
     NSMenu *servicesMenu = addSubmenu (appMenu, @"Services");
     NSApp.servicesMenu = servicesMenu;
+#ifdef __APPLE__
+    // Hiding the application and the other applications is a macOS concept
     [appMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (appMenu, @"Hide DeaDBeeF", @selector(hide:), nil, @"h", NSEventModifierFlagCommand);
     addMenuItem (appMenu, @"Hide Others", @selector(hideOtherApplications:), nil, @"h", NSEventModifierFlagOption | NSEventModifierFlagCommand);
     addMenuItem (appMenu, @"Show All", @selector(unhideAllApplications:), nil, @"", 0);
+#endif
     [appMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (appMenu, @"Quit DeaDBeeF", @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
 
@@ -400,8 +403,8 @@ addSubmenu (NSMenu *parent, NSString *title) {
     // Ctrl+Alt+T is "open a terminal" on many Linux desktops; Control+Command would show as Ctrl+Super
     addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift);
     [viewMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)0xF70C /* NSF9FunctionKey, not in ApeKitten's AppKit compat header */], 0);
-    addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, [NSString stringWithFormat:@"%C", (unichar)0xF70E /* NSF11FunctionKey */], 0);
+    addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF9FunctionKey], 0);
+    addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF11FunctionKey], 0);
 #else
     addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand);
     [viewMenu addItem:NSMenuItem.separatorItem];
