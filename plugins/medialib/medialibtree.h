@@ -47,6 +47,13 @@ typedef struct ml_tree_item_s {
     struct ml_tree_item_s *next;
     struct ml_tree_item_s *children;
     int num_children;
+
+    /// The selected/expanded state of the item: read from the stored state when the tree is created,
+    /// updated by set_tree_item_selected/set_tree_item_expanded.
+    /// Reading it does not need to go through the source's queue, which matters when the caller restores
+    /// the state of every item of a large tree.
+    int8_t selected;
+    int8_t expanded;
 } ml_tree_item_t;
 
 void

@@ -129,14 +129,10 @@ ml_create_item_tree (ddb_mediasource_source_t *_source, scriptableItem_t *preset
 
 static int
 ml_is_tree_item_selected (ddb_mediasource_source_t *_source, const ddb_medialib_item_t *_item) {
-    medialib_source_t *source = (medialib_source_t *)_source;
+    (void)_source;
+    // The state of the item is read when the tree is created, and kept up to date by the setters
     ml_tree_item_t *item = (ml_tree_item_t *)_item;
-    const char *path = item->path;
-    __block ml_collection_item_state_t state;
-    dispatch_sync (source->sync_queue, ^{
-        state = ml_item_state_get (&source->state, path);
-    });
-    return state.selected;
+    return item->selected;
 }
 
 static void
@@ -144,6 +140,7 @@ ml_set_tree_item_selected (ddb_mediasource_source_t *_source, const ddb_medialib
     medialib_source_t *source = (medialib_source_t *)_source;
     ml_tree_item_t *item = (ml_tree_item_t *)_item;
     const char *path = item->path;
+    item->selected = selected ? 1 : 0;
     dispatch_sync (source->sync_queue, ^{
         ml_collection_item_state_t *prev = NULL;
         ml_collection_item_state_t *state = ml_item_state_find (&source->state, path, &prev);
@@ -157,14 +154,9 @@ ml_set_tree_item_selected (ddb_mediasource_source_t *_source, const ddb_medialib
 
 static int
 ml_is_tree_item_expanded (ddb_mediasource_source_t *_source, const ddb_medialib_item_t *_item) {
-    medialib_source_t *source = (medialib_source_t *)_source;
+    (void)_source;
     ml_tree_item_t *item = (ml_tree_item_t *)_item;
-    const char *path = item->path;
-    __block ml_collection_item_state_t state;
-    dispatch_sync (source->sync_queue, ^{
-        state = ml_item_state_get (&source->state, path);
-    });
-    return state.expanded;
+    return item->expanded;
 }
 
 static void
@@ -175,6 +167,7 @@ ml_set_tree_item_expanded (ddb_mediasource_source_t *_source, const ddb_medialib
     if (path == NULL) {
         return;
     }
+    item->expanded = expanded ? 1 : 0;
     dispatch_sync (source->sync_queue, ^{
         ml_collection_item_state_t *prev = NULL;
         ml_collection_item_state_t *state = ml_item_state_find (&source->state, path, &prev);

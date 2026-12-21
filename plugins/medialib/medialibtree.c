@@ -531,6 +531,21 @@ _assign_parents(ml_tree_item_t *item) {
     }
 }
 
+// Called on the source's queue
+static void
+_assign_state(ml_tree_item_t *item, ml_collection_state_t *state) {
+    for (ml_tree_item_t *child = item; child != NULL; child = child->next) {
+        if (child->path != NULL) {
+            ml_collection_item_state_t s = ml_item_state_get (state, child->path);
+            child->selected = s.selected ? 1 : 0;
+            child->expanded = s.expanded ? 1 : 0;
+        }
+        if (child->children != NULL) {
+            _assign_state (child->children, state);
+        }
+    }
+}
+
 ddb_medialib_item_t *
 ml_get_tree_item_parent(ddb_medialib_item_t *_item) {
     ml_tree_item_t *item = (ml_tree_item_t *)_item;
@@ -552,6 +567,7 @@ _create_item_tree_from_collection(const char *filter, scriptableItem_t *preset, 
     ml_tree_item_t *root = _tree_item_alloc(0);
     root->text = deadbeef->metacache_add_string ("All Music");
     root->path = deadbeef->metacache_add_string(root->text);
+    _assign_state(root, &source->state);
 
     if (source->ml_playlist == NULL || preset == NULL) {
         return root;
@@ -642,6 +658,7 @@ _create_item_tree_from_collection(const char *filter, scriptableItem_t *preset, 
     }
 
     _assign_parents(root);
+    _assign_state(root, &source->state);
 
     // cleanup
     gettimeofday (&tm2, NULL);

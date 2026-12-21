@@ -80,6 +80,15 @@ _album_art_mode_from_conf (void) {
 
 @property (nonatomic) BOOL hasChangedSelection;
 
+#ifndef __APPLE__
+// The tree is built in the background: a build is running, another is requested, the generation of the loaded tree
+@property (nonatomic) BOOL treeBuildRunning;
+@property (nonatomic) BOOL treeBuildPending;
+@property (nonatomic) NSUInteger treeGeneration;
+// The items of the current tree which are stored as selected (so that saving the selection does not visit them all)
+@property (nonatomic) NSMutableArray<MediaLibraryItem *> *storedSelectedItems;
+#endif
+
 @end
 
 @implementation MediaLibraryOutlineViewController
@@ -235,18 +244,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     });
 }
 
-- (void)initializeTreeView {
-    // Keep the selection across the reload, the same as refreshMediasource does
-    if (self.medialibRootItem != nil && self.hasChangedSelection) {
-        self.hasChangedSelection = NO;
-        [self saveSelectionStateWithItem:self.medialibRootItem];
-    }
-
-    if (self.medialibItemTree) {
-        self.medialibPlugin->free_item_tree (self.medialibSource, self.medialibItemTree);
-        self.medialibItemTree = NULL;
-    }
-
+- (scriptableItem_t *)currentPreset {
     scriptableItem_t *tfQueryRoot =  self.medialibPlugin->get_queries_scriptable(self.medialibSource);
 
     scriptableModel_t *model = self.mediaLibraryManager.model;
@@ -260,8 +258,38 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     if (preset == NULL) {
         preset = scriptableItemChildren(tfQueryRoot);
     }
+    return preset;
+}
+
+- (void)initializeTreeView {
+    // Keep the selection across the reload, the same as refreshMediasource does
+    if (self.medialibRootItem != nil && self.hasChangedSelection) {
+        self.hasChangedSelection = NO;
+        [self saveSelectionStateWithItem:self.medialibRootItem];
+    }
+
+    if (self.medialibItemTree) {
+        self.medialibPlugin->free_item_tree (self.medialibSource, self.medialibItemTree);
+        self.medialibItemTree = NULL;
+    }
+
+#ifndef __APPLE__
+    // A tree which is being built in the background is not the latest anymore
+    self.treeGeneration += 1;
+#endif
+
+    scriptableItem_t *preset = [self currentPreset];
 
     self.medialibItemTree = self.medialibPlugin->create_item_tree (self.medialibSource, preset, self.searchString ? self.searchString.UTF8String : NULL);
+    [self showItemTree];
+}
+
+// Shows the tree in self.medialibItemTree
+- (void)showItemTree {
+#ifndef __APPLE__
+    // These belong to the tree which is replaced (and freed) now
+    self.storedSelectedItems = nil;
+#endif
     self.medialibRootItem = [[MediaLibraryItem alloc] initWithItem:self.medialibItemTree];
 
     self.topLevelItems = @[
@@ -282,15 +310,121 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     });
 }
 
+#ifndef __APPLE__
+// Builds the tree of the media library off the main thread (a search in 35,000 tracks and the grouping of the
+// results take 100-250 ms, which is a visible stall of the UI for every key typed into the search field).
+// The keys typed while a tree is being built are coalesced: only the last search string is built afterwards.
+- (void)requestTreeBuild {
+    if (self.treeBuildRunning) {
+        self.treeBuildPending = YES;
+        return;
+    }
+    self.treeBuildRunning = YES;
+    self.treeBuildPending = NO;
+
+    if (self.medialibRootItem != nil && self.hasChangedSelection) {
+        self.hasChangedSelection = NO;
+        [self saveSelectionStateWithItem:self.medialibRootItem];
+    }
+
+    scriptableItem_t *preset = [self currentPreset];
+    // The preset is read by the builder thread: give it its own copy
+    scriptableItem_t *presetCopy = preset != NULL ? scriptableItemClone (preset) : NULL;
+    NSString *search = self.searchString;
+    NSUInteger generation = self.treeGeneration;
+    DB_mediasource_t *plugin = self.medialibPlugin;
+    ddb_mediasource_source_t *source = self.medialibSource;
+
+    weakify(self);
+    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        ddb_medialib_item_t *tree = plugin->create_item_tree (source, presetCopy, search ? search.UTF8String : NULL);
+        if (presetCopy != NULL) {
+            scriptableItemFree (presetCopy);
+        }
+        dispatch_async (dispatch_get_main_queue (), ^{
+            strongify(self);
+            if (self == nil || self.medialibPlugin == NULL) {
+                return;
+            }
+            self.treeBuildRunning = NO;
+            if (self.treeBuildPending || generation != self.treeGeneration) {
+                // Stale: another search string is waiting, or the tree was loaded in another way meanwhile
+                [self freeItemTreeInBackground:tree];
+                if (self.treeBuildPending) {
+                    [self requestTreeBuild];
+                }
+                return;
+            }
+            ddb_medialib_item_t *oldTree = self.medialibItemTree;
+            self.medialibItemTree = tree;
+            [self showItemTree];
+            [self freeItemTreeInBackground:oldTree];
+            [self.outlineView expandItem:self.medialibRootItem expandChildren:search != nil];
+        });
+    });
+}
+
+- (void)freeItemTreeInBackground:(ddb_medialib_item_t *)tree {
+    if (tree == NULL) {
+        return;
+    }
+    DB_mediasource_t *plugin = self.medialibPlugin;
+    ddb_mediasource_source_t *source = self.medialibSource;
+    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_BACKGROUND, 0), ^{
+        plugin->free_item_tree (source, tree);
+    });
+}
+#endif
+
 - (void)applyStoredState {
+#ifndef __APPLE__
+    self.storedSelectedItems = [NSMutableArray new];
+#endif
     NSMutableIndexSet *selectedRowIndexes = [NSMutableIndexSet new];
     [self.outlineView beginUpdates];
     [self restoreSelectedExpandedStateForItem:self.medialibRootItem selectedRows:selectedRowIndexes];
+#ifndef __APPLE__
+    // Restoring the stored selection is not a change which has to be stored again
+    BOOL hadChangedSelection = self.hasChangedSelection;
+#endif
     [self.outlineView selectRowIndexes:selectedRowIndexes byExtendingSelection:NO];
     [self.outlineView endUpdates];
+#ifndef __APPLE__
+    self.hasChangedSelection = hadChangedSelection;
+#endif
 }
 
 - (void)saveSelectionStateWithItem:(MediaLibraryItem *)item {
+#ifndef __APPLE__
+    // The expanded state of the items is stored when they are expanded and collapsed (outlineViewItemDid...),
+    // and only a few items are selected: no need to visit all the items of a tree with 40,000 of them.
+    // storedSelectedItems has the items of the current tree which the plugin has as selected.
+    MediaLibraryItem *root = item;
+    if (root.medialibItem == NULL) {
+        return;
+    }
+    NSMutableArray<MediaLibraryItem *> *selectedNow = [NSMutableArray new];
+    NSMutableSet<MediaLibraryItem *> *selectedNowSet = [NSMutableSet new];
+    [self.outlineView.selectedRowIndexes enumerateIndexesUsingBlock:^(NSUInteger row, BOOL *stop) {
+        id it = [self.outlineView itemAtRow:row];
+        if ([it isKindOfClass:MediaLibraryItem.class] && ((MediaLibraryItem *)it).medialibItem != NULL) {
+            [selectedNow addObject:it];
+            [selectedNowSet addObject:it];
+        }
+    }];
+    for (MediaLibraryItem *old in self.storedSelectedItems) {
+        if (![selectedNowSet containsObject:old]) {
+            self.medialibPlugin->set_tree_item_selected (self.medialibSource, old.medialibItem, 0);
+        }
+    }
+    for (MediaLibraryItem *it in selectedNow) {
+        if (!self.medialibPlugin->is_tree_item_selected (self.medialibSource, it.medialibItem)) {
+            self.medialibPlugin->set_tree_item_selected (self.medialibSource, it.medialibItem, 1);
+        }
+    }
+    self.storedSelectedItems = selectedNow;
+    return;
+#endif
     const ddb_medialib_item_t *medialibItem = item.medialibItem;
     if (medialibItem == NULL) {
         return;
@@ -325,6 +459,9 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
 
     if (selected) {
+#ifndef __APPLE__
+        [self.storedSelectedItems addObject:item];
+#endif
         NSInteger rowIndex = [self.outlineView rowForItem:item];
         if (rowIndex != -1) {
             [selectedRows addIndex:rowIndex];
@@ -505,8 +642,12 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 }
 
 - (void)filterChanged {
+#ifndef __APPLE__
+    [self requestTreeBuild];
+#else
     [self initializeTreeView];
     [self.outlineView expandItem:self.medialibRootItem expandChildren:self.searchString!=nil];
+#endif
 }
 
 - (void)arrayOfPlayableItemsForItem:(MediaLibraryItem *)item outputArray:(out NSMutableArray<MediaLibraryItem *> *)items {
@@ -874,7 +1015,9 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
     MediaLibraryItem *item = (MediaLibraryItem *)object;
 
     const ddb_medialib_item_t *medialibItem = item.medialibItem;
-    if (medialibItem != NULL) {
+    // (the plugin has the state of the item from when the tree was made: restoring the expanded state of
+    // thousands of items does not have to store each of them again)
+    if (medialibItem != NULL && !self.medialibPlugin->is_tree_item_expanded (self.medialibSource, medialibItem)) {
         self.medialibPlugin->set_tree_item_expanded (self.medialibSource, medialibItem, 1);
     }
 }
@@ -888,7 +1031,7 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
     MediaLibraryItem *item = (MediaLibraryItem *)object;
 
     const ddb_medialib_item_t *medialibItem = item.medialibItem;
-    if (medialibItem != NULL) {
+    if (medialibItem != NULL && self.medialibPlugin->is_tree_item_expanded (self.medialibSource, medialibItem)) {
         self.medialibPlugin->set_tree_item_expanded (self.medialibSource, medialibItem, 0);
     }
 }
