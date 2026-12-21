@@ -124,6 +124,9 @@ static int grouptitleheight = 22;
 - (NSDragOperation)draggingEntered:(id <NSDraggingInfo>)sender {
 
     _draggingInView = YES;
+    // show the insertion line at once, not only after the pointer moves
+    _lastDragLocation = [self convertPoint:sender.draggingLocation fromView:nil];
+    self.needsDisplay = YES;
 
     NSUInteger modifiers = (NSEvent.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask);
 
