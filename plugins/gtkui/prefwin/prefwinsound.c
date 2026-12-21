@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include "../gtkui.h"
 #include "../support.h"
+#include "../../../shared/default_plugins.h"
 #include "prefwin.h"
 #include "prefwinsound.h"
 
@@ -107,7 +108,7 @@ on_pref_output_plugin_changed          (GtkComboBox     *combobox,
 
     {
         char outplugname[100];
-        deadbeef->conf_get_str ("output_plugin", "alsa", outplugname, sizeof (outplugname));
+        deadbeef->conf_get_str ("output_plugin", DDB_DEFAULT_OUTPUT_PLUGIN, outplugname, sizeof (outplugname));
         for (int i = 0; out_plugs[i]; i++) {
             if (!strcmp (out_plugs[i]->plugin.id, outplugname)) {
                 prev = out_plugs[i];
@@ -228,7 +229,7 @@ prefwin_init_sound_tab (GtkWidget *_prefwin) {
 
     {
         char outplugname[100];
-        deadbeef->conf_get_str ("output_plugin", "alsa", outplugname, sizeof(outplugname));
+        deadbeef->conf_get_str ("output_plugin", DDB_DEFAULT_OUTPUT_PLUGIN, outplugname, sizeof(outplugname));
         DB_output_t **out_plugs = deadbeef->plug_get_output_list ();
         for (int i = 0; out_plugs[i]; i++) {
             gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combobox), out_plugs[i]->plugin.name);

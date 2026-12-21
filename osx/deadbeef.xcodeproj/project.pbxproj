@@ -21928,6 +21928,7 @@
 					"DOCDIR=\\\"donotuse\\\"",
 					"HAVE_LOG2=1",
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 					"DISABLE_MM_KEY_GRABBER=1",
 					"_DEBUG=1",
@@ -21976,6 +21977,7 @@
 					"DOCDIR=\\\"donotuse\\\"",
 					"HAVE_LOG2=1",
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
@@ -23276,6 +23278,7 @@
 				);
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"XCTEST=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
@@ -23328,6 +23331,7 @@
 				);
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"XCTEST=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
@@ -23594,6 +23598,7 @@
 					"DOCDIR=\\\"donotuse\\\"",
 					"HAVE_LOG2=1",
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 					"DISABLE_MM_KEY_GRABBER=1",
 					"_DEBUG=1",
@@ -23643,6 +23648,7 @@
 					"DOCDIR=\\\"donotuse\\\"",
 					"HAVE_LOG2=1",
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
@@ -24535,6 +24541,7 @@
 					"DOCDIR=\\\"donotuse\\\"",
 					"HAVE_LOG2=1",
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 					"DISABLE_MM_KEY_GRABBER=1",
 					"_DEBUG=1",
@@ -24598,6 +24605,7 @@
 					"DOCDIR=\\\"donotuse\\\"",
 					"HAVE_LOG2=1",
 					"OSX_APPBUNDLE=1",
+					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 					"DDB_ENABLE_SCRIPTABLE=1",
 				);

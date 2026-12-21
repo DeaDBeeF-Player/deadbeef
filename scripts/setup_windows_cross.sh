@@ -32,8 +32,9 @@
 set -euo pipefail
 
 LLVM_MINGW_VERSION="20261202"
-PACKAGES=(libzip dlfcn jansson gtk3 gtk2 mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile opus
-    libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl)
+# gtk3 and gtk2 are only for builds with the GTK UI (-Dgtk3=enabled), which the Windows package doesn't ship
+PACKAGES=(libzip dlfcn jansson gettext-runtime libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg
+    opusfile opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl gtk3 gtk2)
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 dir="${WINDOWS_CROSS_DIR:-$repo/windows-cross}"

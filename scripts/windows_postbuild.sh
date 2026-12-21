@@ -23,23 +23,38 @@ fi
 mkdir -pv "$1/plugins"
 mkdir -pv "$1/pixmaps"
 mkdir -pv "$1/doc"
-mkdir -pv "$1/share/themes"
-mkdir -pv "$1/share/icons"
+# An empty config folder makes the package portable: the player keeps its configuration there, see src/main.c.
+# There is no default configuration: the default plugins are compiled in, see shared/default_plugins.h.
 mkdir -pv "$1/config"
 mkdir -pv "$1/lib"
 mkdir -pv "$1/locale"
 
+# The GTK UI is optional (-Dgtk2, -Dgtk3 of Meson, off in ci_scripts/windows_build.sh): its files are only copied
+# when it was built.
+have_gtk=0
+if compgen -G "$1/plugins/ddb_gui_GTK*.dll" > /dev/null; then
+	have_gtk=1
+fi
+# Plugins of the GTK UI (lyrics_gtk3 and so on) are only built together with it
+if [ $have_gtk = 0 ] && compgen -G "$1/plugins/*_gtk*.dll" > /dev/null; then
+	echo "GTK plugins found without a GTK UI plugin:" "$1"/plugins/*_gtk*.dll
+	exit 1
+fi
+
 # Doc files
 cp -v ChangeLog help.txt COPYING.GPLv2 COPYING.LGPLv2.1 about.txt translators.txt  "$1/doc/"
-
-# gdk_pixbuf libs
-cp -R "$WINDOWS_CROSS_SYSROOT/lib/gdk-pixbuf-2.0" "$1/lib/"
-rm -fv "$1"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.a
 
 # Libraries: collect the DLLs imported by deadbeef, the plugins and the pixbuf loaders, recursively.
 # DLLs are looked up in the sysroot first, then in the toolchain runtime directory
 # (libc++.dll, libunwind.dll). Everything else is expected to be provided by Windows.
-queue=("$1/deadbeef.exe" "$1"/plugins/*.dll "$1"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll)
+queue=("$1/deadbeef.exe" "$1"/plugins/*.dll)
+if [ $have_gtk = 1 ]; then
+	# gdk_pixbuf libs
+	mkdir -pv "$1/share/themes" "$1/share/icons"
+	cp -R "$WINDOWS_CROSS_SYSROOT/lib/gdk-pixbuf-2.0" "$1/lib/"
+	rm -fv "$1"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.a
+	queue+=("$1"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll)
+fi
 if [ -f "$1/libapekitten.dll" ]; then
 	# (CocoaUI, -Dcocoaui_windows=enabled)
 	queue+=("$1/libapekitten.dll")
@@ -69,34 +84,33 @@ cp -v "$WINDOWS_CROSS_SYSROOT"/bin/libssl*.dll "$WINDOWS_CROSS_SYSROOT"/bin/libc
 rm -fv "$1"/plugins/*.dll.a "$1"/*.dll.a
 rm -rf "$1/include"
 
-# gtk2 theme
-mkdir -pv "$1/lib/gtk-2.0/2.10.0/engines"
+if [ $have_gtk = 1 ]; then
+	# gtk2 theme
+	mkdir -pv "$1/lib/gtk-2.0/2.10.0/engines"
 
-cp -R "$WINDOWS_CROSS_SYSROOT/share/themes/MS-Windows" "$1/share/themes/"
-cp -R "$WINDOWS_CROSS_SYSROOT/lib/gtk-2.0/2.10.0/engines/libwimp.dll" "$1/lib/gtk-2.0/2.10.0/engines"
+	cp -R "$WINDOWS_CROSS_SYSROOT/share/themes/MS-Windows" "$1/share/themes/"
+	cp -R "$WINDOWS_CROSS_SYSROOT/lib/gtk-2.0/2.10.0/engines/libwimp.dll" "$1/lib/gtk-2.0/2.10.0/engines"
 
-mkdir -pv "$1/etc/gtk-2.0"
-touch "$1/etc/gtk-2.0/settings.ini"
-echo -e "[Settings]\r\ngtk-theme-name = MS-Windows\n" > "$1/etc/gtk-2.0/settings.ini"
+	mkdir -pv "$1/etc/gtk-2.0"
+	touch "$1/etc/gtk-2.0/settings.ini"
+	echo -e "[Settings]\r\ngtk-theme-name = MS-Windows\n" > "$1/etc/gtk-2.0/settings.ini"
 
-# gtk3 misc
-mkdir -pv "$1/etc/gtk-3.0"
-touch "$1/etc/gtk-3.0/settings.ini"
-echo -e "[Settings]\r\ngtk-theme-name = Windows-10\r\ngtk-icon-theme-name = Windows-10-Icons" > "$1/etc/gtk-3.0/settings.ini"
+	# gtk3 misc
+	mkdir -pv "$1/etc/gtk-3.0"
+	touch "$1/etc/gtk-3.0/settings.ini"
+	echo -e "[Settings]\r\ngtk-theme-name = Windows-10\r\ngtk-icon-theme-name = Windows-10-Icons" > "$1/etc/gtk-3.0/settings.ini"
 
-cp -R "$WINDOWS_CROSS_SYSROOT/share/icons/hicolor" "$1/share/icons/"
-cp -R "$WINDOWS_CROSS_SYSROOT/share/glib-2.0" "$1/share/"
+	cp -R "$WINDOWS_CROSS_SYSROOT/share/icons/hicolor" "$1/share/icons/"
+	cp -R "$WINDOWS_CROSS_SYSROOT/share/glib-2.0" "$1/share/"
 
-# MSYS2 compiles the schemas in a pacman hook, which doesn't run when extracting the packages
-glib-compile-schemas "$1/share/glib-2.0/schemas"
+	# MSYS2 compiles the schemas in a pacman hook, which doesn't run when extracting the packages
+	glib-compile-schemas "$1/share/glib-2.0/schemas"
 
-# Windows-10 theme and icons can be obtained from https://github.com/B00merang-Project/Windows-10 and https://github.com/B00merang-Project/Windows-10-Icons)
-# They are copied by ci_scripts/build.sh
+	# Windows-10 theme and icons can be obtained from https://github.com/B00merang-Project/Windows-10 and https://github.com/B00merang-Project/Windows-10-Icons)
+	# They are copied by ci_scripts/build.sh when the GTK UI is built
 
-# Adwaita is not necessary anymore
-
-echo "output_plugin PortAudio output plugin" > "$1/config/config"
-echo "gui_plugin GTK3" >> "$1/config/config"
+	# Adwaita is not necessary anymore
+fi
 
 # ca-certs
 

@@ -9,6 +9,7 @@
 #import "DdbShared.h"
 #import "GuiPreferencesWindowController.h"
 #include <deadbeef/deadbeef.h>
+#include "../../../shared/default_plugins.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -326,7 +327,7 @@ extern DB_functions_t *deadbeef;
     [self.showMedialibCoversPopupButton selectItemAtIndex:showMedialibCovers];
 
     if (self.guiPluginPopupButton != nil) {
-        NSString *current = conf_get_nsstr ("gui_plugin", "GTK3");
+        NSString *current = conf_get_nsstr ("gui_plugin", DDB_DEFAULT_GUI_PLUGIN);
         NSUInteger index = [self.guiPluginNames indexOfObject:current];
         if (index != NSNotFound) {
             [self.guiPluginPopupButton selectItemAtIndex:index];

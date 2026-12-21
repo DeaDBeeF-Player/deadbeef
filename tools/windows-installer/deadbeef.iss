@@ -61,7 +61,8 @@ Name: association; Description: "Associate with supported audio files"; GroupDes
 
 [Files]
 Source: "{#BuildPath}\*"; DestDir: "{app}"; Excludes: "config"; Flags: recursesubdirs ignoreversion 
-Source: "{#BuildPath}\config\*"; DestDir: "{userappdata}\deadbeef\"; Flags: recursesubdirs onlyifdoesntexist uninsneveruninstall
+; There is no default configuration to install: the build has an empty config folder (which makes the zip portable),
+; and the default plugins are compiled in. The player creates %APPDATA%\deadbeef itself.
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Dirs]

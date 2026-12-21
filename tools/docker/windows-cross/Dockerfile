@@ -22,8 +22,10 @@ RUN name=llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-$(uname -m) \
     && tar xf /tmp/mingw.tar.xz -C $WINDOWS_CROSS_DIR/llvm-mingw --strip-components=1 \
     && rm /tmp/mingw.tar.xz
 
-# The packages of ci_scripts/build.sh, and those of the plugins it leaves out (dbus, libcdio, libcddb)
+# The packages of ci_scripts/build.sh, and those of the plugins it leaves out (dbus, libcdio, libcddb, and gtk3, gtk2 of
+# the GTK UI, which the Windows package doesn't ship but which can still be built with -Dgtk3=enabled)
 COPY msys2_sysroot.py /tmp/
 RUN python3 /tmp/msys2_sysroot.py $WINDOWS_CROSS_DIR/pkgcache $WINDOWS_CROSS_DIR/sysroot \
-    libzip dlfcn jansson gtk3 gtk2 mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile opus \
-    libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl dbus libcdio libcddb zlib
+    libzip dlfcn jansson gettext-runtime libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile \
+    opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl dbus libcdio libcddb zlib \
+    gtk3 gtk2

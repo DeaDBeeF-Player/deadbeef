@@ -9,6 +9,7 @@
 #import "DdbShared.h"
 #import "SoundPreferencesViewController.h"
 #include <deadbeef/deadbeef.h>
+#include "../../../shared/default_plugins.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -256,7 +257,7 @@ ca_enum_callback (const char *s, const char *d, void *userdata) {
     [self.outputPluginsPopupButton removeAllItems];
 
     char curplug[200];
-    deadbeef->conf_get_str ("output_plugin", "coreaudio", curplug, sizeof (curplug));
+    deadbeef->conf_get_str ("output_plugin", DDB_DEFAULT_OUTPUT_PLUGIN, curplug, sizeof (curplug));
     DB_output_t **o = deadbeef->plug_get_output_list ();
     NSUInteger selectedIndex = 0;
     for (NSUInteger index = 0; o[index]; index++) {

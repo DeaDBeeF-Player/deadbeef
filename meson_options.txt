@@ -9,6 +9,10 @@ option('static_deps', type: 'string', value: '',
 option('portable', type: 'combo', choices: ['false', 'true', 'full'], value: 'false',
     description: 'Portable build (needs staticlink); "full" also keeps the configuration in the application folder')
 option('abstract_socket', type: 'boolean', value: false, description: 'Use an abstract UNIX socket for IPC')
+option('default_output_plugin', type: 'string', value: '',
+    description: 'Output plugin id used when none is configured (default: coreaudio on macOS, portaudio on Windows, alsa otherwise)')
+option('default_gui_plugin', type: 'string', value: '',
+    description: 'GUI plugin (name of the ddb_gui_<name> file) used when none is configured (default: cocoaui_windows on Windows, GTK3 otherwise)')
 option('tests', type: 'feature', description: 'Unit tests, built by "meson test" only')
 
 # User interfaces

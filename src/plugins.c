@@ -45,6 +45,7 @@
 #ifdef __MINGW32__
 #include "../shared/windows/utils.h"
 #endif
+#include "../shared/default_plugins.h"
 #include "md5/md5.h"
 #include "messagepump.h"
 #include "threading.h"
@@ -1007,7 +1008,7 @@ load_gui_plugin (const char **plugdirs) {
 #else
 
     char conf_gui_plug[100];
-    conf_get_str ("gui_plugin", "GTK3", conf_gui_plug, sizeof (conf_gui_plug));
+    conf_get_str ("gui_plugin", DDB_DEFAULT_GUI_PLUGIN, conf_gui_plug, sizeof (conf_gui_plug));
     char name[100];
 
     // try to load selected plugin
@@ -1714,11 +1715,7 @@ static DB_output_t *
 _select_output_plugin (void) {
 #ifndef ANDROID
     char outplugname[100];
-#ifdef OSX_APPBUNDLE
-    conf_get_str ("output_plugin", "coreaudio", outplugname, sizeof (outplugname));
-#else
-    conf_get_str ("output_plugin", "alsa", outplugname, sizeof (outplugname));
-#endif
+    conf_get_str ("output_plugin", DDB_DEFAULT_OUTPUT_PLUGIN, outplugname, sizeof (outplugname));
     for (int i = 0; g_output_plugins[i]; i++) {
         DB_output_t *p = g_output_plugins[i];
         if (!strcmp (p->plugin.id, outplugname)

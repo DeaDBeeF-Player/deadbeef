@@ -44,12 +44,21 @@ bash -c '. ci_scripts/windows_cross_env.sh && ci_scripts/windows_build.sh releas
 
 The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `windows_build.sh` turns on
 `-Dcocoaui_windows` (off by default in Meson), which adds `libapekitten.dll` (ApeKitten's Win32 backend) and the CocoaUI
-plugin `plugins/ddb_gui_cocoaui_windows.dll`; it is not complete yet, and GTK3 stays the default UI. To use it, choose
-`cocoaui_windows` as the GUI plugin in the preferences (GUI/Misc) and restart, or quit and run
-`deadbeef.exe --gui cocoaui_windows` (`--gui GTK3` goes back). Its link must not drop unused sections
+plugin `plugins/ddb_gui_cocoaui_windows.dll`, the default UI of Windows. It turns off `-Dgtk2` and `-Dgtk3`, so neither
+gtkui nor the plugins which need it (`lyrics`, `pltbrowser`, `shellexecui`, `converter_gtk3`) are built or shipped
+(the converter plugin itself is). A Windows build with GTK is still possible with `DDB_MESON_ARGS=-Dgtk3=enabled`
+(the GTK packages are in the Docker image and in `scripts/setup_windows_cross.sh`); `--gui GTK3` then selects it.
+CocoaUI has no localization. Its link must not drop unused sections
 (`--no-gc-sections`): the Objective-C classes would go with them.
-`DDB_MESON_ARGS` only applies to a new build folder (`build/windows-<config>`). The process is made per monitor DPI
-aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that, since it would change the GTK UIs.
+`DDB_MESON_ARGS` is applied to a new build folder (`build/windows-<config>`) and to an existing one (`meson configure`).
+The process is made per monitor DPI aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that,
+since it would change the GTK UIs.
+
+The default output and GUI plugins (used when `output_plugin` and `gui_plugin` are not in the configuration) are defined
+by Meson: the options `default_output_plugin` and `default_gui_plugin`, which are empty by default and then depend on
+the platform (`alsa` and `GTK3`; `portaudio` and `cocoaui_windows` on Windows; `coreaudio` on macOS). The Xcode project
+defines `DDB_DEFAULT_OUTPUT_PLUGIN` itself. `shared/default_plugins.h` has the fallbacks. The Windows package has no
+default configuration file, only an empty `config/` folder, which makes the zip portable.
 
 Release packages are static builds: `scripts/static_build_meson.sh [--debug]` (`ARCH=x86_64` cross-builds on aarch64)
 links against the prebuilt libraries in `static-deps/` with `external/apbuild`, and installs into `static/<arch>/`. It

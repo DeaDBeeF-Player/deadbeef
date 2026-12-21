@@ -12,6 +12,7 @@ simple_table = {
     'alac': {},
     'alsa': {'deps': ['alsa']},
     'cdda': {'deps': ['cdda']},
+    'converter': {},
     'dca': {},
     'dsp_src': {'option': 'src', 'deps': ['samplerate']},
     'dumb': {},
@@ -96,8 +97,9 @@ if build['gtkui3']
     gtk_versions += '3'
 endif
 
-# Need a GTK version
-foreach name : ['converter', 'lyrics', 'pltbrowser']
+# Need a GTK version. The converter plugin itself doesn't (CocoaUI uses it too); only converter_gtk* does,
+# see plugins/converter/meson.build
+foreach name : ['lyrics', 'pltbrowser']
     feature = get_option(name).require(have_gtk, error_message: missing.format(name, 'gtk2 or gtk3'))
     build += {name: feature.allowed()}
 endforeach

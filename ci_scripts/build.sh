@@ -85,7 +85,6 @@ case "$BUILD_OS_NAME" in
         # The Windows build is cross-compiled on Linux, using llvm-mingw (clang), MSYS2 packages for the
         # dependencies. The installers are built separately, see ci_scripts/windows_innosetup.sh.
         LLVM_MINGW_VERSION="20261202"
-        DEPS_URL="https://github.com/kuba160/deadbeef-windows-deps.git"
 
         export WINDOWS_CROSS_DIR="$PWD/windows-cross"
         mkdir -p "$WINDOWS_CROSS_DIR"
@@ -108,20 +107,13 @@ case "$BUILD_OS_NAME" in
 
         echo "Extracting MSYS2 packages..."
         python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
-            libzip dlfcn jansson gtk3 gtk2 mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile opus \
-            libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl
+            libzip dlfcn jansson gettext-runtime libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg \
+            opusfile opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl
 
         source ci_scripts/windows_cross_env.sh
 
-        echo "Downloading windows deps..."
-        git clone "$DEPS_URL"
-
         echo "Building for x86_64"
         ci_scripts/windows_build.sh
-        cp -r deadbeef-windows-deps/Windows-10 bin/debug/share/themes/Windows-10
-        cp -r deadbeef-windows-deps/Windows-10 bin/release/share/themes/Windows-10
-        cp -r deadbeef-windows-deps/Windows-10-Icons bin/debug/share/icons/Windows-10-Icons
-        cp -r deadbeef-windows-deps/Windows-10-Icons bin/release/share/icons/Windows-10-Icons
         echo "Making zip packages"
         mv bin/release bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/release
         mv bin/debug bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64_DEBUG.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/debug

@@ -76,6 +76,25 @@ if get_option('portable') != 'false' and not staticlink
     warning('The "portable" option has no effect without "staticlink"')
 endif
 
+#### Default plugins
+# Used when the configuration doesn't name an output or GUI plugin; if the plugin is not available, the core falls back
+# to the first plugin it finds (see shared/default_plugins.h)
+
+default_output_plugin = get_option('default_output_plugin')
+if default_output_plugin == ''
+    if is_windows
+        default_output_plugin = 'portaudio'
+    elif host_machine.system() == 'darwin'
+        default_output_plugin = 'coreaudio'
+    else
+        default_output_plugin = 'alsa'
+    endif
+endif
+default_gui_plugin = get_option('default_gui_plugin')
+if default_gui_plugin == ''
+    default_gui_plugin = is_windows ? 'cocoaui_windows' : 'GTK3'
+endif
+
 #### Installation folders
 # Relative ones are for install_dir:, the absolute ones are compiled into the binaries
 
@@ -161,6 +180,8 @@ common_args = [
     '-DDDB_WARN_DEPRECATED=1',
     # Meson builds for Linux and Windows, which have no Metal: the visualizations are drawn in software
     '-DDISABLE_METAL=1',
+    '-DDDB_DEFAULT_OUTPUT_PLUGIN="@0@"'.format(default_output_plugin),
+    '-DDDB_DEFAULT_GUI_PLUGIN="@0@"'.format(default_gui_plugin),
 ]
 if portable
     common_args += ['-DPREFIX=donotuse', '-DLIBDIR=donotuse', '-DDOCDIR=donotuse']
@@ -267,6 +288,8 @@ summary({
     'static linking': staticlink,
     'portable': get_option('portable'),
     'localization': nls,
+    'default output plugin': default_output_plugin,
+    'default GUI plugin': default_gui_plugin,
     'abstract socket': get_option('abstract_socket'),
     'unit tests': have_tests,
 }, section: 'Configuration', bool_yn: true)

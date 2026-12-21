@@ -25,6 +25,7 @@
 #include <string.h>
 #include "../gtkui.h"
 #include "../support.h"
+#include "../../../shared/default_plugins.h"
 #include "prefwin.h"
 #include "prefwinmisc.h"
 #include "../langnames.h"
@@ -137,7 +138,7 @@ prefwin_init_gui_misc_tab (GtkWidget *_prefwin) {
 
     {
         char gui_plugin[100];
-        deadbeef->conf_get_str ("gui_plugin", "GTK3", gui_plugin, sizeof (gui_plugin));
+        deadbeef->conf_get_str ("gui_plugin", DDB_DEFAULT_GUI_PLUGIN, gui_plugin, sizeof (gui_plugin));
         // fill gui plugin list
         GtkComboBox *combobox = GTK_COMBO_BOX (lookup_widget (w, "gui_plugin"));
         const char **names = deadbeef->plug_get_gui_names ();
