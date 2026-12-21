@@ -77,7 +77,7 @@ EOF
 # statically
 cp -a "$STATIC_DEPS" "$BUILD/static-deps"
 rm -f "$BUILD"/static-deps/lib/libstdc* "$BUILD"/static-deps/lib/*-linux-gnu/libstdc*
-for name in libcddb sndfile faad opencore libz libzip libav libopus dbus expat libmad libmpg123 wavpack samplerate; do
+for name in libcddb sndfile faad libz libzip libav libopus dbus expat libmad libmpg123 wavpack samplerate; do
     find "$BUILD/static-deps/lib" ! -type d -name "*$name*so*" -delete
 done
 

@@ -48,7 +48,7 @@ dep_table = {
     'ffmpeg': {'pkg': ['libavformat|>=52.0.0', 'libavcodec|>=51.0.0', 'libavutil'],
         'libs': ['avformat', 'avcodec', 'avutil'],
         # No pthread here: Meson puts the libraries in a --start-group, in which it would become a NEEDED entry.
-        'static_libs': ['avformat', 'avcodec', 'avutil', 'z', 'opencore-amrnb', 'opencore-amrwb', 'opus', 'm'],
+        'static_libs': ['avformat', 'avcodec', 'avutil', 'z', 'm'],
         'headers': ['libavformat/avformat.h', 'libavcodec/avcodec.h']},
     'flac': {'libs': ['FLAC'], 'static_libs': ['FLAC', 'm'], 'headers': ['FLAC/stream_decoder.h']},
     'mad': {'libs': ['mad'], 'headers': ['mad.h']},
