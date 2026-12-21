@@ -27,7 +27,6 @@ mkdir -pv "$1/doc"
 # There is no default configuration: the default plugins are compiled in, see shared/default_plugins.h.
 mkdir -pv "$1/config"
 mkdir -pv "$1/lib"
-mkdir -pv "$1/locale"
 
 # The GTK UI is optional (-Dgtk2, -Dgtk3 of Meson, off in ci_scripts/windows_build.sh): its files are only copied
 # when it was built.

@@ -26,6 +26,6 @@ RUN name=llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-$(uname -m) \
 # the GTK UI, which the Windows package doesn't ship but which can still be built with -Dgtk3=enabled)
 COPY msys2_sysroot.py /tmp/
 RUN python3 /tmp/msys2_sysroot.py $WINDOWS_CROSS_DIR/pkgcache $WINDOWS_CROSS_DIR/sysroot \
-    libzip dlfcn jansson gettext-runtime libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile \
+    libzip dlfcn jansson libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile \
     opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl dbus libcdio libcddb zlib \
     gtk3 gtk2

@@ -48,7 +48,8 @@ plugin `plugins/ddb_gui_cocoaui_windows.dll`, the default UI of Windows. It turn
 gtkui nor the plugins which need it (`lyrics`, `pltbrowser`, `shellexecui`, `converter_gtk3`) are built or shipped
 (the converter plugin itself is). A Windows build with GTK is still possible with `DDB_MESON_ARGS=-Dgtk3=enabled`
 (the GTK packages are in the Docker image and in `scripts/setup_windows_cross.sh`); `--gui GTK3` then selects it.
-CocoaUI has no localization. Its link must not drop unused sections
+CocoaUI has no localization, so it also passes `-Dnls=false`: no libintl, no `.mo` files and no `locale/` folder (a GTK
+build needs `-Dnls=true` in `DDB_MESON_ARGS`). Its link must not drop unused sections
 (`--no-gc-sections`): the Objective-C classes would go with them.
 `DDB_MESON_ARGS` is applied to a new build folder (`build/windows-<config>`) and to an existing one (`meson configure`).
 The process is made per monitor DPI aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that,
