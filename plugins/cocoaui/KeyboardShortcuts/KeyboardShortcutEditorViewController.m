@@ -65,16 +65,23 @@
     outlineView.delegate = self;
 
     NSTableColumn *col1 = [[NSTableColumn alloc] initWithIdentifier:@"TextCell1"];
-    col1.width = 375;
-    col1.minWidth = 375;
+#ifdef __APPLE__
+    const CGFloat shortcutColumnWidth = 80;
+#else
+    // The shortcut is written out ("Ctrl+Shift+Alt+K", bold when changed) and not with symbols: it needs more room.
+    // The width of the table stays the same, the first column gives it.
+    const CGFloat shortcutColumnWidth = 130;
+#endif
+    col1.width = 455 - shortcutColumnWidth;
+    col1.minWidth = 455 - shortcutColumnWidth;
     col1.maxWidth = 1000;
     col1.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
     [outlineView addTableColumn:col1];
     outlineView.outlineTableColumn = col1;
 
     NSTableColumn *col2 = [[NSTableColumn alloc] initWithIdentifier:@"TextCell2"];
-    col2.width = 80;
-    col2.minWidth = 80;
+    col2.width = shortcutColumnWidth;
+    col2.minWidth = shortcutColumnWidth;
     col2.maxWidth = 1000;
     col2.resizingMask = NSTableColumnUserResizingMask;
     [outlineView addTableColumn:col2];
