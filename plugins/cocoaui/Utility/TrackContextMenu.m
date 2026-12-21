@@ -9,6 +9,7 @@
 #include <sys/stat.h>
 #include <deadbeef/deadbeef.h>
 #include "deletefromdisk.h"
+#include "fileuri.h"
 #include "rg_scanner.h"
 #include "artwork.h"
 #import "ConverterWindowController.h"
@@ -455,39 +456,45 @@ static void _warningMessageForCtx (ddbDeleteFromDiskController_t ctl, ddb_action
     [menu deleteFromDiskWarningMessage:ctl ctx:ctx trackCount:trackcount callback:callback];
 }
 
+// Moves the file to the trash and waits for the result of the move. The move is started on a global queue, because the
+// completion handler is delivered on the main queue when recycleURLs: is called from the main thread, which waits here.
+static int
+_moveToTrash (void *ctx, const char *path) {
+    NSURL *url = [NSURL fileURLWithPath:@(path)];
+    __block BOOL ok = NO;
+    dispatch_semaphore_t done = dispatch_semaphore_create (0);
+    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        [NSWorkspace.sharedWorkspace recycleURLs:@[url] completionHandler:^(NSDictionary<NSURL *, NSURL *> *newURLs, NSError *error) {
+            ok = (error == nil && newURLs[url] != nil);
+            dispatch_semaphore_signal (done);
+        }];
+    });
+    dispatch_semaphore_wait (done, DISPATCH_TIME_FOREVER);
+    return ok ? 1 : 0;
+}
+
+static int
+_unlinkFile (void *ctx, const char *path) {
+    return unlink (path);
+}
+
+static int
+_fileExists (void *ctx, const char *path) {
+    struct stat buf;
+    memset (&buf, 0, sizeof (buf));
+    return stat (path, &buf) == 0;
+}
+
 static int
 _deleteFile (ddbDeleteFromDiskController_t ctl, const char *uri) {
-    NSString *str = @(uri);
-
-    NSURL *url;
-
-    if (uri[0] == '/') {
-        url = [NSURL fileURLWithPath:str];
-    }
-    else if (!strncmp(uri, "file://", 7)) {
-        url = [NSURL URLWithString:str];
-    }
-
-    if (!url) {
-        return -1;
-    }
-    if (deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1)) {
-        [NSWorkspace.sharedWorkspace recycleURLs:@[url] completionHandler:nil];
-    } else {
-        (void)unlink (uri);
-
-        // check if file still exists
-        struct stat buf;
-        memset (&buf, 0, sizeof (buf));
-        int stat_res = stat (uri, &buf);
-
-        if (stat_res == 0) {
-            //            trace ("Failed to delete file: %s\n", uri);
-            return 0;
-        }
-    }
-
-    return 1;
+    // 1: the file is gone, the track may leave the playlists; 0: it must stay
+    ddb_file_ops_t ops = {
+        .ctx = NULL,
+        .move_to_trash = _moveToTrash,
+        .unlink_file = _unlinkFile,
+        .file_exists = _fileExists,
+    };
+    return ddb_delete_file_uri (uri, deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1), &ops);
 }
 
 static void
@@ -601,8 +608,8 @@ _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
     [self forEachTrack:^(DB_playItem_t *it) {
         if (deadbeef->pl_is_selected (it)) {
             const char *uri = deadbeef->pl_find_meta (it, ":URI");
-            NSString *str = @(uri);
-            NSURL *url = uri[0] == '/' ? [NSURL fileURLWithPath:str] : [NSURL URLWithString:str];
+            const char *path = ddb_file_uri_path (uri);
+            NSURL *url = path ? [NSURL fileURLWithPath:@(path)] : nil;
             if (url) {
                 [urls addObject:url];
             }
