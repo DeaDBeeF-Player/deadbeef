@@ -28,6 +28,7 @@
 #include <deadbeef/common.h>
 #include <deadbeef/deadbeef.h>
 #include "../../plugins/artwork/artwork.h"
+#import <objc/runtime.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "AppDelegate.h"
 #import "DdbTitleFormattingHelpButton.h"
@@ -1932,7 +1933,7 @@ _add_credits_options (NSMutableDictionary *options) {
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
-    if (menuItem.action == @selector(openShellExecSettings:)) {
+    if (sel_isEqual (menuItem.action, @selector(openShellExecSettings:))) {
         return ShellExecWindowController.isAvailable;
     }
     return [self respondsToSelector:menuItem.action];
