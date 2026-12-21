@@ -50,6 +50,7 @@
 #import "NSMenu+ActionItems.h"
 #import "RelocateWindowController.h"
 #import "ReplayGainScannerController.h"
+#import "ShellExecWindowController.h"
 #include "relocate.h"
 #import "TrackPropertiesManager.h"
 #import "streamer.h"
@@ -159,6 +160,7 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) PreferencesWindowController *prefWindow;
 @property (nonatomic) SearchWindowController *searchWindow;
 @property (nonatomic) LogWindowController *logWindow;
+@property (nonatomic) ShellExecWindowController *shellExecWindow;
 @property (nonatomic) HelpWindowController *helpWindow;
 @property (nonatomic) EqualizerWindowController *equalizerWindow;
 
@@ -314,6 +316,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (appMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
     addMenuItem (appMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
     addMenuItem (appMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
+    addMenuItem (appMenu, @"Custom Shell Commands…", @selector(openShellExecSettings:), self, @"", 0);
     // Services, hiding the application and the other applications is a macOS concept
     [appMenu addItem:NSMenuItem.separatorItem];
     NSMenu *servicesMenu = addSubmenu (appMenu, @"Services");
@@ -401,6 +404,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     addMenuItem (editMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
     addMenuItem (editMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
     addMenuItem (editMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
+    addMenuItem (editMenu, @"Custom Shell Commands…", @selector(openShellExecSettings:), self, @"", 0);
 #endif
 #ifdef __APPLE__
     // Spelling, substitutions, transformations and speech are services of macOS text views
@@ -1408,6 +1412,12 @@ main_cleanup_and_quit (void);
     else if (_id == DB_EV_OUTPUTCHANGED) {
         [self performSelectorOnMainThread:@selector(outputDeviceChanged) withObject:nil waitUntilDone:NO];
     }
+    else if (_id == DB_EV_ACTIONSCHANGED) {
+        dispatch_async (dispatch_get_main_queue (), ^{
+            [self.mainMenu removePluginActionItems];
+            [self.mainMenu addPluginActionItemsForSelectedTrack:NULL selectedCount:0 actionContext:DDB_ACTION_CTX_MAIN];
+        });
+    }
     else if (_id == DB_EV_TERMINATE) {
         [NSNotificationCenter.defaultCenter postNotificationName:@"ApplicationWillQuit" object:nil];
     }
@@ -1909,6 +1919,23 @@ _add_credits_options (NSMutableDictionary *options) {
     }
     [_prefWindow switchToTab:@"Hotkeys"];
     [_prefWindow showWindow:self];
+}
+
+- (IBAction)openShellExecSettings:(id)sender {
+    if (!ShellExecWindowController.isAvailable) {
+        return;
+    }
+    if (!_shellExecWindow) {
+        _shellExecWindow = [ShellExecWindowController new];
+    }
+    [_shellExecWindow showWindow:self];
+}
+
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
+    if (menuItem.action == @selector(openShellExecSettings:)) {
+        return ShellExecWindowController.isAvailable;
+    }
+    return [self respondsToSelector:menuItem.action];
 }
 
 - (NSMenu *)applicationDockMenu:(NSApplication *)sender {

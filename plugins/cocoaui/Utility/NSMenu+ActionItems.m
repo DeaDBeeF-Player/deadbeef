@@ -14,11 +14,31 @@
 
 extern DB_functions_t *deadbeef;
 
+// The represented object of the separators added after the actions of the main menu, to remove them with the actions
+static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
+
 @implementation NSMenu (ActionItems)
 
 - (void)pluginAction:(PluginActionMenuItem *)sender {
     sender.pluginAction->callback2 (sender.pluginAction, sender.pluginActionContext);
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+}
+
+- (void)removePluginActionItems {
+    for (NSMenuItem *item in self.itemArray) {
+        [item.submenu removePluginActionItems];
+        if (item.separatorItem && [item.representedObject isEqual:kPluginActionSeparatorMarker]) {
+            [self removeItem:item];
+            continue;
+        }
+        if (![item isKindOfClass:PluginActionMenuItem.class]) {
+            continue;
+        }
+        // Items of actions, and the submenus created for them, which are empty now
+        if (item.submenu == nil || item.submenu.numberOfItems == 0) {
+            [self removeItem:item];
+        }
+    }
 }
 
 - (BOOL)addPluginActionItemsForSelectedTrack:(ddb_playItem_t *)selected selectedCount:(int)selectedCount actionContext:(ddb_action_context_t)actionContext {
@@ -132,7 +152,8 @@ extern DB_functions_t *deadbeef;
 
                 // create
                 if (!newMenu) {
-                    NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@(name) action:@selector(pluginAction:) keyEquivalent:@""];
+                    // A PluginActionMenuItem without an action, to find the submenus created here later
+                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:@(name) action:@selector(pluginAction:) keyEquivalent:@""];
                     newMenu = [NSMenu new];
                     item.submenu = newMenu;
                     [lastMenu addItem:item];
@@ -171,11 +192,34 @@ extern DB_functions_t *deadbeef;
             actionitem.pluginActionContext = actionContext;
 
             if (lastMenu != nil) {
-                if (actionContext == DDB_ACTION_CTX_MAIN && [lastMenu.title isEqualToString:@"File"]) {
-                    [lastMenu insertItem:actionitem atIndex:5];
+                // In the main menu, items go after a known item of the File and Edit menus, and not at a fixed index:
+                // the menus are built in code, and differ between platforms
+                NSString *anchorTitle = nil;
+                if (actionContext == DDB_ACTION_CTX_MAIN) {
+                    if ([lastMenu.title isEqualToString:@"File"]) {
+                        anchorTitle = @"Relocate…";
+                    }
+                    else if ([lastMenu.title isEqualToString:@"Edit"]) {
+                        anchorTitle = @"Find";
+                    }
                 }
-                else if (actionContext == DDB_ACTION_CTX_MAIN && [lastMenu.title isEqualToString:@"Edit"]) {
-                    [lastMenu insertItem:actionitem atIndex:7];
+                NSInteger anchorIndex = anchorTitle ? [lastMenu indexOfItemWithTitle:anchorTitle] : -1;
+                if (anchorIndex >= 0) {
+                    // After the items added before, to keep the order of the actions
+                    NSInteger index = anchorIndex + 1;
+                    BOOL isFirst = YES;
+                    while (index < lastMenu.numberOfItems
+                           && [[lastMenu itemAtIndex:index] isKindOfClass:PluginActionMenuItem.class]) {
+                        index++;
+                        isFirst = NO;
+                    }
+                    // Separate the block of actions from the items after it, unless there is a separator already
+                    if (isFirst && (index >= lastMenu.numberOfItems || !([lastMenu itemAtIndex:index].separatorItem))) {
+                        NSMenuItem *separator = NSMenuItem.separatorItem;
+                        separator.representedObject = kPluginActionSeparatorMarker;
+                        [lastMenu insertItem:separator atIndex:index];
+                    }
+                    [lastMenu insertItem:actionitem atIndex:index];
                 }
                 else {
                     [lastMenu addItem:actionitem];

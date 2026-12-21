@@ -1689,28 +1689,6 @@
 		2D92D4E02F2D000400AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92D4E02F2D000500AAAAAA /* vectorscope.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000100AAAAAA /* vectorscope.c */; };
 		2D92D4E02F2D000600AAAAAA /* VectorscopeTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */; };
-		2DF15E000000000000000101 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
-		2DF15E000000000000000201 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
-		2DF15E000000000000000301 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
-		2DF15E000000000000000501 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
-		2DF15E000000000000000511 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
-		2DF15E000000000000000521 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
-		2DF15E000000000000000531 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
-		2DF15E000000000000000551 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
-		2DF15E000000000000000103 /* VisRenderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000003 /* VisRenderTests.cpp */; };
-		2DF15E000000000000000111 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
-		2DF15E000000000000000211 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
-		2DF15E000000000000000311 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
-		2DF15E000000000000000403 /* SoftwareView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000402 /* SoftwareView.m */; };
-		2DF15E000000000000000151 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
-		2DF15E000000000000000251 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
-		2DF15E000000000000000351 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
-		2DF15E000000000000000121 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
-		2DF15E000000000000000221 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
-		2DF15E000000000000000321 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
-		2DF15E000000000000000131 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
-		2DF15E000000000000000231 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
-		2DF15E000000000000000331 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
 		2D92D4F02F2E000500AAAAAA /* VectorscopeRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */; };
 		2D92D4F02F2E001500AAAAAA /* VectorscopeSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E001100AAAAAA /* VectorscopeSettings.m */; };
 		2D92D4F02F2E002500AAAAAA /* VectorscopeOverlayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D4F02F2E002100AAAAAA /* VectorscopeOverlayView.m */; };
@@ -2140,6 +2118,7 @@
 		2DB1641B24FAB13400034E11 /* MediaLibraryManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DB1641924FAB13400034E11 /* MediaLibraryManager.m */; };
 		2DB2F73F240466AF00F7C000 /* PluginsPreferencesViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DB2F73D240466AF00F7C000 /* PluginsPreferencesViewController.h */; };
 		2DB2F740240466AF00F7C000 /* PluginsPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DB2F73E240466AF00F7C000 /* PluginsPreferencesViewController.m */; };
+		2DB38EE530D9BEFB002F0EE3 /* shellexec.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DA04E8123B6A4320070AC01 /* shellexec.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DB4E0692AE18ECA00028624 /* medialibfilesystem_mac.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DB4E0682AE18ECA00028624 /* medialibfilesystem_mac.m */; };
 		2DB520E62AA8FADB00B6250A /* scriptable.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EE8226E38AF00BAAE84 /* scriptable.c */; };
 		2DB520E72AA8FF0800B6250A /* scriptable_tfquery.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D20924D2A9A077800CDBB2B /* scriptable_tfquery.c */; };
@@ -2702,6 +2681,28 @@
 		2DEE303529BC8F1000A293AD /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DEE303429BC8F1000A293AD /* Quartz.framework */; };
 		2DEF494419C4DB4100B718C1 /* PlaylistView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DEF494219C4DB4100B718C1 /* PlaylistView.h */; };
 		2DEF494519C4DB4100B718C1 /* PlaylistView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DEF494319C4DB4100B718C1 /* PlaylistView.m */; };
+		2DF15E000000000000000101 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000103 /* VisRenderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000003 /* VisRenderTests.cpp */; };
+		2DF15E000000000000000111 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
+		2DF15E000000000000000121 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
+		2DF15E000000000000000131 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
+		2DF15E000000000000000151 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
+		2DF15E000000000000000201 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000211 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
+		2DF15E000000000000000221 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
+		2DF15E000000000000000231 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
+		2DF15E000000000000000251 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
+		2DF15E000000000000000301 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000311 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
+		2DF15E000000000000000321 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
+		2DF15E000000000000000331 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
+		2DF15E000000000000000351 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
+		2DF15E000000000000000403 /* SoftwareView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000402 /* SoftwareView.m */; };
+		2DF15E000000000000000501 /* visrender.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000001 /* visrender.c */; };
+		2DF15E000000000000000511 /* scope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000011 /* scope_render.c */; };
+		2DF15E000000000000000521 /* spectrum_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000021 /* spectrum_render.c */; };
+		2DF15E000000000000000531 /* vectorscope_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000031 /* vectorscope_render.c */; };
+		2DF15E000000000000000551 /* spectrogram_render.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DF15E000000000000000051 /* spectrogram_render.c */; };
 		2DF16CB61DCB62FD007D7F05 /* supereq.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DF16CB01DCB62D9007D7F05 /* supereq.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DF16CBC1DCB6335007D7F05 /* Equ.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DF16CB71DCB6335007D7F05 /* Equ.cpp */; };
 		2DF16CBD1DCB6335007D7F05 /* Equ.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DF16CB81DCB6335007D7F05 /* Equ.h */; };
@@ -2756,6 +2757,8 @@
 		2DFF261530960002004C03E7 /* relocatedlg.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF261330960002004C03E7 /* relocatedlg.h */; };
 		2DFF261630960002004C03E7 /* relocate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260030960001004C03E7 /* relocate.c */; };
 		2DFF261730960002004C03E7 /* relocate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260030960001004C03E7 /* relocate.c */; };
+		2DFF270330960001004C03E7 /* ShellExecWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF270130960001004C03E7 /* ShellExecWindowController.h */; };
+		2DFF270430960001004C03E7 /* ShellExecWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF270230960001004C03E7 /* ShellExecWindowController.m */; };
 		4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */; };
 		4D1B3E7E18379829003E6066 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		4D1B4A8F1837EC49003E6066 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F831837EC44003E6066 /* main.c */; };
@@ -3939,6 +3942,13 @@
 			remoteGlobalIDString = 2D3A4BB31D631530002C7098;
 			remoteInfo = medialib;
 		};
+		2DB38EE030D9BEEE002F0EE3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2DA04E8023B6A4320070AC01;
+			remoteInfo = shellexec;
+		};
 		2DB96AA619ABB51300E318A8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -4657,6 +4667,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				2DB38EE530D9BEFB002F0EE3 /* shellexec.dylib in Copy Plugins */,
 				2D9B2A6A2B17D70F006F058D /* wildmidi.dylib in Copy Plugins */,
 				2D8DDA6729571BEA0015D3B5 /* libsidplayfp.dylib in Copy Plugins */,
 				2DC6C8AA29570D0900A63CEB /* sid.dylib in Copy Plugins */,
@@ -6330,19 +6341,6 @@
 		2D92D4E02F2D000100AAAAAA /* vectorscope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope.c; sourceTree = "<group>"; };
 		2D92D4E02F2D000200AAAAAA /* vectorscope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vectorscope.h; sourceTree = "<group>"; };
 		2D92D4E02F2D000700AAAAAA /* VectorscopeTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VectorscopeTests.cpp; sourceTree = "<group>"; };
-		2DF15E000000000000000001 /* visrender.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = visrender.c; sourceTree = "<group>"; };
-		2DF15E000000000000000002 /* visrender.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = visrender.h; sourceTree = "<group>"; };
-		2DF15E000000000000000003 /* VisRenderTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VisRenderTests.cpp; sourceTree = "<group>"; };
-		2DF15E000000000000000011 /* scope_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = scope_render.c; sourceTree = "<group>"; };
-		2DF15E000000000000000012 /* scope_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = scope_render.h; sourceTree = "<group>"; };
-		2DF15E000000000000000401 /* SoftwareView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SoftwareView.h; sourceTree = "<group>"; };
-		2DF15E000000000000000051 /* spectrogram_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrogram_render.c; sourceTree = "<group>"; };
-		2DF15E000000000000000052 /* spectrogram_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrogram_render.h; sourceTree = "<group>"; };
-		2DF15E000000000000000021 /* spectrum_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrum_render.c; sourceTree = "<group>"; };
-		2DF15E000000000000000022 /* spectrum_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrum_render.h; sourceTree = "<group>"; };
-		2DF15E000000000000000031 /* vectorscope_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope_render.c; sourceTree = "<group>"; };
-		2DF15E000000000000000032 /* vectorscope_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vectorscope_render.h; sourceTree = "<group>"; };
-		2DF15E000000000000000402 /* SoftwareView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SoftwareView.m; sourceTree = "<group>"; };
 		2D92D4F02F2E000100AAAAAA /* VectorscopeRenderer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeRenderer.h; sourceTree = "<group>"; };
 		2D92D4F02F2E000200AAAAAA /* VectorscopeRenderer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VectorscopeRenderer.m; sourceTree = "<group>"; };
 		2D92D4F02F2E000300AAAAAA /* VectorscopeShaderTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VectorscopeShaderTypes.h; sourceTree = "<group>"; };
@@ -7196,6 +7194,19 @@
 		2DEE303429BC8F1000A293AD /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
 		2DEF494219C4DB4100B718C1 /* PlaylistView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PlaylistView.h; sourceTree = "<group>"; };
 		2DEF494319C4DB4100B718C1 /* PlaylistView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PlaylistView.m; sourceTree = "<group>"; };
+		2DF15E000000000000000001 /* visrender.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = visrender.c; sourceTree = "<group>"; };
+		2DF15E000000000000000002 /* visrender.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = visrender.h; sourceTree = "<group>"; };
+		2DF15E000000000000000003 /* VisRenderTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VisRenderTests.cpp; sourceTree = "<group>"; };
+		2DF15E000000000000000011 /* scope_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = scope_render.c; sourceTree = "<group>"; };
+		2DF15E000000000000000012 /* scope_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = scope_render.h; sourceTree = "<group>"; };
+		2DF15E000000000000000021 /* spectrum_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrum_render.c; sourceTree = "<group>"; };
+		2DF15E000000000000000022 /* spectrum_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrum_render.h; sourceTree = "<group>"; };
+		2DF15E000000000000000031 /* vectorscope_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vectorscope_render.c; sourceTree = "<group>"; };
+		2DF15E000000000000000032 /* vectorscope_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = vectorscope_render.h; sourceTree = "<group>"; };
+		2DF15E000000000000000051 /* spectrogram_render.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = spectrogram_render.c; sourceTree = "<group>"; };
+		2DF15E000000000000000052 /* spectrogram_render.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spectrogram_render.h; sourceTree = "<group>"; };
+		2DF15E000000000000000401 /* SoftwareView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SoftwareView.h; sourceTree = "<group>"; };
+		2DF15E000000000000000402 /* SoftwareView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SoftwareView.m; sourceTree = "<group>"; };
 		2DF16CB01DCB62D9007D7F05 /* supereq.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = supereq.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DF16CB71DCB6335007D7F05 /* Equ.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Equ.cpp; sourceTree = "<group>"; };
 		2DF16CB81DCB6335007D7F05 /* Equ.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Equ.h; sourceTree = "<group>"; };
@@ -7238,6 +7249,8 @@
 		2DFF260830960001004C03E7 /* relocate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = relocate.h; sourceTree = "<group>"; };
 		2DFF261030960002004C03E7 /* relocatedlg.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = relocatedlg.c; sourceTree = "<group>"; };
 		2DFF261330960002004C03E7 /* relocatedlg.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = relocatedlg.h; sourceTree = "<group>"; };
+		2DFF270130960001004C03E7 /* ShellExecWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShellExecWindowController.h; sourceTree = "<group>"; };
+		2DFF270230960001004C03E7 /* ShellExecWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShellExecWindowController.m; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -11043,23 +11056,6 @@
 			path = vectorscope;
 			sourceTree = "<group>";
 		};
-		2DF15E000000000000000000 /* visrender */ = {
-			isa = PBXGroup;
-			children = (
-				2DF15E000000000000000011 /* scope_render.c */,
-				2DF15E000000000000000012 /* scope_render.h */,
-				2DF15E000000000000000051 /* spectrogram_render.c */,
-				2DF15E000000000000000052 /* spectrogram_render.h */,
-				2DF15E000000000000000021 /* spectrum_render.c */,
-				2DF15E000000000000000022 /* spectrum_render.h */,
-				2DF15E000000000000000031 /* vectorscope_render.c */,
-				2DF15E000000000000000032 /* vectorscope_render.h */,
-				2DF15E000000000000000001 /* visrender.c */,
-				2DF15E000000000000000002 /* visrender.h */,
-			);
-			path = visrender;
-			sourceTree = "<group>";
-		};
 		2D92D4F02F2E000400AAAAAA /* Vectorscope */ = {
 			isa = PBXGroup;
 			children = (
@@ -12624,6 +12620,23 @@
 			name = wavpack;
 			sourceTree = "<group>";
 		};
+		2DF15E000000000000000000 /* visrender */ = {
+			isa = PBXGroup;
+			children = (
+				2DF15E000000000000000011 /* scope_render.c */,
+				2DF15E000000000000000012 /* scope_render.h */,
+				2DF15E000000000000000051 /* spectrogram_render.c */,
+				2DF15E000000000000000052 /* spectrogram_render.h */,
+				2DF15E000000000000000021 /* spectrum_render.c */,
+				2DF15E000000000000000022 /* spectrum_render.h */,
+				2DF15E000000000000000031 /* vectorscope_render.c */,
+				2DF15E000000000000000032 /* vectorscope_render.h */,
+				2DF15E000000000000000001 /* visrender.c */,
+				2DF15E000000000000000002 /* visrender.h */,
+			);
+			path = visrender;
+			sourceTree = "<group>";
+		};
 		2DF16CAB1DCB62B6007D7F05 /* supereq */ = {
 			isa = PBXGroup;
 			children = (
@@ -13444,6 +13457,8 @@
 				2DFF260430960001004C03E7 /* RelocateWindowController.m */,
 				2D1A56481D9FFB10005E5CDD /* ReplayGainScannerController.h */,
 				2D1A56491D9FFB10005E5CDD /* ReplayGainScannerController.m */,
+				2DFF270130960001004C03E7 /* ShellExecWindowController.h */,
+				2DFF270230960001004C03E7 /* ShellExecWindowController.m */,
 			);
 			name = cocoaui;
 			path = plugins/cocoaui;
@@ -14998,6 +15013,7 @@
 				2DDD781625E1578C00FA6FE5 /* SplitterWidget.h in Headers */,
 				2DFF260330960001004C03E7 /* RelocateWindowController.h in Headers */,
 				2D1A564A1D9FFB10005E5CDD /* ReplayGainScannerController.h in Headers */,
+				2DFF270330960001004C03E7 /* ShellExecWindowController.h in Headers */,
 				2DA5E341238DB1A8005832B7 /* EditColumnWindowController.h in Headers */,
 				2DD8865A2B71056E000434FB /* KeyboardShortcutConverter.h in Headers */,
 				2D72F6FF277BA9D800868136 /* DdbVolumeBar.h in Headers */,
@@ -16292,6 +16308,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				2DB38EE130D9BEEE002F0EE3 /* PBXTargetDependency */,
 				2DC6C8A929570CFA00A63CEB /* PBXTargetDependency */,
 				2DC6C6592953998200A63CEB /* PBXTargetDependency */,
 				2DBF3D98270885C400023138 /* PBXTargetDependency */,
@@ -18798,6 +18815,7 @@
 				2DD062CA2EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m in Sources */,
 				2DFF260530960001004C03E7 /* RelocateWindowController.m in Sources */,
 				2D1A564B1D9FFB10005E5CDD /* ReplayGainScannerController.m in Sources */,
+				2DFF270430960001004C03E7 /* ShellExecWindowController.m in Sources */,
 				2DC657D62749581900583E14 /* DdbTabStripViewController.m in Sources */,
 				2DD3774727404401007AD315 /* AppearancePreferencesViewController.m in Sources */,
 				2DF55C2A2270F415002C44DC /* ScriptableSelectViewController.m in Sources */,
@@ -19768,6 +19786,11 @@
 			isa = PBXTargetDependency;
 			target = 2D3A4BB31D631530002C7098 /* medialib */;
 			targetProxy = 2DAA406E269B6393006D2754 /* PBXContainerItemProxy */;
+		};
+		2DB38EE130D9BEEE002F0EE3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2DA04E8023B6A4320070AC01 /* shellexec */;
+			targetProxy = 2DB38EE030D9BEEE002F0EE3 /* PBXContainerItemProxy */;
 		};
 		2DB96AA719ABB51300E318A8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
