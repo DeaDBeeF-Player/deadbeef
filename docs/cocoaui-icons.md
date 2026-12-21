@@ -45,9 +45,9 @@ has exactly one page). "Shown at" is the size the code sets when it draws the im
 | 9 | `bufferingTemplate` | 74.47022 x 74.65225 | three squares in a row (ellipsis) | `Playlist/PlaylistViewController.m` | playlist column |
 | 10 | `iconAppearanceTemplate` | 72 x 72.6 | user bust in a circle with a magnifier | installed by GTK builds; no literal reference in the sources | not used at present |
 | 11 | `iconDSPTemplate` | 72 x 72 | sound wave bars in a ring | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
-| 12 | `iconGUISettingsTemplate` | 72 x 72 | gear outline | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
+| 12 | `iconGUISettingsTemplate` | 72 x 72 | window with three dots and a gear | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 13 | `iconLibraryTemplate` | 72 x 72 | library building with columns | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
-| 14 | `iconNetworkTemplate` | 72 x 72 | globe with three nodes | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
+| 14 | `iconNetworkTemplate` | 72 x 72 | globe inside a gear | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 15 | `iconPlaybackTemplate` | 72 x 72.00001 | play triangle in a ring | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 16 | `iconPluginsTemplate` | 71.99999 x 71.99999 | jigsaw puzzle piece | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 17 | `iconSoundTemplate` | 50.05757 x 50.2219 | loudspeaker with three waves | `Preferences/PreferencesWindowController.m` | 17 x 22 toolbar |

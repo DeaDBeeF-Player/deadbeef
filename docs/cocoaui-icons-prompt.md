@@ -145,12 +145,25 @@ thinner or with hairline parts; every part is a chunky solid shape.
   growing towards the middle). Every bar is centred vertically on the ring's centre, so all bars share the same
   horizontal centre line. Use 7 to 9 bars with round ends and the weight `S`, evenly spaced horizontally, the whole
   group centred in the ring.
-- **`iconGUISettingsTemplate`**: "settings": a gear (cog wheel) outline with a round hole.
-- **`iconLibraryTemplate`**: "media library": a classical library or museum building: a pediment roof on columns,
-  standing on a base.
-- **`iconNetworkTemplate`**: "network": a globe made of a circle with curved meridian and parallel lines, with three
-  nodes (dots) where lines meet. The nodes are bold solid dots, clearly larger than the line weight: a
-  diameter of exactly 3 x `S` (12 pt), so they stand out from the lines without dominating the globe.
+- **`iconGUISettingsTemplate`**: "settings": a window with a gear inside. The window is a rounded rectangle outline
+  (corner radius 6, filling the canvas width, about 60 pt tall, centred) with no title bar line or any other divider;
+  at its upper left there are three small solid dots (radius 2.5, 9 pt apart), like window buttons. In the bottom
+  right corner sits a gear outline with 8 evenly spaced trapezoid teeth (one at the top), about 38 pt in outer
+  diameter, centred at (50, 50), with a ring (circle outline, radius 5) as its hole. The gear is centred on the window's bottom right corner area so
+  that it carves the corner out of the window: the window outline is cut away in a circular shape around the gear,
+  leaving a clear gap of `S / 2` between the gear's teeth and the window's outline, and the outline ends there with
+  round caps. The gear lies partly inside the window and its outer teeth stay within the canvas margin. It must not
+  touch the dots.
+- **`iconLibraryTemplate`**: "media library": a classical library or museum building: an outlined pediment roof (a triangle) on four
+  solid filled columns (rounded rectangles about 8 pt wide and 30 pt tall, evenly spaced, centred), standing on a
+  single base line. The roof and the base use the weight `S`; the columns are filled, not stroked.
+- **`iconNetworkTemplate`**: "network": a globe inside a gear. The outer shape is a gear outline with 8 evenly
+  spaced trapezoid teeth (one at the top), drawn as one closed line of weight `S`; the teeth are sharp-edged and about
+  as wide as the gaps between them, and the gear outline fills the canvas minus the margin. Centred in the gear, with a
+  clear gap to it, sits a wireframe globe of about half the gear's outer diameter: a circle, a narrow vertical
+  ellipse (the meridian), a straight vertical line and a straight horizontal line (the central meridian and the
+  equator), and two gently curved parallels above and below the equator. All globe lines use the same weight `S` as
+  the gear. There are no dots or knots.
 - **`iconPlaybackTemplate`**: "playback": a play triangle inside a ring.
 - **`iconPluginsTemplate`**: "plugins": a jigsaw puzzle piece (a square with a tab on two sides and a matching
   socket on the other two).
