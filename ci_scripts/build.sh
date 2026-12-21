@@ -108,9 +108,14 @@ case "$BUILD_OS_NAME" in
         echo "Extracting MSYS2 packages..."
         python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
             libzip dlfcn jansson libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg \
-            opusfile opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl
+            opusfile opus libsndfile libsamplerate libdispatch libblocksruntime-swift openssl
 
         source ci_scripts/windows_cross_env.sh
+
+        # FFmpeg is not an MSYS2 package: a minimal prebuilt audio-only build, downloaded by the workflow
+        # (ffmpeg-dl/) or given with WINDOWS_FFMPEG_ZIP, see ci_scripts/windows_ffmpeg.sh
+        echo "Installing FFmpeg..."
+        ci_scripts/windows_ffmpeg.sh
 
         echo "Building for x86_64"
         ci_scripts/windows_build.sh

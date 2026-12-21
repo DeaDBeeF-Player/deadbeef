@@ -42,6 +42,14 @@ git submodule update --init external/mp4p external/libsidplayfp external/libresi
 bash -c '. ci_scripts/windows_cross_env.sh && ci_scripts/windows_build.sh release'
 ```
 
+FFmpeg is not one of the MSYS2 packages: the stock package pulls in about 80 DLLs (librsvg and with it cairo, pango and
+glib, the video codecs, ...). The Windows build uses a minimal audio-only FFmpeg, built by the
+`DeaDBeeF-Player/ddb-ffmpeg-windows-build` repository (only `avcodec`, `avformat` and `avutil`), which the GitHub
+workflows download as the artifact `ddb-ffmpeg-windows-latest.zip` of its latest build of `master` into `ffmpeg-dl/`.
+`ci_scripts/windows_ffmpeg.sh` unpacks it into the sysroot (`windows-cross/sysroot/ucrt64`); it takes the zip from
+`ffmpeg-dl/` or from `WINDOWS_FFMPEG_ZIP`. `ci_scripts/build.sh` and `scripts/setup_windows_cross.sh` run it; with
+the manual commands above, put the zip into `ffmpeg-dl/` first (or run `ci_scripts/windows_ffmpeg.sh` yourself).
+
 The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `windows_build.sh` turns on
 `-Dcocoaui_windows` (off by default in Meson), which adds `libapekitten.dll` (ApeKitten's Win32 backend) and the CocoaUI
 plugin `plugins/ddb_gui_cocoaui_windows.dll`, the default UI of Windows. It turns off `-Dgtk2` and `-Dgtk3`, so neither

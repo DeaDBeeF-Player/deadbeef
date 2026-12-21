@@ -34,7 +34,7 @@ set -euo pipefail
 LLVM_MINGW_VERSION="20261202"
 # gtk3 and gtk2 are only for builds with the GTK UI (-Dgtk3=enabled), which the Windows package doesn't ship
 PACKAGES=(libzip dlfcn jansson libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg
-    opusfile opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl gtk3 gtk2)
+    opusfile opus libsndfile libsamplerate libdispatch libblocksruntime-swift openssl gtk3 gtk2)
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 dir="${WINDOWS_CROSS_DIR:-$repo/windows-cross}"
@@ -73,6 +73,17 @@ fi
 # (written when all packages are extracted)
 if [ ! -f "$dir/sysroot/packages.txt" ]; then
     python3 -I "$repo/ci_scripts/msys2_sysroot.py" "$dir/pkgcache" "$dir/sysroot" "${PACKAGES[@]}"
+fi
+
+# FFmpeg is not an MSYS2 package, see ci_scripts/windows_ffmpeg.sh: a prebuilt zip, which is optional here
+# (WINDOWS_FFMPEG_ZIP, or ffmpeg-dl/ of the source folder); the Windows build needs it
+if [ ! -f "$dir/sysroot/ucrt64/bin/avcodec-63.dll" ]; then
+    if (cd "$repo" && WINDOWS_CROSS_SYSROOT="$dir/sysroot/ucrt64" ci_scripts/windows_ffmpeg.sh); then
+        :
+    else
+        echo "NOTE: FFmpeg is not installed yet, see above. Run ci_scripts/windows_ffmpeg.sh later" >&2
+        echo "(with WINDOWS_CROSS_SYSROOT=$dir/sysroot/ucrt64) before building." >&2
+    fi
 fi
 
 if [ ! -x "$dir/venv/bin/meson" ] && ! command -v meson > /dev/null; then

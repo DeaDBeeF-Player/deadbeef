@@ -27,5 +27,9 @@ RUN name=llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-$(uname -m) \
 COPY msys2_sysroot.py /tmp/
 RUN python3 /tmp/msys2_sysroot.py $WINDOWS_CROSS_DIR/pkgcache $WINDOWS_CROSS_DIR/sysroot \
     libzip dlfcn jansson libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg opusfile \
-    opus libsndfile libsamplerate ffmpeg libdispatch libblocksruntime-swift openssl dbus libcdio libcddb zlib \
+    opus libsndfile libsamplerate libdispatch libblocksruntime-swift openssl dbus libcdio libcddb zlib \
     gtk3 gtk2
+
+# FFmpeg is not in the image: ci_scripts/build.sh installs the prebuilt zip with ci_scripts/windows_ffmpeg.sh, which
+# needs ffmpeg-dl/ddb-ffmpeg-windows-latest.zip in the source folder (the artifact of the ddb-ffmpeg-windows-build
+# repository, extracted), or WINDOWS_FFMPEG_ZIP.

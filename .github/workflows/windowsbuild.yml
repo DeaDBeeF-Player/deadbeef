@@ -23,6 +23,15 @@ jobs:
         WINESERVER="$(ls /usr/lib/wine/wineserver64 /usr/lib/wine/wineserver 2>/dev/null | head -1)"
         "$WINESERVER" -k || true
         test -f "$HOME/.wine/drive_c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+    - name: Fetch FFmpeg for Windows
+      uses: dawidd6/action-download-artifact@v6
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        repo: DeaDBeeF-Player/ddb-ffmpeg-windows-build
+        workflow: build-x86_64.yml
+        name: ddb-ffmpeg-windows-latest.zip
+        branch: master
+        path: ffmpeg-dl
     - name: Build for Windows
       run: BUILD_OS_NAME=windows ci_scripts/build.sh
     - name: Build installers with Inno Setup
