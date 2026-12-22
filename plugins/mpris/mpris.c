@@ -168,6 +168,11 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
         case DB_EV_PLAYLISTSWITCHED:
             emitCanGoChanged(&mprisData);
             break;
+        case DB_EV_PLAYLISTCHANGED:
+            // Tracks were added, removed or moved, or the cursor was moved: this changes what can be played next, and
+            // the position of the playing track, which is a part of its id
+            scheduleTrackInfoUpdate(&mprisData);
+            break;
         case DB_EV_SONGSTARTED:
             trace("DB_EV_SONGSTARTED event received\n");
             emitMetadataChanged(-1, &mprisData);
