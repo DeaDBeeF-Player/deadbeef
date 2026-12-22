@@ -21,8 +21,12 @@
 // track, path and default_path are read by the thread that handles player messages and by the D-Bus thread, and
 // changed by both: access them only between mprisArtworkLock and mprisArtworkUnlock.
 // path and default_path are file:// URIs allocated with GLib (free them with g_free), or NULL.
+// disconnected (same lock) is set before the artwork plugin stops: no cover may be queried after that.
+// Covers are queried with the lock held, and the artwork plugin takes the playlist lock: don't take the artwork lock
+// while the playlist lock is held.
 typedef struct ArtworkData_s {
     ddb_artwork_plugin_t *artwork;
+    int disconnected;
     int64_t source_id;
     DB_playItem_t *track;
     char *path;
@@ -37,8 +41,13 @@ struct MprisData {
     int previousAction;
 };
 
+// prepareServer: before the thread that runs startServer is created.
+// stopServer: tells that thread to end, also if it has not entered its main loop yet.
+// freeServer: after the thread has been joined.
+void prepareServer(void);
 void* startServer(void*);
 void stopServer(void);
+void freeServer(void);
 
 void emitVolumeChanged(float);
 void emitSeeked(float);

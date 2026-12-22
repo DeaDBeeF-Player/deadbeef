@@ -93,6 +93,7 @@ static const char xmlForNode[] =
     "</node>";
 
 static GDBusConnection *globalConnection = NULL;
+static GMainContext *serverContext;
 static GMainLoop *loop;
 
 // The metadata is built on the thread that handles player messages and on the D-Bus thread
@@ -276,9 +277,6 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
         int playlistIndex = deadbeef->streamer_get_current_playlist();
         int id = playingTrackIndex(deadbeef, track, playlistIndex);
 
-        deadbeef->pl_lock();
-        const char *album = deadbeef->pl_find_meta(track, "album");
-
         formatTrackId(buf, sizeof(buf), playlistIndex, id);
         debug("get Metadata trackid: %s\n", buf);
         g_variant_builder_add(builder, "{sv}", "mpris:trackid", g_variant_new("o", buf));
@@ -288,9 +286,9 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
             g_variant_builder_add(builder, "{sv}", "mpris:length", g_variant_new("x", duration));
         }
 
+        // Not under pl_lock: the artwork plugin takes it while cover_get may be waiting for that plugin
         if (mprisData->artworkData.artwork != NULL) {
             ArtworkData_t *art_data = &(mprisData->artworkData);
-            gboolean queryCover = FALSE;
 
             // The D-Bus thread replaces and frees the path when a cover is loaded: copy it into the variant while
             // the lock is held
@@ -298,7 +296,7 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
             if (art_data->track == track) {
                 const char *albumArtUri = NULL;
                 if (art_data->path) {
-                    debug("cover for %s ready. Artwork is: %s\n", album, art_data->path);
+                    debug("cover ready. Artwork is: %s\n", art_data->path);
                     albumArtUri = art_data->path;
                 }
                 else {
@@ -309,17 +307,13 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
                     g_variant_builder_add(builder, "{sv}", "mpris:artUrl", g_variant_new("s", albumArtUri));
                 }
             }
-            else {
+            else if (!art_data->disconnected) {
                 // Replace track so that artwork won't be called multiple times
                 art_data->track = track;
-                queryCover = TRUE;
-            }
-            mprisArtworkUnlock();
 
-            if (queryCover) {
                 ddb_cover_query_t *artworkQuery = calloc(sizeof(ddb_cover_query_t),1);
                 if (artworkQuery) {
-                    debug("getting cover for album %s\n", album);
+                    debug("getting cover for track %p\n", track);
                     artworkQuery->_size = sizeof(ddb_cover_query_t);
                     artworkQuery->track = track;
                     artworkQuery->user_data = mprisData;
@@ -327,7 +321,10 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
                     art_data->artwork->cover_get(artworkQuery, coverartCallback);
                 }
             }
+            mprisArtworkUnlock();
         }
+
+        deadbeef->pl_lock();
 
         // init on first access
         pthread_once(&bytecodeOnce, compileTfBytecode);
@@ -604,7 +601,7 @@ static void onPlayerMethodCallHandler(GDBusConnection *connection, const char *s
         const char *trackId = NULL;
 
         g_variant_get(parameters, "(&ox)", &trackId, &position);
-        debug("Set %s position %d.\n", trackId, position);
+        debug("Set %s position %" PRId64 ".\n", trackId, position);
 
         DB_playItem_t *track = deadbeef->streamer_get_playing_track();
         if (track != NULL) {
@@ -948,13 +945,16 @@ static void onConnotConnectToBus(GDBusConnection *connection, const char *name, 
     error("cannot connect to bus\n");
 }
 
+void prepareServer(void) {
+    serverContext = g_main_context_new();
+    loop = g_main_loop_new(serverContext, FALSE);
+}
+
 void* startServer(void *data) {
     int ownerId;
-    GMainContext *context = g_main_context_new();
     struct MprisData *mprisData = data;
 
-
-    g_main_context_push_thread_default(context);
+    g_main_context_push_thread_default(serverContext);
 
     mprisData->gdbusNodeInfo = g_dbus_node_info_new_for_xml(xmlForNode, NULL);
 
@@ -962,19 +962,36 @@ void* startServer(void *data) {
                              onBusAcquiredHandler, onNameAcquiredHandler, onConnotConnectToBus,
                              (void *)mprisData, NULL);
 
-    loop = g_main_loop_new(context, FALSE);
     g_main_loop_run(loop);
 
     g_bus_unown_name(ownerId);
     g_dbus_node_info_unref(mprisData->gdbusNodeInfo);
-    g_main_loop_unref(loop);
 
     freeTfBytecode(mprisData->deadbeef);
+
+    g_main_context_pop_thread_default(serverContext);
 
     return 0;
 }
 
-void stopServer() {
-    debug("Stopping...\n");
+static gboolean quitLoop(gpointer data) {
     g_main_loop_quit(loop);
+    return FALSE;
+}
+
+void stopServer(void) {
+    debug("Stopping...\n");
+    // g_main_loop_quit does nothing when the loop does not run yet: quit from inside the loop
+    GSource *source = g_idle_source_new();
+    g_source_set_priority(source, G_PRIORITY_HIGH);
+    g_source_set_callback(source, quitLoop, NULL, NULL);
+    g_source_attach(source, serverContext);
+    g_source_unref(source);
+}
+
+void freeServer(void) {
+    g_main_loop_unref(loop);
+    loop = NULL;
+    g_main_context_unref(serverContext);
+    serverContext = NULL;
 }

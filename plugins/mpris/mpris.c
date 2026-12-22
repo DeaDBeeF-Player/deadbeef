@@ -24,6 +24,8 @@ static int onStart() {
     oldShuffleStatus = mprisData.deadbeef->conf_get_int("playback.order", PLAYBACK_ORDER_LINEAR);
     mprisData.previousAction = mprisData.deadbeef->conf_get_int(SETTING_PREVIOUS_ACTION, PREVIOUS_ACTION_PREV_OR_RESTART);
 
+    prepareServer();
+
 #if (GLIB_MAJOR_VERSION <= 2 && GLIB_MINOR_VERSION < 32)
     mprisThread = g_thread_create(startServer, (void *)&mprisData, TRUE, NULL);
 #else
@@ -36,13 +38,12 @@ static int onStop() {
     debug("Emitting stop event on player exit\n");
     emitPlaybackStatusChanged(OUTPUT_STATE_STOPPED, &mprisData);
     
+    // The D-Bus thread uses the player API and the code of this plugin: wait for it. It needs nothing from this thread:
+    // no lock is held here, and sendmessage only adds to the queue.
     stopServer();
-
-#if (GLIB_MAJOR_VERSION <= 2 && GLIB_MINOR_VERSION < 32)
     g_thread_join(mprisThread);
-#else
-    g_thread_unref(mprisThread);
-#endif
+    mprisThread = NULL;
+    freeServer();
 
     if (mprisData.artworkData.artwork) {
         mprisArtworkLock();
@@ -58,6 +59,10 @@ static int onStop() {
 
 static int onDisconnect() {
     if (mprisData.artworkData.artwork) {
+        // The artwork plugin stops before the D-Bus thread does
+        mprisArtworkLock();
+        mprisData.artworkData.disconnected = 1;
+        mprisArtworkUnlock();
         mprisData.artworkData.artwork->cancel_queries_with_source_id(mprisData.artworkData.source_id);
     }
     return 0;
@@ -76,6 +81,7 @@ static int onConnect() {
 
             mprisArtworkLock();
             mprisData.artworkData.artwork = artworkPlugin;
+            mprisData.artworkData.disconnected = 0;
             mprisData.artworkData.source_id = artworkPlugin->allocate_source_id();
             mprisData.artworkData.path = NULL;
             // NULL when there is no default image
