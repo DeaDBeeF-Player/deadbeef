@@ -38,9 +38,12 @@ cd "$WC"
 cp config.example.sh profiles/deadbeef.sh     # git-ignored; set DDB_WC_REPO to a checkout of this repository
 ```
 
-Check the platform hooks in the file (`tq_run_win`, `tq_run_gtk3`, `tq_run_gtk4`, `tq_sync`). The test tree needs the
-cross toolchain in its git-ignored `windows-cross` folders (`$WC/bin/setup-cross.sh` inside it); a worktree without them
-uses those of `DDB_WC_TOOLS_TREE` (a checkout that has them) or of the main checkout. Then, inside the test tree (a
+Check the platform hooks in the file (`tq_run_win`, `tq_run_gtk3`, `tq_run_gtk4`, `tq_sync`). The cross toolchains are
+**not** in the worktrees: the DeaDBeeF profile keeps them once per machine in
+`$WC/../ddb-windows-cross-data/deadbeef/toolchain/ddb` (DeaDBeeF's libraries and Meson) and `.../ak` (llvm-mingw, the
+pinned Wine, ApeKitten's Wine prefix) and hands them to the build scripts as `WINDOWS_CROSS_DIR`, so a new worktree needs
+no toolchain of its own. They are created with `$WC/bin/setup-cross.sh` (it runs both setup scripts of the project).
+A fresh worktree needs only its submodules: `git submodule update --init --recursive`. Then, inside the test tree (a
 checkout of this repository with `external/ApeKitten`; clean, and nobody edits it by hand while the queue runs):
 `"$WC/testq/start.sh"` and `"$WC/testq/status.sh"`. Complete reference: `$WC/docs/TESTQ.md` (concepts, every command,
 exit codes, troubleshooting, reuse for another project) and `$WC/docs/CONFIG.md` (all settings and hooks).
