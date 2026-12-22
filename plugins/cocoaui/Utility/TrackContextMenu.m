@@ -236,6 +236,7 @@ extern DB_functions_t *deadbeef;
     self.addToFrontOfQueueItem.enabled = enabled;
     self.addToQueueItem.enabled = enabled;
     self.removeFromQueueItem.enabled = enabled;
+    self.removeFromPlaylistItem.enabled = enabled;
     self.convertItem.enabled = enabled;
     self.trackPropertiesItem.enabled = enabled;
     self.trackPropertiesItem.target = self;

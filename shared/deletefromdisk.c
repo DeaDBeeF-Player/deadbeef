@@ -159,13 +159,13 @@ void ddbUtilTrackListFree (ddbUtilTrackList_t trackList) {
 ddb_playItem_t **
 ddbUtilTrackListGetTracks (ddbUtilTrackList_t trackList) {
     ddbUtilTrackListData_t *data = trackList;
-    return data->tracklist;
+    return data != NULL ? data->tracklist : NULL;
 }
 
 unsigned
 ddbUtilTrackListGetTrackCount (ddbUtilTrackList_t trackList) {
     ddbUtilTrackListData_t *data = trackList;
-    return data->trackcount;
+    return data != NULL ? data->trackcount : 0;
 }
 
 ddb_playlist_t *ddbUtilTrackListGetPlaylist (ddbUtilTrackList_t trackList) {
