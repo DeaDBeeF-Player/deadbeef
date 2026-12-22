@@ -30,6 +30,7 @@
 #include <unistd.h>
 #include <deadbeef/common.h>
 #include "conf.h"
+#include "logger.h"
 
 // conf_save writes into dbconfdir and dbstatedir: both point to a temporary folder of the test while it runs
 class ConfSaveTests : public ::testing::Test {
@@ -47,6 +48,8 @@ protected:
         snprintf (dbconfdir, sizeof (dbconfdir), "%s", _folder);
         snprintf (dbstatedir, sizeof (dbstatedir), "%s", _folder);
         snprintf (_config, sizeof (_config), "%s/config", _folder);
+        // conf_save logs a failure: an earlier test may have freed the logger
+        ddb_logger_init ();
         conf_init ();
         conf_enable_saving (1);
     }
@@ -55,6 +58,7 @@ protected:
         conf_free ();
         conf_init ();
         conf_enable_saving (0);
+        ddb_logger_free ();
         memcpy (dbconfdir, _savedConfDir, sizeof (dbconfdir));
         memcpy (dbstatedir, _savedStateDir, sizeof (dbstatedir));
 
