@@ -18,6 +18,7 @@ version 1.10.5
 	Fixed: Online cover search performed for tracks with empty tags
 	Fixed: Data race when invalidating the artwork cache
 	Fixed: Embedded pictures of Opus files stored in the playlist
+	Fixed: MPRIS crash when a cover loads while the track changes, and invalid art and file URLs for paths with spaces or non-UTF-8 names
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
 	Added: Pasting before the first selected item or at the end of the playlist

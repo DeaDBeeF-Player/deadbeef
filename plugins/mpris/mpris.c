@@ -45,10 +45,12 @@ static int onStop() {
 #endif
 
     if (mprisData.artworkData.artwork) {
-        free(mprisData.artworkData.path);
-        free(mprisData.artworkData.default_path);
+        mprisArtworkLock();
+        g_free(mprisData.artworkData.path);
+        g_free(mprisData.artworkData.default_path);
         mprisData.artworkData.path = NULL;
         mprisData.artworkData.default_path = NULL;
+        mprisArtworkUnlock();
     }
 
     return 0;
@@ -69,15 +71,16 @@ static int onConnect() {
     if (artworkPlugin != NULL) {
         debug("artwork plugin detected... album art support enabled\n");
         if (artworkPlugin) {
+            char default_image_path[PATH_MAX];
+            artworkPlugin->default_image_path(default_image_path, sizeof(default_image_path));
+
+            mprisArtworkLock();
             mprisData.artworkData.artwork = artworkPlugin;
             mprisData.artworkData.source_id = artworkPlugin->allocate_source_id();
             mprisData.artworkData.path = NULL;
-            mprisData.artworkData.default_path = malloc(PATH_MAX);
-            if (mprisData.artworkData.default_path) {
-                strcpy(mprisData.artworkData.default_path,"file://");
-                size_t offset = strlen("file://");
-                artworkPlugin->default_image_path(mprisData.artworkData.default_path + offset, PATH_MAX - offset);
-            }
+            // NULL when there is no default image
+            mprisData.artworkData.default_path = mprisFileUriFromPath(default_image_path);
+            mprisArtworkUnlock();
         }
     } else {
         debug("artwork plugin not detected... album art support disabled\n");

@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <assert.h>
+#include <pthread.h>
 
 #include <glib.h>
 #include <gio/gio.h>
@@ -94,7 +95,45 @@ static const char xmlForNode[] =
 static GDBusConnection *globalConnection = NULL;
 static GMainLoop *loop;
 
-static gboolean bytecodeCompiled;
+// The metadata is built on the thread that handles player messages and on the D-Bus thread
+static pthread_once_t bytecodeOnce = PTHREAD_ONCE_INIT;
+static pthread_mutex_t artworkMutex = PTHREAD_MUTEX_INITIALIZER;
+
+void mprisArtworkLock(void) {
+    pthread_mutex_lock(&artworkMutex);
+}
+
+void mprisArtworkUnlock(void) {
+    pthread_mutex_unlock(&artworkMutex);
+}
+
+char *mprisFileUriFromPath(const char *path) {
+    if (path == NULL || path[0] != '/') {
+        return NULL;
+    }
+    return g_filename_to_uri(path, NULL, NULL);
+}
+
+// A valid D-Bus object path for the track at trackIndex of the playlist at playlistIndex
+static void formatTrackId(char *buf, size_t size, int playlistIndex, int trackIndex) {
+    if (playlistIndex >= 0 && trackIndex >= 0) {
+        snprintf(buf, size, "/DeaDBeeF/%d/%d", playlistIndex, trackIndex);
+    } else {
+        // The playing track is not in the current playlist (e.g. it was removed): '-' is not allowed in an object path
+        snprintf(buf, size, "/DeaDBeeF/NotInPlaylist");
+    }
+}
+
+// The index of the playing track in the streamer's current playlist, or -1
+static int playingTrackIndex(DB_functions_t *deadbeef, DB_playItem_t *track, int playlistIndex) {
+    int idx = -1;
+    ddb_playlist_t *pl = deadbeef->plt_get_for_idx(playlistIndex);
+    if (pl) {
+        idx = deadbeef->plt_get_item_idx(pl, track, PL_MAIN);
+        deadbeef->plt_unref(pl);
+    }
+    return idx;
+}
 
 static GVariant* produceScalarString(const char *valueStr) {
     return g_variant_new_string(valueStr);
@@ -154,11 +193,10 @@ static struct MetaFormatRecord metaFormatRecords[] = {
     { "xesam:contentCreated", "%date%",                                                  produceScalarString      }, //TODO format date
     { "xesam:asText",         "$meta(unsynced lyrics)",                                  produceScalarString      },
     { "xesam:comment",        "$meta(comment)",                                          produceSingleStringArray },
-    { "xesam:url",            "$if($strcmp($left(%_path_raw%,1),/),file://)%_path_raw%", produceScalarString      },
     { NULL                                                                                                        }
 };
 
-static void compileTfBytecode(DB_functions_t *deadbeef) {
+static void compileTfBytecode(void) {
     debug("Compiling tf bytecode\n");
     for (struct MetaFormatRecord *record = metaFormatRecords; record->fieldName; record++) {
         record->bytecode = deadbeef->tf_compile(record->valueFormat);
@@ -182,9 +220,13 @@ static gboolean
 _update_cover_path (gpointer data) {
     UpdateCoverData *updateCoverData = data;
 
-    free (updateCoverData->mprisData->artworkData.path);
-
+    // The thread that handles player messages reads the path while it builds the metadata
+    mprisArtworkLock();
+    char *old_path = updateCoverData->mprisData->artworkData.path;
     updateCoverData->mprisData->artworkData.path = updateCoverData->cover_path;
+    mprisArtworkUnlock();
+    g_free (old_path);
+
     emitMetadataChanged (-1, updateCoverData->mprisData);
 
     free (updateCoverData);
@@ -197,11 +239,9 @@ static void coverartCallback(int error, ddb_cover_query_t *query, ddb_cover_info
     if (query->flags != DDB_ARTWORK_FLAG_CANCELLED) {
         char *cover_path = NULL;
         if (cover && cover->cover_found) {
-            size_t prefix = strlen("file://");
-            cover_path = malloc(strlen(cover->image_filename) + prefix + 1);
-            strcpy(cover_path,"file://");
-            strcpy(cover_path + prefix, cover->image_filename);
-            debug("Loaded cover for %x, (path: %s)\n", query->track, cover_path);
+            // NULL when the image is only in memory, or in a container such as an archive
+            cover_path = mprisFileUriFromPath(cover->image_filename);
+            debug("Loaded cover for %p, (uri: %s)\n", query->track, cover_path ? cover_path : "none");
         }
 
         // Replace cover
@@ -222,35 +262,24 @@ static void coverartCallback(int error, ddb_cover_query_t *query, ddb_cover_info
 }
 
 GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
-    int id;
     DB_playItem_t *track = NULL;
     DB_functions_t *deadbeef = mprisData->deadbeef;
-    ddb_playlist_t *pl = NULL;
     GVariant *tmp;
     GVariantBuilder *builder = g_variant_builder_new(G_VARIANT_TYPE("a{sv}"));
-    int playlistIndex;
 
     track = deadbeef->streamer_get_playing_track();
-    if (track) {
-        pl = deadbeef->plt_get_for_idx(deadbeef->streamer_get_current_playlist());
-        id = deadbeef->plt_get_item_idx(pl, track, PL_MAIN);
-        playlistIndex = deadbeef->streamer_get_current_playlist();
-    }
-    if (pl) {
-        deadbeef->plt_unref(pl);
-    }
 
     if (track != NULL) {
         char buf[500];
         int buf_size = sizeof(buf);
         int64_t duration = deadbeef->pl_get_item_duration(track) * 1000000;
-        const char *album = deadbeef->pl_find_meta(track, "album");
-        const char *artist = deadbeef->pl_find_meta(track, "artist");
-        const char *uri = deadbeef->pl_find_meta(track, ":URI");
+        int playlistIndex = deadbeef->streamer_get_current_playlist();
+        int id = playingTrackIndex(deadbeef, track, playlistIndex);
 
         deadbeef->pl_lock();
+        const char *album = deadbeef->pl_find_meta(track, "album");
 
-        sprintf(buf, "/DeaDBeeF/%d/%d", playlistIndex, id);
+        formatTrackId(buf, sizeof(buf), playlistIndex, id);
         debug("get Metadata trackid: %s\n", buf);
         g_variant_builder_add(builder, "{sv}", "mpris:trackid", g_variant_new("o", buf));
 
@@ -260,20 +289,34 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
         }
 
         if (mprisData->artworkData.artwork != NULL) {
-            const char *albumArtUri = NULL;
             ArtworkData_t *art_data = &(mprisData->artworkData);
+            gboolean queryCover = FALSE;
 
+            // The D-Bus thread replaces and frees the path when a cover is loaded: copy it into the variant while
+            // the lock is held
+            mprisArtworkLock();
             if (art_data->track == track) {
+                const char *albumArtUri = NULL;
                 if (art_data->path) {
                     debug("cover for %s ready. Artwork is: %s\n", album, art_data->path);
                     albumArtUri = art_data->path;
                 }
                 else {
-                    debug("Cover not found, using default (path: %s)\n", art_data->default_path);
+                    debug("Cover not found, using default (uri: %s)\n", art_data->default_path ? art_data->default_path : "none");
                     albumArtUri = art_data->default_path;
+                }
+                if (albumArtUri != NULL) {
+                    g_variant_builder_add(builder, "{sv}", "mpris:artUrl", g_variant_new("s", albumArtUri));
                 }
             }
             else {
+                // Replace track so that artwork won't be called multiple times
+                art_data->track = track;
+                queryCover = TRUE;
+            }
+            mprisArtworkUnlock();
+
+            if (queryCover) {
                 ddb_cover_query_t *artworkQuery = calloc(sizeof(ddb_cover_query_t),1);
                 if (artworkQuery) {
                     debug("getting cover for album %s\n", album);
@@ -282,21 +325,12 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
                     artworkQuery->user_data = mprisData;
                     artworkQuery->source_id = art_data->source_id;
                     art_data->artwork->cover_get(artworkQuery, coverartCallback);
-                    // Replace track so that artwork won't be called multiple times
-                    art_data->track = track;
                 }
-            }
-
-            if (albumArtUri != NULL) {
-                g_variant_builder_add(builder, "{sv}", "mpris:artUrl", g_variant_new("s", albumArtUri));
             }
         }
 
         // init on first access
-        if (!bytecodeCompiled) {
-            compileTfBytecode(deadbeef);
-            bytecodeCompiled = TRUE;
-        }
+        pthread_once(&bytecodeOnce, compileTfBytecode);
 
         for (struct MetaFormatRecord *record = metaFormatRecords; record->fieldName; record++) {
             assert(record->valueFormat);
@@ -340,6 +374,27 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
             }
 
             g_variant_builder_add(builder, "{sv}", record->fieldName, variant);
+        }
+
+        // A local path becomes a file:// URI with escaped characters (the file name bytes need not be UTF-8);
+        // other locations (such as http://) are passed on when they are valid UTF-8
+        const char *uri = deadbeef->pl_find_meta(track, ":URI");
+        char *url = NULL;
+        if (uri != NULL) {
+            if (uri[0] == '/') {
+                url = mprisFileUriFromPath(uri);
+            }
+            else if (uri[0] != '\0' && g_utf8_validate(uri, -1, NULL)) {
+                url = g_strdup(uri);
+            }
+        }
+        if (url != NULL) {
+            debug("got url '%s'\n", url);
+            g_variant_builder_add(builder, "{sv}", "xesam:url", g_variant_new_string(url));
+            g_free(url);
+        }
+        else {
+            debug("no valid url for '%s', skipping xesam:url field\n", uri ? uri : "");
         }
 
         deadbeef->pl_unlock();
@@ -553,16 +608,14 @@ static void onPlayerMethodCallHandler(GDBusConnection *connection, const char *s
 
         DB_playItem_t *track = deadbeef->streamer_get_playing_track();
         if (track != NULL) {
-            ddb_playlist_t *pl = deadbeef->plt_get_for_idx(deadbeef->streamer_get_current_playlist());
-            int playid = deadbeef->plt_get_item_idx(pl, track, PL_MAIN);
             int playlistIndex = deadbeef->streamer_get_current_playlist();
+            int playid = playingTrackIndex(deadbeef, track, playlistIndex);
             char buf[200];
-            sprintf(buf, "/DeaDBeeF/%d/%d", playlistIndex, playid);
+            formatTrackId(buf, sizeof(buf), playlistIndex, playid);
             if (strcmp(buf, trackId) == 0) {
                 deadbeef->sendmessage(DB_EV_SEEK, 0, position / 1000.0, 0);
             }
             deadbeef->pl_item_unref(track);
-            deadbeef->plt_unref(pl);
         }
         g_dbus_method_invocation_return_value(invocation, NULL);
     } else if (strcmp(methodName, "OpenUri") == 0) {
