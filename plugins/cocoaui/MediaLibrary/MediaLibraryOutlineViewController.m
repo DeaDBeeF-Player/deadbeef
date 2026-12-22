@@ -659,6 +659,65 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     return writer;
 }
 
+// The picture of a drag of many rows shows the first rows only, and then one line with the number of the others
+static const NSInteger kMaxDragImageRows = 10;
+
+- (void)outlineView:(NSOutlineView *)outlineView draggingSession:(NSDraggingSession *)session willBeginAtPoint:(NSPoint)screenPoint forItems:(NSArray *)draggedItems {
+    __block NSInteger shown = 0;
+    __block NSRect lastFrame = NSZeroRect;
+    __block NSDraggingItem *labelItem = nil; // an item without a picture: the line "+ N more items" goes on it
+    NSInteger total = draggedItems.count;
+
+    [session enumerateDraggingItemsWithOptions:0
+                                       forView:outlineView
+                                       classes:@[DdbPlayItemPasteboardSerializer.class]
+                                 searchOptions:@{}
+                                    usingBlock:^(NSDraggingItem * _Nonnull draggingItem, NSInteger idx, BOOL * _Nonnull stop) {
+        if (draggingItem.imageComponents.count > 0) {
+            if (shown < kMaxDragImageRows) {
+                shown++;
+                lastFrame = draggingItem.draggingFrame;
+                return;
+            }
+            draggingItem.imageComponentsProvider = ^NSArray<NSDraggingImageComponent *> * {
+                return @[];
+            };
+        }
+        // not on the screen (the table gave it no picture), or one row too many
+        if (labelItem == nil) {
+            labelItem = draggingItem;
+        }
+    }];
+
+    NSInteger more = total - shown;
+    if (shown == 0 || more <= 0 || labelItem == nil) {
+        return;
+    }
+
+    NSString *text = more == 1 ? @"+ 1 more item" : [NSString stringWithFormat:@"+ %ld more items", (long)more];
+    NSRect frame = lastFrame;
+    frame.origin.y = outlineView.isFlipped ? NSMaxY(lastFrame) : NSMinY(lastFrame) - lastFrame.size.height;
+    NSSize size = frame.size;
+    NSImage *image = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect dstRect) {
+        NSFont *font = [NSFont systemFontOfSize:NSFont.systemFontSize];
+        NSDictionary *attributes = @{
+            NSFontAttributeName: font,
+            NSForegroundColorAttributeName: NSColor.secondaryLabelColor
+        };
+        NSSize textSize = [text sizeWithAttributes:attributes];
+        [text drawAtPoint:NSMakePoint(4, (size.height - textSize.height) / 2) withAttributes:attributes];
+        return YES;
+    }];
+
+    labelItem.draggingFrame = frame;
+    labelItem.imageComponentsProvider = ^NSArray<NSDraggingImageComponent *> * {
+        NSDraggingImageComponent *component = [NSDraggingImageComponent draggingImageComponentWithKey:NSDraggingImageComponentLabelKey];
+        component.contents = image;
+        component.frame = NSMakeRect(0, 0, size.width, size.height);
+        return @[component];
+    };
+}
+
 
 - (NSDragOperation)outlineView:(NSOutlineView *)outlineView validateDrop:(id<NSDraggingInfo>)info proposedItem:(id)item proposedChildIndex:(NSInteger)index {
     return NSDragOperationNone;
