@@ -64,7 +64,8 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - There is one shared test tree (the feature-branch checkout and its ApeKitten submodule), two Linux containers (GTK3/GTK4
   build and tests for ApeKitten, the DeaDBeeF CI build) and one Wine setup. Everything that builds or runs tests goes through
   the **test queue**, which runs jobs strictly one at a time, oldest first. Workers submit jobs and read result files; they
-  do not run make, docker or wine themselves.
+  do not run make, docker or wine themselves. The queue, the Wine helpers and their documentation are in the sibling
+  repository `../ddb-windows-cross`; how to set it up and use it: [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md).
 - A job sends the worker's commits (a patch against the tree's HEAD) and runs the chosen suites per platform. If the tree
   moved (`patch does not apply`), rebase the worker branch and submit again.
 - Suite names differ per platform (Windows names differ from the GTK names); the unknown-suite error lists the valid ones.
