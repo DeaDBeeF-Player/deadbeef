@@ -74,9 +74,8 @@ if build['cocoaui-windows']
         sources,
         include_directories: apekitten_inc,
         c_args: win_args,
-        # -O2 also in debug builds, as in ApeKitten's makefile: without it a COM class refers to __cxa_pure_virtual,
-        # of a C++ library
-        cpp_args: win_args + ['-fno-exceptions', '-fno-rtti', '-fno-threadsafe-statics', '-O2'],
+        # (a COM class can refer to __cxa_pure_virtual at -O0: ApeKitten's CRCxxRuntime.c has it)
+        cpp_args: win_args + ['-fno-exceptions', '-fno-rtti', '-fno-threadsafe-statics'],
         objc_args: ['-DUNICODE', '-D_UNICODE', '-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks',
             '-fno-exceptions', '-fno-objc-exceptions'],
         dependencies: [deps['dispatch'], deps['zlib'], deps['threads']],

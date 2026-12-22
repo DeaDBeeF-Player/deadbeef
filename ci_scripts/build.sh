@@ -84,7 +84,8 @@ case "$BUILD_OS_NAME" in
     windows)
         # The Windows build is cross-compiled on Linux, using llvm-mingw (clang), MSYS2 packages for the
         # dependencies. The installers are built separately, see ci_scripts/windows_innosetup.sh.
-        LLVM_MINGW_VERSION="20261202"
+        # LLVM_MINGW_VERSION and WINDOWS_MSYS2_PACKAGES, shared with scripts/setup_windows_cross.sh
+        source ci_scripts/windows_cross_packages.sh
 
         export WINDOWS_CROSS_DIR="$PWD/windows-cross"
         mkdir -p "$WINDOWS_CROSS_DIR"
@@ -107,8 +108,7 @@ case "$BUILD_OS_NAME" in
 
         echo "Extracting MSYS2 packages..."
         python3 ci_scripts/msys2_sysroot.py "$WINDOWS_CROSS_DIR/pkgcache" "$WINDOWS_CROSS_DIR/sysroot" \
-            libzip dlfcn jansson libiconv mpg123 flac curl portaudio faad2 wavpack libvorbis libogg \
-            opusfile opus libsndfile libsamplerate libdispatch libblocksruntime-swift openssl
+            "${WINDOWS_MSYS2_PACKAGES[@]}"
 
         source ci_scripts/windows_cross_env.sh
 
