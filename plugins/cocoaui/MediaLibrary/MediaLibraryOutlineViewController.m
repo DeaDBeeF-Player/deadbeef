@@ -81,10 +81,6 @@ _album_art_mode_from_conf (void) {
 @property (nonatomic) BOOL hasChangedSelection;
 
 #ifndef __APPLE__
-// The tree is built in the background: a build is running, another is requested, the generation of the loaded tree
-@property (nonatomic) BOOL treeBuildRunning;
-@property (nonatomic) BOOL treeBuildPending;
-@property (nonatomic) NSUInteger treeGeneration;
 // The items of the current tree which are stored as selected (so that saving the selection does not visit them all)
 @property (nonatomic) NSMutableArray<MediaLibraryItem *> *storedSelectedItems;
 #endif
@@ -273,11 +269,6 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
         self.medialibItemTree = NULL;
     }
 
-#ifndef __APPLE__
-    // A tree which is being built in the background is not the latest anymore
-    self.treeGeneration += 1;
-#endif
-
     scriptableItem_t *preset = [self currentPreset];
 
     self.medialibItemTree = self.medialibPlugin->create_item_tree (self.medialibSource, preset, self.searchString ? self.searchString.UTF8String : NULL);
@@ -309,72 +300,6 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
         [self applyStoredState];
     });
 }
-
-#ifndef __APPLE__
-// Builds the tree of the media library off the main thread (a search in 35,000 tracks and the grouping of the
-// results take 100-250 ms, which is a visible stall of the UI for every key typed into the search field).
-// The keys typed while a tree is being built are coalesced: only the last search string is built afterwards.
-- (void)requestTreeBuild {
-    if (self.treeBuildRunning) {
-        self.treeBuildPending = YES;
-        return;
-    }
-    self.treeBuildRunning = YES;
-    self.treeBuildPending = NO;
-
-    if (self.medialibRootItem != nil && self.hasChangedSelection) {
-        self.hasChangedSelection = NO;
-        [self saveSelectionStateWithItem:self.medialibRootItem];
-    }
-
-    scriptableItem_t *preset = [self currentPreset];
-    // The preset is read by the builder thread: give it its own copy
-    scriptableItem_t *presetCopy = preset != NULL ? scriptableItemClone (preset) : NULL;
-    NSString *search = self.searchString;
-    NSUInteger generation = self.treeGeneration;
-    DB_mediasource_t *plugin = self.medialibPlugin;
-    ddb_mediasource_source_t *source = self.medialibSource;
-
-    weakify(self);
-    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        ddb_medialib_item_t *tree = plugin->create_item_tree (source, presetCopy, search ? search.UTF8String : NULL);
-        if (presetCopy != NULL) {
-            scriptableItemFree (presetCopy);
-        }
-        dispatch_async (dispatch_get_main_queue (), ^{
-            strongify(self);
-            if (self == nil || self.medialibPlugin == NULL) {
-                return;
-            }
-            self.treeBuildRunning = NO;
-            if (self.treeBuildPending || generation != self.treeGeneration) {
-                // Stale: another search string is waiting, or the tree was loaded in another way meanwhile
-                [self freeItemTreeInBackground:tree];
-                if (self.treeBuildPending) {
-                    [self requestTreeBuild];
-                }
-                return;
-            }
-            ddb_medialib_item_t *oldTree = self.medialibItemTree;
-            self.medialibItemTree = tree;
-            [self showItemTree];
-            [self freeItemTreeInBackground:oldTree];
-            [self.outlineView expandItem:self.medialibRootItem expandChildren:search != nil];
-        });
-    });
-}
-
-- (void)freeItemTreeInBackground:(ddb_medialib_item_t *)tree {
-    if (tree == NULL) {
-        return;
-    }
-    DB_mediasource_t *plugin = self.medialibPlugin;
-    ddb_mediasource_source_t *source = self.medialibSource;
-    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_BACKGROUND, 0), ^{
-        plugin->free_item_tree (source, tree);
-    });
-}
-#endif
 
 - (void)applyStoredState {
 #ifndef __APPLE__
@@ -642,12 +567,8 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 }
 
 - (void)filterChanged {
-#ifndef __APPLE__
-    [self requestTreeBuild];
-#else
     [self initializeTreeView];
     [self.outlineView expandItem:self.medialibRootItem expandChildren:self.searchString!=nil];
-#endif
 }
 
 - (void)arrayOfPlayableItemsForItem:(MediaLibraryItem *)item outputArray:(out NSMutableArray<MediaLibraryItem *> *)items {
