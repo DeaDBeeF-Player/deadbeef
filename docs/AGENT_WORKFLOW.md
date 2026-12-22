@@ -51,7 +51,10 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - Files are changed with the editor tools of the agent, not with sed/python/heredoc scripts. No `git stash`, `git clean` or
   `git checkout --` in a shared tree.
 - A worker commits clean fix commits (and the tests), without temporary benchmark or debug code; temporary
-  instrumentation is kept out of the final branch. Commit messages are in the project's style and name the item.
+  instrumentation is kept out of the final branch. Commit messages are in the project's style and describe the change in
+  words.
+- Backlog item numbers (`N123` and the like) are never written into tracked files (code, comments, tests, docs, ChangeLog)
+  or into commit messages, in either repository. They exist only in the plan file and in reports to the maintainer.
 - The hand-back report states: what was done per item with the evidence (test names, queue job results), the commits, the
   changed files, the cocoaui files for the macOS build, what is not verified (macOS, real Windows), and new findings.
   Findings that are not part of the item go into the report, not into the code.
