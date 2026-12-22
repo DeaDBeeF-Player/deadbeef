@@ -15,6 +15,12 @@ jobs:
       uses: maxim-lobanov/setup-xcode@v1
       with:
         xcode-version: '27'
+    - name: Install Metal Toolchain
+      run: |
+        if ! xcrun -f metal >/dev/null 2>&1 || ! xcrun metal --version >/dev/null 2>&1; then
+          xcodebuild -downloadComponent MetalToolchain
+        fi
+        xcrun metal --version
     - name: Build for macOS
       run: BUILD_OS_NAME=osx ci_scripts/build.sh
     - name: Publish Test Results
