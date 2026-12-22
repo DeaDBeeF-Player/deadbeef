@@ -7,9 +7,7 @@
 #ifndef LOGGING_H_
 #define LOGGING_H_
 
-#define logDebug(...) { deadbeef->log_detailed (&plugin.plugin, DDB_LOG_LAYER_INFO, __VA_ARGS__); }
-#define logError(...) { deadbeef->log_detailed (&plugin.plugin, 0, __VA_ARGS__); }
-#define debug(...) logDebug(__VA_ARGS__)
-#define error(...) logError(__VA_ARGS__)
+// Shown only when "Enable logging" is on in the settings of this plugin
+#define trace(...) { deadbeef->log_detailed (&plugin.plugin, 0, __VA_ARGS__); }
 
 #endif

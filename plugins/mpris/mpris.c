@@ -19,7 +19,18 @@ static struct MprisData mprisData;
 static int oldLoopStatus = -1;
 static int oldShuffleStatus = -1;
 
+static void updateLogging(void) {
+    if (deadbeef->conf_get_int ("mpris.trace", 0)) {
+        plugin.plugin.flags |= DDB_PLUGIN_FLAG_LOGGING;
+    }
+    else {
+        plugin.plugin.flags &= ~DDB_PLUGIN_FLAG_LOGGING;
+    }
+}
+
 static int onStart() {
+    updateLogging();
+
     oldLoopStatus = mprisData.deadbeef->conf_get_int("playback.loop", 0);
     oldShuffleStatus = mprisData.deadbeef->conf_get_int("playback.order", PLAYBACK_ORDER_LINEAR);
     mprisData.previousAction = mprisData.deadbeef->conf_get_int(SETTING_PREVIOUS_ACTION, PREVIOUS_ACTION_PREV_OR_RESTART);
@@ -35,7 +46,7 @@ static int onStart() {
 }
 
 static int onStop() {
-    debug("Emitting stop event on player exit\n");
+    trace("Emitting stop event on player exit\n");
     emitPlaybackStatusChanged(OUTPUT_STATE_STOPPED, &mprisData);
     
     // The D-Bus thread uses the player API and the code of this plugin: wait for it. It needs nothing from this thread:
@@ -78,7 +89,7 @@ static int onConnect() {
     ddb_artwork_plugin_t *artworkPlugin = (ddb_artwork_plugin_t *)mprisData.deadbeef->plug_get_for_id ("artwork2");
 
     if (artworkPlugin != NULL) {
-        debug("artwork plugin detected... album art support enabled\n");
+        trace("artwork plugin detected... album art support enabled\n");
         if (artworkPlugin) {
             char default_image_path[PATH_MAX];
             artworkPlugin->default_image_path(default_image_path, sizeof(default_image_path));
@@ -93,7 +104,7 @@ static int onConnect() {
             mprisArtworkUnlock();
         }
     } else {
-        debug("artwork plugin not detected... album art support disabled\n");
+        trace("artwork plugin not detected... album art support disabled\n");
     }
 
     DB_plugin_t **plugins = mprisData.deadbeef->plug_get_list();
@@ -101,7 +112,7 @@ static int onConnect() {
         if (plugins[i]->get_actions != NULL) {
             for (DB_plugin_action_t *dbaction = plugins[i]->get_actions(NULL); dbaction; dbaction = dbaction->next) {
                 if (strcmp(dbaction->name, "prev_or_restart") == 0) {
-                    debug("prev_or_restart command detected... previous or restart support enabled\n");
+                    trace("prev_or_restart command detected... previous or restart support enabled\n");
                     mprisData.prevOrRestart = dbaction;
                     break;
                 }
@@ -115,7 +126,7 @@ static int onConnect() {
 
 
     if (mprisData.prevOrRestart == NULL) {
-        debug("prev_or_restart command not detected... previous or restart support disabled\n");
+        trace("prev_or_restart command not detected... previous or restart support disabled\n");
     }
 
     return 0;
@@ -144,11 +155,11 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
 
     switch (id) {
         case DB_EV_SEEKED:
-            debug("DB_EV_SEEKED event received\n");
+            trace("DB_EV_SEEKED event received\n");
             emitSeeked(((ddb_event_playpos_t *) ctx)->playpos);
             break;
         case DB_EV_TRACKINFOCHANGED:
-            debug("DB_EV_TRACKINFOCHANGED event received\n");
+            trace("DB_EV_TRACKINFOCHANGED event received\n");
             if (isPlayingTrackOrStopped(((ddb_event_track_t *) ctx)->track)) {
                 scheduleTrackInfoUpdate(&mprisData);
             }
@@ -158,7 +169,7 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
             emitCanGoChanged(&mprisData);
             break;
         case DB_EV_SONGSTARTED:
-            debug("DB_EV_SONGSTARTED event received\n");
+            trace("DB_EV_SONGSTARTED event received\n");
             emitMetadataChanged(-1, &mprisData);
             emitPlaybackStatusChanged(OUTPUT_STATE_PLAYING, &mprisData);
             // The position starts over, also when the same track is repeated
@@ -166,31 +177,31 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
             scheduleTrackInfoUpdate(&mprisData);
             break;
         case DB_EV_PAUSED:
-            debug("DB_EV_PAUSED event received\n");
+            trace("DB_EV_PAUSED event received\n");
             emitPlaybackStatusChanged(p1 ? OUTPUT_STATE_PAUSED : OUTPUT_STATE_PLAYING, &mprisData);
             break;
         case DB_EV_STOP:
-            debug("DB_EV_STOP event received\n");
+            trace("DB_EV_STOP event received\n");
             emitPlaybackStatusChanged(OUTPUT_STATE_STOPPED, &mprisData);
             break;
         case DB_EV_VOLUMECHANGED:
-            debug("DB_EV_VOLUMECHANGED event received\n");
+            trace("DB_EV_VOLUMECHANGED event received\n");
             emitVolumeChanged(deadbeef->volume_get_db());
             break;
         case DB_EV_CONFIGCHANGED:
-            debug("DB_EV_CONFIGCHANGED event received\n");
+            trace("DB_EV_CONFIGCHANGED event received\n");
             if (oldShuffleStatus != -1) {
                 int newLoopStatus = mprisData.deadbeef->conf_get_int("playback.loop", PLAYBACK_MODE_LOOP_ALL);
                 int newShuffleStatus = mprisData.deadbeef->conf_get_int("playback.order", PLAYBACK_ORDER_LINEAR);
                 int canGoChanged = 0;
 
                 if (newLoopStatus != oldLoopStatus) {
-                    debug("LoopStatus changed %d\n", newLoopStatus);
+                    trace("LoopStatus changed %d\n", newLoopStatus);
                     emitLoopStatusChanged(oldLoopStatus = newLoopStatus);
                     canGoChanged = 1;
                 }
                 if (newShuffleStatus != oldShuffleStatus) {
-                    debug("ShuffleStatus changed %d\n", newShuffleStatus);
+                    trace("ShuffleStatus changed %d\n", newShuffleStatus);
                     emitShuffleStatusChanged(oldShuffleStatus = newShuffleStatus);
                     canGoChanged = 1;
                 }
@@ -200,12 +211,7 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
 
                 mprisData.previousAction = mprisData.deadbeef->conf_get_int(SETTING_PREVIOUS_ACTION, PREVIOUS_ACTION_PREV_OR_RESTART);
             }
-            if (deadbeef->conf_get_int ("mpris.trace", 0)) {
-                plugin.plugin.flags |= DDB_PLUGIN_FLAG_LOGGING;
-            }
-            else {
-                plugin.plugin.flags &= ~DDB_PLUGIN_FLAG_LOGGING;
-            }
+            updateLogging();
             break;
         default:
             break;
