@@ -264,6 +264,15 @@ main (int argc, char **argv)
     /* 0. device names and the config message */
     test_device_names ();
 
+    /* play before any setformat, as the core does for the first track: the format comes only from within
+       streamer_read, so the plugin must open the device with its default format and read */
+    CHECK (plugin.play () == 0, "play without a setformat failed");
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_PLAYING, "state is not playing without a setformat");
+    reset_readers ();
+    Sleep (300);
+    CHECK (reads > 3, "play without a setformat read only %ld blocks", (long)reads);
+    plugin.stop ();
+
     /* 1. play: blocks are requested, whole frames only (44.1 kHz: 25 ms is 4410 bytes, not a multiple of 4) */
     set_format (44100, 2, 16);
     CHECK (plugin.play () == 0, "play failed");

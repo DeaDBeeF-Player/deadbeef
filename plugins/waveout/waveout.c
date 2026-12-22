@@ -281,17 +281,11 @@ waveout_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2)
     return 0;
 }
 
-int
-pwaveout_setformat (ddb_waveformat_t *fmt)
+/* Fill wave_format from plugin.fmt. Caller holds waveoutCS. */
+static void
+set_wave_format_locked (void)
 {
-    int result = 0;
-    MMRESULT openresult;
-
-    trace("pwaveout_setformat\n");
-
-    EnterCriticalSection (&waveoutCS);
-    memcpy (&plugin.fmt, fmt, sizeof (ddb_waveformat_t));
-    trace("pwaveout_setformat: new settings sr %d ch %d bps %d channelmask=%08X\n",plugin.fmt.samplerate,plugin.fmt.channels,plugin.fmt.bps,fmt->channelmask);
+    const ddb_waveformat_t *fmt = &plugin.fmt;
 
     wave_format.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
     wave_format.Format.nChannels = plugin.fmt.channels;
@@ -340,7 +334,21 @@ pwaveout_setformat (ddb_waveformat_t *fmt)
         wave_format.dwChannelMask |= SPEAKER_TOP_BACK_CENTER;
     if (fmt->channelmask & DDB_SPEAKER_TOP_BACK_RIGHT)
         wave_format.dwChannelMask |= SPEAKER_TOP_BACK_RIGHT;
+}
 
+int
+pwaveout_setformat (ddb_waveformat_t *fmt)
+{
+    int result = 0;
+    MMRESULT openresult;
+
+    trace("pwaveout_setformat\n");
+
+    EnterCriticalSection (&waveoutCS);
+    memcpy (&plugin.fmt, fmt, sizeof (ddb_waveformat_t));
+    trace("pwaveout_setformat: new settings sr %d ch %d bps %d channelmask=%08X\n",plugin.fmt.samplerate,plugin.fmt.channels,plugin.fmt.bps,fmt->channelmask);
+
+    set_wave_format_locked ();
 
     if (state == DDB_PLAYBACK_STATE_STOPPED && audio_blocks_sent == 0)
     {
@@ -407,11 +415,13 @@ pwaveout_play (void)
     int result = -1;
 
     trace("pwaveout_play\n");
-    if (wave_format.Format.wFormatTag != WAVE_FORMAT_EXTENSIBLE) {
-        return -1;
-    }
 
     EnterCriticalSection (&waveoutCS);
+    if (wave_format.Format.wFormatTag != WAVE_FORMAT_EXTENSIBLE) {
+        /* The core plays without a setformat first: the format of the track comes from within streamer_read, so the
+           device must be open and reading by then. Start with the current format of the plugin. */
+        set_wave_format_locked ();
+    }
     /* an open device from before (the previous play was not stopped) must not be leaked */
     close_device_locked ();
     audio_format_change_pending = 0;
