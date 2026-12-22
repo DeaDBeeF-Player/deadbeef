@@ -51,6 +51,10 @@ static int onStop() {
         g_free(mprisData.artworkData.default_path);
         mprisData.artworkData.path = NULL;
         mprisData.artworkData.default_path = NULL;
+        if (mprisData.artworkData.track) {
+            deadbeef->pl_item_unref(mprisData.artworkData.track);
+            mprisData.artworkData.track = NULL;
+        }
         mprisArtworkUnlock();
     }
 

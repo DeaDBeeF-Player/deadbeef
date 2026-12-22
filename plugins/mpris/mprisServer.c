@@ -220,32 +220,11 @@ static void freeTfBytecode(DB_functions_t *deadbeef) {
     }
 }
 
-typedef struct {
-    char *cover_path;
-    struct MprisData *mprisData;
-} UpdateCoverData;
-
-static gboolean
-_update_cover_path (gpointer data) {
-    UpdateCoverData *updateCoverData = data;
-
-    // The thread that handles player messages reads the path while it builds the metadata
-    mprisArtworkLock();
-    char *old_path = updateCoverData->mprisData->artworkData.path;
-    updateCoverData->mprisData->artworkData.path = updateCoverData->cover_path;
-    mprisArtworkUnlock();
-    g_free (old_path);
-
-    emitMetadataChanged (-1, updateCoverData->mprisData);
-
-    free (updateCoverData);
-
-    return G_SOURCE_REMOVE;
-}
-
+// Called on a thread of the artwork plugin
 static void coverartCallback(int error, ddb_cover_query_t *query, ddb_cover_info_t *cover) {
     struct MprisData *mprisData = (struct MprisData*) query->user_data;
-    if (query->flags != DDB_ARTWORK_FLAG_CANCELLED) {
+    if (!(query->flags & DDB_ARTWORK_FLAG_CANCELLED)) {
+        ArtworkData_t *art_data = &(mprisData->artworkData);
         char *cover_path = NULL;
         if (cover && cover->cover_found) {
             // NULL when the image is only in memory, or in a container such as an archive
@@ -253,20 +232,29 @@ static void coverartCallback(int error, ddb_cover_query_t *query, ddb_cover_info
             debug("Loaded cover for %p, (uri: %s)\n", query->track, cover_path ? cover_path : "none");
         }
 
-        // Replace cover
-        UpdateCoverData *data = calloc (1, sizeof (UpdateCoverData));
-        data->cover_path = cover_path;
-        data->mprisData = mprisData;
-        g_main_context_invoke(
-            g_main_loop_get_context(loop),
-            _update_cover_path,
-            data
-        );
+        // Replace the cover, unless another track is playing by now. Both tracks are referenced, so the same pointer
+        // means the same track.
+        gboolean isCurrent = FALSE;
+        mprisArtworkLock();
+        if (art_data->track == query->track) {
+            char *old_path = art_data->path;
+            art_data->path = cover_path;
+            art_data->loading = 0;
+            cover_path = old_path;
+            isCurrent = TRUE;
+        }
+        mprisArtworkUnlock();
+        g_free(cover_path);
+
+        if (isCurrent) {
+            scheduleTrackInfoUpdate(mprisData);
+        }
     }
 
     if (cover) {
         mprisData->artworkData.artwork->cover_info_release(cover);
     }
+    mprisData->deadbeef->pl_item_unref(query->track);
     free(query);
 }
 
@@ -298,7 +286,7 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
         if (mprisData->artworkData.artwork != NULL) {
             ArtworkData_t *art_data = &(mprisData->artworkData);
 
-            // The D-Bus thread replaces and frees the path when a cover is loaded: copy it into the variant while
+            // The path is replaced and freed on another thread when a cover is loaded: copy it into the variant while
             // the lock is held
             mprisArtworkLock();
             if (art_data->track == track) {
@@ -306,6 +294,9 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
                 if (art_data->path) {
                     debug("cover ready. Artwork is: %s\n", art_data->path);
                     albumArtUri = art_data->path;
+                }
+                else if (art_data->loading) {
+                    debug("The cover is still loading\n");
                 }
                 else {
                     debug("Cover not found, using default (uri: %s)\n", art_data->default_path ? art_data->default_path : "none");
@@ -316,14 +307,24 @@ GVariant* getMetadataForTrack(int track_id, struct MprisData *mprisData) {
                 }
             }
             else if (!art_data->disconnected) {
-                // Replace track so that artwork won't be called multiple times
+                // Replace track so that artwork won't be called multiple times, and drop the cover of the previous track
+                if (art_data->track != NULL) {
+                    deadbeef->pl_item_unref(art_data->track);
+                }
+                deadbeef->pl_item_ref(track);
                 art_data->track = track;
+                g_free(art_data->path);
+                art_data->path = NULL;
+                art_data->loading = 0;
 
                 ddb_cover_query_t *artworkQuery = calloc(sizeof(ddb_cover_query_t),1);
                 if (artworkQuery) {
                     debug("getting cover for track %p\n", track);
                     artworkQuery->_size = sizeof(ddb_cover_query_t);
+                    // Released in coverartCallback, which is always called
+                    deadbeef->pl_item_ref(track);
                     artworkQuery->track = track;
+                    art_data->loading = 1;
                     artworkQuery->user_data = mprisData;
                     artworkQuery->source_id = art_data->source_id;
                     art_data->artwork->cover_get(artworkQuery, coverartCallback);
