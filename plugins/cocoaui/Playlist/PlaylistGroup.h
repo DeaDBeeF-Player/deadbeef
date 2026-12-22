@@ -14,6 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface PlaylistGroup : NSObject {
 @public DdbListviewRow_t head;
 @public int head_idx;
+@public int32_t y; // the top of the group in the view, the sum of the heights of the groups before it
 @public int32_t height;
 @public int32_t min_height;
 @public int32_t num_items;

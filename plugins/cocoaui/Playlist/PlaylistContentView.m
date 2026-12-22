@@ -54,7 +54,14 @@ static int grouptitleheight = 22;
 
 @end
 
-@implementation PlaylistContentView
+// Every this many tracks the view keeps a reference to the track, to reach a track by its index without walking the
+// linked list of the playlist from the first track (or from the first track of a group, which may be the whole list)
+#define PLAYLIST_ROW_ANCHOR_STEP 256
+
+@implementation PlaylistContentView {
+    DdbListviewRow_t *_rowAnchors; // referenced
+    NSUInteger _rowAnchorCount;
+}
 
 - (instancetype)initWithFrame:(NSRect)rect {
     self = [super initWithFrame:rect];
@@ -301,18 +308,108 @@ static int grouptitleheight = 22;
     [self.delegate drawGroupTitle:grp->head inRect:groupRect];
 }
 
+#pragma mark - Looking up groups and rows
+
+// The groups lie one below another, in order of their tracks: a lookup by the position or by the track index is a
+// binary search, not a walk over all groups (a playlist of 100,000 tracks has some 20,000 groups).
+
+/// The index of the first group which ends at or below y (the group which shows at y, or the one above a gap),
+/// the number of groups if y is below the last one.
+- (NSUInteger)groupIndexEndingAtOrBelow:(CGFloat)y {
+    NSUInteger lo = 0;
+    NSUInteger hi = self.groups.count;
+    while (lo < hi) {
+        NSUInteger mid = lo + (hi - lo) / 2;
+        PlaylistGroup *grp = self.groups[mid];
+        if (grp->y + grp->height >= y) {
+            hi = mid;
+        }
+        else {
+            lo = mid + 1;
+        }
+    }
+    return lo;
+}
+
+/// The index of the group which holds the track with this index, NSNotFound if there is none.
+- (NSUInteger)groupIndexForTrackIndex:(int)trackIndex {
+    NSUInteger lo = 0;
+    NSUInteger hi = self.groups.count;
+    // the first group which starts after the track
+    while (lo < hi) {
+        NSUInteger mid = lo + (hi - lo) / 2;
+        PlaylistGroup *grp = self.groups[mid];
+        if (grp->head_idx > trackIndex) {
+            hi = mid;
+        }
+        else {
+            lo = mid + 1;
+        }
+    }
+    if (lo == 0) {
+        return NSNotFound;
+    }
+    PlaylistGroup *grp = self.groups[lo - 1];
+    return trackIndex < grp->head_idx + grp->num_items ? lo - 1 : NSNotFound;
+}
+
+/// The index of the first group which ends after y (the group which holds the point y), NSNotFound if y is outside.
+- (NSUInteger)groupIndexContainingY:(CGFloat)y {
+    NSUInteger lo = 0;
+    NSUInteger hi = self.groups.count;
+    while (lo < hi) {
+        NSUInteger mid = lo + (hi - lo) / 2;
+        PlaylistGroup *grp = self.groups[mid];
+        if (grp->y + grp->height > y) {
+            hi = mid;
+        }
+        else {
+            lo = mid + 1;
+        }
+    }
+    if (lo == self.groups.count || y < self.groups[lo]->y) {
+        return NSNotFound;
+    }
+    return lo;
+}
+
+/// The row with this index, referenced (the caller releases it with unrefRow:), invalidRow if there is none.
+/// The list of the tracks is a linked list; a row is reached from the nearest anchor, which is kept for every
+/// PLAYLIST_ROW_ANCHOR_STEP-th track, not from the first track.
+- (DdbListviewRow_t)referencedRowAtIndex:(int)index {
+    if (index < 0) {
+        return self.dataModel.invalidRow;
+    }
+    NSUInteger anchor = (NSUInteger)index / PLAYLIST_ROW_ANCHOR_STEP;
+    if (anchor >= _rowAnchorCount) {
+        return [self.dataModel rowForIndex:index];
+    }
+    DdbListviewRow_t it = _rowAnchors[anchor];
+    [self.dataModel refRow:it];
+    for (int steps = index % PLAYLIST_ROW_ANCHOR_STEP; steps > 0 && it != self.dataModel.invalidRow; steps--) {
+        DdbListviewRow_t next = [self.dataModel nextRow:it];
+        [self.dataModel unrefRow:it];
+        it = next;
+    }
+    return it;
+}
+
 - (PlaylistGroup *)firstVisibleGroupWithScrollPos:(CGFloat)y groupPosition:(CGFloat *)groupPosition groupIndex:(NSUInteger *)groupIndex trackCount:(NSUInteger *)trackCount {
     NSUInteger idx = 0;
     int grp_y = 0;
     PlaylistGroup *grp = NULL;
-    NSUInteger index = 0;
-    for (index = 0; index < self.groups.count; index++) {
+    NSUInteger count = self.groups.count;
+    NSUInteger index = [self groupIndexEndingAtOrBelow:y];
+    if (index < count) {
         grp = self.groups[index];
-        if (grp_y + grp->height >= y) {
-            break;
-        }
-        grp_y += grp->height;
-        idx += grp->num_items;
+        grp_y = grp->y;
+        idx = grp->head_idx;
+    }
+    else if (count > 0) {
+        // below the last group: the position and the track count after it
+        grp = self.groups[count - 1];
+        grp_y = grp->y + grp->height;
+        idx = grp->head_idx + grp->num_items;
     }
 
     if (groupPosition != NULL) {
@@ -404,7 +501,7 @@ static int grouptitleheight = 22;
     int cursor = (self.dataModel).cursor;
     DdbListviewRow_t cursor_it = (self.dataModel).invalidRow;
     if (cursor != -1) {
-        cursor_it = [self.dataModel rowForIndex:cursor];
+        cursor_it = [self referencedRowAtIndex:cursor];
     }
 
     int title_height = self.grouptitle_height;
@@ -418,8 +515,20 @@ static int grouptitleheight = 22;
 
     while (groupIndex < self.groups.count && grp_y < clip_y + clip_h) {
         grp = self.groups[groupIndex];
-        DdbListviewRow_t it = grp->head;
-        [self.dataModel refRow:it];
+        // the rows above the dirty rect are not walked over: start at the first row which shows
+        int firstRow = 0;
+        double skipRows = (clip_y - (grp_y + title_height)) / rowheight - 1;
+        if (skipRows > 0) {
+            firstRow = (int)MIN (ceil (skipRows), (double)grp->num_items);
+        }
+        DdbListviewRow_t it;
+        if (firstRow > 0) {
+            it = [self referencedRowAtIndex:grp->head_idx + firstRow];
+        }
+        else {
+            it = grp->head;
+            [self.dataModel refRow:it];
+        }
 
         if (clip_y <= grp_y + title_height) {
             // draw group title
@@ -429,8 +538,8 @@ static int grouptitleheight = 22;
         }
 
 
-        int ii = 0;
-        for (int i = 0, yy = grp_y + title_height; it && i < grp->num_items && yy < clip_y + clip_h; i++, yy += rowheight) {
+        int ii = firstRow;
+        for (int i = firstRow, yy = grp_y + title_height + firstRow * rowheight; it && i < grp->num_items && yy < clip_y + clip_h; i++, yy += rowheight) {
             ii++;
 
             if (yy + rowheight >= clip_y) {
@@ -626,24 +735,29 @@ static int grouptitleheight = 22;
         int start = MIN (prev, sel_cursor);
         int end = MAX (prev, sel_cursor);
         int idx = 0;
+        BOOL selectionDidChange = NO;
         for (DdbListviewRow_t it = (self.dataModel).firstRow; it != (self.dataModel).invalidRow; idx++) {
             if (idx >= start && idx <= end) {
                 if (![self.dataModel rowSelected:it]) {
                     [self.dataModel selectRow:it withState:YES];
                     [self drawRow:idx];
-                    [self.delegate selectionChanged:it];
+                    selectionDidChange = YES;
                 }
             }
             else {
                 if ([self.dataModel rowSelected:it]) {
                     [self.dataModel selectRow:it withState:NO];
                     [self drawRow:idx];
-                    [self.delegate selectionChanged:it];
+                    selectionDidChange = YES;
                 }
             }
             DdbListviewRow_t next = [self.dataModel nextRow:it];
             [self.dataModel unrefRow:it];
             it = next;
+        }
+        if (selectionDidChange) {
+            // once, not for every row (the delegate posts an event for each call)
+            [self.delegate selectionChanged:(self.dataModel).invalidRow];
         }
     }
     cursor = (self.dataModel).cursor;
@@ -671,16 +785,20 @@ static int grouptitleheight = 22;
             self.dataModel.cursor = -1;
             DdbListviewRow_t it = (self.dataModel).firstRow;
             int idx = 0;
+            BOOL selectionDidChange = NO;
             while (it != (self.dataModel).invalidRow) {
                 if ([self.dataModel rowSelected:it]) {
                     [self.dataModel selectRow:it withState:NO];
                     [self drawRow:idx];
-                    [self.delegate selectionChanged:it];
+                    selectionDidChange = YES;
                 }
                 DdbListviewRow_t next = [self.dataModel nextRow:it];
                 [self.dataModel unrefRow:it];
                 it = next;
                 idx++;
+            }
+            if (selectionDidChange) {
+                [self.delegate selectionChanged:(self.dataModel).invalidRow];
             }
         }
     }
@@ -903,6 +1021,7 @@ static int grouptitleheight = 22;
         DdbListviewRow_t it;
         int idx = 0;
         int cnt = -1;
+        BOOL selectionDidChange = NO;
         for (it = (self.dataModel).firstRow; it != (self.dataModel).invalidRow; idx++) {
             if (it == grp->head) {
                 cnt = grp->num_items;
@@ -912,7 +1031,7 @@ static int grouptitleheight = 22;
                 if (![self.dataModel rowSelected:it]) {
                     [self.dataModel selectRow:it withState:YES];
                     [self drawRow:idx];
-                    [self.delegate selectionChanged:it];
+                    selectionDidChange = YES;
                 }
                 cnt--;
             }
@@ -920,12 +1039,15 @@ static int grouptitleheight = 22;
                 if ([self.dataModel rowSelected:it]) {
                     [self.dataModel selectRow:it withState:NO];
                     [self drawRow:idx];
-                    [self.delegate selectionChanged:it];
+                    selectionDidChange = YES;
                 }
             }
             DdbListviewRow_t next = [self.dataModel nextRow:it];
             [self.dataModel unrefRow:it];
             it = next;
+        }
+        if (selectionDidChange) {
+            [self.delegate selectionChanged:(self.dataModel).invalidRow];
         }
     }
     else {
@@ -968,59 +1090,67 @@ static int grouptitleheight = 22;
 }
 
 - (int)dragInsertPointForYPos:(CGFloat)y {
-    int idx = 0;
-    int grp_y = 0;
     [self groupCheck];
-    for (PlaylistGroup *grp in self.groups) {
-        int h = grp->height;
-        if (y >= grp_y - _grouptitle_height/2 && y < grp_y + h - rowheight/2) {
-            y -= grp_y;
-            // over title
-            if (y < _grouptitle_height) {
-                return idx;
-            }
-            // within group
-            else if (y < _grouptitle_height + grp->num_items * rowheight - rowheight/2) {
-                return idx + (int)((y - _grouptitle_height + rowheight/2) / rowheight);
-            }
-            // just before the next group
-            else {
-                return idx + grp->num_items;
-            }
+    // the first group which has not ended yet at y (the groups do not overlap the way the first match is the same)
+    NSUInteger lo = 0;
+    NSUInteger hi = self.groups.count;
+    while (lo < hi) {
+        NSUInteger mid = lo + (hi - lo) / 2;
+        PlaylistGroup *g = self.groups[mid];
+        if (y < g->y + g->height - rowheight/2) {
+            hi = mid;
         }
-        grp_y += grp->height;
-        idx += grp->num_items;
+        else {
+            lo = mid + 1;
+        }
+    }
+    if (lo == self.groups.count) {
+        return -1;
+    }
+    PlaylistGroup *grp = self.groups[lo];
+    int idx = grp->head_idx;
+    int grp_y = grp->y;
+    if (y >= grp_y - _grouptitle_height/2) {
+        y -= grp_y;
+        // over title
+        if (y < _grouptitle_height) {
+            return idx;
+        }
+        // within group
+        else if (y < _grouptitle_height + grp->num_items * rowheight - rowheight/2) {
+            return idx + (int)((y - _grouptitle_height + rowheight/2) / rowheight);
+        }
+        // just before the next group
+        else {
+            return idx + grp->num_items;
+        }
     }
     return -1;
 }
 
 - (int)pickPoint:(CGFloat)y group:(PlaylistGroup **)group groupIndex:(int *)group_idx index:(int *)global_idx {
-    int idx = 0;
-    int grp_y = 0;
     [self groupCheck];
-    for (PlaylistGroup *grp in self.groups) {
-        int h = grp->height;
-        if (y >= grp_y && y < grp_y + h) {
-            *group = grp;
-            y -= grp_y;
-            if (y < _grouptitle_height) {
-                *group_idx = -1;
-                *global_idx = idx;
-            }
-            else if (y >= _grouptitle_height + grp->num_items * rowheight) {
-                *group_idx = (int)((y - _grouptitle_height) / rowheight);
-                *global_idx = -1;
-            }
-            else {
-                *group_idx = (int)((y - _grouptitle_height) / rowheight);
-                *global_idx = idx + *group_idx;
-            }
-            return 0;
-        }
-        grp_y += grp->height;
-        idx += grp->num_items;
+    NSUInteger groupIndex = [self groupIndexContainingY:y];
+    if (groupIndex == NSNotFound) {
+        return -1;
     }
-    return -1;
+    PlaylistGroup *grp = self.groups[groupIndex];
+    int idx = grp->head_idx;
+    *group = grp;
+    y -= grp->y;
+    if (y < _grouptitle_height) {
+        *group_idx = -1;
+        *global_idx = idx;
+    }
+    else if (y >= _grouptitle_height + grp->num_items * rowheight) {
+        *group_idx = (int)((y - _grouptitle_height) / rowheight);
+        *global_idx = -1;
+    }
+    else {
+        *group_idx = (int)((y - _grouptitle_height) / rowheight);
+        *global_idx = idx + *group_idx;
+    }
+    return 0;
 }
 
 - (BOOL)acceptsFirstResponder {
@@ -1112,24 +1242,23 @@ static int grouptitleheight = 22;
                 DdbListviewRow_t it;
                 for (it = (self.dataModel).firstRow; it != (self.dataModel).invalidRow; idx++) {
                     if (idx >= start && idx <= end) {
-                        [self.dataModel selectRow:it withState:YES];
-                        if (nchanged < NUM_CHANGED_ROWS_BEFORE_FULL_REDRAW) {
+                        if (![self.dataModel rowSelected:it]) {
+                            [self.dataModel selectRow:it withState:YES];
+                            nchanged++;
                             [self drawRow:idx];
-                            [self.delegate selectionChanged:it];
                         }
                     }
                     else if ([self.dataModel rowSelected:it]) {
                         [self.dataModel selectRow:it withState:NO];
-                        if (nchanged < NUM_CHANGED_ROWS_BEFORE_FULL_REDRAW) {
-                            [self drawRow:idx];
-                            [self.delegate selectionChanged:it];
-                        }
+                        nchanged++;
+                        [self drawRow:idx];
                     }
                     DdbListviewRow_t next = [self.dataModel nextRow:it];
                     [self.dataModel unrefRow:it];
                     it = next;
                 }
-                if (nchanged >= NUM_CHANGED_ROWS_BEFORE_FULL_REDRAW) {
+                if (nchanged > 0) {
+                    // once, not for every row (the delegate posts an event for each call)
                     [self.delegate selectionChanged:(self.dataModel).invalidRow];
                 }
             }
@@ -1144,15 +1273,19 @@ static int grouptitleheight = 22;
 - (void)deselectAll {
     DdbListviewRow_t it;
     int idx = 0;
+    BOOL selectionDidChange = NO;
     for (it = (self.dataModel).firstRow; it != (self.dataModel).invalidRow; idx++) {
         if ([self.dataModel rowSelected:it]) {
             [self.dataModel selectRow:it withState:NO];
             [self drawRow:idx];
-            [self.delegate selectionChanged:it];
+            selectionDidChange = YES;
         }
         DdbListviewRow_t next = [self.dataModel nextRow:it];
         [self.dataModel unrefRow:it];
         it = next;
+    }
+    if (selectionDidChange) {
+        [self.delegate selectionChanged:(self.dataModel).invalidRow];
     }
 }
 
@@ -1259,6 +1392,12 @@ static int grouptitleheight = 22;
         }
     }
     [self.groups removeAllObjects];
+    for (NSUInteger i = 0; i < _rowAnchorCount; i++) {
+        [self.dataModel unrefRow:_rowAnchors[i]];
+    }
+    free (_rowAnchors);
+    _rowAnchors = NULL;
+    _rowAnchorCount = 0;
 }
 
 - (void)initGroups {
@@ -1284,9 +1423,16 @@ static int grouptitleheight = 22;
     _grouptitle_height = grouptitleheight;
 
     deadbeef->pl_lock ();
+    NSUInteger anchorCapacity = (NSUInteger)self.dataModel.rowCount / PLAYLIST_ROW_ANCHOR_STEP + 2;
+    _rowAnchors = calloc (anchorCapacity, sizeof (DdbListviewRow_t));
+    _rowAnchorCount = 0;
     int idx = 0;
     DdbListviewRow_t it = (self.dataModel).firstRow;
     while (it != (self.dataModel).invalidRow) {
+        if (idx % PLAYLIST_ROW_ANCHOR_STEP == 0 && _rowAnchorCount < anchorCapacity) {
+            [self.dataModel refRow:it];
+            _rowAnchors[_rowAnchorCount++] = it;
+        }
         curr = [self.delegate rowGroupStr:it];
 
         if (!curr) {
@@ -1331,6 +1477,12 @@ static int grouptitleheight = 22;
         contentSize.height += grp->height;
     }
 
+    int32_t groupY = 0;
+    for (PlaylistGroup *group in self.groups) {
+        group->y = groupY;
+        groupY += group->height;
+    }
+
     [self updateContentFrame:contentSize];
 }
 
@@ -1349,8 +1501,6 @@ static int grouptitleheight = 22;
 
 - (int)getDrawInfo:(int)row group:(PlaylistGroup **)pgrp isEven:(int *)even cursor:(int *)cursor group_y:(int *)group_y rect:(NSRect *)rect {
     [self groupCheck];
-    int idx = 0;
-    int idx2 = 0;
     rect->origin.y = 0;
 
     int totalwidth = 0;
@@ -1358,27 +1508,24 @@ static int grouptitleheight = 22;
         totalwidth += [self.delegate columnWidth:col];
     }
 
-    for (PlaylistGroup *grp in self.groups) {
-        int grpheight = grp->height;
-        if (idx <= row && idx + grp->num_items > row) {
-            // found
-            int idx_in_group = row - idx;
-            *pgrp = grp;
-            *even = (idx2 + 1 + idx_in_group) & 1;
-            *cursor = (row == (self.dataModel).cursor) ? 1 : 0;
-            *group_y = idx_in_group * rowheight;
-            rect->origin.x = 0;
-            rect->origin.y += _grouptitle_height + (row - idx) * rowheight;
-            rect->size.width = totalwidth;
-            rect->size.height = rowheight;
-            return 0;
-        }
-        rect->origin.y += grpheight;
-        idx += grp->num_items;
-        idx2 += grp->num_items + 1;
+    NSUInteger groupIndex = [self groupIndexForTrackIndex:row];
+    if (groupIndex == NSNotFound) {
+        return -1;
     }
-    return -1;
-
+    PlaylistGroup *grp = self.groups[groupIndex];
+    int idx = grp->head_idx;
+    // each group before this one adds its tracks and one more to the stripe counter
+    int idx2 = idx + (int)groupIndex;
+    int idx_in_group = row - idx;
+    *pgrp = grp;
+    *even = (idx2 + 1 + idx_in_group) & 1;
+    *cursor = (row == (self.dataModel).cursor) ? 1 : 0;
+    *group_y = idx_in_group * rowheight;
+    rect->origin.x = 0;
+    rect->origin.y = grp->y + _grouptitle_height + idx_in_group * rowheight;
+    rect->size.width = totalwidth;
+    rect->size.height = rowheight;
+    return 0;
 }
 
 - (void)drawRow:(int)idx {
@@ -1401,6 +1548,11 @@ static int grouptitleheight = 22;
 
     NSScrollView *sv = self.enclosingScrollView;
     NSRect vis = sv.documentVisibleRect;
+    if (NSMaxY (rect) < vis.origin.y || rect.origin.y > NSMaxY (vis)) {
+        // the row is not shown: it is painted when it scrolls into view, and invalidating thousands of such
+        // rows (selecting or deselecting a long playlist) costs the toolkit time for nothing
+        return;
+    }
     rect.origin.x = vis.origin.x;
     rect.size.width = vis.size.width;
 
@@ -1408,13 +1560,7 @@ static int grouptitleheight = 22;
 }
 
 - (void)drawGroup:(PlaylistGroup *)group {
-    int y = 0;
-    for (PlaylistGroup *grp in self.groups) {
-        if (grp->head == group->head) {
-            break;
-        }
-        y += grp->height;
-    }
+    int y = group->y;
 
     NSScrollView *sv = self.enclosingScrollView;
     NSRect vis = sv.documentVisibleRect;
@@ -1451,18 +1597,19 @@ static int grouptitleheight = 22;
 }
 
 - (int)rowPosForIndex:(int)row_idx {
-    int y = 0;
-    int idx = 0;
     [self groupCheck];
-    for (PlaylistGroup *grp in self.groups) {
-        if (idx + grp->num_items > row_idx) {
-            int i = y + _grouptitle_height + (row_idx - idx) * rowheight;
-            return i;
-        }
-        y += grp->height;
-        idx += grp->num_items;
+    NSUInteger groupIndex = [self groupIndexForTrackIndex:row_idx];
+    if (groupIndex != NSNotFound) {
+        PlaylistGroup *grp = self.groups[groupIndex];
+        return grp->y + _grouptitle_height + (row_idx - grp->head_idx) * rowheight;
     }
-    return y;
+    // a negative index is before the first group's tracks (the loop of old gave the first group), past the end is the end
+    if (row_idx < 0 && self.groups.count > 0) {
+        PlaylistGroup *grp = self.groups[0];
+        return grp->y + _grouptitle_height + row_idx * rowheight;
+    }
+    PlaylistGroup *last = self.groups.lastObject;
+    return last ? last->y + last->height : 0;
 }
 
 - (void)scrollToRowWithIndex:(int)idx {
@@ -1520,19 +1667,20 @@ static int grouptitleheight = 22;
     NSRect rect = self.enclosingScrollView.documentVisibleRect;
     CGFloat clip_y = rect.origin.y;
 
-    int grp_y = 0;
-    NSUInteger groupIndex = 0;
-
-    while (groupIndex < self.groups.count && grp_y < clip_y) {
-        PlaylistGroup *grp = self.groups[groupIndex];
-        grp_y += grp->height;
-        groupIndex++;
+    // the first group which starts at or below the top of the visible area, the last group if there is none
+    NSUInteger lo = 0;
+    NSUInteger hi = self.groups.count;
+    while (lo < hi) {
+        NSUInteger mid = lo + (hi - lo) / 2;
+        if (self.groups[mid]->y >= clip_y) {
+            hi = mid;
+        }
+        else {
+            lo = mid + 1;
+        }
     }
-
-    if (groupIndex == self.groups.count) {
-        groupIndex -= 1;
-        grp_y -= self.groups[groupIndex]->height;
-    }
+    NSUInteger groupIndex = lo == self.groups.count ? lo - 1 : lo;
+    int grp_y = self.groups[groupIndex]->y;
 
     *offset = grp_y - clip_y;
 
@@ -1540,16 +1688,10 @@ static int grouptitleheight = 22;
 }
 
 - (CGFloat)groupPositionAtIndex:(NSInteger)index {
-    int groupIndex = 0;
-    CGFloat grp_y = 0;
-    for (PlaylistGroup *grp in self.groups) {
-        if (groupIndex == index) {
-            return grp_y;
-        }
-        grp_y += grp->height;
-        groupIndex++;
+    if (index < 0 || index >= (NSInteger)self.groups.count) {
+        return 0;
     }
-    return 0;
+    return self.groups[index]->y;
 }
 
 - (PlaylistGroup *)groupForIndex:(NSInteger)index {
