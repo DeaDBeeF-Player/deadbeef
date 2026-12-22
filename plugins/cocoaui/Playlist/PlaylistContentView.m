@@ -205,8 +205,22 @@ static int grouptitleheight = 22;
         NSDictionary *options = @{};
         NSArray<DdbPlayItemPasteboardSerializer *> *draggedItems = [pboard readObjectsForClasses:classes options:options];
 
+        // One writer per dragged outline row: insert all of them with a single call, since each call saves the
+        // playlists and posts a change event (thousands of rows made that quadratic).
+        NSInteger total = 0;
         for (DdbPlayItemPasteboardSerializer *holder in draggedItems) {
-            [self.delegate dropPlayItems:(DdbListviewRow_t *)holder.items before:row count:(int)holder.count];
+            total += holder.count;
+        }
+        if (total > 0) {
+            DdbListviewRow_t *all = calloc ((size_t)total, sizeof (DdbListviewRow_t));
+            NSInteger n = 0;
+            for (DdbPlayItemPasteboardSerializer *holder in draggedItems) {
+                for (NSInteger i = 0; i < holder.count; i++) {
+                    all[n++] = (DdbListviewRow_t)holder.items[i];
+                }
+            }
+            [self.delegate dropPlayItems:all before:row count:(int)total];
+            free (all);
         }
     }
     else if ([pboard.types containsObject:NSFilenamesPboardType]) {
