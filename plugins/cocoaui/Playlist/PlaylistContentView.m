@@ -434,8 +434,9 @@ static int grouptitleheight = 22;
                     x += w;
                 }
 
-                if (x < dirtyRect.size.width) {
-                    [self.delegate drawCell:idx+i forRow:it forColumn:(self.delegate).invalidColumn inRect:NSMakeRect(x, yy, dirtyRect.size.width-x, rowheight-1) focused:focused];
+                // (the dirty rect may start right of the left edge: its right edge, not its width, is where to stop)
+                if (x < NSMaxX(dirtyRect)) {
+                    [self.delegate drawCell:idx+i forRow:it forColumn:(self.delegate).invalidColumn inRect:NSMakeRect(x, yy, NSMaxX(dirtyRect)-x, rowheight-1) focused:focused];
                 }
 
                 if (it == cursor_it) {
