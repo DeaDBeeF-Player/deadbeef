@@ -632,8 +632,9 @@ static void onPlayerMethodCallHandler(GDBusConnection *connection, const char *s
         //TODO it is probably better to create a new playlist for that. Maybe we can even play it without playlist
         ddb_playlist_t *pl = deadbeef->plt_get_curr();
         int ret = deadbeef->plt_add_file2(0, pl, uri, NULL, NULL);
+        deadbeef->plt_unref(pl);
         if (ret == 0) {
-            ddb_playlist_t *pl = deadbeef->plt_get_curr();
+            pl = deadbeef->plt_get_curr();
             DB_playItem_t *track = deadbeef->plt_get_last(pl, PL_MAIN);
             int track_id = deadbeef->plt_get_item_idx(pl, track, PL_MAIN);
             deadbeef->plt_unref(pl);
