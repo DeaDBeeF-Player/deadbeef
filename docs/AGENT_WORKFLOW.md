@@ -1,0 +1,122 @@
+# Working rules for agents (backlog work, workers, tests, merging)
+
+These are the standing rules for AI agents (and humans) working through the backlog of the ApeKitten / Windows / Linux
+port in this repository. They come from the maintainer's instructions during the port; where the maintainer gives a new
+instruction in a session it wins over this file, and this file should then be updated. Rules for the code itself are in
+[CODING_GUIDELINES.md](CODING_GUIDELINES.md), the layout of the repository is in [ARCHITECTURE.md](ARCHITECTURE.md), and what
+counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
+
+## Roles
+
+- **Main agent (conductor)**: talks to the maintainer, keeps the backlog and the plan files, decides the batches, merges and
+  pushes the results of the workers, runs the shared test queue, and builds the macOS (Xcode) check for cocoaui changes.
+- **Workers (subagents)**: each implements one backlog item (or a few closely related ones) in its own temporary git
+  worktrees and hands back a report. Workers use the most capable model the maintainer has named for subagents (currently
+  Opus). Workers never push, never merge, and never touch the shared test tree.
+- **The maintainer decides.** Anything that needs a product or behaviour decision, a risky redesign, a change that is visible
+  on macOS, or a history rewrite is put to the maintainer; it is not guessed. In autonomous mode (the maintainer says so
+  explicitly) small decisions are made and documented, and the rest is reported.
+
+## Backlog
+
+- One plan file holds the open items, one checklist entry per item (`- [ ]`, `- [x]` when done); finished items move to a
+  ledger file with the measurements, causes and test names. The plan files are kept out of git (`docs/plans/`).
+- New findings and bug reports are added to the backlog (a "New"/untriaged section or a new item number); they are not
+  worked on at once, unless the maintainer says so. A message that arrives while a task runs is added to the backlog, not
+  acted on immediately, unless it is an answer to a question or a correction of the running task.
+- Items are triaged by the maintainer: one question per item with the choices approve / on hold / drop / refine. Approved
+  items are worked on; items on hold and untriaged items are not started. Items the maintainer drops are removed with a note.
+- After each finished item the main agent posts the whole backlog table (`#`, item, status: done, running, queued) and the
+  lists of items that are on hold, dropped, untriaged or waiting for the maintainer.
+- Reordering and grouping of the backlog is allowed on request (for example: ApeKitten items together, build system and
+  install items together).
+
+## Batches
+
+- Backlog items run in **batches of up to 5 parallel workers**, on disjoint areas where possible.
+- Workers run **only fast, scoped tests** for their item. No worker runs the full test suite.
+- After a batch: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine, GTK3 and GTK4
+  suites), and post the table. If a regression or a problem shows up, **bisect and fix it as one task**, then resume.
+- A regression caused by an already merged change is fixed as one task by one worker (reproduce, bisect by measurement, fix
+  with a test that fails without the fix); the culprit is reported to the maintainer as soon as it is known.
+- Do not start new items after the current batch when the maintainer has said to stop; wait for the go.
+
+## Workers
+
+- Each worker gets a written brief (the item text, the evidence, the base commits, the worktree paths, the rules here, what
+  to report). The brief must be correct: check facts (for example which graphics API the Windows backend uses) before
+  writing them down.
+- Worktrees: `<ApeKitten checkout>/external/ApeKitten` and the DeaDBeeF checkout each get a worktree per item on a branch
+  `wt/<item>`, based on the current tips of the feature branches. A worker edits and commits only there.
+- Files are changed with the editor tools of the agent, not with sed/python/heredoc scripts. No `git stash`, `git clean` or
+  `git checkout --` in a shared tree.
+- A worker commits clean fix commits (and the tests), without temporary benchmark or debug code; temporary
+  instrumentation is kept out of the final branch. Commit messages are in the project's style and name the item.
+- The hand-back report states: what was done per item with the evidence (test names, queue job results), the commits, the
+  changed files, the cocoaui files for the macOS build, what is not verified (macOS, real Windows), and new findings.
+  Findings that are not part of the item go into the report, not into the code.
+
+## The shared test queue
+
+- There is one shared test tree (the feature-branch checkout and its ApeKitten submodule), two Linux containers (GTK3/GTK4
+  build and tests for ApeKitten, the DeaDBeeF CI build) and one Wine setup. Everything that builds or runs tests goes through
+  the **test queue**, which runs jobs strictly one at a time, oldest first. Workers submit jobs and read result files; they
+  do not run make, docker or wine themselves.
+- A job sends the worker's commits (a patch against the tree's HEAD) and runs the chosen suites per platform. If the tree
+  moved (`patch does not apply`), rebase the worker branch and submit again.
+- Suite names differ per platform (Windows names differ from the GTK names); the unknown-suite error lists the valid ones.
+- Script jobs (real-app benchmarks, screenshots) are kept short (a few minutes) with per-step timeouts. A hung or runaway job
+  is killed by the main agent.
+- The main agent can **hold** the queue (no new job starts) to merge or to build; hold, then merge, then release.
+- Test results to look at: passed/failed counts, the failing test names, the compiler warnings (must be 0).
+  A test that fails identically on the unchanged base is not caused by the change; say so with the job id.
+
+## Merging (main agent)
+
+1. The worker's branch is rebased onto the current tips; the scoped job is repeated if the rebase touched anything.
+2. For cocoaui (macOS UI) changes: build the changed files with a real `xcodebuild` on the Mac; warnings are errors.
+3. Hold the queue. Fast-forward the ApeKitten submodule (`git merge --ff-only`), push it, then merge the DeaDBeeF branch and
+   commit the submodule pointer ("build: update the ApeKitten submodule"), push. Remove the worktrees and the `wt/<item>`
+   branches. Release the queue.
+4. Commit and push are done per item on the **feature branch** only. `master` / `main` are pushed only when the maintainer
+   asks. A force-push or any history edit needs the maintainer's explicit approval (and then uses a lease and keeps a local
+   backup branch of the old tip).
+5. Commit messages end with the co-author line given by the tooling; they never contain a session-link line.
+   Do not commit before the maintainer has tested and asked for it, except for the per-item merges of the backlog work above.
+
+## Safety rules (never relaxed)
+
+- **Wine only**: automated tests run under Wine with the dedicated automation prefix. No virtual machines. The prefix and its
+  home are sandboxed and have no links to the real documents, downloads, desktop or trash folders. Agents never use the
+  maintainer's own prefix or music drive; only the main agent starts the maintainer's own Wine runs, on request, and quits
+  only the instance it started.
+- **Deleting / trashing files**: no automatic test ever executes the real delete or recycle-bin path. Such code is tested
+  with mocks only (assert that the correct API is called). Cleaning up a test's own temporary files is fine.
+- **Private data**: the maintainer's media library database and any real music are private. They are used only inside the
+  container or a scratch folder, are never committed, never pasted whole into logs or screenshots, and the copies are deleted
+  after each job. **No audio test files are added to the repository**, nothing like that is ever pushed; generate silent
+  tagged files in the scratch space instead.
+- **Mac samples** (`examples/`) are immutable: they change only with the maintainer's approval.
+- The user's personal details (name, e-mail) are not put into requests to outside services.
+- Stop only the processes you started, by their id. Never touch the maintainer's running application or prefix unless asked.
+- Docker clean-up (pruning, restarting the containers) happens only when necessary and when no worker is using them.
+
+## Design rules for the port
+
+- **ApeKitten** is a separate library (submodule `external/ApeKitten`): own Objective-C runtime, Foundation and AppKit for
+  Linux (GTK3, GTK4) and Windows (Win32 with GDI+, no Direct2D); behaviour is compared against Apple's AppKit; AppKit
+  signatures are implemented, a stub is allowed only with an `APEKITTEN STUB` marker and an entry in its `docs/STUBS.md`.
+  ApeKitten does not depend on a C++ runtime library; its tracked text stays project-agnostic and new files carry the MIT header.
+- The Command/Control (and similar) key mapping lives in the application, not in ApeKitten; ApeKitten reports physical
+  modifiers.
+- Changes to `plugins/cocoaui` must keep macOS behaviour identical unless the item says otherwise, and must build with
+  warnings as errors on macOS. Keep all build systems in sync when files are added (Makefiles, Meson lists, the Xcode project).
+- Fix what the item says; do not redesign. A fix needs a test that fails without it (or, for the real-app UI, before/after
+  screenshots and the numbers).
+
+## Reporting to the maintainer
+
+- Say plainly what was done, what was verified and how, and what was not verified (real Windows, macOS). Do not claim a fix
+  works without evidence. UI fixes are reported with a screenshot.
+- Anything the maintainer should test is listed per platform, with what to look at.
+- Performance claims come with before/after numbers measured the same way.
