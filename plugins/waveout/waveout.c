@@ -70,26 +70,94 @@ DB_functions_t *deadbeef;
 static unsigned int waveout_device;
 static char setup_dev[MAXPNAMELEN]="default";
 
-intptr_t waveout_tid;
-static int wave_terminate;
-static ddb_playback_state_t state;
-static int audio_blocks_sent, audio_block_write_index;
+static intptr_t waveout_tid; /* 0: no thread */
+static volatile int wave_terminate;
+static volatile ddb_playback_state_t state;
+/* number of blocks queued in the driver; changed by the callback thread, so only through Interlocked* */
+static volatile LONG audio_blocks_sent;
+static int audio_block_write_index;
 static int bytesread, bytes_per_block, avail_audio_buffers;
 static WAVEFORMATEXTENSIBLE wave_format;
 static HWAVEOUT device_handle;
 static WAVEHDR waveout_headers[AUDIO_BUFFER_NO];
+/* Protects device_handle and everything done to it (open/reset/close, header prepare/write).
+   The driver callback never takes it: waveOutReset/waveOutClose wait for the callback thread, so taking it there
+   would deadlock. */
 static CRITICAL_SECTION waveoutCS;
 static void *audio_data;
 
-char audio_format_change_pending;
+static volatile int audio_format_change_pending;
 
-struct timespec sleep_time = { 0, AUDIO_BUFFER_DURATION*1000000 };
+#define DRAIN_TIMEOUT_MS 2000
 
 static void
 pwaveout_thread (void *context);
 
 static int
 pwaveout_stop (void);
+
+/* waits until the driver has returned all queued blocks, gives up after DRAIN_TIMEOUT_MS */
+static void
+wait_blocks_returned (void)
+{
+    int waited = 0;
+    while (audio_blocks_sent > 0 && waited < DRAIN_TIMEOUT_MS) {
+        Sleep (5);
+        waited += 5;
+    }
+    if (audio_blocks_sent > 0) {
+        trace ("waveout: %ld blocks were not returned by the driver\n", (long)audio_blocks_sent);
+    }
+}
+
+/* Reset, unprepare and close the device. Caller holds waveoutCS. */
+static void
+close_device_locked (void)
+{
+    int idx;
+    if (device_handle == NULL) {
+        return;
+    }
+    /* a paused device does not return its blocks */
+    waveOutRestart (device_handle);
+    waveOutReset (device_handle);
+    wait_blocks_returned ();
+    for (idx = 0; idx < AUDIO_BUFFER_NO; idx++) {
+        if (waveout_headers[idx].dwFlags & WHDR_PREPARED) {
+            waveOutUnprepareHeader (device_handle, &waveout_headers[idx], sizeof (WAVEHDR));
+        }
+        memset (&waveout_headers[idx], 0, sizeof (WAVEHDR));
+    }
+    waveOutClose (device_handle);
+    device_handle = NULL;
+    InterlockedExchange (&audio_blocks_sent, 0);
+}
+
+static void CALLBACK
+waveOutProc (HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
+
+/* Open the device for wave_format and compute the block size. Caller holds waveoutCS. */
+static MMRESULT
+open_device_locked (void)
+{
+    MMRESULT res = waveOutOpen (&device_handle, waveout_device, (WAVEFORMATEX *)&wave_format, (DWORD_PTR)waveOutProc, 0, CALLBACK_FUNCTION);
+    if (res != MMSYSERR_NOERROR) {
+        device_handle = NULL;
+        return res;
+    }
+    /* a block must hold a whole number of frames, otherwise every block shifts the channels (44.1 kHz: 4410 bytes) */
+    bytes_per_block = wave_format.Format.nAvgBytesPerSec * AUDIO_BUFFER_DURATION / 1000;
+    bytes_per_block -= bytes_per_block % wave_format.Format.nBlockAlign;
+    if (bytes_per_block <= 0) {
+        bytes_per_block = wave_format.Format.nBlockAlign;
+    }
+    avail_audio_buffers = AUDIO_BUFFER_SIZE / bytes_per_block;
+    if (avail_audio_buffers > AUDIO_BUFFER_NO) avail_audio_buffers = AUDIO_BUFFER_NO;
+    audio_block_write_index = 0;
+    InterlockedExchange (&audio_blocks_sent, 0);
+    memset (waveout_headers, 0, sizeof (waveout_headers));
+    return MMSYSERR_NOERROR;
+}
 
 static void
 remove_blanks (char *buffer, int len)
@@ -187,6 +255,7 @@ pwaveout_setformat (ddb_waveformat_t *fmt)
 
     trace("pwaveout_setformat\n");
 
+    EnterCriticalSection (&waveoutCS);
     memcpy (&plugin.fmt, fmt, sizeof (ddb_waveformat_t));
     trace("pwaveout_setformat: new settings sr %d ch %d bps %d channelmask=%08X\n",plugin.fmt.samplerate,plugin.fmt.channels,plugin.fmt.bps,fmt->channelmask);
 
@@ -241,6 +310,8 @@ pwaveout_setformat (ddb_waveformat_t *fmt)
 
     if (state == DDB_PLAYBACK_STATE_STOPPED && audio_blocks_sent == 0)
     {
+        /* the device is closed while stopped, play will open it with this format */
+        audio_format_change_pending = 0;
         openresult = waveOutOpen(NULL, waveout_device, (WAVEFORMATEX *)&wave_format, 0, 0, WAVE_FORMAT_QUERY);
         if (openresult != MMSYSERR_NOERROR)
         {
@@ -259,6 +330,7 @@ pwaveout_setformat (ddb_waveformat_t *fmt)
         trace("pwaveout_setformat: audio format query deferred\n");
         audio_format_change_pending = 1;
     }
+    LeaveCriticalSection (&waveoutCS);
     return result;
 }
 
@@ -266,35 +338,32 @@ static int
 pwaveout_free (void)
 {
     trace("pwaveout_free\n");
-    if (!wave_terminate)
-    {
-        //if (deadbeef->thread_alive(waveout_tid))
-        {
-            wave_terminate = 1;
-            trace("pwaveout_free: waiting for thread join...\n");
-            deadbeef->thread_join(waveout_tid);
-            trace("pwaveout_free: thread join done\n");
-        }
-        state = DDB_PLAYBACK_STATE_STOPPED;
+    /* the thread is joined only once: a second free (stop at quit, then switching the output) must not join a
+       thread that is gone */
+    if (waveout_tid) {
+        wave_terminate = 1;
+        trace("pwaveout_free: waiting for thread join...\n");
+        deadbeef->thread_join(waveout_tid);
+        trace("pwaveout_free: thread join done\n");
+        waveout_tid = 0;
         wave_terminate = 0;
     }
+    /* the thread closes the device on exit; this covers a play that opened the device without a thread */
+    EnterCriticalSection (&waveoutCS);
+    close_device_locked ();
+    audio_format_change_pending = 0;
+    LeaveCriticalSection (&waveoutCS);
+    state = DDB_PLAYBACK_STATE_STOPPED;
     return 0;
 }
 
-static void CALLBACK waveOutProc(HWAVEOUT  hwo,
-                          UINT      uMsg,
-                          DWORD_PTR dwInstance,
-                          DWORD_PTR dwParam1,
-                          DWORD_PTR dwParam2)
+static void CALLBACK
+waveOutProc (HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 {
-    if (hwo == device_handle && uMsg == WOM_DONE)
+    if (uMsg == WOM_DONE)
     {
-        EnterCriticalSection(&waveoutCS);
-        audio_blocks_sent--;
-        LeaveCriticalSection(&waveoutCS);
-        /* DON'T DO THIS! */
-        /* Calling waveOutAnything functions from within this callback will cause a deadlock! */
-        //waveOutUnprepareHeader(device_handle, (LPWAVEHDR)dwParam1, sizeof(WAVEHDR));
+        /* DON'T call waveOutAnything or take waveoutCS here: it deadlocks with waveOutReset/waveOutClose. */
+        InterlockedDecrement (&audio_blocks_sent);
     }
 }
 
@@ -304,32 +373,26 @@ pwaveout_play (void)
     int result = -1;
 
     trace("pwaveout_play\n");
-    //if (!deadbeef->thread_alive(waveout_tid))
-    {
-        waveout_tid = deadbeef->thread_start(pwaveout_thread, NULL);
+    if (wave_format.Format.wFormatTag != WAVE_FORMAT_EXTENSIBLE) {
+        return -1;
     }
-    //if (deadbeef->thread_alive(waveout_tid))
-    {
-        if (wave_format.Format.wFormatTag == WAVE_FORMAT_EXTENSIBLE)
-        {
-            if (audio_blocks_sent)
-            {
-                trace("pwaveout_play: DANGEROUS audio_blocks_sent=%d\n",audio_blocks_sent);
-            }
-            /* device setup is ok, let's open */
-            if (waveOutOpen(&device_handle, waveout_device, (WAVEFORMATEX *)&wave_format, (DWORD_PTR)waveOutProc, 0, CALLBACK_FUNCTION) == MMSYSERR_NOERROR)
-            {
-                /* let's dance! - setup buffers */
-                bytes_per_block     = wave_format.Format.nAvgBytesPerSec * AUDIO_BUFFER_DURATION / 1000;
-                avail_audio_buffers = AUDIO_BUFFER_SIZE / bytes_per_block;
-                if (avail_audio_buffers > AUDIO_BUFFER_NO) avail_audio_buffers = AUDIO_BUFFER_NO;
 
-                audio_block_write_index = 0;
-                result = 0;
-                state = DDB_PLAYBACK_STATE_PLAYING;
-                trace("pwaveout_play: go! (bytes_per_block=%d)\n",bytes_per_block);
-            }
-        }
+    EnterCriticalSection (&waveoutCS);
+    /* an open device from before (the previous play was not stopped) must not be leaked */
+    close_device_locked ();
+    audio_format_change_pending = 0;
+    if (open_device_locked () == MMSYSERR_NOERROR)
+    {
+        result = 0;
+        state = DDB_PLAYBACK_STATE_PLAYING;
+        trace("pwaveout_play: go! (bytes_per_block=%d)\n",bytes_per_block);
+    }
+    LeaveCriticalSection (&waveoutCS);
+
+    /* one feeding thread for the lifetime of the plugin instance (until free); stop leaves it idle */
+    if (result == 0 && !waveout_tid) {
+        wave_terminate = 0;
+        waveout_tid = deadbeef->thread_start(pwaveout_thread, NULL);
     }
     return result;
 }
@@ -337,48 +400,16 @@ pwaveout_play (void)
 static int
 pwaveout_stop (void)
 {
-    int idx;
-
     trace("pwaveout_stop\n");
 
-    if (device_handle != NULL)
-    {
-        if (state == DDB_PLAYBACK_STATE_PAUSED)
-            /* cannot close a paused device */
-            waveOutRestart(device_handle);
-
-        /* inhibit pwaveout_thread from sending more audio blocks to the device */
-        state = DDB_PLAYBACK_STATE_STOPPED;
-        waveOutReset(device_handle);
-        /* ensure pwaveout_thread catches the new state */
-        nanosleep(&sleep_time, NULL);
-        //__mingw_sleep(0, AUDIO_BUFFER_DURATION*1000000);
-
-        if (audio_blocks_sent)
-        {
-            trace("pwaveout_stop: audio_blocks_sent = %d\n",audio_blocks_sent);
-            int timeout = 0;
-            do
-            {
-                nanosleep(&sleep_time, NULL);
-                //__mingw_sleep(0, AUDIO_BUFFER_DURATION*1000000);
-                trace(".");
-                if(timeout++ > 100)
-                    break;
-            }
-            while(audio_blocks_sent != 0);
-            trace("\n");
-        }
-
-        /* unprepare waveheaders and free resources */
-        for (idx=0; idx<AUDIO_BUFFER_NO; idx++)
-        {
-            if (waveout_headers[idx].dwFlags & WHDR_PREPARED)
-                waveOutUnprepareHeader(device_handle, &waveout_headers[idx], sizeof(WAVEHDR));
-        }
-    }
-
+    /* inhibit pwaveout_thread from sending more audio blocks to the device */
     state = DDB_PLAYBACK_STATE_STOPPED;
+
+    /* the thread submits blocks under the same lock, so after this nothing is queued any more */
+    EnterCriticalSection (&waveoutCS);
+    close_device_locked ();
+    audio_format_change_pending = 0;
+    LeaveCriticalSection (&waveoutCS);
 
     deadbeef->streamer_reset(1);
 
@@ -395,8 +426,12 @@ pwaveout_pause (void)
 
     if (state == DDB_PLAYBACK_STATE_PLAYING)
     {
-        waveOutPause(device_handle);
+        EnterCriticalSection (&waveoutCS);
+        if (device_handle != NULL) {
+            waveOutPause(device_handle);
+        }
         state = DDB_PLAYBACK_STATE_PAUSED;
+        LeaveCriticalSection (&waveoutCS);
     }
     return 0;
 }
@@ -408,8 +443,12 @@ pwaveout_unpause (void)
 
     if (state == DDB_PLAYBACK_STATE_PAUSED)
     {
-        waveOutRestart(device_handle);
+        EnterCriticalSection (&waveoutCS);
+        if (device_handle != NULL) {
+            waveOutRestart(device_handle);
+        }
         state = DDB_PLAYBACK_STATE_PLAYING;
+        LeaveCriticalSection (&waveoutCS);
     }
     return 0;
 }
@@ -418,113 +457,108 @@ pwaveout_unpause (void)
 static void
 pwaveout_thread (void *context)
 {
-    MMRESULT mmresult;
-    int idx;
-
     trace("pwaveout_thread started\n");
 
-    while (1)
+    while (!wave_terminate)
     {
-        if (wave_terminate){
-            trace("pwave terminating\n");
-            break;
+        if (state == DDB_PLAYBACK_STATE_STOPPED) {
+            Sleep (AUDIO_BUFFER_DURATION);
+            continue;
         }
 
-        if (state != DDB_PLAYBACK_STATE_PLAYING && !audio_format_change_pending)
+        if (audio_format_change_pending)
         {
-            nanosleep(&sleep_time, NULL);
-            //__mingw_sleep(0, AUDIO_BUFFER_DURATION*1000000); /* __mingw_sleep(seconds, nanoseconds) */
-        }
-        else
-        {
-            /* is the device full? */
-            if (audio_blocks_sent >= avail_audio_buffers) {
-                /* idle wait */
-                nanosleep(&sleep_time, NULL);
-                //__mingw_sleep(0, AUDIO_BUFFER_DURATION*1000000);
+            /* Let the queued blocks of the old format play out (a paused device is reset: it would never finish),
+               feed nothing meanwhile, then reopen the device with the new format. */
+            EnterCriticalSection (&waveoutCS);
+            if (state == DDB_PLAYBACK_STATE_PAUSED && device_handle != NULL) {
+                waveOutReset (device_handle);
             }
-            /* 'consuming' audio data */
-            if (deadbeef->streamer_ok_to_read(bytes_per_block)) {
-                bytesread = deadbeef->streamer_read(audio_data+audio_block_write_index*bytes_per_block, bytes_per_block);
-                if (bytesread > 0) {
-                    /* I cannot "unprepare" into the callback, so this seems a good place to do it */
-                    if (waveout_headers[audio_block_write_index].dwFlags & WHDR_PREPARED)
-                        waveOutUnprepareHeader(device_handle, &waveout_headers[audio_block_write_index], sizeof(WAVEHDR));
-                    waveout_headers[audio_block_write_index].dwBufferLength = bytesread;
-                    waveout_headers[audio_block_write_index].lpData =         audio_data+audio_block_write_index*bytes_per_block;
-                    waveout_headers[audio_block_write_index].dwFlags =        0;
-
-                    mmresult = waveOutPrepareHeader(device_handle, &waveout_headers[audio_block_write_index], sizeof(WAVEHDR));
-                    if (mmresult == MMSYSERR_NOERROR)
-                    {
-                        waveOutWrite(device_handle, &waveout_headers[audio_block_write_index], sizeof(WAVEHDR));
-                        EnterCriticalSection(&waveoutCS);
-                        audio_blocks_sent++;
-                        LeaveCriticalSection(&waveoutCS);
-                        audio_block_write_index = (audio_block_write_index+1) % avail_audio_buffers;
-                    }
-                }
-                else {
-                    trace("pwaveout_thread: read nothing\n");
-                    nanosleep(&sleep_time, NULL);
-                }
-            }
-            else {
-                trace("streamer not ready, waiting\n");
-            }
-
-            if (audio_blocks_sent == 0 && audio_format_change_pending)
+            if (audio_blocks_sent <= 0 && audio_format_change_pending && state != DDB_PLAYBACK_STATE_STOPPED)
             {
                 trace("pwaveout_thread: there is a format change pending\n");
-
-                /* handle the format change... */
-                mmresult = waveOutOpen(&device_handle, waveout_device, (WAVEFORMATEX *)&wave_format, (DWORD_PTR)waveOutProc, 0, CALLBACK_FUNCTION);
+                close_device_locked ();
+                MMRESULT mmresult = open_device_locked ();
+                audio_format_change_pending = 0;
                 if (mmresult != MMSYSERR_NOERROR)
                 {
-                    /* FATAL! cannot continue playback */
-                    trace("pwaveout_thread: FATAL audio format not supported by the selected device (result=%d)\n",mmresult);
+                    /* cannot continue playback with this format */
+                    trace("pwaveout_thread: audio format not supported by the selected device (result=%d)\n",mmresult);
                     memset((void *)&wave_format, 0, sizeof(WAVEFORMATEXTENSIBLE));
-                    //result = -1;
-                    break;
+                    state = DDB_PLAYBACK_STATE_STOPPED;
                 }
-                else
-                {
-                    /* let's dance! - setup buffers */
-                    bytes_per_block     = wave_format.Format.nAvgBytesPerSec * AUDIO_BUFFER_DURATION / 1000;
-                    avail_audio_buffers = AUDIO_BUFFER_SIZE / bytes_per_block;
-                    if (avail_audio_buffers > AUDIO_BUFFER_NO) avail_audio_buffers = AUDIO_BUFFER_NO;
-
-                    audio_block_write_index = 0;
+                else {
                     trace("pwaveout_thread: format change done (bytes_per_block=%d)\n",bytes_per_block);
                 }
+            }
+            LeaveCriticalSection (&waveoutCS);
+            Sleep (5);
+            continue;
+        }
 
-                audio_format_change_pending = 0;
+        if (state != DDB_PLAYBACK_STATE_PLAYING || device_handle == NULL) {
+            Sleep (AUDIO_BUFFER_DURATION);
+            continue;
+        }
+
+        /* The next block to fill must be completely returned by the driver, else we would overwrite audio that is
+           still queued (or about to be played). The driver returns blocks in order, so this is the oldest one. */
+        WAVEHDR *hdr = &waveout_headers[audio_block_write_index];
+        if ((hdr->dwFlags & WHDR_PREPARED) && !(hdr->dwFlags & WHDR_DONE)) {
+            Sleep (5);
+            continue;
+        }
+
+        /* 'consuming' audio data */
+        if (!deadbeef->streamer_ok_to_read(bytes_per_block)) {
+            Sleep (5);
+            continue;
+        }
+
+        char *block = (char *)audio_data + (size_t)audio_block_write_index * bytes_per_block;
+        bytesread = deadbeef->streamer_read(block, bytes_per_block);
+        /* only whole frames */
+        bytesread -= bytesread % wave_format.Format.nBlockAlign;
+        if (bytesread <= 0) {
+            Sleep (AUDIO_BUFFER_DURATION);
+            continue;
+        }
+
+        EnterCriticalSection (&waveoutCS);
+        /* stop/free/format change may have happened while reading: the data is dropped then */
+        if (device_handle != NULL && state != DDB_PLAYBACK_STATE_STOPPED && !audio_format_change_pending)
+        {
+            /* I cannot "unprepare" into the callback, so this is the place to do it */
+            if (hdr->dwFlags & WHDR_PREPARED) {
+                waveOutUnprepareHeader (device_handle, hdr, sizeof (WAVEHDR));
+            }
+            memset (hdr, 0, sizeof (WAVEHDR));
+            hdr->dwBufferLength = bytesread;
+            hdr->lpData = block;
+
+            if (waveOutPrepareHeader (device_handle, hdr, sizeof (WAVEHDR)) == MMSYSERR_NOERROR)
+            {
+                /* count before the write: the callback may run before waveOutWrite returns */
+                InterlockedIncrement (&audio_blocks_sent);
+                if (waveOutWrite (device_handle, hdr, sizeof (WAVEHDR)) == MMSYSERR_NOERROR) {
+                    audio_block_write_index = (audio_block_write_index+1) % avail_audio_buffers;
+                }
+                else {
+                    /* never queued, so no callback will come: do not wait for it forever */
+                    InterlockedDecrement (&audio_blocks_sent);
+                    waveOutUnprepareHeader (device_handle, hdr, sizeof (WAVEHDR));
+                    memset (hdr, 0, sizeof (WAVEHDR));
+                }
             }
         }
+        LeaveCriticalSection (&waveoutCS);
     }
 
     /* closing operations */
-
-    if (device_handle != NULL)
-    {
-        /* stop playback */
-        waveOutReset(device_handle);
-        while (audio_blocks_sent)
-            nanosleep(&sleep_time, NULL);
-            //__mingw_sleep(0, AUDIO_BUFFER_DURATION*1000000);
-
-        for (idx=0; idx<AUDIO_BUFFER_NO; idx++)
-        {
-            /* free resources still locked */
-            if (waveout_headers[idx].dwFlags & WHDR_PREPARED)
-                waveOutUnprepareHeader(device_handle, &waveout_headers[idx], sizeof(WAVEHDR));
-        }
-        /* close the device */
-        waveOutClose(device_handle);
-    }
-
-    /* clean the thread ID struct - pretty ugly doin' this here, but useful */
-    //waveout_tid.p = NULL; waveout_tid.x = 0;
+    trace("pwave terminating\n");
+    EnterCriticalSection (&waveoutCS);
+    close_device_locked ();
+    LeaveCriticalSection (&waveoutCS);
 
     trace("pwaveout_thread terminating\n");
 }
@@ -548,8 +582,11 @@ waveout_start (void) {
     audio_blocks_sent = 0;
     audio_format_change_pending = 0;
     device_handle = NULL;
+    waveout_tid = 0;
+    wave_terminate = 0;
     waveout_device = WAVE_MAPPER;
-    //waveout_tid.p = NULL; waveout_tid.x = 0;
+    /* before anything can fail: stop/free use it even after a failed start */
+    InitializeCriticalSection(&waveoutCS);
 
     if (waveOutGetNumDevs() != 0)
     {
@@ -557,7 +594,6 @@ waveout_start (void) {
         audio_data = malloc(AUDIO_BUFFER_SIZE);
         if (audio_data != NULL)
         {
-            InitializeCriticalSection(&waveoutCS);
             trace("waveout_start: setup successful\n");
         }
         else
@@ -612,7 +648,10 @@ pwaveout_enumdevices (void (*callback)(const char *name, const char *desc, void 
 static int
 waveout_stop (void) {
     trace("waveout_stop\n");
+    /* the thread uses audio_data and the critical section: make sure it is gone */
+    pwaveout_free ();
     free(audio_data);
+    audio_data = NULL;
     DeleteCriticalSection(&waveoutCS);
     return 0;
 }
