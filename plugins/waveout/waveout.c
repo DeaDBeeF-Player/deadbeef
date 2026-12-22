@@ -155,11 +155,50 @@ close_device_locked (void)
 static void CALLBACK
 waveOutProc (HWAVEOUT hwo, UINT uMsg, DWORD_PTR dwInstance, DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
+static void
+set_wave_format_locked (const ddb_waveformat_t *fmt);
+
+/* waveOutOpen with wave_format. If the device does not take it, tries 16 bit stereo at the same sample rate, and on
+   success makes that the format of the plugin: the core converts everything it delivers to plugin.fmt, except for the
+   sample rate. On failure wave_format and plugin.fmt are unchanged. Caller holds waveoutCS, and the core has no data
+   converted to the previous plugin.fmt (it sends a format only when it has none, and stop discards it). */
+static MMRESULT
+open_wave_format_locked (HWAVEOUT *handle, DWORD_PTR callback, DWORD flags)
+{
+    MMRESULT res = waveOutOpen (handle, waveout_device, (WAVEFORMATEX *)&wave_format, callback, 0, flags);
+    if (res != WAVERR_BADFORMAT && res != MMSYSERR_INVALPARAM && res != MMSYSERR_NOTSUPPORTED) {
+        return res;
+    }
+    if (plugin.fmt.bps == 16 && plugin.fmt.channels == 2) {
+        return res;
+    }
+    if (plugin.fmt.flags & DDB_WAVEFORMAT_FLAG_IS_DOP) {
+        /* DSD data in PCM samples: noise after any conversion */
+        return res;
+    }
+
+    ddb_waveformat_t fmt = {
+        .bps = 16,
+        .channels = 2,
+        .samplerate = plugin.fmt.samplerate,
+        .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT,
+    };
+    set_wave_format_locked (&fmt);
+    if (waveOutOpen (handle, waveout_device, (WAVEFORMATEX *)&wave_format, callback, 0, flags) != MMSYSERR_NOERROR) {
+        set_wave_format_locked (&plugin.fmt);
+        return res;
+    }
+    trace ("waveout: %d bit, %d channels not supported at %d Hz (result=%d), using 16 bit stereo\n",
+           plugin.fmt.bps, plugin.fmt.channels, plugin.fmt.samplerate, res);
+    memcpy (&plugin.fmt, &fmt, sizeof (ddb_waveformat_t));
+    return MMSYSERR_NOERROR;
+}
+
 /* Open the device for wave_format and compute the block size. Caller holds waveoutCS. */
 static MMRESULT
 open_device_locked (void)
 {
-    MMRESULT res = waveOutOpen (&device_handle, waveout_device, (WAVEFORMATEX *)&wave_format, (DWORD_PTR)waveOutProc, 0, CALLBACK_FUNCTION);
+    MMRESULT res = open_wave_format_locked (&device_handle, (DWORD_PTR)waveOutProc, CALLBACK_FUNCTION);
     if (res != MMSYSERR_NOERROR) {
         device_handle = NULL;
         return res;
@@ -285,16 +324,14 @@ waveout_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2)
     return 0;
 }
 
-/* Fill wave_format from plugin.fmt. Caller holds waveoutCS. */
+/* Fill wave_format from fmt. Caller holds waveoutCS. */
 static void
-set_wave_format_locked (void)
+set_wave_format_locked (const ddb_waveformat_t *fmt)
 {
-    const ddb_waveformat_t *fmt = &plugin.fmt;
-
     wave_format.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
-    wave_format.Format.nChannels = plugin.fmt.channels;
-    wave_format.Format.nSamplesPerSec = plugin.fmt.samplerate;
-    wave_format.Format.wBitsPerSample = plugin.fmt.bps;
+    wave_format.Format.nChannels = fmt->channels;
+    wave_format.Format.nSamplesPerSec = fmt->samplerate;
+    wave_format.Format.wBitsPerSample = fmt->bps;
     wave_format.Format.nBlockAlign = wave_format.Format.nChannels * wave_format.Format.wBitsPerSample / 8;
     wave_format.Format.nAvgBytesPerSec = wave_format.Format.nSamplesPerSec * wave_format.Format.nBlockAlign;
     wave_format.Format.cbSize = 22;
@@ -352,13 +389,13 @@ pwaveout_setformat (ddb_waveformat_t *fmt)
     memcpy (&plugin.fmt, fmt, sizeof (ddb_waveformat_t));
     trace("pwaveout_setformat: new settings sr %d ch %d bps %d channelmask=%08X\n",plugin.fmt.samplerate,plugin.fmt.channels,plugin.fmt.bps,fmt->channelmask);
 
-    set_wave_format_locked ();
+    set_wave_format_locked (&plugin.fmt);
 
     if (state == DDB_PLAYBACK_STATE_STOPPED && audio_blocks_sent == 0)
     {
         /* the device is closed while stopped, play will open it with this format */
         audio_format_change_pending = 0;
-        openresult = waveOutOpen(NULL, waveout_device, (WAVEFORMATEX *)&wave_format, 0, 0, WAVE_FORMAT_QUERY);
+        openresult = open_wave_format_locked (NULL, 0, WAVE_FORMAT_QUERY);
         if (openresult != MMSYSERR_NOERROR)
         {
             trace("pwaveout_setformat: audio format not supported by the selected device (result=%d)\n",openresult);
@@ -424,7 +461,7 @@ pwaveout_play (void)
     if (wave_format.Format.wFormatTag != WAVE_FORMAT_EXTENSIBLE) {
         /* The core plays without a setformat first: the format of the track comes from within streamer_read, so the
            device must be open and reading by then. Start with the current format of the plugin. */
-        set_wave_format_locked ();
+        set_wave_format_locked (&plugin.fmt);
     }
     /* an open device from before (the previous play was not stopped) must not be leaked */
     close_device_locked ();
@@ -558,8 +595,8 @@ pwaveout_thread (void *context)
 
         if (state == DDB_PLAYBACK_STATE_PLAYING && device_handle == NULL && device_open_failed) {
             /* Playing without a device, see device_open_failed. A track with another format makes streamer_read call
-               setformat and return no data. Data means that the format is still the one the device does not take: it
-               can't be played with another format, because the core does not convert the sample rate. */
+               setformat and return no data. Data means that the format is still the one the device does not take, not
+               even as 16 bit stereo: another sample rate is not possible, because the core does not convert it. */
             char frames[4096];
             int size = sizeof (frames);
             size -= size % (plugin.fmt.channels * plugin.fmt.bps / 8);

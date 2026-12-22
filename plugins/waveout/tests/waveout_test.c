@@ -11,12 +11,21 @@
     Exit codes: 0 pass, 1 failed check, 2 hang, 77 no wave output device (skipped).
 */
 
-/* a device which does not take one sample rate: the calls of the plugin go through this function */
+/* a device which does not take all formats: the calls of the plugin go through these functions */
 #define WINVER 0x0501 /* (both as in waveout.c, before the first system header) */
 #define __USE_MINGW_ANSI_STDIO 1
 #include <windows.h>
 
-static volatile int rejected_rate; /* 0: the device takes everything */
+static volatile int rejected_rate; /* 0: the device takes every sample rate */
+static volatile int only_16bit_stereo; /* 1: the device takes only 16 bit stereo */
+
+/* the format of the open device, and the one of the last data which the streamer returned */
+typedef struct {
+    int rate, channels, bps;
+} test_format_t;
+static test_format_t opened_format;
+static test_format_t read_format;
+static volatile LONG wrong_format_writes;
 
 static MMRESULT
 t_waveOutOpen (LPHWAVEOUT handle, UINT device, LPCWAVEFORMATEX fmt, DWORD_PTR callback, DWORD_PTR instance, DWORD flags)
@@ -24,9 +33,26 @@ t_waveOutOpen (LPHWAVEOUT handle, UINT device, LPCWAVEFORMATEX fmt, DWORD_PTR ca
     if (rejected_rate && (int)fmt->nSamplesPerSec == rejected_rate) {
         return WAVERR_BADFORMAT;
     }
-    return waveOutOpen (handle, device, fmt, callback, instance, flags);
+    if (only_16bit_stereo && (fmt->wBitsPerSample != 16 || fmt->nChannels != 2)) {
+        return WAVERR_BADFORMAT;
+    }
+    MMRESULT res = waveOutOpen (handle, device, fmt, callback, instance, flags);
+    if (res == MMSYSERR_NOERROR && !(flags & WAVE_FORMAT_QUERY)) {
+        opened_format = (test_format_t) { fmt->nSamplesPerSec, fmt->nChannels, fmt->wBitsPerSample };
+    }
+    return res;
+}
+
+static MMRESULT
+t_waveOutWrite (HWAVEOUT handle, LPWAVEHDR hdr, UINT size)
+{
+    if (memcmp (&opened_format, &read_format, sizeof (test_format_t))) {
+        InterlockedIncrement (&wrong_format_writes);
+    }
+    return waveOutWrite (handle, hdr, size);
 }
 #define waveOutOpen t_waveOutOpen
+#define waveOutWrite t_waveOutWrite
 
 #include "../waveout.c"
 
@@ -89,12 +115,16 @@ t_reset (int full)
    the read, which then returns no data. */
 static volatile int track_rate;
 static volatile int sent_rate;
+/* the rest of the format of the track */
+static int track_channels = 2;
+static int track_bps = 16;
+static uint32_t track_flags;
 
 static void
 send_track_format (void)
 {
-    ddb_waveformat_t fmt = { .samplerate = track_rate, .channels = 2, .bps = 16,
-        .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT };
+    ddb_waveformat_t fmt = { .samplerate = track_rate, .channels = track_channels, .bps = track_bps,
+        .channelmask = (1u << track_channels) - 1, .flags = track_flags };
     sent_rate = track_rate;
     plugin.setformat (&fmt);
 }
@@ -102,7 +132,8 @@ send_track_format (void)
 static int
 t_read (char *bytes, int size)
 {
-    if (track_rate && track_rate != sent_rate) {
+    int rate = track_rate;
+    if (rate && rate != sent_rate) {
         send_track_format ();
         return 0;
     }
@@ -119,8 +150,9 @@ t_read (char *bytes, int size)
         reader_ids[n] = id;
         reader_count = n + 1;
     }
-    /* all formats of this test are 16 bit stereo: 4 bytes per frame */
-    if (size % 4 != 0) {
+    /* as in the core: the data is converted to the format which the plugin has now, except for the sample rate */
+    read_format = (test_format_t) { rate ? rate : plugin.fmt.samplerate,plugin.fmt.channels, plugin.fmt.bps };
+    if (size % (plugin.fmt.channels * plugin.fmt.bps / 8) != 0) {
         InterlockedIncrement (&bad_size_requests);
     }
     memset (bytes, 0, size);
@@ -277,6 +309,93 @@ set_format (int samplerate, int channels, int bps)
     CHECK (plugin.setformat (&fmt) == 0, "setformat %d/%d/%d failed", samplerate, channels, bps);
 }
 
+/* Plays a track with the format, and checks the format the device was opened with (rate 0: playback must stop). The
+   format is new for the "core", so it is sent from within the first read. */
+static void
+play_track (int rate, int channels, int bps, uint32_t flags, test_format_t expected)
+{
+    char name[100];
+    snprintf (name, sizeof (name), "%d Hz, %d channels, %d bit, flags %d", rate, channels, bps, (int)flags);
+    track_channels = channels;
+    track_bps = bps;
+    track_flags = flags;
+    sent_rate = 0;
+    track_rate = rate;
+    if (plugin.state () != DDB_PLAYBACK_STATE_PLAYING) {
+        plugin.play ();
+    }
+    Sleep (800);
+    reset_readers ();
+    Sleep (300);
+    if (expected.rate == 0) {
+        CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED, "%s: still playing", name);
+        CHECK (device_handle == NULL, "%s: the device is open", name);
+        CHECK (plugin.fmt.bps == bps && plugin.fmt.channels == channels, "%s: the plugin's format changed", name);
+    }
+    else {
+        CHECK (plugin.state () == DDB_PLAYBACK_STATE_PLAYING, "%s: not playing", name);
+        CHECK (device_handle != NULL, "%s: no device", name);
+        CHECK (reads > 3, "%s: only %ld blocks were read", name, (long)reads);
+        CHECK (memcmp (&opened_format, &expected, sizeof (test_format_t)) == 0,
+               "%s: the device has %d Hz, %d channels, %d bit", name,
+               opened_format.rate, opened_format.channels, opened_format.bps);
+        CHECK (plugin.fmt.samplerate == expected.rate && plugin.fmt.channels == expected.channels
+               && plugin.fmt.bps == expected.bps && !plugin.fmt.is_float
+               && plugin.fmt.channelmask == (1u << expected.channels) - 1,
+               "%s: the core is told %d Hz, %d channels, %d bit, mask %x", name, plugin.fmt.samplerate,
+               plugin.fmt.channels, plugin.fmt.bps, (unsigned)plugin.fmt.channelmask);
+    }
+}
+
+static void
+test_fallback_format (void)
+{
+    const test_format_t stopped = { 0 };
+
+    only_16bit_stereo = 1;
+    /* bit depth, channel count, both: 16 bit stereo at the rate of the track */
+    play_track (48000, 2, 24, 0, (test_format_t) { 48000, 2, 16 });
+    /* the same track after a stop: the core does not send its format again */
+    plugin.stop ();
+    CHECK (plugin.play () == 0, "the second play with the fallback format failed");
+    Sleep (300);
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_PLAYING && plugin.fmt.bps == 16,
+           "the second play lost the fallback format");
+    /* without a stop in between: a format change while playing */
+    play_track (44100, 6, 16, 0, (test_format_t) { 44100, 2, 16 });
+    play_track (96000, 1, 24, 0, (test_format_t) { 96000, 2, 16 });
+    /* while stopped (as when the output is switched) */
+    plugin.stop ();
+    track_rate = 0;
+    set_format (48000, 2, 24);
+    CHECK (plugin.fmt.bps == 16 && plugin.fmt.samplerate == 48000, "stopped: the plugin has %d bit, %d Hz",
+           plugin.fmt.bps, plugin.fmt.samplerate);
+
+    /* DSD over PCM must not be converted */
+    play_track (176400, 2, 24, DDB_WAVEFORMAT_FLAG_IS_DOP, stopped);
+    plugin.stop ();
+
+    /* the rate is the reason: stop, no other rate */
+    rejected_rate = 96000;
+    play_track (96000, 2, 24, 0, stopped);
+    plugin.stop ();
+    rejected_rate = 0;
+
+    /* a device which takes the format gets it unchanged, also after a fallback */
+    play_track (48000, 2, 24, 0, (test_format_t) { 48000, 2, 16 });
+    only_16bit_stereo = 0;
+    play_track (44100, 2, 24, 0, (test_format_t) { 44100, 2, 24 });
+    plugin.stop ();
+    plugin.free ();
+
+    CHECK (wrong_format_writes == 0, "%ld blocks were played with another format than they were read with",
+           (long)wrong_format_writes);
+    track_rate = 0;
+    track_channels = 2;
+    track_bps = 16;
+    track_flags = 0;
+}
+
 int
 main (int argc, char **argv)
 {
@@ -396,7 +515,10 @@ main (int argc, char **argv)
     track_rate = 0;
     rejected_rate = 0;
 
-    /* 8. free without ever playing, and the plugin stop */
+    /* 8. a device which does not take the bit depth or the channel count of a track */
+    test_fallback_format ();
+
+    /* 9. free without ever playing, and the plugin stop */
     plugin.free ();
     plugin.plugin.stop ();
 
