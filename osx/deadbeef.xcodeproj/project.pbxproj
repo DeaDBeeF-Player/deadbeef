@@ -643,6 +643,7 @@
 		2D04701525E2D97D00F68459 /* WidgetMenuBuilder.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D04701325E2D97D00F68459 /* WidgetMenuBuilder.h */; };
 		2D04701625E2D97D00F68459 /* WidgetMenuBuilder.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D04701425E2D97D00F68459 /* WidgetMenuBuilder.m */; };
 		2D04C3D12433B3B9003C2AAC /* GrowableBufferTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */; };
+		C0FE5A7E0000000000000002 /* ConfTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C0FE5A7E0000000000000001 /* ConfTests.cpp */; };
 		2D05A8D61B4BE616004C913D /* sndfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D05A8D51B4BE616004C913D /* sndfile.c */; };
 		2D05A8D91B4BE63D004C913D /* sndfile.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D05A8291B4BE59D004C913D /* sndfile.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D05A8DC1B4BE652004C913D /* libsndfilelib.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D05A8311B4BE5BC004C913D /* libsndfilelib.a */; };
@@ -5408,6 +5409,7 @@
 		2D04701325E2D97D00F68459 /* WidgetMenuBuilder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WidgetMenuBuilder.h; sourceTree = "<group>"; };
 		2D04701425E2D97D00F68459 /* WidgetMenuBuilder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WidgetMenuBuilder.m; sourceTree = "<group>"; };
 		2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GrowableBufferTests.cpp; sourceTree = "<group>"; };
+		C0FE5A7E0000000000000001 /* ConfTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConfTests.cpp; sourceTree = "<group>"; };
 		2D05A8291B4BE59D004C913D /* sndfile.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = sndfile.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D05A8311B4BE5BC004C913D /* libsndfilelib.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libsndfilelib.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D05A8D51B4BE616004C913D /* sndfile.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = sndfile.c; sourceTree = "<group>"; };
@@ -11701,6 +11703,7 @@
 				2DA66ECD1EDF501000E20989 /* fakein.h */,
 				2DA66EC91EDF4F2C00E20989 /* fakeout.c */,
 				2DA66ECA1EDF4F2C00E20989 /* fakeout.h */,
+				C0FE5A7E0000000000000001 /* ConfTests.cpp */,
 				4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */,
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
@@ -18324,6 +18327,7 @@
 				2DA21F4D298680990077BD4C /* RingBufTests.cpp in Sources */,
 				4D90AAFF20EA5CA500D13537 /* DDBTestInitializer.m in Sources */,
 				2D04C3D12433B3B9003C2AAC /* GrowableBufferTests.cpp in Sources */,
+				C0FE5A7E0000000000000002 /* ConfTests.cpp in Sources */,
 				2DC5A3072B0A169000CBDA66 /* scriptable_model.c in Sources */,
 				2D01D7F11AB2238600BCD3C4 /* testbootstrap.c in Sources */,
 				2D01D7EF1AB2233D00BCD3C4 /* plugins.c in Sources */,
