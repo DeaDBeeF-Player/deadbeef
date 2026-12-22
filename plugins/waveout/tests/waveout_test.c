@@ -166,6 +166,19 @@ t_read (char *bytes, int size)
 static const char *conf_soundcard;
 static int conf_wrong_key_requests;
 static volatile LONG reinit_messages;
+static volatile LONG stop_messages;
+static volatile LONG logged_errors;
+
+static void
+t_log (const char *fmt, ...)
+{
+    InterlockedIncrement (&logged_errors);
+}
+
+/* every failure of the device must ask the core for one stop, and log one error */
+#define CHECK_FAILURES(n) CHECK (stop_messages == (n) && logged_errors == (n), \
+    "line %d: %ld stop messages and %ld logged errors, expected %d", __LINE__, \
+    (long)stop_messages, (long)logged_errors, (n))
 
 static const char *
 t_conf_get_str_fast (const char *key, const char *def)
@@ -182,6 +195,9 @@ t_sendmessage (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2)
 {
     if (id == DB_EV_REINIT_SOUND) {
         InterlockedIncrement (&reinit_messages);
+    }
+    else if (id == DB_EV_STOP) {
+        InterlockedIncrement (&stop_messages);
     }
     return 0;
 }
@@ -390,6 +406,8 @@ test_fallback_format (void)
 
     CHECK (wrong_format_writes == 0, "%ld blocks were played with another format than they were read with",
            (long)wrong_format_writes);
+    /* the DSD track and the one with the rejected rate */
+    CHECK_FAILURES (2);
     track_rate = 0;
     track_channels = 2;
     track_bps = 16;
@@ -408,6 +426,7 @@ main (int argc, char **argv)
     api.streamer_reset = t_reset;
     api.conf_get_str_fast = t_conf_get_str_fast;
     api.sendmessage = t_sendmessage;
+    api.log = t_log;
     waveout_load (&api);
 
     if (plugin.plugin.start () != 0) {
@@ -483,6 +502,9 @@ main (int argc, char **argv)
     plugin.free ();
     CHECK (device_handle == NULL, "the device is open after free");
 
+    /* playing, stop, pause, format changes and free never ask for a stop */
+    CHECK_FAILURES (0);
+
     /* 7. a track with a format the device does not take: playback stops, nothing is played at a wrong rate */
     rejected_rate = 96000;
     sent_rate = 44100;
@@ -491,6 +513,7 @@ main (int argc, char **argv)
     Sleep (500);
     CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED, "still playing with a rejected format");
     CHECK (device_handle == NULL, "the device is open with a rejected format");
+    CHECK_FAILURES (1);
 
     /* the same track again: the core does not send the format again */
     plugin.stop ();
@@ -498,6 +521,7 @@ main (int argc, char **argv)
     Sleep (500);
     CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED, "the rejected format plays the second time");
     CHECK (device_handle == NULL, "the device is open the second time");
+    CHECK_FAILURES (2);
 
     /* a track with another format plays */
     plugin.stop ();
@@ -511,9 +535,21 @@ main (int argc, char **argv)
     CHECK (reads > 3, "after a rejected format only %ld blocks were read", (long)reads);
     CHECK (reader_count == 1, "after a rejected format %ld threads read the streamer", (long)reader_count);
     plugin.stop ();
-    plugin.free ();
+    CHECK_FAILURES (2);
     track_rate = 0;
+
+    /* the format was set while stopped, and play cannot open the device with it */
+    ddb_waveformat_t rejected = { .samplerate = rejected_rate, .channels = 2, .bps = 16,
+        .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT };
+    CHECK (plugin.setformat (&rejected) != 0, "setformat accepted the rejected format");
+    CHECK_FAILURES (2);
+    CHECK (plugin.play () != 0, "play accepted the rejected format");
+    CHECK_FAILURES (3);
+    plugin.stop ();
+    plugin.free ();
     rejected_rate = 0;
+    stop_messages = 0;
+    logged_errors = 0;
 
     /* 8. a device which does not take the bit depth or the channel count of a track */
     test_fallback_format ();

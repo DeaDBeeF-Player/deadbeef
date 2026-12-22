@@ -103,9 +103,9 @@ static CRITICAL_SECTION waveoutCS;
 static void *audio_data;
 
 static volatile int audio_format_change_pending;
-/* The device could not be opened with plugin.fmt. The core sends a format only once, and only from within
-   streamer_read, so the next play has to read without a device to get the format of its track. */
-static volatile int device_open_failed;
+/* The device could not be opened with plugin.fmt: the error of waveOutOpen, else 0. The core sends a format only once,
+   and only from within streamer_read, so the next play has to read without a device to get the format of its track. */
+static volatile MMRESULT device_open_failed;
 
 #define DRAIN_TIMEOUT_MS 2000
 
@@ -216,6 +216,17 @@ open_device_locked (void)
     InterlockedExchange (&audio_blocks_sent, 0);
     memset (waveout_headers, 0, sizeof (waveout_headers));
     return MMSYSERR_NOERROR;
+}
+
+/* Playback has ended because the device could not be opened. The core does not notice when an output stops by itself,
+   and would show the track as playing until the next stop or play: ask for a stop. Call it without waveoutCS. */
+static void
+playback_failed (void)
+{
+    deadbeef->log ("waveout: the output device can't be opened with the format %d Hz, %d bit, %d channels (error %d), "
+                   "playback stopped\n",
+                   plugin.fmt.samplerate, plugin.fmt.bps, plugin.fmt.channels, (int)device_open_failed);
+    deadbeef->sendmessage (DB_EV_STOP, 0, 0, 0);
 }
 
 static void
@@ -454,6 +465,7 @@ static int
 pwaveout_play (void)
 {
     int result = -1;
+    MMRESULT openresult;
 
     trace("pwaveout_play\n");
 
@@ -466,7 +478,8 @@ pwaveout_play (void)
     /* an open device from before (the previous play was not stopped) must not be leaked */
     close_device_locked ();
     audio_format_change_pending = 0;
-    if (open_device_locked () == MMSYSERR_NOERROR)
+    openresult = open_device_locked ();
+    if (openresult == MMSYSERR_NOERROR)
     {
         result = 0;
         state = DDB_PLAYBACK_STATE_PLAYING;
@@ -481,9 +494,12 @@ pwaveout_play (void)
     }
     else
     {
-        device_open_failed = 1;
+        device_open_failed = openresult;
     }
     LeaveCriticalSection (&waveoutCS);
+    if (result != 0) {
+        playback_failed ();
+    }
 
     /* one feeding thread for the lifetime of the plugin instance (until free); stop leaves it idle */
     if (result == 0 && !waveout_tid) {
@@ -566,6 +582,7 @@ pwaveout_thread (void *context)
         {
             /* Let the queued blocks of the old format play out (a paused device is reset: it would never finish),
                feed nothing meanwhile, then reopen the device with the new format. */
+            int failed = 0;
             EnterCriticalSection (&waveoutCS);
             if (state == DDB_PLAYBACK_STATE_PAUSED && device_handle != NULL) {
                 waveOutReset (device_handle);
@@ -581,14 +598,18 @@ pwaveout_thread (void *context)
                     /* cannot continue playback with this format */
                     trace("pwaveout_thread: audio format not supported by the selected device (result=%d)\n",mmresult);
                     memset((void *)&wave_format, 0, sizeof(WAVEFORMATEXTENSIBLE));
-                    device_open_failed = 1;
+                    device_open_failed = mmresult;
                     state = DDB_PLAYBACK_STATE_STOPPED;
+                    failed = 1;
                 }
                 else {
                     trace("pwaveout_thread: format change done (bytes_per_block=%d)\n",bytes_per_block);
                 }
             }
             LeaveCriticalSection (&waveoutCS);
+            if (failed) {
+                playback_failed ();
+            }
             Sleep (5);
             continue;
         }
@@ -601,12 +622,17 @@ pwaveout_thread (void *context)
             int size = sizeof (frames);
             size -= size % (plugin.fmt.channels * plugin.fmt.bps / 8);
             if (deadbeef->streamer_ok_to_read (size) && deadbeef->streamer_read (frames, size) > 0) {
+                int failed = 0;
                 EnterCriticalSection (&waveoutCS);
                 if (state == DDB_PLAYBACK_STATE_PLAYING && device_handle == NULL && !audio_format_change_pending) {
                     trace("pwaveout_thread: the track has the format which could not be opened\n");
                     state = DDB_PLAYBACK_STATE_STOPPED;
+                    failed = 1;
                 }
                 LeaveCriticalSection (&waveoutCS);
+                if (failed) {
+                    playback_failed ();
+                }
             }
             Sleep (5);
             continue;
@@ -783,7 +809,7 @@ waveout_load (DB_functions_t *api) {
 static DB_output_t plugin = {
     .plugin.type = DB_PLUGIN_OUTPUT,
     .plugin.api_vmajor = 1,
-    .plugin.api_vminor = 9,
+    .plugin.api_vminor = 10, /* log */
     .plugin.version_major = 1,
     .plugin.version_minor = 0,
     .plugin.id = "waveout",
