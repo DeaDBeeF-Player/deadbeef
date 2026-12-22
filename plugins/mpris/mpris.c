@@ -117,6 +117,15 @@ static int onConnect() {
     return 0;
 }
 
+// The information of other tracks is not sent. When playback has ended, the event is about the track that was playing.
+static int isPlayingTrackOrStopped (DB_playItem_t *track) {
+    DB_playItem_t *playing = deadbeef->streamer_get_playing_track();
+    if (playing) {
+        deadbeef->pl_item_unref(playing);
+    }
+    return playing == NULL || playing == track;
+}
+
 //***********************
 //* Handels signals for *
 //* - Playback status   *
@@ -136,9 +145,9 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
             break;
         case DB_EV_TRACKINFOCHANGED:
             debug("DB_EV_TRACKINFOCHANGED event received\n");
-            emitMetadataChanged(-1, &mprisData);
-            emitCanGoChanged(&mprisData);
-            emitSeeked(deadbeef->streamer_get_playpos());
+            if (isPlayingTrackOrStopped(((ddb_event_track_t *) ctx)->track)) {
+                scheduleTrackInfoUpdate(&mprisData);
+            }
             break;
         case DB_EV_SELCHANGED:
         case DB_EV_PLAYLISTSWITCHED:
@@ -148,6 +157,9 @@ static int handleEvent (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
             debug("DB_EV_SONGSTARTED event received\n");
             emitMetadataChanged(-1, &mprisData);
             emitPlaybackStatusChanged(OUTPUT_STATE_PLAYING, &mprisData);
+            // The position starts over, also when the same track is repeated
+            emitSeeked(deadbeef->streamer_get_playpos());
+            scheduleTrackInfoUpdate(&mprisData);
             break;
         case DB_EV_PAUSED:
             debug("DB_EV_PAUSED event received\n");

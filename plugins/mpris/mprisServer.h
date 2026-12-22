@@ -57,6 +57,10 @@ void emitLoopStatusChanged(int);
 void emitShuffleStatusChanged(int);
 void emitCanGoChanged(struct MprisData *);
 
+// Soon sends the Metadata and CanGo* properties from the D-Bus thread, each only if it differs from what was sent last.
+// Any number of calls before that results in one update.
+void scheduleTrackInfoUpdate(struct MprisData *);
+
 void mprisArtworkLock(void);
 void mprisArtworkUnlock(void);
 

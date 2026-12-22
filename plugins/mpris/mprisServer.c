@@ -100,6 +100,14 @@ static GMainLoop *loop;
 static pthread_once_t bytecodeOnce = PTHREAD_ONCE_INIT;
 static pthread_mutex_t artworkMutex = PTHREAD_MUTEX_INITIALIZER;
 
+// What was sent last, and the order of sending: taken before the artwork and the playlist lock, never while holding them
+static pthread_mutex_t sentMutex = PTHREAD_MUTEX_INITIALIZER;
+static GVariant *sentMetadata;
+static int sentCanGo = -1;
+
+#define TRACK_INFO_UPDATE_DELAY_MS 100
+static gint updateScheduled;
+
 void mprisArtworkLock(void) {
     pthread_mutex_lock(&artworkMutex);
 }
@@ -811,10 +819,18 @@ void emitSeeked(float position) {
                                   g_variant_new("(x)", positionInMicroseconds), NULL);
 }
 
-void emitMetadataChanged(int trackId, struct MprisData *userData) {
+static void sendMetadata(int trackId, struct MprisData *userData, gboolean onlyIfChanged) {
+    pthread_mutex_lock(&sentMutex);
+    GVariant *metadata = g_variant_ref_sink(getMetadataForTrack(trackId, userData));
+    if (onlyIfChanged && sentMetadata != NULL && g_variant_equal(metadata, sentMetadata)) {
+        g_variant_unref(metadata);
+        pthread_mutex_unlock(&sentMutex);
+        return;
+    }
+
     GVariantBuilder *builder = g_variant_builder_new(G_VARIANT_TYPE_ARRAY);
 
-    g_variant_builder_add(builder, "{sv}", "Metadata", getMetadataForTrack(trackId, userData));
+    g_variant_builder_add(builder, "{sv}", "Metadata", metadata);
 
     GVariant *signal[] = {
             g_variant_new_string(PLAYER_INTERFACE),
@@ -826,25 +842,69 @@ void emitMetadataChanged(int trackId, struct MprisData *userData) {
                                   g_variant_new_tuple(signal, 3), NULL);
 
     g_variant_builder_unref(builder);
+
+    if (sentMetadata != NULL) {
+        g_variant_unref(sentMetadata);
+    }
+    sentMetadata = metadata;
+    pthread_mutex_unlock(&sentMutex);
+}
+
+void emitMetadataChanged(int trackId, struct MprisData *userData) {
+    sendMetadata(trackId, userData, FALSE);
+}
+
+static void sendCanGo(struct MprisData *userData, gboolean onlyIfChanged) {
+    pthread_mutex_lock(&sentMutex);
+    gboolean canPlay = deadbeef_hasselectedorplayingtrack(userData, 0);
+    gboolean canGoNext = deadbeef_hasselectedorplayingtrack(userData, 1);
+    gboolean canGoPrevious = deadbeef_hasselectedorplayingtrack(userData, -1);
+    int canGo = (canPlay ? 1 : 0) | (canGoNext ? 2 : 0) | (canGoPrevious ? 4 : 0);
+    if (onlyIfChanged && canGo == sentCanGo) {
+        pthread_mutex_unlock(&sentMutex);
+        return;
+    }
+    sentCanGo = canGo;
+
+    GVariantBuilder *builder = g_variant_builder_new(G_VARIANT_TYPE_ARRAY);
+
+    g_variant_builder_add(builder, "{sv}", "CanPlay", g_variant_new_boolean(canPlay));
+    g_variant_builder_add(builder, "{sv}", "CanGoNext", g_variant_new_boolean(canGoNext));
+    g_variant_builder_add(builder, "{sv}", "CanGoPrevious", g_variant_new_boolean(canGoPrevious));
+
+    GVariant *signal[] = {
+            g_variant_new_string(PLAYER_INTERFACE),
+            g_variant_builder_end(builder),
+            g_variant_new_strv(NULL, 0)
+    };
+
+    g_dbus_connection_emit_signal(globalConnection, NULL, OBJECT_NAME, PROPERTIES_INTERFACE, "PropertiesChanged",
+                                  g_variant_new_tuple(signal, 3), NULL);
+
+    g_variant_builder_unref(builder);
+    pthread_mutex_unlock(&sentMutex);
 }
 
 void emitCanGoChanged(struct MprisData *userData) {
-    GVariantBuilder *builder = g_variant_builder_new(G_VARIANT_TYPE_ARRAY);
+    sendCanGo(userData, FALSE);
+}
 
-    g_variant_builder_add(builder, "{sv}", "CanPlay", g_variant_new_boolean(deadbeef_hasselectedorplayingtrack(userData, 0)));
-    g_variant_builder_add(builder, "{sv}", "CanGoNext", g_variant_new_boolean(deadbeef_hasselectedorplayingtrack(userData, 1)));
-    g_variant_builder_add(builder, "{sv}", "CanGoPrevious", g_variant_new_boolean(deadbeef_hasselectedorplayingtrack(userData, -1)));
+static gboolean updateTrackInfo(gpointer data) {
+    // Before the values are read, so that a change after that schedules the next update
+    g_atomic_int_set(&updateScheduled, 0);
+    sendMetadata(CURRENT_TRACK, data, TRUE);
+    sendCanGo(data, TRUE);
+    return FALSE;
+}
 
-    GVariant *signal[] = {
-            g_variant_new_string(PLAYER_INTERFACE),
-            g_variant_builder_end(builder),
-            g_variant_new_strv(NULL, 0)
-    };
-
-    g_dbus_connection_emit_signal(globalConnection, NULL, OBJECT_NAME, PROPERTIES_INTERFACE, "PropertiesChanged",
-                                  g_variant_new_tuple(signal, 3), NULL);
-
-    g_variant_builder_unref(builder);
+void scheduleTrackInfoUpdate(struct MprisData *userData) {
+    if (!g_atomic_int_compare_and_exchange(&updateScheduled, 0, 1)) {
+        return;
+    }
+    GSource *source = g_timeout_source_new(TRACK_INFO_UPDATE_DELAY_MS);
+    g_source_set_callback(source, updateTrackInfo, userData, NULL);
+    g_source_attach(source, serverContext);
+    g_source_unref(source);
 }
 
 void emitPlaybackStatusChanged(int status, struct MprisData *userData) {
@@ -994,4 +1054,11 @@ void freeServer(void) {
     loop = NULL;
     g_main_context_unref(serverContext);
     serverContext = NULL;
+
+    if (sentMetadata != NULL) {
+        g_variant_unref(sentMetadata);
+        sentMetadata = NULL;
+    }
+    sentCanGo = -1;
+    updateScheduled = 0;
 }
