@@ -101,6 +101,9 @@ reader_thread (void *p) {
                 ok = 0;
             }
         }
+        if (!ok) {
+            printf ("incomplete read: %lu bytes, first byte %d\n", n, n ? buf[0] : -1);
+        }
         InterlockedIncrement (ok ? &good_reads : &bad_reads);
         Sleep (3); // hold it open for a moment
         CloseHandle (h);
@@ -172,6 +175,8 @@ main (void) {
     }
 
     // 6. concurrent writers against a reader holding the file open
+    CHECK (write_file (a, 'A', SIZE) == 0, "write");
+    CHECK (rename_windows (a, target) == 0, "initial content: errno %d", errno);
     HANDLE threads[WRITERS + 1];
     threads[WRITERS] = CreateThread (NULL, 0, reader_thread, NULL, 0, NULL);
     for (int i = 0; i < WRITERS; i++) {
