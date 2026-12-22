@@ -41,10 +41,12 @@ endif
 # used. The two libraries differ in the files of AppKit/gtk3 or AppKit/gtk4, and -DCR_GTK selects the backend inside
 # the sources. On Windows there is one library on top of Win32, libapekitten.dll, in apekitten_deps['windows'].
 apekitten_deps = {}
+# The list_files.py arguments of each library's sources (checked at the end)
+apekitten_source_globs = {}
 
 if build['cocoaui-windows']
     # What external/ApeKitten/Makefile.windows builds into its DLL
-    sources = files(run_command(glob_cmd, meson.current_source_dir(),
+    glob_args = [meson.current_source_dir(),
         '--add=ApeKitten/runtime/objc_runtime.c',
         '--add=ApeKitten/runtime/objc_pin_win32.c',
         '--add=ApeKitten/runtime/objc_msgSend_x86_64.S',
@@ -53,8 +55,9 @@ if build['cocoaui-windows']
         'ApeKitten/ApeKitten/**/*.m',
         'ApeKitten/ApeKitten/AppKit/win32/*.cpp',
         '--exclude=ApeKitten/ApeKitten/AppKit/gtk*/',
-        '--exclude=ApeKitten/ApeKitten/Foundation/posix/',
-        check: true).stdout().split())
+        '--exclude=ApeKitten/ApeKitten/Foundation/posix/']
+    apekitten_source_globs += {'windows': glob_args}
+    sources = files(run_command(glob_cmd, glob_args, check: true).stdout().split())
     # the manifest of the DLL: common controls 6 (CRActCtx.m)
     sources += import('windows').compile_resources('ApeKitten/ApeKitten/AppKit/win32/app_dll.rc',
         depend_files: files('ApeKitten/ApeKitten/AppKit/win32/app.manifest'),
@@ -101,7 +104,7 @@ foreach ver : cocoaui_versions
     other = ver == '3' ? '4' : '3'
     # swift_interop.c is for Swift programs only. objc_msgSend is in assembly, one file per architecture. The win32
     # folders and dispatch_win32_bridge.c are the Windows backend.
-    sources = files(run_command(glob_cmd, meson.current_source_dir(),
+    glob_args = [meson.current_source_dir(),
         'ApeKitten/runtime/*.c',
         '--add=ApeKitten/runtime/objc_msgSend_' + cpu + '.S',
         'ApeKitten/ApeKitten/**/*.c',
@@ -109,8 +112,9 @@ foreach ver : cocoaui_versions
         '--exclude=ApeKitten/runtime/swift_interop.c',
         '--exclude=ApeKitten/ApeKitten/AppKit/gtk' + other + '/',
         '--exclude=ApeKitten/ApeKitten/*/win32/',
-        '--exclude=ApeKitten/runtime/dispatch_win32_bridge.c',
-        check: true).stdout().split())
+        '--exclude=ApeKitten/runtime/dispatch_win32_bridge.c']
+    apekitten_source_globs += {'gtk' + ver: glob_args}
+    sources = files(run_command(glob_cmd, glob_args, check: true).stdout().split())
     apekitten_inc = include_directories('ApeKitten/runtime', 'ApeKitten/ApeKitten')
     gtk_args = ['-DCR_GTK=' + ver]
 
@@ -126,4 +130,20 @@ foreach ver : cocoaui_versions
         install_dir: ddb_libdir)
 
     apekitten_deps += {ver: declare_dependency(link_with: apekitten_lib, include_directories: apekitten_inc)}
+endforeach
+
+# Meson lists the sources of ApeKitten when it configures, and does not see a file which is added to ApeKitten or
+# removed later (a new ApeKitten version). The default build compares each list with the files there are now
+# (list_files.py --check; ninja runs it again only when one of the searched folders changes) and fails with what to do
+# when they differ.
+foreach name, glob_args : apekitten_source_globs
+    list_name = 'apekitten-@0@-sources'.format(name)
+    configured = configure_file(output: list_name + '.txt', command: [glob_cmd, glob_args, '--write=@OUTPUT@'])
+    custom_target(list_name + '-check',
+        output: list_name + '.stamp',
+        command: [glob_cmd, glob_args, '--check=' + (meson.current_build_dir() / list_name + '.txt'),
+            '--stamp=@OUTPUT@', '--depfile=@DEPFILE@'],
+        depfile: list_name + '.d',
+        depend_files: configured,
+        build_by_default: true)
 endforeach
