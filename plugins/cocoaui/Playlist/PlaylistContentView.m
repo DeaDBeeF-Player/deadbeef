@@ -179,7 +179,8 @@ static int grouptitleheight = 22;
 
     DdbListviewRow_t row = (self.dataModel).invalidRow;
     sel = [self dragInsertPointForYPos:draggingLocation.y];
-    if (-1 != sel) {
+    if (-1 != sel && sel < [self dragEndInsertPoint]) {
+        // (the end position stays the invalid row: append)
         row = [self.dataModel rowForIndex:sel];
     }
 
@@ -239,7 +240,7 @@ static int grouptitleheight = 22;
         }
         else {
             // no selected row, add to end
-            DdbListviewRow_t lastRow = [self.dataModel rowForIndex:((self.dataModel).rowCount-1)];
+            DdbListviewRow_t lastRow = (self.dataModel).rowCount > 0 ? [self.dataModel rowForIndex:((self.dataModel).rowCount-1)] : (self.dataModel).invalidRow;
             [self.delegate externalDropItems:paths after:lastRow];
         }
     }
@@ -599,6 +600,15 @@ static int grouptitleheight = 22;
 
     if (cursor_it != (self.dataModel).invalidRow) {
         [self.dataModel unrefRow:cursor_it];
+    }
+
+    // dnd line at the end of the list: below the last row, or at the top of an empty list
+    if (dragIdx != -1 && dragIdx == [self dragEndInsertPoint]) {
+        PlaylistGroup *last = self.groups.lastObject;
+        int endY = last ? (int)(last->y + last->height) : 0;
+        if (endY >= clip_y - 1 && endY <= clip_y + clip_h + 1) {
+            [self drawLineIndicator:dirtyRect yy:endY];
+        }
     }
 }
 
@@ -1089,6 +1099,15 @@ static int grouptitleheight = 22;
     _area_selection_end = sel;
 }
 
+// The insert position after the last item: the number of items, 0 for an empty list.
+- (int)dragEndInsertPoint {
+    PlaylistGroup *last = self.groups.lastObject;
+    if (last == nil) {
+        return 0;
+    }
+    return last->head_idx + last->num_items;
+}
+
 - (int)dragInsertPointForYPos:(CGFloat)y {
     [self groupCheck];
     // the first group which has not ended yet at y (the groups do not overlap the way the first match is the same)
@@ -1105,7 +1124,8 @@ static int grouptitleheight = 22;
         }
     }
     if (lo == self.groups.count) {
-        return -1;
+        // past the last row (or the list is empty): insert at the end
+        return [self dragEndInsertPoint];
     }
     PlaylistGroup *grp = self.groups[lo];
     int idx = grp->head_idx;
