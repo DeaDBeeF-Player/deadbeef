@@ -103,6 +103,9 @@ static CRITICAL_SECTION waveoutCS;
 static void *audio_data;
 
 static volatile int audio_format_change_pending;
+/* The device could not be opened with plugin.fmt. The core sends a format only once, and only from within
+   streamer_read, so the next play has to read without a device to get the format of its track. */
+static volatile int device_open_failed;
 
 #define DRAIN_TIMEOUT_MS 2000
 
@@ -161,6 +164,7 @@ open_device_locked (void)
         device_handle = NULL;
         return res;
     }
+    device_open_failed = 0;
     /* a block must hold a whole number of frames, otherwise every block shifts the channels (44.1 kHz: 4410 bytes) */
     bytes_per_block = wave_format.Format.nAvgBytesPerSec * AUDIO_BUFFER_DURATION / 1000;
     bytes_per_block -= bytes_per_block % wave_format.Format.nBlockAlign;
@@ -431,6 +435,17 @@ pwaveout_play (void)
         state = DDB_PLAYBACK_STATE_PLAYING;
         trace("pwaveout_play: go! (bytes_per_block=%d)\n",bytes_per_block);
     }
+    else if (device_open_failed)
+    {
+        /* this format has failed before: the track may have another one, the thread finds out */
+        result = 0;
+        state = DDB_PLAYBACK_STATE_PLAYING;
+        trace("pwaveout_play: no device for the last format, waiting for the format of the track\n");
+    }
+    else
+    {
+        device_open_failed = 1;
+    }
     LeaveCriticalSection (&waveoutCS);
 
     /* one feeding thread for the lifetime of the plugin instance (until free); stop leaves it idle */
@@ -529,6 +544,7 @@ pwaveout_thread (void *context)
                     /* cannot continue playback with this format */
                     trace("pwaveout_thread: audio format not supported by the selected device (result=%d)\n",mmresult);
                     memset((void *)&wave_format, 0, sizeof(WAVEFORMATEXTENSIBLE));
+                    device_open_failed = 1;
                     state = DDB_PLAYBACK_STATE_STOPPED;
                 }
                 else {
@@ -536,6 +552,25 @@ pwaveout_thread (void *context)
                 }
             }
             LeaveCriticalSection (&waveoutCS);
+            Sleep (5);
+            continue;
+        }
+
+        if (state == DDB_PLAYBACK_STATE_PLAYING && device_handle == NULL && device_open_failed) {
+            /* Playing without a device, see device_open_failed. A track with another format makes streamer_read call
+               setformat and return no data. Data means that the format is still the one the device does not take: it
+               can't be played with another format, because the core does not convert the sample rate. */
+            char frames[4096];
+            int size = sizeof (frames);
+            size -= size % (plugin.fmt.channels * plugin.fmt.bps / 8);
+            if (deadbeef->streamer_ok_to_read (size) && deadbeef->streamer_read (frames, size) > 0) {
+                EnterCriticalSection (&waveoutCS);
+                if (state == DDB_PLAYBACK_STATE_PLAYING && device_handle == NULL && !audio_format_change_pending) {
+                    trace("pwaveout_thread: the track has the format which could not be opened\n");
+                    state = DDB_PLAYBACK_STATE_STOPPED;
+                }
+                LeaveCriticalSection (&waveoutCS);
+            }
             Sleep (5);
             continue;
         }
@@ -625,6 +660,7 @@ waveout_start (void) {
     state = DDB_PLAYBACK_STATE_STOPPED;
     audio_blocks_sent = 0;
     audio_format_change_pending = 0;
+    device_open_failed = 0;
     device_handle = NULL;
     waveout_tid = 0;
     wave_terminate = 0;

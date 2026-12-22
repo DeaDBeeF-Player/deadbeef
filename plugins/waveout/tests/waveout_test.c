@@ -11,6 +11,23 @@
     Exit codes: 0 pass, 1 failed check, 2 hang, 77 no wave output device (skipped).
 */
 
+/* a device which does not take one sample rate: the calls of the plugin go through this function */
+#define WINVER 0x0501 /* (both as in waveout.c, before the first system header) */
+#define __USE_MINGW_ANSI_STDIO 1
+#include <windows.h>
+
+static volatile int rejected_rate; /* 0: the device takes everything */
+
+static MMRESULT
+t_waveOutOpen (LPHWAVEOUT handle, UINT device, LPCWAVEFORMATEX fmt, DWORD_PTR callback, DWORD_PTR instance, DWORD flags)
+{
+    if (rejected_rate && (int)fmt->nSamplesPerSec == rejected_rate) {
+        return WAVERR_BADFORMAT;
+    }
+    return waveOutOpen (handle, device, fmt, callback, instance, flags);
+}
+#define waveOutOpen t_waveOutOpen
+
 #include "../waveout.c"
 
 #include <stdio.h>
@@ -68,9 +85,28 @@ t_reset (int full)
 {
 }
 
+/* The rate of the track (0: the test calls setformat itself). As in the core, a new format is sent once, from within
+   the read, which then returns no data. */
+static volatile int track_rate;
+static volatile int sent_rate;
+
+static void
+send_track_format (void)
+{
+    ddb_waveformat_t fmt = { .samplerate = track_rate, .channels = 2, .bps = 16,
+        .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT };
+    sent_rate = track_rate;
+    plugin.setformat (&fmt);
+}
+
 static int
 t_read (char *bytes, int size)
 {
+    if (track_rate && track_rate != sent_rate) {
+        send_track_format ();
+        return 0;
+    }
+
     DWORD id = GetCurrentThreadId ();
     LONG n = reader_count;
     int known = 0;
@@ -328,7 +364,39 @@ main (int argc, char **argv)
     plugin.free ();
     CHECK (device_handle == NULL, "the device is open after free");
 
-    /* 7. free without ever playing, and the plugin stop */
+    /* 7. a track with a format the device does not take: playback stops, nothing is played at a wrong rate */
+    rejected_rate = 96000;
+    sent_rate = 44100;
+    track_rate = 96000;
+    CHECK (plugin.play () == 0, "play before the rejected format failed");
+    Sleep (500);
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED, "still playing with a rejected format");
+    CHECK (device_handle == NULL, "the device is open with a rejected format");
+
+    /* the same track again: the core does not send the format again */
+    plugin.stop ();
+    plugin.play ();
+    Sleep (500);
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED, "the rejected format plays the second time");
+    CHECK (device_handle == NULL, "the device is open the second time");
+
+    /* a track with another format plays */
+    plugin.stop ();
+    track_rate = 48000;
+    CHECK (plugin.play () == 0, "play after a rejected format failed");
+    Sleep (500);
+    reset_readers ();
+    Sleep (300);
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_PLAYING, "state is not playing after a rejected format");
+    CHECK (device_handle != NULL && wave_format.Format.nSamplesPerSec == 48000, "wrong device format after a rejected one");
+    CHECK (reads > 3, "after a rejected format only %ld blocks were read", (long)reads);
+    CHECK (reader_count == 1, "after a rejected format %ld threads read the streamer", (long)reader_count);
+    plugin.stop ();
+    plugin.free ();
+    track_rate = 0;
+    rejected_rate = 0;
+
+    /* 8. free without ever playing, and the plugin stop */
     plugin.free ();
     plugin.plugin.stop ();
 
