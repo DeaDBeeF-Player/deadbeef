@@ -2394,7 +2394,11 @@ plt_save(
     }
     UNLOCK;
     if (rename (tempfile, fname) != 0) {
+#ifdef _WIN32
+        fprintf (stderr, "playlist rename %s -> %s failed: %s (Win32 error %u)\n", tempfile, fname, strerror (errno), rename_windows_last_error ());
+#else
         fprintf (stderr, "playlist rename %s -> %s failed: %s\n", tempfile, fname, strerror (errno));
+#endif
         return -1;
     }
     return 0;

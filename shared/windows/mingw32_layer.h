@@ -126,6 +126,8 @@ typedef pthread_cond_t  *db_cond_t;
 #undef rename
 #define rename(X,Y) rename_windows(X,Y)
 int rename_windows(const char *, const char *);
+// the Win32 error code (GetLastError) of the last failed rename in this thread
+unsigned rename_windows_last_error(void);
 
 int win_mkdir (const char *path, mode_t mode);
 int win_rmdir (const char *path);

@@ -21,59 +21,133 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 #include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <string.h>
 #include <wchar.h>
 #include <windows.h>
-#include "utils.h"
 
-int rename_windows(const char * oldfile_c, const char * newfile_c){
+// The Win32 error code of the last failed rename_windows call in this thread.
+static __thread unsigned _last_error;
+
+unsigned
+rename_windows_last_error (void) {
+    return _last_error;
+}
+
+static int
+_errno_from_win32 (DWORD err) {
+    switch (err) {
+    case ERROR_FILE_NOT_FOUND:
+    case ERROR_PATH_NOT_FOUND:
+        return ENOENT;
+    case ERROR_ACCESS_DENIED:
+    case ERROR_SHARING_VIOLATION:
+    case ERROR_LOCK_VIOLATION:
+    case ERROR_UNABLE_TO_REMOVE_REPLACED:
+        return EACCES;
+    case ERROR_ALREADY_EXISTS:
+    case ERROR_FILE_EXISTS:
+        return EEXIST;
+    case ERROR_NOT_SAME_DEVICE:
+        return EXDEV;
+    case ERROR_INVALID_NAME:
+    case ERROR_BAD_PATHNAME:
+    case ERROR_FILENAME_EXCED_RANGE:
+        return EINVAL;
+    case ERROR_NOT_ENOUGH_MEMORY:
+    case ERROR_OUTOFMEMORY:
+        return ENOMEM;
+    case ERROR_DISK_FULL:
+        return ENOSPC;
+    default:
+        return EIO;
+    }
+}
+
+// Converts an UTF-8 path to a newly allocated wide path with backslashes. Returns NULL on failure.
+static wchar_t *
+_path_to_wide (const char *path) {
+    int n = MultiByteToWideChar (CP_UTF8, 0, path, -1, NULL, 0);
+    if (n <= 0) {
+        return NULL;
+    }
+    wchar_t *w = malloc (n * sizeof (wchar_t));
+    if (!w) {
+        return NULL;
+    }
+    if (MultiByteToWideChar (CP_UTF8, 0, path, -1, w, n) <= 0) {
+        free (w);
+        return NULL;
+    }
+    for (wchar_t *p = w; *p; p++) {
+        if (*p == L'/') {
+            *p = L'\\';
+        }
+    }
+    return w;
+}
+
+// A failure which another process (an antivirus, the search indexer, a backup tool, another thread of ours) may cause
+// by holding the file open for a moment.
+static int
+_is_transient (DWORD err) {
+    return err == ERROR_ACCESS_DENIED || err == ERROR_SHARING_VIOLATION || err == ERROR_LOCK_VIOLATION
+    || err == ERROR_UNABLE_TO_REMOVE_REPLACED;
+}
+
+// rename replacement which works with UTF-8 strings and when using as atomic write: replaces an existing destination,
+// creates the missing destination folder, retries briefly on sharing violations, sets errno, and keeps the Win32
+// error code (see rename_windows_last_error).
+int
+rename_windows (const char *oldfile_c, const char *newfile_c) {
+    _last_error = 0;
     // early stage validation
     if (!oldfile_c || !newfile_c || !oldfile_c[0] || !newfile_c[0]) {
+        errno = EINVAL;
         return -1;
     }
-    char oldfile[strlen(oldfile_c)+1];
-    strcpy(oldfile, oldfile_c);
-    // convert any '/' characters to '\\'
-    {
-        char * slash = oldfile;
-        while ((slash = strchr(slash, '/')))
-            *slash = '\\';
-    }
-    char newfile[strlen(newfile_c)+1];
-    strcpy(newfile, newfile_c);
-    // convert any '/' characters to '\\'
-    {
-        char * slash = newfile;
-        while ((slash = strchr(slash, '/')))
-            *slash = '\\';
+    wchar_t *oldfile_w = _path_to_wide (oldfile_c);
+    wchar_t *newfile_w = _path_to_wide (newfile_c);
+    if (!oldfile_w || !newfile_w) {
+        free (oldfile_w);
+        free (newfile_w);
+        errno = EINVAL;
+        return -1;
     }
 
-    wchar_t oldfile_w[strlen(oldfile_c) * 2 + 2];
-    int iconv_ret = win_charset_conv (oldfile_c, strlen(oldfile_c) + 1, (char *) oldfile_w, strlen(oldfile_c) * 2 + 2, "UTF-8", "WCHAR_T");
-    wchar_t newfile_w[strlen(newfile_c) * 2 + 2];
-    int iconv2_ret = win_charset_conv (newfile, strlen(newfile) + 1, (char *) newfile_w, strlen(newfile_c) * 2 + 2, "UTF-8", "WCHAR_T");
-
-    struct _stat st;
-    if (_wstat (newfile_w, &st)) {
-        // not exists
-        {
-            wchar_t dir[wcslen(newfile_w)+1];
-            wcscpy (dir, newfile_w);
-            wchar_t * last = wcsrchr (dir, '\\');
-            if (!last) {
-                // fail?
-                return -1;
+    int ret = -1;
+    int made_dir = 0;
+    DWORD err = 0;
+    // up to about 2.5 seconds in total
+    for (int attempt = 0; attempt < 30; attempt++) {
+        if (MoveFileExW (oldfile_w, newfile_w, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+            ret = 0;
+            break;
+        }
+        err = GetLastError ();
+        if (err == ERROR_PATH_NOT_FOUND && !made_dir) {
+            // the destination folder doesn't exist: create the last component, and try again
+            made_dir = 1;
+            wchar_t *last = wcsrchr (newfile_w, L'\\');
+            if (last) {
+                *last = 0;
+                CreateDirectoryW (newfile_w, NULL);
+                *last = L'\\';
+                continue;
             }
-            *last = 0;
-            _wmkdir (dir);
         }
-        HANDLE hFile = CreateFileW (newfile_w, (GENERIC_READ | GENERIC_WRITE), 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-        if (hFile != INVALID_HANDLE_VALUE) {
-            CloseHandle(hFile);
+        if (!_is_transient (err)) {
+            break;
         }
+        Sleep (10 + attempt * 5);
     }
-    int ret = ReplaceFileW (newfile_w, oldfile_w, NULL, 0, /*reserved for future use ...*/0,/*xd*/0);
-    if (!ret){
-        return -1;
+
+    free (oldfile_w);
+    free (newfile_w);
+    if (ret != 0) {
+        _last_error = (unsigned)err;
+        errno = _errno_from_win32 (err);
     }
-    return 0;
+    return ret;
 }

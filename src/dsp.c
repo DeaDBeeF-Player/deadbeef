@@ -273,7 +273,11 @@ streamer_dsp_chain_save_internal (const char *fname, ddb_dsp_context_t *chain) {
 
     fclose (fp);
     if (rename (tempfile, fname) != 0) {
+#ifdef _WIN32
+        fprintf (stderr, "dspconfig rename %s -> %s failed: %s (Win32 error %u)\n", tempfile, fname, strerror (errno), rename_windows_last_error ());
+#else
         fprintf (stderr, "dspconfig rename %s -> %s failed: %s\n", tempfile, fname, strerror (errno));
+#endif
         return -1;
     }
     return 0;

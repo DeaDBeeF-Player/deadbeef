@@ -241,7 +241,11 @@ _conf_save_with_secrets(int secrets) {
     }
     int err = rename (tempfile, str);
     if (err != 0) {
+#ifdef _WIN32
+        trace_err ("config rename %s -> %s failed: %s (Win32 error %u)\n", tempfile, str, strerror (errno), rename_windows_last_error ());
+#else
         trace_err ("config rename %s -> %s failed: %s\n", tempfile, str, strerror (errno));
+#endif
     }
     else {
         chmod (str, 0600);
