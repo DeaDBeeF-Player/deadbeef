@@ -2,7 +2,7 @@
     Test of the waveout output plugin (Windows, runs under Wine too).
 
     The plugin source is included, and a minimal DB_functions_t is provided: the streamer delivers silence, counts
-    the requests and remembers which threads read. The scenarios are the ones of N155: playing, stop and play again
+    the requests and remembers which threads read. The scenarios are: playing, stop and play again
     (must not start a second feeding thread), a format change while playing, free called twice (switching the output
     to another plugin after the stop at quit) and the final plugin stop. A watchdog ends the program with exit code 2
     if anything hangs.
