@@ -534,6 +534,7 @@ static GVariant* onRootGetPropertyHandler(GDBusConnection *connection, const cha
         g_variant_builder_add(builder, "s", "audio/wma");
         g_variant_builder_add(builder, "s", "audio/x-xm");
         result = g_variant_builder_end(builder);
+        g_variant_builder_unref(builder);
     }
     return result;
 }
@@ -745,8 +746,9 @@ static int onPlayerSetPropertyHandler(GDBusConnection *connection, const char *s
         if (deadbeef->conf_get_int("mpris.disable_shuffle_repeat", 0)) {
             return TRUE;
         }
-        char *status;
-        g_variant_get(value, "s", &status);
+        // Owned by the variant
+        const char *status = NULL;
+        g_variant_get(value, "&s", &status);
         if (status != NULL) {
             trace("status is %s\n", status);
             if (strcmp(status, "None") == 0) {
