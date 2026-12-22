@@ -49,6 +49,9 @@
 #define CHARACTER_UNDERSCORE                              '_'
 
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include <windows.h>
@@ -56,8 +59,21 @@
 #include <mmreg.h>
 #include <deadbeef/deadbeef.h>
 
-#define trace(...) { fprintf(stderr, __VA_ARGS__); fflush(stderr); }
-//#define trace(fmt,...)
+/* Debug output goes to stderr only when the environment variable DEADBEEF_WAVEOUT_TRACE is set (to anything but "0"). */
+static int
+waveout_trace_enabled (void)
+{
+    static volatile LONG enabled = -1; /* -1: not looked up yet */
+    LONG value = enabled;
+    if (value < 0) {
+        const char *env = getenv ("DEADBEEF_WAVEOUT_TRACE");
+        value = (env != NULL && env[0] != '\0' && strcmp (env, "0") != 0) ? 1 : 0;
+        enabled = value;
+    }
+    return value;
+}
+
+#define trace(...) do { if (waveout_trace_enabled ()) { fprintf (stderr, __VA_ARGS__); fflush (stderr); } } while (0)
 
 /* both found on the internet... */
 //static const GUID  KSDATAFORMAT_SUBTYPE_PCM =        {0x00000001,0x0000,0x0010,{0x80,0x00,0x00,0xaa,0x00,0x38,0x9b,0x71}};
@@ -68,7 +84,7 @@ DB_functions_t *deadbeef;
 
 /* waveOut device number and description */
 static unsigned int waveout_device;
-static char setup_dev[MAXPNAMELEN]="default";
+static char setup_dev[MAXPNAMELEN + 1]="default";
 
 static intptr_t waveout_tid; /* 0: no thread */
 static volatile int wave_terminate;
@@ -174,6 +190,20 @@ remove_blanks (char *buffer, int len)
     }
 }
 
+/* Config name of a device: its name with blanks replaced. Reads at most MAXPNAMELEN bytes of src and stops at the
+   terminator (a short name must not be read past its end); dst always ends up terminated. */
+static void
+waveout_device_config_name (char dst[MAXPNAMELEN + 1], const char *src)
+{
+    int len = 0;
+    while (len < MAXPNAMELEN && src[len] != '\0') {
+        dst[len] = src[len];
+        len++;
+    }
+    dst[len] = '\0';
+    remove_blanks (dst, len);
+}
+
 int
 pwaveout_init (void)
 {
@@ -189,14 +219,19 @@ waveout_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2)
 {
     int num_devices, idx;
     WAVEOUTCAPS woc;
-    char my_dev[MAXPNAMELEN];
+    char my_dev[MAXPNAMELEN + 1];
     const char *current_dev;
     unsigned int new_wdevice;
 
     switch (id) {
         case DB_EV_CONFIGCHANGED:
         new_wdevice = waveout_device;
-        current_dev = deadbeef->conf_get_str_fast ("alsa_soundcard", "default");
+        /* the key the preferences write for the output plugin: "<plugin id>_soundcard" */
+        current_dev = deadbeef->conf_get_str_fast ("waveout_soundcard", "default");
+        if (current_dev == NULL)
+        {
+            current_dev = "default";
+        }
 
         if (strcmp(current_dev, "default") == 0)
         {
@@ -212,12 +247,11 @@ waveout_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2)
                 {
                     if (waveOutGetDevCaps(idx, &woc, sizeof(WAVEOUTCAPS)) == MMSYSERR_NOERROR)
                     {
-                        memcpy(my_dev, woc.szPname, MAXPNAMELEN);
-                        remove_blanks(my_dev, MAXPNAMELEN);
+                        waveout_device_config_name(my_dev, woc.szPname);
                         if (strcmp(my_dev, current_dev) == 0)
                         {
                             trace("waveout_message: device match %s\n",my_dev);
-                            memcpy(setup_dev, my_dev, MAXPNAMELEN);
+                            memcpy(setup_dev, my_dev, sizeof (setup_dev));
                             new_wdevice = idx;
                             break;
                         }
@@ -613,7 +647,7 @@ pwaveout_enumdevices (void (*callback)(const char *name, const char *desc, void 
 {
     int idx, num_devices;
     WAVEOUTCAPS woc;
-    char desc[MAXPNAMELEN];
+    char desc[MAXPNAMELEN + 1];
 
     num_devices = waveOutGetNumDevs();
     if (num_devices != 0)
@@ -623,10 +657,8 @@ pwaveout_enumdevices (void (*callback)(const char *name, const char *desc, void 
         {
             if (waveOutGetDevCaps(idx, &woc, sizeof(WAVEOUTCAPS)) == MMSYSERR_NOERROR)
             {
-                memcpy(desc, woc.szPname, MAXPNAMELEN);
-
                 /* clean the name in order to save it into config file */
-                remove_blanks(desc, MAXPNAMELEN);
+                waveout_device_config_name(desc, woc.szPname);
 
                 callback (desc, woc.szPname, userdata);
                 trace("pwaveout_enumdevices: '%s %s'\n", desc, woc.szPname);

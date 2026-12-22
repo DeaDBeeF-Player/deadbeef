@@ -94,16 +94,124 @@ t_read (char *bytes, int size)
     return size;
 }
 
+/* the config of the test: the value of "waveout_soundcard" (NULL: the key is missing); other keys are always missing */
+static const char *conf_soundcard;
+static int conf_wrong_key_requests;
+static volatile LONG reinit_messages;
+
 static const char *
 t_conf_get_str_fast (const char *key, const char *def)
 {
-    return def;
+    if (strcmp (key, "waveout_soundcard") != 0) {
+        conf_wrong_key_requests++;
+        return def;
+    }
+    return conf_soundcard ? conf_soundcard : def;
 }
 
 static int
 t_sendmessage (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2)
 {
+    if (id == DB_EV_REINIT_SOUND) {
+        InterlockedIncrement (&reinit_messages);
+    }
     return 0;
+}
+
+/* a string placed so that it ends right before an inaccessible page: reading past its terminator crashes */
+static char *
+string_before_guard_page (const char *s)
+{
+    SYSTEM_INFO si;
+    GetSystemInfo (&si);
+    char *base = VirtualAlloc (NULL, si.dwPageSize * 2, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    DWORD old;
+    if (!base || !VirtualProtect (base + si.dwPageSize, si.dwPageSize, PAGE_NOACCESS, &old)) {
+        return NULL;
+    }
+    size_t n = strlen (s) + 1;
+    char *p = base + si.dwPageSize - n;
+    memcpy (p, s, n);
+    return p;
+}
+
+static void
+test_device_names (void)
+{
+    char name[MAXPNAMELEN + 1];
+
+    /* trace output is off unless DEADBEEF_WAVEOUT_TRACE is set */
+    if (getenv ("DEADBEEF_WAVEOUT_TRACE") == NULL) {
+        CHECK (!waveout_trace_enabled (), "trace is enabled without the environment variable");
+    }
+
+    /* a short name at the end of a page: copied up to the terminator, blanks replaced, nothing read beyond it */
+    char *shortname = string_before_guard_page ("Speakers (1)");
+    CHECK (shortname != NULL, "cannot set up the guard page");
+    if (shortname) {
+        memset (name, 'x', sizeof (name));
+        waveout_device_config_name (name, shortname);
+        CHECK (strcmp (name, "Speakers_(1)") == 0, "short name became '%s'", name);
+    }
+    char *empty = string_before_guard_page ("");
+    if (empty) {
+        waveout_device_config_name (name, empty);
+        CHECK (name[0] == '\0', "empty name became '%s'", name);
+    }
+
+    /* a name filling the whole field without a terminator is cut at MAXPNAMELEN and terminated */
+    char full[MAXPNAMELEN];
+    memset (full, 'a', sizeof (full));
+    full[3] = ' ';
+    waveout_device_config_name (name, full);
+    CHECK (strlen (name) == MAXPNAMELEN && name[3] == '_', "full-length name became '%s'", name);
+
+    /* the config message */
+    int ndev = waveOutGetNumDevs ();
+    WAVEOUTCAPS woc;
+    char dev0[MAXPNAMELEN + 1] = "";
+    CHECK (ndev > 0 && waveOutGetDevCaps (0, &woc, sizeof (woc)) == MMSYSERR_NOERROR, "no device 0");
+    if (ndev > 0) {
+        waveout_device_config_name (dev0, woc.szPname);
+    }
+
+    /* missing key: the default device, and no restart when it already is the default */
+    conf_soundcard = NULL;
+    waveout_device = WAVE_MAPPER;
+    reinit_messages = 0;
+    waveout_message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    CHECK (waveout_device == WAVE_MAPPER, "missing key changed the device to %u", waveout_device);
+    CHECK (reinit_messages == 0, "missing key restarted the output");
+    CHECK (conf_wrong_key_requests == 0, "the plugin read %d other config keys", conf_wrong_key_requests);
+
+    /* a name that matches no device (short, and one longer than any device name) keeps the device */
+    conf_soundcard = "x";
+    waveout_message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    CHECK (waveout_device == WAVE_MAPPER && reinit_messages == 0, "a short unknown name changed the device");
+    conf_soundcard = "a_name_that_is_much_longer_than_any_waveout_device_name_0123456789";
+    waveout_message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    CHECK (waveout_device == WAVE_MAPPER && reinit_messages == 0, "a long unknown name changed the device");
+    /* a prefix of a device name is not a match */
+    if (strlen (dev0) > 1) {
+        char prefix[MAXPNAMELEN + 1];
+        memcpy (prefix, dev0, strlen (dev0) - 1);
+        prefix[strlen (dev0) - 1] = '\0';
+        conf_soundcard = prefix;
+        waveout_message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+        CHECK (waveout_device == WAVE_MAPPER && reinit_messages == 0, "a prefix of a device name matched");
+    }
+
+    /* the config name of device 0 selects it (restart), "default" goes back (restart) */
+    if (ndev > 0) {
+        conf_soundcard = dev0;
+        waveout_message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+        CHECK (waveout_device == 0, "device '%s' was not selected (device %u)", dev0, waveout_device);
+        CHECK (reinit_messages == 1, "selecting a device sent %ld restarts", (long)reinit_messages);
+        conf_soundcard = "default";
+        waveout_message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+        CHECK (waveout_device == WAVE_MAPPER && reinit_messages == 2, "'default' did not select the default device");
+    }
+    conf_soundcard = NULL;
 }
 
 static DB_functions_t api;
@@ -152,6 +260,9 @@ main (int argc, char **argv)
         return 77;
     }
     plugin.init ();
+
+    /* 0. device names and the config message */
+    test_device_names ();
 
     /* 1. play: blocks are requested, whole frames only (44.1 kHz: 25 ms is 4410 bytes, not a multiple of 4) */
     set_format (44100, 2, 16);
