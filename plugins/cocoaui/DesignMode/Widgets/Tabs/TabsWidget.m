@@ -74,6 +74,13 @@
     [self.segmentedTabView.topAnchor constraintEqualToAnchor:self.topLevelView.topAnchor].active = YES;
     [self.segmentedTabView.bottomAnchor constraintEqualToAnchor:self.topLevelView.bottomAnchor].active = YES;
 
+    // A new Tabs widget starts with a few empty tabs; a loaded layout replaces them (see deserializeFromSettingsDictionary:)
+    for (int i = 1; i <= 3; i++) {
+        [self.labels addObject:[NSString stringWithFormat:@"Tab %d", i]];
+        [self appendChild:[deps.factory createWidgetWithType:PlaceholderWidget.widgetType]];
+    }
+    [self.segmentedTabView selectTabViewItemAtIndex:0];
+
     return self;
 }
 
@@ -180,15 +187,18 @@
 }
 
 - (void)addNewTab:(NSMenuItem *)sender {
-    [self.labels addObject:[NSString stringWithFormat:@"New Tab %d", (int)self.labels.count]];
+    NSString *label = [NSString stringWithFormat:@"New Tab %d", (int)self.labels.count];
     id<WidgetProtocol> child = [self.deps.factory createWidgetWithType:PlaceholderWidget.widgetType];
 
     if (self.clickedItem != nil) {
         NSInteger index = [self.segmentedTabView indexOfTabViewItem:self.clickedItem];
+        // the label goes to the position of the new tab, not to the end (a tab inserted in the middle got its neighbour's title)
+        [self.labels insertObject:label atIndex:index+1];
         [self insertChild:child atIndex:index+1];
         [self.segmentedTabView selectTabViewItemAtIndex:index+1];
     }
     else {
+        [self.labels addObject:label];
         [self appendChild:child];
         [self.segmentedTabView selectTabViewItemAtIndex:self.childWidgets.count-1];
     }
@@ -345,6 +355,11 @@
 }
 
 - (BOOL)deserializeFromSettingsDictionary:(NSDictionary *)dictionary {
+    // drop the default tabs: the children and labels of the saved layout take their place
+    while (self.childWidgets.count > 0) {
+        [self removeTabItemForChild:self.childWidgets.lastObject];
+    }
+
     NSArray<NSString *> *labels = dictionary[@"labels"];
     if ([labels isKindOfClass:NSArray.class]) {
         self.labels = labels.mutableCopy;
