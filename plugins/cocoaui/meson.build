@@ -43,6 +43,9 @@ cocoaui_prefix = '-include' + meson.current_source_dir() / 'deadbeef-Prefix.pch'
 # Two plugins, one per GTK version. Both can be built in one tree; a process can load only one of them, because GTK3 and
 # GTK4 cannot live together. GUI plugins are found by the core by the "ddb_gui_<Name>" file name, with the
 # "<file name without .so>_load" entry point, which main.m names with the COCOAUI_PLUGIN_LOAD macro.
+# libapekitten is installed one folder above the plugins ($libdir, the plugins are in $libdir/deadbeef): the installed
+# plugin finds it there with a relative rpath, from any prefix (and not only where the system looks, as from /usr).
+# install_rpath comes first; in static builds that folder has the shipped libraries, which are to be found first anyway.
 foreach ver : cocoaui_versions
     name = 'ddb_gui_cocoaui_GTK' + ver
     args = ['-DCR_GTK=' + ver, '-fblocks', '-fvisibility=hidden']
@@ -56,7 +59,8 @@ foreach ver : cocoaui_versions
             '-DCOCOAUI_PLUGIN_LOAD=' + name + '_load', cocoaui_prefix],
         dependencies: [plugin_export[name], apekitten_deps[ver], shared_dep, deps['cocoaui_gtk' + ver],
             deps['jansson'], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'], deps['m']],
-        link_args: cocoaui_link_args)
+        link_args: cocoaui_link_args,
+        install_rpath: '$ORIGIN/..')
 endforeach
 
 # On Windows: one plugin, on libapekitten.dll. The core finds it by the same "ddb_gui_" prefix, and makes the process DPI
