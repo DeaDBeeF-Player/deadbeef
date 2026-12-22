@@ -1,6 +1,6 @@
 name: Linux Release Build x86_64 (AArch64 host)
 
-on: [ push, pull_request, workflow_dispatch ]
+on: [ workflow_dispatch ]
 
 jobs:
   build_linux:
