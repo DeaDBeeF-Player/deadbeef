@@ -62,6 +62,8 @@ static NSString * const kGainTitles[] = { @"0.5x", @"1x", @"2x", @"4x" };
     ddb_vis_mask_t _trace_mask;
     ddb_vis_mask_t _graticule_mask;
     uint32_t _imageBackground;
+    uint32_t _imageTraceColor;
+    float _imageLineWidth;
     uint32_t _fadeStep;
 
     ddb_vectorscope_t _vectorscope;
@@ -456,11 +458,22 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
     // Drawing the same frame again, e.g. after a resize, must not change the persistence image
     BOOL persistence = settings.persistence;
+    uint32_t traceColor = VisPixelFromColor (settings != nil ? settings.traceColor : VisualizationSettingsUtil.shared.baseColor);
+    float lineWidth = settings.lineWidth > 0 ? (float)settings.lineWidth : (float)scale;
+
+    // The next frames show a new color or width while playing, but there are none while stopped: replace the image
+    if (_pendingFade == 0 && (traceColor != _imageTraceColor || lineWidth != _imageLineWidth)
+        && deadbeef->get_output ()->state () != DDB_PLAYBACK_STATE_PLAYING) {
+        _pendingFade = 1;
+    }
+
     if (isCleared || !persistence || _pendingFade > 0) {
+        _imageTraceColor = traceColor;
+        _imageLineWidth = lineWidth;
         ddb_vectorscope_render_params_t params = {
             .background_color = background,
-            .trace_color = VisPixelFromColor (settings != nil ? settings.traceColor : VisualizationSettingsUtil.shared.baseColor),
-            .line_width = settings.lineWidth > 0 ? (float)settings.lineWidth : (float)scale,
+            .trace_color = traceColor,
+            .line_width = lineWidth,
             .opacity = persistence ? 0.85f : 1.f,
             .fade = persistence ? _pendingFade : 1.f,
             .fade_step = _fadeStep++,

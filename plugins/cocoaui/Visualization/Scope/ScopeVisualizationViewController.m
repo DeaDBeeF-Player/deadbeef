@@ -237,6 +237,9 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 
     [self updateRendererSettings];
+
+    // the view doesn't redraw by itself while the playback is stopped
+    [self draw];
 }
 
 #pragma mark - Actions
@@ -412,7 +415,11 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)message:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {
     if (_id == DB_EV_CONFIGCHANGED) {
-        [self updateRendererSettings];
+        dispatch_async (dispatch_get_main_queue (), ^{
+            [self updateRendererSettings];
+            // the common colors may have changed
+            [self draw];
+        });
     }
     [super message:_id ctx:ctx p1:p1 p2:p2];
 }

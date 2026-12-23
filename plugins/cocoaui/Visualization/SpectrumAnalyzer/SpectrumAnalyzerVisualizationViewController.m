@@ -100,13 +100,23 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 
 - (void)updateAnalyzerSettings:(SpectrumAnalyzerSettings * _Nonnull)settings {
     [self.labelsView updateSettings:settings];
+    BOOL barsDidChange = _analyzer.bar_gap_denominator != settings.distanceBetweenBars;
     if (_analyzer.mode != settings.mode || _analyzer.octave_bars_step != settings.barGranularity) {
         _analyzer.mode_did_change = 1;
+        barsDidChange = YES;
     }
     _analyzer.mode = settings.mode;
     _analyzer.bar_gap_denominator = settings.distanceBetweenBars;
     _analyzer.octave_bars_step = settings.barGranularity;
     _analyzer.enable_bar_index_lookup_table = 1;
+
+    // the view doesn't redraw by itself while the playback is stopped
+    if (barsDidChange) {
+        [self draw];
+    }
+    else {
+        self.visualizationView.needsDisplay = YES;
+    }
 }
 
 - (void)loadView {
@@ -409,6 +419,8 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     if (_id == DB_EV_CONFIGCHANGED) {
         dispatch_async(dispatch_get_main_queue(), ^{
             self.labelsView.needsDisplay = YES;
+            // the colors may have changed
+            self.visualizationView.needsDisplay = YES;
         });
     }
     [super message:_id ctx:ctx p1:p1 p2:p2];
