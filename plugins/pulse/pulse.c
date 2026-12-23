@@ -78,8 +78,8 @@ static pa_simple *s;
 static pa_sample_spec ss;
 static int _setformat_requested;
 static ddb_waveformat_t requested_fmt;
-// The stream could not be opened with requested_fmt. The core sends a format only once, and only from within
-// streamer_read, so the next play has to read without a stream to get the format of its track.
+// The stream could not be opened with requested_fmt, or this was not tried yet. The core sends a format only once, and
+// only from within streamer_read, so the next play has to read without a stream to get the format of its track.
 static int format_failed;
 static ddb_playback_state_t state = DDB_PLAYBACK_STATE_STOPPED;
 
@@ -93,8 +93,10 @@ static size_t pending_allocated;
 static size_t pending_size;
 static size_t pending_written;
 static ddb_waveformat_t pending_fmt;
-// The position of the streamer after the last read. Another position after a pause means that there was a seek.
+// The position of the streamer after the last read. Another position later on means that there was a seek.
 static float pending_playpos;
+// The bytes of silence which were written after the pending audio, see _play_rest_locked.
+static size_t silence_written;
 
 // When the last track has been read to its end the core only waits for a number of reads without data, and then stops
 // the output. The audio which is still in the stream has to be played before these reads.
@@ -105,7 +107,7 @@ typedef enum {
     END_PLAYED,
 } end_state_t;
 
-// The core allows 20 reads after the end, and has up to 2 seconds of audio then. Read it in blocks of this length.
+// The core may have up to 2 seconds of audio after the end. Read it in blocks of this length.
 #define END_READ_MS 200
 
 static void pulse_thread(void *context);
@@ -114,6 +116,7 @@ static void
 _pending_clear_locked (void) {
     pending_size = 0;
     pending_written = 0;
+    silence_written = 0;
 }
 
 // The number of bytes which the stream has got and which were not heard yet.
@@ -133,6 +136,7 @@ _get_latency_bytes_locked (void) {
 static void
 _pending_trim_locked (void) {
     size_t unheard = _get_latency_bytes_locked ();
+    unheard = unheard > silence_written ? unheard - silence_written : 0;
     if (unheard >= pending_written) {
         return;
     }
@@ -144,6 +148,10 @@ _pending_trim_locked (void) {
 
 static void
 _pending_append_locked (const char *data, size_t size, float playpos) {
+    if (silence_written > 0) {
+        // everything before the silence was heard
+        _pending_clear_locked ();
+    }
     if (pending_size + size > pending_allocated) {
         _pending_trim_locked ();
         // at least half of the buffer stays free, so that this doesn't happen at each read
@@ -183,19 +191,25 @@ _pending_write_locked (void) {
     return s ? pa_simple_write (s, data, size, NULL) : -1;
 }
 
-// Returns the number of written bytes, -1 on error.
+// Lets the stream play what it has got, by writing silence behind it, until as much silence was written as is still to be
+// heard. Unlike pa_simple_drain this keeps the mutex only for a short time, so that a stop doesn't have to wait.
+// Returns 1 if it has to be called again, 0 when everything was heard, or on error.
 static int
-_silence_write_locked (void) {
+_play_rest_locked (void) {
     size_t size = _get_write_size_locked ();
     char *silence = malloc (size);
     if (!s || !silence) {
         free (silence);
-        return -1;
+        return 0;
     }
     memset (silence, ss.format == PA_SAMPLE_U8 ? 0x80 : 0, size);
     int res = pa_simple_write (s, silence, size, NULL);
     free (silence);
-    return res < 0 ? -1 : (int)size;
+    if (res < 0) {
+        return 0;
+    }
+    silence_written += size;
+    return _get_latency_bytes_locked () > silence_written;
 }
 
 static int pulse_set_spec(ddb_waveformat_t *fmt)
@@ -340,8 +354,19 @@ pulse_init(void) {
     deadbeef->mutex_lock (mutex);
     state = DDB_PLAYBACK_STATE_STOPPED;
 
-    if (requested_fmt.samplerate != 0) {
+    if (pending_size > 0 && _setformat_requested) {
+        // paused before the end of the old track was heard: it comes first, the thread switches the format after it
+        memcpy (&plugin.fmt, &pending_fmt, sizeof (ddb_waveformat_t));
+    }
+    else if (requested_fmt.samplerate != 0) {
         memcpy (&plugin.fmt, &requested_fmt, sizeof (ddb_waveformat_t));
+        if (_setformat_requested) {
+            // The stream is opened with this format right away. If that fails it counts as a format which has failed
+            // before: it was sent for a track which was stopped before the thread got to it, and the next track may have
+            // another one.
+            _setformat_requested = 0;
+            format_failed = 1;
+        }
     }
 
     if (0 != pulse_set_spec(&plugin.fmt)) {
@@ -386,6 +411,7 @@ _stop_and_unlock (ddb_playback_state_t new_state, int max_wait_ms) {
     if (new_state == DDB_PLAYBACK_STATE_PAUSED) {
         _pending_trim_locked ();
         pending_written = 0;
+        silence_written = 0;
     }
     else {
         _pending_clear_locked ();
@@ -442,10 +468,10 @@ playback_failed (void) {
 // Opens the stream and starts the thread. Call it with the mutex locked.
 static int
 _start_locked (void) {
-    int failed_before = format_failed;
     if (pulse_init () == 0) {
         return 0;
     }
+    int failed_before = format_failed;
     format_failed = 1;
     if (!failed_before) {
         return -1;
@@ -553,7 +579,6 @@ static void pulse_thread(void *context)
     size_t buf_allocated = 0;
     end_state_t end = END_NONE;
     unsigned end_session = 0; // end belongs to this session
-    size_t end_silence = 0;   // written after the end of the last track
     for (;;)
     {
         while (__sync_fetch_and_add (&commands_waiting, 0) > 0) {
@@ -591,6 +616,35 @@ static void pulse_thread(void *context)
 
         // setformat
         int res = 0;
+        if (_setformat_requested && s && pending_size > 0
+            && memcmp (&requested_fmt, &plugin.fmt, sizeof (ddb_waveformat_t))) {
+            // The stream has to be opened anew, which drops what it has not played yet: the old track is played to its end
+            // first, but not after a seek. The mutex is unlocked during the call of the streamer, see the lock order.
+            unsigned rest_session = session;
+            in_streamer = 1;
+            deadbeef->mutex_unlock (mutex);
+            float playpos = deadbeef->streamer_get_playpos ();
+            deadbeef->mutex_lock (mutex);
+            in_streamer = 0;
+            if (session != rest_session) {
+                deadbeef->mutex_unlock (mutex);
+                continue;
+            }
+            if (playpos != pending_playpos) {
+                _pending_clear_locked ();
+            }
+            else if (pending_written < pending_size) {
+                res = _pending_write_locked ();
+            }
+            else if (!_play_rest_locked ()) {
+                _pending_clear_locked ();
+            }
+            deadbeef->mutex_unlock (mutex);
+            if (res < 0) {
+                usleep (10000);
+            }
+            continue;
+        }
         if (_setformat_requested) {
             res = _setformat_apply ();
         }
@@ -616,13 +670,7 @@ static void pulse_thread(void *context)
         }
 
         if (end == END_PLAYING) {
-            // Silence behind the last track, until as much of it was written as is still to be heard. Unlike
-            // pa_simple_drain this keeps the mutex only for a short time, so that a stop doesn't have to wait.
-            int written = _silence_write_locked ();
-            if (written > 0) {
-                end_silence += written;
-            }
-            if (written < 0 || _get_latency_bytes_locked () <= end_silence) {
+            if (!_play_rest_locked ()) {
                 end = END_PLAYED;
             }
             deadbeef->mutex_unlock (mutex);
@@ -688,7 +736,9 @@ static void pulse_thread(void *context)
         }
         else if (end == END_REACHED && !_setformat_requested) {
             end = END_PLAYING;
-            end_silence = 0;
+        }
+        else if (_setformat_requested) {
+            pending_playpos = playpos;
         }
         deadbeef->mutex_unlock(mutex);
 

@@ -29,10 +29,13 @@
     The argument is the name of one test:
         format    the device refuses the format of a track
         locked    stop and play with the lock of the streamer held, as "next album" of the core did
+        early     a stop before a refused format was tried, then a track with another format
         restart   stop and play at once, while the thread of the plugin is inside streamer_read
         join      the thread ends as soon as it can, before the stop gets to joining it
         buffer    PulseAudio only: a stop and a pause drop the buffer of the stream at once, nothing is lost after a
                   pause, and the last track is played to its end
+        switch    PulseAudio only: a track is played to its end before the stream gets the sample rate of the next
+                  one, but a stop, a pause, a seek or another track act at once
 
     No sound device or server is needed: ALSA uses its "null" device, and the streams of PulseAudio are simulated. The
     streamer is simulated too: as in the core, it sends a new format once, from within streamer_read and with its lock
@@ -355,22 +358,28 @@ static volatile int readers;       /* threads inside streamer_read */
 static volatile int reads_at_once; /* streamer_read is not made for two threads */
 
 /* A track with an end, for the test "buffer". The playing track is gone at the first read which finds no more input, as
-   in the core, which still has 300 ms of audio then. From there on the core counts the reads, and stops the output after
-   20 of them. */
+   in the core, which still has 300 ms of audio then. From there on the core counts the reads without data, and stops the
+   output after 20 of them. */
 static volatile int track_frames; /* 0: the track is endless and silent */
+/* Where a second track with another sample rate begins, 0: nowhere. Its frames count on. */
+static volatile int second_track_pos;
+static volatile int second_track_rate;
 static volatile int track_pos;
 static volatile int track_gone;
 static volatile int stalled_reads;
 
 static int
 read_track_locked (uint32_t *frames, int count) {
-    if (track_gone || track_frames - track_pos <= track_rate * 3 / 10) {
+    if (!second_track_pos && track_frames - track_pos <= track_rate * 3 / 10) {
         track_gone = 1;
-        stalled_reads++;
     }
+    int end = second_track_pos ? second_track_pos : track_frames;
     int n = 0;
-    while (n < count && track_pos < track_frames) {
+    while (n < count && track_pos < end) {
         frames[n++] = ++track_pos;
+    }
+    if (track_gone) {
+        stalled_reads = n > 0 ? 0 : stalled_reads + 1;
     }
     return n * 4;
 }
@@ -410,6 +419,10 @@ t_read (char *bytes, int size) {
         reads_at_once++;
     }
     t_mutex_lock (streamer_mutex);
+    if (second_track_pos && track_pos == second_track_pos) {
+        second_track_pos = 0;
+        track_rate = second_track_rate;
+    }
     if (track_rate != sent_rate) {
         sent_rate = track_rate;
         ddb_waveformat_t fmt = {
@@ -682,11 +695,15 @@ test_join (void) {
 #ifdef TEST_PULSE
 #    define PAUSES 8
 
+/* second_rate: the sample rate of a second track of one second, 0: there is none */
 static void
-start_track (int rate, int ms) {
+start_tracks (int rate, int ms, int second_rate) {
     t_mutex_lock (streamer_mutex);
     track_rate = rate;
     track_frames = (int64_t)rate * ms / 1000;
+    second_track_pos = second_rate ? track_frames : 0;
+    second_track_rate = second_rate;
+    track_frames += second_rate;
     track_pos = 0;
     track_gone = 0;
     stalled_reads = 0;
@@ -696,6 +713,11 @@ start_track (int rate, int ms) {
     heard_frames = heard_errors = 0;
     pthread_mutex_unlock (&device_mutex);
     plugin.play ();
+}
+
+static void
+start_track (int rate, int ms) {
+    start_tracks (rate, ms, 0);
 }
 
 /* What the core does at the end of the last track. */
@@ -719,6 +741,75 @@ timed_pause (void) {
     int start = now_ms ();
     plugin.pause ();
     return now_ms () - start;
+}
+
+/* Plays a track of 44100 Hz, and returns when the streamer has sent the format of the next one: the stream still has the
+   end of the first track. */
+static void
+start_tracks_until_switch (int second_rate) {
+    start_tracks (44100, 1000, second_rate);
+    int ms = 0;
+    while (!(second_track_pos == 0 && sent_rate == second_rate) && ms < 3000) {
+        usleep (1000);
+        ms++;
+    }
+    CHECK (ms < 3000 && opened_rate == 44100, "the end of the first track is not playing");
+}
+
+/* The next track has another sample rate. */
+static void
+test_switch (void) {
+    device_buffered = 1;
+
+    start_tracks (44100, 1500, 96000);
+    play_to_end ("two tracks with different rates");
+    start_tracks (96000, 100, 44100);
+    play_to_end ("a short track and one with another rate");
+
+    /* a stop while the end of the first track is played */
+    start_tracks_until_switch (48000);
+    int ms = timed_stop ();
+    printf ("a stop at the switch took %d ms\n", ms);
+    CHECK (ms < 150, "a stop at the switch took %d ms", ms);
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED && opened_rate == 0, "not stopped at the switch");
+
+    /* another track: the core stops the output first */
+    start_tracks_until_switch (48000);
+    int start = now_ms ();
+    plugin.stop ();
+    start_track (96000, 1000);
+    CHECK (WAIT_FOR (opened_rate == 96000), "the next track does not start");
+    ms = now_ms () - start;
+    printf ("a track chosen at the switch started after %d ms\n", ms);
+    CHECK (ms < 200, "a track chosen at the switch started after %d ms", ms);
+    play_to_end ("a track chosen at the switch");
+
+    /* a pause */
+    heard_tolerance = 441; /* 10 ms */
+    start_tracks_until_switch (48000);
+    usleep (200000);
+    ms = timed_pause ();
+    CHECK (ms < 150, "a pause at the switch took %d ms", ms);
+    int heard = get_heard_frames ();
+    usleep (100000);
+    CHECK (get_heard_frames () == heard && heard < 44100, "still playing during a pause, or paused too late");
+    plugin.unpause ();
+    play_to_end ("two tracks with a pause at the switch");
+    heard_tolerance = 0;
+
+    /* a seek: what is left of the first track is not wanted any more */
+    start_tracks_until_switch (48000);
+    start = now_ms ();
+    t_mutex_lock (streamer_mutex);
+    track_pos += 10000;
+    t_mutex_unlock (streamer_mutex);
+    CHECK (WAIT_FOR (opened_rate == 48000), "no switch after a seek");
+    printf ("a track after a seek at the switch started after %d ms\n", now_ms () - start);
+    CHECK (now_ms () - start < 150, "the switch after a seek took %d ms", now_ms () - start);
+    plugin.stop ();
+
+    track_frames = 0;
+    device_buffered = 0;
 }
 
 static void
@@ -841,6 +932,9 @@ main (int argc, char **argv) {
 #ifdef TEST_PULSE
     else if (!strcmp (name, "buffer")) {
         test_buffer ();
+    }
+    else if (!strcmp (name, "switch")) {
+        test_switch ();
     }
 #endif
     else {
