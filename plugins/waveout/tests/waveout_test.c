@@ -414,6 +414,90 @@ test_fallback_format (void)
     track_flags = 0;
 }
 
+/* Restarts the output as the core does after a change of the device: the plugin gets its own format back. The core
+   doesn't send the format of the track again. */
+static void
+restart_output (void)
+{
+    ddb_playback_state_t old_state = plugin.state ();
+    ddb_waveformat_t fmt;
+    memcpy (&fmt, &plugin.fmt, sizeof (fmt));
+    plugin.free ();
+    CHECK (plugin.setformat (&fmt) == 0, "setformat failed in a restart");
+    if (old_state == DDB_PLAYBACK_STATE_PLAYING) {
+        CHECK (plugin.play () == 0, "play failed in a restart");
+    }
+}
+
+static void
+check_device_format (const char *name, int rate, int channels, int bps)
+{
+    Sleep (300);
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_PLAYING && device_handle != NULL, "%s: not playing", name);
+    CHECK (opened_format.rate == rate && opened_format.channels == channels && opened_format.bps == bps,
+           "%s: the device has %d Hz, %d channels, %d bit", name,
+           opened_format.rate, opened_format.channels, opened_format.bps);
+    CHECK (plugin.fmt.samplerate == rate && plugin.fmt.channels == channels && plugin.fmt.bps == bps,
+           "%s: the core is told %d Hz, %d channels, %d bit", name,
+           plugin.fmt.samplerate, plugin.fmt.channels, plugin.fmt.bps);
+}
+
+/* a switch from a device which takes only 16 bit stereo to one which takes everything, and back */
+static void
+test_switch_to_better_device (void)
+{
+    stop_messages = 0;
+    logged_errors = 0;
+
+    /* while stopped */
+    only_16bit_stereo = 1;
+    play_track (48000, 2, 24, 0, (test_format_t) { 48000, 2, 16 });
+    plugin.stop ();
+    only_16bit_stereo = 0;
+    restart_output ();
+    plugin.play ();
+    check_device_format ("switched while stopped", 48000, 2, 24);
+    plugin.stop ();
+
+    /* While playing: the core still has data converted to 16 bit stereo, so the format stays until the next play. Two
+       restarts, the first one with a device which is no better. */
+    only_16bit_stereo = 1;
+    play_track (44100, 6, 24, 0, (test_format_t) { 44100, 2, 16 });
+    restart_output ();
+    check_device_format ("restarted with the same device", 44100, 2, 16);
+    only_16bit_stereo = 0;
+    restart_output ();
+    check_device_format ("switched while playing", 44100, 2, 16);
+    plugin.stop ();
+    plugin.play ();
+    check_device_format ("the next play", 44100, 6, 24);
+    plugin.stop ();
+
+    /* back to the first device while stopped */
+    only_16bit_stereo = 1;
+    restart_output ();
+    plugin.play ();
+    check_device_format ("switched back", 44100, 2, 16);
+
+    /* a track which is 16 bit stereo itself stays so on the better device */
+    play_track (44100, 2, 16, 0, (test_format_t) { 44100, 2, 16 });
+    plugin.stop ();
+    only_16bit_stereo = 0;
+    restart_output ();
+    plugin.play ();
+    check_device_format ("a 16 bit stereo track", 44100, 2, 16);
+    plugin.stop ();
+    plugin.free ();
+
+    CHECK (wrong_format_writes == 0, "%ld blocks were played with another format than they were read with",
+           (long)wrong_format_writes);
+    CHECK_FAILURES (0);
+    track_rate = 0;
+    track_channels = 2;
+    track_bps = 16;
+    track_flags = 0;
+}
+
 int
 main (int argc, char **argv)
 {
@@ -554,7 +638,10 @@ main (int argc, char **argv)
     /* 8. a device which does not take the bit depth or the channel count of a track */
     test_fallback_format ();
 
-    /* 9. free without ever playing, and the plugin stop */
+    /* 9. another device after such a one */
+    test_switch_to_better_device ();
+
+    /* 10. free without ever playing, and the plugin stop */
     plugin.free ();
     plugin.plugin.stop ();
 
