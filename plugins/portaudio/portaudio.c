@@ -552,9 +552,12 @@ portaudio_callback (const void *in, void *out, unsigned long framesPerBuffer, co
         usleep (10000);
     }
     if (state != DDB_PLAYBACK_STATE_PLAYING) {
-        // we shouldn't be running
-        warn ("portaudio_callback: abort!\n");
-        return paAbort;
+        // Normal after a stop or pause: the state changes at once, and the command queue aborts the stream a bit later.
+        // Don't end the stream from here (paAbort). If playback starts again before the command queue gets to the
+        // abort, it skips the abort, and a stream which has ended by itself can't be started without Pa_StopStream.
+        trace ("portaudio_callback: not playing, silence\n");
+        memset (out, 0, framesPerBuffer * stream_framesize);
+        return paContinue;
     }
     if (framesPerBuffer != stream_lastframecount) {
         stream_lastframecount = framesPerBuffer;
