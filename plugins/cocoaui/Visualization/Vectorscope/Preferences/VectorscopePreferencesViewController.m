@@ -134,6 +134,7 @@ static const CGFloat kPadding = 16;
     ]];
     grid.rowSpacing = 10;
     grid.columnSpacing = 8;
+    grid.yPlacement = NSGridCellPlacementCenter;
     grid.translatesAutoresizingMaskIntoConstraints = NO;
     [grid columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
     [grid columnAtIndex:1].xPlacement = NSGridCellPlacementLeading;
