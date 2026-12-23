@@ -54,6 +54,9 @@ static pa_simple *s;
 static pa_sample_spec ss;
 static int _setformat_requested;
 static ddb_waveformat_t requested_fmt;
+// The stream could not be opened with requested_fmt. The core sends a format only once, and only from within
+// streamer_read, so the next play has to read without a stream to get the format of its track.
+static int format_failed;
 static ddb_playback_state_t state = DDB_PLAYBACK_STATE_STOPPED;
 static uintptr_t mutex;
 static int in_callback;
@@ -75,6 +78,8 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
     }
 
     trace ("format %dbit %s %dch %dHz channelmask=%X\n", plugin.fmt.bps, plugin.fmt.is_float ? "float" : "int", plugin.fmt.channels, plugin.fmt.samplerate, plugin.fmt.channelmask);
+
+    buffer_size = deadbeef->conf_get_int(CONFSTR_PULSE_BUFFERSIZE, PULSE_DEFAULT_BUFFERSIZE);
 
     ss.channels = plugin.fmt.channels;
     // Try to auto-configure the channel map, see <pulse/channelmap.h> for details
@@ -119,8 +124,6 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
     //attr->minreq = Playback only: minimum request.
     //attr->fragsize = Recording only: fragment size.
 
-    buffer_size = deadbeef->conf_get_int(CONFSTR_PULSE_BUFFERSIZE, PULSE_DEFAULT_BUFFERSIZE);
-
     // TODO: where list of all available devices? add this option to config too..
     char * dev = NULL;
 
@@ -164,6 +167,7 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
         return -1;
     }
 
+    format_failed = 0;
     return 0;
 }
 
@@ -200,7 +204,7 @@ static int pulse_pause(void);
 static int
 _setformat_apply (void) {
     _setformat_requested = 0;
-    if (!memcmp (&requested_fmt, &plugin.fmt, sizeof (ddb_waveformat_t))) {
+    if (s && !memcmp (&requested_fmt, &plugin.fmt, sizeof (ddb_waveformat_t))) {
         return 0;
     }
 
@@ -244,20 +248,57 @@ static int pulse_free(void)
     return 0;
 }
 
+// Playback has ended because of the stream. The core does not notice when an output stops by itself, and would show the
+// track as playing until the next stop or play: ask for a stop. Call it without the mutex.
+static void
+playback_failed (void) {
+    deadbeef->log ("pulse: the format %d Hz, %d bit, %d channels can't be played, playback stopped\n", requested_fmt.samplerate, requested_fmt.bps, requested_fmt.channels);
+    deadbeef->sendmessage (DB_EV_STOP, 0, 0, 0);
+}
+
+// Opens the stream and starts the thread. Call it with the mutex locked.
+static int
+_start_locked (void) {
+    int failed_before = format_failed;
+    if (pulse_init () == 0) {
+        return 0;
+    }
+    if (pulse_terminate) {
+        return -1;
+    }
+    format_failed = 1;
+    if (!failed_before) {
+        return -1;
+    }
+    // This format has failed before: the track may have another one, the thread finds out.
+    // The streamer needs some valid format to read.
+    plugin.fmt = (ddb_waveformat_t) {
+        .bps = 16,
+        .channels = 2,
+        .samplerate = 44100,
+        .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT,
+    };
+    pulse_tid = deadbeef->thread_start (pulse_thread, NULL);
+    return 0;
+}
+
 static int pulse_play(void)
 {
     trace ("pulse_play\n");
     deadbeef->mutex_lock (mutex);
     if (!pulse_tid)
     {
-        if (pulse_init () < 0)
+        if (_start_locked () < 0)
         {
             deadbeef->mutex_unlock (mutex);
+            playback_failed ();
             return -1;
         }
     }
 
-    pa_simple_flush (s, NULL);
+    if (s) {
+        pa_simple_flush (s, NULL);
+    }
     state = DDB_PLAYBACK_STATE_PLAYING;
     deadbeef->mutex_unlock (mutex);
 
@@ -285,9 +326,10 @@ static int pulse_unpause(void)
     deadbeef->mutex_lock (mutex);
     if (state == DDB_PLAYBACK_STATE_PAUSED)
     {
-        if (pulse_init () < 0)
+        if (_start_locked () < 0)
         {
             deadbeef->mutex_unlock (mutex);
+            playback_failed ();
             return -1;
         }
         state = DDB_PLAYBACK_STATE_PLAYING;
@@ -296,6 +338,20 @@ static int pulse_unpause(void)
     deadbeef->mutex_unlock (mutex);
 
     return 0;
+}
+
+// Ends the calling pulse_thread because of a format which can't be played. Everything is released under one lock: the
+// next play starts a new thread. Call it with the mutex locked.
+static void
+_thread_failed_locked (void) {
+    format_failed = 1;
+    state = DDB_PLAYBACK_STATE_STOPPED;
+    if (s) {
+        pa_simple_free (s);
+        s = NULL;
+    }
+    deadbeef->thread_detach (pulse_tid);
+    pulse_tid = 0;
 }
 
 static void pulse_thread(void *context)
@@ -315,15 +371,20 @@ static void pulse_thread(void *context)
 
         // setformat
         deadbeef->mutex_lock (mutex);
+        if (pulse_terminate) {
+            // pulse_free is already waiting for this thread
+            deadbeef->mutex_unlock(mutex);
+            break;
+        }
         int res = 0;
         if (_setformat_requested) {
             res = _setformat_apply ();
         }
         if (res != 0) {
-            deadbeef->thread_detach (pulse_tid);
-            pulse_terminate = 1;
+            _thread_failed_locked ();
             deadbeef->mutex_unlock(mutex);
-            break;
+            playback_failed ();
+            return;
         }
         deadbeef->mutex_unlock(mutex);
 
@@ -345,8 +406,21 @@ static void pulse_thread(void *context)
         res = 0;
         if (bytesread > 0) {
             deadbeef->mutex_lock (mutex);
-            res = pa_simple_write(s, buf, bytesread, &error);
+            if (s) {
+                res = pa_simple_write(s, buf, bytesread, &error);
+            }
+            else if (!pulse_terminate && !_setformat_requested) {
+                // Playing without a stream, see format_failed. A track with another format makes streamer_read call
+                // setformat and return no data. Data means that the format is still the one which can't be played.
+                _thread_failed_locked ();
+                deadbeef->mutex_unlock(mutex);
+                playback_failed ();
+                return;
+            }
             deadbeef->mutex_unlock(mutex);
+        }
+        else if (!s) {
+            usleep(10000);
         }
 
         if (pulse_terminate) {
