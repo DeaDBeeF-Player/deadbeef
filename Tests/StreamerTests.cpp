@@ -35,7 +35,9 @@
 #include "fakeout.h"
 #include "playmodes.h"
 #include <gtest/gtest.h>
+#include <atomic>
 #include <mutex>
+#include <thread>
 #include <unistd.h>
 #include <vector>
 
@@ -545,6 +547,104 @@ TEST_F(StreamerTests, test_PlayFewUnplayableThenPlayable_SkipsToPlayable) {
     EXPECT_TRUE (playable_started);
     EXPECT_TRUE (playable_finished);
 
+    plt_set_curr (NULL);
+    plt_unref (plt);
+}
+
+// The stop of fakeout waits for its thread, and that thread needs the streamer lock for each read:
+// switching must not stop the output with that lock held.
+TEST_F(StreamerTests, test_SwitchAlbumsWhilePlaying_OutputStopWaitsForItsThread_EverySwitchPlays) {
+    const int num_albums = 3;
+    const int tracks_per_album = 2;
+
+    playlist_t *plt = plt_alloc ("testplt");
+    std::vector<playItem_t *> tracks;
+    DB_playItem_t *after = NULL;
+    for (int i = 0; i < num_albums * tracks_per_album; i++) {
+        after = deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, after, "/sine.fake", NULL, NULL, NULL);
+        ASSERT_NE (after, nullptr);
+        char album[20];
+        snprintf (album, sizeof (album), "album%d", i / tracks_per_album);
+        deadbeef->pl_replace_meta (after, "artist", "artist");
+        deadbeef->pl_replace_meta (after, "album", album);
+        tracks.push_back ((playItem_t *)after);
+    }
+
+    fakein_set_sleep (0);
+    fakeout_set_manual (0);
+    fakeout_set_realtime (0);
+
+    // the output reads as fast as it can: stay on the chosen track
+    streamer_set_repeat (DDB_REPEAT_SINGLE);
+    streamer_set_shuffle (DDB_SHUFFLE_OFF);
+
+    plt_set_curr (plt);
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+
+    // a deadlock would also block the end of the test: abort instead
+    std::atomic<bool> done (false);
+    std::atomic<int> switches (0);
+    std::thread watchdog ([&] {
+        for (int ms = 0; !done; ms += 10) {
+            if (ms >= 60000) {
+                fprintf (stderr, "hang after %d album switches\n", switches.load ());
+                abort ();
+            }
+            usleep (10000);
+        }
+    });
+
+    int album = 0;
+    int lost = 0;
+    for (int i = 0; i < 60; i++) {
+        bool random = i % 3 == 2;
+        if (random) {
+            streamer_move_to_randomalbum (1);
+        }
+        else if (album < num_albums - 1 && (album == 0 || i % 2)) {
+            album++;
+            streamer_move_to_nextalbum (1);
+        }
+        else {
+            // from the first track of an album
+            album--;
+            streamer_move_to_prevalbum (1);
+        }
+        streamer_yield ();
+
+        bool playing = false;
+        for (int ms = 0; ms < 5000 && !playing; ms++) {
+            playItem_t *it = streamer_get_playing_track ();
+            if (random) {
+                for (int n = 0; n < num_albums; n++) {
+                    if (it == tracks[n * tracks_per_album]) {
+                        album = n;
+                    }
+                }
+            }
+            playing = it == tracks[album * tracks_per_album] && _fakeout->state () == DDB_PLAYBACK_STATE_PLAYING
+                && streamer_get_playpos () > 0;
+            if (it) {
+                pl_item_unref (it);
+            }
+            if (!playing) {
+                usleep (1000);
+            }
+        }
+        if (!playing) {
+            lost++;
+        }
+        switches++;
+    }
+    done = true;
+    watchdog.join ();
+
+    EXPECT_EQ (lost, 0);
+
+    streamer_set_nextsong (-1, 0);
+    streamer_yield ();
+    streamer_set_repeat (DDB_REPEAT_OFF);
     plt_set_curr (NULL);
     plt_unref (plt);
 }

@@ -2817,6 +2817,7 @@ _handle_playback_stopped (void) {
     streamer_play_failed (NULL);
 }
 
+// Must be called without the streamer lock: the stop of an output may wait for its thread, which needs that lock to read.
 static void
 _play_track (playItem_t *it, int startpaused) {
     DB_output_t *output = plug_get_output ();
@@ -3264,9 +3265,7 @@ play_next_album (int dir, ddb_shuffle_t shuffle, ddb_repeat_t repeat) {
         // rebuild shuffle order
         _rebuild_shuffle_albums_after_manual_trigger (streamer_playlist, next);
     }
-    streamer_lock ();
     _play_track (next, 0);
-    streamer_unlock ();
     pl_item_unref (next);
 }
 
