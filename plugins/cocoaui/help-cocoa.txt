@@ -1,6 +1,6 @@
 💛💙
 
-Help file for Cocoa/macOS version of DeaDBeeF Player
+Help file for DeaDBeeF Player
 
 * LINKS
 
@@ -19,8 +19,15 @@ Help file for Cocoa/macOS version of DeaDBeeF Player
 
     Most settings can be configured through the Preferences dialog.
 
-    All configuration is stored in the $HOME/Library/Preferences/deadbeef folder.
-    Individual settings can be tweaked in the $HOME/Library/Preferences/deadbeef/config text file.
+    All configuration is stored in the settings folder:
+
+        macOS: $HOME/Library/Preferences/deadbeef
+        Linux: $HOME/.config/deadbeef
+        Windows: %APPDATA%\deadbeef
+
+    Portable versions for Linux and Windows use the "config" folder next to the program instead, if there is one.
+
+    Individual settings can be tweaked in the text file named "config" in the settings folder.
 
     You should exit the player before editing this file, or your changes will be overwritten.
 
@@ -29,5 +36,5 @@ Help file for Cocoa/macOS version of DeaDBeeF Player
     To display album art in the playlist, you need to perform the following steps:
 
     1. Add a new column, and choose "Album Art" column type
-    2. Right click on the playlist column headers, and in the context menu select "Group by" submenu. Click "Artist/Date/Album", or another option which you prefer.
+    2. Right click on the playlist column headers, and in the context menu select "Group By" submenu. Click "Artist/Date/Album", or another option which you prefer.
 
