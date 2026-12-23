@@ -22,8 +22,15 @@
 */
 
 /*
-    Test of the ALSA and PulseAudio output plugins with a format which the device refuses. Build and run it with
-    run-linux.sh, which defines PLUGIN_SOURCE (the plugin, it is included here) and, for PulseAudio, TEST_PULSE.
+    Test of the ALSA and PulseAudio output plugins: formats which the device refuses, and the locks and threads at a
+    stop. Build and run it with run-linux.sh, which defines PLUGIN_SOURCE (the plugin, it is included here) and, for
+    PulseAudio, TEST_PULSE.
+
+    The argument is the name of one test:
+        format    the device refuses the format of a track
+        locked    stop and play with the lock of the streamer held, as "next album" of the core does
+        restart   stop and play at once, while the thread of the plugin is inside streamer_read
+        join      the thread ends as soon as it can, before the stop gets to joining it
 
     No sound device or server is needed: ALSA uses its "null" device, and the streams of PulseAudio are simulated. The
     streamer is simulated too: as in the core, it sends a new format once, from within streamer_read and with its lock
@@ -38,6 +45,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 static volatile int rejected_rate; /* 0: the device takes every sample rate */
@@ -164,9 +172,12 @@ t_thread_start (void (*fn) (void *), void *ctx) {
     return (intptr_t)tid;
 }
 
+static volatile int invalid_joins;
+
 static int
 t_thread_join (intptr_t tid) {
     if (!tid) {
+        invalid_joins++;
         return -1;
     }
     __sync_fetch_and_add (&threads_released, 1);
@@ -200,9 +211,16 @@ t_mutex_lock (uintptr_t m) {
     return pthread_mutex_lock ((pthread_mutex_t *)m);
 }
 
+/* the main thread is held up for this long after each unlock, as if the system ran other threads first */
+static __thread int unlock_delay_us;
+
 static int
 t_mutex_unlock (uintptr_t m) {
-    return pthread_mutex_unlock ((pthread_mutex_t *)m);
+    int res = pthread_mutex_unlock ((pthread_mutex_t *)m);
+    if (unlock_delay_us) {
+        usleep (unlock_delay_us);
+    }
+    return res;
 }
 
 /* the streamer */
@@ -210,6 +228,9 @@ t_mutex_unlock (uintptr_t m) {
 static uintptr_t streamer_mutex;
 static volatile int track_rate;
 static volatile int sent_rate;
+static volatile int read_us;       /* how long a read takes after it has released the lock */
+static volatile int readers;       /* threads inside streamer_read */
+static volatile int reads_at_once; /* streamer_read is not made for two threads */
 
 static int
 t_ok_to_read (int len) {
@@ -221,6 +242,9 @@ t_ok_to_read (int len) {
 static int
 t_read (char *bytes, int size) {
     int res = size;
+    if (__sync_add_and_fetch (&readers, 1) != 1) {
+        reads_at_once++;
+    }
     t_mutex_lock (streamer_mutex);
     if (track_rate != sent_rate) {
         sent_rate = track_rate;
@@ -241,6 +265,10 @@ t_read (char *bytes, int size) {
         memset (bytes, 0, size);
     }
     t_mutex_unlock (streamer_mutex);
+    if (read_us) {
+        usleep (read_us);
+    }
+    __sync_fetch_and_sub (&readers, 1);
     return res;
 }
 
@@ -299,6 +327,8 @@ watchdog (void *p) {
     sleep (10);
     fprintf (stderr, "HANG: the test did not finish in 60 s (%d stop cycles done, %d of them in the last 10 s)\n",
              stop_cycles, stop_cycles - before);
+    printf ("%d threads started, %d joined or detached\n", threads_started, threads_released);
+    fflush (stdout);
     _exit (2);
     return NULL;
 }
@@ -323,8 +353,120 @@ check_failed (const char *name) {
     CHECK (device_writes == before, "%s: the device is written to", name);
 }
 
+static int
+now_ms (void) {
+    struct timespec t;
+    clock_gettime (CLOCK_MONOTONIC, &t);
+    return (int)(t.tv_sec * 1000 + t.tv_nsec / 1000000);
+}
+
+static int
+timed_stop (void) {
+    int start = now_ms ();
+    plugin.stop ();
+    return now_ms () - start;
+}
+
+/* Waits for cond, returns 0 after half a second without it. */
+#define WAIT_FOR(cond) \
+    ({ \
+        int ms_ = 0; \
+        while (!(cond) && ms_ < 500) { \
+            usleep (1000); \
+            ms_++; \
+        } \
+        ms_ < 500; \
+    })
+
+/* The core calls stop and play with the lock of the streamer held. The thread of the plugin needs that lock for each
+   read, so a stop which waits for the thread never returns. */
+static void
+test_locked (void) {
+    unsigned seed = 1;
+    int slowest = 0;
+    track_rate = 44100;
+    plugin.play ();
+    check_playing ("before the stops", 44100);
+    for (int i = 0; i < 100; i++) {
+        track_rate = i % 2 ? 44100 : 48000;
+        t_mutex_lock (streamer_mutex);
+        /* in every tenth round long enough for the thread to be waiting for the lock */
+        usleep (i % 10 ? rand_r (&seed) % 5000 : 50000);
+        int ms = timed_stop ();
+        slowest = ms > slowest ? ms : slowest;
+        CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED && opened_rate == 0, "round %d: not stopped", i);
+        plugin.play ();
+        t_mutex_unlock (streamer_mutex);
+        int writes = device_writes;
+        CHECK (WAIT_FOR (device_writes > writes), "round %d: nothing is played", i);
+        CHECK (plugin.state () == DDB_PLAYBACK_STATE_PLAYING, "round %d: not playing", i);
+        stop_cycles++;
+    }
+    check_playing ("after the stops", 44100);
+
+    /* stopped for good while the thread waits for the lock */
+    t_mutex_lock (streamer_mutex);
+    usleep (50000);
+    plugin.stop ();
+    t_mutex_unlock (streamer_mutex);
+    check_failed ("stopped with the lock held");
+    printf ("the slowest stop took %d ms\n", slowest);
+    CHECK (slowest < 300, "a stop took %d ms", slowest);
+}
+
+/* A play right after a stop, with reads which are shorter and longer than the stop waits for. */
+static void
+test_restart (void) {
+    static const int read_times[] = { 1000, 20000, 150000 };
+    static const int rounds[] = { 100, 100, 20 };
+    track_rate = 44100;
+    for (int t = 0; t < 3; t++) {
+        int lost = 0;
+        read_us = read_times[t];
+        for (int i = 0; i < rounds[t]; i++) {
+            plugin.play ();
+            CHECK (WAIT_FOR (readers > 0), "round %d: no read", i);
+            plugin.stop ();
+            CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED, "round %d: not stopped", i);
+            plugin.play ();
+            int writes = device_writes;
+            if (!WAIT_FOR (device_writes > writes) || plugin.state () != DDB_PLAYBACK_STATE_PLAYING) {
+                lost++;
+            }
+            plugin.stop ();
+            stop_cycles++;
+        }
+        printf ("reads of %d ms: %d of %d plays lost\n", read_times[t] / 1000, lost, rounds[t]);
+        CHECK (lost == 0, "%d plays lost", lost);
+    }
+
+    /* free, which the core calls before it plays with another output and before it unloads the plugin, waits */
+    plugin.play ();
+    CHECK (WAIT_FOR (readers > 0), "no read before free");
+    plugin.free ();
+    CHECK (readers == 0, "the thread still reads after free");
+}
+
+static void
+test_join (void) {
+    track_rate = 44100;
+    for (int i = 0; i < 20; i++) {
+        plugin.play ();
+        usleep (20000);
+        unlock_delay_us = 40000;
+        plugin.stop ();
+        unlock_delay_us = 0;
+        stop_cycles++;
+    }
+    printf ("%d of 20 stops joined a thread which does not exist\n", invalid_joins);
+}
+
+static void
+test_format (void);
+
 int
 main (int argc, char **argv) {
+    const char *name = argc > 1 ? argv[1] : "format";
     static DB_functions_t api;
     api.thread_start = t_thread_start;
     api.thread_join = t_thread_join;
@@ -350,6 +492,38 @@ main (int argc, char **argv) {
     plugin_load (&api);
     plugin.plugin.start ();
 
+    if (!strcmp (name, "format")) {
+        test_format ();
+    }
+    else if (!strcmp (name, "locked")) {
+        test_locked ();
+    }
+    else if (!strcmp (name, "restart")) {
+        test_restart ();
+    }
+    else if (!strcmp (name, "join")) {
+        test_join ();
+    }
+    else {
+        fprintf (stderr, "FAIL: there is no test %s\n", name);
+        return 1;
+    }
+
+    plugin.free ();
+    usleep (200000);
+    CHECK (opened_rate == 0, "the device is open at the end");
+    CHECK (threads_started == threads_released, "threads which were neither joined nor detached");
+    CHECK (invalid_joins == 0, "%d joins without a thread", invalid_joins);
+    CHECK (reads_at_once == 0, "%d times two threads were in streamer_read", reads_at_once);
+    printf ("%d threads started, %d joined or detached\n", threads_started, threads_released);
+
+    plugin.plugin.stop ();
+    printf ("%s %s: %d failed checks\n", plugin.plugin.id, name, failures);
+    return failures != 0;
+}
+
+static void
+test_format (void) {
     /* normal playback: play, format change, pause, stop, play again; never asks for a stop */
     track_rate = 44100;
     CHECK (plugin.play () == 0, "play failed");
@@ -405,25 +579,21 @@ main (int argc, char **argv) {
 
     /* stop and play at any moment of the failure */
     unsigned seed = 1;
+    int slowest = 0;
     rejected_rate = 96000;
     for (int i = 0; i < 300; i++) {
         track_rate = i % 3 ? 96000 : 44100;
         plugin.play ();
         usleep (rand_r (&seed) % 25000);
-        plugin.stop ();
+        int ms = timed_stop ();
+        slowest = ms > slowest ? ms : slowest;
         stop_cycles++;
     }
+    printf ("the slowest stop took %d ms\n", slowest);
+    CHECK (slowest < 300, "a stop took %d ms", slowest);
     usleep (100000);
     track_rate = 44100;
     plugin.play ();
     check_playing ("after many stops", 44100);
     plugin.stop ();
-    plugin.free ();
-    usleep (200000);
-    CHECK (opened_rate == 0, "the device is open at the end");
-    printf ("%d threads started, %d joined or detached\n", threads_started, threads_released);
-
-    plugin.plugin.stop ();
-    printf ("%s: %d failed checks\n", plugin.plugin.id, failures);
-    return failures != 0;
 }

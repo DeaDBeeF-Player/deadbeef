@@ -47,8 +47,30 @@ DB_functions_t * deadbeef;
 #define CONFSTR_PULSE_BUFFERSIZE "pulse.buffersize"
 #define PULSE_DEFAULT_BUFFERSIZE 4096
 
+// Lock order: the core calls play, stop, pause and setformat, sometimes with the lock of the streamer held, and they
+// take this mutex. So the streamer (streamer_read, streamer_ok_to_read) must never be called with this mutex locked.
+static uintptr_t mutex;
+// The number of commands (play, stop, ...) which wait for the mutex. The thread keeps the mutex while it writes, that is
+// nearly all the time, and would lock it again before a waiting command gets it. Atomic.
+static int commands_waiting;
+
+// The variables below are protected by the mutex.
+
+// The current thread. pulse_terminate asks it to end; a play before it has done so lets it go on.
 static intptr_t pulse_tid;
 static int pulse_terminate;
+// A thread which has another number than this one was taken over by _stop_and_unlock, which joins it.
+static int thread_serial;
+// The current thread calls the streamer, and may be waiting for the lock of the streamer: joining it could deadlock.
+static int in_streamer;
+// The number of _stop_and_unlock calls which wait for the end of in_streamer.
+static int stop_waiting;
+// Changes with every play and stop: what was read from the streamer before is outdated.
+static unsigned session;
+
+// How long a stop waits for a thread which is in the streamer. The wait is in vain if the caller holds the lock of the
+// streamer. That is harmless: the stream is closed already, and the thread ends or goes on when it gets out.
+#define STOP_WAIT_MS 100
 
 static pa_simple *s;
 static pa_sample_spec ss;
@@ -58,8 +80,6 @@ static ddb_waveformat_t requested_fmt;
 // streamer_read, so the next play has to read without a stream to get the format of its track.
 static int format_failed;
 static ddb_playback_state_t state = DDB_PLAYBACK_STATE_STOPPED;
-static uintptr_t mutex;
-static int in_callback;
 
 static int buffer_size;
 
@@ -171,16 +191,34 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
     return 0;
 }
 
+static void
+_command_lock (void) {
+    __sync_fetch_and_add (&commands_waiting, 1);
+    deadbeef->mutex_lock (mutex);
+    __sync_fetch_and_sub (&commands_waiting, 1);
+}
+
+static int
+_is_running_locked (void) {
+    return pulse_tid && !pulse_terminate;
+}
+
+// Starts the thread, or lets the current one go on if it was asked to end but has not done so yet.
+static void
+_thread_start_locked (void) {
+    pulse_terminate = 0;
+    session++;
+    if (!pulse_tid) {
+        thread_serial++;
+        pulse_tid = deadbeef->thread_start (pulse_thread, (void *)(intptr_t)thread_serial);
+    }
+}
+
 static int
 pulse_init(void) {
     trace ("pulse_init\n");
     deadbeef->mutex_lock (mutex);
     state = DDB_PLAYBACK_STATE_STOPPED;
-    trace ("pulse_terminate=%d\n", pulse_terminate);
-    if (pulse_terminate) {
-        deadbeef->mutex_unlock (mutex);
-        return -1;
-    }
 
     if (requested_fmt.samplerate != 0) {
         memcpy (&plugin.fmt, &requested_fmt, sizeof (ddb_waveformat_t));
@@ -191,15 +229,11 @@ pulse_init(void) {
         return -1;
     }
 
-    pulse_tid = deadbeef->thread_start(pulse_thread, NULL);
+    _thread_start_locked ();
     deadbeef->mutex_unlock (mutex);
 
     return 0;
 }
-
-static int pulse_free(void);
-static int pulse_play(void);
-static int pulse_pause(void);
 
 static int
 _setformat_apply (void) {
@@ -221,30 +255,53 @@ pulse_setformat (ddb_waveformat_t *fmt)
     return 0;
 }
 
+// Plays what the stream has got, closes it and ends the thread. Call it with the mutex locked, it returns with the mutex
+// unlocked.
+// new_state: stopped or paused.
+// max_wait_ms: how long to wait for a thread which is in the streamer, -1: until it gets out.
+static void
+_stop_and_unlock (ddb_playback_state_t new_state, int max_wait_ms) {
+    state = new_state;
+    session++;
+    if (s) {
+        pa_simple_drain (s, NULL);
+        pa_simple_free (s);
+        s = NULL;
+    }
+
+    intptr_t tid = 0;
+    if (pulse_tid) {
+        pulse_terminate = 1;
+        stop_waiting++;
+        // a play from another thread ends the wait: it resets pulse_terminate
+        for (int ms = 0; pulse_tid && pulse_terminate && in_streamer && (max_wait_ms < 0 || ms < max_wait_ms); ms++) {
+            deadbeef->mutex_unlock (mutex);
+            usleep (1000);
+            deadbeef->mutex_lock (mutex);
+        }
+        stop_waiting--;
+        if (pulse_tid && pulse_terminate && !in_streamer) {
+            // From here on the thread belongs to this call. It takes nothing but the mutex before it ends, so the join
+            // is safe with any other lock held.
+            tid = pulse_tid;
+            pulse_tid = 0;
+            pulse_terminate = 0;
+            thread_serial++;
+        }
+    }
+    deadbeef->mutex_unlock (mutex);
+
+    if (tid) {
+        deadbeef->thread_join (tid);
+    }
+}
+
+// The core calls it without the lock of the streamer.
 static int pulse_free(void)
 {
     trace("pulse_free\n");
-
-    state = DDB_PLAYBACK_STATE_STOPPED;
-    deadbeef->mutex_lock(mutex);
-
-    if (!pulse_tid || pulse_terminate == 1) {
-        deadbeef->mutex_unlock(mutex);
-        return 0;
-    }
-
-    if (in_callback) {
-        pulse_terminate = 1;
-        deadbeef->mutex_unlock(mutex);
-        return 0;
-    }
-
-    pulse_terminate = 1;
-    deadbeef->mutex_unlock(mutex);
-
-    deadbeef->thread_join(pulse_tid);
-    pulse_terminate = 0;
-
+    _command_lock ();
+    _stop_and_unlock (DDB_PLAYBACK_STATE_STOPPED, -1);
     return 0;
 }
 
@@ -263,9 +320,6 @@ _start_locked (void) {
     if (pulse_init () == 0) {
         return 0;
     }
-    if (pulse_terminate) {
-        return -1;
-    }
     format_failed = 1;
     if (!failed_before) {
         return -1;
@@ -278,15 +332,16 @@ _start_locked (void) {
         .samplerate = 44100,
         .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT,
     };
-    pulse_tid = deadbeef->thread_start (pulse_thread, NULL);
+    _thread_start_locked ();
     return 0;
 }
 
 static int pulse_play(void)
 {
     trace ("pulse_play\n");
-    deadbeef->mutex_lock (mutex);
-    if (!pulse_tid)
+    _command_lock ();
+    session++;
+    if (!_is_running_locked ())
     {
         if (_start_locked () < 0)
         {
@@ -308,22 +363,23 @@ static int pulse_play(void)
 static int pulse_stop(void)
 {
     trace ("pulse_stop\n");
-    pulse_free();
+    _command_lock ();
+    _stop_and_unlock (DDB_PLAYBACK_STATE_STOPPED, STOP_WAIT_MS);
     return 0;
 }
 
 static int pulse_pause(void)
 {
     trace ("pulse_pause\n");
-    pulse_free();
-    state = DDB_PLAYBACK_STATE_PAUSED;
+    _command_lock ();
+    _stop_and_unlock (DDB_PLAYBACK_STATE_PAUSED, STOP_WAIT_MS);
     return 0;
 }
 
 static int pulse_unpause(void)
 {
     trace ("pulse_unpause\n");
-    deadbeef->mutex_lock (mutex);
+    _command_lock ();
     if (state == DDB_PLAYBACK_STATE_PAUSED)
     {
         if (_start_locked () < 0)
@@ -361,21 +417,43 @@ static void pulse_thread(void *context)
 #endif
 
     trace ("pulse thread started \n");
-    while (!pulse_terminate)
+    const int serial = (int)(intptr_t)context;
+    for (;;)
     {
-        if (state != DDB_PLAYBACK_STATE_PLAYING || !deadbeef->streamer_ok_to_read (-1))
+        while (__sync_fetch_and_add (&commands_waiting, 0) > 0) {
+            usleep (1000);
+        }
+        deadbeef->mutex_lock (mutex);
+
+        if (serial != thread_serial) {
+            // taken over by _stop_and_unlock, which has closed the stream and joins this thread
+            deadbeef->mutex_unlock (mutex);
+            break;
+        }
+
+        if (pulse_terminate) {
+            if (stop_waiting) {
+                // it takes this thread over
+                deadbeef->mutex_unlock (mutex);
+                usleep (1000);
+                continue;
+            }
+            // the stop has not waited any longer: nobody joins this thread
+            deadbeef->thread_detach (pulse_tid);
+            pulse_tid = 0;
+            pulse_terminate = 0;
+            deadbeef->mutex_unlock (mutex);
+            break;
+        }
+
+        if (state != DDB_PLAYBACK_STATE_PLAYING)
         {
+            deadbeef->mutex_unlock (mutex);
             usleep(10000);
             continue;
         }
 
         // setformat
-        deadbeef->mutex_lock (mutex);
-        if (pulse_terminate) {
-            // pulse_free is already waiting for this thread
-            deadbeef->mutex_unlock(mutex);
-            break;
-        }
         int res = 0;
         if (_setformat_requested) {
             res = _setformat_apply ();
@@ -386,30 +464,32 @@ static void pulse_thread(void *context)
             playback_failed ();
             return;
         }
+
+        // the mutex is unlocked during the read, see the lock order
+        const int size = buffer_size;
+        char buf[size];
+        unsigned read_session = session;
+        in_streamer = 1;
         deadbeef->mutex_unlock(mutex);
 
-        int sample_size = plugin.fmt.channels * (plugin.fmt.bps / 8);
-        char buf[buffer_size];
+        int ok_to_read = deadbeef->streamer_ok_to_read (-1);
+        int bytesread = ok_to_read ? deadbeef->streamer_read(buf, size) : 0;
 
-        in_callback = 1;
-        int bytesread = deadbeef->streamer_read(buf, buffer_size);
-        in_callback = 0;
-        if (pulse_terminate) {
-            break;
-        }
-        if (bytesread < 0) {
-            bytesread = 0;
+        deadbeef->mutex_lock (mutex);
+        in_streamer = 0;
+        if (session != read_session) {
+            // stopped, or stopped and started again: the data is outdated
+            deadbeef->mutex_unlock (mutex);
+            continue;
         }
 
         int error;
 
-        res = 0;
         if (bytesread > 0) {
-            deadbeef->mutex_lock (mutex);
             if (s) {
                 res = pa_simple_write(s, buf, bytesread, &error);
             }
-            else if (!pulse_terminate && !_setformat_requested) {
+            else if (!_setformat_requested) {
                 // Playing without a stream, see format_failed. A track with another format makes streamer_read call
                 // setformat and return no data. Data means that the format is still the one which can't be played.
                 _thread_failed_locked ();
@@ -417,15 +497,11 @@ static void pulse_thread(void *context)
                 playback_failed ();
                 return;
             }
-            deadbeef->mutex_unlock(mutex);
         }
-        else if (!s) {
-            usleep(10000);
+        else if (!s || !ok_to_read) {
+            res = -1;
         }
-
-        if (pulse_terminate) {
-            break;
-        }
+        deadbeef->mutex_unlock(mutex);
 
         if (res < 0)
         {
@@ -433,17 +509,6 @@ static void pulse_thread(void *context)
         }
     }
 
-    deadbeef->mutex_lock (mutex);
-    state = DDB_PLAYBACK_STATE_STOPPED;
-    if (s)
-    {
-        pa_simple_drain (s, NULL);
-        pa_simple_free(s);
-        s = NULL;
-    }
-    pulse_terminate = 0;
-    pulse_tid = 0;
-    deadbeef->mutex_unlock (mutex);
     trace ("pulse_thread finished\n");
 }
 

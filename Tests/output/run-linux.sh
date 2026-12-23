@@ -4,6 +4,8 @@
 #   Tests/output/run-linux.sh [ALSA_SOURCE [PULSE_SOURCE]]     (default: the plugins of this source folder)
 #
 # CC: the compiler (default: cc). CFLAGS, LDFLAGS: for headers and libraries in other places, such as static-deps.
+# TESTS: the tests to run, see output_format_test.c (default: all).
+# With "-fsanitize=thread" in CFLAGS and LDFLAGS the thread sanitizer also reports locks which are taken in both orders.
 #
 # Exit: 0 pass, 1 a test failed, 3 build error.
 set -u
@@ -12,6 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 alsa=${1:-$repo/plugins/alsa/alsa.c}
 pulse=${2:-$repo/plugins/pulse/pulse.c}
+tests=${TESTS:-format locked restart join}
 
 work=$(mktemp -d) || exit 3
 trap 'rm -rf "$work"' EXIT
@@ -29,11 +32,19 @@ build pulse "$pulse" -DTEST_PULSE -lpulse-simple -lpulse
 
 rc=0
 for name in alsa pulse; do
-    # the plugins print what the device refuses: only the results are shown
-    timeout 90 "$work/$name" > "$work/$name.log" 2>&1
-    res=$?
-    grep -E '^(FAIL|HANG)|threads started|failed checks' "$work/$name.log"
-    echo "$name: exit status $res"
-    [ $res = 0 ] || rc=1
+    # at the same time: they wait nearly all the time
+    for t in $tests; do
+        { timeout 90 "$work/$name" "$t" > "$work/$name-$t.log" 2>&1; echo $? > "$work/$name-$t.rc"; } &
+    done
+    wait
+    for t in $tests; do
+        echo "--- $name $t"
+        # the plugins print what the device refuses: only the results are shown
+        grep -E '^(FAIL|HANG)|^SUMMARY: ThreadSanitizer|threads started|failed checks|plays lost|slowest|of 20 stops' "$work/$name-$t.log" |
+            sort | uniq -c | sort -k2 | head -20
+        res=$(cat "$work/$name-$t.rc")
+        echo "$name $t: exit status $res"
+        [ "$res" = 0 ] || rc=1
+    done
 done
 exit $rc
