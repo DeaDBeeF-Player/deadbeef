@@ -81,7 +81,7 @@ static const int kLegendGradientColorCount = 32;
     paragraphStyle.alignment = NSTextAlignmentLeft;
 
     self.textAttrs = @{
-        NSFontAttributeName: [NSFont fontWithName:@"HelveticaNeue" size:10],
+        NSFontAttributeName: [NSFont systemFontOfSize:10],
         NSParagraphStyleAttributeName: paragraphStyle,
         NSForegroundColorAttributeName: [NSColor.whiteColor colorWithAlphaComponent:0.4],
     };

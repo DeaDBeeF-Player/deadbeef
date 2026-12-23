@@ -69,7 +69,7 @@
     NSColor *gridColor = [NSColor.whiteColor colorWithAlphaComponent:0.4];
 
     self.textAttrs = @{
-        NSFontAttributeName: [NSFont fontWithName:@"HelveticaNeue" size:10],
+        NSFontAttributeName: [NSFont systemFontOfSize:10],
         NSParagraphStyleAttributeName: paragraphStyle,
         NSForegroundColorAttributeName: gridColor
     };
