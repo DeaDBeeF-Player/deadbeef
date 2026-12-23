@@ -52,6 +52,13 @@
 #define DdbOpenWindowCentered(window) ((window).crCentersWhenFirstShown = YES)
 #endif
 
+// The program which shows the files and folders, for the texts of the UI: @"Show in " DdbFileManagerName
+#ifdef __APPLE__
+#define DdbFileManagerName @"Finder"
+#else
+#define DdbFileManagerName @"File Manager"
+#endif
+
 extern NSString * const ddbPlaylistItemsUTIType;
 extern NSString * const ddbPlaylistDataUTIType;
 

@@ -795,7 +795,7 @@ addSubmenu (NSMenu *parent, NSString *title) {
     saveItem.target = self;
     [menu addItem:saveItem];
 
-    NSMenuItem *browseItem = [[NSMenuItem alloc] initWithTitle:@"Browse User Layouts in Finder" action:@selector(browseUserLayoutsAction:) keyEquivalent:@""];
+    NSMenuItem *browseItem = [[NSMenuItem alloc] initWithTitle:@"Browse User Layouts in " DdbFileManagerName action:@selector(browseUserLayoutsAction:) keyEquivalent:@""];
     browseItem.target = self;
     [menu addItem:browseItem];
 }
