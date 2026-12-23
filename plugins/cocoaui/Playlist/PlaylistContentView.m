@@ -1190,8 +1190,11 @@ static int grouptitleheight = 22;
         NSRect vis = sv.documentVisibleRect;
         keyChar = [eventCharacters characterAtIndex:0];
 
+        // Caps Lock is a state of the keyboard, not a modifier of the key
+        NSEventModifierFlags modifiers = theEvent.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask & ~NSEventModifierFlagCapsLock;
+
         // Enter on the keypad (or fn+Return) has the NumericPad and Function flags, which are not modifiers
-        NSEventModifierFlags enterFlags = theEvent.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask;
+        NSEventModifierFlags enterFlags = modifiers;
         if (keyChar == 0x03) {
             enterFlags &= ~(NSEventModifierFlagNumericPad | NSEventModifierFlagFunction);
         }
@@ -1201,7 +1204,7 @@ static int grouptitleheight = 22;
             return;
         }
 
-        if (0 == (theEvent.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask)
+        if (0 == modifiers
             && keyChar == ' ') { // space key without mods
             [self toggleQuickLook];
             return;
