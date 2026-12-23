@@ -1,0 +1,109 @@
+#!/bin/sh
+# Tests of external/tinytext, for its developers. They are not part of "meson test" or the Xcode tests.
+#
+#     tools/tinytext_dev_tests/run.sh [folder for the temporary files]
+#
+# Needs a C compiler with the address sanitizer and gettext (macOS: brew install gettext), which is what the results are
+# compared with: every text of every po/*.po file, and the plural forms of every language. On Linux gettext also needs
+# the locale en_US.UTF-8 or de_DE.UTF-8 (in a container without locales: localedef, and LOCPATH for its folder).
+
+set -e
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
+SRC="$ROOT/external/tinytext/src"
+CC=${CC:-cc}
+
+if [ -n "$1" ]; then
+    mkdir -p "$1"
+    OUT=$(cd "$1" && pwd)
+else
+    OUT=$(mktemp -d)
+    trap 'rm -rf "$OUT"' EXIT
+fi
+
+INTL_CFLAGS=
+INTL_LIBS=
+if [ "$(uname)" = Darwin ]; then
+    PREFIX=$(brew --prefix gettext)
+    PATH="$PREFIX/bin:$PATH"
+    INTL_CFLAGS="-I$PREFIX/include"
+    INTL_LIBS="-L$PREFIX/lib -lintl"
+fi
+
+# Build
+
+FLAGS="-std=gnu99 -g -O1 -Wall -Wextra -Wshadow -Wformat=2 -Werror -I$SRC"
+SANITIZE="-fsanitize=address,undefined -fno-sanitize-recover=undefined"
+$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC "$HERE/tests.c" "$SRC"/*.c -o "$OUT/tests"
+$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC $INTL_CFLAGS "$HERE/compare_gettext.c" "$SRC"/*.c $INTL_LIBS -o "$OUT/compare_gettext"
+
+# The dynamic library exports the public functions and nothing else
+
+$CC $FLAGS -std=c99 -pedantic -fPIC -shared -DTINYTEXT_BUILD "$SRC"/*.c -o "$OUT/libtinytext.so"
+if [ "$(uname)" = Darwin ]; then
+    nm -gU "$OUT/libtinytext.so"
+else
+    nm -D --defined-only "$OUT/libtinytext.so"
+fi | sed 's/.* _*//' | sort > "$OUT/exports"
+printf '%s\n' tinytext_get tinytext_get_plural tinytext_init tinytext_language > "$OUT/exports.expected"
+diff "$OUT/exports.expected" "$OUT/exports"
+
+# Small catalogs for tests.c
+
+po_header() {
+    printf 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n\n'
+}
+
+for language in de en_GB nb pt pt_BR sr sr@latin zh_CN zh_TW; do
+    mkdir -p "$OUT/small/$language/LC_MESSAGES"
+    case $language in
+        de) open=Öffnen ;;
+        nb) open=Åpne ;;
+        *) open=$language ;;
+    esac
+    {
+        po_header
+        printf 'msgid "Open"\nmsgstr "%s"\n\n' "$open"
+        printf 'msgctxt "state"\nmsgid "Open"\nmsgstr "Offen"\n\n'
+        printf 'msgid "%%d track"\nmsgid_plural "%%d tracks"\nmsgstr[0] "%%d Titel"\nmsgstr[1] "%%d Titel (mehrere)"\n\n'
+        if [ $language = pt ]; then
+            printf 'msgid "Only in pt"\nmsgstr "Only in pt: yes"\n\n'
+        fi
+        printf 'msgid "Not translated"\nmsgstr ""\n\n'
+        printf '#, fuzzy\nmsgid "Fuzzy"\nmsgstr "Unsicher"\n'
+    } > "$OUT/small/$language.po"
+    msgfmt -o "$OUT/small/$language/LC_MESSAGES/lang.mo" "$OUT/small/$language.po"
+done
+msgfmt --endianness=big -o "$OUT/small/de/LC_MESSAGES/big.mo" "$OUT/small/de.po"
+
+"$OUT/tests" "$OUT/small"
+
+# Every language of the player. The msgids come from two complete languages, so that missing translations are compared too
+
+compared=0
+for po in "$ROOT"/po/*.po; do
+    language=$(basename "$po" .po)
+    mkdir -p "$OUT/texts/$language/LC_MESSAGES" "$OUT/plurals/$language/LC_MESSAGES"
+    msgfmt -o "$OUT/texts/$language/LC_MESSAGES/test.mo" "$po"
+
+    # the header of the language, and one text with all its plural forms
+    plural_po="$OUT/plurals/$language.po"
+    awk '/^$/ { exit } { print }' "$po" | grep -v '^#' > "$plural_po"
+    forms=$(sed -n 's/.*nplurals=\([0-9]*\).*/\1/p' "$plural_po")
+    printf '\nmsgid "item"\nmsgid_plural "items"\n' >> "$plural_po"
+    form=0
+    while [ $form -lt "$forms" ]; do
+        printf 'msgstr[%d] "form %d"\n' $form $form >> "$plural_po"
+        form=$((form + 1))
+    done
+    msgfmt -o "$OUT/plurals/$language/LC_MESSAGES/test.mo" "$plural_po"
+done
+for po in "$ROOT"/po/*.po; do
+    language=$(basename "$po" .po)
+    "$OUT/compare_gettext" texts "$OUT/texts" "$language" "$OUT/texts/$language/LC_MESSAGES/test.mo" \
+        "$OUT/texts/de/LC_MESSAGES/test.mo" "$OUT/texts/uk/LC_MESSAGES/test.mo"
+    "$OUT/compare_gettext" plurals "$OUT/plurals" "$language"
+    compared=$((compared + 1))
+done
+echo "compared with gettext: $compared languages, no difference"
