@@ -145,8 +145,7 @@ pnull_get_time (void) {
     return tv.tv_sec + tv.tv_usec / 1000000.0;
 }
 
-// 20 ms of audio in whole frames. After the end of the last track the core stops the output at the 20th read, and may have
-// 300 ms of audio left then: with shorter reads the end would be missing.
+// 20 ms of audio in whole frames.
 static int
 pnull_get_realtime_read_size (int max_size) {
     int frame_size = plugin.fmt.channels * (plugin.fmt.bps / 8);

@@ -144,8 +144,8 @@ static DB_fileinfo_t *new_fileinfo;
 static uint64_t new_fileinfo_file_identifier;
 static DB_vfs_t *new_fileinfo_file_vfs;
 
-// This counter is incremented by one for each streamer_read call, which returns -1,
-// which means audio should stop, but we need to wait a bit until buffered data has finished playing,
+// The number of successive streamer_read calls which had no data, after the last track has ended.
+// The audio should stop then, but we need to wait a bit until the data buffered by the output has finished playing,
 // so we wait AUDIO_STALL_WAIT periods
 #define AUDIO_STALL_WAIT 20
 static int _audio_stall_count;
@@ -2519,7 +2519,8 @@ _output_ringbuf_setup (const ddb_waveformat_t *fmt) {
 }
 
 // Decode enough blocks to fill the _output_buffer, and update avg_bitrate
-static void
+// Returns 1 if the last track has ended: there is nothing left to decode, but the _output_buffer may still have data.
+static int
 _streamer_fill_playback_buffer (void) {
     streamer_lock ();
     streamblock_t *block = streamreader_get_curr_block ();
@@ -2541,11 +2542,7 @@ _streamer_fill_playback_buffer (void) {
         }
         streamer_unlock ();
 
-        if (streaming_track) {
-            return;
-        }
-        _audio_stall_count++;
-        return;
+        return streaming_track == NULL;
     }
 
     _audio_stall_count = 0;
@@ -2578,7 +2575,7 @@ _streamer_fill_playback_buffer (void) {
         memcpy (&last_block_fmt, &block->fmt, sizeof (ddb_waveformat_t));
 
         streamer_unlock ();
-        return;
+        return 0;
     }
 
     // approximate bitrate
@@ -2603,6 +2600,7 @@ _streamer_fill_playback_buffer (void) {
         //        printf ("apx bitrate: %d (last %d)\n", avg_bitrate, last_bitrate);
     }
     streamer_unlock ();
+    return 0;
 }
 
 #define VIZ_FFT_SIZE 4096
@@ -2652,7 +2650,7 @@ streamer_read (char *bytes, int size) {
     int max_bytes = output->fmt.samplerate * ss;
 
     // Read into the output buffer
-    _streamer_fill_playback_buffer ();
+    int ended = _streamer_fill_playback_buffer ();
 
     // Process
 #ifndef ANDROID
@@ -2693,6 +2691,12 @@ streamer_read (char *bytes, int size) {
 
     // Play
     int res = _streamer_get_bytes (bytes, size);
+
+    // Reads which still get data from the _output_buffer don't count, however short they are. Any other read does, even if
+    // the buffer is not empty, so that the output is always stopped.
+    if (ended) {
+        _audio_stall_count = res > 0 ? 0 : _audio_stall_count + 1;
+    }
 
     // silent sources are only visualized, which has already happened above
     if (playing_track_is_silent && res > 0) {
