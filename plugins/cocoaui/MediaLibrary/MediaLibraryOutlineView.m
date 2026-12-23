@@ -16,7 +16,14 @@
 }
 
 - (void)otherMouseDown:(NSEvent *)event {
-    if ((event.modifierFlags &~ NSEventModifierFlagDeviceIndependentFlagsMask) != 0) {
+    // The further buttons of a mouse are sent here too
+    if (event.buttonNumber != 2) {
+        return;
+    }
+
+    // Caps Lock, and the Function and NumericPad flags are not modifiers of a click
+    NSEventModifierFlags modifiers = NSEventModifierFlagShift | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagCommand;
+    if ((event.modifierFlags & modifiers) != 0) {
         return;
     }
 
