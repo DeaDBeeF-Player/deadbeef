@@ -73,7 +73,7 @@
 #include "plmeta.h"
 #include "playqueue.h"
 #include "tf.h"
-#include "gettext.h"
+#include "shared/localization.h"
 #include "plugins.h"
 #include "junklib.h"
 #include "external/wcwidth/wcwidth.h"

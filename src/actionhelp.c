@@ -27,7 +27,7 @@
 #include <deadbeef/deadbeef.h>
 #include "plugins.h"
 #include "actionhelp.h"
-#include "gettext.h"
+#include "shared/localization.h"
 
 static int
 action_alphasort(const void *a, const void *b)

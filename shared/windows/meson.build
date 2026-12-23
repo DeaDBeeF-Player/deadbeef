@@ -26,4 +26,4 @@ libwin = static_library('win',
 platform_dep = declare_dependency(
     link_with: libwin,
     link_args: ['-lws2_32', '-lpsapi', '-lshlwapi'],
-    dependencies: [deps['dl'], deps['iconv'], deps['intl']])
+    dependencies: [deps['dl'], deps['iconv']])

@@ -23,7 +23,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "gtkScriptable.h"
 
 char *

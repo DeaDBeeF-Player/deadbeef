@@ -24,7 +24,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <deadbeef/deadbeef.h>
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "gtkui.h"
 #include "plcommon.h"
 #include "plmenu.h"

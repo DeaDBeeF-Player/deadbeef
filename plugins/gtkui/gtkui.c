@@ -38,7 +38,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "../hotkeys/hotkeys.h"
 #include "../../shared/parser.h"
 #include "actionhandlers.h"

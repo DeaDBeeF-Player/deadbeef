@@ -23,6 +23,17 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		2D7E5C0F3100000100C0FFEE /* tinytext.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D7E5C093100000100C0FFEE /* tinytext.c */; };
+		2D7E5C103100000100C0FFEE /* mo.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D7E5C0A3100000100C0FFEE /* mo.c */; };
+		2D7E5C113100000100C0FFEE /* plural.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D7E5C0B3100000100C0FFEE /* plural.c */; };
+		2D7E5C123100000100C0FFEE /* language.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D7E5C0C3100000100C0FFEE /* language.c */; };
+		2D7E5C133100000100C0FFEE /* libtinytext.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; };
+		2D7E5C143100000100C0FFEE /* libtinytext.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; };
+		2D7E5C153100000100C0FFEE /* libtinytext.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; };
+		2D7E5C163100000100C0FFEE /* libtinytext.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; };
+		2D7E5C173100000100C0FFEE /* libtinytext.dylib in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2D7E5C183100000100C0FFEE /* libtinytext.dylib in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2D7E5C193100000100C0FFEE /* libtinytext.dylib in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		07021F4F1C27365800FC9AF9 /* asm_arm.h in Headers */ = {isa = PBXBuildFile; fileRef = 07021F3D1C27365800FC9AF9 /* asm_arm.h */; };
 		07021F501C27365800FC9AF9 /* codeclib_misc.h in Headers */ = {isa = PBXBuildFile; fileRef = 07021F3E1C27365800FC9AF9 /* codeclib_misc.h */; };
 		07021F511C27365800FC9AF9 /* ffmpeg_bitstream.c in Sources */ = {isa = PBXBuildFile; fileRef = 07021F3F1C27365800FC9AF9 /* ffmpeg_bitstream.c */; };
@@ -3225,6 +3236,34 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		2D7E5C1A3100000100C0FFEE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D7E5C023100000100C0FFEE;
+			remoteInfo = tinytext;
+		};
+		2D7E5C1B3100000100C0FFEE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D7E5C023100000100C0FFEE;
+			remoteInfo = tinytext;
+		};
+		2D7E5C1C3100000100C0FFEE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D7E5C023100000100C0FFEE;
+			remoteInfo = tinytext;
+		};
+		2D7E5C1D3100000100C0FFEE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D7E5C023100000100C0FFEE;
+			remoteInfo = tinytext;
+		};
 		07021F6A1C2736B700FC9AF9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -4506,6 +4545,7 @@
 			files = (
 				2DCB5F3F2A71928600F20ABC /* libzip.framework in Copy Frameworks */,
 				2D71F1B624AE7A1A00E753D3 /* mp4p.framework in Copy Frameworks */,
+				2D7E5C173100000100C0FFEE /* libtinytext.dylib in Copy Frameworks */,
 			);
 			name = "Copy Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -4637,6 +4677,7 @@
 			dstSubfolderSpec = 10;
 			files = (
 				2DD6C5DD279B278E00CABBE6 /* mp4p.framework in Copy Frameworks */,
+				2D7E5C193100000100C0FFEE /* libtinytext.dylib in Copy Frameworks */,
 			);
 			name = "Copy Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -4648,6 +4689,7 @@
 			dstSubfolderSpec = 10;
 			files = (
 				2DD6C5DF279B27B300CABBE6 /* mp4p.framework in Copy Frameworks */,
+				2D7E5C183100000100C0FFEE /* libtinytext.dylib in Copy Frameworks */,
 			);
 			name = "Copy Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -4813,6 +4855,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2D7E5C013100000100C0FFEE /* libtinytext.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libtinytext.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D7E5C093100000100C0FFEE /* tinytext.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = tinytext.c; sourceTree = "<group>"; };
+		2D7E5C0A3100000100C0FFEE /* mo.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = mo.c; sourceTree = "<group>"; };
+		2D7E5C0B3100000100C0FFEE /* plural.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = plural.c; sourceTree = "<group>"; };
+		2D7E5C0C3100000100C0FFEE /* language.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = language.c; sourceTree = "<group>"; };
+		2D7E5C0D3100000100C0FFEE /* tinytext.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = tinytext.h; sourceTree = "<group>"; };
+		2D7E5C0E3100000100C0FFEE /* tinytext_private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = tinytext_private.h; sourceTree = "<group>"; };
 		07021F191C2734AC00FC9AF9 /* libwmalib.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libwmalib.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		07021F2E1C2734D700FC9AF9 /* libasflib.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libasflib.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		07021F3A1C2734F100FC9AF9 /* wma.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = wma.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -7822,6 +7871,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		2D7E5C043100000100C0FFEE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		07021F051C2734AC00FC9AF9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -8038,6 +8094,7 @@
 				2D48DBF02269B731002CACFD /* AudioToolbox.framework in Frameworks */,
 				2D48DBF12269B731002CACFD /* Carbon.framework in Frameworks */,
 				2D48DBF22269B731002CACFD /* libddbcore.a in Frameworks */,
+				2D7E5C153100000100C0FFEE /* libtinytext.dylib in Frameworks */,
 				2D48DBF32269B731002CACFD /* CoreAudio.framework in Frameworks */,
 				2D48DBF42269B731002CACFD /* AudioUnit.framework in Frameworks */,
 				2D48DBF52269B731002CACFD /* Cocoa.framework in Frameworks */,
@@ -8200,6 +8257,7 @@
 				2D6E2CFC26AC1617008FCD4B /* Accelerate.framework in Frameworks */,
 				2DAA4071269B63B5006D2754 /* libjansson.dylib in Frameworks */,
 				2D01D7ED1AB2222400BCD3C4 /* libddbcore.a in Frameworks */,
+				2D7E5C163100000100C0FFEE /* libtinytext.dylib in Frameworks */,
 				2D15722723785D0100985E47 /* libcurl.dylib in Frameworks */,
 				2D51DB233100000100A0B0C0 /* libzip.framework in Frameworks */,
 				2D51DB243100000100A0B0C0 /* libz.tbd in Frameworks */,
@@ -8237,6 +8295,7 @@
 				2DC65739274428F200583E14 /* AudioToolbox.framework in Frameworks */,
 				2DC6573A274428F200583E14 /* Carbon.framework in Frameworks */,
 				2DC6573B274428F200583E14 /* libddbcore.a in Frameworks */,
+				2D7E5C143100000100C0FFEE /* libtinytext.dylib in Frameworks */,
 				2DC6573C274428F200583E14 /* CoreAudio.framework in Frameworks */,
 				2DC6573D274428F200583E14 /* AudioUnit.framework in Frameworks */,
 				2DC6573E274428F200583E14 /* Cocoa.framework in Frameworks */,
@@ -8333,6 +8392,7 @@
 				4D66DBA11F6181C400BFF76B /* AudioToolbox.framework in Frameworks */,
 				2DC4199E1B90540A007E3026 /* Carbon.framework in Frameworks */,
 				2D01D7EA1AB221B200BCD3C4 /* libddbcore.a in Frameworks */,
+				2D7E5C133100000100C0FFEE /* libtinytext.dylib in Frameworks */,
 				4D1B51691837F669003E6066 /* CoreAudio.framework in Frameworks */,
 				4D1B51681837F655003E6066 /* AudioUnit.framework in Frameworks */,
 				2DCB5F3E2A71928600F20ABC /* libzip.framework in Frameworks */,
@@ -8423,6 +8483,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2D7E5C083100000100C0FFEE /* tinytext */ = {
+			isa = PBXGroup;
+			children = (
+				2D7E5C0C3100000100C0FFEE /* language.c */,
+				2D7E5C0A3100000100C0FFEE /* mo.c */,
+				2D7E5C0B3100000100C0FFEE /* plural.c */,
+				2D7E5C093100000100C0FFEE /* tinytext.c */,
+				2D7E5C0D3100000100C0FFEE /* tinytext.h */,
+				2D7E5C0E3100000100C0FFEE /* tinytext_private.h */,
+			);
+			name = tinytext;
+			path = tinytext/src;
+			sourceTree = "<group>";
+		};
 		07021F3B1C27358700FC9AF9 /* wma */ = {
 			isa = PBXGroup;
 			children = (
@@ -11220,6 +11294,7 @@
 				2DA84F7624F58894003507A2 /* jansson.xcodeproj */,
 				2D71F1AB24AE799B00E753D3 /* mp4p.xcodeproj */,
 				2D8DDA59295719C90015D3B5 /* sidplayfp.xcodeproj */,
+				2D7E5C083100000100C0FFEE /* tinytext */,
 				2D9E5BFF24AE6AAD0099B108 /* wcwidth */,
 				2DC6C63C294E1C8800A63CEB /* GoogleTest */,
 			);
@@ -12738,6 +12813,7 @@
 				2DA0ABE11AA71055007EDD43 /* in_sc68.dylib */,
 				2DAA4C081AAF88DE00519559 /* Tests.xctest */,
 				2D01D7CA1AB2216900BCD3C4 /* libddbcore.a */,
+				2D7E5C013100000100C0FFEE /* libtinytext.dylib */,
 				2DF930441AB816DC0030C0CA /* wildmidi.dylib */,
 				2D23511B1B138ECB00A62936 /* converter.dylib */,
 				2D88E9ED1B2AF6640072FD43 /* vorbis.dylib */,
@@ -15142,6 +15218,22 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		2D7E5C023100000100C0FFEE /* tinytext */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2D7E5C053100000100C0FFEE /* Build configuration list for PBXNativeTarget "tinytext" */;
+			buildPhases = (
+				2D7E5C033100000100C0FFEE /* Sources */,
+				2D7E5C043100000100C0FFEE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = tinytext;
+			productName = tinytext;
+			productReference = 2D7E5C013100000100C0FFEE /* libtinytext.dylib */;
+			productType = "com.apple.product-type.library.dynamic";
+		};
 		07021EAB1C2734AC00FC9AF9 /* wmalib */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 07021F161C2734AC00FC9AF9 /* Build configuration list for PBXNativeTarget "wmalib" */;
@@ -15619,6 +15711,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				2D7E5C203100000100C0FFEE /* PBXTargetDependency */,
 				2D255AB82E48CA2D00DA3757 /* PBXTargetDependency */,
 				2D02127E2D9AFBD900BAEA12 /* PBXTargetDependency */,
 				2D48DB8A2269B731002CACFD /* PBXTargetDependency */,
@@ -16001,6 +16094,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				2D7E5C213100000100C0FFEE /* PBXTargetDependency */,
 				2DC6C623294DE72300A63CEB /* PBXTargetDependency */,
 				2DAA406F269B6393006D2754 /* PBXTargetDependency */,
 				2DAA406D269B638D006D2754 /* PBXTargetDependency */,
@@ -16083,6 +16177,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				2D7E5C1F3100000100C0FFEE /* PBXTargetDependency */,
 				2D02129F2D9B08CB00BAEA12 /* PBXTargetDependency */,
 				2DA37B132BC58B42007B2C3F /* PBXTargetDependency */,
 				2D56570B2AED367C0014443E /* PBXTargetDependency */,
@@ -16318,6 +16413,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				2D7E5C1E3100000100C0FFEE /* PBXTargetDependency */,
 				2DB38EE130D9BEEE002F0EE3 /* PBXTargetDependency */,
 				2DC6C8A929570CFA00A63CEB /* PBXTargetDependency */,
 				2DC6C6592953998200A63CEB /* PBXTargetDependency */,
@@ -16779,6 +16875,7 @@
 				2D48DB832269B731002CACFD /* DeaDBeeF GTK3 */,
 				2DAA4C071AAF88DE00519559 /* Tests */,
 				2D0AC90B2856450100F6D56A /* IntegrationTests */,
+				2D7E5C023100000100C0FFEE /* tinytext */,
 				2D28F0401C283BE3004A6E7B /* aac */,
 				2D652FCA1CE79E8500163808 /* adplug */,
 				2D9177371A0E8966004BC222 /* alac */,
@@ -17116,6 +17213,17 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		2D7E5C033100000100C0FFEE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D7E5C123100000100C0FFEE /* language.c in Sources */,
+				2D7E5C103100000100C0FFEE /* mo.c in Sources */,
+				2D7E5C113100000100C0FFEE /* plural.c in Sources */,
+				2D7E5C0F3100000100C0FFEE /* tinytext.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		07021EAC1C2734AC00FC9AF9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -19311,6 +19419,26 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		2D7E5C1E3100000100C0FFEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2D7E5C023100000100C0FFEE /* tinytext */;
+			targetProxy = 2D7E5C1A3100000100C0FFEE /* PBXContainerItemProxy */;
+		};
+		2D7E5C1F3100000100C0FFEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2D7E5C023100000100C0FFEE /* tinytext */;
+			targetProxy = 2D7E5C1B3100000100C0FFEE /* PBXContainerItemProxy */;
+		};
+		2D7E5C203100000100C0FFEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2D7E5C023100000100C0FFEE /* tinytext */;
+			targetProxy = 2D7E5C1C3100000100C0FFEE /* PBXContainerItemProxy */;
+		};
+		2D7E5C213100000100C0FFEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2D7E5C023100000100C0FFEE /* tinytext */;
+			targetProxy = 2D7E5C1D3100000100C0FFEE /* PBXContainerItemProxy */;
+		};
 		07021F6B1C2736B700FC9AF9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 07021EAB1C2734AC00FC9AF9 /* wmalib */;
@@ -20174,6 +20302,33 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		2D7E5C063100000100C0FFEE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				EXECUTABLE_PREFIX = lib;
+				GCC_PREPROCESSOR_DEFINITIONS = "TINYTEXT_BUILD=1";
+				GCC_SYMBOLS_PRIVATE_EXTERN = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_WARN_SHADOW = YES;
+				LD_DYLIB_INSTALL_NAME = "@rpath/$(EXECUTABLE_PATH)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		2D7E5C073100000100C0FFEE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+				EXECUTABLE_PREFIX = lib;
+				GCC_PREPROCESSOR_DEFINITIONS = "TINYTEXT_BUILD=1";
+				GCC_SYMBOLS_PRIVATE_EXTERN = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_WARN_SHADOW = YES;
+				LD_DYLIB_INSTALL_NAME = "@rpath/$(EXECUTABLE_PATH)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
 		07021F171C2734AC00FC9AF9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -20776,6 +20931,7 @@
 					"HAVE_LOG2=1",
 					"HAVE_MERGESORT=1",
 					"_DEBUG=1",
+					"ENABLE_NLS=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
@@ -20825,6 +20981,7 @@
 					"VERSION=\\\"$(MARKETING_VERSION)\\\"",
 					"HAVE_LOG2=1",
 					"HAVE_MERGESORT=1",
+					"ENABLE_NLS=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
@@ -24583,6 +24740,7 @@
 					"DISABLE_MM_KEY_GRABBER=1",
 					"_DEBUG=1",
 					"DDB_ENABLE_SCRIPTABLE=1",
+					"ENABLE_NLS=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_TREAT_INCOMPATIBLE_POINTER_TYPE_WARNINGS_AS_ERRORS = YES;
@@ -24645,6 +24803,7 @@
 					"DDB_DEFAULT_OUTPUT_PLUGIN=\\\"coreaudio\\\"",
 					"DDB_VERSION_STRING=\\\"$(MARKETING_VERSION)\\\"",
 					"DDB_ENABLE_SCRIPTABLE=1",
+					"ENABLE_NLS=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_TREAT_INCOMPATIBLE_POINTER_TYPE_WARNINGS_AS_ERRORS = YES;
@@ -25394,6 +25553,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2D7E5C053100000100C0FFEE /* Build configuration list for PBXNativeTarget "tinytext" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D7E5C063100000100C0FFEE /* Debug */,
+				2D7E5C073100000100C0FFEE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		07021F161C2734AC00FC9AF9 /* Build configuration list for PBXNativeTarget "wmalib" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

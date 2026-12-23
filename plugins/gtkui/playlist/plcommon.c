@@ -58,8 +58,8 @@ GdkPixbuf *buffering16_pixbuf;
 
 struct pl_preset_column_format {
     enum pl_column_t id;
-    char *title;
-    char *format;
+    const char *title;
+    const char *format;
 };
 
 #define PRESET_COLUMN_NUMITEMS 15

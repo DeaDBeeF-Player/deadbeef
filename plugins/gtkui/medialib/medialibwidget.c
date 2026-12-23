@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <deadbeef/deadbeef.h>
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "../../artwork/artwork.h"
 #include "../covermanager/covermanager.h"
 #include "../prefwin/prefwin.h"

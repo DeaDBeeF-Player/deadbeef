@@ -31,7 +31,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "../../shared/deletefromdisk.h"
 #include "callbacks.h"
 #include "playlist/ddblistview.h"

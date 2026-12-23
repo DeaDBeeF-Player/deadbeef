@@ -33,7 +33,7 @@
 #include <assert.h>
 #include <ctype.h>
 #include <gdk/gdkkeysyms.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 
 #include "callbacks.h"
 #include "interface.h"

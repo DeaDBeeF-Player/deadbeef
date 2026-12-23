@@ -50,7 +50,7 @@
 #include <math.h>
 #include "buffered_file_writer.h"
 #include "filereader/filereader.h"
-#include "gettext.h"
+#include "shared/localization.h"
 #include "playlist.h"
 #include "plmeta.h"
 #include "streamer.h"

@@ -25,7 +25,7 @@
 #  include <config.h>
 #endif
 #include <gtk/gtk.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "interface.h"
 #include "support.h"
 #include <deadbeef/deadbeef.h>

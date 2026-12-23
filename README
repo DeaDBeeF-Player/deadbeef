@@ -18,7 +18,7 @@ Usually, you also need to install all runtime dependencies before building as we
 * Meson 0.61 or newer, and Ninja. If your distribution has an older Meson: pip3 install meson ninja
 * Python 3
 * pkg-config
-* gettext: required for localization. If you don't need translations -- use the -Dnls=false option
+* gettext: its tools make the translation files, the library is not used. If you don't need translations -- use the -Dnls=false option
 
 1.1 Compiling from git
 

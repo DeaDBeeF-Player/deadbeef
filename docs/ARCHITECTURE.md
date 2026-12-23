@@ -13,9 +13,26 @@
 | `osx/` | Xcode project `osx/deadbeef.xcodeproj`, xcconfigs, `IntegrationTests/`. `osx/deps` is a submodule with prebuilt deps |
 | `Tests/` | Unit tests (GoogleTest `*.cpp`, plus some XCTest `*.m`/`*.mm`), test data in `Tests/TestData` |
 | `external/` | Third-party / separate repos (mostly git submodules) |
-| `po/`, `translation/` | gettext translations (GTK side) |
+| `po/`, `translation/` | Translations (GTK side), see Localization |
 | `meson/` | Parts of the Meson build: dependencies, features, plugin conventions, machine files of the static build, helper scripts |
 | `scripts/`, `ci_scripts/`, `tools/`, `.github/workflows/` | Build, packaging, CI |
+
+## Localization
+
+The texts are translated by `external/tinytext`, a small library which reads gettext's `.mo` files; libintl is not used.
+The gettext tools are needed only at build time: `xgettext` and `msgmerge` maintain the `.po` files, `msgfmt` makes the
+`.mo` files.
+
+- Sources with translated texts include `shared/localization.h`, which has the macros `_()`, `N_()`, `C_()` (context)
+  and `P_()` (plural forms).
+- tinytext is a dynamic library, `libtinytext`, which the core and the plugins share: they all see the translations
+  which the core loaded. In Meson a target with translated texts has `tinytext_dep` in its dependencies and
+  `tinytext_plugin_rpath` as its `install_rpath`.
+- `main.c` loads the translations at startup, before other threads run, and once more when the configuration has another
+  language (`gtkui.override_language`). Lookups take no lock, so the language must not be changed later.
+- `setlocale` and the variable `LANGUAGE` are still set, for the texts of GTK itself.
+- With `-Dnls=false` (`ENABLE_NLS` undefined) the macros give the English text, and tinytext is neither built nor needed.
+- The tests of tinytext are in `tools/tinytext_dev_tests` (`run.sh`), not in the unit tests.
 
 ## Build systems
 
@@ -61,9 +78,9 @@ plugin `plugins/ddb_gui_cocoaui_windows.dll`, the default UI of Windows. It turn
 gtkui nor the plugins which need it (`lyrics`, `pltbrowser`, `shellexecui`, `converter_gtk3`) are built or shipped
 (the converter plugin itself is). A Windows build with GTK is still possible with `DDB_MESON_ARGS=-Dgtk3=enabled`
 (the GTK packages are in the Docker image and in `scripts/setup_windows_cross.sh`); `--gui GTK3` then selects it.
-CocoaUI has no localization, so it also passes `-Dnls=false`: no libintl, no `.mo` files and no `locale/` folder (a GTK
-build needs `-Dnls=true` in `DDB_MESON_ARGS`). Its link must not drop unused sections
-(`--no-gc-sections`): the Objective-C classes would go with them.
+CocoaUI has no localization, so it also passes `-Dnls=false`: no `libtinytext.dll`, no `.mo` files and no `locale/`
+folder (a GTK build needs `-Dnls=true` in `DDB_MESON_ARGS`, and the submodule `external/tinytext`). Its link must not
+drop unused sections (`--no-gc-sections`): the Objective-C classes would go with them.
 `DDB_MESON_ARGS` is applied to a new build folder (`build/windows-<config>`) and to an existing one (`meson configure`).
 The process is made per monitor DPI aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that,
 since it would change the GTK UIs.

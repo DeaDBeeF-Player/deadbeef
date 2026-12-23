@@ -8,10 +8,10 @@ plugins/gtkui/callbacks.c
 plugins/gtkui/covermanager/albumartwidget.c
 plugins/gtkui/ctmapping.c
 plugins/gtkui/deadbeef.glade
+plugins/gtkui/deadbeefapp.c
 plugins/gtkui/dspconfig.c
 plugins/gtkui/eq.c
 plugins/gtkui/fileman.c
-plugins/gtkui/gtk/menus.ui
 plugins/gtkui/gtkui.c
 plugins/gtkui/gtkui_deletefromdisk.c
 plugins/gtkui/hotkeys.c

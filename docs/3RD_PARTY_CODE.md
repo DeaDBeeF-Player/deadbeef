@@ -8,6 +8,8 @@ Treat as **third-party (don't restyle or refactor; make only minimal, targeted f
   by the libsidplayfp residfp builder in `plugins/sid`. Mark DeaDBeeF changes in both with `+deadbeef` comments.
   Both forks also commit generated files (assembled `.bin` files, headers generated from `.in` templates), so that the
   builds don't need `xa` or the libraries' `configure`; regenerate them when updating to a new upstream version.
+  Not third-party: `external/tinytext`, DeaDBeeF's own localization library in a repository of its own (MIT license,
+  with its own rules in its `AGENTS.md`). It must not refer to DeaDBeeF, since other programs use it too.
 - `osx/deps/` (submodule), `static-deps/` (downloaded prebuilt libs).
 - `src/md5/`, `src/ConvertUTF/`.
 - Library subdirectories bundled inside plugins (the complete list of tracked third-party subfolders under `plugins/`):

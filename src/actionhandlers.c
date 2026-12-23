@@ -25,7 +25,7 @@
 #endif
 
 #include <string.h>
-#include "gettext.h"
+#include "shared/localization.h"
 #include <deadbeef/deadbeef.h>
 
 #define RESTART_ON_PREV_INTERVAL 10.f

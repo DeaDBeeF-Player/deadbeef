@@ -40,7 +40,7 @@
 #ifdef HAVE_CONFIG_H
 #  include "config.h"
 #endif
-#include "gettext.h"
+#include "shared/localization.h"
 #include "plugins.h"
 #ifdef __MINGW32__
 #include "../shared/windows/utils.h"

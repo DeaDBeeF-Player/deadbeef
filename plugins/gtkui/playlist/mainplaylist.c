@@ -26,7 +26,7 @@
 #endif
 #include <stdlib.h>
 #include <string.h>
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "../../../shared/parser.h"
 #include "../drawing.h"
 #include "../gtkui.h"

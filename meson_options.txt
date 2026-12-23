@@ -1,7 +1,7 @@
 # One option per feature and build switch.
 # "auto" features are built when their dependencies are found, "enabled" ones fail when they are not.
 
-option('nls', type: 'boolean', value: true, description: 'Localization (gettext)')
+option('nls', type: 'boolean', value: true, description: 'Localization (needs external/tinytext and msgfmt)')
 option('staticlink', type: 'boolean', value: false,
     description: 'Link with static-deps (no pkg-config); CFLAGS/LDFLAGS must point there, see meson/deps')
 option('static_deps', type: 'string', value: '',

@@ -10,6 +10,42 @@ mp4p_lib = static_library('mp4p',
 
 mp4p_dep = declare_dependency(link_with: mp4p_lib, include_directories: mp4p_inc)
 
+# tinytext translates the texts (shared/localization.h). It is a dynamic library, since the player and the plugins must
+# share one copy with the loaded translations. A target with translated texts has tinytext_dep in its dependencies, and
+# tinytext_exe_rpath or tinytext_plugin_rpath as its install_rpath, to find the library in $libdir from any prefix.
+# Without localization the dependency is empty, and the submodule is not needed.
+tinytext_dep = declare_dependency()
+tinytext_exe_rpath = ''
+tinytext_plugin_rpath = ''
+if nls
+    if not fs.is_file('tinytext/src/tinytext.h')
+        error('The submodule external/tinytext is missing: run "git submodule update --init", or build with -Dnls=false.')
+    endif
+
+    # On Windows undo the project-wide flags of shared/windows (the compatibility layer of the player, which renames
+    # library functions)
+    tinytext_args = is_windows ? ['-U_POSIX_C_SOURCE', '-D_MINGW32_LAYER_H_', '-fbuiltin'] : []
+
+    tinytext_lib = shared_library('tinytext',
+        files(run_command(glob_cmd, meson.current_source_dir(), 'tinytext/src/*.c', check: true).stdout().split()),
+        c_args: tinytext_args + ['-DTINYTEXT_BUILD'],
+        override_options: ['c_std=c99'],
+        install: true,
+        install_dir: is_windows ? ddb_bindir : ddb_libdir)
+    tinytext_dep = declare_dependency(link_with: tinytext_lib)
+
+    if not is_windows
+        tinytext_plugin_rpath = '$ORIGIN/..'
+        if not fs.is_absolute(ddb_bindir) and not fs.is_absolute(ddb_libdir)
+            tinytext_exe_rpath = '$ORIGIN'
+            foreach part : ddb_bindir.split('/')
+                tinytext_exe_rpath = tinytext_exe_rpath / '..'
+            endforeach
+            tinytext_exe_rpath = tinytext_exe_rpath / ddb_libdir
+        endif
+    endif
+endif
+
 # The plugins in the ddb_output_pw and ddb_dsp_libretro submodules. Their own build files are not used (the meson.build
 # of ddb_output_pw is a separate project).
 if build['pipewire']

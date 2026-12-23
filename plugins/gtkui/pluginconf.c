@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include <gtk/gtk.h>
 #include <gdk/gdkkeysyms.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include <deadbeef/deadbeef.h>
 #include "gtkui.h"
 #include "../../shared/parser.h"

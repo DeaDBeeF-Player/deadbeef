@@ -9,6 +9,7 @@ foreach ver : gtk_versions
         files(run_command(glob_cmd, meson.current_source_dir(), '*.c', check: true).stdout().split()),
         kwargs: plugin_kwargs,
         include_directories: ddb_inc,
-        dependencies: [plugin_export[name], deps['gtk' + ver]],
-        override_options: ['c_std=c99'])
+        dependencies: [plugin_export[name], tinytext_dep, deps['gtk' + ver]],
+        override_options: ['c_std=c99'],
+        install_rpath: tinytext_plugin_rpath)
 endforeach

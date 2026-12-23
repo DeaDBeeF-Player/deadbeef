@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include "gtkScriptablePropertySheetEditWindowController.h"
 #include "gtkScriptablePropertySheetEditViewController.h"
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "../support.h"
 
 struct gtkScriptablePropertySheetEditWindowController_t {

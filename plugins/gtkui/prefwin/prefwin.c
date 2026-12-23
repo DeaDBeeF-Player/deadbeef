@@ -29,7 +29,7 @@
 #include <gtk/gtk.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "../callbacks.h"
 #include "../ctmapping.h"
 #include "../drawing.h"

@@ -51,7 +51,7 @@ typedef struct
 #include <gtk/gtk.h>
 #include <string.h>
 #include <stdlib.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "support.h"
 #include "gtkui.h"
 #include "interface.h"

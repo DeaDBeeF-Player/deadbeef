@@ -5,7 +5,7 @@ description: Translate or update a DeaDBeeF UI language (po/<lang>.po) consisten
 
 # Translating DeaDBeeF
 
-The UI strings live in `po/<lang>.po` (gettext). The English source terms are in
+The UI strings live in `po/<lang>.po` (gettext's format; the program reads the compiled files with `external/tinytext`). The English source terms are in
 `docs/translation/terminology/en.md`; each language has `docs/translation/terminology/<lang>.md`
 (see `uk.md` as the reference example).
 

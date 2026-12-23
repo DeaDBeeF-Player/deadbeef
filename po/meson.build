@@ -16,11 +16,9 @@ if nls
     i18n.gettext('deadbeef',
         preset: 'glib',
         install_dir: ddb_localedir,
-        # keywords and format flags which the preset lacks
+        # keywords and format flags which the preset lacks (it has _, N_ and C_)
         args: [
-            '--keyword=Q_',
-            '--keyword=g_dgettext:2',
-            '--keyword=g_dpgettext:2',
+            '--keyword=P_:1,2',
             '--flag=g_scanner_error:2:c-format',
             '--flag=g_scanner_warn:2:c-format',
         ])

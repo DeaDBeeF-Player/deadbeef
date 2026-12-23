@@ -7,7 +7,7 @@
 //
 
 #include <deadbeef/deadbeef.h>
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "../support.h"
 #include "medialibmanager.h"
 #include <stdlib.h>

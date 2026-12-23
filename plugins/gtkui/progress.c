@@ -29,7 +29,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "interface.h"
 #include "callbacks.h"
 #include "support.h"

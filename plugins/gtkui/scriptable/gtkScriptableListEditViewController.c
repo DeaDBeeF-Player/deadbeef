@@ -27,7 +27,7 @@
 #include "gtkScriptableListEditWindowController.h"
 #include "gtkScriptablePropertySheetEditViewController.h"
 #include "gtkScriptablePropertySheetEditWindowController.h"
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 
 struct gtkScriptableListEditViewController_t {
     scriptableItem_t *scriptable;

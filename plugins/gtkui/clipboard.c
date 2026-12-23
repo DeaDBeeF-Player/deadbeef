@@ -29,7 +29,7 @@
 #include <gtk/gtk.h>
 #include <unistd.h>
 #include <stdlib.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include <deadbeef/deadbeef.h>
 #include "plpaste.h"
 #include "gtkui.h"

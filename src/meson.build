@@ -30,7 +30,9 @@ executable('deadbeef', deadbeef_sources,
     kwargs: exe_kwargs,
     # the root of the source folder: sources include "shared/..." and "external/..."
     include_directories: include_directories('..'),
-    dependencies: [shared_dep, deps['dl'], deps['m'], deps['threads'], deps['dispatch'], deps['iconv'], deps['intl'], platform_dep],
+    dependencies: [shared_dep, tinytext_dep, deps['dl'], deps['m'], deps['threads'], deps['dispatch'], deps['iconv'],
+        platform_dep],
     c_args: core_c_args,
     override_options: ['c_std=c99'],
-    install: true)
+    install: true,
+    install_rpath: tinytext_exe_rpath)

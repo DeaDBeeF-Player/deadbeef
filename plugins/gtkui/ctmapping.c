@@ -28,7 +28,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <ctype.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "gtkui.h"
 #include "support.h"
 #include "interface.h"

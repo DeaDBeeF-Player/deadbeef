@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <deadbeef/deadbeef.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "../artwork/artwork.h"
 #include "gtkui.h"
 #include "support.h"

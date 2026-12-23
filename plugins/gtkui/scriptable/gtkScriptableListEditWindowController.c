@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include "gtkScriptableListEditWindowController.h"
 #include "gtkScriptableListEditViewController.h"
-#include "../../../gettext.h"
+#include "../../../shared/localization.h"
 #include "../support.h"
 
 struct gtkScriptableListEditWindowController_t {

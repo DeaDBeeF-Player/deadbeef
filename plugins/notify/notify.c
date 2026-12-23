@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "../artwork/artwork.h"
 
 #define min(x, y) ((x) < (y) ? (x) : (y))

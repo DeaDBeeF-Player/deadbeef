@@ -111,7 +111,6 @@ deps += {
     'dl': cc.find_library('dl', required: false),
     'threads': dependency('threads'),
     'iconv': dependency('iconv', required: false),
-    'intl': nls ? dependency('intl') : notfound,
 }
 
 # libdispatch is mandatory

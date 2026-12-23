@@ -28,7 +28,7 @@
 #include "../../config.h"
 #endif
 #include "../gtkui/gtkui_api.h"
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "support.h"
 
 DB_functions_t *deadbeef;

@@ -94,6 +94,27 @@ deadbeef_app_activate (GApplication *application) {
     }
 }
 
+// Made here and not in a menus.ui resource: GTK would translate that one with gettext
+static void
+set_app_menu (GtkApplication *application) {
+    GMenu *settings = g_menu_new ();
+    g_menu_append (settings, _("_Preferences"), "app.preferences");
+    g_menu_append (settings, _("_Show log window"), "app.log");
+
+    GMenu *application_items = g_menu_new ();
+    g_menu_append (application_items, _("_About DeaDBeeF"), "app.about");
+    g_menu_append (application_items, _("_Quit"), "app.quit");
+
+    GMenu *menu = g_menu_new ();
+    g_menu_append_section (menu, NULL, G_MENU_MODEL (settings));
+    g_menu_append_section (menu, NULL, G_MENU_MODEL (application_items));
+    gtk_application_set_app_menu (application, G_MENU_MODEL (menu));
+
+    g_object_unref (settings);
+    g_object_unref (application_items);
+    g_object_unref (menu);
+}
+
 static void
 deadbeef_app_startup (GApplication *application) {
     G_APPLICATION_CLASS (deadbeef_app_parent_class)->startup (application);
@@ -107,8 +128,7 @@ deadbeef_app_startup (GApplication *application) {
     if (preferappmenu) {
         g_action_map_add_action_entries (G_ACTION_MAP (application), app_entries, G_N_ELEMENTS (app_entries), application);
         DEADBEEF_APP (application)->logaction = G_SIMPLE_ACTION (g_action_map_lookup_action ( G_ACTION_MAP (application), "log"));
-    } else {
-        gtk_application_set_app_menu (GTK_APPLICATION(application), NULL);
+        set_app_menu (GTK_APPLICATION (application));
     }
 
     gtkui_mainwin_init ();

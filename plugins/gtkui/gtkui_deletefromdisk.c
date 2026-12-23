@@ -29,7 +29,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
-#include "../../gettext.h"
+#include "../../shared/localization.h"
 #include "gtkui.h"
 #include "gtkui_api.h"
 #include "gtkui_deletefromdisk.h"

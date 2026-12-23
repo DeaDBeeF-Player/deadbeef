@@ -18,7 +18,7 @@ C / C++ / Obj-C common:
 - Always use braces, even for one-line bodies. No single-line `if`/loops/functions.
 - A space before the opening paren in C function calls and declarations: `foo (a, b)`, `sizeof (x)`, `if (`, `for (`.
   (Older/newer code is sometimes inconsistent; follow the file you're in.)
-  Exception: gettext macros are always written without the space: `_("text")`, never `_ ("text")`, even though
+  Exception: the localization macros are always written without the space: `_("text")`, never `_ ("text")`, even though
   older code in the file may use the latter.
 - Return type on its own line for top-level C function definitions and prototypes:
   ```c
@@ -53,7 +53,8 @@ Objective-C (cocoaui):
   (e.g. `LayoutManager`), so instances can be created and isolated in unit tests.
 
 GTK UI:
-- User-visible strings are wrapped in `_("...")` for gettext.
+- User-visible strings are wrapped in `_("...")` of `shared/localization.h`. Don't use gettext or GLib's translation
+  functions: they don't see DeaDBeeF's translations.
 - All code dependent on GTK must be buildable with GTK 2.16 and GLib 2.19.7 (matching `static-deps/lib-x86-64/gtk-2.16.0`; GTK3 static deps use GTK 3.10.8 / GLib 2.40.0). Newer GTK or GLib API usage is allowed, but must be guarded with version conditionals (`GTK_CHECK_VERSION` / `GLIB_CHECK_VERSION`) and implemented via compatibility shims in `support.c`/`support.h` in the relevant modules.
 
 ## Adding and removing source files
