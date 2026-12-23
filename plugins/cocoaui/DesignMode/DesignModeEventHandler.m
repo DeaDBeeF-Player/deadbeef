@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "DdbShared.h"
 #import "DesignModeEventHandler.h"
 #import "DesignModeDeps.h"
 #import "WidgetTopLevelView.h"
@@ -35,7 +36,7 @@
 - (BOOL)sendEvent:(NSEvent *)event {
     BOOL isRightMouseDown = event.type == NSEventTypeRightMouseDown;
     BOOL isCtrlLeftMouseDown = event.type == NSEventTypeLeftMouseDown
-        && ((event.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask) == NSEventModifierFlagControl);
+        && (event.modifierFlags & DdbModifierFlagsMask) == NSEventModifierFlagControl;
     if (!isRightMouseDown && !isCtrlLeftMouseDown) {
         return NO;
     }

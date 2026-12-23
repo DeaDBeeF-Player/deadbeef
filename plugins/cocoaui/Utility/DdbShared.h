@@ -39,6 +39,11 @@
 #define DdbControlClickOpensContextMenu 0
 #endif
 
+// The modifiers to look at when an exact combination is needed. Caps Lock is a state of the keyboard, and some keys
+// set Function and NumericPad themselves.
+#define DdbModifierFlagsMask \
+    (NSEventModifierFlagShift | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagCommand)
+
 // The origins which the windows are created with place them only on the Mac. Elsewhere a window without a saved frame
 // first opens in the middle of the main window (the main window: of the screen).
 #ifdef __APPLE__

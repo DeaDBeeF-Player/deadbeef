@@ -135,7 +135,7 @@ static int grouptitleheight = 22;
     _lastDragLocation = [self convertPoint:sender.draggingLocation fromView:nil];
     self.needsDisplay = YES;
 
-    NSUInteger modifiers = (NSEvent.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask);
+    NSUInteger modifiers = NSEvent.modifierFlags & DdbModifierFlagsMask;
 
     if (modifiers == NSEventModifierFlagOption)   {
         return NSDragOperationCopy;
@@ -154,7 +154,7 @@ static int grouptitleheight = 22;
     _lastDragLocation = [self convertPoint:sender.draggingLocation fromView:nil];
     self.needsDisplay = YES;
 
-    NSUInteger modifiers = (NSEvent.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask);
+    NSUInteger modifiers = NSEvent.modifierFlags & DdbModifierFlagsMask;
 
     if (modifiers == NSEventModifierFlagOption)   {
         return NSDragOperationCopy;
