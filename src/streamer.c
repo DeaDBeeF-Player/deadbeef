@@ -1612,9 +1612,10 @@ streamer_set_seek (float pos) {
     handler_push (handler, STR_EV_SEEK, 0, *((uint32_t *)&pos), 0);
 }
 
+// Called for every read after the end of the last track, so it must do nothing when the option is off already.
 static void
 update_stop_after_current (void) {
-    if (conf_get_int ("playlist.stop_after_current_reset", 0)) {
+    if (conf_get_int ("playlist.stop_after_current", 0) && conf_get_int ("playlist.stop_after_current_reset", 0)) {
         conf_set_int ("playlist.stop_after_current", 0);
         stop_after_current = 0;
         messagepump_push (DB_EV_CONFIGCHANGED, 0, 0, 0);

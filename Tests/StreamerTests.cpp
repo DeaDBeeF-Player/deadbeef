@@ -38,6 +38,7 @@
 #include <atomic>
 #include <chrono>
 #include <mutex>
+#include <string>
 #include <thread>
 #include <unistd.h>
 #include <vector>
@@ -100,6 +101,19 @@ protected:
     DB_playItem_t *switchtest_tracks[2];
     int switchtest_counts[2];
     int count_played;
+    std::atomic<int> count_configchanged { 0 };
+    std::atomic<int> count_activated { 0 };
+
+    // Waits until the main loop has handled everything which was sent before; false if it doesn't within 5 seconds.
+    bool
+    wait_for_mainloop (void) {
+        int count = count_activated;
+        messagepump_push (DB_EV_ACTIVATED, 0, 0, 0);
+        for (int i = 0; i < 5000 && count_activated == count; i++) {
+            usleep (1000);
+        }
+        return count_activated != count;
+    }
 
     struct SongEvent {
         uint32_t id;
@@ -187,6 +201,12 @@ protected:
                             }
                             streamer_set_seek (p1 / 1000.f);
                         }
+                        break;
+                    case DB_EV_CONFIGCHANGED:
+                        count_configchanged++;
+                        break;
+                    case DB_EV_ACTIVATED:
+                        count_activated++;
                         break;
                     case DB_EV_SONGSTARTED:
                         count_played++;
@@ -827,6 +847,39 @@ TEST_F(StreamerTests, test_StopAfterCurrentAlbumAndQueue_SmallReads_StopsAtTheEn
         EXPECT_TRUE (end.stopped) << option;
         EXPECT_EQ (end.frames, fakein_track_frames) << option;
         EXPECT_LT (end.empty_seconds, 0.6) << option;
+    }
+}
+
+// The option which stopped the playback is switched off again, and everybody is told of it once, not at every read until
+// the output is stopped.
+TEST_F(StreamerTests, test_StopAfterCurrentAlbumAndQueueWithReset_EndOfTrack_SendsConfigChangedOnce) {
+    static const char *const options[] = {
+        "playlist.stop_after_current",
+        "playlist.stop_after_album",
+        "playlist.stop_after_queue",
+    };
+    for (const char *option : options) {
+        conf_set_int ((std::string (option) + "_reset").c_str (), 1);
+    }
+    for (const char *option : options) {
+        conf_set_int (option, 1);
+        streamer_configchanged ();
+        ASSERT_TRUE (wait_for_mainloop ());
+        count_configchanged = 0;
+        end_of_playback_t end = play_to_the_end (128, 0);
+        ASSERT_TRUE (wait_for_mainloop ());
+        EXPECT_TRUE (end.stopped) << option;
+        EXPECT_EQ (end.frames, fakein_track_frames) << option;
+        EXPECT_EQ (conf_get_int (option, -1), 0) << option;
+        EXPECT_EQ (count_configchanged, 1) << option;
+
+        // off now: the next time everything is played, and there is nothing to tell
+        count_configchanged = 0;
+        end = play_to_the_end (128, 0);
+        ASSERT_TRUE (wait_for_mainloop ());
+        EXPECT_TRUE (end.stopped) << option;
+        EXPECT_EQ (end.frames, fakein_track_frames * 2) << option;
+        EXPECT_EQ (count_configchanged, 0) << option;
     }
 }
 
