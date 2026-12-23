@@ -28,6 +28,7 @@
 #import "DesignModeState.h"
 #import "GuiPreferencesWindowController.h"
 #import "CustomToolbarItem.h"
+#import "Localization.h"
 #import "MainWindow.h"
 #import "MainWindowController.h"
 #import "DdbVolumeBar.h"
@@ -408,8 +409,6 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
 // update status bar and window title
 static char sb_text[512];
 
-#define _(x) x
-
 - (void)updateSonginfo {
     DB_output_t *output = deadbeef->get_output ();
     char sbtext_new[512] = "-";
@@ -447,7 +446,10 @@ static char sb_text[512];
     char buffer[200];
     BOOL stopped = !output || output->state () == DDB_PLAYBACK_STATE_STOPPED || !track;
     deadbeef->tf_eval (&ctx, stopped ? _statusbar_stopped_script : _statusbar_playing_script, buffer, sizeof (buffer));
-    snprintf (sbtext_new, sizeof (sbtext_new), _("%s | %d tracks | %s total playtime"), buffer, deadbeef->pl_getcount (PL_MAIN), totaltime_str);
+    int trackCount = deadbeef->pl_getcount (PL_MAIN);
+    char tracks[100];
+    snprintf (tracks, sizeof (tracks), P_("%d track", "%d tracks", trackCount), trackCount);
+    snprintf (sbtext_new, sizeof (sbtext_new), "%s | %s | %s %s", buffer, tracks, totaltime_str, _("total playtime"));
 
     if (ctx.plt) {
         deadbeef->plt_unref (ctx.plt);

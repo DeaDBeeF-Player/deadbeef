@@ -6,6 +6,7 @@
 //  Copyright © 2019 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "ScriptableNodeEditorWindowController.h"
 #import "ScriptableNodeEditorViewController.h"
 
@@ -113,10 +114,11 @@
 
 - (IBAction)resetAction:(id)sender {
     NSAlert *alert = [NSAlert new];
-    [alert addButtonWithTitle:@"Yes"];
-    [alert addButtonWithTitle:@"Cancel"];
-    alert.messageText = @"Reset to default settings?";
-    alert.informativeText = @"Selecting Yes will discard your local changes.";
+    [alert addButtonWithTitle:_(@"Yes")];
+    // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+    [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+    alert.messageText = _(@"Reset to default settings?");
+    alert.informativeText = _(@"Selecting Yes will discard your local changes.");
     alert.alertStyle = NSAlertStyleWarning;
 
     [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {

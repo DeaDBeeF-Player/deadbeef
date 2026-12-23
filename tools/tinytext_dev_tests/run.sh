@@ -79,6 +79,21 @@ msgfmt --endianness=big -o "$OUT/small/de/LC_MESSAGES/big.mo" "$OUT/small/de.po"
 
 "$OUT/tests" "$OUT/small"
 
+# The Objective-C macros of CocoaUI, with localization and without it
+
+if [ "$(uname)" = Darwin ]; then
+    OBJC_FLAGS="-fobjc-arc -g -Wall -Wextra -Wformat=2 -Werror -DTINYTEXT_STATIC"
+    for nls in 1 0; do
+        $CC $OBJC_FLAGS -DENABLE_NLS=$nls "$HERE/tests_objc.m" "$SRC"/*.c -framework Foundation -o "$OUT/tests_objc"
+        "$OUT/tests_objc" "$OUT/small"
+        if $CC $OBJC_FLAGS -DENABLE_NLS=$nls -DWRONG_FORMAT -fsyntax-only "$HERE/tests_objc.m" 2> "$OUT/wrong_format"; then
+            echo "FAILED: a wrong argument of a translated format string is not found"
+            exit 1
+        fi
+        grep -q 'Wformat' "$OUT/wrong_format"
+    done
+fi
+
 # Every language of the player. The msgids come from two complete languages, so that missing translations are compared too
 
 compared=0

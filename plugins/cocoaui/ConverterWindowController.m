@@ -24,6 +24,7 @@
 #import "ConverterWindowController.h"
 #import "DdbShared.h"
 #import "DdbTitleFormattingHelpButton.h"
+#import "Localization.h"
 #import "ScriptableErrorViewer.h"
 #import "ScriptableTableDataSource.h"
 #import "ScriptableSelectViewController.h"
@@ -910,10 +911,11 @@ static NSMutableArray *g_converterControllers;
     self.overwritePromptCondition = [NSCondition new];
     dispatch_sync(dispatch_get_main_queue(), ^{
         NSAlert *alert = [NSAlert new];
-        [alert addButtonWithTitle:@"No"];
-        [alert addButtonWithTitle:@"Yes"];
-        [alert addButtonWithTitle:@"Cancel"];
-        alert.messageText = @"The file already exists. Overwrite?";
+        [alert addButtonWithTitle:_(@"No")];
+        [alert addButtonWithTitle:_(@"Yes")];
+        // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+        [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+        alert.messageText = _(@"The file already exists. Overwrite?");
         alert.informativeText = path;
         alert.alertStyle = NSAlertStyleCritical;
 

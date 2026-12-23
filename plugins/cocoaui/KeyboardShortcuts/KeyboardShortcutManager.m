@@ -212,19 +212,6 @@ extern DB_functions_t *deadbeef;
     }
 }
 
-- (void)findMenuItems:(NSArray<NSMenuItem *> *)menuItems matchingTitle:(NSString *)title action:(SEL)action performBlock:(void (^)(NSMenuItem *menuItem))block {
-    for (NSMenuItem *item in menuItems) {
-        if (item.submenu != nil) {
-            [self findMenuItems:item.submenu.itemArray matchingTitle:title action:action performBlock:block];
-        }
-        else {
-            if ([item.title isEqualToString:title] && sel_isEqual(item.action, action)) {
-                block(item);
-            }
-        }
-    }
-}
-
 - (void)applyShortcut:(nonnull ddb_keyboard_shortcut_t *)shortcut {
     const char *action = ddb_keyboard_shortcut_get_mac_action (shortcut);
 

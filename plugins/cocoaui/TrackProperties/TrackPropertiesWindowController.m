@@ -25,6 +25,7 @@
 #import "DdbShared.h"
 #import "EditSingleValueWindowController.h"
 #import "EditMultipleValuesWindowController.h"
+#import "Localization.h"
 #import "MediaLibraryItem.h"
 #import "TrackPropertiesListViewController.h"
 #import "TrackPropertiesMultipleFieldsTableData.h"
@@ -1141,10 +1142,11 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
 - (BOOL)windowShouldClose:(id)sender {
     if (self.metadataListViewController.isModified) {
         NSAlert *alert = [NSAlert new];
-        [alert addButtonWithTitle:@"Yes"];
-        [alert addButtonWithTitle:@"No"];
-        [alert addButtonWithTitle:@"Cancel"];
-        alert.messageText = @"Save changes?";
+        [alert addButtonWithTitle:_(@"Yes")];
+        [alert addButtonWithTitle:_(@"No")];
+        // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+        [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+        alert.messageText = _(@"Save changes?");
         alert.alertStyle = NSAlertStyleWarning;
 
         [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {

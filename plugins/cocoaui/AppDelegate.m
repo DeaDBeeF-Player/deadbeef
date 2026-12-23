@@ -46,6 +46,7 @@
 #import "KeyboardShortcuts/KeyboardShortcutEditorViewController.h"
 #import "KeyboardShortcuts/KeyboardShortcutEditorWindowController.h"
 #import "LayoutManager.h"
+#import "Localization.h"
 #import "LogWindowController.h"
 #import "NowPlayable.h"
 #import "NSMenu+ActionItems.h"
@@ -296,10 +297,14 @@ addMenuItem (NSMenu *menu, NSString *title, SEL action, id target, NSString *key
     return item;
 }
 
+// Takes the English title, marked with N_(), and shows its translation. Actions of plugins name the menus in English
+// ("File/Add Audio CD"), so the item keeps that title as its represented object.
 static NSMenu *
-addSubmenu (NSMenu *parent, NSString *title) {
+addSubmenu (NSMenu *parent, NSString *englishTitle) {
+    NSString *title = _(englishTitle);
     NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title action:nil keyEquivalent:@""];
     NSMenu *submenu = [[NSMenu alloc] initWithTitle:title];
+    item.representedObject = englishTitle;
     item.submenu = submenu;
     [parent addItem:item];
     return submenu;
@@ -1638,11 +1643,10 @@ main_cleanup_and_quit (void);
         }
         else {
             alert.messageText = @"Relocation Complete";
-            NSString *trackWord = result.modified_tracks == 1 ? @"track" : @"tracks";
-            NSString *playlistWord = result.modified_playlists == 1 ? @"playlist" : @"playlists";
-            NSString *prep = result.modified_playlists == 1 ? @"in" : @"across";
-            alert.informativeText = [NSString stringWithFormat:@"Updated %zu %@ %@ %zu %@.",
-                result.modified_tracks, trackWord, prep, result.modified_playlists, playlistWord];
+            // Two sentences: a text can have the plural forms of one number only
+            NSString *tracks = [NSString stringWithFormat:P_(@"%zu track was updated.", @"%zu tracks were updated.", result.modified_tracks), result.modified_tracks];
+            NSString *playlists = [NSString stringWithFormat:P_(@"%zu playlist was changed.", @"%zu playlists were changed.", result.modified_playlists), result.modified_playlists];
+            alert.informativeText = [NSString stringWithFormat:@"%@ %@", tracks, playlists];
         }
         [alert beginSheetModalForWindow:self.mainWindow.window completionHandler:nil];
     }];

@@ -14,6 +14,7 @@
 #include "artwork.h"
 #import "ConverterWindowController.h"
 #import "DdbShared.h"
+#import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
 #import "ReplayGainScannerController.h"
@@ -509,33 +510,34 @@ _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
         return;
     }
     if (deadbeef->conf_get_int ("cocoaui.delete_files_confirm", 1)) {
-        NSString *buf;
-        NSString *buf2 = deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1) ?
-        @" The files will be moved to Recycle Bin.\n\n(This dialog can be turned off in the Preferences)" :
-        @" The files will be deleted permanently.\n\n(This dialog can be turned off in the Preferences)";
-
+        NSString *question;
         if (ctx == DDB_ACTION_CTX_SELECTION) {
-            int selected_files = trackcount;
-            if (selected_files == 1) {
-                buf = [NSString stringWithFormat:@"Do you really want to delete the selected file?%@", buf2];
+            if (trackcount == 1) {
+                question = _(@"Do you really want to delete the selected file?");
             } else {
-                buf = [NSString stringWithFormat:@"Do you really want to delete all %d selected files?%@", selected_files, buf2];
+                question = [NSString stringWithFormat:P_(@"Do you really want to delete %u selected file?", @"Do you really want to delete all %u selected files?", trackcount), trackcount];
             }
         }
         else if (ctx == DDB_ACTION_CTX_PLAYLIST) {
-            int files = trackcount;
-            buf = [NSString stringWithFormat:@"Do you really want to delete all %d files from the current playlist?%@", files, buf2];
+            question = [NSString stringWithFormat:P_(@"Do you really want to delete %u file from the current playlist?", @"Do you really want to delete all %u files from the current playlist?", trackcount), trackcount];
         }
         else if (ctx == DDB_ACTION_CTX_NOWPLAYING) {
-            buf = [NSString stringWithFormat:@"Do you really want to delete the currently playing file?%@", buf2];
+            question = _(@"Do you really want to delete the currently playing file?");
         }
+
+        NSString *consequence = deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1) ?
+            _(@"The files will be moved to Recycle Bin.") :
+            _(@"The files will be deleted permanently.");
 
         NSAlert *alert = [NSAlert new];
         alert.alertStyle = NSAlertStyleWarning;
-        alert.messageText = @"Delete files from disk";
-        alert.informativeText = buf ?: @"";
-        [alert addButtonWithTitle:@"Cancel"];
-        [alert addButtonWithTitle:@"Delete"];
+        alert.messageText = _(@"Delete files from disk");
+        if (question != nil) {
+            alert.informativeText = [NSString stringWithFormat:@"%@ %@\n\n%@", question, consequence, _(@"(This dialog can be turned off in the Preferences)")];
+        }
+        // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+        [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+        [alert addButtonWithTitle:_(@"Delete")];
 #if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 101600
         if (@available(macOS 10.16, *)) {
             alert.buttons[1].hasDestructiveAction = YES;

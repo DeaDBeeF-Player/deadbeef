@@ -30,8 +30,6 @@ NSString * const ddbPlaylistDataUTIType = @"org.deadbeef.playlistData";
 
 extern DB_functions_t *deadbeef;
 
-#define _(x) x
-
 int
 cocoaui_add_new_playlist (void) {
     return deadbeef->plt_add2 (deadbeef->plt_get_count (), NULL);

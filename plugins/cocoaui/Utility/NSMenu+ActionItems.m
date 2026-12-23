@@ -9,6 +9,7 @@
 #include <deadbeef/deadbeef.h>
 #import <AppKit/AppKit.h>
 #import "DdbShared.h"
+#import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
 
@@ -115,6 +116,7 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
             }
 
             NSMenu *lastMenu = self;
+            NSString *menuName = nil; // the name of lastMenu in the title of the action, which is in English
 
             for (;;) {
                 const char *slash = strchr (prev, '/');
@@ -141,7 +143,7 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
 
                 // find menu item with the name
                 for (NSMenuItem *item in lastMenu.itemArray) {
-                    if ([item.title isEqualToString:@(name)]) {
+                    if ([item.representedObject isEqual:@(name)] || [item.title isEqualToString:@(name)]) {
                         if (item.menu == nil) {
                             item.submenu = [NSMenu new];
                         }
@@ -153,13 +155,15 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
                 // create
                 if (!newMenu) {
                     // A PluginActionMenuItem without an action, to find the submenus created here later
-                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:@(name) action:@selector(pluginAction:) keyEquivalent:@""];
+                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:@(_(name)) action:@selector(pluginAction:) keyEquivalent:@""];
+                    item.representedObject = @(name);
                     newMenu = [NSMenu new];
                     item.submenu = newMenu;
                     [lastMenu addItem:item];
                     item.target = self;
                 }
                 lastMenu = newMenu;
+                menuName = @(name);
                 prev = slash+1;
             }
 
@@ -186,7 +190,7 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
             }
             *t = 0;
 
-            PluginActionMenuItem *actionitem = [[PluginActionMenuItem alloc] initWithTitle:@(title) action:@selector(pluginAction:) keyEquivalent:@""];
+            PluginActionMenuItem *actionitem = [[PluginActionMenuItem alloc] initWithTitle:@(_(title)) action:@selector(pluginAction:) keyEquivalent:@""];
             actionitem.target = self;
             actionitem.pluginAction = action;
             actionitem.pluginActionContext = actionContext;
@@ -194,16 +198,20 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
             if (lastMenu != nil) {
                 // In the main menu, items go after a known item of the File and Edit menus, and not at a fixed index:
                 // the menus are built in code, and differ between platforms
-                NSString *anchorTitle = nil;
+                NSInteger anchorIndex = -1;
                 if (actionContext == DDB_ACTION_CTX_MAIN) {
-                    if ([lastMenu.title isEqualToString:@"File"]) {
-                        anchorTitle = @"Relocate…";
-                    }
-                    else if ([lastMenu.title isEqualToString:@"Edit"]) {
-                        anchorTitle = @"Find";
+                    BOOL isFileMenu = [menuName isEqualToString:@"File"];
+                    BOOL isEditMenu = [menuName isEqualToString:@"Edit"];
+                    NSArray<NSMenuItem *> *items = lastMenu.itemArray;
+                    for (NSUInteger itemIndex = 0; itemIndex < items.count; itemIndex++) {
+                        NSMenuItem *item = items[itemIndex];
+                        if ((isFileMenu && item.action == NSSelectorFromString (@"relocateAction:"))
+                            || (isEditMenu && [item.representedObject isEqual:@"Find"])) {
+                            anchorIndex = (NSInteger)itemIndex;
+                            break;
+                        }
                     }
                 }
-                NSInteger anchorIndex = anchorTitle ? [lastMenu indexOfItemWithTitle:anchorTitle] : -1;
                 if (anchorIndex >= 0) {
                     // After the items added before, to keep the order of the actions
                     NSInteger index = anchorIndex + 1;

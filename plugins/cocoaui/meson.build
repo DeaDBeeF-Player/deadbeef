@@ -57,8 +57,8 @@ foreach ver : cocoaui_versions
         c_args: args,
         objc_args: args + ['-fobjc-runtime=gnustep-2.0', '-fobjc-arc',
             '-DCOCOAUI_PLUGIN_LOAD=' + name + '_load', cocoaui_prefix],
-        dependencies: [plugin_export[name], apekitten_deps[ver], shared_dep, deps['cocoaui_gtk' + ver],
-            deps['jansson'], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'], deps['m']],
+        dependencies: [plugin_export[name], apekitten_deps[ver], shared_dep, tinytext_dep,
+            deps['cocoaui_gtk' + ver], deps['jansson'], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'], deps['m']],
         link_args: cocoaui_link_args,
         install_rpath: '$ORIGIN/..')
 endforeach
@@ -80,8 +80,8 @@ if build['cocoaui-windows']
         c_args: args,
         objc_args: args + layer_args + ['-DUNICODE', '-D_UNICODE', '-fobjc-runtime=gnustep-2.0', '-fobjc-arc',
             '-fno-exceptions', '-fno-objc-exceptions', '-DCOCOAUI_PLUGIN_LOAD=' + name + '_load', cocoaui_prefix],
-        dependencies: [plugin_export[name], apekitten_deps['windows'], shared_dep, deps['jansson'], deps['dispatch'],
-            deps['zlib'], deps['threads'], deps['m']],
+        dependencies: [plugin_export[name], apekitten_deps['windows'], shared_dep, tinytext_dep, deps['jansson'],
+            deps['dispatch'], deps['zlib'], deps['threads'], deps['m']],
         # Release builds drop unused sections (shared/windows), which would take the lists of Objective-C classes,
         # selectors and categories with them: nothing refers to those
         link_args: '-Wl,--no-gc-sections',

@@ -4855,6 +4855,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2D7E5C223100000100C0FFEE /* Localization.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Localization.h; sourceTree = "<group>"; };
 		2D7E5C013100000100C0FFEE /* libtinytext.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libtinytext.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D7E5C093100000100C0FFEE /* tinytext.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = tinytext.c; sourceTree = "<group>"; };
 		2D7E5C0A3100000100C0FFEE /* mo.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = mo.c; sourceTree = "<group>"; };
@@ -9747,6 +9748,7 @@
 				2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */,
 				2D46221B226DBA57003997E9 /* FlippedClipView.h */,
 				2D46221C226DBA57003997E9 /* FlippedClipView.m */,
+				2D7E5C223100000100C0FFEE /* Localization.h */,
 				2D20D12223F099F4008ACBE6 /* NSImage+Additions.h */,
 				2D20D12323F099F4008ACBE6 /* NSImage+Additions.m */,
 				2DDF87EB2402845C00CA8E91 /* NSMenu+ActionItems.h */,
