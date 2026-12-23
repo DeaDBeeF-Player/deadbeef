@@ -2530,6 +2530,8 @@
 		2DD8865A2B71056E000434FB /* KeyboardShortcutConverter.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD886582B71056E000434FB /* KeyboardShortcutConverter.h */; };
 		2DD8865B2B71056E000434FB /* KeyboardShortcutConverter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */; };
 		2DD8865D2B72362E000434FB /* KeyboardShortcutManager+ViewController.h in Sources */ = {isa = PBXBuildFile; fileRef = 2DD8865C2B72362E000434FB /* KeyboardShortcutManager+ViewController.h */; };
+		2DD886A12B71056E000434FB /* KeyboardShortcutConverterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */; };
+		2DD886A22B71056E000434FB /* KeyboardShortcutConverter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */; };
 		2DD9F4E92A7A65FD00BC76DC /* TrackPropertiesManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */; };
 		2DD9F4EA2A7A65FD00BC76DC /* TrackPropertiesManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD9F4E82A7A65FD00BC76DC /* TrackPropertiesManager.m */; };
 		2DDBA24D23E5E66D00051320 /* PlaylistContentView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDBA24B23E5E66D00051320 /* PlaylistContentView.h */; };
@@ -7056,6 +7058,7 @@
 		2DD886582B71056E000434FB /* KeyboardShortcutConverter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyboardShortcutConverter.h; sourceTree = "<group>"; };
 		2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutConverter.m; sourceTree = "<group>"; };
 		2DD8865C2B72362E000434FB /* KeyboardShortcutManager+ViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "KeyboardShortcutManager+ViewController.h"; sourceTree = "<group>"; };
+		2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutConverterTests.m; sourceTree = "<group>"; };
 		2DD9EF0419A5089F00189344 /* cocoautil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cocoautil.h; sourceTree = "<group>"; };
 		2DD9EF0519A5089F00189344 /* cocoautil.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = cocoautil.m; sourceTree = "<group>"; };
 		2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackPropertiesManager.h; sourceTree = "<group>"; };
@@ -11708,6 +11711,7 @@
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
 				2D7F38021B2858AC00692A7B /* JunklibTests.cpp */,
+				2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */,
 				2DFF2560309524A6004C03E7 /* LayoutManagerTests.m */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
@@ -18353,6 +18357,8 @@
 				2D0214082DA12CA900BAEA12 /* MetacacheTests.cpp in Sources */,
 				2D135EF4226E47CE00BAAE84 /* ScriptableTests.cpp in Sources */,
 				2DA80C7426C0708200E8EC7F /* CuesheetTests.cpp in Sources */,
+				2DD886A22B71056E000434FB /* KeyboardShortcutConverter.m in Sources */,
+				2DD886A12B71056E000434FB /* KeyboardShortcutConverterTests.m in Sources */,
 				2DFF25623095260AA04C03E7 /* LayoutManager.m in Sources */,
 				2DFF2561309524A6004C03E7 /* LayoutManagerTests.m in Sources */,
 				2DAA4C141AAF88FF00519559 /* TitleFormattingTests.cpp in Sources */,

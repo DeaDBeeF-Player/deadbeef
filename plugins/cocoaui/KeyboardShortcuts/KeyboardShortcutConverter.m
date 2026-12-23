@@ -42,7 +42,7 @@
 
     unichar uc = [result characterAtIndex:0];
 
-    if (uc == 0x7f) {
+    if (uc == 0x7f || uc == 0x08) { // a recorded Backspace, and the one of a menu item
         result = @"⌫";
     }
     else if (uc == 63272) {
@@ -152,6 +152,13 @@
 #endif
 
     return result;
+}
+
+- (NSString *)menuItemKeyEquivalentFromKeyEquivalent:(NSString *)keyEquivalent {
+    if ([keyEquivalent isEqualToString:@"\x7f"]) {
+        return @"\b";
+    }
+    return keyEquivalent;
 }
 
 #ifndef __APPLE__

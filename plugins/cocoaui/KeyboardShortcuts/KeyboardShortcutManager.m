@@ -240,7 +240,7 @@ extern DB_functions_t *deadbeef;
     NSString *keyEquivalent = @(ddb_keyboard_shortcut_get_key_character (shortcut) ?: "");
     NSEventModifierFlags modifiers = [KeyboardShortcutConverter.shared appKitModifiersFromDdbModifiers:ddb_keyboard_shortcut_get_key_modifiers (shortcut)];
 
-    menuItem.keyEquivalent = keyEquivalent;
+    menuItem.keyEquivalent = [KeyboardShortcutConverter.shared menuItemKeyEquivalentFromKeyEquivalent:keyEquivalent];
     menuItem.keyEquivalentModifierMask = [KeyboardShortcutConverter.shared menuItemModifiersFromKeyEquivalentModifiers:modifiers];
 
     [self saveConfig];
