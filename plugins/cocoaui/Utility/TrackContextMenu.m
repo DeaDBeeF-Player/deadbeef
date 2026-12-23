@@ -34,6 +34,7 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) NSMenuItem *removeFromPlaylistItem;
 @property (nonatomic) NSMenuItem *convertItem;
 
+@property (nonatomic) NSMenuItem *rgScanPerFileIfNotScannedItem;
 @property (nonatomic) NSMenuItem *rgScanPerFileItem;
 @property (nonatomic) NSMenuItem *rgScanAsSingleAlbumItem;
 @property (nonatomic) NSMenuItem *rgScanAsAlbumsItem;
@@ -137,8 +138,8 @@ extern DB_functions_t *deadbeef;
 
     rgMenu.autoenablesItems = NO;
 
-    self.rgScanPerFileItem = [rgMenu addItemWithTitle:@"Scan Per-file Track Gain If Not Scanned" action:@selector(rgScanTracksIfNotScanned:) keyEquivalent:@""];
-    self.rgScanPerFileItem.target = self;
+    self.rgScanPerFileIfNotScannedItem = [rgMenu addItemWithTitle:@"Scan Per-file Track Gain If Not Scanned" action:@selector(rgScanTracksIfNotScanned:) keyEquivalent:@""];
+    self.rgScanPerFileIfNotScannedItem.target = self;
     self.rgScanPerFileItem = [rgMenu addItemWithTitle:@"Scan Per-file Track Gain" action:@selector(rgScanTracks:) keyEquivalent:@""];
     self.rgScanPerFileItem.target = self;
     self.rgScanAsSingleAlbumItem = [rgMenu addItemWithTitle:@"Scan Selection as Single Album" action:@selector(rgScanAlbum:) keyEquivalent:@""];
@@ -228,6 +229,7 @@ extern DB_functions_t *deadbeef;
     }
     self.rgMenuItem.enabled = enabled;
 
+    self.rgScanPerFileIfNotScannedItem.enabled = can_be_rg_scanned;
     self.rgScanPerFileItem.enabled = can_be_rg_scanned;
     self.rgScanAsSingleAlbumItem.enabled = can_be_rg_scanned;
     self.rgScanAsAlbumsItem.enabled = can_be_rg_scanned;
