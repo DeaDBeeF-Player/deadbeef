@@ -825,8 +825,9 @@ addSubmenu (NSMenu *parent, NSString *title) {
         alert.informativeText = @"DeaDBeeF is currently running background tasks. If you quit now, the tasks will be cancelled or interrupted. This may result in data loss.";
         [alert addButtonWithTitle:@"No"];
         [alert addButtonWithTitle:@"Yes"];
+        // Anything but "Yes" means "No", also when the alert couldn't be shown, or was closed without an answer
         NSModalResponse res = [alert runModal];
-        if (res == NSAlertFirstButtonReturn) {
+        if (res != NSAlertSecondButtonReturn) {
             return NSTerminateCancel;
         }
     }
