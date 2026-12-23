@@ -13,9 +13,13 @@ Run these in the root of the repository:
 git submodule update --init --recursive
 docker build -t ddb-ci-focal tools/docker/ci-focal
 docker build -t ddb-system-focal tools/docker/system-focal
-docker run -d --name ddb-ci-focal -v "$PWD:$PWD:ro" ddb-ci-focal sleep infinity
-docker run -d --name ddb-system-focal -v "$PWD:$PWD:ro" ddb-system-focal sleep infinity
+docker run -d --init --name ddb-ci-focal -v "$PWD:$PWD:ro" ddb-ci-focal sleep infinity
+docker run -d --init --name ddb-system-focal -v "$PWD:$PWD:ro" ddb-system-focal sleep infinity
 ```
+
+`--init` makes Docker's small init process the first one of the container, which reaps finished processes: `sleep` does
+not, and what the builds and tests leave behind (Xvfb, dbus, programs run in the background) piles up as `<defunct>`
+until the container is restarted. A container made without it gets it when it is made again.
 
 The repository is mounted read-only, so build in a copy of it inside the container.
 

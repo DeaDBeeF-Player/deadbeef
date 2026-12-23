@@ -3,7 +3,7 @@
 #
 #   docker build -t ddb-ci-focal tools/docker/ci-focal
 #   docker build -t ddb-system-focal tools/docker/system-focal
-#   docker run -d --name ddb-system-focal -v "$PWD:$PWD:ro" ddb-system-focal sleep infinity
+#   docker run -d --init --name ddb-system-focal -v "$PWD:$PWD:ro" ddb-system-focal sleep infinity
 FROM ddb-ci-focal
 
 RUN apt-get -qq update && apt-get install -y -qq \

@@ -2,7 +2,7 @@
 # Runs natively on x86_64 and aarch64, the target is x86_64 Windows.
 #
 #   docker build -t ddb-windows-cross -f tools/docker/windows-cross/Dockerfile ci_scripts
-#   docker run -d --name ddb-windows-cross ddb-windows-cross sleep infinity
+#   docker run -d --init --name ddb-windows-cross ddb-windows-cross sleep infinity
 #   tools/docker/sync.sh ddb-windows-cross
 FROM ubuntu:24.04
 

@@ -2,7 +2,7 @@
 # Includes the x86_64 cross toolchain of the "x86_64 (AArch64 host)" workflows when built on aarch64.
 #
 #   docker build -t ddb-ci-focal tools/docker/ci-focal
-#   docker run -d --name ddb-ci-focal -v "$PWD:$PWD:ro" ddb-ci-focal sleep infinity
+#   docker run -d --init --name ddb-ci-focal -v "$PWD:$PWD:ro" ddb-ci-focal sleep infinity
 FROM ubuntu:20.04
 
 ENV DEBIAN_FRONTEND=noninteractive
