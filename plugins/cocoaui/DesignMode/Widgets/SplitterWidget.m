@@ -49,6 +49,8 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 
 @property (nonatomic) BOOL isPositionTrackingEnabled; // must be set to true when the splitview gets its final bounds
 
+@property (nonatomic) BOOL needsConfigure; // configure was called before the view got its size
+
 //@property (nonatomic,readonly) CGFloat viewDividerPosition;
 @property (nonatomic,readonly) CGFloat splitViewSize;
 @property (nonatomic,readonly) CGFloat firstPaneSize;
@@ -82,7 +84,6 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 
     // Default settings
 
-    // FIXME: accessing _holdingMode fails to compile
     self.holdingMode = HoldingModeProportional;
     _normalizedDividerPosition = 0.5;
     _isLocked = NO;
@@ -127,6 +128,7 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
         [_splitView insertArrangedSubview:pane.view atIndex:1];
         [super insertChild:pane atIndex:1];
     }
+    [self updateHoldingPriorities];
 }
 
 - (void)updateDividerPositionFromNormalized:(CGFloat)dividerPosition {
@@ -177,6 +179,7 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
     child.parentWidget = nil;
     newChild.parentWidget = self;
 
+    [self updateHoldingPriorities];
     [self configure];
 }
 
@@ -219,20 +222,16 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 #define HOLD_LOW (NSLayoutPriorityDefaultLow+0)
 #define HOLD_HIGH (NSLayoutPriorityDefaultLow+1)
 
-- (HoldingMode)holdingMode {
-    if ([self.splitView holdingPriorityForSubviewAtIndex:0] == HOLD_LOW && [self.splitView holdingPriorityForSubviewAtIndex:1] == HOLD_LOW) {
-        return HoldingModeProportional;
-    }
-    else if ([self.splitView holdingPriorityForSubviewAtIndex:0] == (HOLD_HIGH)) {
-        return HoldingModeFirst;
-    }
-    else {
-        return HoldingModeSecond;
-    }
+- (void)setHoldingMode:(HoldingMode)holdingMode {
+    // An unknown value of a layout file is Proportional
+    BOOL isFixed = holdingMode == HoldingModeFirst || holdingMode == HoldingModeSecond;
+    _holdingMode = isFixed ? holdingMode : HoldingModeProportional;
+    [self updateHoldingPriorities];
 }
 
-- (void)setHoldingMode:(HoldingMode)holdingMode {
-    switch (holdingMode) {
+// The priorities belong to the panes of the split view, and may be lost when a pane is replaced
+- (void)updateHoldingPriorities {
+    switch (self.holdingMode) {
     case HoldingModeProportional:
         [self.splitView setHoldingPriority:HOLD_LOW forSubviewAtIndex:0];
         [self.splitView setHoldingPriority:HOLD_LOW forSubviewAtIndex:1];
@@ -285,9 +284,15 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 }
 
 - (void)configure {
-    if (self.view.window == nil || NSWidth(self.view.frame) == 0 || NSHeight(self.view.frame) == 0) {
+    if (self.view.window == nil) {
         return;
     }
+    if (NSWidth(self.view.frame) == 0 || NSHeight(self.view.frame) == 0) {
+        // The window was not laid out yet (GTK4 does it only after the launch): the position is applied when the size is known
+        self.needsConfigure = YES;
+        return;
+    }
+    self.needsConfigure = NO;
     self.splitView.delegate = nil;
 
     self.isPositionTrackingEnabled = NO;
@@ -334,19 +339,23 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
     ];
 }
 
-- (void)holdFirstAction:(NSMenuItem *)sender {
-    self.holdingMode = HoldingModeFirst;
+- (void)changeHoldingMode:(HoldingMode)holdingMode {
+    self.holdingMode = holdingMode;
+    // The mode defines the unit of the position (a fraction of the size, or points), so convert it before it's saved
+    [self updateNormalizedDividerPosition];
     [self.deps.state layoutDidChangeWithActionName:@"Change Splitter Mode"];
+}
+
+- (void)holdFirstAction:(NSMenuItem *)sender {
+    [self changeHoldingMode:HoldingModeFirst];
 }
 
 - (void)holdSecondAction:(NSMenuItem *)sender {
-    self.holdingMode = HoldingModeSecond;
-    [self.deps.state layoutDidChangeWithActionName:@"Change Splitter Mode"];
+    [self changeHoldingMode:HoldingModeSecond];
 }
 
 - (void)holdProportionalAction:(NSMenuItem *)sender {
-    self.holdingMode = HoldingModeProportional;
-    [self.deps.state layoutDidChangeWithActionName:@"Change Splitter Mode"];
+    [self changeHoldingMode:HoldingModeProportional];
 }
 
 - (void)lockAction:(NSMenuItem *)sender {
@@ -366,6 +375,15 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 // Update should not occur, if the split view is not fully configured (doesn't have both panes, or the initial position was not applied yet)
 - (void)splitViewDidResizeSubviews:(NSNotification *)notification {
     CGFloat splitViewSize = self.splitViewSize;
+    if (splitViewSize != 0 && self.needsConfigure) {
+        self.needsConfigure = NO;
+        // Not from inside of the layout pass
+        __weak HSplitterWidget *weakSelf = self;
+        dispatch_async (dispatch_get_main_queue (), ^{
+            [weakSelf configure];
+        });
+        return;
+    }
     if (splitViewSize == 0 || !self.isPositionTrackingEnabled) {
         return;
     }
