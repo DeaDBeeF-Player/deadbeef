@@ -20,6 +20,7 @@
 
     3. This notice may not be removed or altered from any source distribution.
 */
+#import "DdbShared.h"
 #import "SearchWindowController.h"
 
 @implementation SearchWindowController
@@ -40,6 +41,7 @@
     panel.hidesOnDeactivate = YES;
     panel.releasedWhenClosed = NO;
     panel.frameAutosaveName = @"searchwin";
+    DdbOpenWindowCentered (panel);
     panel.minSize = NSMakeSize (480, 272);
 
     SearchViewController *viewController = [SearchViewController new];

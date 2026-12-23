@@ -39,6 +39,14 @@
 #define DdbControlClickOpensContextMenu 0
 #endif
 
+// The origins which the windows are created with place them only on the Mac. Elsewhere a window without a saved frame
+// first opens in the middle of the main window (the main window: of the screen).
+#ifdef __APPLE__
+#define DdbOpenWindowCentered(window) ((void)0)
+#else
+#define DdbOpenWindowCentered(window) ((window).crCentersWhenFirstShown = YES)
+#endif
+
 extern NSString * const ddbPlaylistItemsUTIType;
 extern NSString * const ddbPlaylistDataUTIType;
 

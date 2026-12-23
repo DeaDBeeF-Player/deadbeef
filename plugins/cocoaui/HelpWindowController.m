@@ -7,6 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "DdbShared.h"
 #import "HelpWindowController.h"
 
 @interface HelpWindowController () <NSWindowDelegate>
@@ -32,6 +33,7 @@
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
     window.frameAutosaveName = @"HelpViewer";
+    DdbOpenWindowCentered (window);
     window.delegate = self;
 
     NSScrollView *scrollView = [NSTextView scrollableTextView];

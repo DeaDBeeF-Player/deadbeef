@@ -22,6 +22,7 @@
 */
 
 #import "ConverterWindowController.h"
+#import "DdbShared.h"
 #import "DdbTitleFormattingHelpButton.h"
 #import "ScriptableErrorViewer.h"
 #import "ScriptableTableDataSource.h"
@@ -139,6 +140,7 @@ static NSMutableArray *g_converterControllers;
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.frameAutosaveName = @"converter";
+    DdbOpenWindowCentered (window);
     window.minSize = NSMakeSize (625, 303);
 
     NSView *contentView = window.contentView;
@@ -362,6 +364,7 @@ static NSMutableArray *g_converterControllers;
     progressPanel.hidesOnDeactivate = YES;
     progressPanel.releasedWhenClosed = NO;
     progressPanel.frameAutosaveName = @"converterProgress";
+    DdbOpenWindowCentered (progressPanel);
     progressPanel.minSize = NSMakeSize (397, 104);
 
     NSView *panelContent = progressPanel.contentView;

@@ -6,6 +6,7 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "DdbShared.h"
 #import "EqualizerWindowController.h"
 #import "PropertySheetViewController.h"
 #import "PropertySheetContentView.h"
@@ -116,6 +117,7 @@ extern DB_functions_t *deadbeef;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
     window.frameAutosaveName = @"EqualizerWindow";
+    DdbOpenWindowCentered (window);
     window.delegate = self;
 
     NSView *contentView = window.contentView;

@@ -22,6 +22,7 @@
 */
 
 #import "AppearancePreferencesViewController.h"
+#import "DdbShared.h"
 #import "DspPreferencesViewController.h"
 #import "GuiPreferencesWindowController.h"
 #import "NetworkPreferencesViewController.h"
@@ -73,6 +74,7 @@
     window.identifier = @"Preferences";
     window.title = @"DeaDBeeF Settings";
     window.releasedWhenClosed = NO;
+    DdbOpenWindowCentered (window);
 
     self.soundViewController = [SoundPreferencesViewController new];
     self.playbackViewController = [PlaybackPreferencesViewController new];

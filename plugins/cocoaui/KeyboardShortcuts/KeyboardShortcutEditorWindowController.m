@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "DdbShared.h"
 #import "KeyboardShortcutEditorWindowController.h"
 
 @interface KeyboardShortcutEditorWindowController () <NSWindowDelegate>
@@ -44,6 +45,7 @@
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
     window.delegate = self;
+    DdbOpenWindowCentered (window);
 
     self.window = window;
 }

@@ -99,6 +99,7 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     window.releasedWhenClosed = NO;
     window.tabbingMode = NSWindowTabbingModeDisallowed;
     window.delegate = self;
+    DdbOpenWindowCentered (window);
 
     // Volume scale context menu
     NSMenu *volumeScaleMenu = [[NSMenu alloc] initWithTitle:@""];

@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "DdbShared.h"
 #import "ReplayGainScannerController.h"
 #import "Weakify.h"
 
@@ -121,6 +122,7 @@ static NSMutableArray *g_rgControllers;
     panel.hidesOnDeactivate = YES;
     panel.releasedWhenClosed = NO;
     panel.frameAutosaveName = frameAutosaveName;
+    DdbOpenWindowCentered (panel);
     panel.minSize = NSMakeSize (458, 84);
 
     NSView *contentView = panel.contentView;
@@ -201,6 +203,7 @@ static NSMutableArray *g_rgControllers;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
     window.frameAutosaveName = @"rgScanResults";
+    DdbOpenWindowCentered (window);
 
     NSView *contentView = window.contentView;
     contentView.wantsLayer = YES;

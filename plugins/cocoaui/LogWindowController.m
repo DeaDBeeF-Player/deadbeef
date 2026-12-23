@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "DdbShared.h"
 #import "LogWindowController.h"
 #include <deadbeef/deadbeef.h>
 #import "Weakify.h"
@@ -55,6 +56,7 @@ static const int conf_autoopen_default = 1;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
     window.frameAutosaveName = @"logwindow";
+    DdbOpenWindowCentered (window);
     window.minSize = NSMakeSize (200, 100);
     window.delegate = self;
 

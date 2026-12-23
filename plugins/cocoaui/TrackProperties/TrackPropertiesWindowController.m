@@ -22,6 +22,7 @@
 */
 
 #import "AddNewFieldWindowController.h"
+#import "DdbShared.h"
 #import "EditSingleValueWindowController.h"
 #import "EditMultipleValuesWindowController.h"
 #import "MediaLibraryItem.h"
@@ -159,6 +160,7 @@ extern DB_functions_t *deadbeef;
     window.hidesOnDeactivate = YES;
     window.releasedWhenClosed = NO;
     window.frameAutosaveName = @"trkproperties";
+    DdbOpenWindowCentered (window);
     window.titlebarAppearsTransparent = YES;
 
     NSView *contentView = window.contentView;
