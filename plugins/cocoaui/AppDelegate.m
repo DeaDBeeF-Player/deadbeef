@@ -849,6 +849,18 @@ main_cleanup_and_quit (void);
 #endif
 
 - (void)applicationWillTerminate:(NSNotification *)notification {
+#ifdef _WIN32
+    // When the user logs off, Windows may end the process as soon as this method returns, before main() gets to save
+    // anything. Otherwise main() saves again: only the playlists which changed since, and the configuration.
+    deadbeef->pl_save_all ();
+    deadbeef->conf_save ();
+    if (!CoverManager.shared.isTerminating) {
+        // The user can't be asked about the background jobs at a logoff: the application ends without its consent, and
+        // main() waits for the end of the player's main loop
+        CoverManager.shared.isTerminating = YES;
+        deadbeef->sendmessage (DB_EV_TERMINATE, 0, 0, 0);
+    }
+#endif
     @autoreleasepool {
         [DdbUndoBufferRetainer cleanupShared];
         [ConverterWindowController cleanup];
@@ -883,6 +895,10 @@ main_cleanup_and_quit (void);
 #endif
     // On Linux and Windows the application run loop returns after the DB_EV_TERMINATE sequence (same as in gtkui),
     // and the core calls main_cleanup_and_quit from main().
+#ifdef _WIN32
+    // What the windows changed in the configuration when they were closed
+    deadbeef->conf_save ();
+#endif
 }
 
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {

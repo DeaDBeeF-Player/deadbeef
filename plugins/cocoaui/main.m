@@ -86,9 +86,16 @@ int cocoaui_stop(void) {
         return 0;
     }
 #endif
+#ifdef _WIN32
+    // Not waited for: at a logoff the run loop may end by itself at this moment, and then the block never runs
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [NSApp replyToApplicationShouldTerminate:YES];
+    });
+#else
     dispatch_sync(dispatch_get_main_queue(), ^{
         [NSApp replyToApplicationShouldTerminate:YES];
     });
+#endif
     return 0;
 }
 
