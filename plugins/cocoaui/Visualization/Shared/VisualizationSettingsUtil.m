@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "DesignModeState.h"
 #import "VisualizationSettingsUtil.h"
 #include <deadbeef/deadbeef.h>
 
@@ -51,7 +52,8 @@ extern DB_functions_t *deadbeef;
 - (void)setColor:(NSColor *)color forKey:(NSString *)key {
     deadbeef->conf_set_str (key.UTF8String, [self stringForColor:color].UTF8String);
 
-    deadbeef->sendmessage(DB_EV_CONFIGCHANGED, 0, 0, 0);
+    // Color wells send every step of a drag
+    [DesignModeState.sharedInstance configIsChangingLive];
 }
 
 - (NSColor *)colorForKey:(NSString *)key {

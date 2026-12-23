@@ -187,7 +187,21 @@ static DesignModeState *_sharedInstance;
         [self endCoalescingUndo];
         return;
     }
+    [self startLiveChangeTimer];
+}
 
+- (void)configIsChangingLive {
+    [self.rootWidget message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0];
+    if (self.liveChangeTimer != nil) {
+        self.liveChangeHadStep = YES;
+        return;
+    }
+    [self beginCoalescingUndo];
+    [self startLiveChangeTimer];
+}
+
+/// Calls endLiveChange, when the drag is over
+- (void)startLiveChangeTimer {
     // The color panel doesn't tell when a drag ends: it's over when the mouse button is up, and nothing has changed for
     // a moment (which also merges the repeats of a key).
     self.liveChangeHadStep = YES;

@@ -22,6 +22,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithDeps:(id<DesignModeDepsProtocol>)deps NS_DESIGNATED_INITIALIZER;
 - (void)load;
 
+/// Same as @c layoutIsChangingLive, for a config value which is not a part of the layout and has been set already: sends
+/// @c DB_EV_CONFIGCHANGED to the widgets only, and at the end of the drag saves the config and sends it to everyone.
+- (void)configIsChangingLive;
+
 @end
 
 NS_ASSUME_NONNULL_END
