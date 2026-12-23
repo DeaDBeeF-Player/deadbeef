@@ -750,7 +750,7 @@ static char sb_text[512];
     if (_id == DB_EV_PLAYBACK_STATE_DID_CHANGE) {
         [self performSelectorOnMainThread:@selector(ensureRefresh) withObject:nil waitUntilDone:NO];
     }
-    else if (_id == DB_EV_PLAYLISTCHANGED) {
+    else if (_id == DB_EV_PLAYLISTCHANGED || _id == DB_EV_PLAYLISTSWITCHED) {
         [self performSelectorOnMainThread:@selector(updateSonginfo) withObject:nil waitUntilDone:NO];
     }
 }
