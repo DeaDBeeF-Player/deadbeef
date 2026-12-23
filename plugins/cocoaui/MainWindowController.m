@@ -169,6 +169,8 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     statusBar.usesSingleLineMode = YES;
     statusBar.allowsEditingTextAttributes = NO;
     [statusBar setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+    // A long text must neither widen the window nor keep it from getting narrower
+    [statusBar setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSView *contentView = window.contentView;
     contentView.wantsLayer = YES;
