@@ -69,6 +69,8 @@ _("Cache refresh (hrs)");
 _("Simplified cache file names");
 // xgettext:no-c-format
 _("Image size");
+// xgettext:no-c-format
+_("Enable logging");
 // plugins/cdda/cdda.c
 // xgettext:no-c-format
 _("CD drive to load");
@@ -236,6 +238,8 @@ _("Crop Selected");
 // xgettext:no-c-format
 _("Remove Track(s) from Playlist");
 // xgettext:no-c-format
+_("Relocate");
+// xgettext:no-c-format
 _("Save Playlist");
 // xgettext:no-c-format
 _("Load Playlist");
@@ -308,8 +312,6 @@ _("Prefer Album Artist over Artist field");
 _("Send MusicBrainz ID");
 // xgettext:no-c-format
 _("Submit tracks shorter than 30 seconds (not recommended)");
-// xgettext:no-c-format
-_("Enable logging");
 // plugins/lyrics/lyrics.c
 // xgettext:no-c-format
 _("Search in metadata fields (; separated)");
@@ -339,6 +341,9 @@ _("Show album art");
 _("Album art size (px)");
 // xgettext:no-c-format
 _("Don't reuse notifications (KDE quirk)");
+// plugins/nullout/nullout.c
+// xgettext:no-c-format
+_("Realtime pace");
 // plugins/oss/oss.c
 // xgettext:no-c-format
 _("Device file");
@@ -351,7 +356,7 @@ _("Highlight current playlist");
 _("Play on double-click");
 // plugins/portaudio/portaudio.c
 // xgettext:no-c-format
-_("Buffer size (-1 to use optimal value chosen by portaudio)");
+_("Buffer size (0 = auto, -1 = portaudio default)");
 // xgettext:no-c-format
 _("Device name encoding");
 // xgettext:no-c-format
@@ -397,6 +402,12 @@ _("Mono synth");
 _("Clock speed");
 // xgettext:no-c-format
 _("Auto");
+// xgettext:no-c-format
+_("Emulation engine");
+// xgettext:no-c-format
+_("reSIDfp (accurate)");
+// xgettext:no-c-format
+_("SIDLite (faster)");
 // plugins/supereq/supereq.c
 // xgettext:no-c-format
 _("Preamp");

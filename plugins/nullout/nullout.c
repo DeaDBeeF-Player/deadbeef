@@ -22,6 +22,7 @@
 */
 
 #include <stdint.h>
+#include <sys/time.h>
 #include <unistd.h>
 #ifdef __linux__
 #include <sys/prctl.h>
@@ -40,7 +41,12 @@ static intptr_t null_tid;
 static int null_terminate;
 static int state;
 
-static void
+#define CONFSTR_NULLOUT_REALTIME "nullout.realtime"
+
+// Take the audio at the speed at which a sound device would play it, instead of as fast as possible.
+static int realtime;
+
+static int
 pnull_callback (char *stream, int len);
 
 static void
@@ -132,37 +138,95 @@ pnull_unpause (void) {
     return 0;
 }
 
+static double
+pnull_get_time (void) {
+    struct timeval tv;
+    gettimeofday (&tv, NULL);
+    return tv.tv_sec + tv.tv_usec / 1000000.0;
+}
+
+// 20 ms of audio in whole frames. After the end of the last track the core stops the output at the 20th read, and may have
+// 300 ms of audio left then: with shorter reads the end would be missing.
+static int
+pnull_get_realtime_read_size (int max_size) {
+    int frame_size = plugin.fmt.channels * (plugin.fmt.bps / 8);
+    if (frame_size <= 0) {
+        return 1024;
+    }
+    int size = plugin.fmt.samplerate / 50 * frame_size;
+    if (size > max_size) {
+        size = max_size - max_size % frame_size;
+    }
+    return size > frame_size ? size : frame_size;
+}
+
+// Waits until a device would have played the given number of bytes.
+// end_time: when the audio before them has been played, 0 if there was none.
+// Returns the time when they have been played. The next call goes on from there and not from the current time, so that
+// the inaccuracy of the sleeps doesn't add up.
+static double
+pnull_wait_until_played (double end_time, int bytes) {
+    // The format may have changed during the read, there was no data then.
+    int bytes_per_second = plugin.fmt.samplerate * plugin.fmt.channels * (plugin.fmt.bps / 8);
+    if (bytes_per_second <= 0) {
+        usleep (10000);
+        return 0;
+    }
+    double duration = bytes / (double)bytes_per_second;
+    double now = pnull_get_time ();
+    end_time += duration;
+    // Start anew after a pause, when the computer was asleep, and when the clock was set.
+    if (end_time < now - 0.5 || end_time > now + duration + 0.5) {
+        end_time = now + duration;
+    }
+    if (end_time > now) {
+        usleep ((useconds_t)((end_time - now) * 1000000));
+    }
+    return end_time;
+}
+
 static void
 pnull_thread (void *context) {
 #ifdef __linux__
     prctl (PR_SET_NAME, "deadbeef-null", 0, 0, 0, 0);
 #endif
+    double end_time = 0;
     for (;;) {
         if (null_terminate) {
             break;
         }
         if (state != DDB_PLAYBACK_STATE_PLAYING) {
+            end_time = 0;
             usleep (10000);
             continue;
         }
-        
-        char buf[4096];
-        pnull_callback (buf, 1024);
-        usleep(1);
+
+        static char buf[0x20000];
+        if (realtime) {
+            int bytes = pnull_callback (buf, pnull_get_realtime_read_size (sizeof (buf)));
+            end_time = pnull_wait_until_played (end_time, bytes);
+        }
+        else {
+            pnull_callback (buf, 1024);
+            end_time = 0;
+            usleep (1);
+        }
     }
 }
 
-static void
+// Returns the number of bytes which a device would play: silence if there is no data.
+static int
 pnull_callback (char *stream, int len) {
     if (!deadbeef->streamer_ok_to_read (len)) {
         memset (stream, 0, len);
-        return;
+        return len;
     }
     int bytesread = deadbeef->streamer_read (stream, len);
 
     if (bytesread < len) {
         memset (stream + bytesread, 0, len-bytesread);
     }
+    return bytesread > 0 ? bytesread : len;
 }
 
 ddb_playback_state_t
@@ -170,8 +234,24 @@ pnull_get_state (void) {
     return state;
 }
 
+static void
+pnull_configchanged (void) {
+    realtime = deadbeef->conf_get_int (CONFSTR_NULLOUT_REALTIME, 0);
+}
+
+static int
+pnull_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
+    switch (id) {
+    case DB_EV_CONFIGCHANGED:
+        pnull_configchanged ();
+        break;
+    }
+    return 0;
+}
+
 int
 null_start (void) {
+    pnull_configchanged ();
     return 0;
 }
 
@@ -185,6 +265,9 @@ nullout_load (DB_functions_t *api) {
     deadbeef = api;
     return DB_PLUGIN (&plugin);
 }
+
+static const char settings_dlg[] =
+    "property \"Realtime pace\" checkbox " CONFSTR_NULLOUT_REALTIME " 0;\n";
 
 // define plugin interface
 static DB_output_t plugin = {
@@ -220,6 +303,8 @@ static DB_output_t plugin = {
     .plugin.website = "http://deadbeef.sf.net",
     .plugin.start = null_start,
     .plugin.stop = null_stop,
+    .plugin.configdialog = settings_dlg,
+    .plugin.message = pnull_message,
     .init = pnull_init,
     .free = pnull_free,
     .setformat = pnull_setformat,

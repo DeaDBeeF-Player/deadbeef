@@ -36,6 +36,7 @@
 #include "playmodes.h"
 #include <gtest/gtest.h>
 #include <atomic>
+#include <chrono>
 #include <mutex>
 #include <thread>
 #include <unistd.h>
@@ -43,6 +44,7 @@
 
 extern "C" DB_plugin_t * fakein_load (DB_functions_t *api);
 extern "C" DB_plugin_t * fakeout_load (DB_functions_t *api);
+extern "C" DB_plugin_t * nullout_load (DB_functions_t *api);
 
 
 
@@ -647,5 +649,62 @@ TEST_F(StreamerTests, test_SwitchAlbumsWhilePlaying_OutputStopWaitsForItsThread_
     streamer_set_repeat (DDB_REPEAT_OFF);
     plt_set_curr (NULL);
     plt_unref (plt);
+}
+
+// Plays one track of fakein (5 seconds) with the null output, and pauses it for a moment.
+// Returns how long it was playing, without the pause.
+static double
+play_track_with_nullout (int realtime) {
+    const double pause_duration = 0.7;
+
+    DB_output_t *nullout = (DB_output_t *)nullout_load (plug_get_api ());
+    conf_set_int ("nullout.realtime", realtime);
+    nullout->plugin.message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    DB_output_t *prev_output = plug_get_output_plugin ();
+    streamer_set_output (nullout);
+
+    playlist_t *plt = plt_alloc ("testplt");
+    deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, "/sine.fake", NULL, NULL, NULL);
+    plt_set_curr (plt);
+    streamer_set_repeat (DDB_REPEAT_OFF);
+
+    auto start = std::chrono::steady_clock::now ();
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+
+    double paused = 0;
+    if (realtime) {
+        usleep (1000000);
+        auto pause_start = std::chrono::steady_clock::now ();
+        nullout->pause ();
+        usleep ((useconds_t)(pause_duration * 1000000));
+        nullout->unpause ();
+        paused = std::chrono::duration<double> (std::chrono::steady_clock::now () - pause_start).count ();
+    }
+    for (int ms = 0; ms < 15000 && nullout->state () != DDB_PLAYBACK_STATE_STOPPED; ms++) {
+        usleep (1000);
+    }
+    std::chrono::duration<double> elapsed = std::chrono::steady_clock::now () - start;
+    EXPECT_EQ (nullout->state (), DDB_PLAYBACK_STATE_STOPPED);
+
+    streamer_set_output (prev_output);
+    conf_set_int ("nullout.realtime", 0);
+    nullout->plugin.message (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    plt_set_curr (NULL);
+    plt_unref (plt);
+    return elapsed.count () - paused;
+}
+
+TEST_F(StreamerTests, test_NullOutput_RealtimePaceOn_TrackTakesItsDuration) {
+    fakein_set_sleep (0);
+    double duration = play_track_with_nullout (1);
+    EXPECT_GT (duration, 4.9);
+    EXPECT_LT (duration, 5.8);
+}
+
+TEST_F(StreamerTests, test_NullOutput_RealtimePaceOff_TrackIsReadAsFastAsPossible) {
+    fakein_set_sleep (0);
+    double duration = play_track_with_nullout (0);
+    EXPECT_LT (duration, 3);
 }
 
