@@ -46,8 +46,8 @@ static int alsa_terminate;
 
 static int _setformat_requested;
 static ddb_waveformat_t requested_fmt;
-// The device could not be opened with requested_fmt. The core sends a format only once, and only from within
-// streamer_read, so the next play has to read without a device to get the format of its track.
+// The device could not be opened with requested_fmt, or this was not tried yet. The core sends a format only once, and
+// only from within streamer_read, so the next play has to read without a device to get the format of its track.
 static int format_failed;
 static ddb_playback_state_t state;
 
@@ -387,6 +387,13 @@ static int
 palsa_open (void) {
     int err;
 
+    if (_setformat_requested) {
+        // The device is opened with this format right away. If that fails it counts as a format which has failed before:
+        // it was sent for a track which was stopped before the thread got to it, and the next track may have another one.
+        _setformat_requested = 0;
+        format_failed = 1;
+    }
+
     // get and cache conf variables
     conf_alsa_resample = deadbeef->conf_get_int ("alsa.resample", 1);
     deadbeef->conf_get_str ("alsa_soundcard", "default", conf_alsa_soundcard, sizeof (conf_alsa_soundcard));
@@ -661,9 +668,9 @@ _play_locked (void) {
     int err = 0;
     session++;
     if (!_is_running_locked ()) {
-        int failed_before = format_failed;
         err = palsa_init ();
         if (err < 0) {
+            int failed_before = format_failed;
             format_failed = 1;
             if (!failed_before) {
                 return err;

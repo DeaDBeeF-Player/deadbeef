@@ -616,6 +616,55 @@ test_restart (void) {
     CHECK (readers == 0, "the thread still reads after free");
 }
 
+/* Plays a track whose format is refused, and stops as soon as the streamer has sent that format: the thread is still
+   inside streamer_read, and has not tried to open the device with it. */
+static void
+stop_before_format_is_tried (int rate) {
+    rejected_rate = rate;
+    track_rate = rate;
+    read_us = 50000;
+    plugin.play ();
+    CHECK (WAIT_FOR (sent_rate == rate), "%d Hz was not sent", rate);
+    plugin.stop ();
+    read_us = 0;
+    CHECK (plugin.state () == DDB_PLAYBACK_STATE_STOPPED && opened_rate == 0, "not stopped");
+}
+
+/* A track with another format, after a stop which came before the refused format was tried. */
+static void
+test_early (void) {
+    /* the device took the format before */
+    track_rate = 44100;
+    plugin.play ();
+    check_playing ("first track", 44100);
+    plugin.stop ();
+    stop_before_format_is_tried (96000);
+    track_rate = 44100;
+    plugin.play ();
+    check_playing ("after a format which was not tried", 44100);
+    CHECK_FAILURES (0);
+
+    /* it refused that one too */
+    rejected_rate = 96000;
+    track_rate = 96000;
+    check_failed ("refused format");
+    CHECK_FAILURES (1);
+    plugin.stop ();
+    stop_before_format_is_tried (88200);
+    track_rate = 44100;
+    plugin.play ();
+    check_playing ("after a second format which was not tried", 44100);
+    CHECK_FAILURES (1);
+    plugin.stop ();
+
+    /* the same track again: it is tried, and fails once */
+    stop_before_format_is_tried (96000);
+    plugin.play ();
+    check_failed ("the same track after a format which was not tried");
+    CHECK_FAILURES (2);
+    plugin.stop ();
+}
+
 static void
 test_join (void) {
     track_rate = 44100;
@@ -782,6 +831,9 @@ main (int argc, char **argv) {
     }
     else if (!strcmp (name, "restart")) {
         test_restart ();
+    }
+    else if (!strcmp (name, "early")) {
+        test_early ();
     }
     else if (!strcmp (name, "join")) {
         test_join ();
