@@ -8,6 +8,7 @@
 
 #import "DesignModeState.h"
 #import "DesignModeDeps.h"
+#import <AppKit/AppKit.h>
 #include <deadbeef/deadbeef.h>
 
 extern DB_functions_t *deadbeef;
@@ -22,9 +23,12 @@ static DesignModeState *_sharedInstance;
 @property (nonatomic,copy) NSDictionary *previousLayout;
 @property (nonatomic) NSInteger coalescingUndoDepth;
 @property (nonatomic) BOOL coalescedUndoRegistered;
+@property (nonatomic,nullable) NSTimer *liveChangeTimer; // waits for the end of the drag
+@property (nonatomic) BOOL liveChangeHadStep; // since the timer fired last
 
 - (BOOL)restoreLayoutDictionary:(NSDictionary *)layout actionName:(NSString *)actionName;
 - (void)layoutDidChange:(nullable NSString *)actionName registerUndo:(BOOL)registerUndo;
+- (void)endLiveChange;
 
 @end
 
@@ -39,6 +43,7 @@ static DesignModeState *_sharedInstance;
 }
 
 + (void)freeSharedInstance {
+    [_sharedInstance endLiveChange];
     _sharedInstance = nil;
 }
 
@@ -157,10 +162,69 @@ static DesignModeState *_sharedInstance;
     if (self.isLoading) {
         return;
     }
+    [self endLiveChange];
+    if ([self updateLayout:actionName registerUndo:registerUndo]) {
+        deadbeef->conf_save ();
+        deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    }
+}
+
+- (void)layoutIsChangingLive {
+    if (self.isLoading) {
+        return;
+    }
+    // The first step registers the undo operation, which holds the layout from before the drag.
+    BOOL isFirstStep = self.liveChangeTimer == nil;
+    if (isFirstStep) {
+        [self beginCoalescingUndo];
+    }
+    BOOL changed = [self updateLayout:nil registerUndo:YES];
+    if (!isFirstStep) {
+        self.liveChangeHadStep |= changed;
+        return;
+    }
+    if (!changed) {
+        [self endCoalescingUndo];
+        return;
+    }
+
+    // The color panel doesn't tell when a drag ends: it's over when the mouse button is up, and nothing has changed for
+    // a moment (which also merges the repeats of a key).
+    self.liveChangeHadStep = YES;
+    __weak DesignModeState *weakSelf = self;
+    self.liveChangeTimer = [NSTimer timerWithTimeInterval:0.1 repeats:YES block:^(NSTimer * _Nonnull timer) {
+        DesignModeState *state = weakSelf;
+        if (state == nil) {
+            [timer invalidate];
+            return;
+        }
+        if (state.liveChangeHadStep || (NSEvent.pressedMouseButtons & 1)) {
+            state.liveChangeHadStep = NO;
+            return;
+        }
+        [state endLiveChange];
+    }];
+    [NSRunLoop.mainRunLoop addTimer:self.liveChangeTimer forMode:NSRunLoopCommonModes];
+}
+
+- (void)endLiveChange {
+    if (self.liveChangeTimer == nil) {
+        return;
+    }
+    [self.liveChangeTimer invalidate];
+    self.liveChangeTimer = nil;
+    [self endCoalescingUndo];
+    deadbeef->conf_save ();
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+
+/// Puts the current layout into the config, but doesn't save the config, and doesn't send DB_EV_CONFIGCHANGED, for which
+/// the core saves it too. Returns NO if the layout is the same as before.
+- (BOOL)updateLayout:(NSString *)actionName registerUndo:(BOOL)registerUndo {
     NSDictionary *dict = [self.deps.serializer saveWidgetToDictionary:self.rootWidget.childWidgets.firstObject];
 
     if ([dict isEqual:self.previousLayout]) {
-        return;
+        return NO;
     }
 
     NSDictionary *oldLayout = self.previousLayout;
@@ -174,8 +238,7 @@ static DesignModeState *_sharedInstance;
     NSString *json = [[NSString alloc] initWithData:dt encoding:NSUTF8StringEncoding];
 
     deadbeef->conf_set_str ("cocoaui.layout", json.UTF8String);
-    deadbeef->conf_save ();
-    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+    return YES;
 }
 
 - (NSDictionary *)currentLayoutDictionary {

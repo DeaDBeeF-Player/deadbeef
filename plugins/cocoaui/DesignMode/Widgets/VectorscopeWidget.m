@@ -25,6 +25,7 @@
 #import "VectorscopeVisualizationViewController.h"
 #import "VectorscopeWidget.h"
 #import "VisualizationSettingsUtil.h"
+#include <deadbeef/deadbeef.h>
 
 static void *kSettingsContext = &kSettingsContext;
 
@@ -100,7 +101,13 @@ static NSString * const kModeNames[] = {
     if (context == kSettingsContext) {
         // update the visualization view and save settings
         [self.visualizationViewController updateVectorscopeSettings:self.settings];
-        [self.deps.state layoutDidChange];
+        if ([keyPath isEqualToString:@"customTraceColor"] || [keyPath isEqualToString:@"customBackgroundColor"]) {
+            [self.visualizationViewController message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0]; // redraw
+            [self.deps.state layoutIsChangingLive];
+        }
+        else {
+            [self.deps.state layoutDidChange];
+        }
     }
     else {
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];

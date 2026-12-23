@@ -10,6 +10,7 @@
 #import "SpectrumAnalyzerVisualizationViewController.h"
 #import "SpectrumAnalyzerSettings.h"
 #import "VisualizationSettingsUtil.h"
+#include <deadbeef/deadbeef.h>
 
 static void *kModeContext = &kModeContext;
 static void *kDistanceBetweenBarsContext = &kDistanceBetweenBarsContext;
@@ -107,13 +108,16 @@ static void *kCustomBackgroundColor = &kCustomBackgroundColor;
         [self.deps.state layoutDidChange];
     } else if (context == kCustomPeakColor) {
         [self.visualizationViewController updateAnalyzerSettings:self.settings];
-        [self.deps.state layoutDidChange];
+        [self.visualizationViewController message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0]; // redraw
+        [self.deps.state layoutIsChangingLive];
     } else if (context == kCustomBarColor) {
         [self.visualizationViewController updateAnalyzerSettings:self.settings];
-        [self.deps.state layoutDidChange];
+        [self.visualizationViewController message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0]; // redraw
+        [self.deps.state layoutIsChangingLive];
     } else if (context == kCustomBackgroundColor) {
         [self.visualizationViewController updateAnalyzerSettings:self.settings];
-        [self.deps.state layoutDidChange];
+        [self.visualizationViewController message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0]; // redraw
+        [self.deps.state layoutIsChangingLive];
     } else {
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
     }

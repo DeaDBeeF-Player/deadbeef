@@ -67,6 +67,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// Same as @c layoutDidChange, but the change is not undoable (e.g. selecting a tab).
 - (void)layoutDidChangeWithoutUndo;
 
+/// Same as @c layoutDidChange, for a value which changes with every step of a drag and has no "drag ended" message, such as
+/// a color picked in the color panel: the whole drag is a single undo operation, and the config is saved once, at its end.
+/// @c DB_EV_CONFIGCHANGED is sent only then too, so the caller has to redraw its views with every step.
+- (void)layoutIsChangingLive;
+
 /// Group all layout changes between these calls (e.g. dragging a divider) into a single undo operation.
 - (void)beginCoalescingUndo;
 - (void)endCoalescingUndo;

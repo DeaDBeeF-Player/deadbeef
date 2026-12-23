@@ -10,6 +10,7 @@
 #import "ScopeSettings.h"
 #import "ScopeWidget.h"
 #import "VisualizationSettingsUtil.h"
+#include <deadbeef/deadbeef.h>
 
 static void *kRenderModeContext = &kRenderModeContext;
 static void *kScaleModeContext = &kScaleModeContext;
@@ -90,13 +91,15 @@ static void *kCustomBackgroundColorContext = &kCustomBackgroundColorContext;
         [self.deps.state layoutDidChange];
     } else if (context == kCustomColorContext) {
         [self.visualizationViewController updateScopeSettings:self.settings];
-        [self.deps.state layoutDidChange];
+        [self.visualizationViewController message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0]; // redraw
+        [self.deps.state layoutIsChangingLive];
     } else if (context == kUseCustomBackgroundColorContext) {
         [self.visualizationViewController updateScopeSettings:self.settings];
         [self.deps.state layoutDidChange];
     } else if (context == kCustomBackgroundColorContext) {
         [self.visualizationViewController updateScopeSettings:self.settings];
-        [self.deps.state layoutDidChange];
+        [self.visualizationViewController message:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0]; // redraw
+        [self.deps.state layoutIsChangingLive];
     } else {
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
     }
