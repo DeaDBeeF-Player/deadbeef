@@ -24,25 +24,55 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 
 @property (nonatomic,weak) id<DesignModeStateProtocol> state;
 @property (nonatomic,readonly) BOOL isHandlingMouse; // the panes are resized by the user, and not by the layout
+@property (nonatomic) BOOL isDragging; // the divider was moved, and the mouse button is not released yet
+
+/// Must be called before the layout is changed by a drag of the divider
+- (void)dividerWillChangeLayout;
 
 @end
 
 @implementation DesignModeSplitView
 
 - (void)mouseDown:(NSEvent *)event {
-    // The divider is dragged inside of the super's mouseDown, which returns on mouse up.
-    [self.state beginCoalescingUndo];
+    [self endDrag]; // the release of the previous drag may have been lost
+    // On macOS, the divider is dragged inside of the super's mouseDown, which returns on mouse up.
     _isHandlingMouse = YES;
     [super mouseDown:event];
     _isHandlingMouse = NO;
-    [self.state endCoalescingUndo];
+    [self endDrag];
 }
 
-// Outside of macOS, the divider is dragged here
+// Outside of macOS, mouseDown returns at once, and the divider is dragged here
 - (void)mouseDragged:(NSEvent *)event {
     _isHandlingMouse = YES;
     [super mouseDragged:event];
     _isHandlingMouse = NO;
+}
+
+- (void)mouseUp:(NSEvent *)event {
+    [super mouseUp:event];
+    [self endDrag];
+}
+
+- (void)viewWillMoveToWindow:(NSWindow *)newWindow {
+    [super viewWillMoveToWindow:newWindow];
+    if (newWindow == nil) {
+        [self endDrag]; // removed in the middle of a drag
+    }
+}
+
+- (void)dividerWillChangeLayout {
+    if (!self.isDragging) {
+        self.isDragging = YES;
+        [self.state beginCoalescingUndo];
+    }
+}
+
+- (void)endDrag {
+    if (self.isDragging) {
+        self.isDragging = NO;
+        [self.state endCoalescingUndo];
+    }
 }
 
 @end
@@ -437,6 +467,7 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
         return;
     }
     [self updateNormalizedDividerPosition];
+    [self.splitView dividerWillChangeLayout];
     [self.deps.state layoutDidChangeWithActionName:_(@"Move Splitter")];
 }
 

@@ -38,10 +38,13 @@ static const NSSize kLarge = {800, 500};
 - (void)holdFirstAction:(NSMenuItem *)sender;
 @end
 
-/// The dependencies of the widgets; counts the changes of the layout.
+/// The dependencies of the widgets; counts the changes of the layout, and the undo steps which they are.
 @interface SplitterTestDeps : NSObject <DesignModeDepsProtocol,DesignModeStateProtocol,WidgetFactoryProtocol>
 @property (nonatomic) BOOL enabled;
 @property (nonatomic) NSInteger layoutChangeCount;
+@property (nonatomic) NSInteger undoStepCount;
+@property (nonatomic) NSInteger coalescingUndoDepth;
+@property (nonatomic) BOOL isCoalescedStepCounted;
 @end
 
 @implementation SplitterTestDeps
@@ -91,6 +94,10 @@ static const NSSize kLarge = {800, 500};
 
 - (void)layoutDidChangeWithActionName:(NSString *)actionName {
     self.layoutChangeCount++;
+    if (self.coalescingUndoDepth == 0 || !self.isCoalescedStepCounted) {
+        self.undoStepCount++;
+    }
+    self.isCoalescedStepCounted = self.coalescingUndoDepth > 0;
 }
 
 - (void)layoutDidChangeWithoutUndo {
@@ -102,9 +109,13 @@ static const NSSize kLarge = {800, 500};
 }
 
 - (void)beginCoalescingUndo {
+    if (self.coalescingUndoDepth++ == 0) {
+        self.isCoalescedStepCounted = NO;
+    }
 }
 
 - (void)endCoalescingUndo {
+    self.coalescingUndoDepth--;
 }
 
 - (NSDictionary *)currentLayoutDictionary {
@@ -195,7 +206,9 @@ static const NSSize kLarge = {800, 500};
                                 clickCount:1
                                   pressure:1];
     };
+    NSPoint middle = NSMakePoint((start.x + end.x) / 2, (start.y + end.y) / 2);
     // The split view takes the rest of the drag out of the event queue
+    [NSApp postEvent:event(NSEventTypeLeftMouseDragged, middle) atStart:NO];
     [NSApp postEvent:event(NSEventTypeLeftMouseDragged, end) atStart:NO];
     [NSApp postEvent:event(NSEventTypeLeftMouseUp, end) atStart:NO];
     [splitView mouseDown:event(NSEventTypeLeftMouseDown, start)];
@@ -291,6 +304,22 @@ static const NSSize kLarge = {800, 500};
     [self resizeTo:kLarge];
 
     XCTAssertEqualWithAccuracy([self sizeOfPane:0 ofSplitter:splitter], 300, 1);
+}
+
+- (void)test_draggingDivider_isOneUndoStep {
+    HSplitterWidget *splitter = [self splitterOfClass:HSplitterWidget.class mode:kHoldFirst position:200];
+    [self openWindowWithSplitter:splitter size:NSMakeSize(500, 300)];
+
+    [self dragDividerOfSplitter:splitter by:-50];
+    XCTAssertEqual(self.deps.layoutChangeCount, 2);
+    XCTAssertEqual(self.deps.undoStepCount, 1);
+    XCTAssertEqual(self.deps.coalescingUndoDepth, 0);
+
+    [self dragDividerOfSplitter:splitter by:80];
+    XCTAssertEqual(self.deps.undoStepCount, 2);
+    [self dragDividerOfSplitter:splitter by:0];
+    XCTAssertEqual(self.deps.undoStepCount, 2);
+    XCTAssertEqual(self.deps.coalescingUndoDepth, 0);
 }
 
 - (void)test_choosingTheSameModeInSmallWindow_keepsSavedPosition {
