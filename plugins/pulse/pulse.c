@@ -33,6 +33,7 @@
 #endif
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <deadbeef/deadbeef.h>
 
@@ -48,7 +49,8 @@ DB_functions_t * deadbeef;
 #define PULSE_DEFAULT_BUFFERSIZE 4096
 
 // Lock order: the core calls play, stop, pause and setformat, sometimes with the lock of the streamer held, and they
-// take this mutex. So the streamer (streamer_read, streamer_ok_to_read) must never be called with this mutex locked.
+// take this mutex. So the streamer (streamer_read, streamer_get_playpos, ...) must never be called with this mutex
+// locked.
 static uintptr_t mutex;
 // The number of commands (play, stop, ...) which wait for the mutex. The thread keeps the mutex while it writes, that is
 // nearly all the time, and would lock it again before a waiting command gets it. Atomic.
@@ -83,7 +85,118 @@ static ddb_playback_state_t state = DDB_PLAYBACK_STATE_STOPPED;
 
 static int buffer_size;
 
+// The audio which the stream has got but may not have played yet, followed by the audio which was read but not written
+// yet. A pause drops the buffer of the stream, whose length the server decides: after the pause it is written again from
+// here.
+static char *pending;
+static size_t pending_allocated;
+static size_t pending_size;
+static size_t pending_written;
+static ddb_waveformat_t pending_fmt;
+// The position of the streamer after the last read. Another position after a pause means that there was a seek.
+static float pending_playpos;
+
+// When the last track has been read to its end the core only waits for a number of reads without data, and then stops
+// the output. The audio which is still in the stream has to be played before these reads.
+typedef enum {
+    END_NONE,      // a track is playing
+    END_REACHED,   // the core has no track any more, but may still have some audio
+    END_PLAYING,   // everything was read, the stream plays the rest
+    END_PLAYED,
+} end_state_t;
+
+// The core allows 20 reads after the end, and has up to 2 seconds of audio then. Read it in blocks of this length.
+#define END_READ_MS 200
+
 static void pulse_thread(void *context);
+
+static void
+_pending_clear_locked (void) {
+    pending_size = 0;
+    pending_written = 0;
+}
+
+// The number of bytes which the stream has got and which were not heard yet.
+static size_t
+_get_latency_bytes_locked (void) {
+    if (!s) {
+        return 0;
+    }
+    pa_usec_t latency = pa_simple_get_latency (s, NULL);
+    if (latency == (pa_usec_t)-1) {
+        return 0;
+    }
+    return pa_usec_to_bytes (latency, &ss);
+}
+
+// Forgets the audio which was heard.
+static void
+_pending_trim_locked (void) {
+    size_t unheard = _get_latency_bytes_locked ();
+    if (unheard >= pending_written) {
+        return;
+    }
+    size_t heard = pending_written - unheard;
+    pending_size -= heard;
+    pending_written = unheard;
+    memmove (pending, pending + heard, pending_size);
+}
+
+static void
+_pending_append_locked (const char *data, size_t size, float playpos) {
+    if (pending_size + size > pending_allocated) {
+        _pending_trim_locked ();
+        // at least half of the buffer stays free, so that this doesn't happen at each read
+        size_t needed = (pending_size + size) * 2;
+        if (needed > pending_allocated) {
+            char *p = realloc (pending, needed);
+            if (!p) {
+                return;
+            }
+            pending = p;
+            pending_allocated = needed;
+        }
+    }
+    memcpy (pending + pending_size, data, size);
+    pending_size += size;
+    pending_fmt = plugin.fmt;
+    pending_playpos = playpos;
+}
+
+// The number of bytes for one write to the stream: whole frames.
+static size_t
+_get_write_size_locked (void) {
+    size_t frame_size = pa_frame_size (&ss);
+    size_t size = buffer_size - buffer_size % frame_size;
+    return size > 0 ? size : frame_size;
+}
+
+static int
+_pending_write_locked (void) {
+    size_t size = pending_size - pending_written;
+    size_t max_size = _get_write_size_locked ();
+    if (size > max_size) {
+        size = max_size;
+    }
+    const char *data = pending + pending_written;
+    pending_written += size;
+    return s ? pa_simple_write (s, data, size, NULL) : -1;
+}
+
+// Returns the number of written bytes, -1 on error.
+static int
+_silence_write_locked (void) {
+    size_t size = _get_write_size_locked ();
+    char *silence = malloc (size);
+    if (!s || !silence) {
+        free (silence);
+        return -1;
+    }
+    memset (silence, ss.format == PA_SAMPLE_U8 ? 0x80 : 0, size);
+    int res = pa_simple_write (s, silence, size, NULL);
+    free (silence);
+    return res < 0 ? -1 : (int)size;
+}
 
 static int pulse_set_spec(ddb_waveformat_t *fmt)
 {
@@ -99,7 +212,14 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
 
     trace ("format %dbit %s %dch %dHz channelmask=%X\n", plugin.fmt.bps, plugin.fmt.is_float ? "float" : "int", plugin.fmt.channels, plugin.fmt.samplerate, plugin.fmt.channelmask);
 
+    if (memcmp (&pending_fmt, &plugin.fmt, sizeof (ddb_waveformat_t))) {
+        _pending_clear_locked ();
+    }
+
     buffer_size = deadbeef->conf_get_int(CONFSTR_PULSE_BUFFERSIZE, PULSE_DEFAULT_BUFFERSIZE);
+    if (buffer_size <= 0) {
+        buffer_size = PULSE_DEFAULT_BUFFERSIZE;
+    }
 
     ss.channels = plugin.fmt.channels;
     // Try to auto-configure the channel map, see <pulse/channelmap.h> for details
@@ -255,16 +375,22 @@ pulse_setformat (ddb_waveformat_t *fmt)
     return 0;
 }
 
-// Plays what the stream has got, closes it and ends the thread. Call it with the mutex locked, it returns with the mutex
-// unlocked.
-// new_state: stopped or paused.
+// Closes the stream, which drops what it has not played yet, and ends the thread. Call it with the mutex locked, it
+// returns with the mutex unlocked.
+// new_state: stopped, or paused, which keeps the dropped audio for the unpause.
 // max_wait_ms: how long to wait for a thread which is in the streamer, -1: until it gets out.
 static void
 _stop_and_unlock (ddb_playback_state_t new_state, int max_wait_ms) {
     state = new_state;
     session++;
+    if (new_state == DDB_PLAYBACK_STATE_PAUSED) {
+        _pending_trim_locked ();
+        pending_written = 0;
+    }
+    else {
+        _pending_clear_locked ();
+    }
     if (s) {
-        pa_simple_drain (s, NULL);
         pa_simple_free (s);
         s = NULL;
     }
@@ -341,6 +467,7 @@ static int pulse_play(void)
     trace ("pulse_play\n");
     _command_lock ();
     session++;
+    _pending_clear_locked ();
     if (!_is_running_locked ())
     {
         if (_start_locked () < 0)
@@ -379,9 +506,13 @@ static int pulse_pause(void)
 static int pulse_unpause(void)
 {
     trace ("pulse_unpause\n");
+    float playpos = deadbeef->streamer_get_playpos ();
     _command_lock ();
     if (state == DDB_PLAYBACK_STATE_PAUSED)
     {
+        if (playpos != pending_playpos) {
+            _pending_clear_locked ();
+        }
         if (_start_locked () < 0)
         {
             deadbeef->mutex_unlock (mutex);
@@ -418,6 +549,11 @@ static void pulse_thread(void *context)
 
     trace ("pulse thread started \n");
     const int serial = (int)(intptr_t)context;
+    char *buf = NULL;
+    size_t buf_allocated = 0;
+    end_state_t end = END_NONE;
+    unsigned end_session = 0; // end belongs to this session
+    size_t end_silence = 0;   // written after the end of the last track
     for (;;)
     {
         while (__sync_fetch_and_add (&commands_waiting, 0) > 0) {
@@ -462,32 +598,81 @@ static void pulse_thread(void *context)
             _thread_failed_locked ();
             deadbeef->mutex_unlock(mutex);
             playback_failed ();
-            return;
+            break;
         }
 
-        // the mutex is unlocked during the read, see the lock order
-        const int size = buffer_size;
-        char buf[size];
-        unsigned read_session = session;
-        in_streamer = 1;
-        deadbeef->mutex_unlock(mutex);
+        if (pending_written < pending_size) {
+            res = _pending_write_locked ();
+            deadbeef->mutex_unlock (mutex);
+            if (res < 0) {
+                usleep (10000);
+            }
+            continue;
+        }
 
-        int ok_to_read = deadbeef->streamer_ok_to_read (-1);
-        int bytesread = ok_to_read ? deadbeef->streamer_read(buf, size) : 0;
+        if (end_session != session) {
+            end_session = session;
+            end = END_NONE;
+        }
 
-        deadbeef->mutex_lock (mutex);
-        in_streamer = 0;
-        if (session != read_session) {
-            // stopped, or stopped and started again: the data is outdated
+        if (end == END_PLAYING) {
+            // Silence behind the last track, until as much of it was written as is still to be heard. Unlike
+            // pa_simple_drain this keeps the mutex only for a short time, so that a stop doesn't have to wait.
+            int written = _silence_write_locked ();
+            if (written > 0) {
+                end_silence += written;
+            }
+            if (written < 0 || _get_latency_bytes_locked () <= end_silence) {
+                end = END_PLAYED;
+            }
             deadbeef->mutex_unlock (mutex);
             continue;
         }
 
-        int error;
+        // the mutex is unlocked during the read, see the lock order
+        size_t size = buffer_size;
+        if (end != END_NONE) {
+            size_t end_size = pa_usec_to_bytes (END_READ_MS * 1000, &ss);
+            if (size < end_size) {
+                size = end_size;
+            }
+        }
+        unsigned read_session = session;
+        in_streamer = 1;
+        deadbeef->mutex_unlock(mutex);
+
+        if (size > buf_allocated) {
+            free (buf);
+            buf = malloc (size);
+            buf_allocated = buf ? size : 0;
+        }
+
+        int ok_to_read = buf && deadbeef->streamer_ok_to_read (-1);
+        int bytesread = ok_to_read ? deadbeef->streamer_read(buf, (int)size) : 0;
+        float playpos = deadbeef->streamer_get_playpos ();
+        DB_playItem_t *track = deadbeef->streamer_get_playing_track_safe ();
+        if (track) {
+            deadbeef->pl_item_unref (track);
+        }
+
+        deadbeef->mutex_lock (mutex);
+        in_streamer = 0;
+        if (session != read_session) {
+            // Stopped, or stopped and started again: the data is outdated. If it was a pause the data comes next.
+            if (session == read_session + 1 && state == DDB_PLAYBACK_STATE_PAUSED && bytesread > 0 && !format_failed) {
+                _pending_append_locked (buf, bytesread, playpos);
+            }
+            deadbeef->mutex_unlock (mutex);
+            continue;
+        }
+
+        if (!track && ok_to_read && end == END_NONE) {
+            end = END_REACHED;
+        }
 
         if (bytesread > 0) {
             if (s) {
-                res = pa_simple_write(s, buf, bytesread, &error);
+                _pending_append_locked (buf, bytesread, playpos);
             }
             else if (!_setformat_requested) {
                 // Playing without a stream, see format_failed. A track with another format makes streamer_read call
@@ -495,11 +680,15 @@ static void pulse_thread(void *context)
                 _thread_failed_locked ();
                 deadbeef->mutex_unlock(mutex);
                 playback_failed ();
-                return;
+                break;
             }
         }
         else if (!s || !ok_to_read) {
             res = -1;
+        }
+        else if (end == END_REACHED && !_setformat_requested) {
+            end = END_PLAYING;
+            end_silence = 0;
         }
         deadbeef->mutex_unlock(mutex);
 
@@ -509,6 +698,7 @@ static void pulse_thread(void *context)
         }
     }
 
+    free (buf);
     trace ("pulse_thread finished\n");
 }
 
@@ -527,6 +717,9 @@ static int pulse_plugin_start(void)
 static int pulse_plugin_stop(void)
 {
     deadbeef->mutex_free(mutex);
+    free (pending);
+    pending = NULL;
+    pending_allocated = 0;
 
     return 0;
 }

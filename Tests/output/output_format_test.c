@@ -28,9 +28,11 @@
 
     The argument is the name of one test:
         format    the device refuses the format of a track
-        locked    stop and play with the lock of the streamer held, as "next album" of the core does
+        locked    stop and play with the lock of the streamer held, as "next album" of the core did
         restart   stop and play at once, while the thread of the plugin is inside streamer_read
         join      the thread ends as soon as it can, before the stop gets to joining it
+        buffer    PulseAudio only: a stop and a pause drop the buffer of the stream at once, nothing is lost after a
+                  pause, and the last track is played to its end
 
     No sound device or server is needed: ALSA uses its "null" device, and the streams of PulseAudio are simulated. The
     streamer is simulated too: as in the core, it sends a new format once, from within streamer_read and with its lock
@@ -56,6 +58,79 @@ static volatile int device_writes;
 #    include <pulse/simple.h>
 #    include <pulse/error.h>
 
+/* A stream with a buffer, for the test "buffer": it plays in real time, and only starts when the buffer is full or
+   drained, as with PulseAudio. The frames (16 bit stereo) are numbers which count up from 1, and 0 is silence. */
+#    define DEVICE_BUFFER_MS 500
+#    define DEVICE_MAX_FRAMES 192000
+
+static volatile int device_buffered; /* 0: writes take 1 ms and nothing is buffered */
+static pthread_mutex_t device_mutex = PTHREAD_MUTEX_INITIALIZER;
+static uint32_t device_buffer[DEVICE_MAX_FRAMES];
+static uint64_t device_written, device_played; /* frames */
+static int device_running;
+static double device_time; /* the time of device_played */
+static uint32_t last_heard;
+static int heard_frames, heard_errors;
+/* The stream goes on playing between the moment when a pause asks how much was heard and the end of the stream. */
+static volatile int heard_tolerance;
+
+static double
+now_s (void) {
+    struct timespec t;
+    clock_gettime (CLOCK_MONOTONIC, &t);
+    return t.tv_sec + t.tv_nsec / 1e9;
+}
+
+static void
+device_play_locked (void) {
+    double now = now_s ();
+    if (!device_running) {
+        device_time = now;
+        return;
+    }
+    uint64_t due = (now - device_time) * opened_rate;
+    for (uint64_t i = 0; i < due && device_played < device_written; i++) {
+        uint32_t frame = device_buffer[device_played++ % DEVICE_MAX_FRAMES];
+        if (frame) {
+            heard_errors += abs ((int)(frame - last_heard - 1)) > heard_tolerance;
+            heard_frames++;
+            last_heard = frame;
+        }
+    }
+    device_time = device_played == device_written ? now : device_time + (double)due / opened_rate;
+}
+
+static int
+get_heard_frames (void) {
+    pthread_mutex_lock (&device_mutex);
+    if (opened_rate) {
+        device_play_locked ();
+    }
+    int res = heard_frames;
+    pthread_mutex_unlock (&device_mutex);
+    return res;
+}
+
+static void
+device_write (const uint32_t *data, size_t frames) {
+    uint64_t capacity = (uint64_t)opened_rate * DEVICE_BUFFER_MS / 1000;
+    while (frames > 0) {
+        pthread_mutex_lock (&device_mutex);
+        device_play_locked ();
+        while (frames > 0 && device_written - device_played < capacity) {
+            device_buffer[device_written++ % DEVICE_MAX_FRAMES] = *data++;
+            frames--;
+        }
+        if (device_written - device_played >= capacity) {
+            device_running = 1;
+        }
+        pthread_mutex_unlock (&device_mutex);
+        if (frames > 0) {
+            usleep (1000);
+        }
+    }
+}
+
 static pa_simple *
 t_pa_simple_new (const pa_sample_spec *ss, int *error) {
     if ((int)ss->rate == rejected_rate) {
@@ -63,30 +138,77 @@ t_pa_simple_new (const pa_sample_spec *ss, int *error) {
         return NULL;
     }
     opened_rate = ss->rate;
+    device_running = 0;
+    device_written = device_played = 0;
     return (pa_simple *)&opened_rate;
 }
 
 static void
 t_pa_simple_free (void) {
+    pthread_mutex_lock (&device_mutex);
+    device_play_locked ();
     opened_rate = 0;
+    pthread_mutex_unlock (&device_mutex);
 }
 
 static int
-t_pa_simple_write (pa_simple *stream) {
+t_pa_simple_write (pa_simple *stream, const void *data, size_t size) {
     if (stream == NULL) {
         fprintf (stderr, "FAIL: a write without a stream\n");
         exit (1);
     }
     __sync_fetch_and_add (&device_writes, 1);
-    usleep (1000);
+    if (device_buffered) {
+        device_write (data, size / 4);
+    }
+    else {
+        usleep (1000);
+    }
     return 0;
+}
+
+static int
+t_pa_simple_drain (void) {
+    int left = device_buffered;
+    while (left) {
+        pthread_mutex_lock (&device_mutex);
+        device_play_locked ();
+        device_running = 1;
+        left = device_written > device_played;
+        pthread_mutex_unlock (&device_mutex);
+        usleep (1000);
+    }
+    return 0;
+}
+
+static int
+t_pa_simple_flush (void) {
+    pthread_mutex_lock (&device_mutex);
+    device_play_locked ();
+    device_played = device_written;
+    device_running = 0;
+    pthread_mutex_unlock (&device_mutex);
+    return 0;
+}
+
+static pa_usec_t
+t_pa_simple_get_latency (void) {
+    if (!device_buffered) {
+        return 0;
+    }
+    pthread_mutex_lock (&device_mutex);
+    device_play_locked ();
+    pa_usec_t res = (device_written - device_played) * 1000000 / opened_rate;
+    pthread_mutex_unlock (&device_mutex);
+    return res;
 }
 
 #    define pa_simple_new(server, name, dir, dev, stream, ss, map, attr, error) t_pa_simple_new (ss, error)
 #    define pa_simple_free(stream) t_pa_simple_free ()
-#    define pa_simple_write(stream, data, size, error) t_pa_simple_write (stream)
-#    define pa_simple_flush(stream, error) 0
-#    define pa_simple_drain(stream, error) 0
+#    define pa_simple_write(stream, data, size, error) t_pa_simple_write (stream, data, size)
+#    define pa_simple_flush(stream, error) t_pa_simple_flush ()
+#    define pa_simple_drain(stream, error) t_pa_simple_drain ()
+#    define pa_simple_get_latency(stream, error) t_pa_simple_get_latency ()
 #    define plugin_load pulse_load
 #else
 #    include <alsa/asoundlib.h>
@@ -232,6 +354,48 @@ static volatile int read_us;       /* how long a read takes after it has release
 static volatile int readers;       /* threads inside streamer_read */
 static volatile int reads_at_once; /* streamer_read is not made for two threads */
 
+/* A track with an end, for the test "buffer". The playing track is gone at the first read which finds no more input, as
+   in the core, which still has 300 ms of audio then. From there on the core counts the reads, and stops the output after
+   20 of them. */
+static volatile int track_frames; /* 0: the track is endless and silent */
+static volatile int track_pos;
+static volatile int track_gone;
+static volatile int stalled_reads;
+
+static int
+read_track_locked (uint32_t *frames, int count) {
+    if (track_gone || track_frames - track_pos <= track_rate * 3 / 10) {
+        track_gone = 1;
+        stalled_reads++;
+    }
+    int n = 0;
+    while (n < count && track_pos < track_frames) {
+        frames[n++] = ++track_pos;
+    }
+    return n * 4;
+}
+
+static ddb_playItem_t *
+t_get_playing_track (void) {
+    t_mutex_lock (streamer_mutex);
+    static ddb_playItem_t *track = (ddb_playItem_t *)&track_frames;
+    ddb_playItem_t *res = track_gone ? NULL : track;
+    t_mutex_unlock (streamer_mutex);
+    return res;
+}
+
+static void
+t_item_unref (ddb_playItem_t *it) {
+}
+
+static float
+t_get_playpos (void) {
+    t_mutex_lock (streamer_mutex);
+    float res = track_frames ? (float)track_pos / track_rate : 0;
+    t_mutex_unlock (streamer_mutex);
+    return res;
+}
+
 static int
 t_ok_to_read (int len) {
     t_mutex_lock (streamer_mutex);
@@ -262,7 +426,12 @@ t_read (char *bytes, int size) {
             fprintf (stderr, "FAIL: a read with an invalid format\n");
             exit (1);
         }
-        memset (bytes, 0, size);
+        if (track_frames) {
+            res = read_track_locked ((uint32_t *)bytes, size / 4);
+        }
+        else {
+            memset (bytes, 0, size);
+        }
     }
     t_mutex_unlock (streamer_mutex);
     if (read_us) {
@@ -461,6 +630,116 @@ test_join (void) {
     printf ("%d of 20 stops joined a thread which does not exist\n", invalid_joins);
 }
 
+#ifdef TEST_PULSE
+#    define PAUSES 8
+
+static void
+start_track (int rate, int ms) {
+    t_mutex_lock (streamer_mutex);
+    track_rate = rate;
+    track_frames = (int64_t)rate * ms / 1000;
+    track_pos = 0;
+    track_gone = 0;
+    stalled_reads = 0;
+    t_mutex_unlock (streamer_mutex);
+    pthread_mutex_lock (&device_mutex);
+    last_heard = 0;
+    heard_frames = heard_errors = 0;
+    pthread_mutex_unlock (&device_mutex);
+    plugin.play ();
+}
+
+/* What the core does at the end of the last track. */
+static void
+play_to_end (const char *name) {
+    int ms = 0;
+    while (stalled_reads < 20 && ms < 10000) {
+        usleep (1000);
+        ms++;
+    }
+    CHECK (ms < 10000, "%s: the end was not reached", name);
+    plugin.stop ();
+    printf ("%s: heard %d of %d frames, %d gaps or repeats\n", name, heard_frames, track_frames, heard_errors);
+    CHECK (abs (heard_frames - track_frames) <= heard_tolerance * PAUSES, "%s: heard %d of %d frames", name, heard_frames,
+           track_frames);
+    CHECK (heard_errors == 0, "%s: %d gaps or repeats", name, heard_errors);
+}
+
+static int
+timed_pause (void) {
+    int start = now_ms ();
+    plugin.pause ();
+    return now_ms () - start;
+}
+
+static void
+test_buffer (void) {
+    device_buffered = 1;
+
+    /* a stop drops the buffer, and the next track starts at its beginning */
+    start_track (44100, 3000);
+    usleep (800000);
+    CHECK (get_heard_frames () > 0, "nothing is played");
+    int ms = timed_stop ();
+    printf ("a stop took %d ms\n", ms);
+    CHECK (ms < 150, "a stop took %d ms", ms);
+
+    /* the end of the last track, also of one which is shorter than the buffer, and with small reads */
+    start_track (44100, 2000);
+    play_to_end ("the end of a track");
+    start_track (44100, 100);
+    play_to_end ("the end of a short track");
+    start_track (192000, 1500);
+    play_to_end ("the end of a track with a high sample rate");
+
+    /* a pause drops the buffer, and the rest of it is played after the pause */
+    heard_tolerance = 441; /* 10 ms */
+    start_track (44100, 4000);
+    unsigned seed = 1;
+    int slowest = 0;
+    for (int i = 0; i < PAUSES; i++) {
+        usleep (rand_r (&seed) % 700000);
+        ms = timed_pause ();
+        slowest = ms > slowest ? ms : slowest;
+        int heard = get_heard_frames ();
+        usleep (100000);
+        CHECK (get_heard_frames () == heard, "still playing during a pause");
+        plugin.unpause ();
+    }
+    printf ("the slowest pause took %d ms\n", slowest);
+    CHECK (slowest < 150, "a pause took %d ms", slowest);
+    play_to_end ("a track with pauses");
+    heard_tolerance = 0;
+
+    /* but not if there was a seek during the pause */
+    start_track (44100, 4000);
+    usleep (800000);
+    plugin.pause ();
+    t_mutex_lock (streamer_mutex);
+    track_pos = 100000;
+    t_mutex_unlock (streamer_mutex);
+    pthread_mutex_lock (&device_mutex);
+    last_heard = 100000;
+    pthread_mutex_unlock (&device_mutex);
+    plugin.unpause ();
+    usleep (800000);
+    CHECK (get_heard_frames () > 0 && heard_errors == 0, "%d gaps or repeats after a seek during a pause", heard_errors);
+
+    /* a stop while the stream plays the end */
+    plugin.stop ();
+    start_track (44100, 1000);
+    for (int i = 0; i < 3000 && !(track_gone && track_pos == track_frames); i++) {
+        usleep (1000);
+    }
+    ms = timed_stop ();
+    printf ("a stop at the end took %d ms\n", ms);
+    CHECK (ms < 150, "a stop at the end took %d ms", ms);
+
+    track_frames = 0;
+    device_buffered = 0;
+}
+#endif
+
 static void
 test_format (void);
 
@@ -477,6 +756,9 @@ main (int argc, char **argv) {
     api.mutex_unlock = t_mutex_unlock;
     api.streamer_ok_to_read = t_ok_to_read;
     api.streamer_read = t_read;
+    api.streamer_get_playpos = t_get_playpos;
+    api.streamer_get_playing_track_safe = t_get_playing_track;
+    api.pl_item_unref = t_item_unref;
     api.conf_get_int = t_conf_get_int;
     api.conf_get_str = t_conf_get_str;
     api.conf_get_str_fast = t_conf_get_str_fast;
@@ -504,6 +786,11 @@ main (int argc, char **argv) {
     else if (!strcmp (name, "join")) {
         test_join ();
     }
+#ifdef TEST_PULSE
+    else if (!strcmp (name, "buffer")) {
+        test_buffer ();
+    }
+#endif
     else {
         fprintf (stderr, "FAIL: there is no test %s\n", name);
         return 1;

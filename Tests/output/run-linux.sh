@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 alsa=${1:-$repo/plugins/alsa/alsa.c}
 pulse=${2:-$repo/plugins/pulse/pulse.c}
-tests=${TESTS:-format locked restart join}
+all_tests=${TESTS:-format locked restart join buffer}
 
 work=$(mktemp -d) || exit 3
 trap 'rm -rf "$work"' EXIT
@@ -32,6 +32,8 @@ build pulse "$pulse" -DTEST_PULSE -lpulse-simple -lpulse
 
 rc=0
 for name in alsa pulse; do
+    tests=$all_tests
+    [ $name = alsa ] && tests=${tests//buffer/}
     # at the same time: they wait nearly all the time
     for t in $tests; do
         { timeout 90 "$work/$name" "$t" > "$work/$name-$t.log" 2>&1; echo $? > "$work/$name-$t.rc"; } &
@@ -40,7 +42,7 @@ for name in alsa pulse; do
     for t in $tests; do
         echo "--- $name $t"
         # the plugins print what the device refuses: only the results are shown
-        grep -E '^(FAIL|HANG)|^SUMMARY: ThreadSanitizer|threads started|failed checks|plays lost|slowest|of 20 stops' "$work/$name-$t.log" |
+        grep -E '^(FAIL|HANG)|^SUMMARY: ThreadSanitizer|threads started|failed checks|plays lost|slowest|of 20 stops|^the end of|^a (stop|track)' "$work/$name-$t.log" |
             sort | uniq -c | sort -k2 | head -20
         res=$(cat "$work/$name-$t.rc")
         echo "$name $t: exit status $res"
