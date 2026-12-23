@@ -61,4 +61,22 @@
     XCTAssertEqualObjects([self.converter keyCombinationDisplayStringFromKeyEquivalent:self.forwardDelete modifierMask:NSEventModifierFlagFunction], @"⌦");
 }
 
+- (void)test_displayString_functionKeys_areNamedF1ToF35 {
+    for (int i = 0; i < 35; i++) {
+        NSString *key = [NSString stringWithFormat:@"%C", (unichar)(NSF1FunctionKey + i)];
+        NSString *name = [NSString stringWithFormat:@"F%d", i + 1];
+        XCTAssertEqualObjects([self.converter keyCombinationDisplayStringFromKeyEquivalent:key modifierMask:NSEventModifierFlagFunction], name);
+    }
+}
+
+- (void)test_displayString_f13WithCommand_hasModifierSymbol {
+    NSString *f13 = [NSString stringWithFormat:@"%C", (unichar)NSF13FunctionKey];
+    XCTAssertEqualObjects([self.converter keyCombinationDisplayStringFromKeyEquivalent:f13 modifierMask:NSEventModifierFlagCommand | NSEventModifierFlagFunction], @"⌘F13");
+}
+
+- (void)test_displayString_insertAfterF35_isNotNamedAsFunctionKey {
+    NSString *insert = [NSString stringWithFormat:@"%C", (unichar)NSInsertFunctionKey];
+    XCTAssertEqualObjects([self.converter keyCombinationDisplayStringFromKeyEquivalent:insert modifierMask:0], insert);
+}
+
 @end

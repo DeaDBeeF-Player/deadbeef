@@ -102,7 +102,7 @@
     else if (uc == 0x2423 || uc == 0x20) {
         result = @"␣"; // space
     }
-    else if (uc >= 63236 && uc <= 63247) {
+    else if (uc >= 63236 && uc <= 63270) { // F1 to F35
         result = [NSString stringWithFormat:@"F%d", uc-63235];
         modifierMask &= ~NSEventModifierFlagFunction;
     }
