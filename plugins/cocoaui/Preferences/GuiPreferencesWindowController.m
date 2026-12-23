@@ -8,8 +8,10 @@
 
 #import "DdbShared.h"
 #import "GuiPreferencesWindowController.h"
+#import "Localization.h"
 #include <deadbeef/deadbeef.h>
 #include "../../../shared/default_plugins.h"
+#include "../../../shared/langnames.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -25,6 +27,7 @@ extern DB_functions_t *deadbeef;
 @property (weak) IBOutlet NSButton *displaySelectionTimeInStatusBarButton;
 // 0: none, 1: folders, 2: tracks, 3: folders and tracks
 @property (weak) IBOutlet NSPopUpButton *showMedialibCoversPopupButton;
+@property (weak) NSPopUpButton *languagePopupButton;
 
 // GUI Playlist controls
 @property (weak) IBOutlet NSButton *mmbDeletePlaylistButton;
@@ -57,7 +60,7 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)loadView {
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 275)];
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 305)];
     root.identifier = @"GUI_Misc";
 
     NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSZeroRect];
@@ -65,7 +68,7 @@ extern DB_functions_t *deadbeef;
     [root addSubview:tabView];
 
     // --- Tab 1: Player ---
-    NSView *playerView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 205)];
+    NSView *playerView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 235)];
 
     NSButton *shiftJis = [NSButton checkboxWithTitle:@"Recode Japanese SHIFT-JIS" target:self action:@selector(enableShiftJISDetectionAction:)];
     shiftJis.translatesAutoresizingMaskIntoConstraints = NO;
@@ -171,6 +174,42 @@ extern DB_functions_t *deadbeef;
         [coversPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
     ]];
 
+    // The label which the next row is placed under
+    NSTextField *lastLabel = coversLabel;
+
+#if ENABLE_NLS
+    NSTextField *languageLabel = [NSTextField labelWithString:_(@"Language:")];
+    languageLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    languageLabel.alignment = NSTextAlignmentRight;
+    [languageLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    // The first item is the language of the system, the others are the entries of the languages array
+    NSPopUpButton *languagePopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    languagePopup.translatesAutoresizingMaskIntoConstraints = NO;
+    [languagePopup addItemWithTitle:_(@"System Default")];
+    for (int i = 0; languages[i].code != NULL; i++) {
+        [languagePopup addItemWithTitle:@(languages[i].name)];
+    }
+    languagePopup.target = self;
+    languagePopup.action = @selector(languageAction:);
+    languagePopup.toolTip = _(@"Takes effect after restarting the player");
+    self.languagePopupButton = languagePopup;
+
+    [playerView addSubview:languageLabel];
+    [playerView addSubview:languagePopup];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [languageLabel.topAnchor constraintEqualToAnchor:lastLabel.bottomAnchor constant:10],
+        // Same columns as the "Show album art" row above
+        [languageLabel.leadingAnchor constraintEqualToAnchor:coversLabel.leadingAnchor],
+        [languageLabel.trailingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor],
+        [languagePopup.leadingAnchor constraintEqualToAnchor:coversPopup.leadingAnchor],
+        [languagePopup.firstBaselineAnchor constraintEqualToAnchor:languageLabel.firstBaselineAnchor],
+        [languagePopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
+    ]];
+    lastLabel = languageLabel;
+#endif
+
     // The GUI plugin selector only makes sense if there's more than one GUI plugin to choose from.
     self.guiPluginNames = [self availableGuiPluginNames];
     if (self.guiPluginNames.count > 1) {
@@ -191,7 +230,7 @@ extern DB_functions_t *deadbeef;
         [playerView addSubview:guiPluginPopup];
 
         [NSLayoutConstraint activateConstraints:@[
-            [guiPluginLabel.topAnchor constraintEqualToAnchor:coversLabel.bottomAnchor constant:10],
+            [guiPluginLabel.topAnchor constraintEqualToAnchor:lastLabel.bottomAnchor constant:10],
             // Same column as the "Show album art" row above: the label is right aligned, the popup lines up.
             [guiPluginLabel.leadingAnchor constraintEqualToAnchor:coversLabel.leadingAnchor],
             [guiPluginLabel.trailingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor],
@@ -326,6 +365,20 @@ extern DB_functions_t *deadbeef;
     }
     [self.showMedialibCoversPopupButton selectItemAtIndex:showMedialibCovers];
 
+#if ENABLE_NLS
+    // The same rule as in main.c: "language", or the settings of gtkui when it doesn't exist
+    NSString *language = conf_get_nsstr ("language", "unset");
+    if ([language isEqualToString:@"unset"]) {
+        language = deadbeef->conf_get_int ("gtkui.override_language", 0) ? conf_get_nsstr ("gtkui.language", "") : @"";
+    }
+    [self.languagePopupButton selectItemAtIndex:0];
+    for (int i = 0; languages[i].code != NULL; i++) {
+        if ([language caseInsensitiveCompare:@(languages[i].code)] == NSOrderedSame) {
+            [self.languagePopupButton selectItemAtIndex:i + 1];
+        }
+    }
+#endif
+
     if (self.guiPluginPopupButton != nil) {
         NSString *current = conf_get_nsstr ("gui_plugin", DDB_DEFAULT_GUI_PLUGIN);
         NSUInteger index = [self.guiPluginNames indexOfObject:current];
@@ -385,6 +438,14 @@ extern DB_functions_t *deadbeef;
     deadbeef->conf_set_int ("cocoaui.show_medialib_covers", (int)sender.indexOfSelectedItem);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
+
+#if ENABLE_NLS
+- (void)languageAction:(NSPopUpButton *)sender {
+    NSInteger index = sender.indexOfSelectedItem;
+    deadbeef->conf_set_str ("language", index > 0 ? languages[index - 1].code : "");
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+#endif
 
 - (IBAction)guiPluginAction:(NSPopUpButton *)sender {
     NSInteger index = sender.indexOfSelectedItem;

@@ -73,3 +73,18 @@ cocoautil_get_cache_path(char *buffer, size_t size) {
     *buffer = 0;
     strncat (buffer, cacheDirectoryCString, size-1);
 }
+
+void
+cocoautil_get_preferred_languages (char *buffer, size_t size) {
+    NSString *languages = [NSLocale.preferredLanguages componentsJoinedByString:@":"];
+    strlcpy (buffer, languages.UTF8String ?: "", size);
+}
+
+void
+cocoautil_override_language (const char *language) {
+    NSString *identifier = [NSLocale canonicalLanguageIdentifierFromString:@(language)];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    NSMutableDictionary *arguments = [[defaults volatileDomainForName:NSArgumentDomain] mutableCopy] ?: [NSMutableDictionary new];
+    arguments[@"AppleLanguages"] = @[identifier];
+    [defaults setVolatileDomain:arguments forName:NSArgumentDomain];
+}

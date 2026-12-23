@@ -9,7 +9,7 @@ builddir=${1:-build}
 export PATH="/usr/local/opt/gettext/bin:$PATH"
 
 # Generate langnames.h based on LANGNAMES
-sh ./scripts/gen_langnames.sh plugins/gtkui/langnames.h
+sh ./scripts/gen_langnames.sh
 
 # Regenerate translation/plugins.c and po/POTFILES.in, then po/deadbeef.pot, and merge it into po/*.po
 python3 ./scripts/i18n_sources.py update

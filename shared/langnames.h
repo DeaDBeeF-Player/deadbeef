@@ -5,6 +5,8 @@ struct language_entry {
 };
 
 static const struct language_entry languages[] = {
+    // the language of the source code, which has no catalog
+    { "en", "English" },
     { "be", "Беларуская" },
     { "bg", "Български" },
     { "bn", "বাংলা" },

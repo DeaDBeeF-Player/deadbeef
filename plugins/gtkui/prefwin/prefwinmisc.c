@@ -28,7 +28,7 @@
 #include "../../../shared/default_plugins.h"
 #include "prefwin.h"
 #include "prefwinmisc.h"
-#include "../langnames.h"
+#include "../../../shared/langnames.h"
 
 static int _initializing_prefwin = 0;
 
@@ -96,13 +96,23 @@ prefwin_init_gui_misc_tab (GtkWidget *_prefwin) {
     prefwin_set_toggle_button("id3v2_tpe2_album_artist", deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 1));
 
     // language override toggle
+    // (main.c uses "language", which CocoaUI sets too, and the settings of gtkui only when it doesn't exist)
     int override_language = deadbeef->conf_get_int ("gtkui.override_language", 0);
+    char lang[100];
+    deadbeef->conf_get_str ("gtkui.language", NULL, lang, sizeof(lang));
+
+    char common_language[100];
+    deadbeef->conf_get_str ("language", "unset", common_language, sizeof (common_language));
+    if (strcmp (common_language, "unset")) {
+        override_language = common_language[0] != 0;
+        if (override_language) {
+            strcpy (lang, common_language);
+        }
+    }
     prefwin_set_toggle_button("enable_language_override", override_language);
 
     // language selection from the list of LANGNAMES codes (if language override enabled)
     {
-        char lang[100];
-        deadbeef->conf_get_str ("gtkui.language", NULL, lang, sizeof(lang));
 
         GtkComboBox *combobox = GTK_COMBO_BOX (lookup_widget (w, "language_override_combo"));
         gtk_combo_box_set_wrap_width (combobox, 4);
@@ -295,13 +305,22 @@ void
 on_enable_language_override_toggled    (GtkToggleButton *togglebutton,
                                         gpointer         user_data)
 {
+    if (_initializing_prefwin) {
+        return;
+    }
     int active = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (togglebutton));
     deadbeef->conf_set_int ("gtkui.override_language", active);
 
+    const char *language = "";
     GtkWidget *combobox = lookup_widget (GTK_WIDGET (togglebutton), "language_override_combo");
     if (combobox) {
         gtk_widget_set_sensitive (combobox, active);
+        int idx = gtk_combo_box_get_active (GTK_COMBO_BOX (combobox));
+        if (active && idx >= 0) {
+            language = languages[idx].code;
+        }
     }
+    deadbeef->conf_set_str ("language", language);
 
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
@@ -317,6 +336,7 @@ on_language_override_changed           (GtkComboBox     *combobox,
     int idx = gtk_combo_box_get_active (combobox);
     if (idx >= 0 && languages[idx].code) {
         deadbeef->conf_set_str ("gtkui.language", languages[idx].code);
+        deadbeef->conf_set_str ("language", languages[idx].code);
         deadbeef->conf_remove_items ("gtkui.columns.");
     }
 }

@@ -2,7 +2,7 @@
 # Emits the language table from po/LANGNAMES: one "<code> <name>" per line,
 # '#' comments and blank lines are ignored.
 
-out="plugins/gtkui/langnames.h"
+out="$(dirname "$0")/../shared/langnames.h"
 
 names="$(dirname "$0")/../po/LANGNAMES"
 
@@ -14,6 +14,8 @@ names="$(dirname "$0")/../po/LANGNAMES"
     echo "};"
     echo ""
     echo "static const struct language_entry languages[] = {"
+    echo "    // the language of the source code, which has no catalog"
+    echo "    { \"en\", \"English\" },"
     awk '
         /^[[:space:]]*(#|$)/ { next }
         {
@@ -34,4 +36,4 @@ else
     mv -f "$out.tmp" "$out"
 fi
 
-echo "plugins/gtkui/langnames.h generated"
+echo "shared/langnames.h generated"

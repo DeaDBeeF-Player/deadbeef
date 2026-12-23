@@ -24,12 +24,16 @@ The gettext tools are needed only at build time: `xgettext` and `msgmerge` maint
 `.mo` files.
 
 - Sources with translated texts include `shared/localization.h`, which has the macros `_()`, `N_()`, `C_()` (context)
-  and `P_()` (plural forms).
+  and `P_()` (plural forms). CocoaUI has its own header for them, `plugins/cocoaui/Utility/Localization.h`, where they
+  take `NSString` too: `_(@"Text")`.
 - tinytext is a dynamic library, `libtinytext`, which the core and the plugins share: they all see the translations
   which the core loaded. In Meson a target with translated texts has `tinytext_dep` in its dependencies and
   `tinytext_plugin_rpath` as its `install_rpath`.
 - `main.c` loads the translations at startup, before other threads run, and once more when the configuration has another
-  language (`gtkui.override_language`). Lookups take no lock, so the language must not be changed later.
+  language (`language`; without it, the older `gtkui.override_language` and `gtkui.language`). Lookups take no lock, so
+  the language must not be changed later. On macOS the default is the language of the system settings.
+- The languages in the preferences are in `shared/langnames.h`, which `scripts/gen_langnames.sh` makes from
+  `po/LANGNAMES`.
 - `setlocale` and the variable `LANGUAGE` are still set, for the texts of GTK itself.
 - With `-Dnls=false` (`ENABLE_NLS` undefined) the macros give the English text, and tinytext is neither built nor needed.
 - The tests of tinytext are in `tools/tinytext_dev_tests` (`run.sh`), not in the unit tests.

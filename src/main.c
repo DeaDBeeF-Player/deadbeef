@@ -1268,12 +1268,17 @@ mkdir_recursive(const char *path) {
 }
 
 #if ENABLE_NLS
-// Load the translations; language is NULL for the one of the environment.
+// Load the translations; language is NULL for the one of the environment (on macOS: of the system settings).
 // Only to be called at startup, before there are other threads which look up texts.
 static void
 _init_localization (int portable, const char *language) {
     char localedir[PATH_MAX];
 #    ifdef OSX_APPBUNDLE
+    char preferred[1000];
+    if (language == NULL) {
+        cocoautil_get_preferred_languages (preferred, sizeof (preferred));
+        language = preferred;
+    }
     char resourcedir[PATH_MAX];
     cocoautil_get_resources_path (resourcedir, sizeof (resourcedir));
     int size = snprintf (localedir, sizeof (localedir), "%s/locale", resourcedir);
@@ -1719,24 +1724,30 @@ main (int argc, char *argv[]) {
     conf_load (); // required by some plugins at startup
 
     // override the primary language: override language should occur after config_load() and before plug_load_all()
-    if (conf_get_int ("gtkui.override_language", 0)) {
-        const char *lang = conf_get_str_fast ("gtkui.language", NULL);
-        if (lang && *lang) {
+    // "language" is what was chosen in the preferences, empty for the language of the system. Configurations of older
+    // versions only have the settings of gtkui.
+    const char *lang = conf_get_str_fast ("language", NULL);
+    if (lang == NULL && conf_get_int ("gtkui.override_language", 0)) {
+        lang = conf_get_str_fast ("gtkui.language", NULL);
+    }
+    if (lang && *lang) {
 #if ENABLE_NLS
-            _init_localization (portable, lang);
+        _init_localization (portable, lang);
 #endif
-            // for the texts of GTK itself, which are translated with gettext
+#ifdef OSX_APPBUNDLE
+        cocoautil_override_language (lang);
+#endif
+        // for the texts of GTK itself, which are translated with gettext
 #ifdef _WIN32
-            _putenv_s ("LANGUAGE", lang);
+        _putenv_s ("LANGUAGE", lang);
 #else
-            setenv ("LANGUAGE", lang, 1);
+        setenv ("LANGUAGE", lang, 1);
 
-            // LC_MESSAGES needs a locale if one doesn't exist
-            if (!setlocale (LC_MESSAGES, lang)) {
-                setlocale (LC_MESSAGES, "en_US.UTF-8");
-            }
-#endif
+        // LC_MESSAGES needs a locale if one doesn't exist
+        if (!setlocale (LC_MESSAGES, lang)) {
+            setlocale (LC_MESSAGES, "en_US.UTF-8");
         }
+#endif
     }
 
     if (use_gui_plugin[0]) {

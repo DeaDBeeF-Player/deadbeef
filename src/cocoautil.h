@@ -40,3 +40,12 @@ cocoautil_get_application_support_path (char *s, size_t size);
 
 void
 cocoautil_get_cache_path(char *buffer, size_t size);
+
+// The languages which the user prefers for this application, separated by colons: "de-DE:en-US"
+void
+cocoautil_get_preferred_languages (char *buffer, size_t size);
+
+// Makes the texts of the system in this process (file panels, standard menu items) use the language, such as "pt_BR".
+// To be called before AppKit starts. Nothing is saved.
+void
+cocoautil_override_language (const char *language);
