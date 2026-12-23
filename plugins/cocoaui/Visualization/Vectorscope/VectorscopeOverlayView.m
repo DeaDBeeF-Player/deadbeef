@@ -24,8 +24,12 @@
 #import "VectorscopeOverlayView.h"
 #import "VisualizationSettingsUtil.h"
 
-static const CGFloat kMeterHeight = 28;
+// From the bottom edge of the vectorscope view to the middle of the bar of the correlation meter
+static const CGFloat kMeterBarDistance = 14;
 static const CGFloat kMeterBarHeight = 6;
+// How far the center tick reaches out of the bar
+static const CGFloat kMeterTickExtent = 2;
+static const CGFloat kMeterLabelSpacing = 4;
 static const CGFloat kLabelInset = 4;
 
 @interface VectorscopeOverlayView ()
@@ -71,8 +75,14 @@ static const CGFloat kLabelInset = 4;
 
 @implementation VectorscopeOverlayView
 
++ (NSFont *)labelFont {
+    return [NSFont systemFontOfSize:10];
+}
+
+// The "0" is below the bar, and the height of a line depends on the system's font
 + (CGFloat)meterHeight {
-    return kMeterHeight;
+    CGFloat labelHeight = ceil ([@"0" sizeWithAttributes:@{ NSFontAttributeName: self.labelFont }].height);
+    return kMeterBarDistance + kMeterBarHeight / 2 + kMeterTickExtent + labelHeight;
 }
 
 - (instancetype)initWithFrame:(NSRect)frame {
@@ -102,7 +112,7 @@ static const CGFloat kLabelInset = 4;
     paragraphStyle.alignment = NSTextAlignmentLeft;
 
     self.textAttrs = @{
-        NSFontAttributeName: [NSFont systemFontOfSize:10],
+        NSFontAttributeName: self.class.labelFont,
         NSParagraphStyleAttributeName: paragraphStyle,
         NSForegroundColorAttributeName: [NSColor.whiteColor colorWithAlphaComponent:0.4],
     };
@@ -198,12 +208,20 @@ typedef enum {
     NSRect plot = [self plotRect];
     NSRect frame = self.subviews[0].frame;
 
-    // below the vectorscope view
-    CGFloat width = MIN (plot.size.width, 240);
+    NSString *minus = @"-1";
+    NSString *zero = @"0";
+    NSString *plus = @"+1";
+    NSSize minusExtents = [minus sizeWithAttributes:self.textAttrs];
+    NSSize zeroExtents = [zero sizeWithAttributes:self.textAttrs];
+    NSSize plusExtents = [plus sizeWithAttributes:self.textAttrs];
+
+    // below the vectorscope view, with room for the labels at both ends
+    CGFloat labelRoom = MAX (minusExtents.width, plusExtents.width) + kMeterLabelSpacing + kLabelInset;
+    CGFloat width = MIN (MIN (plot.size.width, 240), frame.size.width - labelRoom * 2);
     if (width <= 0) {
         return;
     }
-    CGFloat barY = frame.origin.y - kMeterHeight / 2 - kMeterBarHeight / 2;
+    CGFloat barY = frame.origin.y - kMeterBarDistance - kMeterBarHeight / 2;
     NSRect track = NSMakeRect (NSMidX (frame) - width / 2, barY, width, kMeterBarHeight);
 
     [[NSColor.whiteColor colorWithAlphaComponent:0.12] setFill];
@@ -221,18 +239,13 @@ typedef enum {
 
     // center tick
     [[NSColor.whiteColor colorWithAlphaComponent:0.5] setFill];
-    NSRectFill (NSMakeRect (centerX - 0.5, track.origin.y - 2, 1, kMeterBarHeight + 4));
+    NSRectFill (NSMakeRect (centerX - 0.5, track.origin.y - kMeterTickExtent, 1, kMeterBarHeight + kMeterTickExtent * 2));
 
     // labels
-    NSString *minus = @"-1";
-    NSString *zero = @"0";
-    NSString *plus = @"+1";
-    NSSize minusExtents = [minus sizeWithAttributes:self.textAttrs];
-    NSSize zeroExtents = [zero sizeWithAttributes:self.textAttrs];
     CGFloat labelY = track.origin.y + kMeterBarHeight / 2 - minusExtents.height / 2;
-    [minus drawAtPoint:NSMakePoint (track.origin.x - minusExtents.width - 4, labelY) withAttributes:self.textAttrs];
-    [plus drawAtPoint:NSMakePoint (NSMaxX (track) + 4, labelY) withAttributes:self.textAttrs];
-    [zero drawAtPoint:NSMakePoint (centerX - zeroExtents.width / 2, track.origin.y - 2 - zeroExtents.height) withAttributes:self.textAttrs];
+    [minus drawAtPoint:NSMakePoint (track.origin.x - minusExtents.width - kMeterLabelSpacing, labelY) withAttributes:self.textAttrs];
+    [plus drawAtPoint:NSMakePoint (NSMaxX (track) + kMeterLabelSpacing, labelY) withAttributes:self.textAttrs];
+    [zero drawAtPoint:NSMakePoint (centerX - zeroExtents.width / 2, track.origin.y - kMeterTickExtent - zeroExtents.height) withAttributes:self.textAttrs];
 }
 
 - (void)drawRect:(NSRect)dirtyRect {
