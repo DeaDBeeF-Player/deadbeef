@@ -26,3 +26,7 @@
 	path = external/ApeKitten
 	url = https://github.com/DeaDBeeF-Player/ApeKitten.git
 	branch = main
+[submodule "external/tinytext"]
+	path = external/tinytext
+	url = https://github.com/DeaDBeeF-Player/tinytext.git
+	branch = main
