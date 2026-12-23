@@ -19,13 +19,20 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 ## Backlog
 
-- One plan file holds the open items, one checklist entry per item (`- [ ]`, `- [x]` when done); finished items move to a
-  ledger file with the measurements, causes and test names. The plan files are kept out of git (`docs/plans/`).
+- The backlog files hold only the items which are not completed: new, approved, running and on hold. They are kept out of git
+  (`docs/plans/`).
+- **A completed item is moved from its backlog file to `docs/plans/task_history.md`**, right after its completion, with its
+  completion status: for example `done`, `no-bug`, `dropped`, `wontfix`, `by-design`, `known-gtk4`, `duplicate`. "Completed"
+  means that no more work is planned, whatever the reason. The history keeps the id, what it was about, the cause or the
+  reason for the decision, and the evidence (commits, test jobs, what was not verified).
+- **Before opening a new item, always check the history** for the same fault or question. What is recorded there as known, by
+  design or won't fix is not opened again, unless there is something new; then the new item names the old one. A fault which
+  was `done` and comes back is a regression: open a new item which names the old one.
 - New findings and bug reports are added to the backlog (a "New"/untriaged section or a new item number); they are not
   worked on at once, unless the maintainer says so. A message that arrives while a task runs is added to the backlog, not
   acted on immediately, unless it is an answer to a question or a correction of the running task.
 - Items are triaged by the maintainer: one question per item with the choices approve / on hold / drop / refine. Approved
-  items are worked on; items on hold and untriaged items are not started. Items the maintainer drops are removed with a note.
+  items are worked on; items on hold and untriaged items are not started. Items the maintainer drops or closes move to the history.
 - After each finished item the main agent posts the whole backlog table (`#`, item, status: done, running, queued) and the
   lists of items that are on hold, dropped, untriaged or waiting for the maintainer.
 - Reordering and grouping of the backlog is allowed on request (for example: ApeKitten items together, build system and
