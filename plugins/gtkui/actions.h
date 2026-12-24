@@ -30,6 +30,10 @@
 void
 add_mainmenu_actions (void);
 
+/// Get the text to show for one name of the title of an action, see shared/actiontitle.h. Free the result with `free`.
+char *
+gtkui_copy_action_display_name (const char *name, size_t len);
+
 typedef void (* menu_action_activate_callback_t) (GtkMenuItem *menuitem, DB_plugin_action_t *action);
 
 /// Add plugin action items to the existing menu.

@@ -13,11 +13,26 @@
 #import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
+#include "actiontitle.h"
 
 extern DB_functions_t *deadbeef;
 
 // The represented object of the separators added after the actions of the main menu, to remove them with the actions
 static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
+
+static const char *
+localize (const char *text) {
+    return _(text);
+}
+
+// The text to show for one name of the title of an action
+static NSString *
+display_name (const char *name, size_t len) {
+    char *text = action_title_copy_display_name (name, len, localize);
+    NSString *result = @(text);
+    free (text);
+    return result;
+}
 
 @implementation NSMenu (ActionItems)
 
@@ -156,7 +171,7 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
                 // create
                 if (!newMenu) {
                     // A PluginActionMenuItem without an action, to find the submenus created here later
-                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:@(_(name)) action:@selector(pluginAction:) keyEquivalent:@""];
+                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:display_name (prev, slash - prev) action:@selector(pluginAction:) keyEquivalent:@""];
                     item.representedObject = @(name);
                     newMenu = [NSMenu new];
                     item.submenu = newMenu;
@@ -176,22 +191,8 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
                 continue;
             }
 
-            // replace \/ with /
-            const char *p = lastMenu ? prev : action->title;
-            char title[strlen (p)+1];
-            char *t = title;
-            while (*p) {
-                if (*p == '\\' && *(p+1) == '/') {
-                    *t++ = '/';
-                    p += 2;
-                }
-                else {
-                    *t++ = *p++;
-                }
-            }
-            *t = 0;
-
-            PluginActionMenuItem *actionitem = [[PluginActionMenuItem alloc] initWithTitle:@(_(title)) action:@selector(pluginAction:) keyEquivalent:@""];
+            const char *name = lastMenu ? prev : action->title;
+            PluginActionMenuItem *actionitem = [[PluginActionMenuItem alloc] initWithTitle:display_name (name, strlen (name)) action:@selector(pluginAction:) keyEquivalent:@""];
             actionitem.target = self;
             actionitem.pluginAction = action;
             actionitem.pluginActionContext = actionContext;

@@ -1041,6 +1041,10 @@
 		2D56593C2AF6E2680014443E /* ayemu_vtxfile.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D11D3BF1B9DC69C00C7C731 /* ayemu_vtxfile.h */; };
 		2D56593D2AF6E2680014443E /* lh5dec.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D11D3C11B9DC69C00C7C731 /* lh5dec.c */; };
 		2D56593E2AF6E2680014443E /* vtxfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D11D3C31B9DC69C00C7C731 /* vtxfile.c */; };
+		2DAC71E03100000100A0B0C4 /* actiontitle.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03100000100A0B0C1 /* actiontitle.c */; };
+		2DAC71E03100000100A0B0C5 /* actiontitle.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03100000100A0B0C1 /* actiontitle.c */; };
+		2DAC71E03100000100A0B0C6 /* actiontitle.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03100000100A0B0C1 /* actiontitle.c */; };
+		2DAC71E03100000100A0B0C7 /* ActionTitleTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03100000100A0B0C3 /* ActionTitleTests.cpp */; };
 		2D5659C22AF7ACC10014443E /* AlbumNavigationTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */; };
 		2D565B0C1A40BCE200CE1F5D /* abi_align.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D565A831A40BCE200CE1F5D /* abi_align.h */; };
 		2D565B161A40BCE200CE1F5D /* dct36_x86_64.S in Sources */ = {isa = PBXBuildFile; fileRef = 2D565A8D1A40BCE200CE1F5D /* dct36_x86_64.S */; };
@@ -5742,6 +5746,9 @@
 		2D5657042AED1A7E0014443E /* gtkScriptableListEditWindowController.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = gtkScriptableListEditWindowController.c; sourceTree = "<group>"; };
 		2D56579A2AED73A30014443E /* gtkScriptable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = gtkScriptable.h; sourceTree = "<group>"; };
 		2D56580A2AEE63430014443E /* gtkScriptable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = gtkScriptable.c; sourceTree = "<group>"; };
+		2DAC71E03100000100A0B0C1 /* actiontitle.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = actiontitle.c; sourceTree = "<group>"; };
+		2DAC71E03100000100A0B0C2 /* actiontitle.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = actiontitle.h; sourceTree = "<group>"; };
+		2DAC71E03100000100A0B0C3 /* ActionTitleTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ActionTitleTests.cpp; sourceTree = "<group>"; };
 		2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = AlbumNavigationTests.cpp; sourceTree = "<group>"; };
 		2D565A831A40BCE200CE1F5D /* abi_align.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = abi_align.h; path = "../../osx/deps/mpg123-1.33.6/src/common/abi_align.h"; sourceTree = "<group>"; };
 		2D565A8D1A40BCE200CE1F5D /* dct36_x86_64.S */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.asm; name = dct36_x86_64.S; path = "../../osx/deps/mpg123-1.33.6/src/libmpg123/dct36_x86_64.S"; sourceTree = "<group>"; };
@@ -11057,6 +11064,8 @@
 				2DF15E000000000000000000 /* visrender */,
 				2DB4E1382AE2D4FA00028624 /* windows */,
 				2D92D1FB29B92DF900218F1D /* README */,
+				2DAC71E03100000100A0B0C1 /* actiontitle.c */,
+				2DAC71E03100000100A0B0C2 /* actiontitle.h */,
 				2D92D21E29B92DF900218F1D /* ctmap.c */,
 				2D92D1F429B92DF900218F1D /* ctmap.h */,
 				2D92D1F029B92DF900218F1D /* deletefromdisk.c */,
@@ -11790,6 +11799,7 @@
 				4D9272CF214156E300E7B4D0 /* PresetManagerData */,
 				2DAA4C0A1AAF88DE00519559 /* Supporting Files */,
 				2D7492861CCFFE7700D3A59E /* TestData */,
+				2DAC71E03100000100A0B0C3 /* ActionTitleTests.cpp */,
 				2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */,
 				2D4A9467223EFC6700199551 /* CoreAudioTests.m */,
 				2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */,
@@ -17404,6 +17414,7 @@
 				2D01D7DD1AB2219C00BCD3C4 /* pltmeta.c in Sources */,
 				2D01D7D71AB2219C00BCD3C4 /* handler.c in Sources */,
 				2DCA17A81B8F4F8400C0C6AE /* nullout.c in Sources */,
+				2DAC71E03100000100A0B0C4 /* actiontitle.c in Sources */,
 				2D92D33329B931C600218F1D /* deletefromdisk.c in Sources */,
 				2D01D7CF1AB2219C00BCD3C4 /* ConvertUTF.c in Sources */,
 				2D01D7E41AB2219C00BCD3C4 /* utf8.c in Sources */,
@@ -18515,6 +18526,7 @@
 				2DD6A3F03100C4A5004C03E7 /* WidgetTopLevelView.m in Sources */,
 				2DD6A3F03100C4A6004C03E7 /* PlaceholderWidget.m in Sources */,
 				2DAA4C141AAF88FF00519559 /* TitleFormattingTests.cpp in Sources */,
+				2DAC71E03100000100A0B0C7 /* ActionTitleTests.cpp in Sources */,
 				2D5659C22AF7ACC10014443E /* AlbumNavigationTests.cpp in Sources */,
 				2DB521192AAC694700B6250A /* scriptable_tfquery.c in Sources */,
 				2D4A9468223EFC6700199551 /* CoreAudioTests.m in Sources */,
@@ -18566,6 +18578,7 @@
 				2DC6569F2744289C00583E14 /* utf8.c in Sources */,
 				2DB521162AAC51F000B6250A /* scriptable.c in Sources */,
 				2DC656A02744289C00583E14 /* gtkui_deletefromdisk.c in Sources */,
+				2DAC71E03100000100A0B0C5 /* actiontitle.c in Sources */,
 				2D92D31E29B92F8D00218F1D /* deletefromdisk.c in Sources */,
 				2DFF259330953000004C03E7 /* plpaste.c in Sources */,
 				2DFF261630960002004C03E7 /* relocate.c in Sources */,
@@ -18711,6 +18724,7 @@
 				2DE3B81E2269C0EA00AFF9AE /* utf8.c in Sources */,
 				2DB521152AAC51F000B6250A /* scriptable.c in Sources */,
 				2DA62BA626F3C8A800ED449A /* gtkui_deletefromdisk.c in Sources */,
+				2DAC71E03100000100A0B0C6 /* actiontitle.c in Sources */,
 				2D92D32029B92F8D00218F1D /* deletefromdisk.c in Sources */,
 				2DFF259430953000004C03E7 /* plpaste.c in Sources */,
 				2DFF261730960002004C03E7 /* relocate.c in Sources */,

@@ -27,6 +27,8 @@
 
 #include "gtkui.h"
 #include <deadbeef/deadbeef.h>
+#include "../../shared/actiontitle.h"
+#include "../../shared/localization.h"
 #include "support.h"
 #include "actions.h"
 
@@ -79,6 +81,16 @@ remove_actions (GtkWidget *widget, void *data) {
             }
         }
     }
+}
+
+static const char *
+_localize (const char *text) {
+    return _(text);
+}
+
+char *
+gtkui_copy_action_display_name (const char *name, size_t len) {
+    return action_title_copy_display_name (name, len, _localize);
 }
 
 int
@@ -189,7 +201,9 @@ menu_add_action_items(GtkWidget *menu, int selected_count, ddb_playItem_t *selec
                     {
                         GtkWidget *newitem;
 
-                        newitem = gtk_menu_item_new_with_mnemonic (_(name));
+                        char *display_name = gtkui_copy_action_display_name (prev, slash - prev);
+                        newitem = gtk_menu_item_new_with_mnemonic (display_name);
+                        free (display_name);
                         gtk_widget_show (newitem);
 
                         //If we add new submenu in main bar, add it before 'Help'
@@ -216,22 +230,10 @@ menu_add_action_items(GtkWidget *menu, int selected_count, ddb_playItem_t *selec
             added_entries++;
             GtkWidget *actionitem;
 
-            // replace \/ with /
-            const char *p = current ? prev : action->title;
-            char title[strlen (p)+1];
-            char *t = title;
-            while (*p) {
-                if (*p == '\\' && *(p+1) == '/') {
-                    *t++ = '/';
-                    p += 2;
-                }
-                else {
-                    *t++ = *p++;
-                }
-            }
-            *t = 0;
-
-            actionitem = gtk_menu_item_new_with_mnemonic (_(title));
+            const char *name = current ? prev : action->title;
+            char *display_name = gtkui_copy_action_display_name (name, strlen (name));
+            actionitem = gtk_menu_item_new_with_mnemonic (display_name);
+            free (display_name);
             gtk_widget_show (actionitem);
 
             if (action_context == DDB_ACTION_CTX_MAIN && prev_title && 0 == strcmp ("File", prev_title))

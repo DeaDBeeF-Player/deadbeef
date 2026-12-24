@@ -51,7 +51,9 @@ typedef struct
 #include <gtk/gtk.h>
 #include <string.h>
 #include <stdlib.h>
+#include "../../shared/actiontitle.h"
 #include "../../shared/localization.h"
+#include "actions.h"
 #include "support.h"
 #include "gtkui.h"
 #include "interface.h"
@@ -63,7 +65,6 @@ typedef struct
 #endif
 #endif
 #include "hotkeys.h"
-#include <deadbeef/strdupa.h>
 
 enum {
     MODEL_IDX_KEYCOMBO = 0,
@@ -71,6 +72,11 @@ enum {
     MODEL_IDX_CONTEXT = 2,
     MODEL_IDX_ACTION_TITLE = 3,
     MODEL_IDX_CONTEXT_ID = 4,
+};
+
+// The tree of actions has the same first 3 columns, and the name from the title of the action, which is not translated
+enum {
+    ACTION_TREE_IDX_NAME = 3,
 };
 
 int gtkui_hotkeys_changed = 0;
@@ -84,40 +90,20 @@ static guint last_accel_key = 0;
 static guint last_accel_mask = 0;
 static const char *ctx_names[DDB_ACTION_CTX_COUNT];
 
+// Append all names of the title of an action, translated
 static void
-unescape_forward_slash (const char *src, char *dst, int size) {
-    char *start = dst;
-    while (*src) {
-        if (dst - start >= size - 1) {
+append_display_action_path (GString *str, const char *title) {
+    for (;;) {
+        const char *separator = action_title_find_separator (title);
+        char *name = gtkui_copy_action_display_name (title, separator ? separator - title : strlen (title));
+        g_string_append (str, name);
+        free (name);
+        if (!separator) {
             break;
         }
-        if (*src == '\\' && *(src+1) == '/') {
-            src++;
-        }
-        *dst++ = *src++;
+        g_string_append (str, " → ");
+        title = separator + 1;
     }
-    *dst = 0;
-}
-
-static void
-prettify_forward_slash (const char *src, char *dst, int size) {
-    const char arrow[] = " → ";
-    size_t larrow = strlen (arrow);
-    while (*src && size > 1) {
-        if (*src == '\\' && *(src+1) == '/') {
-            src++;
-        }
-        else if (*src == '/' && size > larrow) {
-            memcpy (dst, arrow, larrow);
-            src++;
-            dst += larrow;
-            size -= larrow;
-            continue;
-        }
-        *dst++ = *src++;
-        size--;
-    }
-    *dst = 0;
 }
 
 static const char *
@@ -132,6 +118,13 @@ get_display_action_title (const char *title) {
         break;
     }
     return t;
+}
+
+// The last name of the title of an action, translated; free the result with free
+static char *
+copy_display_action_title (const char *title) {
+    const char *name = get_display_action_title (title);
+    return gtkui_copy_action_display_name (name, strlen (name));
 }
 
 DB_plugin_action_t *
@@ -194,10 +187,9 @@ hotkeys_load (void) {
         GtkTreeIter iter;
         gtk_list_store_append (hkstore, &iter);
 
-        const char *t = get_display_action_title (action->title);
-        char title[100];
-        unescape_forward_slash (t, title, sizeof (title));
+        char *title = copy_display_action_title (action->title);
         gtk_list_store_set (hkstore, &iter, MODEL_IDX_KEYCOMBO, keycombo, MODEL_IDX_ACTION, title, MODEL_IDX_CONTEXT, ctx_names[ctx], MODEL_IDX_ACTION_TITLE, action->name, MODEL_IDX_CONTEXT_ID, ctx, -1);
+        free (title);
         n_items++;
 
 out:
@@ -236,60 +228,54 @@ hotkeys_save (void) {
     }
 }
 
-const char *
-action_tree_append (const char *title, GtkTreeStore *store, GtkTreeIter *root_iter, GtkTreeIter *iter) {
-    char *t = strdupa (title);
-    char *p = t;
-    GtkTreeIter i;
-    GtkTreeIter newroot;
+// Append a row for one name of the title of an action; action_name is NULL for a submenu
+static void
+action_tree_append_row (GtkTreeStore *store, GtkTreeIter *iter, GtkTreeIter *parent, const char *name, const char *action_name, int ctx) {
+    char *display_name = gtkui_copy_action_display_name (name, strlen (name));
+    gtk_tree_store_append (store, iter, parent);
+    gtk_tree_store_set (store, iter, MODEL_IDX_KEYCOMBO, display_name, MODEL_IDX_ACTION, action_name, MODEL_IDX_CONTEXT, ctx, ACTION_TREE_IDX_NAME, name, -1);
+    free (display_name);
+}
+
+// Find the child of parent with the given name, which is not translated
+static gboolean
+action_tree_find_child (GtkTreeStore *store, GtkTreeIter *iter, GtkTreeIter *parent, const char *name) {
+    gboolean res = gtk_tree_model_iter_children (GTK_TREE_MODEL (store), iter, parent);
+    while (res) {
+        char *child_name = NULL;
+        gtk_tree_model_get (GTK_TREE_MODEL (store), iter, ACTION_TREE_IDX_NAME, &child_name, -1);
+        gboolean found = child_name && !strcmp (child_name, name);
+        g_free (child_name);
+        if (found) {
+            return TRUE;
+        }
+        res = gtk_tree_model_iter_next (GTK_TREE_MODEL (store), iter);
+    }
+    return FALSE;
+}
+
+static void
+action_tree_append (GtkTreeStore *store, const GtkTreeIter *root_iter, DB_plugin_action_t *action, int ctx) {
+    GtkTreeIter parent = *root_iter;
+    GtkTreeIter iter;
+    const char *name = action->title;
     for (;;) {
-        char *s = strchr (p, '/');
-        // find unescaped forward slash
-        if (s == p) {
-            p++;
-            continue;
+        while (*name == '/') {
+            name++;
         }
-        if (s && s > p && *(s-1) == '\\') {
-            p = s + 1;
-            continue;
-        }
-        if (!s) {
+        const char *separator = action_title_find_separator (name);
+        if (!separator) {
             break;
         }
-        *s = 0;
-        // find iter in the current root with name==p
-        gboolean res = gtk_tree_model_iter_children (GTK_TREE_MODEL (store), &i, root_iter);
-        if (!res) {
-            gtk_tree_store_append (store, &i, root_iter);
-            gtk_tree_store_set (store, &i, MODEL_IDX_KEYCOMBO, p, MODEL_IDX_ACTION, NULL, MODEL_IDX_CONTEXT, -1, -1);
-            memcpy (&newroot, &i, sizeof (GtkTreeIter));
-            root_iter = &newroot;
+        char *submenu_name = g_strndup (name, separator - name);
+        if (!action_tree_find_child (store, &iter, &parent, submenu_name)) {
+            action_tree_append_row (store, &iter, &parent, submenu_name, NULL, -1);
         }
-        else {
-            int found = 0;
-            do {
-                GValue val = {0,};
-                gtk_tree_model_get_value (GTK_TREE_MODEL (store), &i, MODEL_IDX_KEYCOMBO, &val);
-                const char *n = g_value_get_string (&val);
-                if (n && !strcmp (n, p)) {
-                    memcpy (&newroot, &i, sizeof (GtkTreeIter));
-                    root_iter = &newroot;
-                    found = 1;
-                    break;
-                }
-            } while (gtk_tree_model_iter_next (GTK_TREE_MODEL (store), &i));
-            if (!found) {
-                gtk_tree_store_append (store, &i, root_iter);
-                gtk_tree_store_set (store, &i, MODEL_IDX_KEYCOMBO, p, MODEL_IDX_ACTION, NULL, MODEL_IDX_CONTEXT, -1, -1);
-                memcpy (&newroot, &i, sizeof (GtkTreeIter));
-                root_iter = &newroot;
-            }
-        }
-
-        p = s+1;
+        g_free (submenu_name);
+        parent = iter;
+        name = separator + 1;
     }
-    gtk_tree_store_append (store, iter, root_iter);
-    return get_display_action_title (title);
+    action_tree_append_row (store, &iter, &parent, name, action->name, ctx);
 }
 
 typedef struct {
@@ -322,7 +308,8 @@ init_action_tree (GtkWidget *actions, const char *act, int ctx) {
     // column0: title
     // column1: ID (invisible)
     // column2: ctx (invisible
-    GtkTreeStore *actions_store = gtk_tree_store_new (3, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
+    // column3: name from the title, not translated (invisible)
+    GtkTreeStore *actions_store = gtk_tree_store_new (4, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_STRING);
     GtkTreeIter action_main_iter;
     gtk_tree_store_append (actions_store, &action_main_iter, NULL);
     gtk_tree_store_set (actions_store, &action_main_iter, 0, _("Main"), -1);
@@ -344,30 +331,18 @@ init_action_tree (GtkWidget *actions, const char *act, int ctx) {
             DB_plugin_action_t *actions = p->get_actions (NULL);
             while (actions) {
                 if (actions->name && actions->title) { // only add actions with both the name and the title
-                    char title[100];
-
-                    GtkTreeIter iter;
-                    const char *t;
                     if (actions->flags & DB_ACTION_COMMON) {
-                        t = action_tree_append (actions->title, actions_store, &action_main_iter, &iter);
-                        unescape_forward_slash (t, title, sizeof (title));
-                        gtk_tree_store_set (actions_store, &iter, MODEL_IDX_KEYCOMBO, title, MODEL_IDX_ACTION, actions->name, MODEL_IDX_CONTEXT, DDB_ACTION_CTX_MAIN, -1);
+                        action_tree_append (actions_store, &action_main_iter, actions, DDB_ACTION_CTX_MAIN);
                     }
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
                     if (actions->flags & (DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS | DB_ACTION_CAN_MULTIPLE_TRACKS)) {
 #pragma GCC diagnostic pop
-                        t = action_tree_append (actions->title, actions_store, &action_selection_iter, &iter);
-                        unescape_forward_slash (t, title, sizeof (title));
-                        gtk_tree_store_set (actions_store, &iter, MODEL_IDX_KEYCOMBO, title, MODEL_IDX_ACTION, actions->name, MODEL_IDX_CONTEXT, DDB_ACTION_CTX_SELECTION, -1);
+                        action_tree_append (actions_store, &action_selection_iter, actions, DDB_ACTION_CTX_SELECTION);
                         if (!(actions->flags & DB_ACTION_EXCLUDE_FROM_CTX_PLAYLIST)) {
-                            t = action_tree_append (actions->title, actions_store, &action_playlist_iter, &iter);
-                            unescape_forward_slash (t, title, sizeof (title));
-                            gtk_tree_store_set (actions_store, &iter, MODEL_IDX_KEYCOMBO, title, MODEL_IDX_ACTION, actions->name, MODEL_IDX_CONTEXT, DDB_ACTION_CTX_PLAYLIST, -1);
+                            action_tree_append (actions_store, &action_playlist_iter, actions, DDB_ACTION_CTX_PLAYLIST);
                         }
-                        t = action_tree_append (actions->title, actions_store, &action_nowplaying_iter, &iter);
-                        unescape_forward_slash (t, title, sizeof (title));
-                        gtk_tree_store_set (actions_store, &iter, MODEL_IDX_KEYCOMBO, title, MODEL_IDX_ACTION, actions->name, MODEL_IDX_CONTEXT, DDB_ACTION_CTX_NOWPLAYING, -1);
+                        action_tree_append (actions_store, &action_nowplaying_iter, actions, DDB_ACTION_CTX_NOWPLAYING);
                     }
                 }
                 else {
@@ -495,12 +470,15 @@ set_button_action_label (const char *act, int action_ctx, GtkWidget *button) {
                 ctx_str = _("Currently playing track");
                 break;
             }
-            char s[200];
-            snprintf (s, sizeof (s), "%s%s%s", ctx_str ? ctx_str : "", ctx_str ? " ⇒ ": "", action->title);
-            char s_fixed[200];
-            prettify_forward_slash (s, s_fixed, sizeof (s_fixed));
+            GString *label = g_string_new (NULL);
+            if (ctx_str) {
+                g_string_append (label, ctx_str);
+                g_string_append (label, " ⇒ ");
+            }
+            append_display_action_path (label, action->title);
 
-            gtk_button_set_label (GTK_BUTTON (button), s_fixed);
+            gtk_button_set_label (GTK_BUTTON (button), label->str);
+            g_string_free (label, TRUE);
             return;
         }
     }
@@ -612,10 +590,9 @@ on_hotkeys_actions_cursor_changed      (GtkTreeView     *treeview,
             GtkTreeIter iter;
             if (path && gtk_tree_model_get_iter (model, &iter, path)) {
                 if (action) {
-                    const char *t = get_display_action_title (action->title);
-                    char title[100];
-                    unescape_forward_slash (t, title, sizeof (title));
+                    char *title = copy_display_action_title (action->title);
                     gtk_list_store_set (GTK_LIST_STORE (model), &iter, MODEL_IDX_ACTION, title, MODEL_IDX_ACTION_TITLE, action->name, MODEL_IDX_CONTEXT_ID, ctx, MODEL_IDX_CONTEXT, ctx_names[ctx], -1);
+                    free (title);
                 }
                 else {
                     gtk_list_store_set (GTK_LIST_STORE (model), &iter, MODEL_IDX_ACTION, _("<Not set>"), MODEL_IDX_ACTION_TITLE, NULL, MODEL_IDX_CONTEXT, _("<Not set>"), -1);
