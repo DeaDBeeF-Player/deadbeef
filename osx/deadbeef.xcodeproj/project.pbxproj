@@ -2748,7 +2748,7 @@
 		2DD6A3F03100C4A1004C03E7 /* SplitterWidgetTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD6A3F03100C4A2004C03E7 /* SplitterWidgetTests.m */; };
 		2DD6A3F03100C4A7004C03E7 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		2DD6A3F03100C4A8004C03E7 /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DEE302E29BC8E9B00A293AD /* CoreImage.framework */; };
-		2DD6A3F03100C4A9004C03E7 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DEE303429BC8F1000A293AD /* Quartz.framework */; };
+		2DD6A3F03100C4A9004C03E7 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DD6A3F03100C4AA004C03E7 /* QuartzCore.framework */; };
 		2DD6A3F03100C4A3004C03E7 /* SplitterWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDD781525E1578C00FA6FE5 /* SplitterWidget.m */; };
 		2DD6A3F03100C4A4004C03E7 /* WidgetBase.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDD789B25E15C9E00FA6FE5 /* WidgetBase.m */; };
 		2DD6A3F03100C4A5004C03E7 /* WidgetTopLevelView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D30D20B25E2A8930023A299 /* WidgetTopLevelView.m */; };
@@ -7257,6 +7257,7 @@
 		2DEE303029BC8ED900A293AD /* MediaPlayer.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaPlayer.framework; path = System/Library/Frameworks/MediaPlayer.framework; sourceTree = SDKROOT; };
 		2DEE303229BC8EEC00A293AD /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		2DEE303429BC8F1000A293AD /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
+		2DD6A3F03100C4AA004C03E7 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		2DEF494219C4DB4100B718C1 /* PlaylistView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PlaylistView.h; sourceTree = "<group>"; };
 		2DEF494319C4DB4100B718C1 /* PlaylistView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PlaylistView.m; sourceTree = "<group>"; };
 		2DF15E000000000000000001 /* visrender.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = visrender.c; sourceTree = "<group>"; };
@@ -8264,7 +8265,7 @@
 			files = (
 				2DD6A3F03100C4A7004C03E7 /* Cocoa.framework in Frameworks */,
 				2DD6A3F03100C4A8004C03E7 /* CoreImage.framework in Frameworks */,
-				2DD6A3F03100C4A9004C03E7 /* Quartz.framework in Frameworks */,
+				2DD6A3F03100C4A9004C03E7 /* QuartzCore.framework in Frameworks */,
 				2DB5211A2AAC697100B6250A /* IOKit.framework in Frameworks */,
 				2DB521182AAC692200B6250A /* CoreAudio.framework in Frameworks */,
 				2DC6C624294DE72D00A63CEB /* libgoogletest.dylib in Frameworks */,
@@ -12891,6 +12892,7 @@
 			isa = PBXGroup;
 			children = (
 				2DFF25523095219D004C03E7 /* UniformTypeIdentifiers.framework */,
+				2DD6A3F03100C4AA004C03E7 /* QuartzCore.framework */,
 				2DEE303429BC8F1000A293AD /* Quartz.framework */,
 				2DEE303229BC8EEC00A293AD /* Metal.framework */,
 				2DEE303029BC8ED900A293AD /* MediaPlayer.framework */,
