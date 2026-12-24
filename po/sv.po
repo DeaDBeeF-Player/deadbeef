@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:55+0100\n"
+"POT-Creation-Date: 2026-12-24 03:54+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Luna Jernberg <droidbittin@gmail.com>, 2024-2026\n"
 "Language-Team: Swedish (http://app.transifex.com/deadbeef-player/deadbeef-"
@@ -1463,6 +1463,114 @@ msgstr "Spara frekvenskorrigeringsförinställning för DeaDBeeF"
 #: plugins/gtkui/playlist/plcommon.c:926
 msgid "Group By"
 msgstr "Gruppera efter"
+
+#. a recorded Backspace, and the one of a menu item
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:55
+msgctxt "key"
+msgid "Backspace"
+msgstr "Backsteg"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:58
+msgctxt "key"
+msgid "Del"
+msgstr "Delete"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:62
+msgctxt "key"
+msgid "Esc"
+msgstr "Esc"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:65
+msgctxt "key"
+msgid "Enter"
+msgstr "Retur"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:68
+msgctxt "key"
+msgid "Keypad Enter"
+msgstr "Enter (numeriskt)"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:71
+msgctxt "key"
+msgid "PgUp"
+msgstr "Page Up"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:75
+msgctxt "key"
+msgid "PgDn"
+msgstr "Page Down"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:79
+msgctxt "key"
+msgid "Home"
+msgstr "Home"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:83
+msgctxt "key"
+msgid "End"
+msgstr "End"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:87
+msgctxt "key"
+msgid "Up"
+msgstr "Uppåtpil"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:91
+msgctxt "key"
+msgid "Down"
+msgstr "Nedåtpil"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:95
+msgctxt "key"
+msgid "Left"
+msgstr "Vänsterpil"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:99
+msgctxt "key"
+msgid "Right"
+msgstr "Högerpil"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:103
+msgctxt "key"
+msgid "Clear"
+msgstr "Rensa"
+
+#. backtab: Shift is among the modifiers
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:106
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:109
+msgctxt "key"
+msgid "Tab"
+msgstr "Tabb"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:112
+msgctxt "key"
+msgid "Space"
+msgstr "Blanksteg"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:125
+msgctxt "key"
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:128
+msgctxt "key"
+msgid "Alt"
+msgstr "Alt"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:131
+msgctxt "key"
+msgid "Shift"
+msgstr "Skift"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:135
+msgctxt "key"
+msgid "Win"
+msgstr "Win"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:137
+msgctxt "key"
+msgid "Super"
+msgstr "Super"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:42
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:159

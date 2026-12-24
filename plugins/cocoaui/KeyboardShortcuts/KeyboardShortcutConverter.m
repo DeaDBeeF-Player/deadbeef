@@ -22,6 +22,15 @@
 */
 
 #import "KeyboardShortcutConverter.h"
+#import "Localization.h"
+
+// macOS shows keys as symbols. They are not usual on Linux and Windows, and not in all fonts there: the keys have the
+// names which are printed on the keyboards of the language.
+#ifdef __APPLE__
+#    define KEY_NAME(symbol, name) (symbol)
+#else
+#    define KEY_NAME(symbol, name) (name)
+#endif
 
 @implementation KeyboardShortcutConverter
 
@@ -43,64 +52,64 @@
     unichar uc = [result characterAtIndex:0];
 
     if (uc == 0x7f || uc == 0x08) { // a recorded Backspace, and the one of a menu item
-        result = @"⌫";
+        result = KEY_NAME (@"⌫", C_("key", @"Backspace"));
     }
     else if (uc == 63272) {
-        result = @"⌦";
+        result = KEY_NAME (@"⌦", C_("key", @"Del"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 0x1b) {
-        result = @"⎋";
+        result = KEY_NAME (@"⎋", C_("key", @"Esc"));
     }
     else if (uc == 0x0d) {
-        result = @"⏎";
+        result = KEY_NAME (@"⏎", C_("key", @"Enter"));
     }
     else if (uc == 0x03) {
-        result = @"⌤"; // keypad enter
+        result = KEY_NAME (@"⌤", C_("key", @"Keypad Enter"));
     }
     else if (uc == 63276) {
-        result = @"⇞"; // pgup
+        result = KEY_NAME (@"⇞", C_("key", @"PgUp"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63277) {
-        result = @"⇟"; // pgdn
+        result = KEY_NAME (@"⇟", C_("key", @"PgDn"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63273) {
-        result = @"⇱"; // home
+        result = KEY_NAME (@"⇱", C_("key", @"Home"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63275) {
-        result = @"⇲"; // end
+        result = KEY_NAME (@"⇲", C_("key", @"End"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63232) {
-        result = @"↑"; // up arrow
+        result = KEY_NAME (@"↑", C_("key", @"Up"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63233) {
-        result = @"↓"; // down arrow
+        result = KEY_NAME (@"↓", C_("key", @"Down"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63234) {
-        result = @"←"; // left arrow
+        result = KEY_NAME (@"←", C_("key", @"Left"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 63235) {
-        result = @"→"; // right arrow
+        result = KEY_NAME (@"→", C_("key", @"Right"));
         modifierMask &= ~NSEventModifierFlagFunction;
     }
     else if (uc == 0x2327) {
-        result = @"⌧"; // clear
+        result = KEY_NAME (@"⌧", C_("key", @"Clear"));
     }
     else if (uc == 0x09) {
-        result = @"⇥"; // tab
+        result = KEY_NAME (@"⇥", C_("key", @"Tab"));
     }
-    else if (uc == 0x19) {
-        result = @"⇤"; // backtab
+    else if (uc == 0x19) { // backtab: Shift is among the modifiers
+        result = KEY_NAME (@"⇤", C_("key", @"Tab"));
     }
     else if (uc == 0x2423 || uc == 0x20) {
-        result = @"␣"; // space
+        result = KEY_NAME (@"␣", C_("key", @"Space"));
     }
     else if (uc >= 63236 && uc <= 63270) { // F1 to F35
         result = [NSString stringWithFormat:@"F%d", uc-63235];
@@ -113,19 +122,19 @@
     // Control for Super (menuItemModifiersFromKeyEquivalentModifiers: maps them to the keys of a menu item).
     NSString *prefix = @"";
     if (modifierMask & NSEventModifierFlagCommand) {
-        prefix = [prefix stringByAppendingString:@"Ctrl+"];
+        prefix = [prefix stringByAppendingFormat:@"%@+", C_("key", @"Ctrl")];
     }
     if (modifierMask & NSEventModifierFlagOption) {
-        prefix = [prefix stringByAppendingString:@"Alt+"];
+        prefix = [prefix stringByAppendingFormat:@"%@+", C_("key", @"Alt")];
     }
     if (modifierMask & NSEventModifierFlagShift) {
-        prefix = [prefix stringByAppendingString:@"Shift+"];
+        prefix = [prefix stringByAppendingFormat:@"%@+", C_("key", @"Shift")];
     }
     if (modifierMask & NSEventModifierFlagControl) {
 #ifdef _WIN32
-        prefix = [prefix stringByAppendingString:@"Win+"];
+        prefix = [prefix stringByAppendingFormat:@"%@+", C_("key", @"Win")];
 #else
-        prefix = [prefix stringByAppendingString:@"Super+"];
+        prefix = [prefix stringByAppendingFormat:@"%@+", C_("key", @"Super")];
 #endif
     }
     result = [prefix stringByAppendingString:result];

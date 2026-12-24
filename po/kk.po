@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:55+0100\n"
+"POT-Creation-Date: 2026-12-24 03:54+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Baurzhan Muftakhidinov <baurthefirst@gmail.com>, "
 "2010,2013-2014,2016\n"
@@ -1467,6 +1467,114 @@ msgstr "DeaDBeeF EQ баптауын сақтау"
 #: plugins/gtkui/playlist/plcommon.c:926
 msgid "Group By"
 msgstr "Қалайша топтау"
+
+#. a recorded Backspace, and the one of a menu item
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:55
+msgctxt "key"
+msgid "Backspace"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:58
+msgctxt "key"
+msgid "Del"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:62
+msgctxt "key"
+msgid "Esc"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:65
+msgctxt "key"
+msgid "Enter"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:68
+msgctxt "key"
+msgid "Keypad Enter"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:71
+msgctxt "key"
+msgid "PgUp"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:75
+msgctxt "key"
+msgid "PgDn"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:79
+msgctxt "key"
+msgid "Home"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:83
+msgctxt "key"
+msgid "End"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:87
+msgctxt "key"
+msgid "Up"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:91
+msgctxt "key"
+msgid "Down"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:95
+msgctxt "key"
+msgid "Left"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:99
+msgctxt "key"
+msgid "Right"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:103
+msgctxt "key"
+msgid "Clear"
+msgstr ""
+
+#. backtab: Shift is among the modifiers
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:106
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:109
+msgctxt "key"
+msgid "Tab"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:112
+msgctxt "key"
+msgid "Space"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:125
+msgctxt "key"
+msgid "Ctrl"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:128
+msgctxt "key"
+msgid "Alt"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:131
+msgctxt "key"
+msgid "Shift"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:135
+msgctxt "key"
+msgid "Win"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:137
+msgctxt "key"
+msgid "Super"
+msgstr ""
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:42
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:159

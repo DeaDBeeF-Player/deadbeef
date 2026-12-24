@@ -17,6 +17,7 @@ plugins/cocoaui/EditColumnWindowController.m
 plugins/cocoaui/EqualizerWindowController.m
 plugins/cocoaui/GroupByCustomWindowController.m
 plugins/cocoaui/HelpWindowController.m
+plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m
 plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m
 plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m
 plugins/cocoaui/LogWindowController.m
