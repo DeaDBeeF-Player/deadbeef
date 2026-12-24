@@ -338,6 +338,7 @@ dsp_preset_copy (ddb_dsp_preset_t *to, ddb_dsp_preset_t *from) {
                 i->plugin->set_param (i, j, s);
             }
         }
+        i->enabled = dsp->enabled;
         if (tail) {
             tail->next = i;
             tail = i;
@@ -894,6 +895,10 @@ _write_wav (DB_playItem_t *it, DB_decoder_t *dec, DB_fileinfo_t *fileinfo, ddb_d
             ddb_dsp_context_t *dsp = dsp_preset->chain;
             int frames = sz / samplesize;
             while (dsp) {
+                if (!dsp->enabled) {
+                    dsp = dsp->next;
+                    continue;
+                }
                 frames = dsp->plugin->process (dsp, (float *)dspbuffer, frames, dspsize / (fmt.channels * 4), &fmt, NULL);
                 if (frames <= 0) {
                     break;
