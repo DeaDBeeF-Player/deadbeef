@@ -465,7 +465,11 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
         gtkScriptableSelectViewControllerFree (mlv->selectViewController);
     }
     if (mlv->source != NULL) {
+        // Waits for a running notification, so the listener adds no idle callbacks after this
         plugin->remove_listener (mlv->source, mlv->listener_id);
+    }
+    // The idle callbacks which the listener added, and the timeout of the selection: each call removes one of them
+    while (g_source_remove_by_user_data (mlv)) {
     }
     if (mlv->item_tree != NULL) {
         plugin->free_item_tree (mlv->source, mlv->item_tree);
