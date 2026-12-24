@@ -42,8 +42,12 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 - Backlog items run in **batches of up to 5 parallel workers**, on disjoint areas where possible.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite.
-- After a batch: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine, GTK3 and GTK4
-  suites), and post the table. If a regression or a problem shows up, **bisect and fix it as one task**, then resume.
+- **GTK4 tests run at most once every 2 hours**, counted over all sessions and workers from the end of the last GTK4 run, and
+  including scoped suites. Workers test on GTK3 and Windows and report what is left to check on GTK4; the main agent puts
+  that into the next allowed GTK4 run.
+- After a batch: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine and GTK3 suites;
+  GTK4 too when its 2 hours are over, otherwise later on the same tree), and post the table. `--kind full` of the test queue
+  always includes GTK4; without it: `--kind tests --win all --gtk3 all`. If a regression or a problem shows up, **bisect and fix it as one task**, then resume.
 - A regression caused by an already merged change is fixed as one task by one worker (reproduce, bisect by measurement, fix
   with a test that fails without the fix); the culprit is reported to the maintainer as soon as it is known.
 - Do not start new items after the current batch when the maintainer has said to stop; wait for the go.
