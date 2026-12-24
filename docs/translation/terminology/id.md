@@ -45,7 +45,7 @@ notes say which variants to avoid.
 | preamp | preamp | |
 | band | band | |
 | gain | penguatan | |
-| spectrum | spektrum | |
+| spectrum | spektrum | the "Bar" of the analyzer is "batang"; "bilah" is the seekbar, the volume bar and the status bar |
 | oscilloscope | osiloskop | |
 | visualization | visualisasi | "Spectrogram" - "Spektrogram", "Vectorscope" - "Vektorskop", its "Persistence" - "Persistensi" |
 

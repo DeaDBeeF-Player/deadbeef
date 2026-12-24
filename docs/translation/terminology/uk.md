@@ -50,7 +50,7 @@ The Ukrainian translation of the terms in [en.md](en.md). The sections and the t
 | preamp | попереднє підсилення | |
 | band | смуга | an EQ band; "Zero Bands" - "Обнулити смуги" |
 | gain | підсилення | |
-| spectrum | спектр | |
+| spectrum | спектр | the "Bar" of the analyzer is "стовпчик", not "плитка" |
 | oscilloscope | осцилограф | |
 | visualization | візуалізація | |
 

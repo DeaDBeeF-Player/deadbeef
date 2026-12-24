@@ -48,7 +48,7 @@ The older translations in `po/pl.po` are not consistent everywhere (for example 
 | preamp | preamp | |
 | band | pasmo | an EQ band; the metadata field "Band" is "Zespół" |
 | gain | wzmocnienie | |
-| spectrum | widmo | "Spectrum Analyzer" - "Analizator widma" |
+| spectrum | widmo | "Spectrum Analyzer" - "Analizator widma"; its "Bar" is "słupek"; "pasek" is the seekbar, the volume bar and the status bar |
 | oscilloscope | oscyloskop | |
 | visualization | wizualizacja | |
 

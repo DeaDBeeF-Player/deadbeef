@@ -55,7 +55,7 @@ The Dutch translation of the terms in [en.md](en.md). The sections and the terms
 | preamp | preamp | |
 | band | band | an EQ band; "Zero Bands" - "Banden op nul" |
 | gain | gain | |
-| spectrum | spectrum | |
+| spectrum | spectrum | the "Bar" of the analyzer is "balk", its "Gap Size" is "Tussenruimte" |
 | oscilloscope | oscilloscoop | |
 | visualization | visualisatie | |
 
