@@ -1,6 +1,8 @@
 // Tests of tinytext without gettext: the choice of the language, contexts, plural rules, fallbacks, damaged files.
 //
 //     tests <folder with the catalogs made by run.sh>
+//
+// With TEST_TABLE the catalogs come from the compiled-in table small_table instead.
 
 #include "tinytext.h"
 #include "tinytext_private.h"
@@ -24,9 +26,22 @@ check (int line, const char *expected, const char *actual) {
 
 #define CHECK(expected, actual) check (__LINE__, expected, actual)
 
+#ifdef TEST_TABLE
+extern TINYTEXT_API const tinytext_table_t small_table[];
+#endif
+
 static const char *
 language_for (const char *language) {
-    tinytext_init (localedir, "lang", language);
+#ifdef TEST_TABLE
+    int result = tinytext_init_table (small_table, language);
+#else
+    int result = tinytext_init (localedir, "lang", language);
+#endif
+    checked++;
+    if (result != (tinytext_language () ? 0 : -1)) {
+        failed++;
+        printf ("FAILED: the result for %s is %d\n", language ? language : "NULL", result);
+    }
     return tinytext_language ();
 }
 
@@ -241,7 +256,7 @@ try_damaged (const char *path, const char *data, size_t size, int *loaded) {
         }
     }
     sum += tinytext_plural_form (&mo.plural, 5);
-    free (mo.data);
+    free ((void *)mo.data);
 }
 
 static void

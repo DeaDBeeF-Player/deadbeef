@@ -3,7 +3,8 @@
 //     compare_gettext texts <localedir> <language> <file.mo>...   every msgid of the files
 //     compare_gettext plurals <localedir> <language>              plural forms of "item" for many numbers
 //
-// The msgids are read from the files here, without the reader of tinytext.
+// The msgids are read from the files here, without the reader of tinytext. With TEST_TABLE tinytext takes the translations
+// from the compiled-in tables texts_table and plurals_table, and gettext from the files.
 
 #define TINYTEXT_NO_MACROS
 #include "tinytext.h"
@@ -13,6 +14,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef TEST_TABLE
+extern TINYTEXT_API const tinytext_table_t texts_table[];
+extern TINYTEXT_API const tinytext_table_t plurals_table[];
+#endif
 
 static int checked;
 static int failed;
@@ -81,7 +87,12 @@ main (int argc, char **argv) {
     bindtextdomain ("test", localedir);
     bind_textdomain_codeset ("test", "UTF-8");
 
-    if (tinytext_init (localedir, "test", language) || strcmp (tinytext_language (), language)) {
+#ifdef TEST_TABLE
+    int result = tinytext_init_table (strcmp (argv[1], "plurals") ? texts_table : plurals_table, language);
+#else
+    int result = tinytext_init (localedir, "test", language);
+#endif
+    if (result || strcmp (tinytext_language (), language)) {
         printf ("FAILED %s: not loaded\n", language);
         return 1;
     }
