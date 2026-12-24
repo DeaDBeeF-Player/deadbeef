@@ -2180,7 +2180,7 @@ msgstr "Konfiguration"
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:182
 #: plugins/gtkui/deadbeef.glade:7522 plugins/gtkui/interface.c:3263
 msgid "Version:"
-msgstr "Version: "
+msgstr "Version:"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:232
 #: plugins/gtkui/deadbeef.glade:7342 plugins/gtkui/deadbeef.glade:7643

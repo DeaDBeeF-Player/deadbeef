@@ -2038,7 +2038,7 @@ msgstr ""
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:242
 #: plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
-msgstr "Inhoudstype:"
+msgstr "Inhoudstype"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:250
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:240
@@ -2183,7 +2183,7 @@ msgstr "Instellingen"
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:182
 #: plugins/gtkui/deadbeef.glade:7522 plugins/gtkui/interface.c:3263
 msgid "Version:"
-msgstr "Versie: "
+msgstr "Versie:"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:232
 #: plugins/gtkui/deadbeef.glade:7342 plugins/gtkui/deadbeef.glade:7643
@@ -5399,7 +5399,7 @@ msgstr "Gedownloade bestanden opslaan in muziekmappen"
 #: translation/plugins.c:51
 #, no-c-format
 msgid "When no artwork is found"
-msgstr "Als er geen hoezen worden gevonden:"
+msgstr "Als er geen hoezen worden gevonden"
 
 #: translation/plugins.c:53
 #, no-c-format

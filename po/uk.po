@@ -2199,7 +2199,7 @@ msgstr "Конфігурація"
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:182
 #: plugins/gtkui/deadbeef.glade:7522 plugins/gtkui/interface.c:3263
 msgid "Version:"
-msgstr "Версія: "
+msgstr "Версія:"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:232
 #: plugins/gtkui/deadbeef.glade:7342 plugins/gtkui/deadbeef.glade:7643
@@ -2979,7 +2979,7 @@ msgstr "Обкладинку не знайдено."
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:962
 #: plugins/gtkui/trkproperties.c:497
 msgid "[Multiple Values]"
-msgstr "[Декілька значень] "
+msgstr "[Декілька значень]"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:965
 msgid "[Nothing Selected]"
@@ -4031,7 +4031,7 @@ msgstr "Перевизначити мову"
 
 #: plugins/gtkui/deadbeef.glade:3947 plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
-msgstr "Частота оновлення інтерфейсу (разів за секунду)"
+msgstr "Частота оновлення інтерфейсу (разів за секунду):"
 
 #: plugins/gtkui/deadbeef.glade:4120 plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
@@ -4858,15 +4858,15 @@ msgstr "Змінити шкалу гучності"
 
 #: plugins/gtkui/widgets/w_volumebar.c:107
 msgid "_dB Scale"
-msgstr "Шкала дБ"
+msgstr "Шкала _дБ"
 
 #: plugins/gtkui/widgets/w_volumebar.c:116
 msgid "_Linear Scale"
-msgstr "Лінійна шкала"
+msgstr "_Лінійна шкала"
 
 #: plugins/gtkui/widgets/w_volumebar.c:125
 msgid "_Cubic Scale"
-msgstr "Кубічна шкала"
+msgstr "_Кубічна шкала"
 
 #: plugins/pltbrowser/pltbrowser.c:829
 msgid "♫"
@@ -5305,7 +5305,7 @@ msgstr "Користувацькі properties (перевизначає вже �
 #: translation/plugins.c:7
 #, no-c-format
 msgid "Use PipeWire volume control"
-msgstr "Використовувати контроль гучності PipeWire "
+msgstr "Використовувати контроль гучності PipeWire"
 
 #: translation/plugins.c:9
 #, no-c-format
@@ -5931,7 +5931,7 @@ msgstr "Розмір обкладинки (пікселі)"
 #: translation/plugins.c:343
 #, no-c-format
 msgid "Don't reuse notifications (KDE quirk)"
-msgstr "Не перевикористовувати повідомлення (виверт KDE) "
+msgstr "Не перевикористовувати повідомлення (виверт KDE)"
 
 #. plugins/nullout/nullout.c
 #: translation/plugins.c:346

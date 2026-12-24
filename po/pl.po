@@ -3494,7 +3494,7 @@ msgstr "Miernik korelacji"
 
 #: plugins/converter/converter.glade:258 plugins/converter/interface.c:140
 msgid "Output file name:"
-msgstr "Nazwa pliku wyjściowego"
+msgstr "Nazwa pliku wyjściowego:"
 
 #: plugins/converter/converter.glade:289 plugins/converter/interface.c:151
 msgid ""
@@ -3855,7 +3855,7 @@ msgstr "Pasek stanu"
 
 #: plugins/gtkui/deadbeef.glade:473 plugins/gtkui/interface.c:333
 msgid "_Playback"
-msgstr "Odtwarzanie"
+msgstr "_Odtwarzanie"
 
 #: plugins/gtkui/deadbeef.glade:639 plugins/gtkui/interface.c:422
 msgid "Jump to Current Track"
@@ -3868,7 +3868,7 @@ msgstr "Pomo_c"
 
 #: plugins/gtkui/deadbeef.glade:682 plugins/gtkui/interface.c:441
 msgid "_ChangeLog"
-msgstr "Lista zmian"
+msgstr "Lista _zmian"
 
 #: plugins/gtkui/deadbeef.glade:697 plugins/gtkui/interface.c:450
 msgid "_GPLv2"
@@ -3913,7 +3913,7 @@ msgstr "Z_astosuj"
 #: plugins/gtkui/interface.c:1187 plugins/gtkui/interface.c:1233
 #: plugins/gtkui/trkproperties_artwork.c:549
 msgid "_Close"
-msgstr "Zamknij"
+msgstr "Za_mknij"
 
 #: plugins/gtkui/deadbeef.glade:1834 plugins/gtkui/deadbeef.glade:7850
 #: plugins/gtkui/deadbeef.glade:8110 plugins/gtkui/deadbeef.glade:8421
@@ -4046,7 +4046,7 @@ msgstr "Częstotliwość odświeżania interfejsu (w ciągu sekundy):"
 #: plugins/gtkui/deadbeef.glade:4120 plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
 msgstr ""
-"Wtyczka interfejsu graficznego (zmiana potrzebuje ponownego uruchomienia)"
+"Wtyczka interfejsu graficznego (zmiana potrzebuje ponownego uruchomienia):"
 
 #: plugins/gtkui/deadbeef.glade:4263 plugins/gtkui/interface.c:2350
 msgid ""
@@ -5633,7 +5633,7 @@ msgstr "Ignoruj błędy transmisji niemożliwe do przeanalizowania"
 #: translation/plugins.c:152
 #, no-c-format
 msgid "Max song length (in minutes)"
-msgstr "Maksymalna długość utworu (w minutach):"
+msgstr "Maksymalna długość utworu (w minutach)"
 
 #: translation/plugins.c:154
 #, no-c-format
@@ -5860,17 +5860,17 @@ msgstr "Ukrycie informacji o używanym programie"
 #: translation/plugins.c:304
 #, no-c-format
 msgid "Username"
-msgstr "Nazwa użytkownika:"
+msgstr "Nazwa użytkownika"
 
 #: translation/plugins.c:306
 #, no-c-format
 msgid "Password"
-msgstr "Hasło:"
+msgstr "Hasło"
 
 #: translation/plugins.c:308
 #, no-c-format
 msgid "Scrobble URL"
-msgstr "Adres URL systemu składania informacji:"
+msgstr "Adres URL systemu składania informacji"
 
 #: translation/plugins.c:310
 #, no-c-format
@@ -6015,7 +6015,7 @@ msgstr "Serwer PulseAudio (domyślnie: zostaw puste)"
 #: translation/plugins.c:375
 #, no-c-format
 msgid "Default song length (in minutes)"
-msgstr "Domyślna długość utworu (w minutach):"
+msgstr "Domyślna długość utworu (w minutach)"
 
 #: translation/plugins.c:377
 #, no-c-format
@@ -6412,7 +6412,7 @@ msgstr "Przełącz pauzę"
 #: translation/plugins.c:559
 #, no-c-format
 msgid "Play\\/Pause"
-msgstr "Graj\\/Zapauzuj "
+msgstr "Graj\\/Zapauzuj"
 
 #: translation/plugins.c:561
 #, no-c-format

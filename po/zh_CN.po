@@ -2944,7 +2944,7 @@ msgstr "未找到封面。"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:962
 #: plugins/gtkui/trkproperties.c:497
 msgid "[Multiple Values]"
-msgstr "[多个值] "
+msgstr "[多个值]"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:965
 msgid "[Nothing Selected]"

@@ -6040,7 +6040,7 @@ msgstr "Fréquence d’échantillonnage"
 #: translation/plugins.c:379
 #, no-c-format
 msgid "Skip when shorter than (sec)"
-msgstr "Ignorer les durées inférieures à (en seconde) "
+msgstr "Ignorer les durées inférieures à (en seconde)"
 
 #. plugins/shellexecui/shellexecui.c
 #: translation/plugins.c:382
