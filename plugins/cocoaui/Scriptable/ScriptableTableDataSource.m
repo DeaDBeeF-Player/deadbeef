@@ -49,10 +49,11 @@ extern DB_functions_t *deadbeef;
 
 - (void)duplicateItem:(scriptableItem_t *)item atIndex:(NSInteger)index {
     scriptableItem_t *duplicate = scriptableItemClone(item);
+    // before the name is set, which saves the item: read-only items are not saved
+    scriptableItemFlagsRemove(duplicate, SCRIPTABLE_FLAG_IS_READONLY);
     char name[100];
     snprintf (name, sizeof (name), _("%s (Copy)"), scriptableItemLocalizedName(item));
     scriptableItemSetUniqueNameUsingPrefixAndRoot(duplicate, name, self.scriptable);
-    scriptableItemFlagsRemove(duplicate, SCRIPTABLE_FLAG_IS_READONLY);
     [self insertItem:duplicate atIndex:index];
 }
 

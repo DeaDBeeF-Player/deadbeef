@@ -617,10 +617,11 @@ _duplicate_did_activate (GtkButton *button, gpointer user_data) {
     scriptableItem_t *item = scriptableItemChildAtIndex (self->scriptable, (unsigned int)index);
 
     scriptableItem_t *duplicate = scriptableItemClone (item);
+    // before the name is set, which saves the item: read-only items are not saved
+    scriptableItemFlagsRemove(duplicate, SCRIPTABLE_FLAG_IS_READONLY);
     char name[100];
     snprintf (name, sizeof (name), _ ("%s (Copy)"), scriptableItemLocalizedName (item));
     scriptableItemSetUniqueNameUsingPrefixAndRoot (duplicate, name, self->scriptable);
-    scriptableItemFlagsRemove(duplicate, SCRIPTABLE_FLAG_IS_READONLY);
 
     _insert_node_at_selection (self, duplicate);
 }
