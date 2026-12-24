@@ -22,7 +22,7 @@ msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:325 plugins/cocoaui/AppDelegate.m:524
 msgid "About DeaDBeeF"
-msgstr ""
+msgstr "Om DeaDBeeF"
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
 msgid "Preferences…"
@@ -30,39 +30,39 @@ msgstr "Indstillinger…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"
-msgstr ""
+msgstr "Indstillinger for mediebibliotek…"
 
 #: plugins/cocoaui/AppDelegate.m:329 plugins/cocoaui/AppDelegate.m:417
 msgid "Hotkey Settings…"
-msgstr ""
+msgstr "Indstillinger for genvejstaster…"
 
 #: plugins/cocoaui/AppDelegate.m:330 plugins/cocoaui/AppDelegate.m:418
 msgid "DSP Settings…"
-msgstr ""
+msgstr "DSP-indstillinger…"
 
 #: plugins/cocoaui/AppDelegate.m:331 plugins/cocoaui/AppDelegate.m:419
 msgid "Custom Shell Commands…"
-msgstr ""
+msgstr "Tilpassede skalkommandoer…"
 
 #: plugins/cocoaui/AppDelegate.m:334
 msgid "Services"
-msgstr ""
+msgstr "Tjenester"
 
 #: plugins/cocoaui/AppDelegate.m:337
 msgid "Hide DeaDBeeF"
-msgstr ""
+msgstr "Skjul DeaDBeeF"
 
 #: plugins/cocoaui/AppDelegate.m:338
 msgid "Hide Others"
-msgstr ""
+msgstr "Skjul andre"
 
 #: plugins/cocoaui/AppDelegate.m:339
 msgid "Show All"
-msgstr ""
+msgstr "Vis alle"
 
 #: plugins/cocoaui/AppDelegate.m:341 plugins/cocoaui/AppDelegate.m:370
 msgid "Quit DeaDBeeF"
-msgstr ""
+msgstr "Afslut DeaDBeeF"
 
 #. Off Apple there is no application menu: its items are the last ones of the File, Edit and Help menus
 #. File menu
@@ -79,11 +79,11 @@ msgstr "Åbn filer"
 #. The Mac's Control+Command+W has no counterpart here: Ctrl+W closes the tab, Ctrl+Shift+W the window
 #: plugins/cocoaui/AppDelegate.m:351 plugins/cocoaui/AppDelegate.m:354
 msgid "Close Window"
-msgstr ""
+msgstr "Luk vindue"
 
 #: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:355
 msgid "Close Tab"
-msgstr ""
+msgstr "Luk faneblad"
 
 #: plugins/cocoaui/AppDelegate.m:358 plugins/gtkui/deadbeef.glade:83
 #: plugins/gtkui/interface.c:158 translation/plugins.c:189
@@ -108,7 +108,7 @@ msgstr "Tilføj placering"
 
 #: plugins/cocoaui/AppDelegate.m:361 plugins/cocoaui/AppDelegate.m:1297
 msgid "Add Apple Music Visualization Tap"
-msgstr ""
+msgstr "Tilføj visualisering af lyd fra Apple Music"
 
 #: plugins/cocoaui/AppDelegate.m:363 plugins/cocoaui/AppDelegate.m:1199
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
@@ -133,7 +133,7 @@ msgstr "Gem afspilningsliste"
 
 #: plugins/cocoaui/AppDelegate.m:367 plugins/gtkui/relocatedlg.c:296
 msgid "Relocate…"
-msgstr ""
+msgstr "Flyt placering…"
 
 #. Edit menu
 #: plugins/cocoaui/AppDelegate.m:374
@@ -150,35 +150,35 @@ msgstr "Rediger"
 #: plugins/gtkui/undointegration.c:74 translation/plugins.c:269
 #, no-c-format
 msgid "Undo"
-msgstr ""
+msgstr "Fortryd"
 
 #: plugins/cocoaui/AppDelegate.m:376 plugins/cocoaui/MainWindow.m:121
 #: plugins/gtkui/undointegration.c:81 translation/plugins.c:271
 #, no-c-format
 msgid "Redo"
-msgstr ""
+msgstr "Gentag"
 
 #: plugins/cocoaui/AppDelegate.m:378
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:127
 #: plugins/gtkui/widgets.c:801
 msgid "Cut"
-msgstr ""
+msgstr "Klip"
 
 #: plugins/cocoaui/AppDelegate.m:379
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:133
 #: plugins/gtkui/selpropertieswidget.c:342 plugins/gtkui/widgets.c:806
 msgid "Copy"
-msgstr ""
+msgstr "Kopier"
 
 #: plugins/cocoaui/AppDelegate.m:380
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:139
 #: plugins/gtkui/widgets.c:812
 msgid "Paste"
-msgstr ""
+msgstr "Indsæt"
 
 #: plugins/cocoaui/AppDelegate.m:382
 msgid "Paste and Match Style"
-msgstr ""
+msgstr "Indsæt og tilpas stil"
 
 #: plugins/cocoaui/AppDelegate.m:384
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:121
@@ -188,7 +188,7 @@ msgstr ""
 #: plugins/gtkui/gtkui_deletefromdisk.c:68 plugins/gtkui/widgets.c:796
 #: plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
-msgstr ""
+msgstr "Slet"
 
 #: plugins/cocoaui/AppDelegate.m:385 plugins/gtkui/deadbeef.glade:246
 #: plugins/gtkui/interface.c:231 translation/plugins.c:179
@@ -219,15 +219,15 @@ msgstr "Nummeregenskaber"
 
 #: plugins/cocoaui/AppDelegate.m:391
 msgid "Clear Current Playlist"
-msgstr ""
+msgstr "Ryd aktuel afspilningsliste"
 
 #: plugins/cocoaui/AppDelegate.m:393
 msgid "Sort Current Playlist By"
-msgstr ""
+msgstr "Sorter aktuel afspilningsliste efter"
 
 #: plugins/cocoaui/AppDelegate.m:394 plugins/gtkui/interface.c:4407
 msgid "Descending"
-msgstr ""
+msgstr "Faldende"
 
 #: plugins/cocoaui/AppDelegate.m:396
 #: plugins/cocoaui/EditColumnWindowController.m:73
@@ -248,7 +248,7 @@ msgstr "Titel"
 #: plugins/gtkui/deadbeef.glade:343 plugins/gtkui/interface.c:277
 #: plugins/gtkui/playlist/plcommon.c:83 translation/extra.c:12
 msgid "Track Number"
-msgstr "Nummer"
+msgstr "Spornummer"
 
 #: plugins/cocoaui/AppDelegate.m:398
 #: plugins/cocoaui/EditColumnWindowController.m:72
@@ -301,109 +301,109 @@ msgstr "Find…"
 
 #: plugins/cocoaui/AppDelegate.m:408
 msgid "Find Next"
-msgstr ""
+msgstr "Find næste"
 
 #: plugins/cocoaui/AppDelegate.m:409
 msgid "Find Previous"
-msgstr ""
+msgstr "Find forrige"
 
 #: plugins/cocoaui/AppDelegate.m:410
 msgid "Use Selection for Find"
-msgstr ""
+msgstr "Brug markering til søgning"
 
 #: plugins/cocoaui/AppDelegate.m:411
 msgid "Jump to Selection"
-msgstr ""
+msgstr "Spring til markering"
 
 #. Spelling, substitutions, transformations and speech are services of macOS text views
 #: plugins/cocoaui/AppDelegate.m:423
 msgid "Spelling and Grammar"
-msgstr ""
+msgstr "Stavning og grammatik"
 
 #: plugins/cocoaui/AppDelegate.m:424
 msgid "Spelling"
-msgstr ""
+msgstr "Stavning"
 
 #: plugins/cocoaui/AppDelegate.m:425
 msgid "Show Spelling and Grammar"
-msgstr ""
+msgstr "Vis stavning og grammatik"
 
 #: plugins/cocoaui/AppDelegate.m:426
 msgid "Check Document Now"
-msgstr ""
+msgstr "Kontroller dokument nu"
 
 #: plugins/cocoaui/AppDelegate.m:428
 msgid "Check Spelling While Typing"
-msgstr ""
+msgstr "Kontroller stavning under indtastning"
 
 #: plugins/cocoaui/AppDelegate.m:429
 msgid "Check Grammar with Spelling"
-msgstr ""
+msgstr "Kontroller grammatik sammen med stavning"
 
 #: plugins/cocoaui/AppDelegate.m:430
 msgid "Correct Spelling Automatically"
-msgstr ""
+msgstr "Ret stavning automatisk"
 
 #: plugins/cocoaui/AppDelegate.m:432
 msgid "Substitutions"
-msgstr ""
+msgstr "Erstatninger"
 
 #: plugins/cocoaui/AppDelegate.m:433
 msgid "Show Substitutions"
-msgstr ""
+msgstr "Vis erstatninger"
 
 #: plugins/cocoaui/AppDelegate.m:435
 msgid "Smart Copy/Paste"
-msgstr ""
+msgstr "Smart kopiering/indsættelse"
 
 #: plugins/cocoaui/AppDelegate.m:436
 msgid "Smart Quotes"
-msgstr ""
+msgstr "Smarte anførselstegn"
 
 #: plugins/cocoaui/AppDelegate.m:437
 msgid "Smart Dashes"
-msgstr ""
+msgstr "Smarte tankestreger"
 
 #: plugins/cocoaui/AppDelegate.m:438
 msgid "Smart Links"
-msgstr ""
+msgstr "Smarte links"
 
 #: plugins/cocoaui/AppDelegate.m:439
 msgid "Data Detectors"
-msgstr ""
+msgstr "Datadetektorer"
 
 #: plugins/cocoaui/AppDelegate.m:440
 msgid "Text Replacement"
-msgstr ""
+msgstr "Teksterstatning"
 
 #: plugins/cocoaui/AppDelegate.m:442
 msgid "Transformations"
-msgstr ""
+msgstr "Transformationer"
 
 #: plugins/cocoaui/AppDelegate.m:443
 msgid "Make Upper Case"
-msgstr ""
+msgstr "Skift til store bogstaver"
 
 #: plugins/cocoaui/AppDelegate.m:444
 msgid "Make Lower Case"
-msgstr ""
+msgstr "Skift til små bogstaver"
 
 #: plugins/cocoaui/AppDelegate.m:445
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:258
 msgid "Capitalize"
-msgstr ""
+msgstr "Stort begyndelsesbogstav"
 
 #: plugins/cocoaui/AppDelegate.m:447
 msgid "Speech"
-msgstr ""
+msgstr "Tale"
 
 #: plugins/cocoaui/AppDelegate.m:448
 msgid "Start Speaking"
-msgstr ""
+msgstr "Start oplæsning"
 
 #: plugins/cocoaui/AppDelegate.m:449
 msgid "Stop Speaking"
-msgstr ""
+msgstr "Stop oplæsning"
 
 #. View menu
 #: plugins/cocoaui/AppDelegate.m:453 translation/plugins.c:223
@@ -415,23 +415,23 @@ msgstr "Vis"
 #: plugins/cocoaui/AppDelegate.m:456 plugins/cocoaui/AppDelegate.m:461
 #: plugins/cocoaui/MainWindow.m:103
 msgid "Show Toolbar"
-msgstr ""
+msgstr "Vis værktøjslinje"
 
 #: plugins/cocoaui/AppDelegate.m:458 plugins/cocoaui/AppDelegate.m:463
 #: plugins/cocoaui/SplitViewMainWindow/SidebarSplitViewController.m:62
 msgid "Show Sidebar"
-msgstr ""
+msgstr "Vis sidepanel"
 
 #. The window doesn't tell its state otherwise: look up the title it has set
 #: plugins/cocoaui/AppDelegate.m:459 plugins/cocoaui/AppDelegate.m:464
 #: plugins/cocoaui/MainWindow.m:107
 msgid "Enter Full Screen"
-msgstr ""
+msgstr "Skift til fuld skærm"
 
 #: plugins/cocoaui/AppDelegate.m:467 plugins/cocoaui/AppDelegate.m:1864
 #: plugins/gtkui/deadbeef.glade:449 plugins/gtkui/interface.c:325
 msgid "Design Mode"
-msgstr ""
+msgstr "Designtilstand"
 
 #. Playback menu
 #: plugins/cocoaui/AppDelegate.m:470
@@ -478,18 +478,18 @@ msgstr "Næste"
 
 #: plugins/cocoaui/AppDelegate.m:477
 msgid "Play Random Track"
-msgstr ""
+msgstr "Afspil tilfældigt nummer"
 
 #: plugins/cocoaui/AppDelegate.m:480 plugins/gtkui/deadbeef.glade:482
 #: plugins/gtkui/interface.c:340
 msgid "Shuffle"
-msgstr ""
+msgstr "Bland"
 
 #: plugins/cocoaui/AppDelegate.m:481 plugins/cocoaui/AppDelegate.m:487
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
 msgid "Off"
-msgstr ""
+msgstr "Fra"
 
 #: plugins/cocoaui/AppDelegate.m:482
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:130
@@ -497,32 +497,32 @@ msgstr ""
 #: translation/plugins.c:293
 #, no-c-format
 msgid "Tracks"
-msgstr ""
+msgstr "Numre"
 
 #: plugins/cocoaui/AppDelegate.m:483 plugins/gtkui/deadbeef.glade:512
 #: plugins/gtkui/interface.c:359
 msgid "Albums"
-msgstr ""
+msgstr "Album"
 
 #: plugins/cocoaui/AppDelegate.m:484 plugins/gtkui/deadbeef.glade:523
 #: plugins/gtkui/interface.c:365
 msgid "Random Tracks"
-msgstr ""
+msgstr "Tilfældige numre"
 
 #: plugins/cocoaui/AppDelegate.m:486 plugins/gtkui/deadbeef.glade:538
 #: plugins/gtkui/interface.c:371
 msgid "Repeat"
-msgstr ""
+msgstr "Gentagelse"
 
 #: plugins/cocoaui/AppDelegate.m:488 plugins/gtkui/deadbeef.glade:547
 #: plugins/gtkui/interface.c:378
 msgid "All Tracks"
-msgstr ""
+msgstr "Alle numre"
 
 #: plugins/cocoaui/AppDelegate.m:489 plugins/gtkui/deadbeef.glade:557
 #: plugins/gtkui/interface.c:384
 msgid "One Track"
-msgstr ""
+msgstr "Ét nummer"
 
 #: plugins/cocoaui/AppDelegate.m:491 plugins/gtkui/deadbeef.glade:593
 #: plugins/gtkui/interface.c:401
@@ -537,46 +537,46 @@ msgstr "Rul følger afspilning"
 #: plugins/cocoaui/AppDelegate.m:493 plugins/gtkui/deadbeef.glade:603
 #: plugins/gtkui/interface.c:405
 msgid "Stop After Current Track"
-msgstr ""
+msgstr "Stop efter aktuelt nummer"
 
 #: plugins/cocoaui/AppDelegate.m:494 plugins/gtkui/deadbeef.glade:613
 #: plugins/gtkui/interface.c:409
 msgid "Stop After Current Album"
-msgstr ""
+msgstr "Stop efter aktuelt album"
 
 #: plugins/cocoaui/AppDelegate.m:495 plugins/gtkui/deadbeef.glade:623
 #: plugins/gtkui/interface.c:413
 msgid "Stop After Playback Queue"
-msgstr ""
+msgstr "Stop efter afspilningskø"
 
 #. Window menu
 #: plugins/cocoaui/AppDelegate.m:498
 msgid "Window"
-msgstr ""
+msgstr "Vindue"
 
 #: plugins/cocoaui/AppDelegate.m:502
 msgid "Minimize"
-msgstr ""
+msgstr "Minimer"
 
 #: plugins/cocoaui/AppDelegate.m:503
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 #: plugins/cocoaui/AppDelegate.m:506
 msgid "Bring All to Front"
-msgstr ""
+msgstr "Anbring alle forrest"
 
 #: plugins/cocoaui/AppDelegate.m:509
 msgid "Main Window"
-msgstr ""
+msgstr "Hovedvindue"
 
 #: plugins/cocoaui/AppDelegate.m:511
 msgid "Equalizer Window"
-msgstr ""
+msgstr "Equalizervindue"
 
 #: plugins/cocoaui/AppDelegate.m:512
 msgid "Log Window"
-msgstr ""
+msgstr "Logvindue"
 
 #. Help menu
 #: plugins/cocoaui/AppDelegate.m:515 plugins/cocoaui/HelpWindowController.m:32
@@ -590,7 +590,7 @@ msgstr "Hjælp"
 
 #: plugins/cocoaui/AppDelegate.m:517
 msgid "DeaDBeeF Help"
-msgstr ""
+msgstr "Hjælp til DeaDBeeF"
 
 #: plugins/cocoaui/AppDelegate.m:518
 msgid "ChangeLog"
@@ -613,16 +613,16 @@ msgstr "Afslut"
 #: plugins/cocoaui/AppDelegate.m:565 plugins/gtkui/hotkeys.c:338
 #: plugins/gtkui/hotkeys.c:449
 msgid "Now playing"
-msgstr ""
+msgstr "Afspilles nu"
 
 #: plugins/cocoaui/AppDelegate.m:592 plugins/gtkui/deadbeef.glade:1239
 #: plugins/gtkui/interface.c:1099
 msgid "Location:"
-msgstr ""
+msgstr "Placering:"
 
 #: plugins/cocoaui/AppDelegate.m:598
 msgid "Type URL here"
-msgstr ""
+msgstr "Indtast URL her"
 
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:603 plugins/cocoaui/AppDelegate.m:651
@@ -668,15 +668,15 @@ msgstr "Tilføjer filer…"
 
 #: plugins/cocoaui/AppDelegate.m:676
 msgid "Custom Sort"
-msgstr ""
+msgstr "Tilpasset sortering"
 
 #: plugins/cocoaui/AppDelegate.m:684
 msgid "Sort pattern:"
-msgstr ""
+msgstr "Sorteringsmønster:"
 
 #: plugins/cocoaui/AppDelegate.m:696
 msgid "Sort in descending order"
-msgstr ""
+msgstr "Sorter i faldende rækkefølge"
 
 #: plugins/cocoaui/AppDelegate.m:703
 #: plugins/cocoaui/ConverterWindowController.m:759
@@ -694,47 +694,49 @@ msgstr ""
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
-msgstr "O.k."
+msgstr "OK"
 
 #: plugins/cocoaui/AppDelegate.m:787 plugins/cocoaui/AppDelegate.m:791
 #: plugins/gtkui/layoutmenu.c:304
 msgid "UI Layouts"
-msgstr ""
+msgstr "Layout af brugerfladen"
 
 #: plugins/cocoaui/AppDelegate.m:821 plugins/gtkui/layoutmenu.c:262
 msgid "No Layouts Found"
-msgstr ""
+msgstr "Ingen layout fundet"
 
 #: plugins/cocoaui/AppDelegate.m:824 plugins/gtkui/layoutmenu.c:265
 msgid "Built-in Layouts:"
-msgstr ""
+msgstr "Indbyggede layout:"
 
 #: plugins/cocoaui/AppDelegate.m:831 plugins/gtkui/layoutmenu.c:271
 msgid "User Layouts:"
-msgstr ""
+msgstr "Brugerens layout:"
 
 #: plugins/cocoaui/AppDelegate.m:837 plugins/gtkui/layoutmenu.c:275
 msgid "Load from File…"
-msgstr ""
+msgstr "Indlæs fra fil…"
 
 #: plugins/cocoaui/AppDelegate.m:841 plugins/gtkui/layoutmenu.c:276
 msgid "Save to File…"
-msgstr ""
+msgstr "Gem til fil…"
 
 #: plugins/cocoaui/AppDelegate.m:845
 #, objc-format
 msgid "Browse User Layouts in %@"
-msgstr ""
+msgstr "Gennemse brugerens layout i %@"
 
 #: plugins/cocoaui/AppDelegate.m:872
 msgid "Do you really want to quit now?"
-msgstr ""
+msgstr "Er du sikker på, at du vil afslutte nu?"
 
 #: plugins/cocoaui/AppDelegate.m:873 plugins/gtkui/gtkui.c:1786
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
 msgstr ""
+"Afspilleren udfører i øjeblikket baggrundsopgaver. Hvis du afslutter nu, "
+"bliver opgaverne annulleret eller afbrudt. Det kan medføre tab af data."
 
 #: plugins/cocoaui/AppDelegate.m:874
 #: plugins/cocoaui/ConverterWindowController.m:914
@@ -760,6 +762,8 @@ msgid ""
 "DeaDBeeF is currently running background tasks, which would be cancelled or "
 "interrupted."
 msgstr ""
+"DeaDBeeF udfører i øjeblikket baggrundsopgaver, som ville blive annulleret "
+"eller afbrudt."
 
 #: plugins/cocoaui/AppDelegate.m:1139
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:562
@@ -767,250 +771,249 @@ msgstr ""
 #: plugins/gtkui/playlist/mainplaylist.c:118
 #: plugins/gtkui/playlist/mainplaylist.c:161
 msgid "Add Files"
-msgstr ""
+msgstr "Tilføj filer"
 
 #: plugins/cocoaui/AppDelegate.m:1228 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
-msgstr ""
+msgstr "Tilføj mapper"
 
 #: plugins/cocoaui/AppDelegate.m:1672
 #, objc-format
 msgid "Supported file types: %@"
-msgstr ""
+msgstr "Understøttede filtyper: %@"
 
 #: plugins/cocoaui/AppDelegate.m:1723 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
-msgstr ""
+msgstr "Ingen matchende numre fundet"
 
 #: plugins/cocoaui/AppDelegate.m:1724 plugins/gtkui/relocatedlg.c:246
 msgid "No playlist entries matched the specified source path."
-msgstr ""
+msgstr "Ingen poster i afspilningslisterne matchede den angivne kildesti."
 
 #: plugins/cocoaui/AppDelegate.m:1727 plugins/gtkui/relocatedlg.c:255
 msgid "Relocation Complete"
-msgstr ""
+msgstr "Placeringen er flyttet"
 
 #. Two sentences: a text can have the plural forms of one number only
 #: plugins/cocoaui/AppDelegate.m:1729 plugins/gtkui/relocatedlg.c:262
 #, c-format
 msgid "%zu track was updated."
 msgid_plural "%zu tracks were updated."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%zu nummer blev opdateret."
+msgstr[1] "%zu numre blev opdateret."
 
 #: plugins/cocoaui/AppDelegate.m:1730 plugins/gtkui/relocatedlg.c:267
 #, c-format
 msgid "%zu playlist was changed."
 msgid_plural "%zu playlists were changed."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%zu afspilningsliste blev ændret."
+msgstr[1] "%zu afspilningslister blev ændret."
 
 #: plugins/cocoaui/AppDelegate.m:1865
 msgid ""
 "Use the right click menu to customize UI elements. Use Splitter and Tabs "
 "elements to place multiple elements."
 msgstr ""
+"Brug højrekliksmenuen til at tilpasse elementerne i brugerfladen. Brug "
+"elementerne Opdeler og Faneblade til at placere flere elementer."
 
 #: plugins/cocoaui/AppDelegate.m:1867
 msgid "Do not show this message again"
-msgstr ""
+msgstr "Vis ikke denne meddelelse igen"
 
 #: plugins/cocoaui/AppDelegate.m:1896 plugins/gtkui/layoutmenu.c:90
-#, fuzzy
 msgid "Failed to load the layout"
-msgstr "Kunne ikke indlæse hjælpefil"
+msgstr "Kunne ikke indlæse layoutet"
 
 #: plugins/cocoaui/AppDelegate.m:1900 plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
-msgstr ""
+msgstr "Layoutet indeholder ugyldige elementer."
 
 #: plugins/cocoaui/AppDelegate.m:1901 plugins/gtkui/layoutmenu.c:98
-#, fuzzy
 msgid "Failed to apply the layout"
-msgstr "Kunne ikke indlæse hjælpefil"
+msgstr "Kunne ikke anvende layoutet"
 
 #: plugins/cocoaui/AppDelegate.m:1931
 msgid "Layout"
-msgstr ""
+msgstr "Layout"
 
 #: plugins/cocoaui/AppDelegate.m:1945 plugins/gtkui/layoutmenu.c:185
-#, fuzzy
 msgid "Failed to save the layout"
-msgstr "Kunne ikke indlæse hjælpefil"
+msgstr "Kunne ikke gemme layoutet"
 
 #: plugins/cocoaui/ConverterWindowController.m:140
 msgid "Converter"
-msgstr ""
+msgstr "Konvertering"
 
 #. Left column labels
 #: plugins/cocoaui/ConverterWindowController.m:150
 #: plugins/converter/converter.glade:91 plugins/converter/interface.c:103
 msgid "Output folder:"
-msgstr ""
+msgstr "Uddatamappe:"
 
 #: plugins/cocoaui/ConverterWindowController.m:151
 msgid "Output path format:"
-msgstr ""
+msgstr "Format for uddatasti:"
 
 #: plugins/cocoaui/ConverterWindowController.m:152
 #: plugins/converter/converter.glade:345 plugins/converter/interface.c:164
 msgid "Encoder:"
-msgstr ""
+msgstr "Indkoder:"
 
 #: plugins/cocoaui/ConverterWindowController.m:153
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:51
 #: plugins/converter/converter.glade:437 plugins/converter/interface.c:188
 #: plugins/gtkui/dspconfig.c:196
 msgid "DSP preset:"
-msgstr ""
+msgstr "DSP-forhåndsindstilling:"
 
 #: plugins/cocoaui/ConverterWindowController.m:154
 #: plugins/converter/converter.glade:587 plugins/converter/interface.c:224
 msgid "Output sample format:"
-msgstr ""
+msgstr "Sampleformat for uddata:"
 
 #: plugins/cocoaui/ConverterWindowController.m:155
 #: plugins/converter/converter.glade:645 plugins/converter/interface.c:242
 msgid "When file exists:"
-msgstr ""
+msgstr "Når filen findes:"
 
 #: plugins/cocoaui/ConverterWindowController.m:171
 #: plugins/converter/converter.glade:174 plugins/converter/interface.c:120
 msgid "Write to source track folder"
-msgstr ""
+msgstr "Skriv til kildenummerets mappe"
 
 #: plugins/cocoaui/ConverterWindowController.m:172
 #: plugins/converter/converter.glade:193 plugins/converter/interface.c:124
 msgid "Preserve folder structure"
-msgstr ""
+msgstr "Bevar mappestruktur"
 
 #: plugins/cocoaui/ConverterWindowController.m:173
 #: plugins/converter/converter.glade:213 plugins/converter/interface.c:128
 msgid "Copy if the format is not changing"
-msgstr ""
+msgstr "Kopier, hvis formatet ikke ændres"
 
 #: plugins/cocoaui/ConverterWindowController.m:174
 #: plugins/converter/converter.glade:233 plugins/converter/interface.c:132
 msgid "Re-tag after copy"
-msgstr ""
+msgstr "Skriv tags igen efter kopiering"
 
 #: plugins/cocoaui/ConverterWindowController.m:179
 #, objc-format
 msgid "Default value: %@"
-msgstr ""
+msgstr "Standardværdi: %@"
 
 #: plugins/cocoaui/ConverterWindowController.m:197
 #: plugins/converter/interface.c:231
 msgid "Keep source format"
-msgstr ""
+msgstr "Behold kildeformat"
 
 #: plugins/cocoaui/ConverterWindowController.m:198
 #: plugins/converter/interface.c:232
 msgid "8-bit signed int"
-msgstr ""
+msgstr "8-bit heltal med fortegn"
 
 #: plugins/cocoaui/ConverterWindowController.m:199
 #: plugins/converter/interface.c:233
 msgid "16-bit signed int"
-msgstr ""
+msgstr "16-bit heltal med fortegn"
 
 #: plugins/cocoaui/ConverterWindowController.m:200
 #: plugins/converter/interface.c:234
 msgid "24-bit signed int"
-msgstr ""
+msgstr "24-bit heltal med fortegn"
 
 #: plugins/cocoaui/ConverterWindowController.m:201
 #: plugins/converter/interface.c:235
 msgid "32-bit signed int"
-msgstr ""
+msgstr "32-bit heltal med fortegn"
 
 #: plugins/cocoaui/ConverterWindowController.m:202
 #: plugins/converter/interface.c:236 plugins/gtkui/interface.c:1925
 msgid "32-bit float"
-msgstr ""
+msgstr "32-bit kommatal"
 
 #: plugins/cocoaui/ConverterWindowController.m:209
 #: plugins/converter/interface.c:249
 msgid "Skip"
-msgstr ""
+msgstr "Spring over"
 
 #: plugins/cocoaui/ConverterWindowController.m:209
 #: plugins/converter/interface.c:250
 msgid "Prompt"
-msgstr ""
+msgstr "Spørg"
 
 #: plugins/cocoaui/ConverterWindowController.m:209
 #: plugins/converter/interface.c:251
 msgid "Overwrite"
-msgstr ""
+msgstr "Overskriv"
 
 #: plugins/cocoaui/ConverterWindowController.m:232
 msgid "Preview"
-msgstr ""
+msgstr "Forhåndsvisning"
 
 #. plugins/converter/convgui.c
 #: plugins/cocoaui/ConverterWindowController.m:246
 #: plugins/cocoaui/Utility/TrackContextMenu.m:175 translation/plugins.c:113
 #, no-c-format
 msgid "Convert"
-msgstr ""
+msgstr "Konverter"
 
 #: plugins/cocoaui/ConverterWindowController.m:362
 #: plugins/converter/convgui.c:348
 msgid "Converting…"
-msgstr ""
+msgstr "Konverterer…"
 
 #: plugins/cocoaui/ConverterWindowController.m:694
 msgid "Choose Output Folder"
-msgstr ""
+msgstr "Vælg uddatamappe"
 
 #: plugins/cocoaui/ConverterWindowController.m:760
 msgid "Encoder is not selected."
-msgstr ""
+msgstr "Der er ikke valgt en indkoder."
 
 #: plugins/cocoaui/ConverterWindowController.m:761
 msgid "Please select one of the encoders from the list."
-msgstr ""
+msgstr "Vælg en af indkoderne på listen."
 
 #: plugins/cocoaui/ConverterWindowController.m:918
 #: plugins/converter/convgui.c:146
 msgid "The file already exists. Overwrite?"
-msgstr ""
+msgstr "Filen findes allerede. Overskriv?"
 
 #: plugins/cocoaui/DesignMode/DesignModeState.m:146 plugins/gtkui/widgets.c:548
-#, fuzzy
 msgid "Change Layout"
-msgstr "_Ændringslog"
+msgstr "Skift layout"
 
 #: plugins/cocoaui/DesignMode/DesignModeState.m:264 plugins/gtkui/widgets.c:594
 msgid "Apply Layout"
-msgstr ""
+msgstr "Anvend layout"
 
 #: plugins/cocoaui/DesignMode/LayoutManager.m:177 plugins/gtkui/layoutmenu.c:82
 msgid "The file is not a valid layout file."
-msgstr ""
+msgstr "Filen er ikke en gyldig layoutfil."
 
 #: plugins/cocoaui/DesignMode/LayoutManager.m:185 plugins/gtkui/layoutmenu.c:75
 msgid "The file is not a DeaDBeeF layout file."
-msgstr ""
+msgstr "Filen er ikke en DeaDBeeF-layoutfil."
 
 #: plugins/cocoaui/DesignMode/LayoutManager.m:193
 msgid "The layout file has an invalid version."
-msgstr ""
+msgstr "Layoutfilen har en ugyldig version."
 
 #: plugins/cocoaui/DesignMode/LayoutManager.m:200 plugins/gtkui/layoutmenu.c:77
 msgid ""
 "The layout file was created by a newer version of DeaDBeeF. Please update "
 "DeaDBeeF."
 msgstr ""
+"Layoutfilen er oprettet af en nyere version af DeaDBeeF. Opdater DeaDBeeF."
 
 #: plugins/cocoaui/DesignMode/LayoutManager.m:208
 msgid "The layout file doesn't contain a layout."
-msgstr ""
+msgstr "Layoutfilen indeholder ikke et layout."
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:75
 msgid "Placeholder"
-msgstr ""
+msgstr "Pladsholder"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:78
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:367
@@ -1018,39 +1021,39 @@ msgstr ""
 #: plugins/gtkui/gtkui.c:1514 plugins/gtkui/hotkeys.c:448
 #: plugins/gtkui/interface.c:2380 plugins/gtkui/interface.c:2825
 msgid "Playlist"
-msgstr ""
+msgstr "Afspilningsliste"
 
 #. register widget types
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:81 plugins/gtkui/gtkui.c:1513
 msgid "Playlist with Tabs"
-msgstr ""
+msgstr "Afspilningsliste med faneblade"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:84 plugins/gtkui/gtkui.c:1517
 msgid "Splitter (Top and Bottom)"
-msgstr ""
+msgstr "Opdeler (øverst og nederst)"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:87 plugins/gtkui/gtkui.c:1518
 msgid "Splitter (Left and Right)"
-msgstr ""
+msgstr "Opdeler (venstre og højre)"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:90
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesWindowController.m:31
 msgid "Spectrum Analyzer"
-msgstr ""
+msgstr "Spektrumanalysator"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:93
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesWindowController.m:31
 #: plugins/gtkui/gtkui.c:1529
 msgid "Oscilloscope"
-msgstr ""
+msgstr "Oscilloskop"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:96 plugins/gtkui/gtkui.c:1531
 msgid "Spectrogram"
-msgstr ""
+msgstr "Spektrogram"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:99 plugins/gtkui/gtkui.c:1532
 msgid "Vectorscope"
-msgstr ""
+msgstr "Vektorskop"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:102
 #: plugins/cocoaui/EditColumnWindowController.m:68
@@ -1060,91 +1063,91 @@ msgstr "Albumomslag"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:105 plugins/gtkui/gtkui.c:1520
 msgid "Tabs"
-msgstr ""
+msgstr "Faneblade"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:108
 #: plugins/pltbrowser/pltbrowser.c:887
 msgid "Playlist Browser"
-msgstr ""
+msgstr "Oversigt over afspilningslister"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:111 plugins/lyrics/lyrics.c:279
 #: translation/extra.c:22
 msgid "Lyrics"
-msgstr ""
+msgstr "Sangtekst"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:114 plugins/gtkui/gtkui.c:1539
 msgid "Chiptune Voices"
-msgstr ""
+msgstr "Chiptune-stemmer"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:117 plugins/gtkui/gtkui.c:1523
 msgid "Selection Properties"
-msgstr ""
+msgstr "Egenskaber for markering"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:88
 #: plugins/gtkui/widgets.c:772
 msgid "Replace With…"
-msgstr ""
+msgstr "Erstat med…"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:91
 #: plugins/gtkui/widgets.c:777
 msgid "Insert…"
-msgstr ""
+msgstr "Indsæt…"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:156
 #: plugins/gtkui/widgets.c:859
 msgid "Parent"
-msgstr ""
+msgstr "Overordnet"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:198
 #: plugins/gtkui/widgets.c:624
 msgid "Replace Widget"
-msgstr ""
+msgstr "Erstat element"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:207
 #: plugins/gtkui/widgets.c:643
 msgid "Delete Widget"
-msgstr ""
+msgstr "Slet element"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:244
 #: plugins/gtkui/widgets.c:711
 msgid "Paste Widget"
-msgstr ""
+msgstr "Indsæt element"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:232
 #: plugins/gtkui/covermanager/albumartwidget.c:388
 msgid "Playing Track"
-msgstr ""
+msgstr "Nummer, der afspilles"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:237
 #: plugins/gtkui/covermanager/albumartwidget.c:392
 msgid "Selected Track"
-msgstr ""
+msgstr "Markeret nummer"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:242
 #: plugins/gtkui/covermanager/albumartwidget.c:396
 msgid "Playing or Selected Track"
-msgstr ""
+msgstr "Nummer, der afspilles eller er markeret"
 
 #: plugins/cocoaui/DesignMode/Widgets/ChiptuneVoices/ChiptuneVoicesViewController.m:50
 #: plugins/gtkui/widgets/w_ctvoices.c:64
 msgid "Voices:"
-msgstr ""
+msgstr "Stemmer:"
 
 #: plugins/cocoaui/DesignMode/Widgets/HolderWidget.m:45
 #: plugins/gtkui/widgets.c:224
 #, c-format
 msgid "Widget \"%s\" is not available"
-msgstr ""
+msgstr "Elementet \"%s\" er ikke tilgængeligt"
 
 #: plugins/cocoaui/DesignMode/Widgets/HolderWidget.m:70
 #, objc-format
 msgid "Unavailable: %@"
-msgstr ""
+msgstr "Ikke tilgængeligt: %@"
 
 #: plugins/cocoaui/DesignMode/Widgets/Lyrics/LyricsViewController.m:15
 #: plugins/lyrics/lyrics.c:62
 msgid "Lyrics Not Available"
-msgstr ""
+msgstr "Sangtekst ikke tilgængelig"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:78
 #: plugins/cocoaui/ReplayGainScannerController.m:226
@@ -1154,13 +1157,13 @@ msgstr ""
 #: plugins/gtkui/trkproperties.c:466 plugins/gtkui/trkproperties_artwork.c:498
 #: plugins/pltbrowser/pltbrowser.c:826 src/actionhelp.c:72
 msgid "Name"
-msgstr ""
+msgstr "Navn"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:86
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:111
 #: plugins/pltbrowser/pltbrowser.c:382 plugins/pltbrowser/pltbrowser.c:835
 msgid "Items"
-msgstr ""
+msgstr "Elementer"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:94
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:115
@@ -1178,7 +1181,7 @@ msgstr "Varighed"
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:103
 #: plugins/gtkui/deadbeef.glade:5351 plugins/gtkui/interface.c:2651
 msgid "Columns:"
-msgstr ""
+msgstr "Kolonner:"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:107
 #: plugins/cocoaui/EditColumnWindowController.m:67
@@ -1190,65 +1193,65 @@ msgstr "Spiller"
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:388
 #: plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
-msgstr ""
+msgstr " (på pause)"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:391
 #: plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
-msgstr ""
+msgstr " (stoppet)"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:394
 #: plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
-msgstr ""
+msgstr " (afspiller)"
 
 #. NOTE: localizable because of the "d" suffix for days
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:420
 #: plugins/pltbrowser/pltbrowser.c:189
 #, c-format
 msgid "%dd %d:%02d:%02d"
-msgstr ""
+msgstr "%dd %d:%02d:%02d"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:370
 msgid "Hold First"
-msgstr ""
+msgstr "Fasthold første"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:374
 msgid "Hold Second"
-msgstr ""
+msgstr "Fasthold anden"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:378
 #: plugins/gtkui/widgets/w_splitter.c:159
 msgid "Proportional Sizing"
-msgstr ""
+msgstr "Proportional størrelse"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:382
 msgid "Lock Splitter Position"
-msgstr ""
+msgstr "Lås opdelerens position"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:386
 msgid "Thick Splitter"
-msgstr ""
+msgstr "Tyk opdeler"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:408
 #: plugins/gtkui/widgets/w_splitter.c:122
 #: plugins/gtkui/widgets/w_splitter.c:133
 #: plugins/gtkui/widgets/w_splitter.c:143
 msgid "Change Splitter Mode"
-msgstr ""
+msgstr "Skift opdelertilstand"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:425
 msgid "Lock Splitter"
-msgstr ""
+msgstr "Lås opdeler"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:431
 msgid "Change Splitter Size"
-msgstr ""
+msgstr "Skift opdelerens størrelse"
 
 #: plugins/cocoaui/DesignMode/Widgets/SplitterWidget.m:471
 #: plugins/gtkui/widgets/w_splitter.c:149
 msgid "Move Splitter"
-msgstr ""
+msgstr "Flyt opdeler"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/RenameTabViewController.m:30
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:56
@@ -1258,60 +1261,60 @@ msgstr ""
 #: plugins/gtkui/widgets.c:1070 plugins/gtkui/widgets/w_spectrogram.c:746
 #: plugins/gtkui/widgets/w_vectorscope.c:857
 msgid "Done"
-msgstr ""
+msgstr "Færdig"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:56
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:159
 #: plugins/gtkui/widgets/w_tabs.c:187 plugins/gtkui/widgets/w_tabs.c:198
 #: plugins/gtkui/widgets/w_tabs.c:301
 msgid "Rename Tab"
-msgstr ""
+msgstr "Omdøb faneblad"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:57
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:187
 #: plugins/gtkui/widgets/w_tabs.c:207 plugins/gtkui/widgets/w_tabs.c:306
 msgid "Remove Tab"
-msgstr ""
+msgstr "Fjern faneblad"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:58
 #: plugins/gtkui/widgets/w_tabs.c:311 plugins/gtkui/widgets/w_tabs.c:467
 msgid "Add New Tab"
-msgstr ""
+msgstr "Tilføj nyt faneblad"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:60
 #: plugins/gtkui/widgets/w_tabs.c:318
 msgid "Move Tab Left"
-msgstr ""
+msgstr "Flyt faneblad til venstre"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:61
 #: plugins/gtkui/widgets/w_tabs.c:323
 msgid "Move Tab Right"
-msgstr ""
+msgstr "Flyt faneblad til højre"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:80
 #, objc-format
 msgid "Tab %d"
-msgstr ""
+msgstr "Faneblad %d"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:191
 #, objc-format
 msgid "New Tab %d"
-msgstr ""
+msgstr "Nyt faneblad %d"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:207
 #: plugins/gtkui/widgets/w_tabs.c:213
 msgid "Add Tab"
-msgstr ""
+msgstr "Tilføj faneblad"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:238
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:269
 #: plugins/gtkui/widgets/w_tabs.c:268
 msgid "Move Tab"
-msgstr ""
+msgstr "Flyt faneblad"
 
 #: plugins/cocoaui/DesignMode/Widgets/Tabs/TabsWidget.m:279
 msgid "<Missing Label>"
-msgstr ""
+msgstr "<Manglende etiket>"
 
 #: plugins/cocoaui/EditColumnWindowController.m:39
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:622
@@ -1346,9 +1349,8 @@ msgstr "Indeks"
 
 #: plugins/cocoaui/EditColumnWindowController.m:69
 #: plugins/gtkui/playlist/plcommon.c:76
-#, fuzzy
 msgid "Track Cover Art"
-msgstr "Nummeregenskaber"
+msgstr "Nummerets omslag"
 
 #: plugins/cocoaui/EditColumnWindowController.m:70
 #: plugins/cocoaui/Playlist/SearchViewController.m:40
@@ -1358,7 +1360,7 @@ msgstr "Kunstner - Album"
 
 #: plugins/cocoaui/EditColumnWindowController.m:76 translation/extra.c:9
 msgid "Album Artist"
-msgstr ""
+msgstr "Albumkunstner"
 
 #: plugins/cocoaui/EditColumnWindowController.m:82
 #: plugins/cocoaui/GroupByCustomWindowController.m:41
@@ -1370,12 +1372,12 @@ msgstr "Format:"
 #: plugins/cocoaui/EditColumnWindowController.m:88
 #: plugins/cocoaui/EditColumnWindowController.m:103
 msgid "Title formatting script"
-msgstr ""
+msgstr "Titelformateringsscript"
 
 #: plugins/cocoaui/EditColumnWindowController.m:97
 #: plugins/gtkui/deadbeef.glade:2157 plugins/gtkui/interface.c:1421
 msgid "Sort format:"
-msgstr ""
+msgstr "Sorteringsformat:"
 
 #: plugins/cocoaui/EditColumnWindowController.m:108
 #: plugins/gtkui/deadbeef.glade:2239 plugins/gtkui/interface.c:1438
@@ -1390,7 +1392,7 @@ msgstr "Venstre"
 #: plugins/cocoaui/EditColumnWindowController.m:114
 #: plugins/gtkui/interface.c:1448
 msgid "Center"
-msgstr ""
+msgstr "Centreret"
 
 #: plugins/cocoaui/EditColumnWindowController.m:114
 #: plugins/gtkui/interface.c:1447
@@ -1401,7 +1403,7 @@ msgstr "Højre"
 #: plugins/gtkui/deadbeef.glade:2294 plugins/gtkui/deadbeef.glade:10352
 #: plugins/gtkui/interface.c:1454 plugins/gtkui/interface.c:5157
 msgid "Text color:"
-msgstr ""
+msgstr "Tekstfarve:"
 
 #: plugins/cocoaui/EqualizerWindowController.m:116
 #: plugins/gtkui/deadbeef.glade:439 plugins/gtkui/interface.c:321
@@ -1447,7 +1449,7 @@ msgstr "Importer Foobar2000-forhåndsindstilling"
 
 #: plugins/cocoaui/EqualizerWindowController.m:313 plugins/gtkui/eq.c:136
 msgid "Save DeaDBeeF EQ Preset"
-msgstr "Gem DeaDBeef EQ-forhåndsindstilling"
+msgstr "Gem DeaDBeeF EQ-forhåndsindstilling"
 
 #: plugins/cocoaui/GroupByCustomWindowController.m:31
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:632
@@ -1460,109 +1462,109 @@ msgstr "Grupper efter"
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:55
 msgctxt "key"
 msgid "Backspace"
-msgstr ""
+msgstr "Tilbage"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:58
 msgctxt "key"
 msgid "Del"
-msgstr ""
+msgstr "Delete"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:62
 msgctxt "key"
 msgid "Esc"
-msgstr ""
+msgstr "Esc"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:65
 msgctxt "key"
 msgid "Enter"
-msgstr ""
+msgstr "Enter"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:68
 msgctxt "key"
 msgid "Keypad Enter"
-msgstr ""
+msgstr "Enter (numerisk tastatur)"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:71
 msgctxt "key"
 msgid "PgUp"
-msgstr ""
+msgstr "PgUp"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:75
 msgctxt "key"
 msgid "PgDn"
-msgstr ""
+msgstr "PgDn"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:79
 msgctxt "key"
 msgid "Home"
-msgstr ""
+msgstr "Home"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:83
 msgctxt "key"
 msgid "End"
-msgstr ""
+msgstr "End"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:87
 msgctxt "key"
 msgid "Up"
-msgstr ""
+msgstr "Pil op"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:91
 msgctxt "key"
 msgid "Down"
-msgstr ""
+msgstr "Pil ned"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:95
 msgctxt "key"
 msgid "Left"
-msgstr ""
+msgstr "Pil til venstre"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:99
 msgctxt "key"
 msgid "Right"
-msgstr ""
+msgstr "Pil til højre"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:103
 msgctxt "key"
 msgid "Clear"
-msgstr ""
+msgstr "Ryd"
 
 #. backtab: Shift is among the modifiers
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:106
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:109
 msgctxt "key"
 msgid "Tab"
-msgstr ""
+msgstr "Tab"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:112
 msgctxt "key"
 msgid "Space"
-msgstr ""
+msgstr "Mellemrum"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:125
 msgctxt "key"
 msgid "Ctrl"
-msgstr ""
+msgstr "Ctrl"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:128
 msgctxt "key"
 msgid "Alt"
-msgstr ""
+msgstr "Alt"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:131
 msgctxt "key"
 msgid "Shift"
-msgstr ""
+msgstr "Skift"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:135
 msgctxt "key"
 msgid "Win"
-msgstr ""
+msgstr "Win"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:137
 msgctxt "key"
 msgid "Super"
-msgstr ""
+msgstr "Super"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:42
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:159
@@ -1576,26 +1578,26 @@ msgstr ""
 #: plugins/gtkui/widgets.c:1068 plugins/gtkui/widgets/w_spectrogram.c:744
 #: plugins/gtkui/widgets/w_vectorscope.c:855
 msgid "Reset to Defaults"
-msgstr ""
+msgstr "Nulstil til standard"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:212
 #, objc-format
 msgid "%@ Menu"
-msgstr ""
+msgstr "Menuen %@"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m:44
 msgid "Keyboard Shortcut Editor"
-msgstr ""
+msgstr "Redigering af genvejstaster"
 
 #: plugins/cocoaui/LogWindowController.m:55 plugins/gtkui/deadbeef.glade:459
 #: plugins/gtkui/interface.c:329
 msgid "Log"
-msgstr ""
+msgstr "Log"
 
 #: plugins/cocoaui/LogWindowController.m:81 plugins/gtkui/deadbeef.glade:11160
 #: plugins/gtkui/interface.c:5585
 msgid "Auto-open this window on errors"
-msgstr ""
+msgstr "Åbn automatisk dette vindue ved fejl"
 
 #: plugins/cocoaui/LogWindowController.m:85 plugins/gtkui/deadbeef.glade:11180
 #: plugins/gtkui/interface.c:5589
@@ -1604,33 +1606,33 @@ msgstr "Ryd"
 
 #: plugins/cocoaui/MainWindow.m:103
 msgid "Hide Toolbar"
-msgstr ""
+msgstr "Skjul værktøjslinje"
 
 #: plugins/cocoaui/MainWindow.m:107
 msgid "Exit Full Screen"
-msgstr ""
+msgstr "Afslut fuld skærm"
 
 #: plugins/cocoaui/MainWindow.m:117 plugins/gtkui/undointegration.c:70
 #, c-format
 msgid "Undo %s"
-msgstr ""
+msgstr "Fortryd %s"
 
 #: plugins/cocoaui/MainWindow.m:121 plugins/gtkui/undointegration.c:77
 #, c-format
 msgid "Redo %s"
-msgstr ""
+msgstr "Gentag %s"
 
 #: plugins/cocoaui/MainWindowController.m:112
 msgid "dB Scale"
-msgstr ""
+msgstr "dB-skala"
 
 #: plugins/cocoaui/MainWindowController.m:116
 msgid "Linear Scale"
-msgstr ""
+msgstr "Lineær skala"
 
 #: plugins/cocoaui/MainWindowController.m:120
 msgid "Cubic Scale"
-msgstr ""
+msgstr "Kubisk skala"
 
 #: plugins/cocoaui/MainWindowController.m:436 plugins/gtkui/gtkui.c:197
 #: src/tf.c:2943
@@ -1648,68 +1650,68 @@ msgstr "%d dage %d:%02d:%02d"
 #, c-format
 msgid "%d track"
 msgid_plural "%d tracks"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d nummer"
+msgstr[1] "%d numre"
 
 #: plugins/cocoaui/MainWindowController.m:461 plugins/gtkui/gtkui.c:245
 msgid "total playtime"
-msgstr ""
+msgstr "samlet spilletid"
 
 #: plugins/cocoaui/MainWindowController.m:702
 #: plugins/cocoaui/MainWindowController.m:709
 #: plugins/cocoaui/MainWindowController.m:715 plugins/gtkui/gtkui.c:460
 #: plugins/gtkui/gtkui.c:465
 msgid "Stopped"
-msgstr ""
+msgstr "Stoppet"
 
 #: plugins/cocoaui/MainWindowController.m:707
 #: plugins/cocoaui/MainWindowController.m:713 plugins/gtkui/gtkui.c:453
 #: plugins/gtkui/gtkui.c:464
 msgid "Paused"
-msgstr ""
+msgstr "På pause"
 
 #: plugins/cocoaui/MainWindowController.m:707
 #: plugins/cocoaui/MainWindowController.m:713 plugins/gtkui/gtkui.c:454
 #: plugins/gtkui/gtkui.c:464
 msgid "bit"
-msgstr ""
+msgstr "bit"
 
 #: plugins/cocoaui/MainWindowController.m:707
 #: plugins/cocoaui/MainWindowController.m:709 plugins/gtkui/gtkui.c:455
 #: plugins/gtkui/gtkui.c:461
 msgid "selection playtime"
-msgstr ""
+msgstr "spilletid for markering"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:413
 #: plugins/gtkui/medialib/medialibwidget.c:175
 msgid "All Music"
-msgstr ""
+msgstr "Al musik"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:413
 #: plugins/gtkui/medialib/medialibwidget.c:179
 msgid "Media library is disabled"
-msgstr ""
+msgstr "Mediebiblioteket er deaktiveret"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:416
 #: plugins/gtkui/medialib/medialibwidget.c:183
 #: plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading…"
-msgstr ""
+msgstr "Indlæser…"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:419
 #: plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning…"
-msgstr ""
+msgstr "Skanner…"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:422
 #: plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing…"
-msgstr ""
+msgstr "Indekserer…"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:425
 #: plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving…"
-msgstr ""
+msgstr "Gemmer…"
 
 #. the same name as that of the first playlist, see pl_load_all
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:492
@@ -1724,32 +1726,32 @@ msgstr "Standard"
 #, c-format
 msgid "+ %ld more item"
 msgid_plural "+ %ld more items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "+ %ld element mere"
+msgstr[1] "+ %ld elementer mere"
 
 #: plugins/cocoaui/Playlist/PlaylistContentView.m:189
 #: plugins/cocoaui/Playlist/PlaylistDropHandler.m:63
 #: plugins/cocoaui/Playlist/PlaylistDropHandler.m:208
 #: plugins/gtkui/fileman.c:375
 msgid "Drag & Drop"
-msgstr ""
+msgstr "Træk og slip"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:444
 #: plugins/gtkui/playlist/mainplaylist.c:261
 #: plugins/gtkui/playlist/searchplaylist.c:191
 msgid "Artist / Album"
-msgstr "Kunster / album"
+msgstr "Kunstner / album"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:448
 #: plugins/cocoaui/Playlist/SearchViewController.m:44
 #: plugins/gtkui/playlist/mainplaylist.c:262
 #: plugins/gtkui/playlist/searchplaylist.c:192
 msgid "Track No"
-msgstr "Nummer"
+msgstr "Spornr."
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:449
 msgid "Title / Track Artist"
-msgstr ""
+msgstr "Titel / nummerets kunstner"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:624
 #: plugins/gtkui/playlist/plcommon.c:800 plugins/gtkui/playlist/plcommon.c:902
@@ -1764,7 +1766,7 @@ msgstr "Fjern kolonne"
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:626
 #: plugins/gtkui/playlist/plcommon.c:921
 msgid "Pin Groups When Scrolling"
-msgstr ""
+msgstr "Fastgør grupper ved rulning"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:636
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:130
@@ -1780,61 +1782,60 @@ msgstr "Ingen"
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:637
 #: plugins/gtkui/playlist/plcommon.c:937
 msgid "Artist/Date/Album"
-msgstr "Kunster/dato/album"
+msgstr "Kunstner/dato/album"
 
 #: plugins/cocoaui/Playlist/SearchViewController.m:45 translation/extra.c:4
 msgid "Track Title"
-msgstr ""
+msgstr "Nummerets titel"
 
 #: plugins/cocoaui/Playlist/SearchWindowController.m:52
 msgid "Enter the search terms here"
-msgstr ""
+msgstr "Indtast søgeord her"
 
 #: plugins/cocoaui/Preferences/AppearancePreferencesViewController.m:32
 #: plugins/gtkui/deadbeef.glade:6027 plugins/gtkui/interface.c:2836
 msgid "Custom visualization base color"
-msgstr ""
+msgstr "Tilpasset grundfarve for visualisering"
 
 #: plugins/cocoaui/Preferences/AppearancePreferencesViewController.m:41
 #: plugins/gtkui/deadbeef.glade:6068 plugins/gtkui/interface.c:2848
 msgid "Custom visualization background color"
-msgstr ""
+msgstr "Tilpasset baggrundsfarve for visualisering"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:84
 #: plugins/gtkui/dspconfig.c:77 plugins/gtkui/dspconfig.c:82
 msgid "New Preset"
-msgstr ""
+msgstr "Ny forhåndsindstilling"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:89
 #: plugins/gtkui/dspconfig.c:80 plugins/gtkui/trkproperties.c:1237
 msgid "Name:"
-msgstr ""
+msgstr "Navn:"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:181
 #: plugins/gtkui/dspconfig.c:99
-#, fuzzy
 msgid "Save as Preset"
-msgstr "Gem forhåndsindstilling"
+msgstr "Gem som forhåndsindstilling"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:84
 #: plugins/gtkui/deadbeef.glade:3790 plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
-msgstr ""
+msgstr "Aktiver genkendelse og omkodning af japansk SHIFT-JIS"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:88
 #: plugins/gtkui/deadbeef.glade:3810 plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
-msgstr ""
+msgstr "Aktiver genkendelse og omkodning af kyrillisk CP1251"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:92
 #: plugins/gtkui/deadbeef.glade:3830 plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
-msgstr ""
+msgstr "Aktiver genkendelse og omkodning af kinesisk CP936"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:96
 #: plugins/gtkui/deadbeef.glade:3850 plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
-msgstr ""
+msgstr "Behandl ID3v2-rammen TPE2 som albumkunstner i stedet for band"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:100
 #: plugins/gtkui/deadbeef.glade:4004 plugins/gtkui/interface.c:2293
@@ -1849,111 +1850,111 @@ msgstr "Titelbjælketekst når stoppet:"
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:120
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
-msgstr ""
+msgstr "Vis markeringens spilletid i statusbjælken"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:124
 msgid "Show album art in media library:"
-msgstr ""
+msgstr "Vis albumomslag i mediebiblioteket:"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:130
 #: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
-#, fuzzy, no-c-format
+#, no-c-format
 msgid "Folders"
-msgstr "Tilføj mapper"
+msgstr "Mapper"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:130
 #: translation/plugins.c:295
 #, no-c-format
 msgid "Folders and tracks"
-msgstr ""
+msgstr "Mapper og numre"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:192
 #: plugins/gtkui/deadbeef.glade:3895 plugins/gtkui/interface.c:2267
 msgid "Language:"
-msgstr ""
+msgstr "Sprog:"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:200
 msgid "System Default"
-msgstr ""
+msgstr "Systemets standard"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:206
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:237
 msgid "Takes effect after restarting the player"
-msgstr ""
+msgstr "Træder i kraft, når afspilleren er genstartet"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:227
 msgid "GUI plugin:"
-msgstr ""
+msgstr "Udvidelsesmodul for brugerflade:"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:255
 msgid "Show icon in the system tray"
-msgstr ""
+msgstr "Vis ikon i statusfeltet"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:259
 msgid "Close to the system tray"
-msgstr ""
+msgstr "Luk til statusfeltet"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:261
 msgid "Closing the main window hides it, and playback goes on"
-msgstr ""
+msgstr "Når hovedvinduet lukkes, skjules det, og afspilningen fortsætter"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:279
 #: plugins/gtkui/deadbeef.glade:4192 plugins/gtkui/interface.c:2333
 msgid "Player"
-msgstr ""
+msgstr "Afspiller"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:286
 #: plugins/gtkui/deadbeef.glade:4223 plugins/gtkui/interface.c:2342
 msgid "Close playlist tabs with middle mouse button"
-msgstr ""
+msgstr "Luk faneblade med afspilningslister med midterste museknap"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:290
 #: plugins/gtkui/deadbeef.glade:4243 plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
-msgstr ""
+msgstr "Skjul \"Slet fra disk\" i genvejsmenuen"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:294
 #: plugins/gtkui/deadbeef.glade:4283 plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
-msgstr ""
+msgstr "Navngiv automatisk afspilningslister, når en enkelt mappe tilføjes"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:302
 #: plugins/cocoaui/Utility/TrackContextMenu.m:181 plugins/gtkui/plmenu.c:622
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
-msgstr ""
+msgstr "Slet fra disk"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:307
 msgid "Use Trash"
-msgstr ""
+msgstr "Brug papirkurven"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:309
 msgid "Use Recycle Bin"
-msgstr ""
+msgstr "Brug papirkurven"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:315
 msgid "Display confirmation dialog"
-msgstr ""
+msgstr "Vis bekræftelsesdialog"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:319
 msgid "Skip the currently playing track if it's deleted"
-msgstr ""
+msgstr "Spring det nummer over, der afspilles, hvis det slettes"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:376
 #: plugins/gtkui/deadbeef.glade:6143 plugins/gtkui/interface.c:2864
 msgid "Appearance"
-msgstr ""
+msgstr "Udseende"
 
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:38
 #: plugins/gtkui/deadbeef.glade:6174 plugins/gtkui/interface.c:2873
 msgid "Enable media library"
-msgstr ""
+msgstr "Aktiver mediebibliotek"
 
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:46
 #: plugins/gtkui/deadbeef.glade:6203 plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
-msgstr ""
+msgstr "Tilføj / fjern musikmapper"
 
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:100
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:276
@@ -1971,7 +1972,7 @@ msgstr "Fjern"
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:227
 #: plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select Music Folders to Add"
-msgstr ""
+msgstr "Vælg musikmapper, der skal tilføjes"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:73
 #: plugins/gtkui/deadbeef.glade:6375 plugins/gtkui/interface.c:2932
@@ -2006,11 +2007,11 @@ msgstr "Adgangskode til proxy:"
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:149
 #: plugins/gtkui/deadbeef.glade:6701 plugins/gtkui/interface.c:3018
 msgid "HTTP user agent:"
-msgstr ""
+msgstr "HTTP-brugeragent:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:214
 msgid "General"
-msgstr ""
+msgstr "Generelt"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:221
 #: plugins/gtkui/deadbeef.glade:9813 plugins/gtkui/interface.c:4906
@@ -2020,11 +2021,15 @@ msgid ""
 "\"audio/x-mpeg\", and need to be decoded by DeaDBeeF's own \"stdmpg\" "
 "plugin, or \"ffmpeg\" plugin."
 msgstr ""
+"Denne tabel definerer sammenhængen mellem indholdstyper for netværksstrømme "
+"og DeaDBeeFs afkodermoduler. For eksempel kan mp3-filer have indholdstypen "
+"\"audio/x-mpeg\" og skal afkodes af DeaDBeeFs eget udvidelsesmodul "
+"\"stdmpg\" eller af udvidelsesmodulet \"ffmpeg\"."
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:242
 #: plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
-msgstr ""
+msgstr "Indholdstype"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:250
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:240
@@ -2039,11 +2044,11 @@ msgstr "Udvidelsesmoduler"
 #: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
 #: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
 msgid "Reset"
-msgstr ""
+msgstr "Nulstil"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:314
 msgid "Content Types"
-msgstr ""
+msgstr "Indholdstyper"
 
 #. ReplayGain section
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:50
@@ -2051,17 +2056,17 @@ msgstr ""
 #: plugins/cocoaui/Utility/TrackContextMenu.m:154 translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
-msgstr ""
+msgstr "ReplayGain"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:54
 #: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
 msgid "Source mode:"
-msgstr ""
+msgstr "Kildetilstand:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
 #: plugins/gtkui/interface.c:2055
 msgid "By playback order"
-msgstr ""
+msgstr "Efter afspilningsrækkefølge"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
 #: plugins/gtkui/interface.c:2056
@@ -2071,58 +2076,58 @@ msgstr "Nummer"
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:65
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr ""
+msgstr "Behandling:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/interface.c:2073
 msgid "Apply gain"
-msgstr ""
+msgstr "Anvend forstærkning"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:74
 #: plugins/gtkui/interface.c:2074
 msgid "Apply gain and prevent clipping according to peak"
-msgstr ""
+msgstr "Anvend forstærkning, og undgå klipning ud fra spidsværdien"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:75
 #: plugins/gtkui/interface.c:2075
 msgid "Only prevent clipping"
-msgstr ""
+msgstr "Undgå kun klipning"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:81
 #: plugins/gtkui/deadbeef.glade:3169 plugins/gtkui/interface.c:2102
 msgid "Preamp with RG info:"
-msgstr ""
+msgstr "Forforstærkning med RG-info:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:98
 #: plugins/gtkui/deadbeef.glade:3197 plugins/gtkui/interface.c:2109
 msgid "Preamp without RG info:"
-msgstr ""
+msgstr "Forforstærkning uden RG-info:"
 
 #. Incoming files section
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:120
 #: plugins/gtkui/deadbeef.glade:3357 plugins/gtkui/interface.c:2145
 msgid "Incoming files playlist:"
-msgstr ""
+msgstr "Afspilningsliste til indgående filer:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:127
 #: plugins/gtkui/interface.c:2152
 msgid "Default playlist specified below"
-msgstr ""
+msgstr "Standardafspilningsliste angivet nedenfor"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:128
 #: plugins/gtkui/interface.c:2153
 msgid "Create new playlist each time"
-msgstr ""
+msgstr "Opret ny afspilningsliste hver gang"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:134
 #: plugins/gtkui/deadbeef.glade:3412 plugins/gtkui/interface.c:2159
 msgid "Default playlist name:"
-msgstr ""
+msgstr "Navn på standardafspilningsliste:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:145
 #: plugins/gtkui/deadbeef.glade:3459 plugins/gtkui/interface.c:2168
 msgid "Enqueue incoming files by default"
-msgstr ""
+msgstr "Sæt som standard indgående filer i kø"
 
 #. Session & playback checkboxes
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:154
@@ -2133,65 +2138,66 @@ msgstr "Genoptag forrige session ved opstart"
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:158
 #: plugins/gtkui/deadbeef.glade:3510 plugins/gtkui/interface.c:2180
 msgid "Always resume session in paused state"
-msgstr ""
+msgstr "Genoptag altid sessionen på pause"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:162
 #: plugins/gtkui/deadbeef.glade:3530 plugins/gtkui/interface.c:2184
 msgid "Don't add from archives when adding folders"
-msgstr ""
+msgstr "Tilføj ikke fra arkiver, når mapper tilføjes"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:166
 #: plugins/gtkui/deadbeef.glade:3550 plugins/gtkui/interface.c:2188
 msgid "\"Stop After Current Track\" option will switch off after triggering"
 msgstr ""
+"Indstillingen \"Stop efter aktuelt nummer\" slås fra, når den er udløst"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:170
 #: plugins/gtkui/deadbeef.glade:3590 plugins/gtkui/interface.c:2196
 msgid "\"Stop After Current Album\" option will switch off after triggering"
-msgstr ""
+msgstr "Indstillingen \"Stop efter aktuelt album\" slås fra, når den er udløst"
 
 #. Visualization buffer
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:179
 msgid "Visualization buffer size:"
-msgstr ""
+msgstr "Bufferstørrelse for visualisering:"
 
 #. Right placeholder text
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:126
 msgid "Select a plugin from the sidebar."
-msgstr ""
+msgstr "Vælg et udvidelsesmodul i sidepanelet."
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:175
 #: plugins/gtkui/deadbeef.glade:7327 plugins/gtkui/deadbeef.glade:7487
 #: plugins/gtkui/interface.c:3197 plugins/gtkui/interface.c:3251
 msgid "Configuration"
-msgstr ""
+msgstr "Konfiguration"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:182
 #: plugins/gtkui/deadbeef.glade:7522 plugins/gtkui/interface.c:3263
 msgid "Version:"
-msgstr ""
+msgstr "Version:"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:232
 #: plugins/gtkui/deadbeef.glade:7342 plugins/gtkui/deadbeef.glade:7643
 #: plugins/gtkui/interface.c:3205 plugins/gtkui/interface.c:3295
 msgid "Info"
-msgstr ""
+msgstr "Info"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:262
 #: plugins/gtkui/deadbeef.glade:7358 plugins/gtkui/deadbeef.glade:7701
 #: plugins/gtkui/interface.c:3212 plugins/gtkui/interface.c:3311
 msgid "License"
-msgstr ""
+msgstr "Licens"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:298
 #: plugins/gtkui/deadbeef.glade:11490 plugins/gtkui/interface.c:5757
 msgid "Copy Report"
-msgstr ""
+msgstr "Kopier rapport"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:299
 #: plugins/gtkui/deadbeef.glade:11511 plugins/gtkui/interface.c:5765
 msgid "Only show plugins with configuration"
-msgstr ""
+msgstr "Vis kun udvidelsesmoduler med konfiguration"
 
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:76
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:175
@@ -2218,19 +2224,19 @@ msgstr "Lyd"
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:211
 #: plugins/gtkui/deadbeef.glade:3668 plugins/gtkui/interface.c:2213
 msgid "DSP"
-msgstr ""
+msgstr "DSP"
 
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:216
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:217
 #: plugins/gtkui/deadbeef.glade:4440 plugins/gtkui/interface.c:2384
 msgid "GUI/Misc"
-msgstr ""
+msgstr "Brugerflade/diverse"
 
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:222
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:223
 #: plugins/gtkui/deadbeef.glade:6344 plugins/gtkui/interface.c:2923
 msgid "Media Library"
-msgstr ""
+msgstr "Mediebibliotek"
 
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:228
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:229
@@ -2242,7 +2248,7 @@ msgstr "Netværk"
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:235
 #: plugins/gtkui/deadbeef.glade:7208 plugins/gtkui/interface.c:3154
 msgid "Hotkeys"
-msgstr ""
+msgstr "Genvejstaster"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:41
 #: plugins/gtkui/deadbeef.glade:2421 plugins/gtkui/interface.c:1878
@@ -2257,27 +2263,27 @@ msgstr "Uddataenhed:"
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:65
 #: plugins/gtkui/deadbeef.glade:2879 plugins/gtkui/interface.c:2015
 msgid "Override samplerate"
-msgstr ""
+msgstr "Tilsidesæt samplingsfrekvens"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:71
 #: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
 msgid "Target samplerate:"
-msgstr ""
+msgstr "Ønsket samplingsfrekvens:"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:85
 #: plugins/gtkui/deadbeef.glade:2850 plugins/gtkui/interface.c:2011
 msgid "Based on input samplerate"
-msgstr ""
+msgstr "Baseret på inddataenes samplingsfrekvens"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:89
 #: plugins/gtkui/deadbeef.glade:2733 plugins/gtkui/interface.c:1977
 msgid "For multiples of 48 kHz (96, 192, …):"
-msgstr ""
+msgstr "For multipla af 48 kHz (96, 192, …):"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:103
 #: plugins/gtkui/deadbeef.glade:2792 plugins/gtkui/interface.c:1996
 msgid "For multiples of 44.1 kHz (88.2, 176.4, …):"
-msgstr ""
+msgstr "For multipla af 44,1 kHz (88,2, 176,4, …):"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:232
 #: plugins/gtkui/prefwin/prefwinsound.c:71
@@ -2286,7 +2292,7 @@ msgstr "Standardlydenhed"
 
 #: plugins/cocoaui/PropertySheetViewController.m:823
 msgid "No properties available"
-msgstr ""
+msgstr "Ingen tilgængelige egenskaber"
 
 #: plugins/cocoaui/QuickLook/QuickLookViewController.m:395
 msgid "Artist:"
@@ -2298,13 +2304,13 @@ msgstr "Album:"
 
 #: plugins/cocoaui/QuickLook/QuickLookViewController.m:397
 msgid "Time:"
-msgstr ""
+msgstr "Varighed:"
 
 #: plugins/cocoaui/RelocateWindowController.m:43
 #: plugins/gtkui/relocatedlg.c:114 translation/plugins.c:241
 #, no-c-format
 msgid "Relocate"
-msgstr ""
+msgstr "Flyt placering"
 
 #: plugins/cocoaui/RelocateWindowController.m:84
 #: plugins/gtkui/relocatedlg.c:131
@@ -2312,139 +2318,141 @@ msgid ""
 "Performing this operation will replace the source path with the destination "
 "path in matching playlist entries."
 msgstr ""
+"Denne handling erstatter kildestien med destinationsstien i matchende poster "
+"i afspilningslisterne."
 
 #: plugins/cocoaui/RelocateWindowController.m:90
 #: plugins/gtkui/relocatedlg.c:145
 msgid "Source Path:"
-msgstr ""
+msgstr "Kildesti:"
 
 #: plugins/cocoaui/RelocateWindowController.m:92
 #: plugins/cocoaui/RelocateWindowController.m:98
 #: plugins/gtkui/relocatedlg.c:151 plugins/gtkui/relocatedlg.c:165
 msgid "Browse…"
-msgstr ""
+msgstr "Gennemse…"
 
 #: plugins/cocoaui/RelocateWindowController.m:96
 #: plugins/gtkui/relocatedlg.c:159
 msgid "Destination Path:"
-msgstr ""
+msgstr "Destinationssti:"
 
 #: plugins/cocoaui/RelocateWindowController.m:102
 #: plugins/gtkui/relocatedlg.c:173
 msgid "Scope:"
-msgstr ""
+msgstr "Omfang:"
 
 #: plugins/cocoaui/RelocateWindowController.m:105
 #: plugins/gtkui/relocatedlg.c:177
 msgid "Active playlist only"
-msgstr ""
+msgstr "Kun den aktive afspilningsliste"
 
 #: plugins/cocoaui/RelocateWindowController.m:105
 #: plugins/gtkui/relocatedlg.c:178
 msgid "All playlists"
-msgstr ""
+msgstr "Alle afspilningslister"
 
 #: plugins/cocoaui/RelocateWindowController.m:214
 #: plugins/gtkui/relocatedlg.c:189
 msgid "Choose Source Folder"
-msgstr ""
+msgstr "Vælg kildemappe"
 
 #: plugins/cocoaui/RelocateWindowController.m:218
 #: plugins/gtkui/relocatedlg.c:195
 msgid "Choose Destination Folder"
-msgstr ""
+msgstr "Vælg destinationsmappe"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:131
 #: plugins/gtkui/deadbeef.glade:11237 plugins/gtkui/interface.c:5641
 msgid "Current File:"
-msgstr ""
+msgstr "Aktuel fil:"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:202
 #: plugins/gtkui/deadbeef.glade:11361 plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
-msgstr ""
+msgstr "Resultater af ReplayGain-skanning"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:227
 #: plugins/gtkui/deadbeef.glade:11309 plugins/gtkui/deadbeef.glade:11421
 #: plugins/gtkui/interface.c:5659 plugins/gtkui/interface.c:5719
 #: plugins/gtkui/rg.c:310
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:228 plugins/gtkui/rg.c:311
 msgid "Album Gain"
-msgstr ""
+msgstr "Albumforstærkning"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:229 plugins/gtkui/rg.c:312
 msgid "Track Gain"
-msgstr ""
+msgstr "Nummerforstærkning"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:230 plugins/gtkui/rg.c:313
 msgid "Album Peak"
-msgstr ""
+msgstr "Albumspidsværdi"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:231 plugins/gtkui/rg.c:314
 msgid "Track Peak"
-msgstr ""
+msgstr "Nummerspidsværdi"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:254
 #: plugins/gtkui/deadbeef.glade:11447 plugins/gtkui/interface.c:5726
 msgid "Update File Tags"
-msgstr ""
+msgstr "Opdater filtags"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:288
 #: plugins/gtkui/deadbeef.glade:11207 plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
-msgstr ""
+msgstr "Status for ReplayGain-skanning"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:301 plugins/gtkui/rg.c:281
 msgid "Updating File Tags Progress"
-msgstr ""
+msgstr "Status for opdatering af filtags"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:484
 #, objc-format
 msgid "Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i file)"
 msgid_plural "Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i files)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Forløbet tid: %@, anslået: %@, hastighed: %0.2fx (%i af %i fil)"
+msgstr[1] "Forløbet tid: %@, anslået: %@, hastighed: %0.2fx (%i af %i filer)"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:499
 #, objc-format
 msgid "Calculated in: %@, speed: %0.2fx"
-msgstr ""
+msgstr "Beregnet på: %@, hastighed: %0.2fx"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:569 plugins/gtkui/rg.c:317
 msgid "Success"
-msgstr ""
+msgstr "Lykkedes"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:570 plugins/gtkui/rg.c:318
 msgid "File not found"
-msgstr ""
+msgstr "Filen blev ikke fundet"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:571 plugins/gtkui/rg.c:319
 msgid "Invalid file"
-msgstr ""
+msgstr "Ugyldig fil"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:587
 msgid "Unknown error"
-msgstr ""
+msgstr "Ukendt fejl"
 
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:25
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:687
 msgid "Preset with this name already exists."
-msgstr ""
+msgstr "Der findes allerede en forhåndsindstilling med dette navn."
 
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:26
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:36
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:688
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:695
 msgid "Try a different name."
-msgstr ""
+msgstr "Prøv et andet navn."
 
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:35
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:694
 msgid "This name is not allowed."
-msgstr ""
+msgstr "Dette navn er ikke tilladt."
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:93
 #: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:29
@@ -2457,7 +2465,7 @@ msgstr "Konfigurer"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:96
 msgid "Duplicate"
-msgstr ""
+msgstr "Dupliker"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:142
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:331
@@ -2482,45 +2490,45 @@ msgstr "Luk"
 #: plugins/gtkui/scriptable/gtkScriptable.c:34
 #, c-format
 msgid "Edit %s"
-msgstr ""
+msgstr "Rediger %s"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:124
 msgid "Reset to default settings?"
-msgstr ""
+msgstr "Nulstil til standardindstillinger?"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:125
 msgid "Selecting Yes will discard your local changes."
-msgstr ""
+msgstr "Hvis du vælger Ja, kasseres dine lokale ændringer."
 
 #: plugins/cocoaui/Scriptable/ScriptableTableDataSource.m:53
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:621
 #, c-format
 msgid "%s (Copy)"
-msgstr ""
+msgstr "%s (kopi)"
 
 #: plugins/cocoaui/ShellExecWindowController.m:82
 #: plugins/shellexecui/interface.c:46 plugins/shellexecui/shellexec.glade:9
 msgid "Custom Shell Commands"
-msgstr ""
+msgstr "Tilpassede skalkommandoer"
 
 #: plugins/cocoaui/ShellExecWindowController.m:230
 #: plugins/shellexecui/shellexecui.c:96
 msgid "Add Command"
-msgstr ""
+msgstr "Tilføj kommando"
 
 #: plugins/cocoaui/ShellExecWindowController.m:232
 msgid "New Command"
-msgstr ""
+msgstr "Ny kommando"
 
 #: plugins/cocoaui/ShellExecWindowController.m:250
 #: plugins/shellexecui/shellexecui.c:141
 msgid "This action will delete the selected shell command. Are you sure?"
-msgstr ""
+msgstr "Denne handling sletter den valgte skalkommando. Er du sikker?"
 
 #: plugins/cocoaui/ShellExecWindowController.m:311
 #: plugins/shellexecui/interface.c:185 plugins/shellexecui/shellexec.glade:323
 msgid "ID:"
-msgstr ""
+msgstr "Id:"
 
 #: plugins/cocoaui/ShellExecWindowController.m:312
 #: plugins/shellexecui/interface.c:205 plugins/shellexecui/shellexec.glade:373
@@ -2528,16 +2536,18 @@ msgid ""
 "Command ID, normally it should be something short, for example "
 "\"youtube_open\". It must be unique."
 msgstr ""
+"Kommando-id. Det bør normalt være noget kort, for eksempel \"youtube_open\". "
+"Det skal være entydigt."
 
 #: plugins/cocoaui/ShellExecWindowController.m:316
 #: plugins/shellexecui/interface.c:197 plugins/shellexecui/shellexec.glade:351
 msgid "Free-form name, for example \"My Shell Command\""
-msgstr ""
+msgstr "Valgfrit navn, for eksempel \"Min skalkommando\""
 
 #: plugins/cocoaui/ShellExecWindowController.m:317
 #: plugins/shellexecui/interface.c:170 plugins/shellexecui/shellexec.glade:273
 msgid "Command:"
-msgstr ""
+msgstr "Kommando:"
 
 #: plugins/cocoaui/ShellExecWindowController.m:318
 #: plugins/shellexecui/interface.c:182 plugins/shellexecui/shellexec.glade:301
@@ -2546,56 +2556,58 @@ msgid ""
 "main application was started from. Title formatting can be used. Example: "
 "xdg-open %D"
 msgstr ""
+"Vilkårlig skalkommando. Den udføres i den skalkontekst, som hovedprogrammet "
+"blev startet fra. Titelformatering kan bruges. Eksempel: xdg-open %D"
 
 #: plugins/cocoaui/ShellExecWindowController.m:323
 #: plugins/shellexecui/interface.c:208 plugins/shellexecui/shellexec.glade:404
 msgid "Single Tracks"
-msgstr ""
+msgstr "Enkelte numre"
 
 #: plugins/cocoaui/ShellExecWindowController.m:323
 #: plugins/shellexecui/interface.c:211 plugins/shellexecui/shellexec.glade:402
 msgid "Works on single track."
-msgstr ""
+msgstr "Virker på et enkelt nummer."
 
 #: plugins/cocoaui/ShellExecWindowController.m:324
 #: plugins/shellexecui/interface.c:213 plugins/shellexecui/shellexec.glade:424
 msgid "Multiple Tracks"
-msgstr ""
+msgstr "Flere numre"
 
 #: plugins/cocoaui/ShellExecWindowController.m:325
 #: plugins/shellexecui/interface.c:216 plugins/shellexecui/shellexec.glade:422
 msgid "Works on multiple tracks."
-msgstr ""
+msgstr "Virker på flere numre."
 
 #: plugins/cocoaui/ShellExecWindowController.m:327
 #: plugins/shellexecui/interface.c:218 plugins/shellexecui/shellexec.glade:444
 msgid "Local"
-msgstr ""
+msgstr "Lokal"
 
 #: plugins/cocoaui/ShellExecWindowController.m:327
 #: plugins/shellexecui/interface.c:221 plugins/shellexecui/shellexec.glade:442
 msgid "Works on local files."
-msgstr ""
+msgstr "Virker på lokale filer."
 
 #: plugins/cocoaui/ShellExecWindowController.m:328
 #: plugins/shellexecui/interface.c:223 plugins/shellexecui/shellexec.glade:464
 msgid "Remote"
-msgstr ""
+msgstr "Ekstern"
 
 #: plugins/cocoaui/ShellExecWindowController.m:329
 #: plugins/shellexecui/interface.c:226 plugins/shellexecui/shellexec.glade:462
 msgid "Works on remote files (e.g. http:// streams)"
-msgstr ""
+msgstr "Virker på eksterne filer (f.eks. http://-strømme)"
 
 #: plugins/cocoaui/ShellExecWindowController.m:331
 #: plugins/shellexecui/interface.c:228 plugins/shellexecui/shellexec.glade:484
 msgid "Generic (Main Menu)"
-msgstr ""
+msgstr "Generel (hovedmenu)"
 
 #: plugins/cocoaui/ShellExecWindowController.m:332
 #: plugins/shellexecui/interface.c:231 plugins/shellexecui/shellexec.glade:482
 msgid "Item should appear in the main menu"
-msgstr ""
+msgstr "Elementet skal vises i hovedmenuen"
 
 #: plugins/cocoaui/ShellExecWindowController.m:336
 msgid ""
@@ -2603,88 +2615,91 @@ msgid ""
 "the menu path like this: \"File/My Command\", where File is the menu name in "
 "the English version."
 msgstr ""
+"Hvis du vil føje kommandoen til hovedmenuen, skal titlen indeholde menustien "
+"på denne måde: \"File/Min kommando\", hvor File er menuens navn i den "
+"engelske version."
 
 #: plugins/cocoaui/ShellExecWindowController.m:409
 #: plugins/shellexecui/interface.c:149 plugins/shellexecui/shellexec.glade:171
 msgid "Edit Command"
-msgstr ""
+msgstr "Rediger kommando"
 
 #: plugins/cocoaui/ShellExecWindowController.m:442
 #: plugins/shellexecui/shellexecui.c:229
 msgid "ID must be non-empty and unique.\n"
-msgstr ""
+msgstr "Id skal være udfyldt og entydigt.\n"
 
 #: plugins/cocoaui/ShellExecWindowController.m:445
 #: plugins/shellexecui/shellexecui.c:235
 msgid "Title must be non-empty.\n"
-msgstr ""
+msgstr "Titlen skal være udfyldt.\n"
 
 #: plugins/cocoaui/ShellExecWindowController.m:448
 #: plugins/shellexecui/shellexecui.c:241
 msgid "Shell Command must be non-empty.\n"
-msgstr ""
+msgstr "Skalkommandoen skal være udfyldt.\n"
 
 #: plugins/cocoaui/ShellExecWindowController.m:453
 #: plugins/shellexecui/shellexecui.c:248 plugins/shellexecui/shellexecui.c:252
 msgid "Invalid Values"
-msgstr ""
+msgstr "Ugyldige værdier"
 
 #: plugins/cocoaui/SplitViewMainWindow/SidebarSplitViewController.m:62
 msgid "Hide Sidebar"
-msgstr ""
+msgstr "Skjul sidepanel"
 
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:50
 msgid "New Field"
-msgstr ""
+msgstr "Nyt felt"
 
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:58
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:52
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:52
 #: plugins/gtkui/deadbeef.glade:10949 plugins/gtkui/interface.c:5480
 msgid "Field name:"
-msgstr ""
+msgstr "Feltnavn:"
 
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:71
 msgid "The field already exists."
-msgstr ""
+msgstr "Feltet findes allerede."
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:43
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:43
 #: plugins/gtkui/deadbeef.glade:10878 plugins/gtkui/interface.c:5467
 msgid "Edit Value"
-msgstr ""
+msgstr "Rediger værdi"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:71
 #: plugins/gtkui/deadbeef.glade:11680 plugins/gtkui/interface.c:5843
 msgid "Single Value"
-msgstr ""
+msgstr "Enkelt værdi"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:105
 #: plugins/gtkui/deadbeef.glade:11732 plugins/gtkui/interface.c:5856
 msgid "Individual Values"
-msgstr ""
+msgstr "Individuelle værdier"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:132
 #: plugins/gtkui/trkproperties.c:1020
 msgid "Item"
-msgstr ""
+msgstr "Element"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:140
 #: plugins/gtkui/trkproperties.c:1021
 msgid "Field"
-msgstr ""
+msgstr "Felt"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:158
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:91
 #: plugins/gtkui/deadbeef.glade:11054 plugins/gtkui/deadbeef.glade:11762
 #: plugins/gtkui/interface.c:5506 plugins/gtkui/interface.c:5860
 msgid "Use ; character to separate multiple values."
-msgstr ""
+msgstr "Brug tegnet ; til at adskille flere værdier."
 
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:66
 #: plugins/gtkui/deadbeef.glade:10992 plugins/gtkui/interface.c:5492
 msgid "Field value:"
-msgstr ""
+msgstr "Feltværdi:"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:194
 #: plugins/gtkui/selpropertieswidget.c:332 plugins/gtkui/trkproperties.c:467
@@ -2695,7 +2710,7 @@ msgstr "Værdi"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:236
 #: plugins/gtkui/deadbeef.glade:10840 plugins/gtkui/interface.c:5406
 msgid "Edit in Place"
-msgstr ""
+msgstr "Rediger på stedet"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:242
 #: plugins/gtkui/deadbeef.glade:303 plugins/gtkui/deadbeef.glade:10858
@@ -2706,7 +2721,7 @@ msgstr "Beskær"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:268
 #: plugins/gtkui/deadbeef.glade:10867 plugins/gtkui/interface.c:5418
 msgid "Add New Field…"
-msgstr ""
+msgstr "Tilføj nyt felt…"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:322
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:184
@@ -2720,11 +2735,11 @@ msgstr "Metadata"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:406
 #: plugins/gtkui/trkproperties.c:282 plugins/gtkui/trkproperties.c:1090
 msgid "[Multiple Values] "
-msgstr ""
+msgstr "[Flere værdier] "
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:200
 msgid "Reload"
-msgstr ""
+msgstr "Genindlæs"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:203
 msgid "Apply"
@@ -2732,12 +2747,12 @@ msgstr "Anvend"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:254
 msgid "Writing Progress"
-msgstr ""
+msgstr "Skrivestatus"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:289
 #: plugins/gtkui/deadbeef.glade:8986 plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
-msgstr ""
+msgstr "Indstillinger for skrivning af tags"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:302
 #: plugins/gtkui/deadbeef.glade:9076 plugins/gtkui/interface.c:4598
@@ -2808,127 +2823,122 @@ msgstr "Skriv ID3v2.4"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:575
 #: plugins/gtkui/trkproperties_artwork.c:507
 msgid "Picture"
-msgstr ""
+msgstr "Billede"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:620
 #: plugins/gtkui/trkproperties_artwork.c:559
-#, fuzzy
 msgid "Artwork"
-msgstr "Netværk"
+msgstr "Omslag"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:634
 #: plugins/gtkui/trkproperties_artwork.c:93
 msgid "Other"
-msgstr ""
+msgstr "Andet"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:636
 #: plugins/gtkui/trkproperties_artwork.c:95
 msgid "File Icon (32x32 PNG)"
-msgstr ""
+msgstr "Filikon (32x32 PNG)"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:638
 #: plugins/gtkui/trkproperties_artwork.c:97
 msgid "Other File Icon"
-msgstr ""
+msgstr "Andet filikon"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:640
 #: plugins/gtkui/trkproperties_artwork.c:99
 msgid "Front Cover"
-msgstr ""
+msgstr "Forside"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:642
 #: plugins/gtkui/trkproperties_artwork.c:101
 msgid "Back Cover"
-msgstr ""
+msgstr "Bagside"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:644
 #: plugins/gtkui/trkproperties_artwork.c:103
 msgid "Leaflet Page"
-msgstr ""
+msgstr "Side i hæfte"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:646
 #: plugins/gtkui/trkproperties_artwork.c:105
 msgid "Media"
-msgstr ""
+msgstr "Medie"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:648
 #: plugins/gtkui/trkproperties_artwork.c:107
-#, fuzzy
 msgid "Lead Artist"
-msgstr "Kunstner"
+msgstr "Hovedkunstner"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:652
 #: plugins/gtkui/trkproperties_artwork.c:111
 msgid "Conductor"
-msgstr ""
+msgstr "Dirigent"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:654
 #: plugins/gtkui/trkproperties_artwork.c:113
 msgid "Band / Orchestra"
-msgstr ""
+msgstr "Band / orkester"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:656
 #: plugins/gtkui/trkproperties_artwork.c:115 translation/extra.c:15
 msgid "Composer"
-msgstr ""
+msgstr "Komponist"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:658
 #: plugins/gtkui/trkproperties_artwork.c:117
 msgid "Lyricist"
-msgstr ""
+msgstr "Tekstforfatter"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:660
 #: plugins/gtkui/trkproperties_artwork.c:119
-#, fuzzy
 msgid "Recording Location"
-msgstr "Tilføj placering"
+msgstr "Indspilningssted"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:662
 #: plugins/gtkui/trkproperties_artwork.c:121
 msgid "During Recording"
-msgstr ""
+msgstr "Under indspilning"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:664
 #: plugins/gtkui/trkproperties_artwork.c:123
 msgid "During Performance"
-msgstr ""
+msgstr "Under optræden"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:666
 #: plugins/gtkui/trkproperties_artwork.c:125
 msgid "Video Screen Capture"
-msgstr ""
+msgstr "Skærmbillede fra video"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:668
 #: plugins/gtkui/trkproperties_artwork.c:127
 msgid "A Bright Coloured Fish"
-msgstr ""
+msgstr "En farvestrålende fisk"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:670
 #: plugins/gtkui/trkproperties_artwork.c:129
-#, fuzzy
 msgid "Illustration"
-msgstr "Varighed"
+msgstr "Illustration"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:672
 #: plugins/gtkui/trkproperties_artwork.c:131
-#, fuzzy
 msgid "Band / Artist Logotype"
-msgstr "Band-/albumkunstner"
+msgstr "Bandets / kunstnerens logo"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:674
 #: plugins/gtkui/trkproperties_artwork.c:133
 msgid "Publisher / Studio Logotype"
-msgstr ""
+msgstr "Udgiverens / studiets logo"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:678
 #: plugins/gtkui/trkproperties_artwork.c:137
 msgid "Cover"
-msgstr ""
+msgstr "Omslag"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:733
 #: plugins/gtkui/trkproperties_artwork.c:425
 msgid "Artwork can't be shown for multiple tracks. Select a single track."
-msgstr ""
+msgstr "Omslag kan ikke vises for flere numre. Vælg et enkelt nummer."
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:739
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:786
@@ -2937,24 +2947,24 @@ msgstr ""
 #: plugins/gtkui/trkproperties_artwork.c:370
 #: plugins/gtkui/trkproperties_artwork.c:431
 msgid "No artwork found."
-msgstr ""
+msgstr "Intet omslag fundet."
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:962
 #: plugins/gtkui/trkproperties.c:497
 msgid "[Multiple Values]"
-msgstr ""
+msgstr "[Flere værdier]"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:965
 msgid "[Nothing Selected]"
-msgstr ""
+msgstr "[Intet valgt]"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1149
 msgid "Save changes?"
-msgstr ""
+msgstr "Gem ændringer?"
 
 #: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:703
 msgid "Select Folder…"
-msgstr ""
+msgstr "Vælg mappe…"
 
 #: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/gtkui/pluginconf.c:50
 msgid "Open File…"
@@ -2963,100 +2973,102 @@ msgstr "Åbn fil…"
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:17
 #: plugins/gtkui/gtkui.c:660
 msgid "Removing Playlist"
-msgstr ""
+msgstr "Fjernelse af afspilningsliste"
 
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:18
 #, objc-format
 msgid "Do you really want to remove the playlist '%@'?"
-msgstr ""
+msgstr "Er du sikker på, at du vil fjerne afspilningslisten '%@'?"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/pltmenu.c:148
 msgid "Add New Playlist"
-msgstr ""
+msgstr "Tilføj ny afspilningsliste"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:53 plugins/gtkui/gtkui.c:627
 #: plugins/gtkui/pltmenu.c:133
 msgid "Rename Playlist"
-msgstr ""
+msgstr "Omdøb afspilningsliste"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:55
 msgid "Delete Playlist"
-msgstr ""
+msgstr "Slet afspilningsliste"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:157
 msgid "Enable Autosort"
-msgstr ""
+msgstr "Aktiver automatisk sortering"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:60 plugins/gtkui/pltmenu.c:158
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
+"Anvend den senest valgte sortering igen, hver gang der føjes nye filer til "
+"denne afspilningsliste"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
-msgstr ""
+msgstr "Omdøb afspilningsliste:"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:135 plugins/gtkui/plmenu.c:534
 #: translation/plugins.c:471
 #, no-c-format
 msgid "Reload Metadata"
-msgstr ""
+msgstr "Genindlæs metadata"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:143 translation/plugins.c:173
 #, no-c-format
 msgid "Scan Per-File Track Gain If Not Scanned"
-msgstr ""
+msgstr "Skan nummerforstærkning pr. fil, hvis den ikke er skannet"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:145 translation/plugins.c:171
 #, no-c-format
 msgid "Scan Per-File Track Gain"
-msgstr ""
+msgstr "Skan nummerforstærkning pr. fil"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:147 translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection as Single Album"
-msgstr ""
+msgstr "Skan markering som ét album"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:149 translation/plugins.c:167
 #, no-c-format
 msgid "Scan Selection as Albums (By Tags)"
-msgstr ""
+msgstr "Skan markering som flere album (efter tags)"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:151 translation/plugins.c:165
 #, no-c-format
 msgid "Remove ReplayGain Information"
-msgstr ""
+msgstr "Fjern ReplayGain-information"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:159 plugins/gtkui/plmenu.c:492
 msgid "Play Next"
-msgstr ""
+msgstr "Afspil som næste"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:162 plugins/gtkui/plmenu.c:497
 msgid "Play Later"
-msgstr ""
+msgstr "Afspil senere"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:165 plugins/gtkui/plmenu.c:502
 #: translation/plugins.c:533
 #, no-c-format
 msgid "Remove from Playback Queue"
-msgstr ""
+msgstr "Fjern fra afspilningskø"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:178
 #, objc-format
 msgid "Show in %@"
-msgstr ""
+msgstr "Vis i %@"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:517
 msgid "Do you really want to delete the selected file?"
-msgstr ""
+msgstr "Er du sikker på, at du vil slette den valgte fil?"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:519
 #, c-format
 msgid "Do you really want to delete %u selected file?"
 msgid_plural "Do you really want to delete all %u selected files?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Er du sikker på, at du vil slette %u valgt fil?"
+msgstr[1] "Er du sikker på, at du vil slette alle %u valgte filer?"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:523
 #, c-format
@@ -3064,81 +3076,83 @@ msgid "Do you really want to delete %u file from the current playlist?"
 msgid_plural ""
 "Do you really want to delete all %u files from the current playlist?"
 msgstr[0] ""
+"Er du sikker på, at du vil slette %u fil fra den aktuelle afspilningsliste?"
 msgstr[1] ""
+"Er du sikker på, at du vil slette alle %u filer fra den aktuelle "
+"afspilningsliste?"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:526
 msgid "Do you really want to delete the currently playing file?"
-msgstr ""
+msgstr "Er du sikker på, at du vil slette den fil, der afspilles nu?"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:533
 msgid "The file will be deleted permanently."
-msgstr ""
+msgstr "Filen bliver slettet permanent."
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:533
 msgid "The files will be deleted permanently."
-msgstr ""
+msgstr "Filerne bliver slettet permanent."
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:537
 msgid "The file will be moved to the Trash."
-msgstr ""
+msgstr "Filen bliver flyttet til papirkurven."
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:537
 msgid "The files will be moved to the Trash."
-msgstr ""
+msgstr "Filerne bliver flyttet til papirkurven."
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:539
 msgid "The file will be moved to the Recycle Bin."
-msgstr ""
+msgstr "Filen bliver flyttet til papirkurven."
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:539
 msgid "The files will be moved to the Recycle Bin."
-msgstr ""
+msgstr "Filerne bliver flyttet til papirkurven."
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:545
 #: plugins/gtkui/gtkui_deletefromdisk.c:65
 msgid "Delete Files from Disk"
-msgstr ""
+msgstr "Slet filer fra disk"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:547
 msgid "(This dialog can be turned off in the Preferences)"
-msgstr ""
+msgstr "(Denne dialog kan slås fra i indstillingerne)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Preferences"
-msgstr "Indstillinger"
+msgstr "Indstillinger for oscilloskop"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
 msgid "Use custom color"
-msgstr ""
+msgstr "Brug tilpasset farve"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:43
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:55
 #: plugins/gtkui/widgets/w_scope.c:327 plugins/gtkui/widgets/w_spectrum.c:407
 msgid "Use custom background color"
-msgstr ""
+msgstr "Brug tilpasset baggrundsfarve"
 
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:151
 #: plugins/gtkui/widgets/w_scope.c:562 plugins/gtkui/widgets/w_spectrum.c:611
 msgid "Rendering Mode"
-msgstr ""
+msgstr "Tegnetilstand"
 
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:152
 #: plugins/gtkui/widgets/w_scope.c:576
 msgid "Scale"
-msgstr ""
+msgstr "Skala"
 
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:153
 #: plugins/gtkui/widgets/w_scope.c:598
 msgid "Fragment Duration"
-msgstr ""
+msgstr "Fragmentets varighed"
 
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:159
 #: plugins/gtkui/widgets/w_scope.c:567
 msgid "Multichannel"
-msgstr ""
+msgstr "Flere kanaler"
 
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:160
 #: plugins/gtkui/widgets/w_scope.c:570 src/playlist.c:3599
@@ -3151,41 +3165,41 @@ msgstr "Mono"
 #: plugins/gtkui/widgets/w_vectorscope.c:1188 translation/plugins.c:404
 #, no-c-format
 msgid "Auto"
-msgstr ""
+msgstr "Automatisk"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Models/SpectrogramSettings.m:33
 #: plugins/gtkui/widgets/w_spectrogram.c:135
 msgid "Magma"
-msgstr ""
+msgstr "Magma"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Models/SpectrogramSettings.m:35
 #: plugins/gtkui/widgets/w_spectrogram.c:137
 msgid "Viridis"
-msgstr ""
+msgstr "Viridis"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Models/SpectrogramSettings.m:37
 #: plugins/gtkui/widgets/w_spectrogram.c:139
 msgid "Grayscale"
-msgstr ""
+msgstr "Gråtoner"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Models/SpectrogramSettings.m:39
 #: plugins/gtkui/widgets/w_spectrogram.c:141
 msgid "Rainbow"
-msgstr ""
+msgstr "Regnbue"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:86
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:287
 #: plugins/gtkui/widgets/w_spectrogram.c:760
 #: plugins/gtkui/widgets/w_spectrogram.c:1039
 msgid "Logarithmic"
-msgstr ""
+msgstr "Logaritmisk"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:86
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:288
 #: plugins/gtkui/widgets/w_spectrogram.c:761
 #: plugins/gtkui/widgets/w_spectrogram.c:1040
 msgid "Linear"
-msgstr ""
+msgstr "Lineær"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:107
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:114
@@ -3194,261 +3208,264 @@ msgstr ""
 #: plugins/gtkui/widgets/w_vectorscope.c:890
 #: plugins/gtkui/widgets/w_vectorscope.c:892
 msgid "Use custom"
-msgstr ""
+msgstr "Brug tilpasset"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:125
 #: plugins/gtkui/widgets/w_spectrogram.c:796
 msgid "Palette:"
-msgstr ""
+msgstr "Palet:"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:126
 #: plugins/gtkui/widgets/w_spectrogram.c:797
 msgid "Frequency scale:"
-msgstr ""
+msgstr "Frekvensskala:"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:127
 msgid "Scroll speed:"
-msgstr ""
+msgstr "Rullehastighed:"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:128
 #: plugins/gtkui/widgets/w_spectrogram.c:799
 msgid "Frequency range:"
-msgstr ""
+msgstr "Frekvensområde:"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:129
 #: plugins/gtkui/widgets/w_spectrogram.c:800
 msgid "Level range:"
-msgstr ""
+msgstr "Niveauområde:"
 
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:130
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:133
 #: plugins/gtkui/widgets/w_spectrogram.c:801
 #: plugins/gtkui/widgets/w_vectorscope.c:925
 msgid "Background color:"
-msgstr ""
+msgstr "Baggrundsfarve:"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:51
 #: plugins/gtkui/widgets/w_spectrogram.c:152
 msgid "Slow"
-msgstr ""
+msgstr "Langsom"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:51
 #: plugins/gtkui/widgets/w_spectrogram.c:154
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:51
 #: plugins/gtkui/widgets/w_spectrogram.c:156
 msgid "Fast"
-msgstr ""
+msgstr "Hurtig"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:51
 #: plugins/gtkui/widgets/w_spectrogram.c:158
 msgid "Very Fast"
-msgstr ""
+msgstr "Meget hurtig"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:274
 #: plugins/gtkui/widgets/w_spectrogram.c:1033
 msgid "Palette"
-msgstr ""
+msgstr "Palet"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:275
 #: plugins/gtkui/widgets/w_spectrogram.c:1038
 msgid "Frequency Scale"
-msgstr ""
+msgstr "Frekvensskala"
 
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:276
 #: plugins/gtkui/widgets/w_spectrogram.c:1042
 msgid "Scroll Speed"
-msgstr ""
+msgstr "Rullehastighed"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Preferences"
-msgstr ""
+msgstr "Indstillinger for spektrumanalysator"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
 msgid "Use custom peak color"
-msgstr ""
+msgstr "Brug tilpasset farve til spidsværdier"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:46
 #: plugins/gtkui/widgets/w_spectrum.c:406
 msgid "Use custom bar color"
-msgstr ""
+msgstr "Brug tilpasset søjlefarve"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:226
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:219
 #: plugins/gtkui/widgets/w_vectorscope.c:1176
 msgid "Mode"
-msgstr ""
+msgstr "Tilstand"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:227
 #: plugins/gtkui/widgets/w_spectrum.c:629
 msgid "Gap Size"
-msgstr ""
+msgstr "Afstand mellem søjler"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:232
 #: plugins/gtkui/widgets/w_spectrum.c:616
 msgid "Discrete Frequencies"
-msgstr ""
+msgstr "Diskrete frekvenser"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:233
 #: plugins/gtkui/widgets/w_spectrum.c:619
 msgid "1/12 Octave Bands"
-msgstr ""
+msgstr "1/12-oktavbånd"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:234
 #: plugins/gtkui/widgets/w_spectrum.c:622
 msgid "1/24 Octave Bands"
-msgstr ""
+msgstr "1/24-oktavbånd"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:237
 #: plugins/gtkui/widgets/w_spectrum.c:637
 msgid "1/2 Bar"
-msgstr ""
+msgstr "1/2 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:238
 #: plugins/gtkui/widgets/w_spectrum.c:640
 msgid "1/3 Bar"
-msgstr ""
+msgstr "1/3 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:239
 #: plugins/gtkui/widgets/w_spectrum.c:643
 msgid "1/4 Bar"
-msgstr ""
+msgstr "1/4 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:240
 #: plugins/gtkui/widgets/w_spectrum.c:646
 msgid "1/5 Bar"
-msgstr ""
+msgstr "1/5 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:241
 #: plugins/gtkui/widgets/w_spectrum.c:649
 msgid "1/6 Bar"
-msgstr ""
+msgstr "1/6 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:242
 #: plugins/gtkui/widgets/w_spectrum.c:652
 msgid "1/7 Bar"
-msgstr ""
+msgstr "1/7 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:243
 #: plugins/gtkui/widgets/w_spectrum.c:655
 msgid "1/8 Bar"
-msgstr ""
+msgstr "1/8 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:244
 #: plugins/gtkui/widgets/w_spectrum.c:658
 msgid "1/9 Bar"
-msgstr ""
+msgstr "1/9 søjle"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:245
 #: plugins/gtkui/widgets/w_spectrum.c:661
 msgid "1/10 Bar"
-msgstr ""
+msgstr "1/10 søjle"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Models/VectorscopeSettings.m:33
 #: plugins/gtkui/widgets/w_vectorscope.c:143
 msgid "Lissajous"
-msgstr ""
+msgstr "Lissajous"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Models/VectorscopeSettings.m:35
 #: plugins/gtkui/widgets/w_vectorscope.c:145
 msgid "Goniometer"
-msgstr ""
+msgstr "Goniometer"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:93
 #: plugins/gtkui/widgets/w_vectorscope.c:873
 msgid "Enabled"
-msgstr ""
+msgstr "Aktiveret"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:111
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:249
 #: plugins/gtkui/widgets/w_vectorscope.c:887
 #: plugins/gtkui/widgets/w_vectorscope.c:1197
 msgid "Graticule"
-msgstr ""
+msgstr "Gitter"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:112
 #: plugins/gtkui/widgets/w_vectorscope.c:888
 msgid "Correlation meter"
-msgstr ""
+msgstr "Korrelationsmåler"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:126
 #: plugins/gtkui/widgets/w_vectorscope.c:918
 msgid "Mode:"
-msgstr ""
+msgstr "Tilstand:"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:127
 #: plugins/gtkui/widgets/w_vectorscope.c:919
 msgid "Gain:"
-msgstr ""
+msgstr "Forstærkning:"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:128
 #: plugins/gtkui/widgets/w_vectorscope.c:920
 msgid "Persistence:"
-msgstr ""
+msgstr "Efterglød:"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:129
 msgid "Persistence time:"
-msgstr ""
+msgstr "Efterglødstid:"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:130
 #: plugins/gtkui/widgets/w_vectorscope.c:922
 msgid "Line width:"
-msgstr ""
+msgstr "Linjebredde:"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:131
 #: plugins/gtkui/widgets/w_vectorscope.c:923
 msgid "Show:"
-msgstr ""
+msgstr "Vis:"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:132
 #: plugins/gtkui/widgets/w_vectorscope.c:924
 msgid "Trace color:"
-msgstr ""
+msgstr "Kurvefarve:"
 
 #. Auto is 1 logical pixel: show what it comes to on this display
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:203
 #: plugins/gtkui/widgets/w_vectorscope.c:681
 #, c-format, objc-format
 msgid "Auto (%d px)"
-msgstr ""
+msgstr "Automatisk (%d px)"
 
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:220
 #: plugins/gtkui/widgets/w_vectorscope.c:1181
 msgid "Gain"
-msgstr ""
+msgstr "Forstærkning"
 
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:221
 #: plugins/gtkui/widgets/w_vectorscope.c:1187
 msgid "Line Width"
-msgstr ""
+msgstr "Linjebredde"
 
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:248
 #: plugins/gtkui/widgets/w_vectorscope.c:1196
 msgid "Persistence"
-msgstr ""
+msgstr "Efterglød"
 
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:250
 #: plugins/gtkui/widgets/w_vectorscope.c:1198
 msgid "Correlation Meter"
-msgstr ""
+msgstr "Korrelationsmåler"
 
 #: plugins/converter/converter.glade:258 plugins/converter/interface.c:140
 msgid "Output file name:"
-msgstr ""
+msgstr "Navn på uddatafil:"
 
 #: plugins/converter/converter.glade:289 plugins/converter/interface.c:151
 msgid ""
 "Extension (e.g. .mp3) will be appended automatically.\n"
 "Leave the field empty for default ([%tracknumber%. ][%artist% - ]%title%)."
 msgstr ""
+"Filendelsen (f.eks. .mp3) tilføjes automatisk.\n"
+"Lad feltet være tomt for at bruge standarden ([%tracknumber%. ][%artist% - "
+"]%title%)."
 
 #: plugins/converter/converter.glade:529 plugins/converter/interface.c:211
 msgid "Number of threads:"
-msgstr ""
+msgstr "Antal tråde:"
 
 #: plugins/converter/converter.glade:612
 msgid ""
@@ -3459,6 +3476,12 @@ msgid ""
 "32-bit signed int\n"
 "32-bit float"
 msgstr ""
+"Behold kildeformat\n"
+"8-bit heltal med fortegn\n"
+"16-bit heltal med fortegn\n"
+"24-bit heltal med fortegn\n"
+"32-bit heltal med fortegn\n"
+"32-bit kommatal"
 
 #: plugins/converter/converter.glade:670
 msgid ""
@@ -3466,26 +3489,29 @@ msgid ""
 "Prompt\n"
 "Overwrite"
 msgstr ""
+"Spring over\n"
+"Spørg\n"
+"Overskriv"
 
 #: plugins/converter/converter.glade:741 plugins/converter/interface.c:402
 msgid "Edit Encoder Preset"
-msgstr ""
+msgstr "Rediger indkoderforhåndsindstilling"
 
 #: plugins/converter/converter.glade:846 plugins/converter/interface.c:425
 msgid "Untitled Encoder"
-msgstr ""
+msgstr "Unavngiven indkoder"
 
 #: plugins/converter/converter.glade:874 plugins/converter/interface.c:433
 msgid "Output file extension:"
-msgstr ""
+msgstr "Uddatafilens endelse:"
 
 #: plugins/converter/converter.glade:899 plugins/converter/interface.c:440
 msgid "E.g. mp3"
-msgstr ""
+msgstr "F.eks. mp3"
 
 #: plugins/converter/converter.glade:932 plugins/converter/interface.c:448
 msgid "Command line:"
-msgstr ""
+msgstr "Kommandolinje:"
 
 #: plugins/converter/converter.glade:963 plugins/converter/interface.c:459
 #, c-format
@@ -3493,6 +3519,8 @@ msgid ""
 "Example: lame - %o\n"
 "%i for input file, %o for output file, - for stdin"
 msgstr ""
+"Eksempel: lame - %o\n"
+"%i for inddatafil, %o for uddatafil, - for stdin"
 
 #: plugins/converter/converter.glade:1014 plugins/converter/interface.c:469
 #, c-format
@@ -3500,10 +3528,12 @@ msgid ""
 "<small>%o - output file name\n"
 "%i - temporary input file name</small>"
 msgstr ""
+"<small>%o - navn på uddatafil\n"
+"%i - navn på midlertidig inddatafil</small>"
 
 #: plugins/converter/converter.glade:1046 plugins/converter/interface.c:478
 msgid "Method:"
-msgstr ""
+msgstr "Metode:"
 
 #: plugins/converter/converter.glade:1071
 msgid ""
@@ -3511,106 +3541,113 @@ msgid ""
 "Temp File\n"
 "Source File"
 msgstr ""
+"Datakanal\n"
+"Midlertidig fil\n"
+"Kildefil"
 
 #: plugins/converter/converter.glade:1124 plugins/converter/interface.c:504
 msgid "APEv2"
-msgstr ""
+msgstr "APEv2"
 
 #: plugins/converter/converter.glade:1146 plugins/converter/interface.c:510
 msgid "ID3v1"
-msgstr ""
+msgstr "ID3v1"
 
 #: plugins/converter/converter.glade:1168 plugins/converter/interface.c:516
 msgid "OggVorbis"
-msgstr ""
+msgstr "OggVorbis"
 
 #: plugins/converter/converter.glade:1190 plugins/converter/interface.c:522
 msgid "FLAC"
-msgstr ""
+msgstr "FLAC"
 
 #: plugins/converter/converter.glade:1218 plugins/converter/interface.c:534
 msgid "ID3v2"
-msgstr ""
+msgstr "ID3v2"
 
 #: plugins/converter/converter.glade:1261 plugins/converter/interface.c:544
 msgid "MP4"
-msgstr ""
+msgstr "MP4"
 
 #: plugins/converter/converter.glade:1286 plugins/converter/interface.c:550
 msgid "<b>Tag writer</b>"
-msgstr ""
+msgstr "<b>Skrivning af tags</b>"
 
 #: plugins/converter/converter.glade:1327 plugins/converter/interface.c:637
 msgid "DSP Preset Editor"
-msgstr ""
+msgstr "Redigering af DSP-forhåndsindstilling"
 
 #: plugins/converter/converter.glade:1432 plugins/converter/interface.c:660
 msgid "Untitled DSP Preset"
-msgstr ""
+msgstr "Unavngiven DSP-forhåndsindstilling"
 
 #: plugins/converter/converter.glade:1631 plugins/converter/interface.c:781
 #: plugins/gtkui/deadbeef.glade:8856 plugins/gtkui/interface.c:4466
 msgid "Select DSP Plugin"
-msgstr ""
+msgstr "Vælg DSP-udvidelsesmodul"
 
 #: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1499
 #: plugins/converter/interface.c:797 plugins/gtkui/deadbeef.glade:8932
 #: plugins/gtkui/interface.c:4482
 msgid "Plugin"
-msgstr ""
+msgstr "Udvidelsesmodul"
 
 #: plugins/converter/convgui.c:92 shared/scriptable/scriptable_localized.h:106
 #, c-format
 msgid "[Built-in] %s"
-msgstr ""
+msgstr "[Indbygget] %s"
 
 #: plugins/converter/convgui.c:148
 msgid "Converter Warning"
-msgstr ""
+msgstr "Konverteringsadvarsel"
 
 #: plugins/converter/convgui.c:322
 msgid "Please select encoder"
-msgstr ""
+msgstr "Vælg en indkoder"
 
 #: plugins/converter/convgui.c:324
 msgid "Converter Error"
-msgstr ""
+msgstr "Konverteringsfejl"
 
 #: plugins/converter/convgui.c:969
 msgid "Failed to save encoder preset"
-msgstr ""
+msgstr "Kunne ikke gemme indkoderforhåndsindstilling"
 
 #: plugins/converter/convgui.c:971 plugins/converter/convgui.c:1542
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
 msgstr ""
+"Kontroller rettighederne til mappen med forhåndsindstillinger, prøv en anden "
+"titel, eller frigør diskplads"
 
 #: plugins/converter/convgui.c:971 plugins/converter/convgui.c:1542
 msgid "Preset with the same name already exists. Try to pick another title."
 msgstr ""
+"Der findes allerede en forhåndsindstilling med samme navn. Prøv en anden "
+"titel."
 
 #: plugins/converter/convgui.c:972 plugins/converter/convgui.c:1543
 #: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/ctmapping.c:203
 #: plugins/gtkui/ctmapping.c:231 plugins/gtkui/ctmapping.c:263
 msgid "Error"
-msgstr ""
+msgstr "Fejl"
 
 #: plugins/converter/convgui.c:1026 plugins/converter/convgui.c:1170
 msgid "Add New Encoder"
-msgstr ""
+msgstr "Tilføj ny indkoder"
 
 #: plugins/converter/convgui.c:1056
 msgid "Edit Encoder"
-msgstr ""
+msgstr "Rediger indkoder"
 
 #: plugins/converter/convgui.c:1088 plugins/converter/convgui.c:1684
 msgid "Remove Preset"
-msgstr ""
+msgstr "Fjern forhåndsindstilling"
 
 #: plugins/converter/convgui.c:1090 plugins/converter/convgui.c:1686
 msgid "This action will delete the selected preset. Are you sure?"
-msgstr ""
+msgstr "Denne handling sletter den valgte forhåndsindstilling. Er du sikker?"
 
 #: plugins/converter/convgui.c:1091 plugins/converter/convgui.c:1687
 #: plugins/gtkui/gtkui.c:665 plugins/gtkui/gtkui.c:1789
@@ -3621,39 +3658,39 @@ msgstr "Advarsel"
 
 #: plugins/converter/convgui.c:1185
 msgid "Encoders"
-msgstr ""
+msgstr "Indkodere"
 
 #: plugins/converter/convgui.c:1260
 msgid "Add Plugin to DSP Chain"
-msgstr ""
+msgstr "Føj udvidelsesmodul til DSP-kæden"
 
 #: plugins/converter/convgui.c:1541
 msgid "Failed to save DSP preset"
-msgstr ""
+msgstr "Kunne ikke gemme DSP-forhåndsindstilling"
 
 #: plugins/converter/convgui.c:1605 plugins/converter/convgui.c:1650
 msgid "New DSP Preset"
-msgstr ""
+msgstr "Ny DSP-forhåndsindstilling"
 
 #: plugins/converter/convgui.c:1734
 msgid "Edit DSP Preset"
-msgstr ""
+msgstr "Rediger DSP-forhåndsindstilling"
 
 #: plugins/converter/convgui.c:1754 shared/scriptable/scriptable_localized.h:80
 msgid "DSP Presets"
-msgstr ""
+msgstr "DSP-forhåndsindstillinger"
 
 #: plugins/converter/interface.c:485
 msgid "Pipe"
-msgstr ""
+msgstr "Datakanal"
 
 #: plugins/converter/interface.c:486
 msgid "Temp File"
-msgstr ""
+msgstr "Midlertidig fil"
 
 #: plugins/converter/interface.c:487
 msgid "Source File"
-msgstr ""
+msgstr "Kildefil"
 
 #: plugins/converter/support.c:90 plugins/converter/support.c:114
 #: plugins/gtkui/support.c:91 plugins/gtkui/support.c:115
@@ -3670,28 +3707,28 @@ msgstr "Åbn filer…"
 
 #: plugins/gtkui/actionhandlers.c:76
 msgid "Add File(s) to Playlist…"
-msgstr ""
+msgstr "Føj filer til afspilningsliste…"
 
 #: plugins/gtkui/actionhandlers.c:91
 msgid "Add Folder(s) to Playlist…"
-msgstr ""
+msgstr "Føj mapper til afspilningsliste…"
 
 #: plugins/gtkui/actionhandlers.c:310
 msgid "help.txt"
-msgstr ""
+msgstr "help.txt"
 
 #: plugins/gtkui/actionhandlers.c:551
 msgid "Failed to save the playlist"
-msgstr ""
+msgstr "Kunne ikke gemme afspilningslisten"
 
 #: plugins/gtkui/actionhandlers.c:552
 #, c-format
 msgid "Couldn't write to %s"
-msgstr ""
+msgstr "Kunne ikke skrive til %s"
 
 #: plugins/gtkui/actionhandlers.c:561
 msgid "Save Playlist As"
-msgstr ""
+msgstr "Gem afspilningsliste som"
 
 #: plugins/gtkui/callbacks.c:320
 #, c-format
@@ -3710,7 +3747,7 @@ msgstr "Oversættere af DeaDBeeF"
 
 #: plugins/gtkui/ctmapping.c:200
 msgid "Invalid value(s)."
-msgstr ""
+msgstr "Ugyldige værdier."
 
 #: plugins/gtkui/ctmapping.c:201
 msgid ""
@@ -3722,10 +3759,17 @@ msgid ""
 "Content type should be only letters, numbers and '-' sign.\n"
 "Plugin id can contain only letters and numbers."
 msgstr ""
+"Felterne Indholdstype og Udvidelsesmoduler skal være udfyldt og overholde "
+"reglerne.\n"
+"Eksempel på indholdstype: 'audio/mpeg'.\n"
+"Eksempel på modul-id'er: 'stdmpg ffmpeg'.\n"
+"Mellemrum skal bruges som skilletegn på listen over modul-id'er.\n"
+"Indholdstypen må kun bestå af bogstaver, tal og tegnet '-'.\n"
+"Modul-id'er må kun indeholde bogstaver og tal."
 
 #: plugins/gtkui/ctmapping.c:229 plugins/gtkui/ctmapping.c:261
 msgid "Nothing is selected."
-msgstr ""
+msgstr "Intet er valgt."
 
 #: plugins/gtkui/deadbeef.glade:47 plugins/gtkui/interface.c:138
 msgid "_File"
@@ -3759,7 +3803,7 @@ msgstr "_Find"
 
 #: plugins/gtkui/deadbeef.glade:325 plugins/gtkui/interface.c:266
 msgid "Sort By"
-msgstr ""
+msgstr "Sorter efter"
 
 #: plugins/gtkui/deadbeef.glade:420 plugins/gtkui/interface.c:310
 msgid "_View"
@@ -3775,7 +3819,7 @@ msgstr "_Afspilning"
 
 #: plugins/gtkui/deadbeef.glade:639 plugins/gtkui/interface.c:422
 msgid "Jump to Current Track"
-msgstr "Spring til aktuelle nummer"
+msgstr "Spring til aktuelt nummer"
 
 #: plugins/gtkui/deadbeef.glade:652 plugins/gtkui/deadbeef.glade:661
 #: plugins/gtkui/interface.c:426 plugins/gtkui/interface.c:433
@@ -3811,7 +3855,7 @@ msgstr "Søg"
 #: translation/plugins.c:567
 #, no-c-format
 msgid "Play Random"
-msgstr "Afspil tilfældig"
+msgstr "Afspil tilfældigt"
 
 #: plugins/gtkui/deadbeef.glade:994 plugins/gtkui/interface.c:875
 msgid "About"
@@ -3843,11 +3887,11 @@ msgstr "_Afbryd"
 #: plugins/gtkui/interface.c:1504 plugins/gtkui/interface.c:4046
 #: plugins/gtkui/interface.c:4177 plugins/gtkui/interface.c:4307
 msgid "_OK"
-msgstr "_O.k."
+msgstr "_OK"
 
 #: plugins/gtkui/deadbeef.glade:2201 plugins/gtkui/interface.c:1430
 msgid "(if non-empty)"
-msgstr ""
+msgstr "(hvis ikke tom)"
 
 #: plugins/gtkui/deadbeef.glade:2264
 msgid ""
@@ -3855,18 +3899,21 @@ msgid ""
 "Right\n"
 "Center"
 msgstr ""
+"Venstre\n"
+"Højre\n"
+"Centreret"
 
 #: plugins/gtkui/deadbeef.glade:2519 plugins/gtkui/interface.c:1901
 msgid "Always convert 8 bit audio to 16 bit"
-msgstr "Konverter altid 8-bits lyd til 16-bit"
+msgstr "Konverter altid 8-bit lyd til 16-bit"
 
 #: plugins/gtkui/deadbeef.glade:2539 plugins/gtkui/interface.c:1905
 msgid "Always convert 16 bit audio to 24 bit"
-msgstr ""
+msgstr "Konverter altid 16-bit lyd til 24-bit"
 
 #: plugins/gtkui/deadbeef.glade:2564 plugins/gtkui/interface.c:1913
 msgid "Override bit depth:"
-msgstr ""
+msgstr "Tilsidesæt bitdybde:"
 
 #: plugins/gtkui/deadbeef.glade:2589
 msgid ""
@@ -3877,6 +3924,12 @@ msgid ""
 "32-bit\n"
 "32-bit float"
 msgstr ""
+"Deaktiveret\n"
+"8-bit\n"
+"16-bit\n"
+"24-bit\n"
+"32-bit\n"
+"32-bit kommatal"
 
 #: plugins/gtkui/deadbeef.glade:2996
 msgid ""
@@ -3884,6 +3937,9 @@ msgid ""
 "Track\n"
 "Album"
 msgstr ""
+"Efter afspilningsrækkefølge\n"
+"Nummer\n"
+"Album"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""
@@ -3892,6 +3948,10 @@ msgid ""
 "Apply gain and prevent clipping according to peak\n"
 "Only prevent clipping"
 msgstr ""
+"Ingen\n"
+"Anvend forstærkning\n"
+"Anvend forstærkning, og undgå klipning ud fra spidsværdien\n"
+"Undgå kun klipning"
 
 #: plugins/gtkui/deadbeef.glade:3092 plugins/gtkui/deadbeef.glade:3231
 #: plugins/gtkui/interface.c:2088 plugins/gtkui/interface.c:2122
@@ -3905,25 +3965,27 @@ msgstr "+12 dB"
 
 #: plugins/gtkui/deadbeef.glade:3321 plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
-msgstr ""
+msgstr "<b>ReplayGain</b>"
 
 #: plugins/gtkui/deadbeef.glade:3382
 msgid ""
 "Default playlist specified below\n"
 "Create new playlist each time"
 msgstr ""
+"Standardafspilningsliste angivet nedenfor\n"
+"Opret ny afspilningsliste hver gang"
 
 #: plugins/gtkui/deadbeef.glade:3570 plugins/gtkui/interface.c:2192
 msgid "\"Stop After Playback Queue\" option will switch off after triggering"
-msgstr ""
+msgstr "Indstillingen \"Stop efter afspilningskø\" slås fra, når den er udløst"
 
 #: plugins/gtkui/deadbeef.glade:3710 plugins/gtkui/interface.c:2227
 msgid "Minimize to tray on startup"
-msgstr ""
+msgstr "Minimer til statusfeltet ved opstart"
 
 #: plugins/gtkui/deadbeef.glade:3730 plugins/gtkui/interface.c:2231
 msgid "Close minimizes to tray"
-msgstr "Luk minimeringer til statusfelt"
+msgstr "Luk minimerer til statusfeltet"
 
 #: plugins/gtkui/deadbeef.glade:3750 plugins/gtkui/interface.c:2235
 msgid "Hide system tray icon"
@@ -3931,164 +3993,164 @@ msgstr "Skjul statusikon"
 
 #: plugins/gtkui/deadbeef.glade:3770 plugins/gtkui/interface.c:2239
 msgid "Delete from disk should use Trash"
-msgstr ""
+msgstr "Sletning fra disk skal bruge papirkurven"
 
 #: plugins/gtkui/deadbeef.glade:3870 plugins/gtkui/interface.c:2259
-#, fuzzy
 msgid "Override language"
-msgstr "Overskriv"
+msgstr "Tilsidesæt sprog"
 
 #: plugins/gtkui/deadbeef.glade:3947 plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
-msgstr ""
+msgstr "Opdateringshastighed for brugerfladen (gange pr. sekund):"
 
 #: plugins/gtkui/deadbeef.glade:4120 plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
-msgstr ""
+msgstr "Udvidelsesmodul for brugerflade (ændring kræver genstart):"
 
 #: plugins/gtkui/deadbeef.glade:4263 plugins/gtkui/interface.c:2350
 msgid ""
 "Switch to the next song when the currently played one is removed from disk"
-msgstr ""
+msgstr "Skift til næste sang, når den, der afspilles, fjernes fra disken"
 
 #: plugins/gtkui/deadbeef.glade:4303 plugins/gtkui/interface.c:2358
 msgid "Auto-resize columns to fit the window"
-msgstr ""
+msgstr "Tilpas automatisk kolonnernes størrelse til vinduet"
 
 #: plugins/gtkui/deadbeef.glade:4328 plugins/gtkui/interface.c:2366
 msgid "Group spacing:"
-msgstr ""
+msgstr "Gruppeafstand:"
 
 #: plugins/gtkui/deadbeef.glade:4373 plugins/gtkui/interface.c:2376
 msgid "pixels"
-msgstr ""
+msgstr "pixels"
 
 #: plugins/gtkui/deadbeef.glade:4482 plugins/gtkui/deadbeef.glade:4646
 #: plugins/gtkui/interface.c:2399 plugins/gtkui/interface.c:2443
 msgid "Override"
-msgstr "Overskriv"
+msgstr "Tilsidesæt"
 
 #: plugins/gtkui/deadbeef.glade:4510 plugins/gtkui/interface.c:2408
 msgid "Bars"
-msgstr ""
+msgstr "Søjler"
 
 #: plugins/gtkui/deadbeef.glade:4538 plugins/gtkui/interface.c:2415
 msgid "Background (EQ)"
-msgstr ""
+msgstr "Baggrund (EQ)"
 
 #: plugins/gtkui/deadbeef.glade:4615 plugins/gtkui/interface.c:2434
 msgid "Seekbar/Volumebar/EQ"
-msgstr ""
+msgstr "Positionsbjælke/lydstyrkebjælke/EQ"
 
 #: plugins/gtkui/deadbeef.glade:4692 plugins/gtkui/interface.c:2459
 msgid "Base:"
-msgstr ""
+msgstr "Grundfarve:"
 
 #: plugins/gtkui/deadbeef.glade:4738 plugins/gtkui/interface.c:2472
 msgid "Dark:"
-msgstr ""
+msgstr "Mørk:"
 
 #: plugins/gtkui/deadbeef.glade:4784 plugins/gtkui/interface.c:2485
 msgid "Light:"
-msgstr ""
+msgstr "Lys:"
 
 #: plugins/gtkui/deadbeef.glade:4830 plugins/gtkui/interface.c:2498
 msgid "Middle:"
-msgstr ""
+msgstr "Mellem:"
 
 #: plugins/gtkui/deadbeef.glade:4858 plugins/gtkui/interface.c:2505
 msgid "Text:"
-msgstr ""
+msgstr "Tekst:"
 
 #: plugins/gtkui/deadbeef.glade:4929 plugins/gtkui/deadbeef.glade:4985
 #: plugins/gtkui/deadbeef.glade:5889 plugins/gtkui/deadbeef.glade:5912
 #: plugins/gtkui/interface.c:2530 plugins/gtkui/interface.c:2544
 #: plugins/gtkui/interface.c:2801 plugins/gtkui/interface.c:2807
 msgid "Bold"
-msgstr ""
+msgstr "Fed"
 
 #: plugins/gtkui/deadbeef.glade:4949 plugins/gtkui/deadbeef.glade:5005
 #: plugins/gtkui/deadbeef.glade:5935 plugins/gtkui/deadbeef.glade:5958
 #: plugins/gtkui/interface.c:2534 plugins/gtkui/interface.c:2548
 #: plugins/gtkui/interface.c:2813 plugins/gtkui/interface.c:2819
 msgid "Italic"
-msgstr ""
+msgstr "Kursiv"
 
 #: plugins/gtkui/deadbeef.glade:5054 plugins/gtkui/interface.c:2558
 msgid "Playing text:"
-msgstr ""
+msgstr "Tekst under afspilning:"
 
 #: plugins/gtkui/deadbeef.glade:5082 plugins/gtkui/interface.c:2565
 msgid "Selected text:"
-msgstr ""
+msgstr "Markeret tekst:"
 
 #: plugins/gtkui/deadbeef.glade:5141 plugins/gtkui/interface.c:2578
 msgid "Tab strip"
-msgstr ""
+msgstr "Fanebladslinje"
 
 #: plugins/gtkui/deadbeef.glade:5213 plugins/gtkui/interface.c:2612
 msgid "Normal track(s):"
-msgstr ""
+msgstr "Normale numre:"
 
 #: plugins/gtkui/deadbeef.glade:5259 plugins/gtkui/deadbeef.glade:5832
 #: plugins/gtkui/interface.c:2625 plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr ""
+msgstr "Nummer, der afspilles:"
 
 #: plugins/gtkui/deadbeef.glade:5305 plugins/gtkui/deadbeef.glade:5860
 #: plugins/gtkui/interface.c:2638 plugins/gtkui/interface.c:2794
 msgid "Selected track(s):"
-msgstr ""
+msgstr "Markerede numre:"
 
 #: plugins/gtkui/deadbeef.glade:5418 plugins/gtkui/interface.c:2670
 msgid "Group header:"
-msgstr ""
+msgstr "Gruppeoverskrift:"
 
 #: plugins/gtkui/deadbeef.glade:5509 plugins/gtkui/interface.c:2695
 msgid "<b>Foreground:</b>"
-msgstr ""
+msgstr "<b>Forgrund:</b>"
 
 #: plugins/gtkui/deadbeef.glade:5578 plugins/gtkui/interface.c:2720
 msgid "Even:"
-msgstr ""
+msgstr "Lige:"
 
 #: plugins/gtkui/deadbeef.glade:5606 plugins/gtkui/interface.c:2727
 msgid "Odd:"
-msgstr ""
+msgstr "Ulige:"
 
 #: plugins/gtkui/deadbeef.glade:5652 plugins/gtkui/interface.c:2740
 msgid "Selected:"
-msgstr ""
+msgstr "Markeret:"
 
 #: plugins/gtkui/deadbeef.glade:5698 plugins/gtkui/interface.c:2753
 msgid "Cursor:"
-msgstr ""
+msgstr "Markør:"
 
 #: plugins/gtkui/deadbeef.glade:5766 plugins/gtkui/interface.c:2772
 msgid "<b>Background:</b>"
-msgstr ""
+msgstr "<b>Baggrund:</b>"
 
 #: plugins/gtkui/deadbeef.glade:5799 plugins/gtkui/interface.c:2777
 msgid "Override (loses GTK treeview theming, but speeds up rendering)"
 msgstr ""
+"Tilsidesæt (mister GTK-temaet for trævisning, men gør optegningen hurtigere)"
 
 #: plugins/gtkui/deadbeef.glade:6114 plugins/gtkui/interface.c:2860
 msgid "Visualizations"
-msgstr ""
+msgstr "Visualiseringer"
 
 #: plugins/gtkui/deadbeef.glade:6765 plugins/gtkui/deadbeef.glade:10022
 #: plugins/gtkui/interface.c:3031 plugins/gtkui/interface.c:5033
 msgid "Edit Content-Type Mapping"
-msgstr ""
+msgstr "Rediger tilknytning af indholdstype"
 
 #: plugins/gtkui/deadbeef.glade:6823 plugins/gtkui/interface.c:3048
 msgid "Assigned Hotkeys:"
-msgstr ""
+msgstr "Tildelte genvejstaster:"
 
 #: plugins/gtkui/deadbeef.glade:6931 plugins/gtkui/deadbeef.glade:10505
 #: plugins/gtkui/interface.c:3083 plugins/gtkui/interface.c:5194
 msgid "Action:"
-msgstr ""
+msgstr "Handling:"
 
 #: plugins/gtkui/deadbeef.glade:6957 plugins/gtkui/deadbeef.glade:7012
 #: plugins/gtkui/deadbeef.glade:10531 plugins/gtkui/hotkeys.c:508
@@ -4098,11 +4160,11 @@ msgstr ""
 #: plugins/gtkui/interface.c:3088 plugins/gtkui/interface.c:3101
 #: plugins/gtkui/interface.c:5198
 msgid "<Not set>"
-msgstr ""
+msgstr "<Ikke angivet>"
 
 #: plugins/gtkui/deadbeef.glade:6986 plugins/gtkui/interface.c:3096
 msgid "Key combination:"
-msgstr ""
+msgstr "Tastekombination:"
 
 #: plugins/gtkui/deadbeef.glade:7053 plugins/gtkui/interface.c:3113
 msgid ""
@@ -4111,21 +4173,25 @@ msgid ""
 "The changes will NOT be saved\n"
 "if you don't press Apply."
 msgstr ""
+"Brug knappen Anvend til at gemme dine ændringer\n"
+"eller knappen Gendan til at fortryde dem.\n"
+"Ændringerne bliver IKKE gemt,\n"
+"hvis du ikke trykker på Anvend."
 
 #: plugins/gtkui/deadbeef.glade:7157 plugins/gtkui/interface.c:3150
 msgid "_Defaults"
-msgstr ""
+msgstr "_Standarder"
 
 #: plugins/gtkui/deadbeef.glade:8237 plugins/gtkui/interface.c:4112
 msgid "URL:"
-msgstr "Internetadresse:"
+msgstr "URL:"
 
 #: plugins/gtkui/deadbeef.glade:8295 plugins/gtkui/deadbeef.glade:10673
 #: plugins/gtkui/deadbeef.glade:10775 plugins/gtkui/interface.c:4126
 #: plugins/gtkui/interface.c:5324 plugins/gtkui/interface.c:5352
 #: plugins/gtkui/plmenu.c:643
 msgid "Set Custom Title"
-msgstr ""
+msgstr "Angiv tilpasset titel"
 
 #: plugins/gtkui/deadbeef.glade:8348 plugins/gtkui/interface.c:4230
 msgid "Group By…"
@@ -4133,17 +4199,19 @@ msgstr "Grupper efter…"
 
 #: plugins/gtkui/deadbeef.glade:8636 plugins/gtkui/interface.c:4354
 msgid "Sort By…"
-msgstr ""
+msgstr "Sorter efter…"
 
 #: plugins/gtkui/deadbeef.glade:8724 plugins/gtkui/interface.c:4384
 msgid "<b>Format</b>"
-msgstr ""
+msgstr "<b>Format</b>"
 
 #: plugins/gtkui/deadbeef.glade:8789
 msgid ""
 "Ascending\n"
 "Descending"
 msgstr ""
+"Stigende\n"
+"Faldende"
 
 #: plugins/gtkui/deadbeef.glade:9246
 msgid ""
@@ -4155,11 +4223,11 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:9717 plugins/gtkui/interface.c:4883
 msgid "Content-Type Mapping"
-msgstr ""
+msgstr "Tilknytning af indholdstyper"
 
 #: plugins/gtkui/deadbeef.glade:10098 plugins/gtkui/interface.c:5049
 msgid "Content-Type:"
-msgstr ""
+msgstr "Indholdstype:"
 
 #: plugins/gtkui/deadbeef.glade:10155 plugins/gtkui/interface.c:5062
 msgid "Plugins:"
@@ -4167,23 +4235,23 @@ msgstr "Udvidelsesmoduler:"
 
 #: plugins/gtkui/deadbeef.glade:10216 plugins/gtkui/interface.c:5130
 msgid "Button Properties"
-msgstr ""
+msgstr "Knapegenskaber"
 
 #: plugins/gtkui/deadbeef.glade:10306 plugins/gtkui/interface.c:5145
 msgid "Color:"
-msgstr ""
+msgstr "Farve:"
 
 #: plugins/gtkui/deadbeef.glade:10397 plugins/gtkui/interface.c:5169
 msgid "Icon:"
-msgstr ""
+msgstr "Ikon:"
 
 #: plugins/gtkui/deadbeef.glade:10448 plugins/gtkui/interface.c:5181
 msgid "Label:"
-msgstr ""
+msgstr "Etiket:"
 
 #: plugins/gtkui/deadbeef.glade:10564 plugins/gtkui/interface.c:5262
 msgid "Select Action"
-msgstr ""
+msgstr "Vælg handling"
 
 #: plugins/gtkui/deadbeef.glade:10756 plugins/gtkui/interface.c:5346
 msgid ""
@@ -4193,38 +4261,43 @@ msgid ""
 "the \"Artist\" metadata field. It should look like \"[custom] artist\" if "
 "the Artist field is present, or just \"custom\" otherwise."
 msgstr ""
+"I denne dialog kan du angive en tilpasset titel for ethvert nummer. Det er "
+"mest nyttigt til radiostationer. Den tilpassede titel kan også angives i "
+"dialogen \"Tilføj placering\". Selve titlen vises i kolonner, der viser "
+"metadatafeltet \"Kunstner\". Den ser ud som \"[tilpasset] kunstner\", hvis "
+"feltet Kunstner findes, og ellers blot som \"tilpasset\"."
 
 #: plugins/gtkui/deadbeef.glade:11089 plugins/gtkui/interface.c:5556
 msgid "DeaDBeeF Log"
-msgstr ""
+msgstr "DeaDBeeF-log"
 
 #: plugins/gtkui/deadbeef.glade:11521 plugins/gtkui/interface.c:5806
 msgid "Edit Multiple Tracks"
-msgstr ""
+msgstr "Rediger flere numre"
 
 #: plugins/gtkui/deadbeef.glade:11591 plugins/gtkui/interface.c:5818
 msgid "Field Name:"
-msgstr ""
+msgstr "Feltnavn:"
 
 #: plugins/gtkui/deadbeefapp.c:101
 msgid "_Preferences"
-msgstr ""
+msgstr "_Indstillinger"
 
 #: plugins/gtkui/deadbeefapp.c:102
 msgid "_Show Log Window"
-msgstr ""
+msgstr "_Vis logvindue"
 
 #: plugins/gtkui/deadbeefapp.c:105
 msgid "_About DeaDBeeF"
-msgstr ""
+msgstr "_Om DeaDBeeF"
 
 #: plugins/gtkui/eq.c:143
 msgid "DeaDBeeF EQ preset files (*.ddbeq)"
-msgstr "DeaDBeeF EQ-forhåndsindstillede filer (*.ddbeq)"
+msgstr "DeaDBeeF EQ-forhåndsindstillingsfiler (*.ddbeq)"
 
 #: plugins/gtkui/eq.c:183
 msgid "Load DeaDBeeF EQ Preset…"
-msgstr "Indlæs DeaDBeeF EQ forhåndsindstilling…"
+msgstr "Indlæs DeaDBeeF EQ-forhåndsindstilling…"
 
 #: plugins/gtkui/eq.c:187
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
@@ -4240,81 +4313,81 @@ msgstr "Foobar2000 EQ-forhåndsindstillinger (*.feq)"
 
 #: plugins/gtkui/fileman.c:427 plugins/gtkui/fileman.c:517
 msgid "Supported sound formats"
-msgstr ""
+msgstr "Understøttede lydformater"
 
 #: plugins/gtkui/fileman.c:451 plugins/gtkui/fileman.c:528
 msgid "All files (*)"
-msgstr ""
+msgstr "Alle filer (*)"
 
 #: plugins/gtkui/fileman.c:562 plugins/gtkui/fileman.c:606
 msgid "Supported playlist formats"
-msgstr ""
+msgstr "Understøttede formater for afspilningslister"
 
 #: plugins/gtkui/fileman.c:569
 msgid "All files"
-msgstr ""
+msgstr "Alle filer"
 
 #: plugins/gtkui/fileman.c:612
 msgid "Other files (*)"
-msgstr ""
+msgstr "Andre filer (*)"
 
 #: plugins/gtkui/fileman.c:623
 msgid "DeaDBeeF playlist files (*.dbpl)"
-msgstr ""
+msgstr "DeaDBeeF-afspilningslister (*.dbpl)"
 
 #: plugins/gtkui/fileman.c:667
 msgid "Follow symlinks"
-msgstr ""
+msgstr "Følg symbolske links"
 
 #: plugins/gtkui/gtkui.c:663
 #, c-format
 msgid "Do you really want to remove the playlist '%s'?"
-msgstr ""
+msgstr "Er du sikker på, at du vil fjerne afspilningslisten '%s'?"
 
 #: plugins/gtkui/gtkui.c:1521
 msgid "Playlist Tabs"
-msgstr ""
+msgstr "Faneblade med afspilningslister"
 
 #: plugins/gtkui/gtkui.c:1528
 msgid "Album Art Display"
-msgstr ""
+msgstr "Visning af albumomslag"
 
 #: plugins/gtkui/gtkui.c:1530
 msgid "Spectrum"
-msgstr ""
+msgstr "Spektrum"
 
 #: plugins/gtkui/gtkui.c:1533
 msgid "HBox"
-msgstr ""
+msgstr "Vandret boks"
 
 #: plugins/gtkui/gtkui.c:1534
 msgid "VBox"
-msgstr ""
+msgstr "Lodret boks"
 
 #: plugins/gtkui/gtkui.c:1535 plugins/gtkui/widgets/w_button.c:208
 #: plugins/gtkui/widgets/w_button.c:295
 msgid "Button"
-msgstr ""
+msgstr "Knap"
 
 #: plugins/gtkui/gtkui.c:1536
 msgid "Seekbar"
-msgstr ""
+msgstr "Positionsbjælke"
 
 #: plugins/gtkui/gtkui.c:1537
 msgid "Playback Controls"
-msgstr ""
+msgstr "Afspilningsknapper"
 
 #: plugins/gtkui/gtkui.c:1538
 msgid "Volume Bar"
-msgstr ""
+msgstr "Lydstyrkebjælke"
 
 #: plugins/gtkui/gtkui.c:1540
 msgid "Log Viewer"
-msgstr ""
+msgstr "Logfremviser"
 
 #: plugins/gtkui/gtkui.c:1541
 msgid "Media Library Viewer"
-msgstr ""
+msgstr "Visning af mediebibliotek"
 
 #: plugins/gtkui/gtkui.c:1751
 msgid "Failed while reading help file"
@@ -4326,7 +4399,7 @@ msgstr "Kunne ikke indlæse hjælpefil"
 
 #: plugins/gtkui/gtkui.c:1788
 msgid "Do you still want to quit?"
-msgstr ""
+msgstr "Vil du stadig afslutte?"
 
 #: plugins/gtkui/gtkui_deletefromdisk.c:46
 msgid ""
@@ -4334,6 +4407,9 @@ msgid ""
 "\n"
 "(This dialog can be turned off in GTKUI plugin settings)"
 msgstr ""
+" Filerne bliver flyttet til papirkurven.\n"
+"\n"
+"(Denne dialog kan slås fra i indstillingerne for udvidelsesmodulet GTKUI)"
 
 #: plugins/gtkui/gtkui_deletefromdisk.c:47
 msgid ""
@@ -4341,104 +4417,109 @@ msgid ""
 "\n"
 "(This dialog can be turned off in GTKUI plugin settings)"
 msgstr ""
+" Filerne går tabt.\n"
+"\n"
+"(Denne dialog kan slås fra i indstillingerne for udvidelsesmodulet GTKUI)"
 
 #: plugins/gtkui/gtkui_deletefromdisk.c:52
 #, c-format
 msgid "Do you really want to delete the selected file?%s"
-msgstr ""
+msgstr "Er du sikker på, at du vil slette den valgte fil?%s"
 
 #: plugins/gtkui/gtkui_deletefromdisk.c:54
 #, c-format
 msgid "Do you really want to delete all %d selected files?%s"
-msgstr ""
+msgstr "Er du sikker på, at du vil slette alle %d valgte filer?%s"
 
 #: plugins/gtkui/gtkui_deletefromdisk.c:59
 #, c-format
 msgid "Do you really want to delete all %d files from the current playlist?%s"
 msgstr ""
+"Er du sikker på, at du vil slette alle %d filer fra den aktuelle "
+"afspilningsliste?%s"
 
 #: plugins/gtkui/gtkui_deletefromdisk.c:62
 #, c-format
 msgid "Do you really want to delete the currently playing file?%s"
-msgstr ""
+msgstr "Er du sikker på, at du vil slette den fil, der afspilles nu?%s"
 
 #: plugins/gtkui/hotkeys.c:318 plugins/gtkui/hotkeys.c:457
 msgid "Action"
-msgstr ""
+msgstr "Handling"
 
 #: plugins/gtkui/hotkeys.c:328 plugins/gtkui/hotkeys.c:446
 msgid "Main"
-msgstr ""
+msgstr "Hovedhandlinger"
 
 #: plugins/gtkui/hotkeys.c:332
 msgid "Selected track(s)"
-msgstr ""
+msgstr "Markerede numre"
 
 #: plugins/gtkui/hotkeys.c:335
 msgid "Current playlist"
-msgstr ""
+msgstr "Aktuel afspilningsliste"
 
 #. setup hotkeys list
 #: plugins/gtkui/hotkeys.c:455
 msgid "Key combination"
-msgstr ""
+msgstr "Tastekombination"
 
 #: plugins/gtkui/hotkeys.c:459
 msgid "Context"
-msgstr ""
+msgstr "Kontekst"
 
 #: plugins/gtkui/hotkeys.c:489
 msgid "Selected tracks"
-msgstr ""
+msgstr "Markerede numre"
 
 #: plugins/gtkui/hotkeys.c:492
 msgid "Tracks in current playlist"
-msgstr ""
+msgstr "Numre i den aktuelle afspilningsliste"
 
 #: plugins/gtkui/hotkeys.c:495
 msgid "Currently playing track"
-msgstr ""
+msgstr "Nummer, der afspilles nu"
 
 #. duplicate
 #: plugins/gtkui/hotkeys.c:780
 msgid "Duplicate key combination!"
-msgstr ""
+msgstr "Tastekombinationen er allerede i brug!"
 
 #: plugins/gtkui/hotkeys.c:825
 msgid "New Key Combination…"
-msgstr ""
+msgstr "Ny tastekombination…"
 
 #: plugins/gtkui/hotkeys.c:860
 msgid "All your custom-defined hotkeys will be lost."
-msgstr ""
+msgstr "Alle dine tilpassede genvejstaster går tabt."
 
 #: plugins/gtkui/hotkeys.c:862
 msgid "This operation cannot be undone. Proceed?"
-msgstr ""
+msgstr "Denne handling kan ikke fortrydes. Fortsæt?"
 
 #: plugins/gtkui/interface.c:1920
 msgid "Disabled"
-msgstr ""
+msgstr "Deaktiveret"
 
 #: plugins/gtkui/interface.c:1921
 msgid "8-bit"
-msgstr ""
+msgstr "8-bit"
 
 #: plugins/gtkui/interface.c:1922
 msgid "16-bit"
-msgstr ""
+msgstr "16-bit"
 
 #: plugins/gtkui/interface.c:1923
 msgid "24-bit"
-msgstr ""
+msgstr "24-bit"
 
 #: plugins/gtkui/interface.c:1924
 msgid "32-bit"
-msgstr ""
+msgstr "32-bit"
 
 #: plugins/gtkui/interface.c:4406
 msgid "Ascending"
-msgstr ""
+msgstr "Stigende"
 
 #: plugins/gtkui/interface.c:4638
 msgid "2.4"
@@ -4446,42 +4527,39 @@ msgstr "2.4"
 
 #: plugins/gtkui/layoutmenu.c:73
 msgid "The file could not be read or written."
-msgstr ""
+msgstr "Filen kunne ikke læses eller skrives."
 
 #: plugins/gtkui/layoutmenu.c:105
-#, fuzzy
 msgid "DeaDBeeF layout files (*.ddblayout)"
-msgstr "DeaDBeeF EQ-forhåndsindstillede filer (*.ddbeq)"
+msgstr "DeaDBeeF-layoutfiler (*.ddblayout)"
 
 #: plugins/gtkui/layoutmenu.c:121
 msgid "Load UI Layout"
-msgstr ""
+msgstr "Indlæs layout af brugerfladen"
 
 #: plugins/gtkui/layoutmenu.c:151
 msgid "Save UI Layout"
-msgstr ""
+msgstr "Gem layout af brugerfladen"
 
 #: plugins/gtkui/layoutmenu.c:197
-#, fuzzy
 msgid "Failed to open the folder"
-msgstr "Kunne ikke indlæse hjælpefil"
+msgstr "Kunne ikke åbne mappen"
 
 #: plugins/gtkui/layoutmenu.c:211
-#, fuzzy
 msgid "Failed to open the file manager"
-msgstr "Kunne ikke indlæse hjælpefil"
+msgstr "Kunne ikke åbne filhåndteringen"
 
 #: plugins/gtkui/layoutmenu.c:277
 msgid "Browse User Layouts in File Manager"
-msgstr ""
+msgstr "Gennemse brugerens layout i filhåndteringen"
 
 #: plugins/gtkui/medialib/medialibwidget.c:1096
 msgid "Media Library plugin is unavailable."
-msgstr ""
+msgstr "Udvidelsesmodulet Mediebibliotek er ikke tilgængeligt."
 
 #: plugins/gtkui/playlist/plcommon.c:81
 msgid "Year"
-msgstr ""
+msgstr "År"
 
 #: plugins/gtkui/playlist/plcommon.c:84 translation/extra.c:6
 msgid "Band / Album Artist"
@@ -4493,36 +4571,38 @@ msgstr "Codec"
 
 #: plugins/gtkui/playlist/plcommon.c:86 translation/extra.c:38
 msgid "Bitrate"
-msgstr ""
+msgstr "Bithastighed"
 
 #: plugins/gtkui/plmenu.c:548
 msgid "Cu_t"
-msgstr ""
+msgstr "K_lip"
 
 #: plugins/gtkui/plmenu.c:564
 msgid "_Copy"
-msgstr ""
+msgstr "_Kopier"
 
 #: plugins/gtkui/plmenu.c:581
 msgid "_Paste"
-msgstr ""
+msgstr "_Indsæt"
 
 #: plugins/gtkui/pltmenu.c:140
 msgid "Remove Playlist"
-msgstr ""
+msgstr "Fjern afspilningsliste"
 
 #: plugins/gtkui/pluginconf.c:682
 #, c-format
 msgid "Configure %s"
-msgstr ""
+msgstr "Konfigurer %s"
 
 #: plugins/gtkui/prefwin/prefwin.c:138
 msgid "You modified the hotkeys settings, but didn't save your changes."
 msgstr ""
+"Du har ændret indstillingerne for genvejstaster, men har ikke gemt "
+"ændringerne."
 
 #: plugins/gtkui/prefwin/prefwin.c:140
 msgid "Are you sure you want to continue without saving?"
-msgstr ""
+msgstr "Er du sikker på, at du vil fortsætte uden at gemme?"
 
 #: plugins/gtkui/progress.c:95
 msgid "Initializing…"
@@ -4530,21 +4610,21 @@ msgstr "Initialiserer…"
 
 #: plugins/gtkui/relocatedlg.c:87
 msgid "Select"
-msgstr ""
+msgstr "Vælg"
 
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:686
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:693
 msgid "Can't Do That"
-msgstr ""
+msgstr "Det kan ikke lade sig gøre"
 
 #: plugins/gtkui/search.c:484
 msgid "Search [(%list_total% results)]"
-msgstr ""
+msgstr "Søg [(%list_total% resultater)]"
 
 #: plugins/gtkui/selpropertieswidget.c:285
 #: plugins/gtkui/widgets/w_playlist.c:104 plugins/pltbrowser/pltbrowser.c:782
 msgid "Show Column Headers"
-msgstr ""
+msgstr "Vis kolonneoverskrifter"
 
 #: plugins/gtkui/trkproperties.c:118
 msgid "You've modified data for this track."
@@ -4560,209 +4640,209 @@ msgstr "Tast"
 
 #: plugins/gtkui/trkproperties.c:686
 msgid "Writing Tags…"
-msgstr ""
+msgstr "Skriver tags…"
 
 #: plugins/gtkui/trkproperties.c:1234
 msgid "Field Name"
-msgstr ""
+msgstr "Feltnavn"
 
 #: plugins/gtkui/trkproperties.c:1250
 msgid "Field names must not start with : or _"
-msgstr ""
+msgstr "Feltnavne må ikke begynde med : eller _"
 
 #: plugins/gtkui/trkproperties.c:1251 plugins/gtkui/trkproperties.c:1293
 msgid "Cannot Add Field"
-msgstr ""
+msgstr "Feltet kan ikke tilføjes"
 
 #: plugins/gtkui/trkproperties.c:1292
 msgid "Field with such name already exists, please try different name."
-msgstr ""
+msgstr "Der findes allerede et felt med dette navn. Prøv et andet navn."
 
 #: plugins/gtkui/widgets.c:672
 msgid "Cut Widget"
-msgstr ""
+msgstr "Klip element"
 
 #: plugins/gtkui/widgets.c:976
 msgid "Multiple widgets of this type are not supported"
-msgstr ""
+msgstr "Flere elementer af denne type understøttes ikke"
 
 #: plugins/gtkui/widgets/w_button.c:370 plugins/gtkui/widgets/w_button.c:383
 msgid "Configure Button"
-msgstr ""
+msgstr "Konfigurer knap"
 
 #: plugins/gtkui/widgets/w_hvbox.c:211
 msgid "Expand Box"
-msgstr ""
+msgstr "Udvid boks"
 
 #: plugins/gtkui/widgets/w_hvbox.c:227
 msgid "Shrink Box"
-msgstr ""
+msgstr "Formindsk boks"
 
 #: plugins/gtkui/widgets/w_hvbox.c:235
 msgid "Toggle Homogeneous"
-msgstr ""
+msgstr "Slå ensartet størrelse til/fra"
 
 #: plugins/gtkui/widgets/w_hvbox.c:241
 msgid "Expand Box by 1 Item"
-msgstr ""
+msgstr "Udvid boks med 1 element"
 
 #: plugins/gtkui/widgets/w_hvbox.c:246
 msgid "Shrink Box by 1 Item"
-msgstr ""
+msgstr "Formindsk boks med 1 element"
 
 #: plugins/gtkui/widgets/w_hvbox.c:251
 msgid "Homogeneous"
-msgstr ""
+msgstr "Ensartet størrelse"
 
 #: plugins/gtkui/widgets/w_hvbox.c:267
 msgid "Toggle Expand"
-msgstr ""
+msgstr "Slå udvidelse til/fra"
 
 #: plugins/gtkui/widgets/w_hvbox.c:279
 msgid "Toggle Fill"
-msgstr ""
+msgstr "Slå udfyldning til/fra"
 
 #: plugins/gtkui/widgets/w_hvbox.c:293
 msgid "Expand"
-msgstr ""
+msgstr "Udvid"
 
 #: plugins/gtkui/widgets/w_hvbox.c:299
 msgid "Fill"
-msgstr ""
+msgstr "Udfyld"
 
 #: plugins/gtkui/widgets/w_playlist.c:98
 msgid "Toggle Column Headers"
-msgstr ""
+msgstr "Slå kolonneoverskrifter til/fra"
 
 #: plugins/gtkui/widgets/w_scope.c:381
 msgid "Change Oscilloscope Settings"
-msgstr ""
+msgstr "Skift indstillinger for oscilloskop"
 
 #: plugins/gtkui/widgets/w_scope.c:583 translation/plugins.c:98
 #, no-c-format
 msgid "1x"
-msgstr ""
+msgstr "1x"
 
 #: plugins/gtkui/widgets/w_scope.c:585 translation/plugins.c:100
 #, no-c-format
 msgid "2x"
-msgstr ""
+msgstr "2x"
 
 #: plugins/gtkui/widgets/w_scope.c:587
 msgid "3x"
-msgstr ""
+msgstr "3x"
 
 #: plugins/gtkui/widgets/w_scope.c:589 translation/plugins.c:102
 #, no-c-format
 msgid "4x"
-msgstr ""
+msgstr "4x"
 
 #: plugins/gtkui/widgets/w_scope.c:603
 msgid "50 ms"
-msgstr ""
+msgstr "50 ms"
 
 #: plugins/gtkui/widgets/w_scope.c:605
 msgid "100 ms"
-msgstr ""
+msgstr "100 ms"
 
 #: plugins/gtkui/widgets/w_scope.c:607
 msgid "200 ms"
-msgstr ""
+msgstr "200 ms"
 
 #: plugins/gtkui/widgets/w_scope.c:609
 msgid "300 ms"
-msgstr ""
+msgstr "300 ms"
 
 #: plugins/gtkui/widgets/w_scope.c:611
 msgid "500 ms"
-msgstr ""
+msgstr "500 ms"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Preferences"
-msgstr ""
+msgstr "Indstillinger for spektrogram"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
-msgstr ""
+msgstr "Rullehastighed (pixels pr. sekund):"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:799
 msgid "Hz"
-msgstr ""
+msgstr "Hz"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:800
 msgid "dB"
-msgstr ""
+msgstr "dB"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:863
 msgid "Change Spectrogram Settings"
-msgstr ""
+msgstr "Skift indstillinger for spektrogram"
 
 #: plugins/gtkui/widgets/w_spectrum.c:469
 msgid "Change Spectrum Settings"
-msgstr ""
+msgstr "Skift indstillinger for spektrum"
 
 #: plugins/gtkui/widgets/w_splitter.c:169
 msgid "Lock Top Pane Height"
-msgstr ""
+msgstr "Lås øverste rudes højde"
 
 #: plugins/gtkui/widgets/w_splitter.c:172
 msgid "Lock Left Pane Width"
-msgstr ""
+msgstr "Lås venstre rudes bredde"
 
 #: plugins/gtkui/widgets/w_splitter.c:183
 msgid "Lock Bottom Pane Height"
-msgstr ""
+msgstr "Lås nederste rudes højde"
 
 #: plugins/gtkui/widgets/w_splitter.c:186
 msgid "Lock Right Pane Width"
-msgstr ""
+msgstr "Lås højre rudes bredde"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:677
 #, c-format
 msgid "%d px"
-msgstr ""
+msgstr "%d px"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Preferences"
-msgstr ""
+msgstr "Indstillinger for vektorskop"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
-msgstr ""
+msgstr "Efterglødstid (ms):"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:1000
 msgid "Change Vectorscope Settings"
-msgstr ""
+msgstr "Skift indstillinger for vektorskop"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:1189
 msgid "1 px"
-msgstr ""
+msgstr "1 px"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:1190
 msgid "2 px"
-msgstr ""
+msgstr "2 px"
 
 #: plugins/gtkui/widgets/w_volumebar.c:77
 #: plugins/gtkui/widgets/w_volumebar.c:87
 #: plugins/gtkui/widgets/w_volumebar.c:97
 msgid "Change Volume Scale"
-msgstr ""
+msgstr "Skift lydstyrkeskala"
 
 #: plugins/gtkui/widgets/w_volumebar.c:107
 msgid "_dB Scale"
-msgstr ""
+msgstr "_dB-skala"
 
 #: plugins/gtkui/widgets/w_volumebar.c:116
 msgid "_Linear Scale"
-msgstr ""
+msgstr "_Lineær skala"
 
 #: plugins/gtkui/widgets/w_volumebar.c:125
 msgid "_Cubic Scale"
-msgstr ""
+msgstr "_Kubisk skala"
 
 #: plugins/pltbrowser/pltbrowser.c:829
 msgid "♫"
-msgstr ""
+msgstr "♫"
 
 #: plugins/shellexecui/interface.c:233 plugins/shellexecui/shellexec.glade:502
 msgid ""
@@ -4770,56 +4850,62 @@ msgid ""
 "contains the menu path like this: \"File/My Command\", where File is the "
 "menu name in the English version.</small>"
 msgstr ""
+"<small>Hvis du vil føje kommandoen til hovedmenuen, skal titlen indeholde "
+"menustien på denne måde: \"File/Min kommando\", hvor File er menuens navn i "
+"den engelske version.</small>"
 
 #: plugins/shellexecui/shellexecui.c:143
 msgid "Confirm Remove"
-msgstr ""
+msgstr "Bekræft fjernelse"
 
 #: plugins/wildmidi/wildmidiplug.c:197
 msgid ""
 "wildmidi: freepats config file not found. Please install timidity-freepats "
 "package, or specify path to freepats.cfg in the plugin settings.\n"
 msgstr ""
+"wildmidi: konfigurationsfilen til freepats blev ikke fundet. Installer "
+"pakken timidity-freepats, eller angiv stien til freepats.cfg i "
+"indstillingerne for udvidelsesmodulet.\n"
 
 #: shared/scriptable/scriptable_localized.h:46
 msgctxt "Media library preset"
 msgid "Albums"
-msgstr ""
+msgstr "Album"
 
 #: shared/scriptable/scriptable_localized.h:49
 msgid "Artists"
-msgstr ""
+msgstr "Kunstnere"
 
 #: shared/scriptable/scriptable_localized.h:52
 msgid "Genres"
-msgstr ""
+msgstr "Genrer"
 
 #: shared/scriptable/scriptable_localized.h:64
 msgid "New"
-msgstr ""
+msgstr "Ny"
 
 #: shared/scriptable/scriptable_localized.h:77
 msgid "Media Library Presets"
-msgstr ""
+msgstr "Forhåndsindstillinger for mediebibliotek"
 
 #: shared/scriptable/scriptable_localized.h:83
 msgid "Encoder Presets"
-msgstr ""
+msgstr "Indkoderforhåndsindstillinger"
 
 #: src/actionhandlers.c:825
 #, c-format
 msgid "Copy of %s"
-msgstr ""
+msgstr "Kopi af %s"
 
 #: src/actionhandlers.c:828
 #, c-format
 msgid "Copy of %s (%d)"
-msgstr ""
+msgstr "Kopi af %s (%d)"
 
 #: src/main.c:137
 #, c-format
 msgid "Usage: deadbeef [options] [--] [file(s)]\n"
-msgstr ""
+msgstr "Brug: deadbeef [tilvalg] [--] [filer]\n"
 
 #: src/main.c:138
 #, c-format
@@ -4860,13 +4946,15 @@ msgstr "  --pause               Pause afspilning\n"
 #: src/main.c:147
 #, c-format
 msgid "  --toggle-pause        Toggle pause\n"
-msgstr ""
+msgstr "  --toggle-pause        Slå pause til/fra\n"
 
 #: src/main.c:148
 #, c-format
 msgid ""
 "  --play-pause          Start playback if stopped, toggle pause otherwise\n"
 msgstr ""
+"  --play-pause          Start afspilning, hvis den er stoppet, og slå ellers "
+"pause til/fra\n"
 
 #: src/main.c:149
 #, c-format
@@ -4894,6 +4982,8 @@ msgstr ""
 msgid ""
 "  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
 msgstr ""
+"  --gui PLUGIN          Angiver, hvilket brugerflademodul der skal bruges, "
+"standard er \"GTK3\"\n"
 
 #: src/main.c:154
 #, c-format
@@ -4917,16 +5007,18 @@ msgid ""
 "                        example: --nowplaying \"%%a - %%t\" should print "
 "\"artist - title\"\n"
 msgstr ""
+"                        eksempel: --nowplaying \"%%a - %%t\" bør vise "
+"\"kunstner - titel\"\n"
 
 #: src/main.c:163
 #, c-format
 msgid "                        for more info, see %s\n"
-msgstr ""
+msgstr "                        for mere info, se %s\n"
 
 #: src/main.c:165
 #, c-format
 msgid "                        NOTE: --nowplaying is deprecated.\n"
-msgstr ""
+msgstr "                        BEMÆRK: --nowplaying er forældet.\n"
 
 #: src/main.c:168
 #, c-format
@@ -4934,6 +5026,8 @@ msgid ""
 "  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
 "title formatting\n"
 msgstr ""
+"  --nowplaying-tf FMT   Vis formateret nummernavn til stdout med den nye "
+"titelformatering\n"
 
 #: src/main.c:171
 #, c-format
@@ -4941,6 +5035,8 @@ msgid ""
 "                        FMT syntax: http://github.com/DeaDBeeF-Player/"
 "deadbeef/wiki/Title-formatting-2.0\n"
 msgstr ""
+"                        FMT-syntaks: "
+"http://github.com/DeaDBeeF-Player/deadbeef/wiki/Title-formatting-2.0\n"
 
 #: src/main.c:174
 #, c-format
@@ -4948,11 +5044,13 @@ msgid ""
 "                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
 "should print \"artist - title\"\n"
 msgstr ""
+"                        eksempel: --nowplaying-tf \"%%artist%% - %%title%%\" "
+"bør vise \"kunstner - titel\"\n"
 
 #: src/main.c:175
 #, c-format
 msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
-msgstr ""
+msgstr "  --volume [NUM]        Vis eller angiv deadbeefs lydstyrke.\n"
 
 #: src/main.c:178
 #, c-format
@@ -4960,11 +5058,13 @@ msgid ""
 "                        The NUM parameter can be specified in percents "
 "(absolute value or increment/decrement)\n"
 msgstr ""
+"                        Parameteren NUM kan angives i procent (absolut værdi "
+"eller forøgelse/formindskelse)\n"
 
 #: src/main.c:179
 #, c-format
 msgid "                        or in dB [-50, 0] (if with suffix).\n"
-msgstr ""
+msgstr "                        eller i dB [-50, 0] (hvis med suffiks).\n"
 
 #: src/main.c:180
 #, c-format
@@ -4972,21 +5072,24 @@ msgid ""
 "                        Examples: --volume 80, --volume +10, --volume -5 or "
 "--volume -20dB\n"
 msgstr ""
+"                        Eksempler: --volume 80, --volume +10, --volume -5 "
+"eller --volume -20dB\n"
 
 #: src/main.c:181
 #, c-format
 msgid "  --actions             List all available actions.\n"
-msgstr ""
+msgstr "  --actions             Vis alle tilgængelige handlinger.\n"
 
 #: src/main.c:182
 #, c-format
 msgid "  --perform-action=ACT  Perform an action.\n"
-msgstr ""
+msgstr "  --perform-action=ACT  Udfør en handling.\n"
 
 #: src/main.c:183
 #, c-format
 msgid "                        Example: --perform-action=skip_to_next_album.\n"
 msgstr ""
+"                        Eksempel: --perform-action=skip_to_next_album.\n"
 
 #: src/main.c:186
 #, c-format
@@ -4994,6 +5097,8 @@ msgid ""
 "  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
 "send commands to deadbeef itself.\n"
 msgstr ""
+"  --plugin=[PLUG]       Send kommandoer til et bestemt udvidelsesmodul. Brug "
+"PLUG=main for at sende kommandoer til selve deadbeef.\n"
 
 #: src/main.c:187
 #, c-format
@@ -5001,6 +5106,8 @@ msgid ""
 "                        To get plugin-specific commands use --plugin=[PLUG] "
 "--help\n"
 msgstr ""
+"                        Brug --plugin=[PLUG] --help for at få vist "
+"kommandoer til et bestemt udvidelsesmodul\n"
 
 #: src/main.c:190
 #, c-format
@@ -5008,11 +5115,13 @@ msgid ""
 "  --plugin-list         List all available plugins including indication for "
 "plugins that support commands.\n"
 msgstr ""
+"  --plugin-list         Vis alle tilgængelige udvidelsesmoduler med "
+"angivelse af, hvilke der understøtter kommandoer.\n"
 
 #: src/main.c:488
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
-msgstr ""
+msgstr "Kunne ikke udføre handlingen \"%s\"\n"
 
 #: src/playlist.c:434
 #, c-format
@@ -5025,75 +5134,75 @@ msgstr "Stereo"
 
 #: src/tf.c:2373
 msgid "mono"
-msgstr ""
+msgstr "mono"
 
 #: src/tf.c:2376 src/tf.c:2380
 msgid "stereo"
-msgstr ""
+msgstr "stereo"
 
 #: translation/extra.c:3
 msgid "Artist Name"
-msgstr ""
+msgstr "Kunstnernavn"
 
 #: translation/extra.c:5
 msgid "Performer"
-msgstr ""
+msgstr "Udøvende kunstner"
 
 #: translation/extra.c:8
 msgid "Album Title"
-msgstr ""
+msgstr "Albumtitel"
 
 #: translation/extra.c:10
 msgid "Band"
-msgstr ""
+msgstr "Band"
 
 #: translation/extra.c:13
 msgid "Total Tracks"
-msgstr ""
+msgstr "Numre i alt"
 
 #: translation/extra.c:14
 msgid "Genre"
-msgstr ""
+msgstr "Genre"
 
 #: translation/extra.c:16
 msgid "Disc Number"
-msgstr ""
+msgstr "Disknummer"
 
 #: translation/extra.c:17
 msgid "Total Discs"
-msgstr ""
+msgstr "Diske i alt"
 
 #: translation/extra.c:18
 msgid "Disc ID"
-msgstr ""
+msgstr "Disk-id"
 
 #: translation/extra.c:19
 msgid "Comment"
-msgstr ""
+msgstr "Kommentar"
 
 #: translation/extra.c:20
 msgid "Encoder"
-msgstr ""
+msgstr "Indkoder"
 
 #: translation/extra.c:21
 msgid "Encoder / Vendor"
-msgstr ""
+msgstr "Indkoder / leverandør"
 
 #: translation/extra.c:23
 msgid "Copyright"
-msgstr ""
+msgstr "Ophavsret"
 
 #: translation/extra.c:24
 msgid "Location"
-msgstr ""
+msgstr "Placering"
 
 #: translation/extra.c:25
 msgid "Subtrack Index"
-msgstr ""
+msgstr "Undernummerets indeks"
 
 #: translation/extra.c:27
 msgid "Tag Type(s)"
-msgstr "Mærketyper"
+msgstr "Tagtyper"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
@@ -5101,1248 +5210,1251 @@ msgstr "Indlejret stikordsliste (cuesheet)"
 
 #: translation/extra.c:30
 msgid "File Type"
-msgstr ""
+msgstr "Filtype"
 
 #: translation/extra.c:31
 msgid "Codec Profile"
-msgstr ""
+msgstr "Codecprofil"
 
 #: translation/extra.c:32
 msgid "Start Sample"
-msgstr ""
+msgstr "Første sample"
 
 #: translation/extra.c:33
 msgid "End Sample"
-msgstr ""
+msgstr "Sidste sample"
 
 #: translation/extra.c:34
 msgid "File Size"
-msgstr ""
+msgstr "Filstørrelse"
 
 #: translation/extra.c:35
 msgid "Bits Per Sample"
-msgstr ""
+msgstr "Bit pr. sample"
 
 #: translation/extra.c:36
 msgid "Channels"
-msgstr ""
+msgstr "Kanaler"
 
 #: translation/extra.c:37
 msgid "Sample Rate"
-msgstr ""
+msgstr "Samplingsfrekvens"
 
 #: translation/extra.c:39
 msgid "Medialib Scan Time"
-msgstr ""
+msgstr "Skanningstid for mediebibliotek"
 
 #. CocoaUI: settings of its plugins, which plugins.c does not have, and the name of the file manager (DdbShared.h)
 #: translation/extra.c:42
 msgid "Use Metal for visualizations"
-msgstr ""
+msgstr "Brug Metal til visualiseringer"
 
 #. plugins/supereq/supereq.c
 #: translation/extra.c:43 translation/plugins.c:413
 #, no-c-format
 msgid "Preamp"
-msgstr ""
+msgstr "Forforstærkning"
 
 #: translation/extra.c:44
 msgid "Finder"
-msgstr ""
+msgstr "Finder"
 
 #: translation/extra.c:45
 msgid "File Manager"
-msgstr ""
+msgstr "Filhåndtering"
 
 #. external/ddb_output_pw/pw.c
 #: translation/plugins.c:3
 #, no-c-format
 msgid "PipeWire remote daemon name (empty for default)"
-msgstr ""
+msgstr "Navn på ekstern PipeWire-dæmon (tomt for standard)"
 
 #: translation/plugins.c:5
 #, no-c-format
 msgid "Custom properties (overrides existing ones):"
-msgstr ""
+msgstr "Tilpassede egenskaber (tilsidesætter eksisterende):"
 
 #: translation/plugins.c:7
 #, no-c-format
 msgid "Use PipeWire volume control"
-msgstr ""
+msgstr "Brug PipeWires lydstyrkekontrol"
 
 #: translation/plugins.c:9
 #, no-c-format
 msgid "Buffer length (ms)"
-msgstr ""
+msgstr "Bufferlængde (ms)"
 
 #. plugins/aac/aac.c
 #: translation/plugins.c:12
 #, no-c-format
 msgid "Ignore corrupt frames"
-msgstr ""
+msgstr "Ignorer beskadigede rammer"
 
 #. plugins/adplug/plugin.c
 #: translation/plugins.c:15
 #, no-c-format
 msgid "Sample rate (real OPL is 49716Hz)"
-msgstr ""
+msgstr "Samplingsfrekvens (ægte OPL er 49716 Hz)"
 
 #: translation/plugins.c:17
 #, no-c-format
 msgid "Synth engine"
-msgstr ""
+msgstr "Syntesemotor"
 
 #: translation/plugins.c:19
 #, no-c-format
 msgid "Nuked OPL3"
-msgstr ""
+msgstr "Nuked OPL3"
 
 #: translation/plugins.c:21
 #, no-c-format
 msgid "DOSBox OPL3 emulator"
-msgstr ""
+msgstr "DOSBox OPL3-emulator"
 
 #: translation/plugins.c:23
 #, no-c-format
 msgid "Tatsuyuki Satoh's OPL2 emulator"
-msgstr ""
+msgstr "Tatsuyuki Satohs OPL2-emulator"
 
 #: translation/plugins.c:25
 #, no-c-format
 msgid "Ken Silverman's OPL emulator"
-msgstr ""
+msgstr "Ken Silvermans OPL-emulator"
 
 #: translation/plugins.c:27
 #, no-c-format
 msgid "Simon Peter's OPL emulator"
-msgstr ""
+msgstr "Simon Peters OPL-emulator"
 
 #. plugins/alsa/alsa.c
 #: translation/plugins.c:30
 #, no-c-format
 msgid "Use ALSA resampling"
-msgstr ""
+msgstr "Brug ALSA-resampling"
 
 #: translation/plugins.c:32
 #, no-c-format
 msgid "Preferred buffer size"
-msgstr ""
+msgstr "Foretrukken bufferstørrelse"
 
 #: translation/plugins.c:34
 #, no-c-format
 msgid "Preferred period size"
-msgstr ""
+msgstr "Foretrukken periodestørrelse"
 
 #. plugins/artwork/artwork.c
 #: translation/plugins.c:37
 #, no-c-format
 msgid "Refresh Cover Art"
-msgstr ""
+msgstr "Opdater omslag"
 
 #: translation/plugins.c:39
 #, no-c-format
 msgid "Fetch from embedded tags"
-msgstr ""
+msgstr "Hent fra indlejrede tags"
 
 #: translation/plugins.c:41
 #, no-c-format
 msgid "Fetch from local folder"
-msgstr ""
+msgstr "Hent fra lokal mappe"
 
 #: translation/plugins.c:43
 #, no-c-format
 msgid "Fetch from MusicBrainz"
-msgstr ""
+msgstr "Hent fra MusicBrainz"
 
 #: translation/plugins.c:45
 #, no-c-format
 msgid "Fetch from Albumart.org"
-msgstr ""
+msgstr "Hent fra Albumart.org"
 
 #: translation/plugins.c:47
 #, no-c-format
 msgid "Fetch from World of Spectrum (AY files)"
-msgstr ""
+msgstr "Hent fra World of Spectrum (AY-filer)"
 
 #: translation/plugins.c:49
 #, no-c-format
 msgid "Save downloaded files to music folders"
-msgstr ""
+msgstr "Gem hentede filer i musikmapper"
 
 #: translation/plugins.c:51
 #, no-c-format
 msgid "When no artwork is found"
-msgstr ""
+msgstr "Når der ikke findes et omslag"
 
 #: translation/plugins.c:53
 #, no-c-format
 msgid "leave blank"
-msgstr ""
+msgstr "lad være tomt"
 
 #: translation/plugins.c:55
 #, no-c-format
 msgid "use DeaDBeeF default cover"
-msgstr ""
+msgstr "brug DeaDBeeFs standardomslag"
 
 #: translation/plugins.c:57
 #, no-c-format
 msgid "display custom image"
-msgstr ""
+msgstr "vis tilpasset billede"
 
 #: translation/plugins.c:59
 #, no-c-format
 msgid "Custom image path"
-msgstr ""
+msgstr "Sti til tilpasset billede"
 
 #: translation/plugins.c:61
 #, no-c-format
 msgid "Save to file name"
-msgstr ""
+msgstr "Gem med filnavnet"
 
 #: translation/plugins.c:63
 #, no-c-format
 msgid "Search masks (; separated)"
-msgstr ""
+msgstr "Søgemasker (adskilt med ;)"
 
 #: translation/plugins.c:65
 #, no-c-format
 msgid "Search folders (; separated)"
-msgstr ""
+msgstr "Søgemapper (adskilt med ;)"
 
 #: translation/plugins.c:67
 #, no-c-format
 msgid "Cache refresh (hrs)"
-msgstr ""
+msgstr "Opdatering af mellemlager (timer)"
 
 #: translation/plugins.c:69
 #, no-c-format
 msgid "Simplified cache file names"
-msgstr ""
+msgstr "Forenklede filnavne i mellemlager"
 
 #: translation/plugins.c:71
 #, no-c-format
 msgid "Image size"
-msgstr ""
+msgstr "Billedstørrelse"
 
 #: translation/plugins.c:73
 #, no-c-format
 msgid "Enable logging"
-msgstr ""
+msgstr "Aktiver logning"
 
 #. plugins/cdda/cdda.c
 #: translation/plugins.c:76
 #, no-c-format
 msgid "CD drive to load"
-msgstr ""
+msgstr "Cd-drev, der skal indlæses"
 
 #: translation/plugins.c:78
 #, no-c-format
 msgid "Audio CD Drive"
-msgstr ""
+msgstr "Drev med lyd-cd"
 
 #: translation/plugins.c:82
 #, no-c-format
 msgid "Add Audio CD"
-msgstr ""
+msgstr "Tilføj lyd-cd"
 
 #: translation/plugins.c:84
 #, no-c-format
 msgid "Use CDDB/GnuDb"
-msgstr ""
+msgstr "Brug CDDB/GnuDb"
 
 #: translation/plugins.c:86
 #, no-c-format
 msgid "Prefer CD-Text over CDDB"
-msgstr ""
+msgstr "Foretræk CD-Text frem for CDDB"
 
 #: translation/plugins.c:88
 #, no-c-format
 msgid "CDDB url (e.g. 'gnudb.gnudb.org')"
-msgstr ""
+msgstr "CDDB-URL (f.eks. 'gnudb.gnudb.org')"
 
 #: translation/plugins.c:90
 #, no-c-format
 msgid "CDDB port number (e.g. '8880')"
-msgstr ""
+msgstr "CDDB-portnummer (f.eks. '8880')"
 
 #: translation/plugins.c:92
 #, no-c-format
 msgid "Use CDDB protocol"
-msgstr ""
+msgstr "Brug CDDB-protokol"
 
 #: translation/plugins.c:94
 #, no-c-format
 msgid "Enable NRG image support"
-msgstr ""
+msgstr "Aktiver understøttelse af NRG-aftryk"
 
 #: translation/plugins.c:96
 #, no-c-format
 msgid "Drive speed for normal playback"
-msgstr ""
+msgstr "Drevhastighed ved normal afspilning"
 
 #: translation/plugins.c:104
 #, no-c-format
 msgid "8x"
-msgstr ""
+msgstr "8x"
 
 #: translation/plugins.c:106
 #, no-c-format
 msgid "16x"
-msgstr ""
+msgstr "16x"
 
 #: translation/plugins.c:108
 #, no-c-format
 msgid "Max"
-msgstr ""
+msgstr "Maks."
 
 #: translation/plugins.c:110
 #, no-c-format
 msgid "Use cdparanoia error correction when ripping"
-msgstr ""
+msgstr "Brug cdparanoias fejlretning ved kopiering fra cd"
 
 #. plugins/dsp_libsrc/src.c
 #: translation/plugins.c:116
 #, no-c-format
 msgid "Autodetect samplerate from output device"
-msgstr ""
+msgstr "Registrer automatisk samplingsfrekvens fra uddataenheden"
 
 #: translation/plugins.c:118
 #, no-c-format
 msgid "Set samplerate directly"
-msgstr ""
+msgstr "Angiv samplingsfrekvens direkte"
 
 #: translation/plugins.c:120
 #, no-c-format
 msgid "Quality / Algorithm"
-msgstr ""
+msgstr "Kvalitet / algoritme"
 
 #. plugins/dumb/cdumb.c
 #: translation/plugins.c:123
 #, no-c-format
 msgid "Resampling quality"
-msgstr ""
+msgstr "Resamplingskvalitet"
 
 #: translation/plugins.c:125
 #, no-c-format
 msgid "Internal DUMB volume"
-msgstr ""
+msgstr "Intern DUMB-lydstyrke"
 
 #: translation/plugins.c:127
 #, no-c-format
 msgid "Volume ramping"
-msgstr ""
+msgstr "Gradvis ændring af lydstyrke"
 
 #: translation/plugins.c:131
 #, no-c-format
 msgid "On/Off Only"
-msgstr ""
+msgstr "Kun til/fra"
 
 #: translation/plugins.c:133
 #, no-c-format
 msgid "Full"
-msgstr ""
+msgstr "Fuld"
 
 #: translation/plugins.c:135
 #, no-c-format
 msgid "8-bit output"
-msgstr ""
+msgstr "8-bit uddata"
 
 #. plugins/ffmpeg/ffmpeg.c
 #: translation/plugins.c:138
 #, no-c-format
 msgid "Use all extensions supported by ffmpeg"
-msgstr ""
+msgstr "Brug alle filendelser, som ffmpeg understøtter"
 
 #: translation/plugins.c:140
 #, no-c-format
 msgid "File Extensions (separate with ';')"
-msgstr ""
+msgstr "Filendelser (adskil med ';')"
 
 #: translation/plugins.c:142
 #, no-c-format
 msgid "Enable DoP output"
-msgstr ""
+msgstr "Aktiver DoP-uddata"
 
 #: translation/plugins.c:144
 #, no-c-format
 msgid "Enable network streams"
-msgstr ""
+msgstr "Aktiver netværksstrømme"
 
 #. plugins/flac/flac.c
 #: translation/plugins.c:147
 #, no-c-format
 msgid "Ignore bad header errors"
-msgstr ""
+msgstr "Ignorer fejl i filhoveder"
 
 #: translation/plugins.c:149
 #, no-c-format
 msgid "Ignore unparsable stream errors"
-msgstr ""
+msgstr "Ignorer fejl i strømme, der ikke kan fortolkes"
 
 #. plugins/gme/cgme.c
 #: translation/plugins.c:152
 #, no-c-format
 msgid "Max song length (in minutes)"
-msgstr ""
+msgstr "Maks. sanglængde (i minutter)"
 
 #: translation/plugins.c:154
 #, no-c-format
 msgid "Fadeout length (seconds)"
-msgstr ""
+msgstr "Længde af udtoning (sekunder)"
 
 #: translation/plugins.c:156
 #, no-c-format
 msgid "Play loops nr. of times (if available)"
-msgstr ""
+msgstr "Antal gange, sløjfer afspilles (hvis tilgængeligt)"
 
 #: translation/plugins.c:158
 #, no-c-format
 msgid "ColecoVision BIOS (for SGC file format)"
-msgstr ""
+msgstr "ColecoVision-BIOS (til filformatet SGC)"
 
 #. plugins/gtkui/gtkui.c
 #: translation/plugins.c:161
 #, no-c-format
 msgid "Refresh Media Library"
-msgstr ""
+msgstr "Opdater mediebibliotek"
 
 #: translation/plugins.c:197
 #, no-c-format
 msgid "Show Help Page"
-msgstr ""
+msgstr "Vis hjælpeside"
 
 #: translation/plugins.c:201
 #, no-c-format
 msgid "Cycle Repeat Mode"
-msgstr ""
+msgstr "Skift gentagelsestilstand"
 
 #: translation/plugins.c:203
 #, no-c-format
 msgid "Repeat - Off"
-msgstr ""
+msgstr "Gentagelse - fra"
 
 #: translation/plugins.c:205
 #, no-c-format
 msgid "Repeat - Single Track"
-msgstr ""
+msgstr "Gentagelse - ét nummer"
 
 #: translation/plugins.c:207
 #, no-c-format
 msgid "Repeat - All"
-msgstr ""
+msgstr "Gentagelse - alle"
 
 #: translation/plugins.c:209
 #, no-c-format
 msgid "Cycle Shuffle Mode"
-msgstr ""
+msgstr "Skift blandingstilstand"
 
 #: translation/plugins.c:211
 #, no-c-format
 msgid "Shuffle - Random Tracks"
-msgstr ""
+msgstr "Bland - tilfældige numre"
 
 #: translation/plugins.c:213
 #, no-c-format
 msgid "Shuffle - Albums"
-msgstr ""
+msgstr "Bland - album"
 
 #: translation/plugins.c:215
 #, no-c-format
 msgid "Shuffle - Tracks"
-msgstr ""
+msgstr "Bland - numre"
 
 #: translation/plugins.c:217
 #, no-c-format
 msgid "Shuffle - Off"
-msgstr ""
+msgstr "Bland - fra"
 
 #: translation/plugins.c:219
 #, no-c-format
 msgid "Toggle Cursor Follows Playback"
-msgstr ""
+msgstr "Slå Markør følger afspilning til/fra"
 
 #: translation/plugins.c:221
 #, no-c-format
 msgid "Toggle Scroll Follows Playback"
-msgstr ""
+msgstr "Slå Rul følger afspilning til/fra"
 
 #: translation/plugins.c:225
 #, no-c-format
 msgid "Show\\/Hide Menu"
-msgstr ""
+msgstr "Vis\\/skjul menu"
 
 #: translation/plugins.c:227
 #, no-c-format
 msgid "Show\\/Hide Status Bar"
-msgstr ""
+msgstr "Vis\\/skjul statusbjælke"
 
 #: translation/plugins.c:229
 #, no-c-format
 msgid "Toggle Design Mode"
-msgstr ""
+msgstr "Slå designtilstand til/fra"
 
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Preferences"
-msgstr ""
+msgstr "DSP-indstillinger"
 
 #: translation/plugins.c:235
 #, no-c-format
 msgid "Sort Custom"
-msgstr ""
+msgstr "Tilpasset sortering"
 
 #: translation/plugins.c:237
 #, no-c-format
 msgid "Crop Selected"
-msgstr ""
+msgstr "Beskær til markerede"
 
 #: translation/plugins.c:239
 #, no-c-format
 msgid "Remove Track(s) from Playlist"
-msgstr ""
+msgstr "Fjern numre fra afspilningsliste"
 
 #: translation/plugins.c:247
 #, no-c-format
 msgid "Remove Current Playlist"
-msgstr ""
+msgstr "Fjern aktuel afspilningsliste"
 
 #: translation/plugins.c:251
 #, no-c-format
 msgid "Rename Current Playlist"
-msgstr ""
+msgstr "Omdøb aktuel afspilningsliste"
 
 #: translation/plugins.c:253
 #, no-c-format
 msgid "Show\\/Hide Equalizer"
-msgstr ""
+msgstr "Vis\\/skjul equalizer"
 
 #: translation/plugins.c:255
 #, no-c-format
 msgid "Hide Equalizer"
-msgstr ""
+msgstr "Skjul equalizer"
 
 #: translation/plugins.c:257
 #, no-c-format
 msgid "Show Equalizer"
-msgstr ""
+msgstr "Vis equalizer"
 
 #: translation/plugins.c:259
 #, no-c-format
 msgid "Show\\/Hide Player Window"
-msgstr ""
+msgstr "Vis\\/skjul afspillervindue"
 
 #: translation/plugins.c:261
 #, no-c-format
 msgid "Hide Player Window"
-msgstr ""
+msgstr "Skjul afspillervindue"
 
 #: translation/plugins.c:263
 #, no-c-format
 msgid "Show Player Window"
-msgstr ""
+msgstr "Vis afspillervindue"
 
 #: translation/plugins.c:267
 #, no-c-format
 msgid "Show\\/Hide Log Window"
-msgstr ""
+msgstr "Vis\\/skjul logvindue"
 
 #: translation/plugins.c:273
 #, no-c-format
 msgid "Ask confirmation to delete files from disk"
-msgstr ""
+msgstr "Bed om bekræftelse før sletning af filer fra disk"
 
 #: translation/plugins.c:275
 #, no-c-format
 msgid "Status icon settings:"
-msgstr ""
+msgstr "Indstillinger for statusikon:"
 
 #: translation/plugins.c:277
 #, no-c-format
 msgid "Status icon volume control sensitivity"
-msgstr ""
+msgstr "Følsomhed for statusikonets lydstyrkekontrol"
 
 #: translation/plugins.c:279
 #, no-c-format
 msgid "Custom status icon"
-msgstr ""
+msgstr "Tilpasset statusikon"
 
 #: translation/plugins.c:281
 #, no-c-format
 msgid "Misc:"
-msgstr ""
+msgstr "Diverse:"
 
 #: translation/plugins.c:283
 #, no-c-format
 msgid "Add separators between plugin context menu items"
 msgstr ""
+"Tilføj skillelinjer mellem udvidelsesmodulers elementer i genvejsmenuen"
 
 #: translation/plugins.c:285
 #, no-c-format
 msgid "Use unicode chars instead of images for track state"
-msgstr ""
+msgstr "Brug Unicode-tegn i stedet for billeder til nummerets tilstand"
 
 #: translation/plugins.c:287
 #, no-c-format
 msgid "Disable seekbar overlay text"
-msgstr ""
+msgstr "Deaktiver tekst oven på positionsbjælken"
 
 #: translation/plugins.c:289
 #, no-c-format
 msgid "Show album art in media library"
-msgstr ""
+msgstr "Vis albumomslag i mediebiblioteket"
 
 #. plugins/lastfm/lastfm.c
 #: translation/plugins.c:298
 #, no-c-format
 msgid "Lookup on Last.fm"
-msgstr ""
+msgstr "Slå op på Last.fm"
 
 #: translation/plugins.c:300
 #, no-c-format
 msgid "Enable scrobbler"
-msgstr ""
+msgstr "Aktiver scrobbler"
 
 #: translation/plugins.c:302
 #, no-c-format
 msgid "Disable nowplaying"
-msgstr ""
+msgstr "Deaktiver \"afspilles nu\""
 
 #: translation/plugins.c:304
 #, no-c-format
 msgid "Username"
-msgstr ""
+msgstr "Brugernavn"
 
 #: translation/plugins.c:306
 #, no-c-format
 msgid "Password"
-msgstr ""
+msgstr "Adgangskode"
 
 #: translation/plugins.c:308
 #, no-c-format
 msgid "Scrobble URL"
-msgstr ""
+msgstr "Scrobble-URL"
 
 #: translation/plugins.c:310
 #, no-c-format
 msgid "Prefer Album Artist over Artist field"
-msgstr ""
+msgstr "Foretræk feltet Albumkunstner frem for Kunstner"
 
 #: translation/plugins.c:312
 #, no-c-format
 msgid "Send MusicBrainz ID"
-msgstr ""
+msgstr "Send MusicBrainz-id"
 
 #: translation/plugins.c:314
 #, no-c-format
 msgid "Submit tracks shorter than 30 seconds (not recommended)"
-msgstr ""
+msgstr "Indsend numre, der er kortere end 30 sekunder (anbefales ikke)"
 
 #. plugins/lyrics/lyrics.c
 #: translation/plugins.c:317
 #, no-c-format
 msgid "Search in metadata fields (; separated)"
-msgstr ""
+msgstr "Søg i metadatafelter (adskilt med ;)"
 
 #. plugins/mono2stereo/mono2stereo.c
 #: translation/plugins.c:320
 #, no-c-format
 msgid "Left mix"
-msgstr ""
+msgstr "Venstre miks"
 
 #: translation/plugins.c:322
 #, no-c-format
 msgid "Right mix"
-msgstr ""
+msgstr "Højre miks"
 
 #. plugins/mp3/mp3.c
 #: translation/plugins.c:325
 #, no-c-format
 msgid "Force 16 bit output"
-msgstr ""
+msgstr "Gennemtving 16-bit uddata"
 
 #: translation/plugins.c:327
 #, no-c-format
 msgid "Backend"
-msgstr ""
+msgstr "Motor"
 
 #. plugins/mpris/mpris.c
 #: translation/plugins.c:330
 #, no-c-format
 msgid "Disable shuffle and repeat"
-msgstr ""
+msgstr "Deaktiver blanding og gentagelse"
 
 #: translation/plugins.c:335
 #, no-c-format
 msgid "Notification title format"
-msgstr ""
+msgstr "Format for underretningens titel"
 
 #: translation/plugins.c:337
 #, no-c-format
 msgid "Notification content format"
-msgstr ""
+msgstr "Format for underretningens indhold"
 
 #: translation/plugins.c:339
 #, no-c-format
 msgid "Show album art"
-msgstr ""
+msgstr "Vis albumomslag"
 
 #: translation/plugins.c:341
 #, no-c-format
 msgid "Album art size (px)"
-msgstr ""
+msgstr "Størrelse på albumomslag (px)"
 
 #: translation/plugins.c:343
 #, no-c-format
 msgid "Don't reuse notifications (KDE quirk)"
-msgstr ""
+msgstr "Genbrug ikke underretninger (særhed i KDE)"
 
 #. plugins/nullout/nullout.c
 #: translation/plugins.c:346
 #, no-c-format
 msgid "Realtime pace"
-msgstr ""
+msgstr "Realtidstempo"
 
 #. plugins/oss/oss.c
 #: translation/plugins.c:349
 #, no-c-format
 msgid "Device file"
-msgstr ""
+msgstr "Enhedsfil"
 
 #. plugins/pltbrowser/pltbrowser.c
 #: translation/plugins.c:352
 #, no-c-format
 msgid "Close playlists with middle mouse button in the Playlist Browser"
 msgstr ""
+"Luk afspilningslister med midterste museknap i oversigten over "
+"afspilningslister"
 
 #: translation/plugins.c:354
 #, no-c-format
 msgid "Highlight current playlist"
-msgstr ""
+msgstr "Fremhæv aktuel afspilningsliste"
 
 #: translation/plugins.c:356
 #, no-c-format
 msgid "Play on double-click"
-msgstr ""
+msgstr "Afspil ved dobbeltklik"
 
 #. plugins/portaudio/portaudio.c
 #: translation/plugins.c:359
 #, no-c-format
 msgid "Buffer size (0 = auto, -1 = portaudio default)"
-msgstr ""
+msgstr "Bufferstørrelse (0 = automatisk, -1 = portaudios standard)"
 
 #: translation/plugins.c:361
 #, no-c-format
 msgid "Device name encoding"
-msgstr ""
+msgstr "Tegnkodning for enhedsnavn"
 
 #: translation/plugins.c:363
 #, no-c-format
 msgid "ASCII / UTF-8"
-msgstr ""
+msgstr "ASCII / UTF-8"
 
 #: translation/plugins.c:365
 #, no-c-format
 msgid "cp1250"
-msgstr ""
+msgstr "cp1250"
 
 #: translation/plugins.c:367
 #, no-c-format
 msgid "Defined below"
-msgstr ""
+msgstr "Defineret nedenfor"
 
 #: translation/plugins.c:369
 #, no-c-format
 msgid "Custom device name encoding"
-msgstr ""
+msgstr "Tilpasset tegnkodning for enhedsnavn"
 
 #. plugins/pulse/pulse.c
 #: translation/plugins.c:372
 #, no-c-format
 msgid "PulseAudio server (leave empty for default)"
-msgstr ""
+msgstr "PulseAudio-server (lad være tom for standard)"
 
 #. plugins/sc68/in_sc68.c
 #: translation/plugins.c:375
 #, no-c-format
 msgid "Default song length (in minutes)"
-msgstr ""
+msgstr "Standardsanglængde (i minutter)"
 
 #: translation/plugins.c:377
 #, no-c-format
 msgid "Samplerate"
-msgstr ""
+msgstr "Samplingsfrekvens"
 
 #: translation/plugins.c:379
 #, no-c-format
 msgid "Skip when shorter than (sec)"
-msgstr ""
+msgstr "Spring over, hvis kortere end (sek.)"
 
 #. plugins/shellexecui/shellexecui.c
 #: translation/plugins.c:382
 #, no-c-format
 msgid "Configure Custom Shell Commands"
-msgstr ""
+msgstr "Konfigurer tilpassede skalkommandoer"
 
 #. plugins/shn/shnplugin.c
 #: translation/plugins.c:385
 #, no-c-format
 msgid "Relative seek table path"
-msgstr ""
+msgstr "Relativ sti til søgetabel"
 
 #: translation/plugins.c:387
 #, no-c-format
 msgid "Absolute seek table path"
-msgstr ""
+msgstr "Absolut sti til søgetabel"
 
 #: translation/plugins.c:389
 #, no-c-format
 msgid "Swap audio bytes (toggle if all you hear is static)"
-msgstr ""
+msgstr "Ombyt lydbyte (slå til/fra, hvis du kun hører støj)"
 
 #. plugins/sid/plugin.c
 #: translation/plugins.c:392
 #, no-c-format
 msgid "Enable HVSC Songlength DB"
-msgstr ""
+msgstr "Aktiver HVSC-database over sanglængder"
 
 #: translation/plugins.c:394
 #, no-c-format
 msgid "Full path to Songlengths.md5/.txt"
-msgstr ""
+msgstr "Fuld sti til Songlengths.md5/.txt"
 
 #: translation/plugins.c:396
 #, no-c-format
 msgid "Bits per sample"
-msgstr ""
+msgstr "Bit pr. sample"
 
 #: translation/plugins.c:398
 #, no-c-format
 msgid "Default song length (sec)"
-msgstr ""
+msgstr "Standardsanglængde (sek.)"
 
 #: translation/plugins.c:400
 #, no-c-format
 msgid "Mono synth"
-msgstr ""
+msgstr "Monosyntese"
 
 #: translation/plugins.c:402
 #, no-c-format
 msgid "Clock speed"
-msgstr ""
+msgstr "Clockfrekvens"
 
 #: translation/plugins.c:406
 #, no-c-format
 msgid "Emulation engine"
-msgstr ""
+msgstr "Emuleringsmotor"
 
 #: translation/plugins.c:408
 #, no-c-format
 msgid "reSIDfp (accurate)"
-msgstr ""
+msgstr "reSIDfp (nøjagtig)"
 
 #: translation/plugins.c:410
 #, no-c-format
 msgid "SIDLite (faster)"
-msgstr ""
+msgstr "SIDLite (hurtigere)"
 
 #: translation/plugins.c:415
 #, no-c-format
 msgid "1.2K"
-msgstr ""
+msgstr "1.2K"
 
 #: translation/plugins.c:417
 #, no-c-format
 msgid "1.8K"
-msgstr ""
+msgstr "1.8K"
 
 #: translation/plugins.c:419
 #, no-c-format
 msgid "2.5K"
-msgstr ""
+msgstr "2.5K"
 
 #: translation/plugins.c:421
 #, no-c-format
 msgid "3.5K"
-msgstr ""
+msgstr "3.5K"
 
 #: translation/plugins.c:423
 #, no-c-format
 msgid "5K"
-msgstr ""
+msgstr "5K"
 
 #: translation/plugins.c:425
 #, no-c-format
 msgid "7K"
-msgstr ""
+msgstr "7K"
 
 #: translation/plugins.c:427
 #, no-c-format
 msgid "10K"
-msgstr ""
+msgstr "10K"
 
 #: translation/plugins.c:429
 #, no-c-format
 msgid "14K"
-msgstr ""
+msgstr "14K"
 
 #: translation/plugins.c:431
 #, no-c-format
 msgid "20K"
-msgstr ""
+msgstr "20K"
 
 #. plugins/wavpack/wavpack.c
 #: translation/plugins.c:434
 #, no-c-format
 msgid "Enable DoP output for DSD"
-msgstr ""
+msgstr "Aktiver DoP-uddata for DSD"
 
 #. plugins/wildmidi/wildmidiplug.c
 #: translation/plugins.c:437
 #, no-c-format
 msgid "Timidity++ bank configuration file"
-msgstr ""
+msgstr "Konfigurationsfil for Timidity++-bank"
 
 #. shared/scriptable/scriptable_encoder.c
 #: translation/plugins.c:440
 #, no-c-format
 msgid "File extension"
-msgstr ""
+msgstr "Filendelse"
 
 #: translation/plugins.c:442
 #, no-c-format
 msgid "Encoder command line"
-msgstr ""
+msgstr "Indkoderens kommandolinje"
 
 #: translation/plugins.c:444
 #, no-c-format
 msgid "Data transfer method"
-msgstr ""
+msgstr "Dataoverførselsmetode"
 
 #: translation/plugins.c:446
 #, no-c-format
 msgid "Pipe (stdin)"
-msgstr ""
+msgstr "Datakanal (stdin)"
 
 #: translation/plugins.c:448
 #, no-c-format
 msgid "Temporary file"
-msgstr ""
+msgstr "Midlertidig fil"
 
 #: translation/plugins.c:450
 #, no-c-format
 msgid "Source file"
-msgstr ""
+msgstr "Kildefil"
 
 #: translation/plugins.c:454
 #, no-c-format
 msgid "Write ID3v2 tag"
-msgstr ""
+msgstr "Skriv ID3v2-tag"
 
 #: translation/plugins.c:456
 #, no-c-format
 msgid "Write ID3v1 tag"
-msgstr ""
+msgstr "Skriv ID3v1-tag"
 
 #: translation/plugins.c:458
 #, no-c-format
 msgid "Write APEv2 tag"
-msgstr ""
+msgstr "Skriv APEv2-tag"
 
 #: translation/plugins.c:460
 #, no-c-format
 msgid "Write FLAC tag"
-msgstr ""
+msgstr "Skriv FLAC-tag"
 
 #: translation/plugins.c:462
 #, no-c-format
 msgid "Write OggVorbis tag"
-msgstr ""
+msgstr "Skriv OggVorbis-tag"
 
 #: translation/plugins.c:464
 #, no-c-format
 msgid "Write MP4 tag"
-msgstr ""
+msgstr "Skriv MP4-tag"
 
 #. src/coreplugin.c
 #: translation/plugins.c:467
 #, no-c-format
 msgid "Previous or Restart Current Track"
-msgstr ""
+msgstr "Forrige eller genstart aktuelt nummer"
 
 #: translation/plugins.c:469
 #, no-c-format
 msgid "Duplicate Playlist"
-msgstr ""
+msgstr "Dupliker afspilningsliste"
 
 #: translation/plugins.c:473
 #, no-c-format
 msgid "Jump to Currently Playing Track"
-msgstr ""
+msgstr "Spring til det nummer, der afspilles"
 
 #: translation/plugins.c:475
 #, no-c-format
 msgid "Skip to"
-msgstr ""
+msgstr "Spring til"
 
 #: translation/plugins.c:477
 #, no-c-format
 msgid "Previous Genre"
-msgstr ""
+msgstr "Forrige genre"
 
 #: translation/plugins.c:479
 #, no-c-format
 msgid "Previous Composer"
-msgstr ""
+msgstr "Forrige komponist"
 
 #: translation/plugins.c:481
 #, no-c-format
 msgid "Previous Artist"
-msgstr ""
+msgstr "Forrige kunstner"
 
 #: translation/plugins.c:483
 #, no-c-format
 msgid "Previous Album"
-msgstr ""
+msgstr "Forrige album"
 
 #: translation/plugins.c:485
 #, no-c-format
 msgid "Next Genre"
-msgstr ""
+msgstr "Næste genre"
 
 #: translation/plugins.c:487
 #, no-c-format
 msgid "Next Composer"
-msgstr ""
+msgstr "Næste komponist"
 
 #: translation/plugins.c:489
 #, no-c-format
 msgid "Next Artist"
-msgstr ""
+msgstr "Næste kunstner"
 
 #: translation/plugins.c:491
 #, no-c-format
 msgid "Next Album"
-msgstr ""
+msgstr "Næste album"
 
 #: translation/plugins.c:493
 #, no-c-format
 msgid "Next Playlist"
-msgstr ""
+msgstr "Næste afspilningsliste"
 
 #: translation/plugins.c:495
 #, no-c-format
 msgid "Previous Playlist"
-msgstr ""
+msgstr "Forrige afspilningsliste"
 
 #: translation/plugins.c:497
 #, no-c-format
 msgid "Switch to Playlist 10"
-msgstr ""
+msgstr "Skift til afspilningsliste 10"
 
 #: translation/plugins.c:499
 #, no-c-format
 msgid "Switch to Playlist 9"
-msgstr ""
+msgstr "Skift til afspilningsliste 9"
 
 #: translation/plugins.c:501
 #, no-c-format
 msgid "Switch to Playlist 8"
-msgstr ""
+msgstr "Skift til afspilningsliste 8"
 
 #: translation/plugins.c:503
 #, no-c-format
 msgid "Switch to Playlist 7"
-msgstr ""
+msgstr "Skift til afspilningsliste 7"
 
 #: translation/plugins.c:505
 #, no-c-format
 msgid "Switch to Playlist 6"
-msgstr ""
+msgstr "Skift til afspilningsliste 6"
 
 #: translation/plugins.c:507
 #, no-c-format
 msgid "Switch to Playlist 5"
-msgstr ""
+msgstr "Skift til afspilningsliste 5"
 
 #: translation/plugins.c:509
 #, no-c-format
 msgid "Switch to Playlist 4"
-msgstr ""
+msgstr "Skift til afspilningsliste 4"
 
 #: translation/plugins.c:511
 #, no-c-format
 msgid "Switch to Playlist 3"
-msgstr ""
+msgstr "Skift til afspilningsliste 3"
 
 #: translation/plugins.c:513
 #, no-c-format
 msgid "Switch to Playlist 2"
-msgstr ""
+msgstr "Skift til afspilningsliste 2"
 
 #: translation/plugins.c:515
 #, no-c-format
 msgid "Switch to Playlist 1"
-msgstr ""
+msgstr "Skift til afspilningsliste 1"
 
 #: translation/plugins.c:517
 #, no-c-format
 msgid "Sort Randomize"
-msgstr ""
+msgstr "Sorter tilfældigt"
 
 #: translation/plugins.c:519
 #, no-c-format
 msgid "Sort by Date"
-msgstr ""
+msgstr "Sorter efter dato"
 
 #: translation/plugins.c:521
 #, no-c-format
 msgid "Sort by Artist"
-msgstr ""
+msgstr "Sorter efter kunstner"
 
 #: translation/plugins.c:523
 #, no-c-format
 msgid "Sort by Album"
-msgstr ""
+msgstr "Sorter efter album"
 
 #: translation/plugins.c:525
 #, no-c-format
 msgid "Sort by Track Number"
-msgstr ""
+msgstr "Sorter efter spornummer"
 
 #: translation/plugins.c:527
 #, no-c-format
 msgid "Sort by Title"
-msgstr ""
+msgstr "Sorter efter titel"
 
 #: translation/plugins.c:531
 #, no-c-format
 msgid "Clear Playlist"
-msgstr ""
+msgstr "Ryd afspilningsliste"
 
 #: translation/plugins.c:535
 #, no-c-format
 msgid "Add to Playback Queue"
-msgstr ""
+msgstr "Føj til afspilningskø"
 
 #: translation/plugins.c:537
 #, no-c-format
 msgid "Add to Front of Playback Queue"
-msgstr ""
+msgstr "Føj til begyndelsen af afspilningskø"
 
 #: translation/plugins.c:539
 #, no-c-format
 msgid "Toggle in Playback Queue"
-msgstr ""
+msgstr "Tilføj til/fjern fra afspilningskø"
 
 #: translation/plugins.c:541
 #, no-c-format
 msgid "Move"
-msgstr ""
+msgstr "Flyt"
 
 #: translation/plugins.c:543
 #, no-c-format
 msgid "Move Tracks Down"
-msgstr ""
+msgstr "Flyt numre ned"
 
 #: translation/plugins.c:545
 #, no-c-format
 msgid "Move Tracks Up"
-msgstr ""
+msgstr "Flyt numre op"
 
 #: translation/plugins.c:547
 #, no-c-format
 msgid "Toggle Mute"
-msgstr ""
+msgstr "Slå lyd til/fra"
 
 #: translation/plugins.c:557
 #, no-c-format
 msgid "Toggle Pause"
-msgstr ""
+msgstr "Slå pause til/fra"
 
 #: translation/plugins.c:559
 #, no-c-format
 msgid "Play\\/Pause"
-msgstr ""
+msgstr "Afspil\\/pause"
 
 #: translation/plugins.c:561
 #, no-c-format
 msgid "Play Next Album"
-msgstr ""
+msgstr "Afspil næste album"
 
 #: translation/plugins.c:563
 #, no-c-format
 msgid "Play Previous Album"
-msgstr ""
+msgstr "Afspil forrige album"
 
 #: translation/plugins.c:565
 #, no-c-format
 msgid "Play Random Album"
-msgstr ""
+msgstr "Afspil tilfældigt album"
 
 #: translation/plugins.c:569
 #, no-c-format
 msgid "Seek 1s Forward"
-msgstr ""
+msgstr "Spol 1 s frem"
 
 #: translation/plugins.c:571
 #, no-c-format
 msgid "Seek 1s Backward"
-msgstr ""
+msgstr "Spol 1 s tilbage"
 
 #: translation/plugins.c:573
 #, no-c-format
 msgid "Seek 5s Forward"
-msgstr ""
+msgstr "Spol 5 s frem"
 
 #: translation/plugins.c:575
 #, no-c-format
 msgid "Seek 5s Backward"
-msgstr ""
+msgstr "Spol 5 s tilbage"
 
 #: translation/plugins.c:577
 #, no-c-format
 msgid "Seek 1% Forward"
-msgstr ""
+msgstr "Spol 1% frem"
 
 #: translation/plugins.c:579
 #, no-c-format
 msgid "Seek 1% Backward"
-msgstr ""
+msgstr "Spol 1% tilbage"
 
 #: translation/plugins.c:581
 #, no-c-format
 msgid "Seek 5% Forward"
-msgstr ""
+msgstr "Spol 5% frem"
 
 #: translation/plugins.c:583
 #, no-c-format
 msgid "Seek 5% Backward"
-msgstr ""
+msgstr "Spol 5% tilbage"
 
 #: translation/plugins.c:585
 #, no-c-format
 msgid "Volume Up"
-msgstr ""
+msgstr "Skru op for lydstyrken"
 
 #: translation/plugins.c:587
 #, no-c-format
 msgid "Volume Down"
-msgstr ""
+msgstr "Skru ned for lydstyrken"
 
 #: translation/plugins.c:589
 #, no-c-format
 msgid "Toggle Stop After Current Track"
-msgstr ""
+msgstr "Slå Stop efter aktuelt nummer til/fra"
 
 #: translation/plugins.c:591
 #, no-c-format
 msgid "Toggle Stop After Queue"
-msgstr ""
+msgstr "Slå Stop efter kø til/fra"
 
 #: translation/plugins.c:593
 #, no-c-format
 msgid "Toggle Stop After Current Album"
-msgstr ""
+msgstr "Slå Stop efter aktuelt album til/fra"
 
 #~ msgid "Add files from command line (or file manager) to this playlist:"
 #~ msgstr ""
