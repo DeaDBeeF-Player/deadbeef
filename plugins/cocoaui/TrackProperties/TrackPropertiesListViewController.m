@@ -26,6 +26,7 @@
 #import "DdbTableViewRightClickActivate.h"
 #import "EditSingleValueWindowController.h"
 #import "EditMultipleValuesWindowController.h"
+#import "Localization.h"
 #import "MediaLibraryItem.h"
 #import "TrackPropertiesListViewController.h"
 #import "TrackPropertiesMultipleFieldsTableData.h"
@@ -182,7 +183,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
     // --- Column 1: Name ---
     NSTableColumn *nameColumn = [[NSTableColumn alloc] initWithIdentifier:@"name"];
-    nameColumn.title = @"Name";
+    nameColumn.title = _(@"Name");
     nameColumn.resizingMask = NSTableColumnUserResizingMask;
     nameColumn.editable = NO;
     nameColumn.width = 120;
@@ -190,7 +191,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
     // --- Column 2: Value ---
     NSTableColumn *valueColumn = [[NSTableColumn alloc] initWithIdentifier:@"value"];
-    valueColumn.title = @"Value";
+    valueColumn.title = _(@"Value");
     valueColumn.resizingMask = NSTableColumnUserResizingMask;
     valueColumn.width = 300;
     self.valueColumn = valueColumn;
@@ -229,16 +230,16 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     NSMenu *menu = [NSMenu new];
     menu.autoenablesItems = NO;
 
-    self.editItem = [menu addItemWithTitle:@"Edit" action:@selector(editValueAction:) keyEquivalent:@""];
+    self.editItem = [menu addItemWithTitle:_(@"Edit") action:@selector(editValueAction:) keyEquivalent:@""];
     self.editItem.target = self;
 
-    self.editInPlaceItem = [menu addItemWithTitle:@"Edit in Place" action:@selector(editInPlaceAction:) keyEquivalent:@""];
+    self.editInPlaceItem = [menu addItemWithTitle:_(@"Edit in Place") action:@selector(editInPlaceAction:) keyEquivalent:@""];
     self.editInPlaceItem.target = self;
 
-    NSMenuItem *removeItem = [menu addItemWithTitle:@"Remove" action:@selector(delete:) keyEquivalent:@""];
+    NSMenuItem *removeItem = [menu addItemWithTitle:_(@"Remove") action:@selector(delete:) keyEquivalent:@""];
     removeItem.target = self;
 
-    NSMenuItem *cropItem = [menu addItemWithTitle:@"Crop" action:@selector(editCropAction:) keyEquivalent:@""];
+    NSMenuItem *cropItem = [menu addItemWithTitle:_(@"Crop") action:@selector(editCropAction:) keyEquivalent:@""];
     cropItem.target = self;
 
     //    [menu addItem:NSMenuItem.separatorItem];
@@ -254,7 +255,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
     [menu addItem:NSMenuItem.separatorItem];
 
-    NSMenuItem *capitalizeItem = [menu addItemWithTitle:@"Capitalize" action:@selector(editCapitalizeAction:) keyEquivalent:@""];
+    NSMenuItem *capitalizeItem = [menu addItemWithTitle:_(@"Capitalize") action:@selector(editCapitalizeAction:) keyEquivalent:@""];
     capitalizeItem.target = self;
 
     //    NSMenuItem *cleanUpItem = [menu addItemWithTitle:@"Clean Up" action:@selector(cleanUpAction:) keyEquivalent:@""];
@@ -264,7 +265,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
     [menu addItem:NSMenuItem.separatorItem];
 
-    NSMenuItem *addMewFieldItem = [menu addItemWithTitle:@"Add New Field…" action:@selector(addNewField:) keyEquivalent:@""];
+    NSMenuItem *addMewFieldItem = [menu addItemWithTitle:_(@"Add New Field…") action:@selector(addNewField:) keyEquivalent:@""];
     addMewFieldItem.target = self;
 
     //    NSMenuItem *pasteFieldsItem = [menu addItemWithTitle:@"Paste Fields" action:@selector(pasteFields:) keyEquivalent:@""];
@@ -318,7 +319,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     if (self.flags & TrackPropertiesListFlagMetadata) {
         if (self.flags & TrackPropertiesListFlagSectionHeaders) {
             TrackPropertiesListItem *item = [TrackPropertiesListItem new];
-            item.title = @"Metadata";
+            item.title = _(@"Metadata");
             item.isSectionTitle = YES;
             [self.store addObject:item];
         }
@@ -327,7 +328,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     if (self.flags & TrackPropertiesListFlagProperties) {
         if (self.flags & TrackPropertiesListFlagSectionHeaders) {
             TrackPropertiesListItem *item = [TrackPropertiesListItem new];
-            item.title = @"Properties";
+            item.title = _(@"Properties");
             item.isSectionTitle = YES;
             [self.store addObject:item];
         }
@@ -343,7 +344,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
     // add "standard" fields
     for (int i = 0; trkproperties_types[i]; i += 2) {
-        add_field (self.store, trkproperties_types[i], trkproperties_types[i+1], 0, self.tracks, self.numtracks);
+        add_field (self.store, trkproperties_types[i], _(trkproperties_types[i+1]), 0, self.tracks, self.numtracks);
     }
 
     // add all other fields
@@ -371,7 +372,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 - (void)fillProps {
     // hardcoded properties
     for (int i = 0; trkproperties_hc_props[i]; i += 2) {
-        add_field (self.store, trkproperties_hc_props[i], trkproperties_hc_props[i+1], 1, self.tracks, self.numtracks);
+        add_field (self.store, trkproperties_hc_props[i], _(trkproperties_hc_props[i+1]), 1, self.tracks, self.numtracks);
     }
     // properties
     const char **keys = NULL;
@@ -402,7 +403,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     NSArray *uniq = [NSOrderedSet orderedSetWithArray:values].array;
     NSInteger n = uniq.count;
 
-    NSString *val = n > 1 ? @"[Multiple Values] " : @"";
+    NSString *val = n > 1 ? _(@"[Multiple Values] ") : @"";
     for (NSUInteger i = 0; i < uniq.count; i++) {
         val = [val stringByAppendingString:uniq[i]];
         if (i < uniq.count - 1) {

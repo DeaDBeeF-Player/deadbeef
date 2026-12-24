@@ -9,6 +9,7 @@
 #import <Foundation/Foundation.h>
 #import "DdbShared.h"
 #import "HelpWindowController.h"
+#import "Localization.h"
 
 @interface HelpWindowController () <NSWindowDelegate>
 
@@ -28,7 +29,7 @@
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Help";
+    window.title = _(@"Help");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;

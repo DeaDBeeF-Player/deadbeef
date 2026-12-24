@@ -7,7 +7,7 @@ The Italian translation of the terms in [en.md](en.md). The sections and the ter
 
 - Address the user informally, with "tu" (e.g. "Vuoi davvero uscire?"), as the existing translation does.
 - Use sentence case, like the English source ("Numero traccia", not "Numero Traccia"). Keep mnemonic underscores (`_File`) and format specifiers (`%s`, `%d`) as in the source.
-- Keep the same trailing punctuation as the source: `...` stays `...` (three dots, not `…`), a trailing colon stays a colon.
+- Take the trailing punctuation from the source: the ellipsis is the character `…` there, not three dots, and so it is in the translation; a trailing colon stays a colon.
 - Buttons and menu items use the infinitive or imperative form of the verb: "Aggiungi", "Salva", "Apri".
 - Status states use the participle or an adjective: "In pausa", "Fermato".
 - Error messages "Failed to ..." are translated as "Impossibile ..." (e.g. "Impossibile salvare il layout"), not "Fallito il ...".
@@ -39,7 +39,7 @@ The Italian translation of the terms in [en.md](en.md). The sections and the ter
 | volume | volume | |
 | volume bar | barra del volume | |
 | playing | in riproduzione | "Playing Track" - "Traccia in riproduzione"; not "in esecuzione" |
-| current | corrente | "Stop after current track" - "Ferma dopo la traccia corrente"; not "attuale" |
+| current | corrente | "Stop After Current Track" - "Ferma dopo la traccia corrente"; not "attuale" |
 | player | lettore | not "player" |
 | equalizer | equalizzatore | |
 | preamp | preamplificazione | |

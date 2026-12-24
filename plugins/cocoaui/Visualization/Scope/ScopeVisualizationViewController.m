@@ -7,6 +7,7 @@
 //
 
 #include <deadbeef/deadbeef.h>
+#import "Localization.h"
 #import "ScopePreferencesViewController.h"
 #import "ScopePreferencesWindowController.h"
 #import "ScopeVisualizationViewController.h"
@@ -147,18 +148,18 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     NSMenu *menu = [NSMenu new];
-    NSMenuItem *renderModeMenuItem = [menu addItemWithTitle:@"Rendering Mode" action:nil keyEquivalent:@""];
-    NSMenuItem *scaleModeMenuItem = [menu addItemWithTitle:@"Scale" action:nil keyEquivalent:@""];
-    NSMenuItem *fragmentDurationMenuItem = [menu addItemWithTitle:@"Fragment Duration" action:nil keyEquivalent:@""];
+    NSMenuItem *renderModeMenuItem = [menu addItemWithTitle:_(@"Rendering Mode") action:nil keyEquivalent:@""];
+    NSMenuItem *scaleModeMenuItem = [menu addItemWithTitle:_(@"Scale") action:nil keyEquivalent:@""];
+    NSMenuItem *fragmentDurationMenuItem = [menu addItemWithTitle:_(@"Fragment Duration") action:nil keyEquivalent:@""];
 
     renderModeMenuItem.submenu = [NSMenu new];
     scaleModeMenuItem.submenu = [NSMenu new];
     fragmentDurationMenuItem.submenu = [NSMenu new];
 
-    [renderModeMenuItem.submenu addItemWithTitle:@"Multichannel" action:@selector(setMultichannelRenderingMode:) keyEquivalent:@""];
-    [renderModeMenuItem.submenu addItemWithTitle:@"Mono" action:@selector(setMonoRenderingMode:) keyEquivalent:@""];
+    [renderModeMenuItem.submenu addItemWithTitle:_(@"Multichannel") action:@selector(setMultichannelRenderingMode:) keyEquivalent:@""];
+    [renderModeMenuItem.submenu addItemWithTitle:_(@"Mono") action:@selector(setMonoRenderingMode:) keyEquivalent:@""];
 
-    [scaleModeMenuItem.submenu addItemWithTitle:@"Auto" action:@selector(setScaleAuto:) keyEquivalent:@""];
+    [scaleModeMenuItem.submenu addItemWithTitle:_(@"Auto") action:@selector(setScaleAuto:) keyEquivalent:@""];
     [scaleModeMenuItem.submenu addItemWithTitle:@"1x" action:@selector(setScale1x:) keyEquivalent:@""];
     [scaleModeMenuItem.submenu addItemWithTitle:@"2x" action:@selector(setScale2x:) keyEquivalent:@""];
     [scaleModeMenuItem.submenu addItemWithTitle:@"3x" action:@selector(setScale3x:) keyEquivalent:@""];
@@ -171,7 +172,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [fragmentDurationMenuItem.submenu addItemWithTitle:@"500 ms" action:@selector(setFragmentDuration500ms:) keyEquivalent:@""];
 
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"Preferences" action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

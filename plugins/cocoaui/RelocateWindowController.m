@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "Localization.h"
 #import "RelocateWindowController.h"
 
 @interface RelocateWindowController () <NSTextFieldDelegate>
@@ -39,7 +40,7 @@
                                                 styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
                                                   backing:NSBackingStoreBuffered
                                                     defer:YES];
-    panel.title = @"Relocate";
+    panel.title = _(@"Relocate");
     panel.releasedWhenClosed = NO;
 
     self = [super initWithWindow:panel];
@@ -80,35 +81,35 @@
     NSView *contentView = self.window.contentView;
 
     NSTextField *descriptionLabel = [NSTextField wrappingLabelWithString:
-        @"Performing this operation will replace the source path with the destination path in matching playlist entries."];
+        _(@"Performing this operation will replace the source path with the destination path in matching playlist entries.")];
     descriptionLabel.translatesAutoresizingMaskIntoConstraints = NO;
     descriptionLabel.textColor = NSColor.secondaryLabelColor;
     descriptionLabel.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     descriptionLabel.preferredMaxLayoutWidth = 480;
 
-    NSTextField *sourceLabel = [self makeLabel:@"Source Path:"];
+    NSTextField *sourceLabel = [self makeLabel:_(@"Source Path:")];
     self.sourceTextField = [self makePathTextFieldWithValue:self.sourcePath];
-    NSButton *sourceBrowseButton = [NSButton buttonWithTitle:@"Browse…" target:self action:@selector(browseSourceAction:)];
+    NSButton *sourceBrowseButton = [NSButton buttonWithTitle:_(@"Browse…") target:self action:@selector(browseSourceAction:)];
     sourceBrowseButton.translatesAutoresizingMaskIntoConstraints = NO;
     [sourceBrowseButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSTextField *destLabel = [self makeLabel:@"Destination Path:"];
+    NSTextField *destLabel = [self makeLabel:_(@"Destination Path:")];
     self.destinationTextField = [self makePathTextFieldWithValue:self.destinationPath];
-    NSButton *destBrowseButton = [NSButton buttonWithTitle:@"Browse…" target:self action:@selector(browseDestinationAction:)];
+    NSButton *destBrowseButton = [NSButton buttonWithTitle:_(@"Browse…") target:self action:@selector(browseDestinationAction:)];
     destBrowseButton.translatesAutoresizingMaskIntoConstraints = NO;
     [destBrowseButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSTextField *scopeLabel = [self makeLabel:@"Scope:"];
+    NSTextField *scopeLabel = [self makeLabel:_(@"Scope:")];
     self.scopePopUpButton = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     self.scopePopUpButton.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.scopePopUpButton addItemsWithTitles:@[@"Active playlist only", @"All playlists"]];
+    [self.scopePopUpButton addItemsWithTitles:@[_(@"Active playlist only"), _(@"All playlists")]];
     [self.scopePopUpButton selectItemAtIndex:0];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
-    self.okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okAction:)];
+    self.okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okAction:)];
     self.okButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.okButton.keyEquivalent = @"\r";
 
@@ -210,11 +211,11 @@
 }
 
 - (IBAction)browseSourceAction:(id)sender {
-    [self browseForTextField:self.sourceTextField canCreateDirectories:NO message:@"Choose source folder"];
+    [self browseForTextField:self.sourceTextField canCreateDirectories:NO message:_(@"Choose Source Folder")];
 }
 
 - (IBAction)browseDestinationAction:(id)sender {
-    [self browseForTextField:self.destinationTextField canCreateDirectories:YES message:@"Choose destination folder"];
+    [self browseForTextField:self.destinationTextField canCreateDirectories:YES message:_(@"Choose Destination Folder")];
 }
 
 - (IBAction)cancelAction:(id)sender {

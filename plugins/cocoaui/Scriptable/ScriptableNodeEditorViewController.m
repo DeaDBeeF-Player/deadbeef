@@ -8,10 +8,12 @@
 
 #import "ScriptableNodeEditorViewController.h"
 #import "FlippedClipView.h"
+#import "Localization.h"
 #import "PropertySheetContentView.h"
 #import "PropertySheetViewController.h"
 #import "ScriptablePropertySheetDataSource.h"
 #import "ScriptableNodeEditorWindowController.h"
+#include "scriptable/scriptable_localized.h"
 
 #pragma mark - ScriptableNodeEditorViewController
 
@@ -82,16 +84,16 @@
     segmentedControl.trackingMode = NSSegmentSwitchTrackingMomentary;
     segmentedControl.segmentCount = 4;
     [segmentedControl setImage:[NSImage imageNamed:NSImageNameAddTemplate] forSegment:0];
-    [segmentedControl setToolTip:@"Add" forSegment:0];
+    [segmentedControl setToolTip:_(@"Add") forSegment:0];
     [segmentedControl setWidth:30 forSegment:0];
     [segmentedControl setImage:[NSImage imageNamed:NSImageNameRemoveTemplate] forSegment:1];
-    [segmentedControl setToolTip:@"Remove" forSegment:1];
+    [segmentedControl setToolTip:_(@"Remove") forSegment:1];
     [segmentedControl setWidth:30 forSegment:1];
     [segmentedControl setImage:[NSImage imageNamed:NSImageNameActionTemplate] forSegment:2];
-    [segmentedControl setToolTip:@"Configure" forSegment:2];
+    [segmentedControl setToolTip:_(@"Configure") forSegment:2];
     [segmentedControl setWidth:30 forSegment:2];
     [segmentedControl setImage:[NSImage imageNamed:@"btnduplicateTemplate"] forSegment:3];
-    [segmentedControl setToolTip:@"Duplicate" forSegment:3];
+    [segmentedControl setToolTip:_(@"Duplicate") forSegment:3];
     [segmentedControl setWidth:30 forSegment:3];
     segmentedControl.target = self;
     segmentedControl.action = @selector(segmentedControlAction:);
@@ -137,7 +139,7 @@
                                                           styleMask:panelStyleMask
                                                             backing:NSBackingStoreBuffered
                                                               defer:NO];
-    propertiesPanel.title = @"Property Sheet";
+    propertiesPanel.title = _(@"Properties");
     propertiesPanel.allowsToolTipsWhenApplicationIsInactive = NO;
     propertiesPanel.autorecalculatesKeyViewLoop = NO;
     propertiesPanel.hidesOnDeactivate = YES;
@@ -162,12 +164,12 @@
     propertiesViewController.contentView = sheetContentView;
     propertiesViewController.view = sheetScrollView;
 
-    NSButton *closeButton = [NSButton buttonWithTitle:@"Close" target:self action:@selector(configOkAction:)];
+    NSButton *closeButton = [NSButton buttonWithTitle:_(@"Close") target:self action:@selector(configOkAction:)];
     closeButton.translatesAutoresizingMaskIntoConstraints = NO;
     closeButton.keyEquivalent = @"\033";
     [closeButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to defaults" target:self action:@selector(configResetAction:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(configResetAction:)];
     resetButton.translatesAutoresizingMaskIntoConstraints = NO;
     [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -235,7 +237,8 @@
     NSInteger index = 0;
     scriptableStringListItem_t *n = names;
     while (n) {
-        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@(n->str) action:@selector(createNode:) keyEquivalent:@""];
+        NSString *title = @(scriptableLocalizedFactoryItemName (self.dataSource.scriptable, n->str));
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title action:@selector(createNode:) keyEquivalent:@""];
         item.tag = index;
         [menu addItem:item];
         n = n->next;
@@ -365,7 +368,7 @@
         self.nodeDataSource = [ScriptableTableDataSource dataSourceWithScriptable:item];
         self.nodeEditorWindowController.dataSource = self.nodeDataSource;
         self.nodeEditorWindowController.delegate = self.delegate;
-        self.nodeEditorWindowController.window.title = @(scriptableItemPropertyValueForKey(item, "name")); // preset name
+        self.nodeEditorWindowController.window.title = @(scriptableItemLocalizedName(item)); // preset name
         NSWindow *window = self.view.window;
         [window beginSheet:self.nodeEditorWindowController.window completionHandler:^(NSModalResponse returnCode) {
         }];
@@ -509,7 +512,7 @@
     }
 
     scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)row);
-    char *name = scriptableItemFormattedName(item);
+    char *name = scriptableItemLocalizedFormattedName(item);
 
     view.textField.enabled = !(scriptableItemFlags(item) & SCRIPTABLE_FLAG_IS_READONLY);
     if (scriptableItemFlags(self.dataSource.scriptable) & SCRIPTABLE_FLAG_CAN_RENAME) {
@@ -541,7 +544,7 @@
         const char *value = textField.stringValue.UTF8String;
         scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)row);
         const char *name = scriptableItemPropertyValueForKey(item, "name");
-        if (!strcmp (name, value)) {
+        if (!strcmp (name, value) || !strcmp (scriptableItemLocalizedName(item), value)) {
             return; // name unchanged
         }
 

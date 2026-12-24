@@ -13,8 +13,8 @@ same order as in `en.md`. Use these translations in every UI string.
   has a space, around product names, and around `%` specifiers, e.g. "DSP 預設集", "%d 個曲目".
 - Labels that end in a colon keep a colon. Existing strings use the full-width colon "：" (and full-width
   parentheses and commas) as is normal in Chinese typography; `po_tool.py check` reports these as
-  "trailing ':' missing" and that is accepted. Do not rewrite them. Use `...` (three ASCII dots) for an ellipsis in new
-  or changed strings, as in the source, not `…`.
+  "trailing ':' missing" and that is accepted. Do not rewrite them. Take the ellipsis from the
+  source: it is the character `…` there, not three ASCII dots, and so it is in the translation.
 - Keep mnemonic underscores and accelerators in the Taiwan form "檔案 (_F)", with the same letter as the source.
 - Buttons and menu items are short verb phrases without "請" or "吧": "加入", "儲存", "開啟".
 - Status states: "已暫停", "已停止".
@@ -31,7 +31,7 @@ same order as in `en.md`. Use these translations in every UI string.
 
 | English | 繁體中文 (臺灣) | Notes |
 |---|---|---|
-| playback | 播放 | "Playback" menu "播放"; "Scroll follows playback" "隨播放捲動" |
+| playback | 播放 | "Playback" menu "播放"; "Scroll Follows Playback" "隨播放捲動" |
 | play | 播放 | button / menu verb |
 | pause | 暫停 | state: "已暫停" |
 | stop | 停止 | state: "已停止" |

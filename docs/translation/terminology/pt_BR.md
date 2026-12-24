@@ -7,7 +7,7 @@ The Brazilian Portuguese translation of the terms in [en.md](en.md). The section
 
 - Address the user formally/neutrally, avoiding "tu"; prefer impersonal phrasing or "você" (e.g. "Deseja realmente sair?").
 - Use sentence case, like the English source ("Lista de reprodução", not "Lista de Reprodução"). Keep mnemonic underscores (`_Arquivo`) and format specifiers (`%s`, `%d`) as in the source.
-- Keep the same trailing punctuation as the source: `...` stays `...` (three dots, not `…`), a trailing colon stays a colon.
+- Take the trailing punctuation from the source: the ellipsis is the character `…` there, not three dots, and so it is in the translation; a trailing colon stays a colon.
 - Buttons and menu items use the infinitive: "Adicionar", "Salvar", "Abrir".
 - Status states use the participle: "Pausado", "Parado".
 - Error messages "Failed to ..." are translated as "Falha ao ..." (infinitive after "Falha ao").
@@ -204,7 +204,7 @@ The Brazilian Portuguese translation of the terms in [en.md](en.md). The section
 | widget | widget | |
 | splitter | divisor | |
 | box | contêiner | "HBox" - "Contêiner horizontal", "VBox" - "Contêiner vertical" |
-| log | registro | "Log viewer" - "Visualizador de registros" |
+| log | registro | "Log Viewer" - "Visualizador de registros" |
 | drag and drop | arrastar e soltar | |
 | toolbar | barra de ferramentas | |
 

@@ -6,8 +6,11 @@ The French translation of the terms in [en.md](en.md). The sections and the term
 ## Style rules
 
 - Address the user formally, with "vous" (e.g. "Voulez-vous vraiment quitter ?").
-- Use sentence case, like the English source. Keep mnemonic underscores (`_Fichier`) and format specifiers (`%s`, `%d`) as in the source.
-- Keep three dots `...` where the source has them (not `…`). A trailing colon stays a colon.
+- Use sentence case, also where the English source has title case. Keep mnemonic underscores (`_Fichier`) and format specifiers (`%s`, `%d`) as in the source.
+- Take the trailing punctuation from the source: the ellipsis is the character `…` there, not three dots, and so it is in the translation. A trailing colon stays a colon.
+- The standard macOS menu items take Apple's wording, also where it differs from this list ("Minimiser", "Réduire/agrandir" for "Zoom").
+- "Relocate" (change the paths of moved files) is "relocaliser"; its source and destination paths are "chemin source" and "chemin de destination".
+- "File Manager" is only put into "Show in %@" and similar texts, so it has the article: "le gestionnaire de fichiers".
 - Put a no-break space (U+00A0) before `:`, `?`, `!`, `;` and inside guillemets: `Nom :`, `« Appliquer »`, `Continuer ?`.
 - Use the typographic apostrophe `’` (e.g. `l’album`, `d’erreur`), as the existing catalog does.
 - Buttons and menu items use the infinitive: "Ajouter", "Enregistrer", "Ouvrir". Short labels may be nouns ("Lecture", "Pause").
@@ -202,7 +205,7 @@ The French translation of the terms in [en.md](en.md). The sections and the term
 | layout | disposition | "UI layout" - "disposition de l’interface" |
 | design mode | mode design | |
 | widget | widget | |
-| splitter | séparateur | |
+| splitter | séparateur | also for "divider"; its two parts are "volets" |
 | box | conteneur | "HBox" - "Conteneur horizontal", "VBox" - "Conteneur vertical"; not "case" |
 | log | journal | |
 | drag and drop | glisser-déposer | |

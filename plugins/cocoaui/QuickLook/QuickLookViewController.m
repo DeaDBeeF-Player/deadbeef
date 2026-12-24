@@ -8,6 +8,7 @@
 
 #import <QuartzCore/QuartzCore.h>
 #import "CoverManager.h"
+#import "Localization.h"
 #import "QuickLookViewController.h"
 
 extern DB_functions_t *deadbeef;
@@ -383,16 +384,17 @@ format_duration (float duration) {
     NSAttributedString * (^line) (NSString *, NSString *) = ^(NSString *label, NSString *value) {
         NSMutableAttributedString *text = [NSMutableAttributedString new];
         if (label != nil) {
-            [text appendAttributedString:[[NSAttributedString alloc] initWithString:label attributes:regularAttrs]];
+            NSString *labelWithSpace = [label stringByAppendingString:@" "];
+            [text appendAttributedString:[[NSAttributedString alloc] initWithString:labelWithSpace attributes:regularAttrs]];
         }
         [text appendAttributedString:[[NSAttributedString alloc] initWithString:value attributes:label ? boldAttrs : titleAttrs]];
         [text addAttribute:NSParagraphStyleAttributeName value:para range:NSMakeRange (0, text.length)];
         return text;
     };
     self.infoLabels[0].attributedStringValue = line (nil, title);
-    self.infoLabels[1].attributedStringValue = line (@"Artist: ", artist);
-    self.infoLabels[2].attributedStringValue = line (@"Album: ", album);
-    self.infoLabels[3].attributedStringValue = line (@"Time: ", duration);
+    self.infoLabels[1].attributedStringValue = line (_(@"Artist:"), artist);
+    self.infoLabels[2].attributedStringValue = line (_(@"Album:"), album);
+    self.infoLabels[3].attributedStringValue = line (_(@"Time:"), duration);
 
     // The cover manager returns the "no album art" image the same way the playlist view gets it
     self.artworkView.image = nil;

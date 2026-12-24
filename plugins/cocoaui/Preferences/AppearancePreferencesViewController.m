@@ -7,6 +7,7 @@
 //
 
 #import "AppearancePreferencesViewController.h"
+#import "Localization.h"
 #import "VisualizationSettingsUtil.h"
 #include <deadbeef/deadbeef.h>
 
@@ -28,7 +29,7 @@ extern DB_functions_t *deadbeef;
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 357, 178)];
     rootView.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *overrideColorButton = [NSButton checkboxWithTitle:@"Custom visualization base color" target:self action:@selector(overrideBaseColorButtonAction:)];
+    NSButton *overrideColorButton = [NSButton checkboxWithTitle:_(@"Custom visualization base color") target:self action:@selector(overrideBaseColorButtonAction:)];
     overrideColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [overrideColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -37,7 +38,7 @@ extern DB_functions_t *deadbeef;
     colorWell.target = self;
     colorWell.action = @selector(colorWellAction:);
 
-    NSButton *overrideBackgroundColorButton = [NSButton checkboxWithTitle:@"Custom visualization background color" target:self action:@selector(overrideBackgroundColorButtonAction:)];
+    NSButton *overrideBackgroundColorButton = [NSButton checkboxWithTitle:_(@"Custom visualization background color") target:self action:@selector(overrideBackgroundColorButtonAction:)];
     overrideBackgroundColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [overrideBackgroundColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 

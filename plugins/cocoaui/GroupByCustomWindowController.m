@@ -8,6 +8,7 @@
 
 #import "DdbTitleFormattingHelpButton.h"
 #import "GroupByCustomWindowController.h"
+#import "Localization.h"
 
 @interface GroupByCustomWindowController ()
 
@@ -27,7 +28,7 @@
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Window";
+    window.title = _(@"Group By");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
@@ -37,7 +38,7 @@
     NSView *contentView = window.contentView;
     contentView.wantsLayer = YES;
 
-    NSTextField *formatLabel = [NSTextField labelWithString:@"Format"];
+    NSTextField *formatLabel = [NSTextField labelWithString:_(@"Format:")];
     formatLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [formatLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [formatLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
@@ -54,12 +55,12 @@
     [helpButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     [helpButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
     [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
     [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];

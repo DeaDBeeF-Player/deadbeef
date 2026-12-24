@@ -155,7 +155,7 @@ extern DB_functions_t *deadbeef;
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Track Properties";
+    window.title = _(@"Track Properties");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.hidesOnDeactivate = YES;
@@ -181,33 +181,33 @@ extern DB_functions_t *deadbeef;
     tabView.drawsBackground = NO;
 
     NSTabViewItem *metadataTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
-    metadataTab.label = @"Metadata";
+    metadataTab.label = _(@"Metadata");
     NSView *metadataTableContainerView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 446, 231)];
     metadataTableContainerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     metadataTab.view = metadataTableContainerView;
     [tabView addTabViewItem:metadataTab];
 
     NSTabViewItem *propertiesTab = [[NSTabViewItem alloc] initWithIdentifier:@"2"];
-    propertiesTab.label = @"Properties";
+    propertiesTab.label = _(@"Properties");
     NSView *propertiesTableContainerView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 446, 231)];
     propertiesTableContainerView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     propertiesTab.view = propertiesTableContainerView;
     [tabView addTabViewItem:propertiesTab];
 
-    NSButton *configureButton = [NSButton buttonWithTitle:@"Configure" target:self action:@selector(configureTagWritingAction:)];
+    NSButton *configureButton = [NSButton buttonWithTitle:_(@"Configure") target:self action:@selector(configureTagWritingAction:)];
     configureButton.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *reloadButton = [NSButton buttonWithTitle:@"Reload" target:self action:@selector(reloadTrackPropertiesAction:)];
+    NSButton *reloadButton = [NSButton buttonWithTitle:_(@"Reload") target:self action:@selector(reloadTrackPropertiesAction:)];
     reloadButton.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *applyButton = [NSButton buttonWithTitle:@"Apply" target:self action:@selector(applyTrackPropertiesAction:)];
+    NSButton *applyButton = [NSButton buttonWithTitle:_(@"Apply") target:self action:@selector(applyTrackPropertiesAction:)];
     applyButton.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelTrackPropertiesAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelTrackPropertiesAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okTrackPropertiesAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okTrackPropertiesAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
 
@@ -251,7 +251,7 @@ extern DB_functions_t *deadbeef;
                                                         styleMask:styleMask
                                                           backing:NSBackingStoreBuffered
                                                             defer:NO];
-    progressPanel.title = @"Writing Progress";
+    progressPanel.title = _(@"Writing Progress");
     progressPanel.allowsToolTipsWhenApplicationIsInactive = NO;
     progressPanel.autorecalculatesKeyViewLoop = NO;
     progressPanel.hidesOnDeactivate = YES;
@@ -263,7 +263,7 @@ extern DB_functions_t *deadbeef;
     currentTrackPath.lineBreakMode = NSLineBreakByClipping;
     currentTrackPath.cell.scrollable = YES;
 
-    NSButton *progressCancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelWritingAction:)];
+    NSButton *progressCancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelWritingAction:)];
     progressCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     progressCancelButton.keyEquivalent = @"\033";
 
@@ -286,7 +286,7 @@ extern DB_functions_t *deadbeef;
                                                                  styleMask:settingsStyleMask
                                                                    backing:NSBackingStoreBuffered
                                                                      defer:NO];
-    tagWriterSettingsPanel.title = @"Tag Writer Settings";
+    tagWriterSettingsPanel.title = _(@"Tag Writer Settings");
     tagWriterSettingsPanel.allowsToolTipsWhenApplicationIsInactive = NO;
     tagWriterSettingsPanel.autorecalculatesKeyViewLoop = NO;
     tagWriterSettingsPanel.hidesOnDeactivate = YES;
@@ -299,31 +299,31 @@ extern DB_functions_t *deadbeef;
     mp3Header.translatesAutoresizingMaskIntoConstraints = NO;
     mp3Header.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
 
-    NSButton *mp3WriteID3v2 = [NSButton checkboxWithTitle:@"Write ID3v2" target:self action:@selector(mp3WriteID3v2Action:)];
+    NSButton *mp3WriteID3v2 = [NSButton checkboxWithTitle:_(@"Write ID3v2") target:self action:@selector(mp3WriteID3v2Action:)];
     mp3WriteID3v2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *mp3WriteID3v1 = [NSButton checkboxWithTitle:@"Write ID3v1" target:self action:@selector(mp3WriteID3v1Action:)];
+    NSButton *mp3WriteID3v1 = [NSButton checkboxWithTitle:_(@"Write ID3v1") target:self action:@selector(mp3WriteID3v1Action:)];
     mp3WriteID3v1.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *mp3WriteAPEv2 = [NSButton checkboxWithTitle:@"Write APEv2" target:self action:@selector(mp3WriteAPEv2Action:)];
+    NSButton *mp3WriteAPEv2 = [NSButton checkboxWithTitle:_(@"Write APEv2") target:self action:@selector(mp3WriteAPEv2Action:)];
     mp3WriteAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *mp3StripID3v2 = [NSButton checkboxWithTitle:@"Strip ID3v2" target:self action:@selector(mp3StripID3v2Action:)];
+    NSButton *mp3StripID3v2 = [NSButton checkboxWithTitle:_(@"Strip ID3v2") target:self action:@selector(mp3StripID3v2Action:)];
     mp3StripID3v2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *mp3StripID3v1 = [NSButton checkboxWithTitle:@"Strip ID3v1" target:self action:@selector(mp3StripID3v1Action:)];
+    NSButton *mp3StripID3v1 = [NSButton checkboxWithTitle:_(@"Strip ID3v1") target:self action:@selector(mp3StripID3v1Action:)];
     mp3StripID3v1.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *mp3StripAPEv2 = [NSButton checkboxWithTitle:@"Strip APEv2" target:self action:@selector(mp3StripAPEv2Action:)];
+    NSButton *mp3StripAPEv2 = [NSButton checkboxWithTitle:_(@"Strip APEv2") target:self action:@selector(mp3StripAPEv2Action:)];
     mp3StripAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSTextField *id3v2VersionLabel = [NSTextField labelWithString:@"ID3v2 version"];
+    NSTextField *id3v2VersionLabel = [NSTextField labelWithString:_(@"ID3v2 version")];
     id3v2VersionLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [id3v2VersionLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *mp3ID3v2Version = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     mp3ID3v2Version.translatesAutoresizingMaskIntoConstraints = NO;
-    [mp3ID3v2Version addItemsWithTitles:@[@"2.3 (Recommended)", @"2.4"]];
+    [mp3ID3v2Version addItemsWithTitles:@[_(@"2.3 (Recommended)"), @"2.4"]];
     mp3ID3v2Version.target = self;
     mp3ID3v2Version.action = @selector(mp3ID3v2VersionChangeAction:);
 
-    NSTextField *id3v1CharsetLabel = [NSTextField labelWithString:@"ID3v1 character encoding"];
+    NSTextField *id3v1CharsetLabel = [NSTextField labelWithString:_(@"ID3v1 character encoding (default is iso8859-1)")];
     id3v1CharsetLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [id3v1CharsetLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -339,29 +339,29 @@ extern DB_functions_t *deadbeef;
     apeHeader.translatesAutoresizingMaskIntoConstraints = NO;
     apeHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
 
-    NSButton *apeWriteID3v2 = [NSButton checkboxWithTitle:@"Write ID3v2.4" target:self action:@selector(apeWriteID3v2Action:)];
+    NSButton *apeWriteID3v2 = [NSButton checkboxWithTitle:_(@"Write ID3v2.4") target:self action:@selector(apeWriteID3v2Action:)];
     apeWriteID3v2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *apeStripID3v2 = [NSButton checkboxWithTitle:@"Strip ID3v2" target:self action:@selector(apeStripID3v2Action:)];
+    NSButton *apeStripID3v2 = [NSButton checkboxWithTitle:_(@"Strip ID3v2") target:self action:@selector(apeStripID3v2Action:)];
     apeStripID3v2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *apeWriteAPEv2 = [NSButton checkboxWithTitle:@"Write APEv2" target:self action:@selector(apeWriteAPEv2Action:)];
+    NSButton *apeWriteAPEv2 = [NSButton checkboxWithTitle:_(@"Write APEv2") target:self action:@selector(apeWriteAPEv2Action:)];
     apeWriteAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *apeStripAPEv2 = [NSButton checkboxWithTitle:@"Strip APEv2" target:self action:@selector(apeStripAPEv2Action:)];
+    NSButton *apeStripAPEv2 = [NSButton checkboxWithTitle:_(@"Strip APEv2") target:self action:@selector(apeStripAPEv2Action:)];
     apeStripAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
 
     NSTextField *wvHeader = [NSTextField labelWithString:@"WavPack"];
     wvHeader.translatesAutoresizingMaskIntoConstraints = NO;
     wvHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
 
-    NSButton *wvWriteAPEv2 = [NSButton checkboxWithTitle:@"Write APEv2" target:self action:@selector(wvWriteAPEv2Action:)];
+    NSButton *wvWriteAPEv2 = [NSButton checkboxWithTitle:_(@"Write APEv2") target:self action:@selector(wvWriteAPEv2Action:)];
     wvWriteAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *wvStripAPEv2 = [NSButton checkboxWithTitle:@"Strip APEv2" target:self action:@selector(wvStripAPEv2Action:)];
+    NSButton *wvStripAPEv2 = [NSButton checkboxWithTitle:_(@"Strip APEv2") target:self action:@selector(wvStripAPEv2Action:)];
     wvStripAPEv2.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *wvWriteID3v1 = [NSButton checkboxWithTitle:@"Write ID3v1" target:self action:@selector(wvWriteID3v1Action:)];
+    NSButton *wvWriteID3v1 = [NSButton checkboxWithTitle:_(@"Write ID3v1") target:self action:@selector(wvWriteID3v1Action:)];
     wvWriteID3v1.translatesAutoresizingMaskIntoConstraints = NO;
-    NSButton *wvStripID3v1 = [NSButton checkboxWithTitle:@"Strip ID3v1" target:self action:@selector(wvStripID3v1Action:)];
+    NSButton *wvStripID3v1 = [NSButton checkboxWithTitle:_(@"Strip ID3v1") target:self action:@selector(wvStripID3v1Action:)];
     wvStripID3v1.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *settingsCloseButton = [NSButton buttonWithTitle:@"Close" target:self action:@selector(tagWriterSettingsCloseAction:)];
+    NSButton *settingsCloseButton = [NSButton buttonWithTitle:_(@"Close") target:self action:@selector(tagWriterSettingsCloseAction:)];
     settingsCloseButton.translatesAutoresizingMaskIntoConstraints = NO;
     settingsCloseButton.keyEquivalent = @"\033";
 
@@ -566,13 +566,13 @@ static NSString *const ArtworkPictureColumnID = @"Picture";
     tableView.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
 
     NSTableColumn *nameColumn = [[NSTableColumn alloc] initWithIdentifier:ArtworkNameColumnID];
-    nameColumn.title = @"Name";
+    nameColumn.title = _(@"Name");
     nameColumn.width = 150;
     nameColumn.minWidth = 40;
     [tableView addTableColumn:nameColumn];
 
     NSTableColumn *pictureColumn = [[NSTableColumn alloc] initWithIdentifier:ArtworkPictureColumnID];
-    pictureColumn.title = @"Picture";
+    pictureColumn.title = _(@"Picture");
     pictureColumn.width = 280;
     pictureColumn.minWidth = 40;
     [tableView addTableColumn:pictureColumn];
@@ -617,7 +617,7 @@ static NSString *const ArtworkPictureColumnID = @"Picture";
     ]];
 
     NSTabViewItem *item = [[NSTabViewItem alloc] initWithIdentifier:@"3"];
-    item.label = @"Artwork";
+    item.label = _(@"Artwork");
     item.view = container;
     [tabView addTabViewItem:item];
 
@@ -631,51 +631,51 @@ static NSString *
 artworkNameForCoverType (ddb_artwork_cover_type_t coverType) {
     switch (coverType) {
     case DDB_ARTWORK_COVER_TYPE_OTHER:
-        return @"Other";
+        return _(@"Other");
     case DDB_ARTWORK_COVER_TYPE_FILE_ICON:
-        return @"File Icon (32x32 PNG)";
+        return _(@"File Icon (32x32 PNG)");
     case DDB_ARTWORK_COVER_TYPE_OTHER_FILE_ICON:
-        return @"Other File Icon";
+        return _(@"Other File Icon");
     case DDB_ARTWORK_COVER_TYPE_FRONT:
-        return @"Front Cover";
+        return _(@"Front Cover");
     case DDB_ARTWORK_COVER_TYPE_BACK:
-        return @"Back Cover";
+        return _(@"Back Cover");
     case DDB_ARTWORK_COVER_TYPE_LEAFLET_PAGE:
-        return @"Leaflet Page";
+        return _(@"Leaflet Page");
     case DDB_ARTWORK_COVER_TYPE_MEDIA:
-        return @"Media";
+        return _(@"Media");
     case DDB_ARTWORK_COVER_TYPE_LEAD_ARTIST:
-        return @"Lead Artist";
+        return _(@"Lead Artist");
     case DDB_ARTWORK_COVER_TYPE_ARTIST:
-        return @"Artist";
+        return _(@"Artist");
     case DDB_ARTWORK_COVER_TYPE_CONDUCTOR:
-        return @"Conductor";
+        return _(@"Conductor");
     case DDB_ARTWORK_COVER_TYPE_BAND:
-        return @"Band / Orchestra";
+        return _(@"Band / Orchestra");
     case DDB_ARTWORK_COVER_TYPE_COMPOSER:
-        return @"Composer";
+        return _(@"Composer");
     case DDB_ARTWORK_COVER_TYPE_LYRICIST:
-        return @"Lyricist";
+        return _(@"Lyricist");
     case DDB_ARTWORK_COVER_TYPE_RECORDING_LOCATION:
-        return @"Recording Location";
+        return _(@"Recording Location");
     case DDB_ARTWORK_COVER_TYPE_DURING_RECORDING:
-        return @"During Recording";
+        return _(@"During Recording");
     case DDB_ARTWORK_COVER_TYPE_DURING_PERFORMANCE:
-        return @"During Performance";
+        return _(@"During Performance");
     case DDB_ARTWORK_COVER_TYPE_VIDEO_SCREEN_CAPTURE:
-        return @"Video Screen Capture";
+        return _(@"Video Screen Capture");
     case DDB_ARTWORK_COVER_TYPE_BRIGHT_FISH:
-        return @"A Bright Coloured Fish";
+        return _(@"A Bright Coloured Fish");
     case DDB_ARTWORK_COVER_TYPE_ILLUSTRATION:
-        return @"Illustration";
+        return _(@"Illustration");
     case DDB_ARTWORK_COVER_TYPE_BAND_LOGO:
-        return @"Band / Artist Logotype";
+        return _(@"Band / Artist Logotype");
     case DDB_ARTWORK_COVER_TYPE_PUBLISHER_LOGO:
-        return @"Publisher / Studio Logotype";
+        return _(@"Publisher / Studio Logotype");
     case DDB_ARTWORK_COVER_TYPE_DEFAULT:
         break;
     }
-    return @"Cover";
+    return _(@"Cover");
 }
 
 // Shows either the message (if non-nil) or the table with the artwork (if there are items to show).
@@ -730,13 +730,13 @@ artworkNameForCoverType (ddb_artwork_cover_type_t coverType) {
 
     int numtracks = self.metadataListViewController.numtracks;
     if (numtracks > 1) {
-        [self showArtworkMessage:@"Artwork can't be shown for multiple tracks. Select a single track."];
+        [self showArtworkMessage:_(@"Artwork can't be shown for multiple tracks. Select a single track.")];
         return;
     }
 
     ddb_artwork_plugin_t *plugin = artworkPlugin ();
     if (numtracks != 1 || plugin == NULL) {
-        [self showArtworkMessage:@"No artwork found."];
+        [self showArtworkMessage:_(@"No artwork found.")];
         return;
     }
 
@@ -783,7 +783,7 @@ artworkNameForCoverType (ddb_artwork_cover_type_t coverType) {
                     generation:(NSUInteger)generation {
     __weak TrackPropertiesWindowController *weakSelf = self;
     if (count <= 0) {
-        [self showArtworkMessage:@"No artwork found."];
+        [self showArtworkMessage:_(@"No artwork found.")];
         return;
     }
     NSUInteger numRequests = count;
@@ -816,7 +816,7 @@ artworkNameForCoverType (ddb_artwork_cover_type_t coverType) {
                 }
             }
             strongSelf.artworkItems = items;
-            [strongSelf showArtworkMessage:items.count != 0 ? nil : @"No artwork found."];
+            [strongSelf showArtworkMessage:items.count != 0 ? nil : _(@"No artwork found.")];
         };
 
         [self requestArtworkForTrack:track
@@ -959,10 +959,10 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         deadbeef->pl_unlock ();
     }
     else if (self.metadataListViewController.numtracks != 0) {
-        fname = @"[Multiple values]";
+        fname = _(@"[Multiple Values]");
     }
     else {
-        fname = @"[Nothing selected]";
+        fname = _(@"[Nothing Selected]");
     }
 
     if (self.filename) {

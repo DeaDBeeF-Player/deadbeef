@@ -8,6 +8,7 @@
 
 #import "DesignModeState.h"
 #import "DesignModeDeps.h"
+#import "Localization.h"
 #import <AppKit/AppKit.h>
 #include <deadbeef/deadbeef.h>
 
@@ -142,7 +143,7 @@ static DesignModeState *_sharedInstance;
         self.coalescedUndoRegistered = YES;
     }
 
-    NSString *name = [actionName copy] ?: @"Change Layout";
+    NSString *name = [actionName copy] ?: _(@"Change Layout");
     [undoManager registerUndoWithTarget:self handler:^(DesignModeState *target) {
         // Registers the inverse operation (redo) via layoutDidChange.
         [target restoreLayoutDictionary:oldLayout actionName:name];
@@ -260,7 +261,7 @@ static DesignModeState *_sharedInstance;
 }
 
 - (BOOL)applyLayoutDictionary:(NSDictionary *)layout {
-    return [self restoreLayoutDictionary:layout actionName:@"Apply Layout"];
+    return [self restoreLayoutDictionary:layout actionName:_(@"Apply Layout")];
 }
 
 - (BOOL)restoreLayoutDictionary:(NSDictionary *)layout actionName:(NSString *)actionName {

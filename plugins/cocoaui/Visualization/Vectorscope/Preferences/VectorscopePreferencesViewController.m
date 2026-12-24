@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "Localization.h"
 #import "VectorscopePreferencesViewController.h"
 #import "VisualizationSettingsUtil.h"
 
@@ -89,7 +90,7 @@ static const CGFloat kPadding = 16;
     self.gainLabel = [NSTextField labelWithString:@""];
     [self.gainLabel.widthAnchor constraintEqualToConstant:70].active = YES;
 
-    self.persistenceButton = [NSButton checkboxWithTitle:@"Enabled" target:self action:@selector(persistenceAction:)];
+    self.persistenceButton = [NSButton checkboxWithTitle:_(@"Enabled") target:self action:@selector(persistenceAction:)];
     self.persistenceTimeSlider = [NSSlider sliderWithValue:300
                                                   minValue:kMinPersistenceTime
                                                   maxValue:kMaxPersistenceTime
@@ -107,29 +108,29 @@ static const CGFloat kPadding = 16;
     self.lineWidthLabel = [NSTextField labelWithString:@""];
     [self.lineWidthLabel.widthAnchor constraintEqualToConstant:90].active = YES;
 
-    self.showGraticuleButton = [NSButton checkboxWithTitle:@"Graticule" target:self action:@selector(showGraticuleAction:)];
-    self.showCorrelationButton = [NSButton checkboxWithTitle:@"Correlation meter" target:self action:@selector(showCorrelationAction:)];
+    self.showGraticuleButton = [NSButton checkboxWithTitle:_(@"Graticule") target:self action:@selector(showGraticuleAction:)];
+    self.showCorrelationButton = [NSButton checkboxWithTitle:_(@"Correlation meter") target:self action:@selector(showCorrelationAction:)];
 
-    self.useCustomTraceColorButton = [NSButton checkboxWithTitle:@"Use custom" target:self action:@selector(useCustomTraceColorAction:)];
+    self.useCustomTraceColorButton = [NSButton checkboxWithTitle:_(@"Use custom") target:self action:@selector(useCustomTraceColorAction:)];
     self.customTraceColorWell = [self colorWellWithAction:@selector(customTraceColorWellAction:)];
 
-    self.useCustomBackgroundColorButton = [NSButton checkboxWithTitle:@"Use custom" target:self action:@selector(useCustomBackgroundColorAction:)];
+    self.useCustomBackgroundColorButton = [NSButton checkboxWithTitle:_(@"Use custom") target:self action:@selector(useCustomBackgroundColorAction:)];
     self.customBackgroundColorWell = [self colorWellWithAction:@selector(customBackgroundColorWellAction:)];
 
-    NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
+    NSButton *doneButton = [NSButton buttonWithTitle:_(@"Done") target:self action:@selector(doneButtonAction:)];
     doneButton.keyEquivalent = @"\r";
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(resetButtonAction:)];
     NSStackView *buttonsRow = [self rowWithViews:@[resetButton, doneButton] spacing:8];
 
     NSGridView *grid = [NSGridView gridViewWithViews:@[
-        @[[self labelWithString:@"Mode:"], self.modeButton],
-        @[[self labelWithString:@"Gain:"], [self rowWithViews:@[self.gainSlider, self.gainLabel] spacing:6]],
-        @[[self labelWithString:@"Persistence:"], self.persistenceButton],
-        @[[self labelWithString:@"Persistence time:"], [self rowWithViews:@[self.persistenceTimeSlider, self.persistenceTimeLabel] spacing:6]],
-        @[[self labelWithString:@"Line width:"], [self rowWithViews:@[self.lineWidthSlider, self.lineWidthLabel] spacing:6]],
-        @[[self labelWithString:@"Show:"], [self rowWithViews:@[self.showGraticuleButton, self.showCorrelationButton] spacing:12]],
-        @[[self labelWithString:@"Trace color:"], [self rowWithViews:@[self.useCustomTraceColorButton, self.customTraceColorWell] spacing:8]],
-        @[[self labelWithString:@"Background color:"], [self rowWithViews:@[self.useCustomBackgroundColorButton, self.customBackgroundColorWell] spacing:8]],
+        @[[self labelWithString:_(@"Mode:")], self.modeButton],
+        @[[self labelWithString:_(@"Gain:")], [self rowWithViews:@[self.gainSlider, self.gainLabel] spacing:6]],
+        @[[self labelWithString:_(@"Persistence:")], self.persistenceButton],
+        @[[self labelWithString:_(@"Persistence time:")], [self rowWithViews:@[self.persistenceTimeSlider, self.persistenceTimeLabel] spacing:6]],
+        @[[self labelWithString:_(@"Line width:")], [self rowWithViews:@[self.lineWidthSlider, self.lineWidthLabel] spacing:6]],
+        @[[self labelWithString:_(@"Show:")], [self rowWithViews:@[self.showGraticuleButton, self.showCorrelationButton] spacing:12]],
+        @[[self labelWithString:_(@"Trace color:")], [self rowWithViews:@[self.useCustomTraceColorButton, self.customTraceColorWell] spacing:8]],
+        @[[self labelWithString:_(@"Background color:")], [self rowWithViews:@[self.useCustomBackgroundColorButton, self.customBackgroundColorWell] spacing:8]],
         @[NSGridCell.emptyContentView, buttonsRow],
     ]];
     grid.rowSpacing = 10;
@@ -199,7 +200,7 @@ static const CGFloat kPadding = 16;
 
     // Auto is 1 point: show what it comes to on this display
     CGFloat scale = self.view.window.backingScaleFactor > 0 ? self.view.window.backingScaleFactor : NSScreen.mainScreen.backingScaleFactor;
-    self.lineWidthLabel.stringValue = [NSString stringWithFormat:@"Auto (%d px)", (int)lround (scale)];
+    self.lineWidthLabel.stringValue = [NSString stringWithFormat:_(@"Auto (%d px)"), (int)lround (scale)];
 }
 
 - (void)updatePersistenceControls {

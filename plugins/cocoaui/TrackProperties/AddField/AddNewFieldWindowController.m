@@ -25,6 +25,7 @@
 
 
 #import "AddNewFieldWindowController.h"
+#import "Localization.h"
 
 @interface AddNewFieldWindowController ()
 
@@ -46,7 +47,7 @@
                                                 styleMask:styleMask
                                                   backing:NSBackingStoreBuffered
                                                     defer:NO];
-    panel.title = @"New Field";
+    panel.title = _(@"New Field");
     panel.allowsToolTipsWhenApplicationIsInactive = NO;
     panel.autorecalculatesKeyViewLoop = NO;
     panel.hidesOnDeactivate = YES;
@@ -54,7 +55,7 @@
 
     NSView *contentView = panel.contentView;
 
-    NSTextField *fieldNameLabel = [NSTextField labelWithString:@"Field name:"];
+    NSTextField *fieldNameLabel = [NSTextField labelWithString:_(@"Field name:")];
     fieldNameLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [fieldNameLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [fieldNameLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
@@ -67,19 +68,19 @@
     addFieldName.cell.sendsActionOnEndEditing = YES;
     [addFieldName setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSTextField *addFieldAlreadyExists = [NSTextField labelWithString:@"The field already exists."];
+    NSTextField *addFieldAlreadyExists = [NSTextField labelWithString:_(@"The field already exists.")];
     addFieldAlreadyExists.translatesAutoresizingMaskIntoConstraints = NO;
     addFieldAlreadyExists.font = [NSFont systemFontOfSize:11];
     addFieldAlreadyExists.textColor = NSColor.redColor;
     [addFieldAlreadyExists setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [addFieldAlreadyExists setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAddFieldPanelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelAddFieldPanelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
     [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okAddFieldPanelAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okAddFieldPanelAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
     [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];

@@ -25,6 +25,7 @@
 #import "CoverManager.h"
 #import "EditColumnWindowController.h"
 #import "GroupByCustomWindowController.h"
+#import "Localization.h"
 #import "NSImage+Additions.h"
 #import "PlaylistGroup.h"
 #import "PlaylistViewController.h"
@@ -429,10 +430,25 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     [self columnsDidChange];
 }
 
-#define DEFAULT_COLUMNS "[{\"title\":\"Playing\", \"id\":\"1\", \"format\":\"%playstatus%\", \"size\":\"50\"}, {\"title\":\"Artist / Album\", \"format\":\"$if(%album artist%,%album artist%,Unknown Artist)[ - %album%]\", \"size\":\"150\"}, {\"title\":\"Track Nr\", \"format\":\"%track number%\", \"size\":\"50\"}, {\"title\":\"Title / Track Artist\", \"format\":\"%title%[ // %track artist%]\", \"size\":\"150\"}, {\"title\":\"Length\", \"format\":\"%length%\", \"size\":\"50\"}]"
+- (NSString *)columnConfigForKey:(const char *)key
+                  defaultColumns:(NSArray<NSDictionary<NSString *, NSString *> *> *)defaultColumns {
+    NSData *data = [NSJSONSerialization dataWithJSONObject:defaultColumns options:0 error:NULL];
+    NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    return conf_get_nsstr (key, json.UTF8String);
+}
 
 - (NSString *)getColumnConfig {
-    return conf_get_nsstr ("cocoaui.columns", DEFAULT_COLUMNS);
+    return [self columnConfigForKey:"cocoaui.columns" defaultColumns:@[
+        @{@"title": _(@"Playing"), @"id": @"1", @"format": @"%playstatus%", @"size": @"50"},
+        @{
+            @"title": _(@"Artist / Album"),
+            @"format": @"$if(%album artist%,%album artist%,Unknown Artist)[ - %album%]",
+            @"size": @"150",
+        },
+        @{@"title": _(@"Track No"), @"format": @"%track number%", @"size": @"50"},
+        @{@"title": _(@"Title / Track Artist"), @"format": @"%title%[ // %track artist%]", @"size": @"150"},
+        @{@"title": _(@"Duration"), @"format": @"%length%", @"size": @"50"},
+    ]];
 }
 
 - (void)writeColumnConfig:(NSString *)config {
@@ -603,26 +619,26 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     NSMenu *menu = [[NSMenu alloc] initWithTitle:@"ColumnMenu"];
     menu.delegate = self;
     menu.autoenablesItems = NO;
-    [menu insertItemWithTitle:@"Add Column" action:@selector(menuAddColumn:) keyEquivalent:@"" atIndex:0].target = self;
+    [menu insertItemWithTitle:_(@"Add Column") action:@selector(menuAddColumn:) keyEquivalent:@"" atIndex:0].target = self;
     if (col != -1) {
-        [menu insertItemWithTitle:@"Edit Column" action:@selector(menuEditColumn:) keyEquivalent:@"" atIndex:1].target = self;
-        [menu insertItemWithTitle:@"Remove Column" action:@selector(menuRemoveColumn:) keyEquivalent:@"" atIndex:2].target = self;
-        NSMenuItem *item = [menu insertItemWithTitle:@"Pin Groups When Scrolling" action:@selector(menuTogglePinGroups:) keyEquivalent:@"" atIndex:3];
+        [menu insertItemWithTitle:_(@"Edit Column") action:@selector(menuEditColumn:) keyEquivalent:@"" atIndex:1].target = self;
+        [menu insertItemWithTitle:_(@"Remove Column") action:@selector(menuRemoveColumn:) keyEquivalent:@"" atIndex:2].target = self;
+        NSMenuItem *item = [menu insertItemWithTitle:_(@"Pin Groups When Scrolling") action:@selector(menuTogglePinGroups:) keyEquivalent:@"" atIndex:3];
         item.state = self.pinGroups?NSControlStateValueOn:NSControlStateValueOff;
         item.target = self;
 
         [menu insertItem:[NSMenuItem separatorItem] atIndex:4];
 
-        NSMenu *groupBy = [[NSMenu alloc] initWithTitle:@"Group By"];
+        NSMenu *groupBy = [[NSMenu alloc] initWithTitle:_(@"Group By")];
         groupBy.delegate = self;
         groupBy.autoenablesItems = NO;
 
-        [groupBy insertItemWithTitle:@"None" action:@selector(menuGroupByNone:) keyEquivalent:@"" atIndex:0].target = self;
-        [groupBy insertItemWithTitle:@"Artist/Date/Album" action:@selector(menuGroupByArtistDateAlbum:) keyEquivalent:@"" atIndex:1].target = self;
-        [groupBy insertItemWithTitle:@"Artist" action:@selector(menuGroupByArtist:) keyEquivalent:@"" atIndex:2].target = self;
-        [groupBy insertItemWithTitle:@"Custom" action:@selector(menuGroupByCustom:) keyEquivalent:@"" atIndex:3];
+        [groupBy insertItemWithTitle:_(@"None") action:@selector(menuGroupByNone:) keyEquivalent:@"" atIndex:0].target = self;
+        [groupBy insertItemWithTitle:_(@"Artist/Date/Album") action:@selector(menuGroupByArtistDateAlbum:) keyEquivalent:@"" atIndex:1].target = self;
+        [groupBy insertItemWithTitle:_(@"Artist") action:@selector(menuGroupByArtist:) keyEquivalent:@"" atIndex:2].target = self;
+        [groupBy insertItemWithTitle:_(@"Custom") action:@selector(menuGroupByCustom:) keyEquivalent:@"" atIndex:3];
 
-        NSMenuItem *groupByItem = [[NSMenuItem alloc] initWithTitle:@"Group By" action:nil keyEquivalent:@""];
+        NSMenuItem *groupByItem = [[NSMenuItem alloc] initWithTitle:_(@"Group By") action:nil keyEquivalent:@""];
         groupByItem.submenu = groupBy;
         [menu insertItem:groupByItem atIndex:5];
     }

@@ -70,23 +70,23 @@ extern DB_functions_t *deadbeef;
     // --- Tab 1: Player ---
     NSView *playerView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 235)];
 
-    NSButton *shiftJis = [NSButton checkboxWithTitle:@"Recode Japanese SHIFT-JIS" target:self action:@selector(enableShiftJISDetectionAction:)];
+    NSButton *shiftJis = [NSButton checkboxWithTitle:_(@"Enable Japanese SHIFT-JIS detection and recoding") target:self action:@selector(enableShiftJISDetectionAction:)];
     shiftJis.translatesAutoresizingMaskIntoConstraints = NO;
     self.enableShiftJISDetectionButton = shiftJis;
 
-    NSButton *cp1251 = [NSButton checkboxWithTitle:@"Recode Cyrillic CP1251" target:self action:@selector(enableCP1251DetectionAction:)];
+    NSButton *cp1251 = [NSButton checkboxWithTitle:_(@"Enable cyrillic CP1251 detection and recoding") target:self action:@selector(enableCP1251DetectionAction:)];
     cp1251.translatesAutoresizingMaskIntoConstraints = NO;
     self.enableCP1251DetectionButton = cp1251;
 
-    NSButton *cp936 = [NSButton checkboxWithTitle:@"Recode Chinese CP936" target:self action:@selector(enableCP936DetectionAction:)];
+    NSButton *cp936 = [NSButton checkboxWithTitle:_(@"Enable Chinese CP936 detection and recoding") target:self action:@selector(enableCP936DetectionAction:)];
     cp936.translatesAutoresizingMaskIntoConstraints = NO;
     self.enableCP936DetectionButton = cp936;
 
-    NSButton *tpe2 = [NSButton checkboxWithTitle:@"Treat ID3v2 TPE2 frame as album artist instead of band" target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
+    NSButton *tpe2 = [NSButton checkboxWithTitle:_(@"Treat ID3v2 TPE2 frame as album artist instead of band") target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
     tpe2.translatesAutoresizingMaskIntoConstraints = NO;
     self.id3v2TPE2AlbumArtistButton = tpe2;
 
-    NSTextField *playingLabel = [NSTextField labelWithString:@"Titlebar text while playing:"];
+    NSTextField *playingLabel = [NSTextField labelWithString:_(@"Titlebar text while playing:")];
     playingLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [playingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -96,7 +96,7 @@ extern DB_functions_t *deadbeef;
     playingField.action = @selector(titlebarPlayingAction:);
     self.titlebarPlayingTextField = playingField;
 
-    NSTextField *stoppedLabel = [NSTextField labelWithString:@"Titlebar text while stopped:"];
+    NSTextField *stoppedLabel = [NSTextField labelWithString:_(@"Titlebar text while stopped:")];
     stoppedLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [stoppedLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -106,17 +106,17 @@ extern DB_functions_t *deadbeef;
     stoppedField.action = @selector(titlebarStoppedAction:);
     self.titlebarStoppedTextField = stoppedField;
 
-    NSButton *selTime = [NSButton checkboxWithTitle:@"Display selection playback time in status bar" target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
+    NSButton *selTime = [NSButton checkboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
     selTime.translatesAutoresizingMaskIntoConstraints = NO;
     self.displaySelectionTimeInStatusBarButton = selTime;
 
-    NSTextField *coversLabel = [NSTextField labelWithString:@"Show album art in media library:"];
+    NSTextField *coversLabel = [NSTextField labelWithString:_(@"Show album art in media library:")];
     coversLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [coversLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *coversPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     coversPopup.translatesAutoresizingMaskIntoConstraints = NO;
-    [coversPopup addItemsWithTitles:@[@"None", @"Folders", @"Tracks", @"Folders and tracks"]];
+    [coversPopup addItemsWithTitles:@[_(@"None"), _(@"Folders"), _(@"Tracks"), _(@"Folders and tracks")]];
     coversPopup.target = self;
     coversPopup.action = @selector(showMedialibCoversAction:);
     self.showMedialibCoversPopupButton = coversPopup;
@@ -213,7 +213,7 @@ extern DB_functions_t *deadbeef;
     // The GUI plugin selector only makes sense if there's more than one GUI plugin to choose from.
     self.guiPluginNames = [self availableGuiPluginNames];
     if (self.guiPluginNames.count > 1) {
-        NSTextField *guiPluginLabel = [NSTextField labelWithString:@"GUI plugin:"];
+        NSTextField *guiPluginLabel = [NSTextField labelWithString:_(@"GUI plugin:")];
         guiPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
         guiPluginLabel.alignment = NSTextAlignmentRight;
         [guiPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
@@ -223,7 +223,7 @@ extern DB_functions_t *deadbeef;
         [guiPluginPopup addItemsWithTitles:self.guiPluginNames];
         guiPluginPopup.target = self;
         guiPluginPopup.action = @selector(guiPluginAction:);
-        guiPluginPopup.toolTip = @"Takes effect after restarting the player";
+        guiPluginPopup.toolTip = _(@"Takes effect after restarting the player");
         self.guiPluginPopupButton = guiPluginPopup;
 
         [playerView addSubview:guiPluginLabel];
@@ -241,22 +241,22 @@ extern DB_functions_t *deadbeef;
     }
 
     NSTabViewItem *playerTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
-    playerTab.label = @"Player";
+    playerTab.label = _(@"Player");
     playerTab.view = playerView;
     [tabView addTabViewItem:playerTab];
 
     // --- Tab 2: Playlist ---
     NSView *playlistView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 185)];
 
-    NSButton *mmbDelete = [NSButton checkboxWithTitle:@"Close playlist tabs with middle mouse button" target:self action:@selector(mmbDeletePlaylistAction:)];
+    NSButton *mmbDelete = [NSButton checkboxWithTitle:_(@"Close playlist tabs with middle mouse button") target:self action:@selector(mmbDeletePlaylistAction:)];
     mmbDelete.translatesAutoresizingMaskIntoConstraints = NO;
     self.mmbDeletePlaylistButton = mmbDelete;
 
-    NSButton *hideRemove = [NSButton checkboxWithTitle:@"Hide \"Delete from Disk\" context menu item" target:self action:@selector(hideRemoveFromDiskAction:)];
+    NSButton *hideRemove = [NSButton checkboxWithTitle:_(@"Hide \"Delete from Disk\" context menu item") target:self action:@selector(hideRemoveFromDiskAction:)];
     hideRemove.translatesAutoresizingMaskIntoConstraints = NO;
     self.hideRemoveFromDiskButton = hideRemove;
 
-    NSButton *nameFromFolder = [NSButton checkboxWithTitle:@"Automatically name playlists when adding a single folder" target:self action:@selector(namePlaylistFromFolderAction:)];
+    NSButton *nameFromFolder = [NSButton checkboxWithTitle:_(@"Auto-name playlists when adding a single folder") target:self action:@selector(namePlaylistFromFolderAction:)];
     nameFromFolder.translatesAutoresizingMaskIntoConstraints = NO;
     self.namePlaylistFromFolderButton = nameFromFolder;
 
@@ -264,19 +264,24 @@ extern DB_functions_t *deadbeef;
     separator.translatesAutoresizingMaskIntoConstraints = NO;
     separator.boxType = NSBoxSeparator;
 
-    NSTextField *deleteHeader = [NSTextField labelWithString:@"Delete from Disk"];
+    NSTextField *deleteHeader = [NSTextField labelWithString:_(@"Delete from Disk")];
     deleteHeader.translatesAutoresizingMaskIntoConstraints = NO;
     deleteHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
 
-    NSButton *useBin = [NSButton checkboxWithTitle:@"Use Recycle Bin" target:self action:@selector(deleteFromDiskUseBinAction:)];
+#ifdef __APPLE__
+    NSString *useBinTitle = _(@"Use Trash");
+#else
+    NSString *useBinTitle = _(@"Use Recycle Bin");
+#endif
+    NSButton *useBin = [NSButton checkboxWithTitle:useBinTitle target:self action:@selector(deleteFromDiskUseBinAction:)];
     useBin.translatesAutoresizingMaskIntoConstraints = NO;
     self.deleteFromDiskUseBinButton = useBin;
 
-    NSButton *confirmDialog = [NSButton checkboxWithTitle:@"Display confirmation dialog" target:self action:@selector(deleteFromDiskEnableConfirmationDialogAction:)];
+    NSButton *confirmDialog = [NSButton checkboxWithTitle:_(@"Display confirmation dialog") target:self action:@selector(deleteFromDiskEnableConfirmationDialogAction:)];
     confirmDialog.translatesAutoresizingMaskIntoConstraints = NO;
     self.deleteFromDiskEnableConfirmationDialogButton = confirmDialog;
 
-    NSButton *skipDeleted = [NSButton checkboxWithTitle:@"Skip the currently playing track if it's deleted" target:self action:@selector(deleteFromDiskSkipDeletedTracksAction:)];
+    NSButton *skipDeleted = [NSButton checkboxWithTitle:_(@"Skip the currently playing track if it's deleted") target:self action:@selector(deleteFromDiskSkipDeletedTracksAction:)];
     skipDeleted.translatesAutoresizingMaskIntoConstraints = NO;
     self.deleteFromDiskSkipDeletedTracksButton = skipDeleted;
 
@@ -324,7 +329,7 @@ extern DB_functions_t *deadbeef;
     ]];
 
     NSTabViewItem *playlistTab = [[NSTabViewItem alloc] initWithIdentifier:@"2"];
-    playlistTab.label = @"Playlist";
+    playlistTab.label = _(@"Playlist");
     playlistTab.view = playlistView;
     [tabView addTabViewItem:playlistTab];
 
@@ -333,7 +338,7 @@ extern DB_functions_t *deadbeef;
     self.appearancePaneContainerView = appearanceContainer;
 
     NSTabViewItem *appearanceTab = [[NSTabViewItem alloc] initWithIdentifier:@"Appearance"];
-    appearanceTab.label = @"Appearance";
+    appearanceTab.label = _(@"Appearance");
     appearanceTab.view = appearanceContainer;
     [tabView addTabViewItem:appearanceTab];
 

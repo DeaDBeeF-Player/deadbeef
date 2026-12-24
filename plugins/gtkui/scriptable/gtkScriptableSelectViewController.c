@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "support.h"
+#include "../../../shared/scriptable/scriptable_localized.h"
 #include "gtkScriptableSelectViewController.h"
 #include "gtkScriptableListEditWindowController.h"
 
@@ -322,7 +323,7 @@ _reload_data (gtkScriptableSelectViewController_t *self) {
     int index = 0;
     for (scriptableItem_t *item = scriptableItemChildren (self->scriptable); item != NULL;
          item = scriptableItemNext (item), index++) {
-        char *name = scriptableItemFormattedName (item);
+        char *name = scriptableItemLocalizedFormattedName (item);
         gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (self->comboBox), name);
 
         if (selected_text != NULL && !strcmp (selected_text, name)) {

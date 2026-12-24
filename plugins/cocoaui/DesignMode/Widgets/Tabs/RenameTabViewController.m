@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "RenameTabViewController.h"
 
 @interface RenameTabViewController ()
@@ -26,7 +27,7 @@
     nameTextField.cell.sendsActionOnEndEditing = YES;
     [nameTextField setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneAction:)];
+    NSButton *doneButton = [NSButton buttonWithTitle:_(@"Done") target:self action:@selector(doneAction:)];
     doneButton.translatesAutoresizingMaskIntoConstraints = NO;
     doneButton.keyEquivalent = @"\r";
     [doneButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];

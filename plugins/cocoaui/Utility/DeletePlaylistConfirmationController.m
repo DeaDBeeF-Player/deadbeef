@@ -7,16 +7,17 @@
 //
 
 #import "DeletePlaylistConfirmationController.h"
+#import "Localization.h"
 
 @implementation DeletePlaylistConfirmationController
 
 - (void)run {
     NSAlert *alert = [NSAlert new];
 
-    alert.messageText = @"Removing playlist";
-    alert.informativeText = [NSString stringWithFormat:@"Do you really want to remove the playlist '%@'?", self.title];
-    [alert addButtonWithTitle:@"No"];
-    [alert addButtonWithTitle:@"Yes"];
+    alert.messageText = _(@"Removing Playlist");
+    alert.informativeText = [NSString stringWithFormat:_(@"Do you really want to remove the playlist '%@'?"), self.title];
+    [alert addButtonWithTitle:_(@"No")];
+    [alert addButtonWithTitle:_(@"Yes")];
 #if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 101600
     if (@available(macOS 10.16, *)) {
         alert.buttons[1].hasDestructiveAction = YES;

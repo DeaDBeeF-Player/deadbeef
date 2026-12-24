@@ -7,6 +7,7 @@
 //
 
 #import "DspPreferencesViewController.h"
+#import "Localization.h"
 #import "ScriptableErrorViewer.h"
 #import "ScriptableTableDataSource.h"
 #import "ScriptableSelectViewController.h"
@@ -47,7 +48,7 @@ extern DB_functions_t *deadbeef;
     nodeEditorContainer.translatesAutoresizingMaskIntoConstraints = NO;
     self.dspNodeEditorContainer = nodeEditorContainer;
 
-    NSTextField *presetLabel = [NSTextField labelWithString:@"DSP Preset:"];
+    NSTextField *presetLabel = [NSTextField labelWithString:_(@"DSP preset:")];
     presetLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [presetLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -80,12 +81,12 @@ extern DB_functions_t *deadbeef;
                                                 styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskUtilityWindow
                                                   backing:NSBackingStoreBuffered
                                                     defer:YES];
-    panel.title = @"Window";
+    panel.title = _(@"New Preset");
     panel.releasedWhenClosed = NO;
     panel.hidesOnDeactivate = YES;
     NSView *panelContent = panel.contentView;
 
-    NSTextField *newPresetLabel = [NSTextField labelWithString:@"New preset"];
+    NSTextField *newPresetLabel = [NSTextField labelWithString:_(@"Name:")];
     newPresetLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [newPresetLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -93,11 +94,11 @@ extern DB_functions_t *deadbeef;
     nameField.translatesAutoresizingMaskIntoConstraints = NO;
     self.dspPresetNameTextField = nameField;
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(presetNameCancel:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(presetNameCancel:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(presetNameOK:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(presetNameOK:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
 
@@ -177,7 +178,7 @@ extern DB_functions_t *deadbeef;
 
 - (void)scriptableNodeEditorCustomButtonsInitializer:(ScriptableNodeEditorViewController *)controller initButtonsInSegmentedControl:(NSSegmentedControl *)segmentedControl {
     segmentedControl.segmentCount = 1;
-    [segmentedControl setLabel:@"Save as preset" forSegment:0];
+    [segmentedControl setLabel:_(@"Save as Preset") forSegment:0];
     segmentedControl.target = self;
     segmentedControl.action = @selector(segmentedControlAction:);
 }

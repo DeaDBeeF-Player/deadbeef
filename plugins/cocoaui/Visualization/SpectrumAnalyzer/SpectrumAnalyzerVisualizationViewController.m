@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <deadbeef/deadbeef.h>
+#import "Localization.h"
 #import "SoftwareView.h"
 #import "SpectrumAnalyzerPreferencesWindowController.h"
 #import "SpectrumAnalyzerPreferencesViewController.h"
@@ -222,29 +223,29 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     NSMenu *menu = [NSMenu new];
-    NSMenuItem *modeMenuItem = [menu addItemWithTitle:@"Mode" action:nil keyEquivalent:@""];
-    NSMenuItem *gapSizeMenuItem = [menu addItemWithTitle:@"Gap Size" action:nil keyEquivalent:@""];
+    NSMenuItem *modeMenuItem = [menu addItemWithTitle:_(@"Mode") action:nil keyEquivalent:@""];
+    NSMenuItem *gapSizeMenuItem = [menu addItemWithTitle:_(@"Gap Size") action:nil keyEquivalent:@""];
 
     modeMenuItem.submenu = [NSMenu new];
     gapSizeMenuItem.submenu = [NSMenu new];
 
-    [modeMenuItem.submenu addItemWithTitle:@"Discrete Frequencies" action:@selector(setDiscreteFrequenciesMode:) keyEquivalent:@""];
-    [modeMenuItem.submenu addItemWithTitle:@"1/12 Octave Bands" action:@selector(set12BarsPerOctaveMode:) keyEquivalent:@""];
-    [modeMenuItem.submenu addItemWithTitle:@"1/24 Octave Bands" action:@selector(set24BarsPerOctaveMode:) keyEquivalent:@""];
+    [modeMenuItem.submenu addItemWithTitle:_(@"Discrete Frequencies") action:@selector(setDiscreteFrequenciesMode:) keyEquivalent:@""];
+    [modeMenuItem.submenu addItemWithTitle:_(@"1/12 Octave Bands") action:@selector(set12BarsPerOctaveMode:) keyEquivalent:@""];
+    [modeMenuItem.submenu addItemWithTitle:_(@"1/24 Octave Bands") action:@selector(set24BarsPerOctaveMode:) keyEquivalent:@""];
 
-    [gapSizeMenuItem.submenu addItemWithTitle:@"None" action:@selector(setNoGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/2 Bar" action:@selector(setHalfGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/3 Bar" action:@selector(setThirdGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/4 Bar" action:@selector(setFourthGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/5 Bar" action:@selector(setFifthGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/6 Bar" action:@selector(setSixthGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/7 Bar" action:@selector(setSeventhGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/8 Bar" action:@selector(setEighthGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/9 Bar" action:@selector(setNinthGap:) keyEquivalent:@""];
-    [gapSizeMenuItem.submenu addItemWithTitle:@"1/10 Bar" action:@selector(setTenthGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"None") action:@selector(setNoGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/2 Bar") action:@selector(setHalfGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/3 Bar") action:@selector(setThirdGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/4 Bar") action:@selector(setFourthGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/5 Bar") action:@selector(setFifthGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/6 Bar") action:@selector(setSixthGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/7 Bar") action:@selector(setSeventhGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/8 Bar") action:@selector(setEighthGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/9 Bar") action:@selector(setNinthGap:) keyEquivalent:@""];
+    [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/10 Bar") action:@selector(setTenthGap:) keyEquivalent:@""];
 
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"Preferences" action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

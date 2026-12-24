@@ -7,6 +7,7 @@
 //
 
 #import "BrowseButton.h"
+#import "Localization.h"
 
 @implementation BrowseButton
 
@@ -31,7 +32,7 @@
     panel.canChooseFiles = !self.isDir;
     panel.allowsMultipleSelection = NO;
     panel.canCreateDirectories = YES;
-    panel.message = @"Select a tileset bitmap file";
+    panel.message = self.isDir ? _(@"Select Folder…") : _(@"Open File…");
     panel.directoryURL = [NSURL fileURLWithPath:self.initialPath];
 
     // Display the panel attached to the document's window.

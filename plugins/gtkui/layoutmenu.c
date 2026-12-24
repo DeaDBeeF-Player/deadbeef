@@ -259,21 +259,21 @@ _rebuild_layouts_menu (GtkWidget *menu) {
     g_free (user_dir);
 
     if (_builtin_layouts == NULL && user_layouts == NULL) {
-        _add_menu_item (menu, _("No layouts found"), NULL, NULL);
+        _add_menu_item (menu, _("No Layouts Found"), NULL, NULL);
     }
     if (_builtin_layouts != NULL) {
-        _add_layouts (menu, _("Built-in layouts:"), _builtin_layouts);
+        _add_layouts (menu, _("Built-in Layouts:"), _builtin_layouts);
     }
     if (_builtin_layouts != NULL && user_layouts != NULL) {
         _add_separator (menu);
     }
     if (user_layouts != NULL) {
-        _add_layouts (menu, _("User layouts:"), user_layouts);
+        _add_layouts (menu, _("User Layouts:"), user_layouts);
     }
 
     _add_separator (menu);
-    _add_menu_item (menu, _("Load from File..."), G_CALLBACK (_on_load_from_file_activate), NULL);
-    _add_menu_item (menu, _("Save to File..."), G_CALLBACK (_on_save_to_file_activate), NULL);
+    _add_menu_item (menu, _("Load from File…"), G_CALLBACK (_on_load_from_file_activate), NULL);
+    _add_menu_item (menu, _("Save to File…"), G_CALLBACK (_on_save_to_file_activate), NULL);
     _add_menu_item (menu, _("Browse User Layouts in File Manager"), G_CALLBACK (_on_browse_user_layouts_activate), NULL);
 
     layoutmanager_entries_free (user_layouts);

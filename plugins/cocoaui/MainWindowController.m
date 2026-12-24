@@ -106,15 +106,15 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     NSMenu *volumeScaleMenu = [[NSMenu alloc] initWithTitle:@""];
     volumeScaleMenu.delegate = self;
 
-    NSMenuItem *dbItem = [[NSMenuItem alloc] initWithTitle:@"dB Scale" action:@selector(selectDbScaleAction:) keyEquivalent:@""];
+    NSMenuItem *dbItem = [[NSMenuItem alloc] initWithTitle:_(@"dB Scale") action:@selector(selectDbScaleAction:) keyEquivalent:@""];
     dbItem.target = self;
     [volumeScaleMenu addItem:dbItem];
 
-    NSMenuItem *linearItem = [[NSMenuItem alloc] initWithTitle:@"Linear Scale" action:@selector(selectLinearScaleAction:) keyEquivalent:@""];
+    NSMenuItem *linearItem = [[NSMenuItem alloc] initWithTitle:_(@"Linear Scale") action:@selector(selectLinearScaleAction:) keyEquivalent:@""];
     linearItem.target = self;
     [volumeScaleMenu addItem:linearItem];
 
-    NSMenuItem *cubicItem = [[NSMenuItem alloc] initWithTitle:@"Cubic Scale" action:@selector(selectCubicScaleAction:) keyEquivalent:@""];
+    NSMenuItem *cubicItem = [[NSMenuItem alloc] initWithTitle:_(@"Cubic Scale") action:@selector(selectCubicScaleAction:) keyEquivalent:@""];
     cubicItem.target = self;
     [volumeScaleMenu addItem:cubicItem];
 
@@ -690,16 +690,20 @@ static char sb_text[512];
     deadbeef->conf_get_str ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_STOPPED_VALUE, script, sizeof (script));
     _titlebar_stopped_script = deadbeef->tf_compile (script);
 
-    deadbeef->conf_get_str ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_SUBTITLE_STOPPED_VALUE, script, sizeof (script));
+    deadbeef->conf_get_str ("cocoaui.titlebar_stopped", _("Stopped"), script, sizeof (script));
     _titlebar_stopped_subtitle_script = deadbeef->tf_compile (script);
 
+    // The same texts in the scripts as in gtkui
     if (deadbeef->conf_get_int ("cocoaui.statusbar_seltime", 0)) {
-        _statusbar_playing_script = deadbeef->tf_compile ("$if2($strcmp(%ispaused%,),Paused | )$if2($upper(%codec%),-) |[ %playback_bitrate% kbps |][ %samplerate%Hz |][ %:BPS% bit |][ %channels% |] %playback_time% / %length% | %selection_playback_time% selection playtime");
-        _statusbar_stopped_script = deadbeef->tf_compile ("Stopped | %selection_playback_time% selection playtime");
+        snprintf (script, sizeof (script), "$if2($strcmp(%%ispaused%%,),%s | )$if2($upper(%%codec%%),-) |[ %%playback_bitrate%% kbps |][ %%samplerate%%Hz |][ %%:BPS%% %s |][ %%channels%% |] %%playback_time%% / %%length%% | %%selection_playback_time%% %s", _("Paused"), _("bit"), _("selection playtime"));
+        _statusbar_playing_script = deadbeef->tf_compile (script);
+        snprintf (script, sizeof (script), "%s | %%selection_playback_time%% %s", _("Stopped"), _("selection playtime"));
+        _statusbar_stopped_script = deadbeef->tf_compile (script);
     }
     else {
-        _statusbar_playing_script = deadbeef->tf_compile ("$if2($strcmp(%ispaused%,),Paused | )$if2($upper(%codec%),-) |[ %playback_bitrate% kbps |][ %samplerate%Hz |][ %:BPS% bit |][ %channels% |] %playback_time% / %length%");
-        _statusbar_stopped_script = deadbeef->tf_compile ("Stopped");
+        snprintf (script, sizeof (script), "$if2($strcmp(%%ispaused%%,),%s | )$if2($upper(%%codec%%),-) |[ %%playback_bitrate%% kbps |][ %%samplerate%%Hz |][ %%:BPS%% %s |][ %%channels%% |] %%playback_time%% / %%length%%", _("Paused"), _("bit"));
+        _statusbar_playing_script = deadbeef->tf_compile (script);
+        _statusbar_stopped_script = deadbeef->tf_compile (_("Stopped"));
     }
 }
 

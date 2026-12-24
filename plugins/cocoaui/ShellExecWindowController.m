@@ -24,6 +24,7 @@
 #include <deadbeef/deadbeef.h>
 #include <stdlib.h>
 #include "../shellexec/shellexec.h"
+#import "Localization.h"
 #import "ShellExecWindowController.h"
 
 extern DB_functions_t *deadbeef;
@@ -78,7 +79,7 @@ shellexec_plugin (void) {
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Custom Shell Commands";
+    window.title = _(@"Custom Shell Commands");
     window.releasedWhenClosed = NO;
     window.minSize = NSMakeSize (320, 240);
 
@@ -86,7 +87,7 @@ shellexec_plugin (void) {
 
     NSTableView *tableView = [NSTableView new];
     NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:@"Title"];
-    column.title = @"Title";
+    column.title = _(@"Title");
     column.resizingMask = NSTableColumnAutoresizingMask;
     [tableView addTableColumn:column];
     tableView.dataSource = self;
@@ -101,10 +102,10 @@ shellexec_plugin (void) {
     scrollView.borderType = NSBezelBorder;
     scrollView.documentView = tableView;
 
-    NSButton *addButton = [NSButton buttonWithTitle:@"Add" target:self action:@selector(addAction:)];
-    NSButton *removeButton = [NSButton buttonWithTitle:@"Remove" target:self action:@selector(removeAction:)];
-    NSButton *editButton = [NSButton buttonWithTitle:@"Edit" target:self action:@selector(editAction:)];
-    NSButton *closeButton = [NSButton buttonWithTitle:@"Close" target:self action:@selector(closeAction:)];
+    NSButton *addButton = [NSButton buttonWithTitle:_(@"Add") target:self action:@selector(addAction:)];
+    NSButton *removeButton = [NSButton buttonWithTitle:_(@"Remove") target:self action:@selector(removeAction:)];
+    NSButton *editButton = [NSButton buttonWithTitle:_(@"Edit") target:self action:@selector(editAction:)];
+    NSButton *closeButton = [NSButton buttonWithTitle:_(@"Close") target:self action:@selector(closeAction:)];
     closeButton.keyEquivalent = @"\033";
     for (NSButton *button in @[ addButton, removeButton, editButton, closeButton ]) {
         button.translatesAutoresizingMaskIntoConstraints = NO;
@@ -226,9 +227,9 @@ shellexec_plugin (void) {
     }
 
     [self beginEditingAction:NULL];
-    self.editSheet.title = @"Add Command";
+    self.editSheet.title = _(@"Add Command");
     self.nameField.stringValue = name;
-    self.titleField.stringValue = @"New Command";
+    self.titleField.stringValue = _(@"New Command");
     self.commandField.stringValue = @"";
     self.singleCheck.state = NSControlStateValueOn;
     self.multipleCheck.state = NSControlStateValueOff;
@@ -245,10 +246,10 @@ shellexec_plugin (void) {
 
     NSAlert *alert = [NSAlert new];
     alert.alertStyle = NSAlertStyleWarning;
-    alert.messageText = @"Delete";
-    alert.informativeText = @"This action will delete the selected shell command. Are you sure?";
-    [alert addButtonWithTitle:@"Yes"];
-    [alert addButtonWithTitle:@"No"];
+    alert.messageText = _(@"Delete");
+    alert.informativeText = _(@"This action will delete the selected shell command. Are you sure?");
+    [alert addButtonWithTitle:_(@"Yes")];
+    [alert addButtonWithTitle:_(@"No")];
     [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
         if (response != NSAlertFirstButtonReturn) {
             return;
@@ -307,40 +308,42 @@ shellexec_plugin (void) {
     sheet.releasedWhenClosed = NO;
     NSView *view = sheet.contentView;
 
-    NSTextField *nameLabel = [self addLabel:@"ID:" toView:view];
-    self.nameField = [self addFieldWithTooltip:@"Command ID, normally it should be something short, for example "
-                                               @"\"youtube_open\". It must be unique."
+    NSTextField *nameLabel = [self addLabel:_(@"ID:") toView:view];
+    self.nameField = [self addFieldWithTooltip:_(@"Command ID, normally it should be something short, for example "
+                                                 @"\"youtube_open\". It must be unique.")
                                         toView:view];
-    NSTextField *titleLabel = [self addLabel:@"Title:" toView:view];
-    self.titleField = [self addFieldWithTooltip:@"Free-form name, for example \"My Shell Command\"" toView:view];
-    NSTextField *commandLabel = [self addLabel:@"Command:" toView:view];
-    self.commandField = [self addFieldWithTooltip:@"Arbitrary shell command. Will be executed in the shell context "
-                                                  @"which the main application was started from. Title formatting "
-                                                  @"can be used. Example: xdg-open %D"
+    NSTextField *titleLabel = [self addLabel:_(@"Title:") toView:view];
+    self.titleField = [self addFieldWithTooltip:_(@"Free-form name, for example \"My Shell Command\"") toView:view];
+    NSTextField *commandLabel = [self addLabel:_(@"Command:") toView:view];
+    self.commandField = [self addFieldWithTooltip:_(@"Arbitrary shell command. Will be executed in the shell context "
+                                                    @"which the main application was started from. Title formatting "
+                                                    @"can be used. Example: xdg-open %D")
                                            toView:view];
 
-    self.singleCheck = [self addCheckWithTitle:@"Single Tracks" tooltip:@"Works on single track." toView:view];
-    self.multipleCheck = [self addCheckWithTitle:@"Multiple Tracks" tooltip:@"Works on multiple tracks." toView:view];
-    self.localCheck = [self addCheckWithTitle:@"Local" tooltip:@"Works on local files." toView:view];
-    self.remoteCheck = [self addCheckWithTitle:@"Remote"
-                                       tooltip:@"Works on remote files (e.g. http:// streams)"
+    self.singleCheck = [self addCheckWithTitle:_(@"Single Tracks") tooltip:_(@"Works on single track.") toView:view];
+    self.multipleCheck = [self addCheckWithTitle:_(@"Multiple Tracks")
+                                         tooltip:_(@"Works on multiple tracks.")
+                                          toView:view];
+    self.localCheck = [self addCheckWithTitle:_(@"Local") tooltip:_(@"Works on local files.") toView:view];
+    self.remoteCheck = [self addCheckWithTitle:_(@"Remote")
+                                       tooltip:_(@"Works on remote files (e.g. http:// streams)")
                                         toView:view];
-    self.commonCheck = [self addCheckWithTitle:@"Generic (Main Menu)"
-                                       tooltip:@"Item should appear in the main menu"
+    self.commonCheck = [self addCheckWithTitle:_(@"Generic (Main Menu)")
+                                       tooltip:_(@"Item should appear in the main menu")
                                         toView:view];
 
     NSTextField *hint = [NSTextField wrappingLabelWithString:
-        @"If you want to add the command to main menu, make sure that title contains the menu path like this: "
-        @"\"File/My Command\", where File is the menu name in the English version."];
+        _(@"If you want to add the command to main menu, make sure that title contains the menu path like this: "
+          @"\"File/My Command\", where File is the menu name in the English version.")];
     hint.translatesAutoresizingMaskIntoConstraints = NO;
     hint.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     hint.textColor = NSColor.secondaryLabelColor;
     [view addSubview:hint];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(editCancelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(editCancelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(editOKAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(editOKAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
     [view addSubview:cancelButton];
@@ -403,7 +406,7 @@ shellexec_plugin (void) {
     }
 
     [self beginEditingAction:action];
-    self.editSheet.title = @"Edit Command";
+    self.editSheet.title = _(@"Edit Command");
     self.nameField.stringValue = action->parent.name ? @(action->parent.name) : @"";
     self.titleField.stringValue = action->parent.title ? @(action->parent.title) : @"";
     self.commandField.stringValue = action->shcommand ? @(action->shcommand) : @"";
@@ -436,19 +439,20 @@ trimmed (NSString *string) {
     NSString *command = trimmed (self.commandField.stringValue);
 
     if (name.length == 0 || [self nameExists:name skipping:self.editedAction]) {
-        [problems addObject:@"ID must be non-empty and unique."];
+        [problems addObject:_(@"ID must be non-empty and unique.\n")];
     }
     if (title.length == 0) {
-        [problems addObject:@"Title must be non-empty."];
+        [problems addObject:_(@"Title must be non-empty.\n")];
     }
     if (command.length == 0) {
-        [problems addObject:@"Shell Command must be non-empty."];
+        [problems addObject:_(@"Shell Command must be non-empty.\n")];
     }
     if (problems.count != 0) {
         NSAlert *alert = [NSAlert new];
         alert.alertStyle = NSAlertStyleWarning;
-        alert.messageText = @"Invalid Values";
-        alert.informativeText = [problems componentsJoinedByString:@"\n"];
+        alert.messageText = _(@"Invalid Values");
+        // The texts are the ones of gtkui, and end with a line break
+        alert.informativeText = trimmed ([problems componentsJoinedByString:@""]);
         [alert beginSheetModalForWindow:self.editSheet completionHandler:nil];
         return;
     }

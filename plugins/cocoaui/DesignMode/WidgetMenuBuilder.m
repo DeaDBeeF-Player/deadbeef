@@ -7,6 +7,7 @@
 //
 
 #import "DesignModeDeps.h"
+#import "Localization.h"
 #import "WidgetMenuBuilder.h"
 
 static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
@@ -84,10 +85,10 @@ static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
     // placeholder: always replace, unless root
     NSMenuItem *itemCreate;
     if (!isPlaceholder) {
-        itemCreate = [[NSMenuItem alloc] initWithTitle:@"Replace with…" action:nil keyEquivalent:@""];
+        itemCreate = [[NSMenuItem alloc] initWithTitle:_(@"Replace With…") action:nil keyEquivalent:@""];
     }
     else {
-        itemCreate = [[NSMenuItem alloc] initWithTitle:@"Insert…" action:nil keyEquivalent:@""];
+        itemCreate = [[NSMenuItem alloc] initWithTitle:_(@"Insert…") action:nil keyEquivalent:@""];
     }
     [menu addItem:itemCreate];
 
@@ -117,25 +118,25 @@ static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
 
     [menu addItem: NSMenuItem.separatorItem];
 
-    NSMenuItem *itemDelete = [[NSMenuItem alloc] initWithTitle:@"Delete" action:@selector(deleteWidget:) keyEquivalent:@""];
+    NSMenuItem *itemDelete = [[NSMenuItem alloc] initWithTitle:_(@"Delete") action:@selector(deleteWidget:) keyEquivalent:@""];
     itemDelete.representedObject = sharedMenuItemData;
     itemDelete.enabled = !isPlaceholder;
     itemDelete.target = self;
     [menu addItem: itemDelete];
 
-    NSMenuItem *itemCut = [[NSMenuItem alloc] initWithTitle:@"Cut" action:@selector(cutWidget:) keyEquivalent:@""];
+    NSMenuItem *itemCut = [[NSMenuItem alloc] initWithTitle:_(@"Cut") action:@selector(cutWidget:) keyEquivalent:@""];
     itemCut.representedObject = sharedMenuItemData;
     itemCut.enabled = !isPlaceholder;
     itemCut.target = self;
     [menu addItem: itemCut];
 
-    NSMenuItem *itemCopy = [[NSMenuItem alloc] initWithTitle:@"Copy" action:@selector(copyWidget:) keyEquivalent:@""];
+    NSMenuItem *itemCopy = [[NSMenuItem alloc] initWithTitle:_(@"Copy") action:@selector(copyWidget:) keyEquivalent:@""];
     itemCopy.representedObject = sharedMenuItemData;
     itemCopy.enabled = !isPlaceholder;
     itemCopy.target = self;
     [menu addItem: itemCopy];
 
-    NSMenuItem *itemPaste = [[NSMenuItem alloc] initWithTitle:@"Paste" action:@selector(pasteWidget:) keyEquivalent:@""];
+    NSMenuItem *itemPaste = [[NSMenuItem alloc] initWithTitle:_(@"Paste") action:@selector(pasteWidget:) keyEquivalent:@""];
     itemPaste.representedObject = sharedMenuItemData;
     itemPaste.target = self;
 
@@ -152,7 +153,7 @@ static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
         if (parentWidget != nil && parentWidget != self.deps.state.rootWidget) {
             [menu addItem: NSMenuItem.separatorItem];
 
-            NSMenuItem *itemParent = [[NSMenuItem alloc] initWithTitle:@"Parent…" action:nil keyEquivalent:@""];
+            NSMenuItem *itemParent = [[NSMenuItem alloc] initWithTitle:_(@"Parent") action:nil keyEquivalent:@""];
             NSMenu *menuParent = [self menuForWidget:parentWidget includeParentMenu:NO];
             itemParent.submenu = menuParent;
 
@@ -194,7 +195,7 @@ static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
 - (void)createWidget:(NSMenuItem *)sender {
     MenuItemData *data = sender.representedObject;
     id<WidgetProtocol> widget = [self.deps.factory createWidgetWithType:data.createType];
-    [self replaceWidget:data.targetWidget withNewWidget:widget actionName:@"Replace Widget"];
+    [self replaceWidget:data.targetWidget withNewWidget:widget actionName:_(@"Replace Widget")];
 }
 
 - (void)deleteWidget:(NSMenuItem *)sender {
@@ -203,7 +204,7 @@ static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
 
     if (data.targetWidget != nil && parentWidget != nil) {
         [parentWidget removeChild:data.targetWidget];
-        [self.deps.state layoutDidChangeWithActionName:@"Delete Widget"];
+        [self.deps.state layoutDidChangeWithActionName:_(@"Delete Widget")];
     }
 }
 
@@ -240,7 +241,7 @@ static NSPasteboardType const ddbWidgetUTIType = @"org.deadbeef.widget";
         }
 
         MenuItemData *menuItemdata = sender.representedObject;
-        [self replaceWidget:menuItemdata.targetWidget withNewWidget:widget actionName:@"Paste Widget"];
+        [self replaceWidget:menuItemdata.targetWidget withNewWidget:widget actionName:_(@"Paste Widget")];
     }
 }
 

@@ -6,8 +6,16 @@ The Dutch translation of the terms in [en.md](en.md). The sections and the terms
 ## Style rules
 
 - Address the user informally, with "je" (e.g. "Weet je zeker dat je wilt afsluiten?"), as the existing translation does.
-- Use sentence case, like the English source. Keep mnemonic underscores (`_Bestand`) and format specifiers (`%s`, `%d`) as in the source.
-- Keep the same trailing punctuation as the source: `...` stays `...` (three dots, not `…`), a trailing colon stays a colon.
+- Use sentence case, also where the English source has title case ("Stop After Current Track" - "Stoppen na huidig nummer").
+  Keep mnemonic underscores (`_Bestand`) and format specifiers (`%s`, `%d`) as in the source.
+- Take the ending from the source: the ellipsis is the character `…` there, not three dots, and so it is in the translation;
+  a trailing colon stays a colon.
+- Quotation marks are ‘ ’.
+- Standard macOS menu items (Services, Hide Others, Show Toolbar, Substitutions, Zoom, ...) take the wording of macOS, which
+  uses the imperative: "Voorzieningen", "Verberg andere", "Toon knoppenbalk", "Vervanging", "Vergroot/verklein". An exception is
+  "Quit DeaDBeeF" - "Sluit DeaDBeeF af": "Stop DeaDBeeF" would read as stopping the playback.
+- "Relocate" (change the paths of the tracks of a playlist) is "Paden vervangen"; "Bronpad", "Doelpad".
+- Vectorscope: "Persistence" - "Nalichten", "Graticule" - "Raster", "Trace color" - "Lijnkleur".
 - Buttons and menu items use the infinitive: "Toevoegen", "Opslaan", "Openen".
 - Status states use the participle: "Gepauzeerd", "Gestopt".
 - Error messages "Failed to ..." are translated as "Kan ... niet ..." (e.g. "Kan indeling niet laden").
@@ -207,7 +215,7 @@ The Dutch translation of the terms in [en.md](en.md). The sections and the terms
 | box | box | "HBox", "VBox" are not translated |
 | log | logboek | |
 | drag and drop | slepen en neerzetten | |
-| toolbar | werkbalk | |
+| toolbar | knoppenbalk | as in macOS: "Toon knoppenbalk" |
 
 ## Conversion and processing
 
@@ -234,9 +242,9 @@ The Dutch translation of the terms in [en.md](en.md). The sections and the terms
 | invalid value | ongeldige waarde | |
 | nothing is selected | er is niets geselecteerd | |
 | do you really want to ...? | weet je zeker dat je ... wilt? | |
-| loading... | bezig met laden... | |
-| saving... | bezig met opslaan... | |
-| scanning... | bezig met scannen... | |
+| loading... | bezig met laden… | |
+| saving... | bezig met opslaan… | |
+| scanning... | bezig met scannen… | |
 | none | geen | |
 | all | alle | "Alle bestanden" |
 | single | enkel | "Single Value" - "Eén waarde" |

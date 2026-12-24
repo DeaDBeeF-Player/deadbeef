@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "SplitterWidget.h"
 #import "WidgetFactory.h"
 #import "PlaceholderWidget.h"
@@ -308,23 +309,23 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 }
 
 - (NSArray<NSMenuItem *> *)menuItems {
-    NSMenuItem *holdFirst = [[NSMenuItem alloc] initWithTitle:@"Hold First" action:@selector(holdFirstAction:) keyEquivalent:@""];
+    NSMenuItem *holdFirst = [[NSMenuItem alloc] initWithTitle:_(@"Hold First") action:@selector(holdFirstAction:) keyEquivalent:@""];
     holdFirst.state = self.holdingMode == HoldingModeFirst ? NSControlStateValueOn : NSControlStateValueOff;
     holdFirst.target = self;
 
-    NSMenuItem *holdSecond = [[NSMenuItem alloc] initWithTitle:@"Hold Second" action:@selector(holdSecondAction:) keyEquivalent:@""];
+    NSMenuItem *holdSecond = [[NSMenuItem alloc] initWithTitle:_(@"Hold Second") action:@selector(holdSecondAction:) keyEquivalent:@""];
     holdSecond.state = self.holdingMode == HoldingModeSecond ? NSControlStateValueOn : NSControlStateValueOff;
     holdSecond.target = self;
 
-    NSMenuItem *holdProportional = [[NSMenuItem alloc] initWithTitle:@"Proportional" action:@selector(holdProportionalAction:) keyEquivalent:@""];
+    NSMenuItem *holdProportional = [[NSMenuItem alloc] initWithTitle:_(@"Proportional Sizing") action:@selector(holdProportionalAction:) keyEquivalent:@""];
     holdProportional.state = self.holdingMode == HoldingModeProportional ? NSControlStateValueOn : NSControlStateValueOff;
     holdProportional.target = self;
 
-    NSMenuItem *lockItem = [[NSMenuItem alloc] initWithTitle:@"Lock Splitter Position" action:@selector(lockAction:) keyEquivalent:@""];
+    NSMenuItem *lockItem = [[NSMenuItem alloc] initWithTitle:_(@"Lock Splitter Position") action:@selector(lockAction:) keyEquivalent:@""];
     lockItem.state = self.isLocked ? NSControlStateValueOn : NSControlStateValueOff;
     lockItem.target = self;
 
-    NSMenuItem *dividerSize = [[NSMenuItem alloc] initWithTitle:@"Thick Divider" action:@selector(thickDividerToggleAction:) keyEquivalent:@""];
+    NSMenuItem *dividerSize = [[NSMenuItem alloc] initWithTitle:_(@"Thick Splitter") action:@selector(thickDividerToggleAction:) keyEquivalent:@""];
     dividerSize.target = self;
     BOOL isThick = (self.splitView.dividerStyle == NSSplitViewDividerStyleThick);
     dividerSize.state = isThick ? NSControlStateValueOn : NSControlStateValueOff;
@@ -343,7 +344,7 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
     self.holdingMode = holdingMode;
     // The mode defines the unit of the position (a fraction of the size, or points), so convert it before it's saved
     [self updateNormalizedDividerPosition];
-    [self.deps.state layoutDidChangeWithActionName:@"Change Splitter Mode"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Change Splitter Mode")];
 }
 
 - (void)holdFirstAction:(NSMenuItem *)sender {
@@ -360,13 +361,13 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
 
 - (void)lockAction:(NSMenuItem *)sender {
     self.isLocked = !self.isLocked;
-    [self.deps.state layoutDidChangeWithActionName:@"Lock Splitter"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Lock Splitter")];
 }
 
 - (void)thickDividerToggleAction:(NSMenuItem *)sender {
     BOOL isThick = (self.splitView.dividerStyle != NSSplitViewDividerStyleThick);
     self.splitView.dividerStyle = isThick ? NSSplitViewDividerStyleThick : NSSplitViewDividerStyleThin;
-    [self.deps.state layoutDidChangeWithActionName:@"Change Divider Size"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Change Splitter Size")];
 }
 
 #pragma mark - NSSplitViewDelegate
@@ -395,7 +396,7 @@ typedef NS_ENUM(NSInteger,HoldingMode) {
     if (notification.userInfo[@"NSSplitViewDividerIndex"] == nil) {
         return;
     }
-    [self.deps.state layoutDidChangeWithActionName:@"Move Splitter"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Move Splitter")];
 }
 
 - (CGFloat)splitView:(NSSplitView *)splitView constrainSplitPosition:(CGFloat)proposedPosition ofSubviewAt:(NSInteger)dividerIndex {

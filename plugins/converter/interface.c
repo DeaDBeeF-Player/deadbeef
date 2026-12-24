@@ -229,11 +229,11 @@ create_converterdlg (void)
   gtk_widget_show (output_format);
   gtk_box_pack_start (GTK_BOX (hbox89), output_format, TRUE, TRUE, 0);
   gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("Keep source format"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("8 bit signed int"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("16 bit signed int"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("24 bit signed int"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("32 bit signed int"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("32 bit float"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("8-bit signed int"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("16-bit signed int"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("24-bit signed int"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("32-bit signed int"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (output_format), _("32-bit float"));
 
   hbox99 = gtk_hbox_new (FALSE, 8);
   gtk_widget_show (hbox99);

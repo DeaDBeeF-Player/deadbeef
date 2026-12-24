@@ -87,7 +87,7 @@ prefwin_init_playback_tab (GtkWidget *_prefwin) {
     {
         size_t size = 1000;
         char *playlist_name = calloc(size, 1);
-        deadbeef->conf_get_str ("cli_add_playlist_name", "Default", playlist_name, (int)size);
+        deadbeef->conf_get_str ("cli_add_playlist_name", _ ("Default"), playlist_name, (int)size);
         gtk_entry_set_text (GTK_ENTRY (lookup_widget (w, "cli_playlist_name")), playlist_name);
         free (playlist_name);
     }

@@ -24,6 +24,7 @@ SOURCES = [
     'plugins/**/*.glade',
     'plugins/**/*.m',
     'shared/**/*.c',
+    'shared/scriptable/*.h',
     'src/**/*.c',
     'translation/*.c',
 ]

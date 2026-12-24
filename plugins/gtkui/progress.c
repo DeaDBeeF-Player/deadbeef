@@ -59,7 +59,7 @@ void
 progress_init (void) {
     progressdlg = create_progressdlg ();
 
-    gtk_window_set_title (GTK_WINDOW (progressdlg), _("Adding files..."));
+    gtk_window_set_title (GTK_WINDOW (progressdlg), _("Adding Files…"));
 
     g_signal_connect ((gpointer) progressdlg, "delete_event",
             G_CALLBACK (on_addprogress_delete_event),
@@ -92,7 +92,7 @@ progress_settext (const char *text) {
 
 gboolean
 gtkui_progress_show_idle (gpointer data) {
-    progress_settext (_("Initializing..."));
+    progress_settext (_("Initializing…"));
     gtk_widget_show_all (progressdlg);
     gtk_window_present (GTK_WINDOW (progressdlg));
     gtk_window_set_transient_for (GTK_WINDOW (progressdlg), GTK_WINDOW (mainwin));

@@ -25,6 +25,7 @@
 
 
 #import "ChiptuneVoicesViewController.h"
+#import "Localization.h"
 
 @interface ChiptuneVoicesViewController ()
 
@@ -46,7 +47,7 @@
 - (void)loadView {
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 429, 298)];
 
-    NSTextField *label = [NSTextField labelWithString:@"Voices:"];
+    NSTextField *label = [NSTextField labelWithString:_(@"Voices:")];
     label.translatesAutoresizingMaskIntoConstraints = NO;
     [label setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];

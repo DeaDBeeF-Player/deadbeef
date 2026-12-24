@@ -53,7 +53,7 @@
 		  <child>
 		    <widget class="GtkImageMenuItem" id="open">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">_Open file(s)</property>
+		      <property name="label" translatable="yes">_Open File(s)</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_open_activate" last_modification_time="Sat, 04 Jul 2009 12:57:58 GMT"/>
 
@@ -80,7 +80,7 @@
 		  <child>
 		    <widget class="GtkImageMenuItem" id="add_files">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Add file(s)</property>
+		      <property name="label" translatable="yes">Add File(s)</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_add_files_activate" last_modification_time="Sat, 04 Jul 2009 13:04:01 GMT"/>
 
@@ -101,7 +101,7 @@
 		  <child>
 		    <widget class="GtkImageMenuItem" id="add_folders">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Add folder(s)</property>
+		      <property name="label" translatable="yes">Add Folder(s)</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_add_folders_activate" last_modification_time="Sun, 06 Sep 2009 17:51:40 GMT"/>
 
@@ -122,7 +122,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="add_location1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Add location</property>
+		      <property name="label" translatable="yes">Add Location</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_add_location_activate" last_modification_time="Sat, 07 Nov 2009 18:03:26 GMT"/>
 		    </widget>
@@ -137,7 +137,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="new_playlist1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">New playlist</property>
+		      <property name="label" translatable="yes">New Playlist</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_new_playlist1_activate" last_modification_time="Fri, 02 Apr 2010 18:06:51 GMT"/>
 		    </widget>
@@ -146,7 +146,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="playlist_load">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Load playlist</property>
+		      <property name="label" translatable="yes">Load Playlist</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_playlist_load_activate" last_modification_time="Sun, 09 Aug 2009 19:04:52 GMT"/>
 		    </widget>
@@ -155,7 +155,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="playlist_save_as">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Save playlist</property>
+		      <property name="label" translatable="yes">Save Playlist</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_playlist_save_as_activate" last_modification_time="Sun, 09 Aug 2009 19:04:52 GMT"/>
 		    </widget>
@@ -243,7 +243,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="select_all1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Select all</property>
+		      <property name="label" translatable="yes">Select All</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_select_all1_activate" last_modification_time="Sun, 06 Sep 2009 18:30:03 GMT"/>
 		    </widget>
@@ -252,7 +252,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="deselect_all1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Deselect all</property>
+		      <property name="label" translatable="yes">Deselect All</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_deselect_all1_activate" last_modification_time="Fri, 02 Apr 2010 11:30:31 GMT"/>
 		    </widget>
@@ -261,7 +261,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="invert_selection1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Invert selection</property>
+		      <property name="label" translatable="yes">Invert Selection</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_invert_selection1_activate" last_modification_time="Fri, 02 Apr 2010 11:30:31 GMT"/>
 		    </widget>
@@ -322,7 +322,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="sort_by1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Sort by</property>
+		      <property name="label" translatable="yes">Sort By</property>
 		      <property name="use_underline">True</property>
 
 		      <child>
@@ -340,7 +340,7 @@
 			  <child>
 			    <widget class="GtkMenuItem" id="track_nr1">
 			      <property name="visible">True</property>
-			      <property name="label" translatable="yes">Track number</property>
+			      <property name="label" translatable="yes">Track Number</property>
 			      <property name="use_underline">True</property>
 			      <signal name="activate" handler="on_sort_by_track_nr_activate" last_modification_time="Tue, 03 May 2011 19:22:44 GMT"/>
 			    </widget>
@@ -426,7 +426,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="view_status_bar">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Status bar</property>
+		      <property name="label" translatable="yes">Status Bar</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">False</property>
 		      <signal name="activate" handler="on_toggle_status_bar_activate" last_modification_time="Sun, 13 Dec 2009 17:23:50 GMT"/>
@@ -446,7 +446,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="design_mode1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Design mode</property>
+		      <property name="label" translatable="yes">Design Mode</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">False</property>
 		      <signal name="activate" handler="on_design_mode1_activate" last_modification_time="Fri, 17 Jun 2011 19:10:50 GMT"/>
@@ -580,7 +580,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="scroll_follows_playback">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Scroll follows playback</property>
+		      <property name="label" translatable="yes">Scroll Follows Playback</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">True</property>
 		      <signal name="activate" handler="on_scroll_follows_playback_activate" last_modification_time="Wed, 02 Sep 2009 17:46:43 GMT"/>
@@ -590,7 +590,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="cursor_follows_playback">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Cursor follows playback</property>
+		      <property name="label" translatable="yes">Cursor Follows Playback</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">False</property>
 		      <signal name="activate" handler="on_cursor_follows_playback_activate" last_modification_time="Sat, 26 Dec 2009 16:48:26 GMT"/>
@@ -600,7 +600,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="stop_after_current">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Stop after current track</property>
+		      <property name="label" translatable="yes">Stop After Current Track</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">False</property>
 		      <signal name="activate" handler="on_stop_after_current_activate" last_modification_time="Sun, 20 Dec 2009 13:32:19 GMT"/>
@@ -610,7 +610,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="stop_after_album">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Stop after current album</property>
+		      <property name="label" translatable="yes">Stop After Current Album</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">False</property>
 		      <signal name="activate" handler="on_stop_after_album_activate" last_modification_time="Thu, 01 May 2014 15:14:26 GMT"/>
@@ -620,7 +620,7 @@
 		  <child>
 		    <widget class="GtkCheckMenuItem" id="stop_after_queue">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Stop after playback queue</property>
+		      <property name="label" translatable="yes">Stop After Playback Queue</property>
 		      <property name="use_underline">True</property>
 		      <property name="active">False</property>
 		      <signal name="activate" handler="on_stop_after_queue_activate" last_modification_time="Mon, 20 Oct 2025 22:51:29 GMT"/>
@@ -636,7 +636,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="jump_to_current_track1">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Jump to current track</property>
+		      <property name="label" translatable="yes">Jump to Current Track</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_jump_to_current_track1_activate" last_modification_time="Wed, 01 Sep 2010 19:11:01 GMT"/>
 		    </widget>
@@ -2587,11 +2587,11 @@ Center</property>
 		    <widget class="GtkComboBox" id="combo_bit_override">
 		      <property name="visible">True</property>
 		      <property name="items" translatable="yes">Disabled
-8 bit
-16 bit
-24 bit
-32 bit
-32 bit float</property>
+8-bit
+16-bit
+24-bit
+32-bit
+32-bit float</property>
 		      <property name="add_tearoffs">False</property>
 		      <property name="focus_on_click">True</property>
 		      <signal name="changed" handler="on_combo_bit_override_changed" last_modification_time="Fri, 26 May 2023 09:50:38 GMT"/>
@@ -2730,7 +2730,7 @@ Center</property>
 					  <child>
 					    <widget class="GtkLabel" id="label_sr_mult_48">
 					      <property name="visible">True</property>
-					      <property name="label" translatable="yes">For multiples of 48KHz (96K, 192K, ...):</property>
+					      <property name="label" translatable="yes">For multiples of 48 kHz (96, 192, …):</property>
 					      <property name="use_underline">False</property>
 					      <property name="use_markup">False</property>
 					      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -2789,7 +2789,7 @@ Center</property>
 					  <child>
 					    <widget class="GtkLabel" id="label_sr_mult_44">
 					      <property name="visible">True</property>
-					      <property name="label" translatable="yes">For multiples of 44.1KHz (88.2K, 176.4K, ...):</property>
+					      <property name="label" translatable="yes">For multiples of 44.1 kHz (88.2, 176.4, …):</property>
 					      <property name="use_underline">False</property>
 					      <property name="use_markup">False</property>
 					      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -3547,7 +3547,7 @@ Create new playlist each time</property>
 		<widget class="GtkCheckButton" id="reset_autostop">
 		  <property name="visible">True</property>
 		  <property name="can_focus">True</property>
-		  <property name="label" translatable="yes">&quot;Stop after current track&quot; option will switch off after triggering</property>
+		  <property name="label" translatable="yes">&quot;Stop After Current Track&quot; option will switch off after triggering</property>
 		  <property name="use_underline">True</property>
 		  <property name="relief">GTK_RELIEF_NORMAL</property>
 		  <property name="focus_on_click">True</property>
@@ -3567,7 +3567,7 @@ Create new playlist each time</property>
 		<widget class="GtkCheckButton" id="reset_autostopqueue">
 		  <property name="visible">True</property>
 		  <property name="can_focus">True</property>
-		  <property name="label" translatable="yes">&quot;Stop after queue&quot; option will switch off after triggering</property>
+		  <property name="label" translatable="yes">&quot;Stop After Playback Queue&quot; option will switch off after triggering</property>
 		  <property name="use_underline">True</property>
 		  <property name="relief">GTK_RELIEF_NORMAL</property>
 		  <property name="focus_on_click">True</property>
@@ -3587,7 +3587,7 @@ Create new playlist each time</property>
 		<widget class="GtkCheckButton" id="reset_autostopalbum">
 		  <property name="visible">True</property>
 		  <property name="can_focus">True</property>
-		  <property name="label" translatable="yes">&quot;Stop after current album&quot; option will switch off after triggering</property>
+		  <property name="label" translatable="yes">&quot;Stop After Current Album&quot; option will switch off after triggering</property>
 		  <property name="use_underline">True</property>
 		  <property name="relief">GTK_RELIEF_NORMAL</property>
 		  <property name="focus_on_click">True</property>
@@ -6372,7 +6372,7 @@ Create new playlist each time</property>
 		<widget class="GtkCheckButton" id="pref_network_enableproxy">
 		  <property name="visible">True</property>
 		  <property name="can_focus">True</property>
-		  <property name="label" translatable="yes">Enable Proxy Server</property>
+		  <property name="label" translatable="yes">Enable proxy server</property>
 		  <property name="use_underline">True</property>
 		  <property name="relief">GTK_RELIEF_NORMAL</property>
 		  <property name="focus_on_click">True</property>
@@ -6397,7 +6397,7 @@ Create new playlist each time</property>
 		  <child>
 		    <widget class="GtkLabel" id="label18">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Proxy Server Address:</property>
+		      <property name="label" translatable="yes">Proxy server address:</property>
 		      <property name="use_underline">False</property>
 		      <property name="use_markup">False</property>
 		      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -6455,7 +6455,7 @@ Create new playlist each time</property>
 		  <child>
 		    <widget class="GtkLabel" id="label19">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Proxy Server Port:</property>
+		      <property name="label" translatable="yes">Proxy server port:</property>
 		      <property name="use_underline">False</property>
 		      <property name="use_markup">False</property>
 		      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -6513,7 +6513,7 @@ Create new playlist each time</property>
 		  <child>
 		    <widget class="GtkLabel" id="label20">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Proxy Type:</property>
+		      <property name="label" translatable="yes">Proxy type:</property>
 		      <property name="use_underline">False</property>
 		      <property name="use_markup">False</property>
 		      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -6571,7 +6571,7 @@ SOCKS5_HOSTNAME</property>
 		  <child>
 		    <widget class="GtkLabel" id="label97">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Proxy Username:</property>
+		      <property name="label" translatable="yes">Proxy username:</property>
 		      <property name="use_underline">False</property>
 		      <property name="use_markup">False</property>
 		      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -6629,7 +6629,7 @@ SOCKS5_HOSTNAME</property>
 		  <child>
 		    <widget class="GtkLabel" id="label98">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Proxy Password:</property>
+		      <property name="label" translatable="yes">Proxy password:</property>
 		      <property name="use_underline">False</property>
 		      <property name="use_markup">False</property>
 		      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -6698,7 +6698,7 @@ SOCKS5_HOSTNAME</property>
 		  <child>
 		    <widget class="GtkLabel" id="label131">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">HTTP User Agent:</property>
+		      <property name="label" translatable="yes">HTTP user agent:</property>
 		      <property name="use_underline">False</property>
 		      <property name="use_markup">False</property>
 		      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -7460,7 +7460,7 @@ if you don't press Apply.</property>
 				      <property name="visible">True</property>
 				      <property name="can_default">True</property>
 				      <property name="can_focus">True</property>
-				      <property name="label" translatable="yes">Reset to defaults</property>
+				      <property name="label" translatable="yes">Reset to Defaults</property>
 				      <property name="use_underline">True</property>
 				      <property name="relief">GTK_RELIEF_NORMAL</property>
 				      <property name="focus_on_click">True</property>
@@ -7519,7 +7519,7 @@ if you don't press Apply.</property>
 				  <child>
 				    <widget class="GtkLabel" id="label130">
 				      <property name="visible">True</property>
-				      <property name="label" translatable="yes">Version: </property>
+				      <property name="label" translatable="yes">Version:</property>
 				      <property name="use_underline">False</property>
 				      <property name="use_markup">False</property>
 				      <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -8034,7 +8034,7 @@ if you don't press Apply.</property>
 
 <widget class="GtkDialog" id="addlocationdlg">
   <property name="visible">True</property>
-  <property name="title" translatable="yes">Add location</property>
+  <property name="title" translatable="yes">Add Location</property>
   <property name="type">GTK_WINDOW_TOPLEVEL</property>
   <property name="window_position">GTK_WIN_POS_NONE</property>
   <property name="modal">False</property>
@@ -8345,7 +8345,7 @@ if you don't press Apply.</property>
 
 <widget class="GtkDialog" id="groupbydlg">
   <property name="visible">True</property>
-  <property name="title" translatable="yes">Group By ...</property>
+  <property name="title" translatable="yes">Group By…</property>
   <property name="type">GTK_WINDOW_TOPLEVEL</property>
   <property name="window_position">GTK_WIN_POS_NONE</property>
   <property name="modal">False</property>
@@ -8633,7 +8633,7 @@ if you don't press Apply.</property>
 
 <widget class="GtkDialog" id="sortbydlg">
   <property name="visible">True</property>
-  <property name="title" translatable="yes">Sort by ...</property>
+  <property name="title" translatable="yes">Sort By…</property>
   <property name="type">GTK_WINDOW_TOPLEVEL</property>
   <property name="window_position">GTK_WIN_POS_NONE</property>
   <property name="modal">True</property>
@@ -9958,7 +9958,7 @@ Descending</property>
 			      <child>
 				<widget class="GtkLabel" id="label139">
 				  <property name="visible">True</property>
-				  <property name="label" translatable="yes">Reset to defaults</property>
+				  <property name="label" translatable="yes">Reset to Defaults</property>
 				  <property name="use_underline">True</property>
 				  <property name="use_markup">False</property>
 				  <property name="justify">GTK_JUSTIFY_LEFT</property>
@@ -10213,7 +10213,7 @@ Descending</property>
 <widget class="GtkDialog" id="button_properties">
   <property name="height_request">250</property>
   <property name="visible">True</property>
-  <property name="title" translatable="yes">Button properties</property>
+  <property name="title" translatable="yes">Button Properties</property>
   <property name="type">GTK_WINDOW_TOPLEVEL</property>
   <property name="window_position">GTK_WIN_POS_NONE</property>
   <property name="modal">False</property>
@@ -10561,7 +10561,7 @@ Descending</property>
   <property name="width_request">494</property>
   <property name="height_request">349</property>
   <property name="visible">True</property>
-  <property name="title" translatable="yes">Select action</property>
+  <property name="title" translatable="yes">Select Action</property>
   <property name="type">GTK_WINDOW_TOPLEVEL</property>
   <property name="window_position">GTK_WIN_POS_NONE</property>
   <property name="modal">False</property>
@@ -10837,7 +10837,7 @@ Descending</property>
   <child>
     <widget class="GtkMenuItem" id="trkproperties_edit_in_place">
       <property name="visible">True</property>
-      <property name="label" translatable="yes">Edit (in place)</property>
+      <property name="label" translatable="yes">Edit in Place</property>
       <property name="use_underline">True</property>
       <signal name="activate" handler="on_trkproperties_edit_in_place_activate" last_modification_time="Wed, 27 Apr 2016 13:25:48 GMT"/>
     </widget>
@@ -10864,7 +10864,7 @@ Descending</property>
   <child>
     <widget class="GtkMenuItem" id="trkproperties_add_new_field">
       <property name="visible">True</property>
-      <property name="label" translatable="yes">Add new field...</property>
+      <property name="label" translatable="yes">Add New Field…</property>
       <property name="use_underline">True</property>
       <signal name="activate" handler="on_trkproperties_add_new_field_activate" last_modification_time="Wed, 27 Apr 2016 13:25:48 GMT"/>
     </widget>
@@ -11487,7 +11487,7 @@ Descending</property>
   <child>
     <widget class="GtkImageMenuItem" id="copy_plugin_report_menuitem">
       <property name="visible">True</property>
-      <property name="label" translatable="yes">Copy report</property>
+      <property name="label" translatable="yes">Copy Report</property>
       <property name="use_underline">True</property>
       <signal name="activate" handler="on_copy_plugin_report_menuitem_activate" last_modification_time="Fri, 05 Mar 2021 18:40:56 GMT"/>
 

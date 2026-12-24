@@ -25,6 +25,7 @@
 #    include "../../config.h"
 #endif
 #include <gtk/gtk.h>
+#include <stdio.h>
 #include <string.h>
 #include <deadbeef/deadbeef.h>
 #include "gtkui.h"
@@ -147,7 +148,7 @@ gtkui_relocate_show_dialog (void) {
     GtkWidget *source_entry = gtk_entry_new ();
     gtk_entry_set_text (GTK_ENTRY (source_entry), saved_source);
     gtk_entry_set_activates_default (GTK_ENTRY (source_entry), TRUE);
-    GtkWidget *source_browse = gtk_button_new_with_label (_("Browse..."));
+    GtkWidget *source_browse = gtk_button_new_with_label (_("Browse…"));
     gtk_box_pack_start (GTK_BOX (source_row), source_label, FALSE, FALSE, 0);
     gtk_box_pack_start (GTK_BOX (source_row), source_entry, TRUE, TRUE, 0);
     gtk_box_pack_start (GTK_BOX (source_row), source_browse, FALSE, FALSE, 0);
@@ -161,7 +162,7 @@ gtkui_relocate_show_dialog (void) {
     GtkWidget *dest_entry = gtk_entry_new ();
     gtk_entry_set_text (GTK_ENTRY (dest_entry), saved_dest);
     gtk_entry_set_activates_default (GTK_ENTRY (dest_entry), TRUE);
-    GtkWidget *dest_browse = gtk_button_new_with_label (_("Browse..."));
+    GtkWidget *dest_browse = gtk_button_new_with_label (_("Browse…"));
     gtk_box_pack_start (GTK_BOX (dest_row), dest_label, FALSE, FALSE, 0);
     gtk_box_pack_start (GTK_BOX (dest_row), dest_entry, TRUE, TRUE, 0);
     gtk_box_pack_start (GTK_BOX (dest_row), dest_browse, FALSE, FALSE, 0);
@@ -252,17 +253,20 @@ gtkui_relocate_show_dialog (void) {
             GTK_BUTTONS_OK,
             "%s",
             _("Relocation Complete"));
-        const char *track_word = result.modified_tracks == 1 ? _("track") : _("tracks");
-        const char *playlist_word = result.modified_playlists == 1 ? _("playlist") : _("playlists");
-        const char *prep = result.modified_playlists == 1 ? _("in") : _("across");
-        gtk_message_dialog_format_secondary_text (
-            GTK_MESSAGE_DIALOG (msg),
-            _("Updated %zu %s %s %zu %s."),
-            result.modified_tracks,
-            track_word,
-            prep,
-            result.modified_playlists,
-            playlist_word);
+        // Two sentences: a text can have the plural forms of one number only
+        char tracks[1024];
+        char playlists[1024];
+        snprintf (
+            tracks,
+            sizeof (tracks),
+            P_("%zu track was updated.", "%zu tracks were updated.", result.modified_tracks),
+            result.modified_tracks);
+        snprintf (
+            playlists,
+            sizeof (playlists),
+            P_("%zu playlist was changed.", "%zu playlists were changed.", result.modified_playlists),
+            result.modified_playlists);
+        gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (msg), "%s %s", tracks, playlists);
     }
     gtk_dialog_run (GTK_DIALOG (msg));
     gtk_widget_destroy (msg);
@@ -289,7 +293,7 @@ gtkui_relocate_init (void) {
     gtk_menu_shell_insert (GTK_MENU_SHELL (file_menu), sep, position);
     gtk_widget_show (sep);
 
-    GtkWidget *item = gtk_menu_item_new_with_label (_("Relocate..."));
+    GtkWidget *item = gtk_menu_item_new_with_label (_("Relocate…"));
     g_signal_connect (item, "activate", G_CALLBACK (_on_relocate_activate), NULL);
     gtk_menu_shell_insert (GTK_MENU_SHELL (file_menu), item, position + 1);
     gtk_widget_show (item);

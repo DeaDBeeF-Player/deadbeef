@@ -10,6 +10,7 @@
 #import "ChiptuneVoicesWidget.h"
 #import "DesignModeDeps.h"
 #import "HolderWidget.h"
+#import "Localization.h"
 #import "LyricsWidget.h"
 #import "PlaylistBrowserWidget.h"
 #import "PlaylistWidget.h"
@@ -26,7 +27,7 @@
 @interface WidgetRegistration : NSObject
 
 @property (nonatomic) NSString *type;
-@property (nonatomic) NSString *displayName;
+@property (nonatomic) NSString *displayName; // in English: translated where it's shown
 @property (nonatomic) WidgetInstantiatorBlockType instantiatorBlock;
 
 @end
@@ -71,49 +72,49 @@
 
 // FIXME: should be a separate class
 - (void)registerAllTypes {
-    [self registerType:PlaceholderWidget.widgetType displayName:@"Placeholder" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:PlaceholderWidget.widgetType displayName:N_(@"Placeholder") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[PlaceholderWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:PlaylistWidget.widgetType displayName:@"Playlist" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:PlaylistWidget.widgetType displayName:N_(@"Playlist") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[PlaylistWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:PlaylistWithTabsWidget.widgetType displayName:@"Playlist With Tabs" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:PlaylistWithTabsWidget.widgetType displayName:N_(@"Playlist with Tabs") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[PlaylistWithTabsWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:VSplitterWidget.widgetType displayName:@"Splitter (top and bottom)" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:VSplitterWidget.widgetType displayName:N_(@"Splitter (Top and Bottom)") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[VSplitterWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:HSplitterWidget.widgetType displayName:@"Splitter (left and right)" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:HSplitterWidget.widgetType displayName:N_(@"Splitter (Left and Right)") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[HSplitterWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:SpectrumAnalyzerWidget.widgetType displayName:@"Spectrum Analyzer" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:SpectrumAnalyzerWidget.widgetType displayName:N_(@"Spectrum Analyzer") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[SpectrumAnalyzerWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:ScopeWidget.widgetType displayName:@"Scope" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:ScopeWidget.widgetType displayName:N_(@"Oscilloscope") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[ScopeWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:SpectrogramWidget.widgetType displayName:@"Spectrogram" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:SpectrogramWidget.widgetType displayName:N_(@"Spectrogram") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[SpectrogramWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:VectorscopeWidget.widgetType displayName:@"Vectorscope" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:VectorscopeWidget.widgetType displayName:N_(@"Vectorscope") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[VectorscopeWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:AlbumArtWidget.widgetType displayName:@"Album Art" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:AlbumArtWidget.widgetType displayName:N_(@"Album Art") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[AlbumArtWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:TabsWidget.widgetType displayName:@"Tabs" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:TabsWidget.widgetType displayName:N_(@"Tabs") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[TabsWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:PlaylistBrowserWidget.widgetType displayName:@"Playlist Browser" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:PlaylistBrowserWidget.widgetType displayName:N_(@"Playlist Browser") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[PlaylistBrowserWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:LyricsWidget.widgetType displayName:@"Lyrics" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:LyricsWidget.widgetType displayName:N_(@"Lyrics") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[LyricsWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:ChiptuneVoicesWidget.widgetType displayName:@"Chiptune Voices" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:ChiptuneVoicesWidget.widgetType displayName:N_(@"Chiptune Voices") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[ChiptuneVoicesWidget alloc] initWithDeps:self.deps];
     }];
-    [self registerType:SelectionPropertiesWidget.widgetType displayName:@"Selection Properties" instantiatorBlock:^id<WidgetProtocol> _Nonnull{
+    [self registerType:SelectionPropertiesWidget.widgetType displayName:N_(@"Selection Properties") instantiatorBlock:^id<WidgetProtocol> _Nonnull{
         return [[SelectionPropertiesWidget alloc] initWithDeps:self.deps];
     }];
 }
@@ -141,7 +142,7 @@
 - (NSArray<NSString *> *)types {
     NSArray<WidgetRegistration *> *regs = self.registeredWidgets.allValues;
     regs = [regs sortedArrayUsingComparator:^NSComparisonResult(WidgetRegistration * _Nonnull obj1, WidgetRegistration * _Nonnull obj2) {
-        return [obj1.displayName compare:obj2.displayName];
+        return [_(obj1.displayName) localizedCompare:_(obj2.displayName)];
     }];
     NSMutableArray *result = [NSMutableArray new];
     for (WidgetRegistration *reg in regs) {
@@ -152,7 +153,8 @@
 
 - (NSString *)displayNameForType:(NSString *)type {
     WidgetRegistration *widgetRegistration = self.registeredWidgets[type];
-    return widgetRegistration.displayName;
+    NSString *displayName = widgetRegistration.displayName;
+    return displayName != nil ? _(displayName) : nil;
 }
 
 @end

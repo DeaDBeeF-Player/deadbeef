@@ -10,7 +10,7 @@ The UI strings live in `po/<lang>.po` (gettext's format; the program reads the c
 (see `uk.md` as the reference example).
 
 **Never edit `.po` files directly** (no Edit/Write, no sed/python one-liners on them). Use `scripts/po_tool.py`,
-which only rewrites `msgstr` blocks and keeps comments, references, headers and wrapping intact.
+which only rewrites `msgstr` blocks (`rename`: `msgid`s) and keeps comments, references, headers and wrapping intact.
 
 ## Refreshing from the sources
 
@@ -24,6 +24,12 @@ When the sources have strings which the `.po` file lacks, merge them in first:
 3. Merge it into the language being translated: `msgmerge -U --backup=none po/<lang>.po po/deadbeef.pot`.
    `meson compile -C <builddir> deadbeef-update-po` does steps 2 and 3 for every language of `po/LINGUAS`: use it only
    when all of them are to be updated.
+
+When English texts were changed in the sources, run `scripts/po_tool.py rename map.json po/*.po` (`{"old text": "new text"}`)
+before the merge: it changes the `msgid`s and keeps the translations, which would become fuzzy otherwise.
+
+After the merge, `scripts/po_tool.py fill po/*.po` translates the new texts which differ from a translated one only in the
+mnemonic underscore, in `%@` for `%s`, or in "…" or ":" at the end (CocoaUI has no mnemonics: "_Find" and "Find").
 
 A new language also needs a line in `po/LINGUAS` and `po/LANGNAMES` (then `scripts/gen_langnames.sh`).
 
@@ -55,7 +61,7 @@ A new language also needs a line in `po/LINGUAS` and `po/LANGNAMES` (then `scrip
    - Plural entries take a list with one string per plural form of the language.
    - Applying a change clears the `fuzzy` flag.
 4. **Keep the source's mechanics**: format specifiers (`%s`, `%d`, ...), `\n` and leading/trailing whitespace,
-   mnemonic underscores (`_File`), markup (`<b>`), trailing `:` and `...` (three dots), keyboard-shortcut
+   mnemonic underscores (`_File`), markup (`<b>`), trailing `:` and `…` (or `...`, as the source has it), keyboard-shortcut
    letters, and CLI option names/alignment in `--help` strings.
 5. **Verify**: `scripts/po_tool.py check po/<lang>.po` (also runs `msgfmt -c --check-format`) and
    `scripts/po_tool.py stats po/<lang>.po`. Warnings for entries you did not touch are pre-existing; fix only what

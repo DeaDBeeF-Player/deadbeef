@@ -58,7 +58,7 @@ extern ddb_gtkui_t plugin;
 
 gboolean
 action_open_files_handler_cb (void *userdata) {
-    GSList *lst = show_file_chooser(_("Open file(s)..."), GTKUI_FILECHOOSER_OPENFILE, TRUE);
+    GSList *lst = show_file_chooser(_("Open File(s)…"), GTKUI_FILECHOOSER_OPENFILE, TRUE);
     if (lst) {
         gtkui_open_files (lst);
     }
@@ -73,7 +73,7 @@ action_open_files_handler (struct DB_plugin_action_s *action, ddb_action_context
 
 gboolean
 action_add_files_handler_cb (void *user_data) {
-    GSList *lst = show_file_chooser(_("Add file(s) to playlist..."), GTKUI_FILECHOOSER_OPENFILE, TRUE);
+    GSList *lst = show_file_chooser(_("Add File(s) to Playlist…"), GTKUI_FILECHOOSER_OPENFILE, TRUE);
     if (lst) {
         gtkui_add_files (lst);
     }
@@ -88,7 +88,7 @@ action_add_files_handler (struct DB_plugin_action_s *action, ddb_action_context_
 
 gboolean
 action_add_folders_handler_cb (void *user_data) {
-    GSList *lst = show_file_chooser(_("Add folder(s) to playlist..."), GTKUI_FILECHOOSER_OPENFOLDER, TRUE);
+    GSList *lst = show_file_chooser(_("Add Folder(s) to Playlist…"), GTKUI_FILECHOOSER_OPENFOLDER, TRUE);
     if (lst) {
         gtkui_add_dirs (lst);
     }

@@ -23,6 +23,7 @@
 
 #import <QuartzCore/QuartzCore.h>
 #include <deadbeef/deadbeef.h>
+#import "Localization.h"
 #import "SoftwareView.h"
 #import "VectorscopeOverlayView.h"
 #import "VectorscopePreferencesViewController.h"
@@ -215,12 +216,12 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [super viewDidLoad];
 
     NSMenu *menu = [NSMenu new];
-    NSMenuItem *modeMenuItem = [menu addItemWithTitle:@"Mode" action:nil keyEquivalent:@""];
-    NSMenuItem *gainMenuItem = [menu addItemWithTitle:@"Gain" action:nil keyEquivalent:@""];
-    NSMenuItem *lineWidthMenuItem = [menu addItemWithTitle:@"Line Width" action:nil keyEquivalent:@""];
+    NSMenuItem *modeMenuItem = [menu addItemWithTitle:_(@"Mode") action:nil keyEquivalent:@""];
+    NSMenuItem *gainMenuItem = [menu addItemWithTitle:_(@"Gain") action:nil keyEquivalent:@""];
+    NSMenuItem *lineWidthMenuItem = [menu addItemWithTitle:_(@"Line Width") action:nil keyEquivalent:@""];
 
     lineWidthMenuItem.submenu = [NSMenu new];
-    NSMenuItem *autoItem = [lineWidthMenuItem.submenu addItemWithTitle:@"Auto" action:@selector(setLineWidth:) keyEquivalent:@""];
+    NSMenuItem *autoItem = [lineWidthMenuItem.submenu addItemWithTitle:_(@"Auto") action:@selector(setLineWidth:) keyEquivalent:@""];
     autoItem.tag = 0;
     for (int px = 1; px <= 2; px++) {
         NSMenuItem *item = [lineWidthMenuItem.submenu addItemWithTitle:[NSString stringWithFormat:@"%d px", px]
@@ -244,11 +245,11 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"Persistence" action:@selector(togglePersistence:) keyEquivalent:@""];
-    [menu addItemWithTitle:@"Graticule" action:@selector(toggleGraticule:) keyEquivalent:@""];
-    [menu addItemWithTitle:@"Correlation Meter" action:@selector(toggleCorrelation:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Persistence") action:@selector(togglePersistence:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Graticule") action:@selector(toggleGraticule:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Correlation Meter") action:@selector(toggleCorrelation:) keyEquivalent:@""];
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"Preferences" action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

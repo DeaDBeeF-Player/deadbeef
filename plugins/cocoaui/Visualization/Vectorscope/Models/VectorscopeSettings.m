@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "Localization.h"
 #import "VectorscopeSettings.h"
 #import "VisualizationSettingsUtil.h"
 
@@ -29,9 +30,9 @@
 + (NSString *)titleForMode:(ddb_vectorscope_mode_t)mode {
     switch (mode) {
     case DDB_VECTORSCOPE_LISSAJOUS:
-        return @"Lissajous";
+        return _(@"Lissajous");
     case DDB_VECTORSCOPE_GONIOMETER:
-        return @"Goniometer";
+        return _(@"Goniometer");
     }
     return @"";
 }

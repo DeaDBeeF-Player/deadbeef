@@ -7,6 +7,7 @@
 //
 
 #import "DdbShared.h"
+#import "Localization.h"
 #import "PlaybackPreferencesViewController.h"
 #include <deadbeef/deadbeef.h>
 
@@ -46,38 +47,38 @@ extern DB_functions_t *deadbeef;
     root.identifier = @"Playback";
 
     // ReplayGain section
-    NSTextField *rgHeader = [NSTextField labelWithString:@"ReplayGain"];
+    NSTextField *rgHeader = [NSTextField labelWithString:_(@"ReplayGain")];
     rgHeader.translatesAutoresizingMaskIntoConstraints = NO;
     rgHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
 
-    NSTextField *rgSourceLabel = [NSTextField labelWithString:@"Source mode:"];
+    NSTextField *rgSourceLabel = [NSTextField labelWithString:_(@"Source mode:")];
     rgSourceLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [rgSourceLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *rgSourcePopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     rgSourcePopup.translatesAutoresizingMaskIntoConstraints = NO;
-    [rgSourcePopup addItemsWithTitles:@[@"By Playback Order", @"Track", @"Album"]];
+    [rgSourcePopup addItemsWithTitles:@[_(@"By playback order"), _(@"Track"), _(@"Album")]];
     rgSourcePopup.target = self;
     rgSourcePopup.action = @selector(rgSourceModeAction:);
     self.rgSourceModePopupButton = rgSourcePopup;
 
-    NSTextField *rgProcessingLabel = [NSTextField labelWithString:@"Processing:"];
+    NSTextField *rgProcessingLabel = [NSTextField labelWithString:_(@"Processing:")];
     rgProcessingLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [rgProcessingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *rgProcessingPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     rgProcessingPopup.translatesAutoresizingMaskIntoConstraints = NO;
     [rgProcessingPopup addItemsWithTitles:@[
-        @"None",
-        @"Apply Gain",
-        @"Apply Gain And Prevent Clipping According To Peak",
-        @"Only Prevent Clipping",
+        _(@"None"),
+        _(@"Apply gain"),
+        _(@"Apply gain and prevent clipping according to peak"),
+        _(@"Only prevent clipping"),
     ]];
     rgProcessingPopup.target = self;
     rgProcessingPopup.action = @selector(rgProcessingAction:);
     self.rgProcessingPopupButton = rgProcessingPopup;
 
-    NSTextField *preampWithLabel = [NSTextField labelWithString:@"Preamp with RG info:"];
+    NSTextField *preampWithLabel = [NSTextField labelWithString:_(@"Preamp with RG info:")];
     preampWithLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [preampWithLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -94,7 +95,7 @@ extern DB_functions_t *deadbeef;
     [preampWithValue setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.rgPreampWithRgLabel = preampWithValue;
 
-    NSTextField *preampWithoutLabel = [NSTextField labelWithString:@"Preamp without RG info:"];
+    NSTextField *preampWithoutLabel = [NSTextField labelWithString:_(@"Preamp without RG info:")];
     preampWithoutLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [preampWithoutLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -116,21 +117,21 @@ extern DB_functions_t *deadbeef;
     sep1.boxType = NSBoxSeparator;
 
     // Incoming files section
-    NSTextField *incomingLabel = [NSTextField labelWithString:@"Incoming files playlist:"];
+    NSTextField *incomingLabel = [NSTextField labelWithString:_(@"Incoming files playlist:")];
     incomingLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [incomingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *incomingPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     incomingPopup.translatesAutoresizingMaskIntoConstraints = NO;
     [incomingPopup addItemsWithTitles:@[
-        @"Default playlist specified below",
-        @"Create new playlist each time",
+        _(@"Default playlist specified below"),
+        _(@"Create new playlist each time"),
     ]];
     incomingPopup.target = self;
     incomingPopup.action = @selector(cliIncomingPlaylistAction:);
     self.cliIncomingPlaylistPopupButton = incomingPopup;
 
-    NSButton *defaultPlaylistButton = [NSButton checkboxWithTitle:@"Default playlist name:" target:self action:@selector(cliAddToSpecificPlaylistAction:)];
+    NSButton *defaultPlaylistButton = [NSButton checkboxWithTitle:_(@"Default playlist name:") target:self action:@selector(cliAddToSpecificPlaylistAction:)];
     defaultPlaylistButton.translatesAutoresizingMaskIntoConstraints = NO;
     [defaultPlaylistButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.cliAddToSpecificPlaylistButton = defaultPlaylistButton;
@@ -141,7 +142,7 @@ extern DB_functions_t *deadbeef;
     defaultPlaylistField.action = @selector(cliSpecificPlaylistAction:);
     self.cliSpecificPlaylistTextField = defaultPlaylistField;
 
-    NSButton *enqueueButton = [NSButton checkboxWithTitle:@"Enqueue incoming files by default" target:self action:@selector(enqueueIncomingFilesAction:)];
+    NSButton *enqueueButton = [NSButton checkboxWithTitle:_(@"Enqueue incoming files by default") target:self action:@selector(enqueueIncomingFilesAction:)];
     enqueueButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.enqueueIncomingFilesButton = enqueueButton;
 
@@ -150,23 +151,23 @@ extern DB_functions_t *deadbeef;
     sep2.boxType = NSBoxSeparator;
 
     // Session & playback checkboxes
-    NSButton *resumeButton = [NSButton checkboxWithTitle:@"Resume last session on startup" target:self action:@selector(resumeLastSessionAction:)];
+    NSButton *resumeButton = [NSButton checkboxWithTitle:_(@"Resume previous session on startup") target:self action:@selector(resumeLastSessionAction:)];
     resumeButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.resumeLastSessionButton = resumeButton;
 
-    NSButton *resumePausedButton = [NSButton checkboxWithTitle:@"Always resume session in paused state" target:self action:@selector(alwaysResumeSessionPausedAction:)];
+    NSButton *resumePausedButton = [NSButton checkboxWithTitle:_(@"Always resume session in paused state") target:self action:@selector(alwaysResumeSessionPausedAction:)];
     resumePausedButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.alwaysResumeSessionPausedButton = resumePausedButton;
 
-    NSButton *ignoreArchivesButton = [NSButton checkboxWithTitle:@"Don't traverse archives when adding folders" target:self action:@selector(ignoreArchivesAction:)];
+    NSButton *ignoreArchivesButton = [NSButton checkboxWithTitle:_(@"Don't add from archives when adding folders") target:self action:@selector(ignoreArchivesAction:)];
     ignoreArchivesButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.ignoreArchivesButton = ignoreArchivesButton;
 
-    NSButton *stopCurrentButton = [NSButton checkboxWithTitle:@"Disable the \"Stop after current track\" option after triggering" target:self action:@selector(stopAfterCurrentResetAction:)];
+    NSButton *stopCurrentButton = [NSButton checkboxWithTitle:_(@"\"Stop After Current Track\" option will switch off after triggering") target:self action:@selector(stopAfterCurrentResetAction:)];
     stopCurrentButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.stopAfterCurrentResetButton = stopCurrentButton;
 
-    NSButton *stopAlbumButton = [NSButton checkboxWithTitle:@"Disable the \"Stop after current album\" option after triggering" target:self action:@selector(stopAfterCurrentAlbumResetAction:)];
+    NSButton *stopAlbumButton = [NSButton checkboxWithTitle:_(@"\"Stop After Current Album\" option will switch off after triggering") target:self action:@selector(stopAfterCurrentAlbumResetAction:)];
     stopAlbumButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.stopAfterCurrentAlbumResetButton = stopAlbumButton;
 
@@ -175,7 +176,7 @@ extern DB_functions_t *deadbeef;
     sep3.boxType = NSBoxSeparator;
 
     // Visualization buffer
-    NSTextField *visLabel = [NSTextField labelWithString:@"Visualization buffer size:"];
+    NSTextField *visLabel = [NSTextField labelWithString:_(@"Visualization buffer size:")];
     visLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [visLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -326,7 +327,7 @@ extern DB_functions_t *deadbeef;
     NSString *incomingPlaylist = conf_get_nsstr ("cli_incoming_playlist", "default");
     [self.cliIncomingPlaylistPopupButton selectItemAtIndex:[incomingPlaylist isEqualToString:@"new"] ? 1 : 0];
     self.cliAddToSpecificPlaylistButton.state = deadbeef->conf_get_int ("cli_add_to_specific_playlist", 1) ? NSControlStateValueOn : NSControlStateValueOff;
-    self.cliSpecificPlaylistTextField.stringValue = conf_get_nsstr ("cli_add_playlist_name", "Default");
+    self.cliSpecificPlaylistTextField.stringValue = conf_get_nsstr ("cli_add_playlist_name", _("Default"));
     [self updateCliSpecificPlaylistEnabled];
 
     self.enqueueIncomingFilesButton.state = deadbeef->conf_get_int ("cli_enqueue_incoming_files", 0) ? NSControlStateValueOn : NSControlStateValueOff;

@@ -6,6 +6,7 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "MainWindowSidebarViewController.h"
 #import "MediaLibraryOutlineView.h"
 
@@ -25,9 +26,9 @@
     NSView *tfQueryContainer = [[NSView alloc] initWithFrame:NSMakeRect (20, 258, 154, 20)];
     tfQueryContainer.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *configureButton = [NSButton buttonWithTitle:@"Configure" target:nil action:NSSelectorFromString(@"openMedialibPrefs:")];
+    NSButton *configureButton = [NSButton buttonWithTitle:_(@"Configure") target:nil action:NSSelectorFromString(@"openMedialibPrefs:")];
     configureButton.translatesAutoresizingMaskIntoConstraints = NO;
-    configureButton.toolTip = @"Configure";
+    configureButton.toolTip = _(@"Configure");
     [configureButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     [configureButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 

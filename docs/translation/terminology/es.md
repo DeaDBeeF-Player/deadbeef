@@ -7,8 +7,11 @@ The variant is neutral international Spanish, close to the GNOME / KDE Spanish g
 ## Style rules
 
 - Address the user formally, with "usted" (e.g. "¿Seguro que quiere salir?", "Seleccione una carpeta").
-- Use sentence case, like the English source. Keep mnemonic underscores (`_Archivo`) and format specifiers (`%s`, `%d`) as in the source.
-- Keep the same trailing punctuation as the source: `...` stays `...` (three dots, not `…`), a trailing colon stays a colon.
+- Use sentence case, also where the English source has title case. Keep mnemonic underscores (`_Archivo`) and format specifiers (`%s`, `%d`) as in the source.
+- Take the trailing punctuation from the source: the ellipsis is the character `…` there, not three dots, and so it is in the translation; a trailing colon stays a colon.
+- The standard macOS menu items take Apple's wording, also where it differs from this list ("Buscar siguiente", "Cerrar ventana").
+- "Relocate" (change the paths of moved files) is "reubicar"; its source and destination paths are "ruta de origen" and "ruta de destino".
+- "File Manager" is only put into "Show in %@" and similar texts, so it has the article: "el gestor de archivos".
 - Questions and exclamations take the opening mark: "¿Seguro que quiere salir?".
 - Use «guillemets» for quoted names inside sentences, as the existing translation does.
 - Buttons and menu items use the infinitive: "Añadir", "Guardar", "Abrir".
@@ -82,7 +85,7 @@ The variant is neutral international Spanish, close to the GNOME / KDE Spanish g
 | value | valor | |
 | properties | propiedades | |
 | ReplayGain | ReplayGain | not translated |
-| scan | analizar | noun: "análisis"; "Analizando..."; not "explorar", "escanear" |
+| scan | analizar | noun: "análisis"; "Analizando…"; not "explorar", "escanear" |
 
 ## Playlist and files
 
@@ -204,7 +207,7 @@ The variant is neutral international Spanish, close to the GNOME / KDE Spanish g
 | layout | diseño | "UI layout" - "diseño de la interfaz" |
 | design mode | modo de diseño | |
 | widget | widget | plural "widgets"; masculine; not "control" |
-| splitter | divisor | |
+| splitter | divisor | also for "divider"; its two parts are "paneles" |
 | box | contenedor | "HBox" - "Contenedor horizontal", "VBox" - "Contenedor vertical" |
 | log | registro | |
 | drag and drop | arrastrar y soltar | |

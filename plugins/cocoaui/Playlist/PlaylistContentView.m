@@ -6,6 +6,7 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "PinnedGroupTitleView.h"
 #import "PlaylistContentView.h"
 #import "PlaylistGroup.h"
@@ -185,7 +186,7 @@ static int grouptitleheight = 22;
     }
 
 
-    ddb_undo->set_action_name ("Drag & drop");
+    ddb_undo->set_action_name (_("Drag & Drop"));
 
     if ([pboard.types containsObject:ddbPlaylistItemsUTIType]) {
         NSArray *classes = @[[PlaylistLocalDragDropHolder class]];

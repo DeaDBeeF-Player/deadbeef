@@ -29,7 +29,7 @@ Help file for GTK version of Deadbeef Player (Linux/*BSD and friends)
     To display album art in the playlist, you need to perform the following steps:
 
     1. Add a new column, and choose "Album Art" column type
-    2. Right click on the playlist column headers, and in the context menu select "Group by" submenu. Click "Artist/Date/Album", or another option which you prefer.
+    2. Right click on the playlist column headers, and in the context menu select "Group By" submenu. Click "Artist/Date/Album", or another option which you prefer.
 
     Another option is to use the album art widget in design mode (View -> Design mode)
 

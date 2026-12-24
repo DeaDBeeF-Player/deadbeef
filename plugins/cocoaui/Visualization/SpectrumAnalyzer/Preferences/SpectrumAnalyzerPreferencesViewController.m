@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "SpectrumAnalyzerPreferencesViewController.h"
 #import "SpectrumAnalyzerSettings.h"
 #import "VisualizationSettingsUtil.h"
@@ -27,13 +28,13 @@
 - (void)loadView {
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 349, 135)];
 
-    NSTextField *titleLabel = [NSTextField labelWithString:@"Spectrum Analyzer Preferences"];
+    NSTextField *titleLabel = [NSTextField labelWithString:_(@"Spectrum Analyzer Preferences")];
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     titleLabel.font = [NSFont preferredFontForTextStyle:NSFontTextStyleTitle3 options:@{}];
     [titleLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [titleLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *useCustomPeakColorButton = [NSButton checkboxWithTitle:@"Use custom peak color" target:self action:@selector(useCustomPeakColorButtonAction:)];
+    NSButton *useCustomPeakColorButton = [NSButton checkboxWithTitle:_(@"Use custom peak color") target:self action:@selector(useCustomPeakColorButtonAction:)];
     useCustomPeakColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [useCustomPeakColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -42,7 +43,7 @@
     peakColorWell.target = self;
     peakColorWell.action = @selector(peakColorWellAction:);
 
-    NSButton *useCustomBarColorButton = [NSButton checkboxWithTitle:@"Use custom bar color" target:self action:@selector(useCustomBarColorButtonAction:)];
+    NSButton *useCustomBarColorButton = [NSButton checkboxWithTitle:_(@"Use custom bar color") target:self action:@selector(useCustomBarColorButtonAction:)];
     useCustomBarColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [useCustomBarColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -51,7 +52,7 @@
     barColorWell.target = self;
     barColorWell.action = @selector(barColorWellAction:);
 
-    NSButton *useCustomBackgroundColorButton = [NSButton checkboxWithTitle:@"Use custom background color" target:self action:@selector(useCustomBackgroundButtonAction:)];
+    NSButton *useCustomBackgroundColorButton = [NSButton checkboxWithTitle:_(@"Use custom background color") target:self action:@selector(useCustomBackgroundButtonAction:)];
     useCustomBackgroundColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [useCustomBackgroundColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -60,11 +61,11 @@
     backgroundColorWell.target = self;
     backgroundColorWell.action = @selector(backgroundColorWellAction:);
 
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(resetButtonAction:)];
     resetButton.translatesAutoresizingMaskIntoConstraints = NO;
     [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
+    NSButton *doneButton = [NSButton buttonWithTitle:_(@"Done") target:self action:@selector(doneButtonAction:)];
     doneButton.translatesAutoresizingMaskIntoConstraints = NO;
     [doneButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 

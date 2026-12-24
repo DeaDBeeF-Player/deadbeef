@@ -9,6 +9,7 @@
 #include <deadbeef/deadbeef.h>
 #import "DdbShared.h"
 #import "DeletePlaylistConfirmationController.h"
+#import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "RenamePlaylistViewController.h"
 #import "PlaylistContextMenu.h"
@@ -47,16 +48,16 @@ extern DB_functions_t *deadbeef;
     self.playlist = playlist;
     [self update:playlist actionContext:DDB_ACTION_CTX_PLAYLIST];
 
-    [self insertItemWithTitle:@"Add New Playlist" action:@selector(addNewPlaylist:) keyEquivalent:@"" atIndex:0].target = self;
+    [self insertItemWithTitle:_(@"Add New Playlist") action:@selector(addNewPlaylist:) keyEquivalent:@"" atIndex:0].target = self;
     if (playlist != NULL) {
-        [self insertItemWithTitle:@"Rename Playlist" action:@selector(renamePlaylistAction:) keyEquivalent:@"" atIndex:0].target = self;
+        [self insertItemWithTitle:_(@"Rename Playlist") action:@selector(renamePlaylistAction:) keyEquivalent:@"" atIndex:0].target = self;
 
-        [self insertItemWithTitle:@"Delete Playlist" action:@selector(closePlaylist:) keyEquivalent:@"" atIndex:1].target = self;
+        [self insertItemWithTitle:_(@"Delete Playlist") action:@selector(closePlaylist:) keyEquivalent:@"" atIndex:1].target = self;
 
         if (playlist != NULL) {
-            self.autosortPlaylistItem = [[NSMenuItem alloc] initWithTitle:@"Enable Autosort" action:@selector(enableAutosortAction:) keyEquivalent:@""];
+            self.autosortPlaylistItem = [[NSMenuItem alloc] initWithTitle:_(@"Enable Autosort") action:@selector(enableAutosortAction:) keyEquivalent:@""];
             self.autosortPlaylistItem.target = self;
-            self.autosortPlaylistItem.toolTip = @"Re-apply the last sort you chose every time when adding new files to this playlist";
+            self.autosortPlaylistItem.toolTip = _(@"Re-apply the last sort you chose every time when adding new files to this playlist");
             [self updateEnableAutosort];
             [self insertItem:self.autosortPlaylistItem atIndex:2];
         }

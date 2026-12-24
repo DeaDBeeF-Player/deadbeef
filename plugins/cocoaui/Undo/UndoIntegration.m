@@ -24,6 +24,7 @@
 #import <AppKit/AppKit.h>
 #import "AppDelegate.h"
 #import "DdbUndoBuffer.h"
+#import "Localization.h"
 #import "NSUndoManager+DdbUndoBuffer.h"
 #include "UndoIntegration.h"
 
@@ -43,7 +44,8 @@ _undo_process_action (struct ddb_undobuffer_s *undobuffer, const char *action_na
     DdbUndoBuffer *buffer = [[DdbUndoBuffer alloc] initWithUndoBuffer:undobuffer];
 
     // The action name is shown literally in the Undo/Redo menu titles on all platforms (no `&` doubling here).
-    NSString *actionName = @(action_name ?: "");
+    // Names from the shared code (relocate.c) are in English. CocoaUI's own are translated already, and stay as they are.
+    NSString *actionName = action_name != NULL ? @(_(action_name)) : @"";
     [undoManager setActionName:actionName];
     [undoManager registerUndoBuffer:buffer];
 

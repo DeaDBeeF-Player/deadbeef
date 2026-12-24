@@ -1,6 +1,8 @@
+#import "Localization.h"
 #import "ScriptableTableDataSource.h"
 #include <deadbeef/deadbeef.h>
 #include "scriptable/scriptable.h"
+#include "scriptable/scriptable_localized.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -48,7 +50,7 @@ extern DB_functions_t *deadbeef;
 - (void)duplicateItem:(scriptableItem_t *)item atIndex:(NSInteger)index {
     scriptableItem_t *duplicate = scriptableItemClone(item);
     char name[100];
-    snprintf (name, sizeof (name), "%s (Copy)", scriptableItemPropertyValueForKey(item, "name"));
+    snprintf (name, sizeof (name), _("%s (Copy)"), scriptableItemLocalizedName(item));
     scriptableItemSetUniqueNameUsingPrefixAndRoot(duplicate, name, self.scriptable);
     scriptableItemFlagsRemove(duplicate, SCRIPTABLE_FLAG_IS_READONLY);
     [self insertItem:duplicate atIndex:index];

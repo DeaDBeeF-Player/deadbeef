@@ -99,7 +99,7 @@ static void
 set_app_menu (GtkApplication *application) {
     GMenu *settings = g_menu_new ();
     g_menu_append (settings, _("_Preferences"), "app.preferences");
-    g_menu_append (settings, _("_Show log window"), "app.log");
+    g_menu_append (settings, _("_Show Log Window"), "app.log");
 
     GMenu *application_items = g_menu_new ();
     g_menu_append (application_items, _("_About DeaDBeeF"), "app.about");

@@ -8,6 +8,7 @@
 
 #include <deadbeef/deadbeef.h>
 #import <AppKit/AppKit.h>
+#import <objc/runtime.h>
 #import "DdbShared.h"
 #import "Localization.h"
 #import "NSMenu+ActionItems.h"
@@ -205,7 +206,7 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
                     NSArray<NSMenuItem *> *items = lastMenu.itemArray;
                     for (NSUInteger itemIndex = 0; itemIndex < items.count; itemIndex++) {
                         NSMenuItem *item = items[itemIndex];
-                        if ((isFileMenu && item.action == NSSelectorFromString (@"relocateAction:"))
+                        if ((isFileMenu && sel_isEqual (item.action, NSSelectorFromString (@"relocateAction:")))
                             || (isEditMenu && [item.representedObject isEqual:@"Find"])) {
                             anchorIndex = (NSInteger)itemIndex;
                             break;

@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "ScopePreferencesViewController.h"
 #import "ScopePreferencesWindowController.h"
 
@@ -27,7 +28,7 @@
                                                 styleMask:styleMask
                                                   backing:NSBackingStoreBuffered
                                                     defer:NO];
-    panel.title = @"Scope";
+    panel.title = _(@"Oscilloscope");
     panel.allowsToolTipsWhenApplicationIsInactive = NO;
     panel.autorecalculatesKeyViewLoop = NO;
     panel.hidesOnDeactivate = YES;

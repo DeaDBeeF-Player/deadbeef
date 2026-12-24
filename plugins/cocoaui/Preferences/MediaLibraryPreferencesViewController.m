@@ -8,6 +8,7 @@
 
 #import <Foundation/Foundation.h>
 #import "AppDelegate.h"
+#import "Localization.h"
 #import "MediaLibraryPreferencesViewController.h"
 #include <deadbeef/deadbeef.h>
 #include "medialib.h"
@@ -34,7 +35,7 @@ extern DB_functions_t *deadbeef;
 - (void)loadView {
     NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 330)];
 
-    NSButton *enabledButton = [NSButton checkboxWithTitle:@"Enable media library" target:self action:@selector(enabledAction:)];
+    NSButton *enabledButton = [NSButton checkboxWithTitle:_(@"Enable media library") target:self action:@selector(enabledAction:)];
     enabledButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.enabledButton = enabledButton;
 
@@ -42,7 +43,7 @@ extern DB_functions_t *deadbeef;
     separator.translatesAutoresizingMaskIntoConstraints = NO;
     separator.boxType = NSBoxSeparator;
 
-    NSTextField *foldersLabel = [NSTextField labelWithString:@"Add / remove music folders"];
+    NSTextField *foldersLabel = [NSTextField labelWithString:_(@"Add / remove music folders")];
     foldersLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
     NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSZeroRect];
@@ -95,8 +96,8 @@ extern DB_functions_t *deadbeef;
     addRemove.segmentStyle = NSSegmentStyleSmallSquare;
     [addRemove setWidth:30 forSegment:0];
     [addRemove setWidth:30 forSegment:1];
-    [addRemove setToolTip:@"Add" forSegment:0];
-    [addRemove setToolTip:@"Remove" forSegment:1];
+    [addRemove setToolTip:_(@"Add") forSegment:0];
+    [addRemove setToolTip:_(@"Remove") forSegment:1];
 
     [root addSubview:enabledButton];
     [root addSubview:separator];
@@ -223,7 +224,7 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
     panel.canChooseFiles = NO;
     panel.allowsMultipleSelection = YES;
     panel.canCreateDirectories = YES;
-    panel.message = @"Select music folders";
+    panel.message = _(@"Select Music Folders to Add");
     NSString *initialPath = [NSUserDefaults.standardUserDefaults stringForKey:kMedialibBrowseInitialFolder];
     if (initialPath) {
         panel.directoryURL = [NSURL URLWithString:initialPath];

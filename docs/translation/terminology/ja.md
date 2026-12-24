@@ -11,8 +11,8 @@ The Japanese translation of the terms in [en.md](en.md). The sections and the te
 - Do not address the user ("あなた") unless the sentence is unclear without it.
 - Keep mnemonic underscores in the GTK style: `ファイル(_F)`, with the ASCII letter of the source in parentheses
   (the same letter as in the source). Keep format specifiers (`%s`, `%d`) as in the source.
-- Keep the same trailing punctuation as the source: `...` stays `...` (three ASCII dots, not `…`), a trailing `:`
-  stays an ASCII colon. Sentences end with "。" and questions with "？" (full-width).
+- Take the trailing punctuation from the source: the ellipsis is the character `…` there, not three ASCII dots, and so
+  it is in the translation; a trailing `:` stays an ASCII colon. Sentences end with "。" and questions with "？" (full-width).
 - Use a half-width space between Latin words or numbers and Japanese text only where the existing text does so
   (e.g. "DSP プリセット", "8 bit"). Do not add spaces between Japanese words.
 - Katakana loanwords drop the final long vowel mark "ー" (the style already used in this catalog):
@@ -111,12 +111,12 @@ The Japanese translation of the terms in [en.md](en.md). The sections and the te
 | paste | 貼り付け | not "ペースト" |
 | crop | 選択以外を除去 | |
 | select | 選択 | choosing from a dialog or a list |
-| selection | 選択範囲 | tracks in a playlist; "Selection properties" - "選択範囲のプロパティ" |
+| selection | 選択範囲 | tracks in a playlist; "Selection Properties" - "選択範囲のプロパティ" |
 | select all | すべて選択 | |
 | deselect all | すべて選択解除 | |
 | invert selection | 選択の反転 | |
 | sort | 並べ替え | |
-| group by | グループ化 | "Group By ..." - "...でグループ化" |
+| group by | グループ化 | "Group By…" - "グループ化…" |
 | ascending | 昇順 | |
 | descending | 降順 | |
 | search | 検索 | |
@@ -207,7 +207,7 @@ The Japanese translation of the terms in [en.md](en.md). The sections and the te
 | layout | レイアウト | |
 | design mode | デザインモード | |
 | widget | ウィジェット | |
-| splitter | 分割 | "Splitter (top and bottom)" - "上下分割" |
+| splitter | 分割 | "Splitter (Top and Bottom)" - "上下分割" |
 | box | ボックス | "HBox" and "VBox" are not translated |
 | log | ログ | |
 | drag and drop | ドラッグ＆ドロップ | |

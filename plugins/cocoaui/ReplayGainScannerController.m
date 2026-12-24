@@ -22,6 +22,7 @@
 */
 
 #import "DdbShared.h"
+#import "Localization.h"
 #import "ReplayGainScannerController.h"
 #import "Weakify.h"
 
@@ -127,7 +128,7 @@ static NSMutableArray *g_rgControllers;
 
     NSView *contentView = panel.contentView;
 
-    NSTextField *currentFileLabel = [NSTextField labelWithString:@"Current File:"];
+    NSTextField *currentFileLabel = [NSTextField labelWithString:_(@"Current File:")];
     currentFileLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [currentFileLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -152,7 +153,7 @@ static NSMutableArray *g_rgControllers;
     statusLabel.usesSingleLineMode = YES;
     [statusLabel setContentCompressionResistancePriority:250 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:cancelAction];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:cancelAction];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
@@ -198,7 +199,7 @@ static NSMutableArray *g_rgControllers;
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"ReplayGain Scan Results";
+    window.title = _(@"ReplayGain Scan Results");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
@@ -222,12 +223,12 @@ static NSMutableArray *g_rgControllers;
     resultsTableView.intercellSpacing = NSMakeSize (3, 2);
 
     NSArray<NSDictionary *> *columns = @[
-        @{ @"id": @"name", @"title": @"Name", @"width": @114, @"min": @40 },
-        @{ @"id": @"status", @"title": @"Status", @"width": @72, @"min": @10 },
-        @{ @"id": @"albumGain", @"title": @"Album Gain", @"width": @67, @"min": @40 },
-        @{ @"id": @"trackGain", @"title": @"Track Gain", @"width": @61, @"min": @10 },
-        @{ @"id": @"albumPeak", @"title": @"Album Peak", @"width": @69, @"min": @10 },
-        @{ @"id": @"trackPeak", @"title": @"Track Peak", @"width": @68, @"min": @10 },
+        @{ @"id": @"name", @"title": _(@"Name"), @"width": @114, @"min": @40 },
+        @{ @"id": @"status", @"title": _(@"Status"), @"width": @72, @"min": @10 },
+        @{ @"id": @"albumGain", @"title": _(@"Album Gain"), @"width": @67, @"min": @40 },
+        @{ @"id": @"trackGain", @"title": _(@"Track Gain"), @"width": @61, @"min": @10 },
+        @{ @"id": @"albumPeak", @"title": _(@"Album Peak"), @"width": @69, @"min": @10 },
+        @{ @"id": @"trackPeak", @"title": _(@"Track Peak"), @"width": @68, @"min": @10 },
     ];
     for (NSDictionary *colInfo in columns) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:colInfo[@"id"]];
@@ -250,10 +251,10 @@ static NSMutableArray *g_rgControllers;
     [resultStatusLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [resultStatusLabel setContentCompressionResistancePriority:250 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSButton *updateTagsButton = [NSButton buttonWithTitle:@"Update File Tags" target:self action:@selector(updateFileTagsAction:)];
+    NSButton *updateTagsButton = [NSButton buttonWithTitle:_(@"Update File Tags") target:self action:@selector(updateFileTagsAction:)];
     updateTagsButton.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(resultsCancelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(resultsCancelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
@@ -284,7 +285,7 @@ static NSMutableArray *g_rgControllers;
     NSTextField *scanProgressText = nil;
     NSProgressIndicator *scanProgressIndicator = nil;
     NSTextField *scanStatusLabel = nil;
-    self.scanProgressWindow = [self createProgressPanelWithTitle:@"ReplayGain Scan Progress"
+    self.scanProgressWindow = [self createProgressPanelWithTitle:_(@"ReplayGain Scan Progress")
                                                frameAutosaveName:@"rgScannerProgress"
                                                     cancelAction:@selector(progressCancelAction:)
                                                     progressText:&scanProgressText
@@ -297,7 +298,7 @@ static NSMutableArray *g_rgControllers;
     NSTextField *updateTagsProgressText = nil;
     NSProgressIndicator *updateTagsProgressIndicator = nil;
     NSTextField *updateTagsStatusLabel = nil;
-    self.updateTagsProgressWindow = [self createProgressPanelWithTitle:@"Updating File Tags Progress"
+    self.updateTagsProgressWindow = [self createProgressPanelWithTitle:_(@"Updating File Tags Progress")
                                                      frameAutosaveName:@"rgUpdateTagsProgress"
                                                           cancelAction:@selector(updateTagsCancelAction:)
                                                           progressText:&updateTagsProgressText
@@ -480,7 +481,7 @@ static NSMutableArray *g_rgControllers;
         NSString *elapsed = [self formatTime:timePassed extraPrecise:NO];
         NSString *estimated = [self formatTime:est extraPrecise:NO];
 
-        _statusLabel.stringValue = [NSString stringWithFormat:@"Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i files)", elapsed, estimated, speed, current, _rg_settings.num_tracks];
+        _statusLabel.stringValue = [NSString stringWithFormat:P_(@"Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i file)", @"Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i files)", _rg_settings.num_tracks), elapsed, estimated, speed, current, _rg_settings.num_tracks];
     }
     else {
         _statusLabel.stringValue = @"";
@@ -495,7 +496,7 @@ static NSMutableArray *g_rgControllers;
     float timePassed = (tv.tv_sec-_rg_start_tv.tv_sec) + (tv.tv_usec - _rg_start_tv.tv_usec) / 1000000.f;
     NSString *elapsed = [self formatTime:timePassed extraPrecise:YES];
     float speed = [self getScanSpeed:_rg_settings.cd_samples_processed overTime:timePassed];
-    _resultStatusLabel.stringValue = [NSString stringWithFormat:@"Calculated in: %@, speed: %0.2fx", elapsed, speed];
+    _resultStatusLabel.stringValue = [NSString stringWithFormat:_(@"Calculated in: %@, speed: %0.2fx"), elapsed, speed];
 
     [self.window endSheet:_scanProgressWindow returnCode:NSModalResponseOK];
     _resultsTableView.dataSource = self;
@@ -565,9 +566,9 @@ static NSMutableArray *g_rgControllers;
     NSUInteger colIdx = [aTableView.tableColumns indexOfObject:aTableColumn];
 
     NSString *status_str[] = {
-        @"Success",
-        @"File not found",
-        @"Invalid file",
+        _(@"Success"),
+        _(@"File not found"),
+        _(@"Invalid file"),
     };
 
     switch (colIdx) {
@@ -583,7 +584,7 @@ static NSMutableArray *g_rgControllers;
         }
         break;
     case 1:
-        return -_rg_settings.results[rowIndex].scan_result < 3 ? status_str[-_rg_settings.results[rowIndex].scan_result] : @"Unknown error";
+        return -_rg_settings.results[rowIndex].scan_result < 3 ? status_str[-_rg_settings.results[rowIndex].scan_result] : _(@"Unknown error");
     case 2:
         return _rg_settings.mode == DDB_RG_SCAN_MODE_TRACK ? @"" : [NSString stringWithFormat:@"%0.2f dB", _rg_settings.results[rowIndex].album_gain];
     case 3:

@@ -24,7 +24,7 @@
 #ifndef layoutmenu_h
 #define layoutmenu_h
 
-// Adds the "UI Layouts" submenu to the View menu, below "Design mode".
+// Adds the "UI Layouts" submenu to the View menu, below "Design Mode".
 // The main window must already exist.
 void
 layoutmenu_init (void);

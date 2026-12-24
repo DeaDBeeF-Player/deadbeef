@@ -28,6 +28,7 @@
 #include "gtkScriptablePropertySheetEditViewController.h"
 #include "gtkScriptablePropertySheetEditWindowController.h"
 #include "../../../shared/localization.h"
+#include "../../../shared/scriptable/scriptable_localized.h"
 
 struct gtkScriptableListEditViewController_t {
     scriptableItem_t *scriptable;
@@ -353,7 +354,7 @@ _init_treeview_cell_from_scriptable_item (
     gtkScriptableListEditViewController_t *self,
     GtkTreeIter *iter,
     scriptableItem_t *item) {
-    char *text = scriptableItemFormattedName (item);
+    char *text = scriptableItemLocalizedFormattedName (item);
     gtk_list_store_set (self->list_store, iter, 0, text, 1, item, -1);
 
     scriptableItem_t *ppp;
@@ -382,9 +383,10 @@ _insert_node_at_selection (gtkScriptableListEditViewController_t *self, scriptab
         gtk_list_store_append (self->list_store, &iter);
     }
 
-    _init_treeview_cell_from_scriptable_item (self, &iter, node);
-
+    // The shown name depends on the list which the item is in
     scriptableItemInsertSubItemAtIndex (self->scriptable, node, (unsigned int)index);
+
+    _init_treeview_cell_from_scriptable_item (self, &iter, node);
 
     if (self->delegate != NULL && self->delegate->scriptable_did_change != NULL) {
         self->delegate->scriptable_did_change (self, ScriptableItemChangeUpdate, self->context);
@@ -437,7 +439,7 @@ _get_create_item_menu (gtkScriptableListEditViewController_t *self) {
     scriptableStringListItem_t *n = names;
     scriptableStringListItem_t *t = types;
     while (n) {
-        GtkWidget *item = gtk_menu_item_new_with_label (n->str);
+        GtkWidget *item = gtk_menu_item_new_with_label (scriptableLocalizedFactoryItemName (self->scriptable, n->str));
         gtk_widget_show (item);
         g_object_set_data_full (G_OBJECT (item), "item_type", strdup (t->str), free);
         g_signal_connect (G_OBJECT (item), "activate", G_CALLBACK (_menu_create_item_activate), self);
@@ -616,7 +618,7 @@ _duplicate_did_activate (GtkButton *button, gpointer user_data) {
 
     scriptableItem_t *duplicate = scriptableItemClone (item);
     char name[100];
-    snprintf (name, sizeof (name), _ ("%s (Copy)"), scriptableItemPropertyValueForKey (item, "name"));
+    snprintf (name, sizeof (name), _ ("%s (Copy)"), scriptableItemLocalizedName (item));
     scriptableItemSetUniqueNameUsingPrefixAndRoot (duplicate, name, self->scriptable);
     scriptableItemFlagsRemove(duplicate, SCRIPTABLE_FLAG_IS_READONLY);
 
@@ -670,7 +672,7 @@ _did_edit_name (GtkCellRendererText *renderer, gchar *path, gchar *new_text, gpo
     }
 
     const char *name = scriptableItemPropertyValueForKey (item, "name");
-    if (!strcmp (name, new_text)) {
+    if (!strcmp (name, new_text) || !strcmp (scriptableItemLocalizedName (item), new_text)) {
         return; // name unchanged
     }
 
@@ -681,14 +683,14 @@ _did_edit_name (GtkCellRendererText *renderer, gchar *path, gchar *new_text, gpo
     if (!(scriptableItemFlags (scriptableItemParent (item)) & SCRIPTABLE_FLAG_ALLOW_NON_UNIQUE_KEYS) &&
         scriptableItemContainsSubItemWithName (scriptableItemParent (item), new_text)) {
         _display_alert (
-            _ ("Can't do that"),
+            _ ("Can't Do That"),
             _ ("Preset with this name already exists."),
             _ ("Try a different name."),
             GTK_WINDOW (gtk_widget_get_toplevel (self->view)));
     }
     else if (!scriptableItemIsSubItemNameAllowed (scriptableItemParent (item), new_text)) {
         _display_alert (
-            _ ("Can't do that"),
+            _ ("Can't Do That"),
             _ ("This name is not allowed."),
             _ ("Try a different name."),
             GTK_WINDOW (gtk_widget_get_toplevel (self->view)));

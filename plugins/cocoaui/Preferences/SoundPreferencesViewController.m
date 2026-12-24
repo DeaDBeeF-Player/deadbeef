@@ -7,6 +7,7 @@
 //
 
 #import "DdbShared.h"
+#import "Localization.h"
 #import "SoundPreferencesViewController.h"
 #include <deadbeef/deadbeef.h>
 #include "../../../shared/default_plugins.h"
@@ -37,7 +38,7 @@ extern DB_functions_t *deadbeef;
 - (void)loadView {
     NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 250)];
 
-    NSTextField *outputPluginLabel = [NSTextField labelWithString:@"Output Plugin"];
+    NSTextField *outputPluginLabel = [NSTextField labelWithString:_(@"Output plugin:")];
     outputPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [outputPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -47,7 +48,7 @@ extern DB_functions_t *deadbeef;
     outputPluginsPopup.action = @selector(outputPluginAction:);
     self.outputPluginsPopupButton = outputPluginsPopup;
 
-    NSTextField *outputDeviceLabel = [NSTextField labelWithString:@"Output Device"];
+    NSTextField *outputDeviceLabel = [NSTextField labelWithString:_(@"Output device:")];
     outputDeviceLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [outputDeviceLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -61,13 +62,13 @@ extern DB_functions_t *deadbeef;
     separator.translatesAutoresizingMaskIntoConstraints = NO;
     separator.boxType = NSBoxSeparator;
 
-    NSButton *overrideButton = [NSButton checkboxWithTitle:@"Override Samplerate" target:self action:@selector(overrideSamplerateAction:)];
+    NSButton *overrideButton = [NSButton checkboxWithTitle:_(@"Override samplerate") target:self action:@selector(overrideSamplerateAction:)];
     overrideButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.overrideSamplerateButton = overrideButton;
 
     NSArray<NSString *> *samplerateValues = @[@"44100", @"48000", @"88200", @"96000", @"176400", @"192000"];
 
-    NSTextField *targetLabel = [NSTextField labelWithString:@"Target Samplerate"];
+    NSTextField *targetLabel = [NSTextField labelWithString:_(@"Target samplerate:")];
     targetLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [targetLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.targetSamplerateLabel = targetLabel;
@@ -81,11 +82,11 @@ extern DB_functions_t *deadbeef;
     targetCombo.action = @selector(targetSamplerateAction:);
     self.targetSamplerateComboBox = targetCombo;
 
-    NSButton *basedOnInputButton = [NSButton checkboxWithTitle:@"Based on input samplerate" target:self action:@selector(basedOnInputSamplerateAction:)];
+    NSButton *basedOnInputButton = [NSButton checkboxWithTitle:_(@"Based on input samplerate") target:self action:@selector(basedOnInputSamplerateAction:)];
     basedOnInputButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.basedOnInputSamplerateButton = basedOnInputButton;
 
-    NSTextField *mult48Label = [NSTextField labelWithString:@"For multiples of 48 kHz (96, 192, \u2026)"];
+    NSTextField *mult48Label = [NSTextField labelWithString:_(@"For multiples of 48 kHz (96, 192, …):")];
     mult48Label.translatesAutoresizingMaskIntoConstraints = NO;
     [mult48Label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.samplerateForMultiplesOf48Label = mult48Label;
@@ -99,7 +100,7 @@ extern DB_functions_t *deadbeef;
     mult48Combo.action = @selector(samplerateForMultiplesOf48Action:);
     self.samplerateForMultiplesOf48ComboBox = mult48Combo;
 
-    NSTextField *mult44Label = [NSTextField labelWithString:@"For multiples of 44.1 kHz (88.2, 176.4, \u2026)"];
+    NSTextField *mult44Label = [NSTextField labelWithString:_(@"For multiples of 44.1 kHz (88.2, 176.4, …):")];
     mult44Label.translatesAutoresizingMaskIntoConstraints = NO;
     [mult44Label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.samplerateForMultiplesOf44Label = mult44Label;
@@ -226,8 +227,9 @@ ca_enum_callback (const char *s, const char *d, void *userdata) {
     DB_output_t *output = deadbeef->get_output ();
 
     self.audioDevices = [NSMutableArray new];
-    [self.audioDevices addObject:@"System Default"];
-    self.audioDeviceTitles = [NSMutableArray arrayWithObject:@"System Default"];
+    // the value which the output plugins take for the default device, or do not find among the devices
+    [self.audioDevices addObject:@"default"];
+    self.audioDeviceTitles = [NSMutableArray arrayWithObject:_(@"Default Audio Device")];
 
     if (output->enum_soundcards) {
         output->enum_soundcards (ca_enum_callback, (__bridge void *)self);

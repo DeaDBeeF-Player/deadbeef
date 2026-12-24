@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "Localization.h"
 #import "SpectrogramPreferencesViewController.h"
 #import "VisualizationSettingsUtil.h"
 
@@ -82,7 +83,7 @@ static const CGFloat kPadding = 16;
     self.paletteButton.action = @selector(paletteAction:);
 
     self.scaleButton = [NSPopUpButton new];
-    [self.scaleButton addItemsWithTitles:@[@"Logarithmic", @"Linear"]];
+    [self.scaleButton addItemsWithTitles:@[_(@"Logarithmic"), _(@"Linear")]];
     self.scaleButton.target = self;
     self.scaleButton.action = @selector(scaleAction:);
 
@@ -103,7 +104,7 @@ static const CGFloat kPadding = 16;
     self.dbUpperBoundField = [self numberField];
     self.dbUpperBoundField.action = @selector(dbRangeAction:);
 
-    self.useCustomBackgroundColorButton = [NSButton checkboxWithTitle:@"Use custom" target:self action:@selector(useCustomBackgroundColorAction:)];
+    self.useCustomBackgroundColorButton = [NSButton checkboxWithTitle:_(@"Use custom") target:self action:@selector(useCustomBackgroundColorAction:)];
     self.customBackgroundColorWell = [NSColorWell new];
     self.customBackgroundColorWell.target = self;
     self.customBackgroundColorWell.action = @selector(customBackgroundColorWellAction:);
@@ -113,20 +114,20 @@ static const CGFloat kPadding = 16;
     backgroundColorRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     backgroundColorRow.spacing = 8;
 
-    NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
+    NSButton *doneButton = [NSButton buttonWithTitle:_(@"Done") target:self action:@selector(doneButtonAction:)];
     doneButton.keyEquivalent = @"\r";
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(resetButtonAction:)];
     NSStackView *buttonsRow = [NSStackView stackViewWithViews:@[resetButton, doneButton]];
     buttonsRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     buttonsRow.spacing = 8;
 
     NSGridView *grid = [NSGridView gridViewWithViews:@[
-        @[[self labelWithString:@"Palette:"], self.paletteButton],
-        @[[self labelWithString:@"Frequency scale:"], self.scaleButton],
-        @[[self labelWithString:@"Scroll speed:"], scrollSpeedRow],
-        @[[self labelWithString:@"Frequency range:"], [self rangeRowWithFirst:self.minFrequencyField second:self.maxFrequencyField unit:@"Hz"]],
-        @[[self labelWithString:@"Level range:"], [self rangeRowWithFirst:self.dbLowerBoundField second:self.dbUpperBoundField unit:@"dB"]],
-        @[[self labelWithString:@"Background color:"], backgroundColorRow],
+        @[[self labelWithString:_(@"Palette:")], self.paletteButton],
+        @[[self labelWithString:_(@"Frequency scale:")], self.scaleButton],
+        @[[self labelWithString:_(@"Scroll speed:")], scrollSpeedRow],
+        @[[self labelWithString:_(@"Frequency range:")], [self rangeRowWithFirst:self.minFrequencyField second:self.maxFrequencyField unit:@"Hz"]],
+        @[[self labelWithString:_(@"Level range:")], [self rangeRowWithFirst:self.dbLowerBoundField second:self.dbUpperBoundField unit:@"dB"]],
+        @[[self labelWithString:_(@"Background color:")], backgroundColorRow],
         @[NSGridCell.emptyContentView, buttonsRow],
     ]];
     grid.rowSpacing = 10;

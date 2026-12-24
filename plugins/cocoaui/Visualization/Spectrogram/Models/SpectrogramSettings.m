@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#import "Localization.h"
 #import "SpectrogramSettings.h"
 #import "VisualizationSettingsUtil.h"
 
@@ -29,13 +30,13 @@
 + (NSString *)titleForPalette:(ddb_spectrogram_palette_t)palette {
     switch (palette) {
     case DDB_SPECTROGRAM_PALETTE_MAGMA:
-        return @"Magma";
+        return _(@"Magma");
     case DDB_SPECTROGRAM_PALETTE_VIRIDIS:
-        return @"Viridis";
+        return _(@"Viridis");
     case DDB_SPECTROGRAM_PALETTE_GRAYSCALE:
-        return @"Grayscale";
+        return _(@"Grayscale");
     case DDB_SPECTROGRAM_PALETTE_RAINBOW:
-        return @"Rainbow";
+        return _(@"Rainbow");
     case DDB_SPECTROGRAM_PALETTE_COUNT:
         break;
     }

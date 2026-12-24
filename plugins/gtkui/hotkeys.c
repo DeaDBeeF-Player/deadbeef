@@ -822,7 +822,7 @@ hotkey_grab_focus (GtkWidget *widget) {
         gdk_display_keyboard_ungrab (display, GDK_CURRENT_TIME);
         return;
     }
-    gtk_button_set_label (GTK_BUTTON (widget), _("New key combination..."));
+    gtk_button_set_label (GTK_BUTTON (widget), _("New Key Combination…"));
     gtkui_hotkey_grabbing = 1;
 
     // disable the window accelerators temporarily

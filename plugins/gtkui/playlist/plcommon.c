@@ -755,7 +755,7 @@ on_add_column_activate                 (GtkMenuItem     *menuitem,
 
     GtkWidget *dlg = create_editcolumndlg ();
     gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_OK);
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Add column"));
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Add Column"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (mainwin));
     populate_column_id_combo_box (GTK_COMBO_BOX_TEXT (lookup_widget (dlg, "id")));
     gtk_combo_box_set_active (GTK_COMBO_BOX (lookup_widget (dlg, "id")), 0);
@@ -797,7 +797,7 @@ on_edit_column_activate                (GtkMenuItem     *menuitem,
     DdbListview *listview = get_context_menu_listview (menuitem);
     GtkWidget *dlg = create_editcolumndlg ();
     gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_OK);
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Edit column"));
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Edit Column"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (mainwin));
     populate_column_id_combo_box (GTK_COMBO_BOX_TEXT (lookup_widget (dlg, "id")));
 
@@ -895,15 +895,15 @@ create_headermenu (DdbListview *listview, int column, int groupby) {
 
     headermenu = gtk_menu_new ();
 
-    add_column = gtk_menu_item_new_with_mnemonic (_("Add column"));
+    add_column = gtk_menu_item_new_with_mnemonic (_("Add Column"));
     gtk_widget_show (add_column);
     gtk_container_add (GTK_CONTAINER (headermenu), add_column);
 
-    edit_column = gtk_menu_item_new_with_mnemonic (_("Edit column"));
+    edit_column = gtk_menu_item_new_with_mnemonic (_("Edit Column"));
     gtk_widget_show (edit_column);
     gtk_container_add (GTK_CONTAINER (headermenu), edit_column);
 
-    remove_column = gtk_menu_item_new_with_mnemonic (_("Remove column"));
+    remove_column = gtk_menu_item_new_with_mnemonic (_("Remove Column"));
     gtk_widget_show (remove_column);
     gtk_container_add (GTK_CONTAINER (headermenu), remove_column);
 
@@ -918,12 +918,12 @@ create_headermenu (DdbListview *listview, int column, int groupby) {
         gtk_container_add (GTK_CONTAINER (headermenu), separator);
         gtk_widget_set_sensitive (separator, FALSE);
 
-        pin_groups = gtk_check_menu_item_new_with_mnemonic(_("Pin groups when scrolling"));
+        pin_groups = gtk_check_menu_item_new_with_mnemonic(_("Pin Groups When Scrolling"));
         gtk_widget_show (pin_groups);
         gtk_container_add (GTK_CONTAINER (headermenu), pin_groups);
         gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (pin_groups), (gboolean)deadbeef->conf_get_int("playlist.pin.groups",0));
 
-        group_by = gtk_menu_item_new_with_mnemonic (_("Group by"));
+        group_by = gtk_menu_item_new_with_mnemonic (_("Group By"));
         gtk_widget_show (group_by);
         gtk_container_add (GTK_CONTAINER (headermenu), group_by);
 

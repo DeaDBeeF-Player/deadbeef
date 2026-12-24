@@ -7,6 +7,7 @@
 //
 
 #import "FlippedClipView.h"
+#import "Localization.h"
 #import "PluginsPreferencesViewController.h"
 #import "PreferencesPluginEntry.h"
 #import "PropertySheetContentView.h"
@@ -122,7 +123,7 @@ extern DB_functions_t *deadbeef;
     self.pluginsTableView = tableView;
 
     // Right placeholder text
-    NSTextField *unselectedText = [NSTextField labelWithString:@"Select a plugin from sidebar."];
+    NSTextField *unselectedText = [NSTextField labelWithString:_(@"Select a plugin from the sidebar.")];
     unselectedText.translatesAutoresizingMaskIntoConstraints = NO;
     self.pluginUnselectedText = unselectedText;
 
@@ -155,7 +156,7 @@ extern DB_functions_t *deadbeef;
     confVC.contentView = contentView;
     self.pluginConfViewController = confVC;
 
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset To Defaults" target:self action:@selector(pluginConfResetDefaults:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(pluginConfResetDefaults:)];
     resetButton.translatesAutoresizingMaskIntoConstraints = NO;
 
     [configView addSubview:confScrollView];
@@ -171,14 +172,14 @@ extern DB_functions_t *deadbeef;
     ]];
 
     NSTabViewItem *configTab = [[NSTabViewItem alloc] initWithIdentifier:@"2"];
-    configTab.label = @"Configuration";
+    configTab.label = _(@"Configuration");
     configTab.view = configView;
     [tabView addTabViewItem:configTab];
 
     // --- Tab 2: Info ---
     NSView *infoView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 449, 279)];
 
-    NSTextField *versionLabel = [NSTextField labelWithString:@"Version:"];
+    NSTextField *versionLabel = [NSTextField labelWithString:_(@"Version:")];
     versionLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [versionLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -228,7 +229,7 @@ extern DB_functions_t *deadbeef;
     ]];
 
     NSTabViewItem *infoTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
-    infoTab.label = @"Info";
+    infoTab.label = _(@"Info");
     infoTab.view = infoView;
     [tabView addTabViewItem:infoTab];
 
@@ -258,7 +259,7 @@ extern DB_functions_t *deadbeef;
     ]];
 
     NSTabViewItem *licenseTab = [[NSTabViewItem alloc] initWithIdentifier:@"License"];
-    licenseTab.label = @"License";
+    licenseTab.label = _(@"License");
     licenseTab.view = licenseView;
     [tabView addTabViewItem:licenseTab];
 
@@ -294,8 +295,8 @@ extern DB_functions_t *deadbeef;
     // plugin list context menu
     NSMenu *menu = [NSMenu new];
 
-    [menu addItemWithTitle:@"Copy report" action:@selector(copyReport:) keyEquivalent:@""];
-    [menu addItemWithTitle:@"Only show plugins with configuration" action:@selector(toggleShowConfigurablePlugins:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Copy Report") action:@selector(copyReport:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Only show plugins with configuration") action:@selector(toggleShowConfigurablePlugins:) keyEquivalent:@""];
 
     menu.autoenablesItems = NO;
 

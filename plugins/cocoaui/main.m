@@ -62,6 +62,23 @@ int cocoaui_start(void) {
     return 0;
 }
 
+// The preferences used to save the default device as "System Default", which the output plugins don't know. Called before
+// the playback of the last session is resumed.
+static int
+cocoaui_connect (void) {
+    DB_output_t **outputs = deadbeef->plug_get_output_list ();
+    for (int i = 0; outputs[i] != NULL; i++) {
+        char key[200];
+        char device[200];
+        snprintf (key, sizeof (key), "%s_soundcard", outputs[i]->plugin.id);
+        deadbeef->conf_get_str (key, "", device, sizeof (device));
+        if (!strcmp (device, "System Default")) {
+            deadbeef->conf_set_str (key, "default");
+        }
+    }
+    return 0;
+}
+
 int cocoaui_stop(void) {
 #ifndef __APPLE__
     // The run loop has already returned when the quit came from the UI: nothing would run the block below
@@ -111,6 +128,7 @@ ddb_cocoaui_api_t plugin = {
     .gui.plugin.name = COCOAUI_PLUGIN_NAME,
     .gui.plugin.start = cocoaui_start,
     .gui.plugin.stop = cocoaui_stop,
+    .gui.plugin.connect = cocoaui_connect,
     .gui.plugin.message = cocoaui_message,
 #ifndef DISABLE_METAL
     .gui.plugin.configdialog = settings_dlg,

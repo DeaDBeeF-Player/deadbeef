@@ -39,7 +39,7 @@
 #include "trkproperties.h"
 #include "trkproperties_artwork.h"
 
-// GtkSpinner is not available before GTK 2.20, the "Loading..." label is displayed instead
+// GtkSpinner is not available before GTK 2.20, the "Loading…" label is displayed instead
 #if GTK_CHECK_VERSION(2, 20, 0)
 #    define USE_SPINNER 1
 #endif
@@ -523,7 +523,7 @@ trkproperties_artwork_create_tab (GtkNotebook *notebook) {
     GtkWidget *spinner = gtk_spinner_new ();
     gtk_widget_set_size_request (spinner, 32, 32);
 #else
-    GtkWidget *spinner = gtk_label_new (_("Loading..."));
+    GtkWidget *spinner = gtk_label_new (_("Loading…"));
 #endif
     gtk_box_pack_start (GTK_BOX (page), spinner, TRUE, FALSE, 0);
 

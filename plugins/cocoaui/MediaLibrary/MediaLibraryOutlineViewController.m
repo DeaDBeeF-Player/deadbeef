@@ -12,6 +12,7 @@
 #import "medialib.h"
 #import "artwork.h"
 #import "AppDelegate.h"
+#import "Localization.h"
 #import "MediaLibraryOutlineView.h"
 #import "MediaLibraryItem.h"
 #import "MediaLibraryOutlineViewController.h"
@@ -409,19 +410,19 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     int enabled = self.medialibPlugin->is_source_enabled (self.medialibSource);
     switch (state) {
     case DDB_MEDIASOURCE_STATE_IDLE:
-        view.textField.stringValue = enabled ? @"All Music" : @"Media library is disabled";
+        view.textField.stringValue = enabled ? _(@"All Music") : _(@"Media library is disabled");
         break;
     case DDB_MEDIASOURCE_STATE_LOADING:
-        view.textField.stringValue = @"Loading...";
+        view.textField.stringValue = _(@"Loading…");
         break;
     case DDB_MEDIASOURCE_STATE_SCANNING:
-        view.textField.stringValue = @"Scanning...";
+        view.textField.stringValue = _(@"Scanning…");
         break;
     case DDB_MEDIASOURCE_STATE_INDEXING:
-        view.textField.stringValue = @"Indexing...";
+        view.textField.stringValue = _(@"Indexing…");
         break;
     case DDB_MEDIASOURCE_STATE_SAVING:
-        view.textField.stringValue = @"Saving...";
+        view.textField.stringValue = _(@"Saving…");
         break;
     }
 }
@@ -488,7 +489,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     ddb_playlist_t *curr_plt = NULL;
     if (deadbeef->conf_get_int ("cli_add_to_specific_playlist", 1)) {
         char str[200];
-        deadbeef->conf_get_str ("cli_add_playlist_name", "Default", str, sizeof (str));
+        deadbeef->conf_get_str ("cli_add_playlist_name", _("Default"), str, sizeof (str));
         curr_plt = deadbeef->plt_find_by_name (str);
         if (!curr_plt) {
             curr_plt = deadbeef->plt_append (str);
@@ -558,7 +559,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 
     deadbeef->plt_unref (curr_plt);
 
-    ddb_undo->set_action_name ("Add Files");
+    ddb_undo->set_action_name (_("Add Files"));
 
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, DDB_PLAYLIST_CHANGE_CONTENT, 0, 0);
     if (count > 0) {
@@ -694,7 +695,7 @@ static const NSInteger kMaxDragImageRows = 10;
         return;
     }
 
-    NSString *text = more == 1 ? @"+ 1 more item" : [NSString stringWithFormat:@"+ %ld more items", (long)more];
+    NSString *text = [NSString stringWithFormat:P_(@"+ %ld more item", @"+ %ld more items", more), (long)more];
     NSRect frame = lastFrame;
     frame.origin.y = outlineView.isFlipped ? NSMaxY(lastFrame) : NSMinY(lastFrame) - lastFrame.size.height;
     NSSize size = frame.size;

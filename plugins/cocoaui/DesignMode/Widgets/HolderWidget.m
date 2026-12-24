@@ -7,6 +7,7 @@
 //
 
 #import "HolderWidget.h"
+#import "Localization.h"
 
 @interface HolderWidget()
 
@@ -39,7 +40,10 @@
     textField.alignment = NSTextAlignmentCenter;
     [textField setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    textField.stringValue = [NSString stringWithFormat:@"Widget of type %@ is not available", originalTypeName];
+    // The same text as in gtkui, with %s: formatted as a C string, for which %s is UTF-8
+    char text[1024];
+    snprintf (text, sizeof (text), _("Widget \"%s\" is not available"), originalTypeName.UTF8String ?: "");
+    textField.stringValue = [NSString stringWithUTF8String:text] ?: @"";
 
     [self.topLevelView addSubview:textField];
 
@@ -63,7 +67,7 @@
 - (NSString *)displayName {
     NSString *type = self.settings[@"type"];
     if (type != nil) {
-        return [NSString stringWithFormat:@"Unavailable: %@", type];
+        return [NSString stringWithFormat:_(@"Unavailable: %@"), type];
     }
     else {
         return @"-";

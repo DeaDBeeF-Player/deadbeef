@@ -22,6 +22,7 @@
 */
 
 #import "EditMultipleValuesWindowController.h"
+#import "Localization.h"
 
 @interface EditMultipleValuesWindowController ()
 
@@ -39,7 +40,7 @@
                                                 styleMask:styleMask
                                                   backing:NSBackingStoreBuffered
                                                     defer:NO];
-    panel.title = @"Edit Value";
+    panel.title = _(@"Edit Value");
     panel.allowsToolTipsWhenApplicationIsInactive = NO;
     panel.autorecalculatesKeyViewLoop = NO;
     panel.hidesOnDeactivate = YES;
@@ -48,7 +49,7 @@
 
     NSView *contentView = panel.contentView;
 
-    NSTextField *fieldNameLabel = [NSTextField labelWithString:@"Field name:"];
+    NSTextField *fieldNameLabel = [NSTextField labelWithString:_(@"Field name:")];
     fieldNameLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [fieldNameLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [fieldNameLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
@@ -67,7 +68,7 @@
 
     // Tab 1: Single Value
     NSTabViewItem *singleItem = [[NSTabViewItem alloc] initWithIdentifier:@"singleValue"];
-    singleItem.label = @"Single Value";
+    singleItem.label = _(@"Single Value");
     NSView *singleView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 373, 173)];
     NSScrollView *singleScrollView = [NSTextView scrollableTextView];
     singleScrollView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -101,7 +102,7 @@
 
     // Tab 2: Individual Values
     NSTabViewItem *individualItem = [[NSTabViewItem alloc] initWithIdentifier:@"individualValues"];
-    individualItem.label = @"Individual Values";
+    individualItem.label = _(@"Individual Values");
     NSView *individualView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 373, 173)];
     NSScrollView *tableScrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (0, 0, 373, 173)];
     tableScrollView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -128,7 +129,7 @@
     [multiValueTableView addTableColumn:indexCol];
 
     NSTableColumn *itemCol = [[NSTableColumn alloc] initWithIdentifier:@"Item"];
-    itemCol.title = @"Item";
+    itemCol.title = _(@"Item");
     itemCol.width = 155;
     itemCol.minWidth = 40;
     itemCol.maxWidth = 1000;
@@ -136,7 +137,7 @@
     [multiValueTableView addTableColumn:itemCol];
 
     NSTableColumn *fieldCol = [[NSTableColumn alloc] initWithIdentifier:@"Field"];
-    fieldCol.title = @"Field";
+    fieldCol.title = _(@"Field");
     fieldCol.width = 135;
     fieldCol.minWidth = 10;
     fieldCol.resizingMask = NSTableColumnAutoresizingMask | NSTableColumnUserResizingMask;
@@ -154,18 +155,18 @@
     [multiValueTabView addTabViewItem:individualItem];
     [multiValueTabView selectTabViewItem:individualItem];
 
-    NSTextField *hintLabel = [NSTextField labelWithString:@"Use ; character to separate multiple values."];
+    NSTextField *hintLabel = [NSTextField labelWithString:_(@"Use ; character to separate multiple values.")];
     hintLabel.translatesAutoresizingMaskIntoConstraints = NO;
     hintLabel.font = [NSFont systemFontOfSize:11];
     [hintLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [hintLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelEditMultipleValuesPanel:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelEditMultipleValuesPanel:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
     [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okEditMultipleValuesAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okEditMultipleValuesAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 

@@ -279,7 +279,7 @@ add_field (GtkListStore *store, const char *key, const char *title, int is_prop,
     char *val = malloc(val_len);
 
     // get value to edit
-    const char *mult = is_prop ? "" : _("[Multiple values] ");
+    const char *mult = is_prop ? "" : _("[Multiple Values] ");
     size_t ml = strlen (mult);
     memcpy (val, mult, ml+1);
     int n = trkproperties_get_field_value (val + ml, (int)(val_len - ml), key, tracks, numtracks);
@@ -494,7 +494,7 @@ show_track_properties_dlg_with_current_track_list (void) {
         gtk_entry_set_text (GTK_ENTRY (lookup_widget (trackproperties, "filename")), deadbeef->pl_find_meta_raw (tracks[0], ":URI"));
     }
     else {
-        gtk_entry_set_text (GTK_ENTRY (lookup_widget (trackproperties, "filename")), _("[Multiple values]"));
+        gtk_entry_set_text (GTK_ENTRY (lookup_widget (trackproperties, "filename")), _("[Multiple Values]"));
     }
 
     GtkWidget *widget = trackproperties;
@@ -683,7 +683,7 @@ on_write_tags_clicked                  (GtkButton       *button,
 
     progress_aborted = 0;
     progressdlg = create_progressdlg ();
-    gtk_window_set_title (GTK_WINDOW (progressdlg), _("Writing tags..."));
+    gtk_window_set_title (GTK_WINDOW (progressdlg), _("Writing Tags…"));
 
     g_signal_connect ((gpointer) progressdlg, "delete_event",
             G_CALLBACK (on_progress_delete_event),
@@ -1087,7 +1087,7 @@ _edit_field_multiple_tracks (void) {
             char *val = malloc(val_len);
 
             // get value to edit
-            const char *mult = _("[Multiple values] ");
+            const char *mult = _("[Multiple Values] ");
             size_t ml = strlen (mult);
             memcpy (val, mult, ml+1);
             int n = trkproperties_get_field_value (val + ml, (int)(val_len - ml), skey, tracks, numtracks);
@@ -1231,7 +1231,7 @@ on_trkproperties_add_new_field_activate
     GtkWidget *dlg = create_entrydialog ();
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (trackproperties));
     gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_OK);
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Field name"));
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Field Name"));
     GtkWidget *e;
     e = lookup_widget (dlg, "title_label");
     gtk_label_set_text (GTK_LABEL(e), _("Name:"));
@@ -1248,7 +1248,7 @@ on_trkproperties_add_new_field_activate
             // check for _ and :
             if (text[0] == '_' || text[0] == ':' || text[0] == '!') {
                 GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Field names must not start with : or _"));
-                gtk_window_set_title (GTK_WINDOW (d), _("Cannot add field"));
+                gtk_window_set_title (GTK_WINDOW (d), _("Cannot Add Field"));
 
                 gtk_dialog_run (GTK_DIALOG (d));
                 gtk_widget_destroy (d);
@@ -1290,7 +1290,7 @@ on_trkproperties_add_new_field_activate
             }
             else {
                 GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Field with such name already exists, please try different name."));
-                gtk_window_set_title (GTK_WINDOW (d), _("Cannot add field"));
+                gtk_window_set_title (GTK_WINDOW (d), _("Cannot Add Field"));
 
                 gtk_dialog_run (GTK_DIALOG (d));
                 gtk_widget_destroy (d);

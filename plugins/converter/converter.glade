@@ -610,11 +610,11 @@ Leave the field empty for default ([%tracknumber%. ][%artist% - ]%title%).</prop
 		    <widget class="GtkComboBox" id="output_format">
 		      <property name="visible">True</property>
 		      <property name="items" translatable="yes">Keep source format
-8 bit signed int
-16 bit signed int
-24 bit signed int
-32 bit signed int
-32 bit float</property>
+8-bit signed int
+16-bit signed int
+24-bit signed int
+32-bit signed int
+32-bit float</property>
 		      <property name="add_tearoffs">False</property>
 		      <property name="focus_on_click">True</property>
 		      <signal name="changed" handler="on_converter_output_format_changed" last_modification_time="Sun, 12 Dec 2010 16:55:42 GMT"/>

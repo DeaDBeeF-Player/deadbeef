@@ -9,6 +9,7 @@
 #import "DdbTitleFormattingHelpButton.h"
 #import "PlaylistViewController.h"
 #import "EditColumnWindowController.h"
+#import "Localization.h"
 #include <deadbeef/deadbeef.h>
 
 @interface EditColumnWindowController()
@@ -35,7 +36,7 @@
                                                 styleMask:styleMask
                                                   backing:NSBackingStoreBuffered
                                                     defer:NO];
-    panel.title = @"Add Column";
+    panel.title = _(@"Add Column");
     panel.allowsToolTipsWhenApplicationIsInactive = NO;
     panel.autorecalculatesKeyViewLoop = NO;
     panel.hidesOnDeactivate = YES;
@@ -44,47 +45,47 @@
 
     NSView *contentView = panel.contentView;
 
-    NSTextField *titleLabel = [NSTextField labelWithString:@"Title:"];
+    NSTextField *titleLabel = [NSTextField labelWithString:_(@"Title:")];
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [titleLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSTextField *titleTextField = [NSTextField textFieldWithString:@""];
     titleTextField.translatesAutoresizingMaskIntoConstraints = NO;
-    titleTextField.placeholderString = @"Column Title";
+    titleTextField.placeholderString = _(@"Enter new column title here");
     titleTextField.lineBreakMode = NSLineBreakByClipping;
     titleTextField.cell.scrollable = YES;
     titleTextField.cell.sendsActionOnEndEditing = YES;
 
-    NSTextField *typeLabel = [NSTextField labelWithString:@"Type:"];
+    NSTextField *typeLabel = [NSTextField labelWithString:_(@"Type:")];
     typeLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [typeLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *typePopUpButton = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     typePopUpButton.translatesAutoresizingMaskIntoConstraints = NO;
     [typePopUpButton addItemsWithTitles:@[
-        @"Item Index",
-        @"Playing",
-        @"Album Art",
-        @"Track Cover Art",
-        @"Artist - Album",
-        @"Artist",
-        @"Album",
-        @"Title",
-        @"Duration",
-        @"Track Number",
-        @"Album Artist",
-        @"Custom",
+        _(@"Item Index"),
+        _(@"Playing"),
+        _(@"Album Art"),
+        _(@"Track Cover Art"),
+        _(@"Artist - Album"),
+        _(@"Artist"),
+        _(@"Album"),
+        _(@"Title"),
+        _(@"Duration"),
+        _(@"Track Number"),
+        _(@"Album Artist"),
+        _(@"Custom"),
     ]];
     typePopUpButton.target = self;
     typePopUpButton.action = @selector(addColumnTypeChanged:);
 
-    NSTextField *formatLabel = [NSTextField labelWithString:@"Format:"];
+    NSTextField *formatLabel = [NSTextField labelWithString:_(@"Format:")];
     formatLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [formatLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSTextField *formatTextField = [NSTextField textFieldWithString:@""];
     formatTextField.translatesAutoresizingMaskIntoConstraints = NO;
-    formatTextField.placeholderString = @"Title Formatting Script";
+    formatTextField.placeholderString = _(@"Title formatting script");
     formatTextField.lineBreakMode = NSLineBreakByClipping;
     formatTextField.cell.scrollable = YES;
     formatTextField.cell.sendsActionOnEndEditing = YES;
@@ -93,26 +94,26 @@
     helpButton.translatesAutoresizingMaskIntoConstraints = NO;
     [helpButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSTextField *sortFormatLabel = [NSTextField labelWithString:@"Sort Format:"];
+    NSTextField *sortFormatLabel = [NSTextField labelWithString:_(@"Sort format:")];
     sortFormatLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [sortFormatLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSTextField *sortFormatTextField = [NSTextField textFieldWithString:@""];
     sortFormatTextField.translatesAutoresizingMaskIntoConstraints = NO;
-    sortFormatTextField.placeholderString = @"Title Formatting Script";
+    sortFormatTextField.placeholderString = _(@"Title formatting script");
     sortFormatTextField.lineBreakMode = NSLineBreakByClipping;
     sortFormatTextField.cell.scrollable = YES;
     sortFormatTextField.cell.sendsActionOnEndEditing = YES;
 
-    NSTextField *alignmentLabel = [NSTextField labelWithString:@"Alignment:"];
+    NSTextField *alignmentLabel = [NSTextField labelWithString:_(@"Alignment:")];
     alignmentLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [alignmentLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSPopUpButton *alignmentPopUpButton = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     alignmentPopUpButton.translatesAutoresizingMaskIntoConstraints = NO;
-    [alignmentPopUpButton addItemsWithTitles:@[@"Left", @"Center", @"Right"]];
+    [alignmentPopUpButton addItemsWithTitles:@[_(@"Left"), _(@"Center"), _(@"Right")]];
 
-    NSButton *setColorButton = [NSButton checkboxWithTitle:@"Text Color:" target:self action:@selector(addColumnSetColorChanged:)];
+    NSButton *setColorButton = [NSButton checkboxWithTitle:_(@"Text color:") target:self action:@selector(addColumnSetColorChanged:)];
     setColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     // the checkbox is the widest item in the label column, and defines its width
     [setColorButton setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
@@ -121,11 +122,11 @@
     colorWell.translatesAutoresizingMaskIntoConstraints = NO;
     colorWell.color = NSColor.blackColor;
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(addColumnCancel:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(addColumnCancel:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(addColumnOK:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(addColumnOK:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
 

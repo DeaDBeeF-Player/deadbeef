@@ -6,8 +6,15 @@ The Ukrainian translation of the terms in [en.md](en.md). The sections and the t
 ## Style rules
 
 - Address the user formally, with "ви" (e.g. "Ви справді хочете вийти?").
-- Use sentence case, like the English source. Keep mnemonic underscores (`_Файл`) and format specifiers (`%s`, `%d`) as in the source.
-- Keep the same trailing punctuation as the source: `...` stays `...` (three dots, not `…`), a trailing colon stays a colon.
+- Use sentence case, also where the English source has title case ("Stop After Current Track" - "Зупинити після поточного треку").
+  Keep mnemonic underscores (`_Файл`) and format specifiers (`%s`, `%d`) as in the source.
+- Take the ending from the source: the ellipsis is the character `…` where the source has it (not three dots), a trailing colon stays a colon.
+- Quotation marks are `"`, as in the source.
+- Standard macOS menu items (Services, Hide Others, Substitutions, Zoom, ...) take the wording of macOS: "Сервіси",
+  "Сховати решту", "Підстановки", "Оптимізувати".
+- "Relocate" (change the path of the tracks of a playlist) is "Змінити розташування"; the source and destination paths are
+  "Шлях джерела" and "Шлях призначення".
+- Vectorscope: "Persistence" - "Післясвітіння", "Graticule" - "Сітка", "Trace color" - "Колір лінії".
 - Buttons and menu items use the infinitive-like imperative form: "Додати", "Зберегти", "Відкрити".
 - Status states use the participle: "Призупинено", "Зупинено".
 - Error messages "Failed to ..." are translated as "Не вдалося ..." (not "Не можу ...").

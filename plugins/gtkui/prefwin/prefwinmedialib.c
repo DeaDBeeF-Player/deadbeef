@@ -67,7 +67,7 @@ _enable_did_toggle (GtkToggleButton *togglebutton, gpointer user_data) {
 
 static void
 _add_did_activate (GtkButton* self, gpointer user_data) {
-    GSList *folders = show_file_chooser(_("Select music folders to add"), GTKUI_FILECHOOSER_OPENFOLDER, TRUE);
+    GSList *folders = show_file_chooser(_("Select Music Folders to Add"), GTKUI_FILECHOOSER_OPENFOLDER, TRUE);
 
     if (folders == NULL) {
         return;

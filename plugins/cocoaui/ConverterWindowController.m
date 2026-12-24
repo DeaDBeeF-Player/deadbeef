@@ -137,7 +137,7 @@ static NSMutableArray *g_converterControllers;
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Converter";
+    window.title = _(@"Converter");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.frameAutosaveName = @"converter";
@@ -147,12 +147,12 @@ static NSMutableArray *g_converterControllers;
     NSView *contentView = window.contentView;
 
     // Left column labels
-    NSTextField *outputFolderLabel = [self converterLabel:@"Output folder"];
-    NSTextField *outputPathLabel = [self converterLabel:@"Output path format"];
-    NSTextField *encoderLabel = [self converterLabel:@"Encoder"];
-    NSTextField *dspPresetLabel = [self converterLabel:@"DSP preset"];
-    NSTextField *outputSampleFormatLabel = [self converterLabel:@"Output sample format"];
-    NSTextField *whenFileExistsLabel = [self converterLabel:@"When file exists"];
+    NSTextField *outputFolderLabel = [self converterLabel:_(@"Output folder:")];
+    NSTextField *outputPathLabel = [self converterLabel:_(@"Output path format:")];
+    NSTextField *encoderLabel = [self converterLabel:_(@"Encoder:")];
+    NSTextField *dspPresetLabel = [self converterLabel:_(@"DSP preset:")];
+    NSTextField *outputSampleFormatLabel = [self converterLabel:_(@"Output sample format:")];
+    NSTextField *whenFileExistsLabel = [self converterLabel:_(@"When file exists:")];
 
     NSTextField *outputFolder = [NSTextField textFieldWithString:@""];
     outputFolder.translatesAutoresizingMaskIntoConstraints = NO;
@@ -168,15 +168,15 @@ static NSMutableArray *g_converterControllers;
     browseButton.imagePosition = NSImageOnly;
     browseButton.imageScaling = NSImageScaleProportionallyDown;
 
-    NSButton *writeToSourceFolder = [self converterCheckbox:@"Write to the source track folder" action:@selector(writeToSourceFolderChanged:)];
-    NSButton *preserveFolderStructure = [self converterCheckbox:@"Preserve folder structure" action:@selector(preserveFolderStructureChanged:)];
-    NSButton *bypassSameFormat = [self converterCheckbox:@"Copy if the format doesn't change" action:@selector(bypassSameFormatChanged:)];
-    NSButton *retagAfterCopy = [self converterCheckbox:@"Re-tag after copy" action:@selector(retagAfterCopyChanged:)];
+    NSButton *writeToSourceFolder = [self converterCheckbox:_(@"Write to source track folder") action:@selector(writeToSourceFolderChanged:)];
+    NSButton *preserveFolderStructure = [self converterCheckbox:_(@"Preserve folder structure") action:@selector(preserveFolderStructureChanged:)];
+    NSButton *bypassSameFormat = [self converterCheckbox:_(@"Copy if the format is not changing") action:@selector(bypassSameFormatChanged:)];
+    NSButton *retagAfterCopy = [self converterCheckbox:_(@"Re-tag after copy") action:@selector(retagAfterCopyChanged:)];
 
     NSTextField *outputFileName = [NSTextField textFieldWithString:@""];
     outputFileName.translatesAutoresizingMaskIntoConstraints = NO;
     outputFileName.placeholderString = @"[%tracknumber%. ][%artist% - ]%title%";
-    outputFileName.toolTip = @"Default value: [%tracknumber%. ]%artist% - %title%";
+    outputFileName.toolTip = [NSString stringWithFormat:_(@"Default value: %@"), @"[%tracknumber%. ]%artist% - %title%"];
     outputFileName.lineBreakMode = NSLineBreakByClipping;
     outputFileName.cell.scrollable = YES;
     outputFileName.cell.sendsActionOnEndEditing = YES;
@@ -194,19 +194,19 @@ static NSMutableArray *g_converterControllers;
     NSPopUpButton *outputFormat = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     outputFormat.translatesAutoresizingMaskIntoConstraints = NO;
     [outputFormat addItemsWithTitles:@[
-        @"Keep source format",
-        @"8-bit signed int",
-        @"16-bit signed int",
-        @"24-bit signed int",
-        @"32-bit signed int",
-        @"32-bit float",
+        _(@"Keep source format"),
+        _(@"8-bit signed int"),
+        _(@"16-bit signed int"),
+        _(@"24-bit signed int"),
+        _(@"32-bit signed int"),
+        _(@"32-bit float"),
     ]];
     outputFormat.target = self;
     outputFormat.action = @selector(outputFormatChanged:);
 
     NSPopUpButton *fileExistsAction = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     fileExistsAction.translatesAutoresizingMaskIntoConstraints = NO;
-    [fileExistsAction addItemsWithTitles:@[@"Skip", @"Prompt", @"Overwrite"]];
+    [fileExistsAction addItemsWithTitles:@[_(@"Skip"), _(@"Prompt"), _(@"Overwrite")]];
     fileExistsAction.target = self;
     fileExistsAction.action = @selector(overwritePromptChanged:);
 
@@ -229,7 +229,7 @@ static NSMutableArray *g_converterControllers;
     previewTableView.dataSource = self;
 
     NSTableColumn *previewCol = [[NSTableColumn alloc] initWithIdentifier:@"preview"];
-    previewCol.title = @"Preview";
+    previewCol.title = _(@"Preview");
     previewCol.editable = NO;
     previewCol.width = 250;
     previewCol.minWidth = 40;
@@ -239,11 +239,11 @@ static NSMutableArray *g_converterControllers;
 
     previewScrollView.documentView = previewTableView;
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
 
-    NSButton *convertButton = [NSButton buttonWithTitle:@"Convert" target:self action:@selector(okAction:)];
+    NSButton *convertButton = [NSButton buttonWithTitle:_(@"Convert") target:self action:@selector(okAction:)];
     convertButton.translatesAutoresizingMaskIntoConstraints = NO;
     convertButton.keyEquivalent = @"\r";
 
@@ -359,7 +359,7 @@ static NSMutableArray *g_converterControllers;
                                                         styleMask:panelStyleMask
                                                           backing:NSBackingStoreBuffered
                                                             defer:NO];
-    progressPanel.title = @"Converting";
+    progressPanel.title = _(@"Converting…");
     progressPanel.allowsToolTipsWhenApplicationIsInactive = NO;
     progressPanel.autorecalculatesKeyViewLoop = NO;
     progressPanel.hidesOnDeactivate = YES;
@@ -691,7 +691,7 @@ static NSMutableArray *g_converterControllers;
     panel.canChooseDirectories = YES;
     panel.canChooseFiles = NO;
     panel.allowsMultipleSelection = NO;
-    panel.message = @"Choose output folder";
+    panel.message = _(@"Choose Output Folder");
 
     // Display the panel attached to the document's window.
     [panel beginSheetModalForWindow:self.window completionHandler:^(NSInteger result){
@@ -756,9 +756,9 @@ static NSMutableArray *g_converterControllers;
 
     if (!self.encoder_preset) {
         NSAlert *alert = [NSAlert new];
-        [alert addButtonWithTitle:@"OK"];
-        alert.messageText = @"Encoder is not selected.";
-        alert.informativeText = @"Please select one of the encoders from the list.";
+        [alert addButtonWithTitle:_(@"OK")];
+        alert.messageText = _(@"Encoder is not selected.");
+        alert.informativeText = _(@"Please select one of the encoders from the list.");
         alert.alertStyle = NSAlertStyleCritical;
         [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {
         }];

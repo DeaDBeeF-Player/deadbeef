@@ -23,6 +23,7 @@
 
 #import "DdbShared.h"
 #import "KeyboardShortcutEditorWindowController.h"
+#import "Localization.h"
 
 @interface KeyboardShortcutEditorWindowController () <NSWindowDelegate>
 
@@ -40,7 +41,7 @@
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Keyboard Shortcut Editor";
+    window.title = _(@"Keyboard Shortcut Editor");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;

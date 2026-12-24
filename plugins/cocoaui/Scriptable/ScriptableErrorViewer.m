@@ -6,6 +6,7 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "ScriptableErrorViewer.h"
 #include "scriptable/scriptable.h"
 
@@ -21,20 +22,20 @@
 
 - (void)displayDuplicateNameError {
     NSAlert *alert = [NSAlert new];
-    alert.messageText = @"Preset with this name already exists.";
-    alert.informativeText = @"Try a different name.";
+    alert.messageText = _(@"Preset with this name already exists.");
+    alert.informativeText = _(@"Try a different name.");
     alert.alertStyle = NSAlertStyleWarning;
-    [alert addButtonWithTitle:@"OK"];
+    [alert addButtonWithTitle:_(@"OK")];
 
     [alert runModal];
 }
 
 - (void)displayInvalidNameError {
     NSAlert *alert = [NSAlert new];
-    alert.messageText = @"This name is not allowed.";
-    alert.informativeText = @"Try a different name.";
+    alert.messageText = _(@"This name is not allowed.");
+    alert.informativeText = _(@"Try a different name.");
     alert.alertStyle = NSAlertStyleWarning;
-    [alert addButtonWithTitle:@"OK"];
+    [alert addButtonWithTitle:_(@"OK")];
 
     [alert runModal];
 }

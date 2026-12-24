@@ -145,7 +145,7 @@ overwrite_prompt_cb (void *ctx) {
     GtkWidget *mainwin = gtkui_plugin->get_mainwin ();
     GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("The file already exists. Overwrite?"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (mainwin));
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Converter warning"));
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Converter Warning"));
     gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s", ctl->fname);
 
     int response = gtk_dialog_run (GTK_DIALOG (dlg));
@@ -321,7 +321,7 @@ converter_process (converter_ctx_t *conv)
     if (!encoder_preset) {
         GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (conv->converter), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Please select encoder"));
         gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (conv->converter));
-        gtk_window_set_title (GTK_WINDOW (dlg), _("Converter error"));
+        gtk_window_set_title (GTK_WINDOW (dlg), _("Converter Error"));
 
         gtk_dialog_run (GTK_DIALOG (dlg));
         gtk_widget_destroy (dlg);
@@ -345,7 +345,7 @@ converter_process (converter_ctx_t *conv)
         converter_plugin->dsp_preset_copy (conv->dsp_preset, dsp_preset);
     }
 
-    GtkWidget *progress = gtk_dialog_new_with_buttons (_("Converting..."), GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_DESTROY_WITH_PARENT, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
+    GtkWidget *progress = gtk_dialog_new_with_buttons (_("Converting…"), GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_DESTROY_WITH_PARENT, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
     GtkWidget *vbox = gtk_dialog_get_content_area (GTK_DIALOG (progress));
     GtkWidget *entry = gtk_entry_new ();
     gtk_widget_set_size_request (entry, 400, -1);
@@ -700,7 +700,7 @@ void
 on_converter_output_browse_clicked     (GtkButton       *button,
                                         gpointer         user_data)
 {
-    GtkWidget *dlg = gtk_file_chooser_dialog_new (_("Select folder..."), GTK_WINDOW (current_ctx->converter), GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_OK, NULL);
+    GtkWidget *dlg = gtk_file_chooser_dialog_new (_("Select Folder…"), GTK_WINDOW (current_ctx->converter), GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_OK, NULL);
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (current_ctx->converter));
 
     gtk_file_chooser_set_select_multiple (GTK_FILE_CHOOSER (dlg), FALSE);
@@ -1023,7 +1023,7 @@ on_encoder_preset_add                     (GtkButton       *button,
 
     current_ctx->current_encoder_preset = converter_plugin->encoder_preset_alloc ();
 
-    if (GTK_RESPONSE_OK == edit_encoder_preset (_("Add new encoder"), toplevel)) {
+    if (GTK_RESPONSE_OK == edit_encoder_preset (_("Add New Encoder"), toplevel)) {
         converter_plugin->encoder_preset_append (current_ctx->current_encoder_preset);
         GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
         GtkWidget *list = lookup_widget (toplevel, "presets");
@@ -1053,7 +1053,7 @@ on_encoder_preset_edit                     (GtkButton       *button,
     ddb_encoder_preset_t *p = converter_plugin->encoder_preset_get_for_idx (idx);
     current_ctx->current_encoder_preset = p;
 
-    int r = edit_encoder_preset (_("Edit encoder"), toplevel);
+    int r = edit_encoder_preset (_("Edit Encoder"), toplevel);
     if (r == GTK_RESPONSE_OK) {
         GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
         refresh_encoder_lists (combo, GTK_TREE_VIEW (list));
@@ -1085,7 +1085,7 @@ on_encoder_preset_remove                     (GtkButton       *button,
         return;
     }
 
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove preset"));
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
     gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("This action will delete the selected preset. Are you sure?"));
     gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
@@ -1167,7 +1167,7 @@ on_encoder_preset_copy (GtkButton *button, gpointer user_data)
         current_ctx->current_encoder_preset->title = NULL;
     }
 
-    if (GTK_RESPONSE_OK == edit_encoder_preset (_("Add new encoder"), toplevel)) {
+    if (GTK_RESPONSE_OK == edit_encoder_preset (_("Add New Encoder"), toplevel)) {
         converter_plugin->encoder_preset_append (current_ctx->current_encoder_preset);
         GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
         refresh_encoder_lists (combo, treeview);
@@ -1257,7 +1257,7 @@ on_dsp_preset_add_plugin_clicked       (GtkButton       *button,
     GtkWidget *dlg = create_select_dsp_plugin ();
     GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Add plugin to DSP chain"));
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Add Plugin to DSP Chain"));
 
     GtkComboBox *combo;
     // fill encoder presets
@@ -1681,7 +1681,7 @@ on_dsp_preset_remove                     (GtkButton       *button,
         return;
     }
 
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove preset"));
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
     gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("This action will delete the selected preset. Are you sure?"));
     gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));

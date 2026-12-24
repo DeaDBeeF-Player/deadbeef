@@ -24,6 +24,7 @@
 #import "KeyboardShortcutConverter.h"
 #import "KeyboardShortcutEditorViewController.h"
 #import "KeyboardShortcutTextField.h"
+#import "Localization.h"
 #import "BorderedTableRowView.h"
 
 @interface KeyboardShortcutEditorViewController () <NSOutlineViewDelegate, NSOutlineViewDataSource, KeyboardShortcutTextFieldDelegate>
@@ -38,7 +39,7 @@
 - (void)loadView {
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 550, 272)];
 
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Default" target:self action:@selector(resetToDefaultsAction:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(resetToDefaultsAction:)];
     resetButton.translatesAutoresizingMaskIntoConstraints = NO;
     [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -208,7 +209,7 @@
                     [tf.centerYAnchor constraintEqualToAnchor:view.centerYAnchor],
                 ]];
             }
-            view.textField.stringValue = [viewItem.displayText stringByAppendingString:@" Menu"];
+            view.textField.stringValue = [NSString stringWithFormat:_(@"%@ Menu"), viewItem.displayText];
         }
     }
     else {

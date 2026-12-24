@@ -657,7 +657,7 @@ gtkui_remove_playlist (ddb_playlist_t *plt) {
             GTK_DIALOG_MODAL,
             GTK_MESSAGE_WARNING,
             GTK_BUTTONS_YES_NO,
-            _ ("Removing playlist"));
+            _ ("Removing Playlist"));
         gtk_message_dialog_format_secondary_text (
             GTK_MESSAGE_DIALOG (dlg),
             _ ("Do you really want to remove the playlist '%s'?"),
@@ -1510,22 +1510,22 @@ gtkui_mainwin_drag_data_received (
 void
 gtkui_mainwin_init (void) {
     // register widget types
-    w_reg_widget (_ ("Playlist with tabs"), 0, w_tabbed_playlist_create, "tabbed_playlist", NULL);
+    w_reg_widget (_ ("Playlist with Tabs"), 0, w_tabbed_playlist_create, "tabbed_playlist", NULL);
     w_reg_widget (_ ("Playlist"), 0, w_playlist_create, "playlist", NULL);
     w_reg_widget (NULL, 0, w_box_create, "box", NULL);
     w_reg_widget (NULL, 0, w_dummy_create, "dummy", NULL);
-    w_reg_widget (_ ("Splitter (top and bottom)"), 0, w_vsplitter_create, "vsplitter", NULL);
-    w_reg_widget (_ ("Splitter (left and right)"), 0, w_hsplitter_create, "hsplitter", NULL);
+    w_reg_widget (_ ("Splitter (Top and Bottom)"), 0, w_vsplitter_create, "vsplitter", NULL);
+    w_reg_widget (_ ("Splitter (Left and Right)"), 0, w_hsplitter_create, "hsplitter", NULL);
     w_reg_widget (NULL, 0, w_placeholder_create, "placeholder", NULL);
     w_reg_widget (_ ("Tabs"), DDB_WF_SUPPORTS_EXTENDED_API, w_tabs_create, "tabs", NULL);
-    w_reg_widget (_ ("Playlist tabs"), 0, w_tabstrip_create, "tabstrip", NULL);
+    w_reg_widget (_ ("Playlist Tabs"), 0, w_tabstrip_create, "tabstrip", NULL);
     w_reg_widget (
-        _ ("Selection properties"),
+        _ ("Selection Properties"),
         DDB_WF_SUPPORTS_EXTENDED_API,
         w_selproperties_create,
         "selproperties",
         NULL);
-    w_reg_widget (_ ("Album art display"), DDB_WF_SUPPORTS_EXTENDED_API, w_albumart_create, "coverart", NULL);
+    w_reg_widget (_ ("Album Art Display"), DDB_WF_SUPPORTS_EXTENDED_API, w_albumart_create, "coverart", NULL);
     w_reg_widget (_ ("Oscilloscope"), DDB_WF_SUPPORTS_EXTENDED_API, w_scope_create, "scope", NULL);
     w_reg_widget (_ ("Spectrum"), DDB_WF_SUPPORTS_EXTENDED_API, w_spectrum_create, "spectrum", NULL);
     w_reg_widget (_ ("Spectrogram"), DDB_WF_SUPPORTS_EXTENDED_API, w_spectrogram_create, "spectrogram", NULL);
@@ -1534,11 +1534,11 @@ gtkui_mainwin_init (void) {
     w_reg_widget (_ ("VBox"), 0, w_vbox_create, "vbox", NULL);
     w_reg_widget (_ ("Button"), 0, w_button_create, "button", NULL);
     w_reg_widget (_ ("Seekbar"), 0, w_seekbar_create, "seekbar", NULL);
-    w_reg_widget (_ ("Playback controls"), 0, w_playtb_create, "playtb", NULL);
-    w_reg_widget (_ ("Volume bar"), DDB_WF_SUPPORTS_EXTENDED_API, w_volumebar_create, "volumebar", NULL);
-    w_reg_widget (_ ("Chiptune voices"), 0, w_ctvoices_create, "ctvoices", NULL);
-    w_reg_widget (_ ("Log viewer"), 0, w_logviewer_create, "logviewer", NULL);
-    w_reg_widget (_ ("Media library viewer"), 0, w_medialib_viewer_create, "medialibviewer", NULL);
+    w_reg_widget (_ ("Playback Controls"), 0, w_playtb_create, "playtb", NULL);
+    w_reg_widget (_ ("Volume Bar"), DDB_WF_SUPPORTS_EXTENDED_API, w_volumebar_create, "volumebar", NULL);
+    w_reg_widget (_ ("Chiptune Voices"), 0, w_ctvoices_create, "ctvoices", NULL);
+    w_reg_widget (_ ("Log Viewer"), 0, w_logviewer_create, "logviewer", NULL);
+    w_reg_widget (_ ("Media Library Viewer"), 0, w_medialib_viewer_create, "medialibviewer", NULL);
 
     mainwin = create_mainwin ();
     refresh_undo_redo_menu ();
@@ -1959,21 +1959,21 @@ static DB_plugin_action_t action_rg_remove_info = { .title = "ReplayGain/Remove 
                                                     .next = &action_ml_refresh };
 
 static DB_plugin_action_t action_rg_scan_selection_as_albums = {
-    .title = "ReplayGain/Scan Selection As Albums (By Tags)",
+    .title = "ReplayGain/Scan Selection as Albums (By Tags)",
     .name = "rg_scan_selection_as_albums",
     .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS | DB_ACTION_ADD_MENU,
     .callback2 = action_rg_scan_selection_as_albums_handler,
     .next = &action_rg_remove_info
 };
 
-static DB_plugin_action_t action_rg_scan_selection_as_album = { .title = "ReplayGain/Scan Selection As Single Album",
+static DB_plugin_action_t action_rg_scan_selection_as_album = { .title = "ReplayGain/Scan Selection as Single Album",
                                                                 .name = "rg_scan_selection_as_album",
                                                                 .flags = DB_ACTION_SINGLE_TRACK |
                                                                          DB_ACTION_MULTIPLE_TRACKS | DB_ACTION_ADD_MENU,
                                                                 .callback2 = action_rg_scan_selection_as_album_handler,
                                                                 .next = &action_rg_scan_selection_as_albums };
 
-static DB_plugin_action_t action_rg_scan_per_file = { .title = "ReplayGain/Scan Per-file Track Gain",
+static DB_plugin_action_t action_rg_scan_per_file = { .title = "ReplayGain/Scan Per-File Track Gain",
                                                       .name = "rg_scan_perfile_track_gain",
                                                       .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS |
                                                                DB_ACTION_ADD_MENU,
@@ -1981,7 +1981,7 @@ static DB_plugin_action_t action_rg_scan_per_file = { .title = "ReplayGain/Scan 
                                                       .next = &action_rg_scan_selection_as_album };
 
 static DB_plugin_action_t action_scan_all_tracks_without_rg = {
-    .title = "ReplayGain/Scan Per-file Track Gain If Not Scanned",
+    .title = "ReplayGain/Scan Per-File Track Gain If Not Scanned",
     .name = "scan_all_tracks_without_Rg",
     .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS | DB_ACTION_ADD_MENU,
     .callback2 = action_scan_all_tracks_without_rg_handler,
@@ -2115,13 +2115,13 @@ static DB_plugin_action_t action_scroll_follows_playback = { .title = "Playback/
                                                              .callback2 = action_scroll_follows_playback_handler,
                                                              .next = &action_cursor_follows_playback };
 
-static DB_plugin_action_t action_toggle_menu = { .title = "View/Show\\/Hide menu",
+static DB_plugin_action_t action_toggle_menu = { .title = "View/Show\\/Hide Menu",
                                                  .name = "toggle_menu",
                                                  .flags = DB_ACTION_COMMON,
                                                  .callback2 = action_toggle_menu_handler,
                                                  .next = &action_scroll_follows_playback };
 
-static DB_plugin_action_t action_toggle_statusbar = { .title = "View/Show\\/Hide statusbar",
+static DB_plugin_action_t action_toggle_statusbar = { .title = "View/Show\\/Hide Status Bar",
                                                       .name = "toggle_statusbar",
                                                       .flags = DB_ACTION_COMMON,
                                                       .callback2 = action_toggle_statusbar_handler,
@@ -2254,7 +2254,7 @@ static DB_plugin_action_t action_find = { .title = "Edit/Find",
                                           .callback2 = action_find_handler,
                                           .next = &action_show_mainwin };
 
-static DB_plugin_action_t action_view_log = { .title = "View/Show\\/Hide Log window",
+static DB_plugin_action_t action_view_log = { .title = "View/Show\\/Hide Log Window",
                                               .name = "toggle_log_window",
                                               .flags = DB_ACTION_COMMON,
                                               .callback2 = action_toggle_logwindow_handler,

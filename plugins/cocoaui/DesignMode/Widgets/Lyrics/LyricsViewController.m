@@ -6,12 +6,13 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "LyricsViewController.h"
 #import "Weakify.h"
 
 extern DB_functions_t *deadbeef;
 
-static NSString * const lyricsNotAvailableString = @"Lyrics Not Available";
+static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
 
 @interface LyricsViewController ()
 
@@ -174,7 +175,7 @@ static NSString * const lyricsNotAvailableString = @"Lyrics Not Available";
     }
 
     if (lyrics == nil) {
-        lyrics = lyricsNotAvailableString;
+        lyrics = _(lyricsNotAvailableString);
     }
 
     NSString *key = [self currentKey];

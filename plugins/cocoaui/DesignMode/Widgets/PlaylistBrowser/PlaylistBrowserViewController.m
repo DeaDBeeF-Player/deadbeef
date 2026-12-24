@@ -7,6 +7,7 @@
 //
 
 #include <deadbeef/deadbeef.h>
+#import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "PlaylistBrowserViewController.h"
 #import "PlaylistContextMenu.h"
@@ -74,7 +75,7 @@ extern DB_functions_t *deadbeef;
     [tableView addTableColumn:playingColumn];
 
     NSTableColumn *nameColumn = [[NSTableColumn alloc] initWithIdentifier:@"Name"];
-    nameColumn.title = @"Name";
+    nameColumn.title = _(@"Name");
     nameColumn.width = 468;
     nameColumn.minWidth = 40;
     nameColumn.maxWidth = 1000;
@@ -82,7 +83,7 @@ extern DB_functions_t *deadbeef;
     [tableView addTableColumn:nameColumn];
 
     NSTableColumn *itemsColumn = [[NSTableColumn alloc] initWithIdentifier:@"Items"];
-    itemsColumn.title = @"Items";
+    itemsColumn.title = _(@"Items");
     itemsColumn.width = 40;
     itemsColumn.minWidth = 10;
     itemsColumn.hidden = YES;
@@ -90,7 +91,7 @@ extern DB_functions_t *deadbeef;
     [tableView addTableColumn:itemsColumn];
 
     NSTableColumn *durationColumn = [[NSTableColumn alloc] initWithIdentifier:@"Duration"];
-    durationColumn.title = @"Duration";
+    durationColumn.title = _(@"Duration");
     durationColumn.width = 50;
     durationColumn.minWidth = 10;
     durationColumn.hidden = YES;
@@ -99,19 +100,19 @@ extern DB_functions_t *deadbeef;
 
     NSMenu *headerMenu = [[NSMenu alloc] initWithTitle:@""];
     headerMenu.delegate = self;
-    NSMenuItem *columnsItem = [[NSMenuItem alloc] initWithTitle:@"Columns:" action:nil keyEquivalent:@""];
+    NSMenuItem *columnsItem = [[NSMenuItem alloc] initWithTitle:_(@"Columns:") action:nil keyEquivalent:@""];
     columnsItem.enabled = NO;
     [headerMenu addItem:columnsItem];
 
-    NSMenuItem *playingMenuItem = [[NSMenuItem alloc] initWithTitle:@"Playing" action:@selector(playingItemAction:) keyEquivalent:@""];
+    NSMenuItem *playingMenuItem = [[NSMenuItem alloc] initWithTitle:_(@"Playing") action:@selector(playingItemAction:) keyEquivalent:@""];
     playingMenuItem.target = self;
     [headerMenu addItem:playingMenuItem];
 
-    NSMenuItem *itemsMenuItem = [[NSMenuItem alloc] initWithTitle:@"Items" action:@selector(itemsItemAction:) keyEquivalent:@""];
+    NSMenuItem *itemsMenuItem = [[NSMenuItem alloc] initWithTitle:_(@"Items") action:@selector(itemsItemAction:) keyEquivalent:@""];
     itemsMenuItem.target = self;
     [headerMenu addItem:itemsMenuItem];
 
-    NSMenuItem *durationMenuItem = [[NSMenuItem alloc] initWithTitle:@"Duration" action:@selector(durationItemAction:) keyEquivalent:@""];
+    NSMenuItem *durationMenuItem = [[NSMenuItem alloc] initWithTitle:_(@"Duration") action:@selector(durationItemAction:) keyEquivalent:@""];
     durationMenuItem.target = self;
     [headerMenu addItem:durationMenuItem];
 
@@ -384,13 +385,13 @@ extern DB_functions_t *deadbeef;
         deadbeef->plt_get_title (plt, title_temp, sizeof (title_temp));
         if (plt_active == (int)row && highlight_curr) {
             if (playback_state == DDB_PLAYBACK_STATE_PAUSED) {
-                snprintf (title, sizeof (title), "%s%s", title_temp, " (paused)");
+                snprintf (title, sizeof (title), "%s%s", title_temp, _(" (paused)"));
             }
             else if (playback_state == DDB_PLAYBACK_STATE_STOPPED) {
-                snprintf (title, sizeof (title), "%s%s", title_temp, " (stopped)");
+                snprintf (title, sizeof (title), "%s%s", title_temp, _(" (stopped)"));
             }
             else {
-                snprintf (title, sizeof (title), "%s%s", title_temp, " (playing)");
+                snprintf (title, sizeof (title), "%s%s", title_temp, _(" (playing)"));
             }
         }
         else {
@@ -416,7 +417,7 @@ extern DB_functions_t *deadbeef;
             snprintf (totaltime_str, sizeof (totaltime_str), "%d:%02d:%02d", hourtotal, mintotal, sectotal);
         }
         else {
-            snprintf (totaltime_str, sizeof (totaltime_str), "%dd %d:%02d:%02d", daystotal, hourtotal, mintotal, sectotal);
+            snprintf (totaltime_str, sizeof (totaltime_str), _("%dd %d:%02d:%02d"), daystotal, hourtotal, mintotal, sectotal);
         }
         view.textField.stringValue = @(totaltime_str);
     }

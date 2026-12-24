@@ -7,6 +7,7 @@
 //
 
 #import "DdbShared.h"
+#import "Localization.h"
 #import "NetworkPreferencesViewController.h"
 #include "ctmap.h"
 #include <deadbeef/deadbeef.h>
@@ -69,11 +70,11 @@ extern DB_functions_t *deadbeef;
     // --- Tab 1: General ---
     NSView *generalView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 264)];
 
-    NSButton *enableProxy = [NSButton checkboxWithTitle:@"Enable proxy server" target:self action:@selector(enableNetworkProxyAction:)];
+    NSButton *enableProxy = [NSButton checkboxWithTitle:_(@"Enable proxy server") target:self action:@selector(enableNetworkProxyAction:)];
     enableProxy.translatesAutoresizingMaskIntoConstraints = NO;
     self.enableNetworkProxyButton = enableProxy;
 
-    NSTextField *addressLabel = [NSTextField labelWithString:@"Proxy server address:"];
+    NSTextField *addressLabel = [NSTextField labelWithString:_(@"Proxy server address:")];
     addressLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [addressLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -83,7 +84,7 @@ extern DB_functions_t *deadbeef;
     addressField.action = @selector(networkProxyAddressAction:);
     self.networkProxyAddressTextField = addressField;
 
-    NSTextField *portLabel = [NSTextField labelWithString:@"Proxy server port:"];
+    NSTextField *portLabel = [NSTextField labelWithString:_(@"Proxy server port:")];
     portLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [portLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -103,7 +104,7 @@ extern DB_functions_t *deadbeef;
     portField.action = @selector(networkProxyPortAction:);
     self.networkProxyPortTextField = portField;
 
-    NSTextField *typeLabel = [NSTextField labelWithString:@"Proxy type:"];
+    NSTextField *typeLabel = [NSTextField labelWithString:_(@"Proxy type:")];
     typeLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [typeLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -114,7 +115,7 @@ extern DB_functions_t *deadbeef;
     typePopup.action = @selector(networkProxyTypeAction:);
     self.networkProxyTypePopupButton = typePopup;
 
-    NSTextField *userLabel = [NSTextField labelWithString:@"Proxy username:"];
+    NSTextField *userLabel = [NSTextField labelWithString:_(@"Proxy username:")];
     userLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [userLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -124,7 +125,7 @@ extern DB_functions_t *deadbeef;
     userField.action = @selector(networkProxyUserNameAction:);
     self.networkProxyUserNameTextField = userField;
 
-    NSTextField *passLabel = [NSTextField labelWithString:@"Proxy password:"];
+    NSTextField *passLabel = [NSTextField labelWithString:_(@"Proxy password:")];
     passLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [passLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -145,7 +146,7 @@ extern DB_functions_t *deadbeef;
     separator.translatesAutoresizingMaskIntoConstraints = NO;
     separator.boxType = NSBoxSeparator;
 
-    NSTextField *uaLabel = [NSTextField labelWithString:@"HTTP user agent:"];
+    NSTextField *uaLabel = [NSTextField labelWithString:_(@"HTTP user agent:")];
     uaLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [uaLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -210,14 +211,14 @@ extern DB_functions_t *deadbeef;
     ]];
 
     NSTabViewItem *generalTab = [[NSTabViewItem alloc] initWithIdentifier:@"General"];
-    generalTab.label = @"General";
+    generalTab.label = _(@"General");
     generalTab.view = generalView;
     [tabView addTabViewItem:generalTab];
 
     // --- Tab 2: Content Types ---
     NSView *ctView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 264)];
 
-    NSTextField *infoLabel = [NSTextField wrappingLabelWithString:@"This table defines the mapping between network stream content types and DeaDBeeF decoder plugins. For example, mp3 files can have content type \"audio/x-mpeg\", and need to be decoded by DeaDBeeF's own \"stdmpg\" plugin, or \"ffmpeg\" plugin."];
+    NSTextField *infoLabel = [NSTextField wrappingLabelWithString:_(@"This table defines the binding between network stream content types and DeaDBeeF decoder plugins. For example, mp3 files can have content type \"audio/x-mpeg\", and need to be decoded by DeaDBeeF's own \"stdmpg\" plugin, or \"ffmpeg\" plugin.")];
     infoLabel.translatesAutoresizingMaskIntoConstraints = NO;
     infoLabel.font = [NSFont labelFontOfSize:11];
 
@@ -238,7 +239,7 @@ extern DB_functions_t *deadbeef;
     tableView.delegate = self;
 
     NSTableColumn *ctCol = [[NSTableColumn alloc] initWithIdentifier:@"contentType"];
-    ctCol.title = @"Content-Type";
+    ctCol.title = _(@"Content-Type");
     ctCol.width = 116;
     ctCol.minWidth = 40;
     ctCol.maxWidth = 1000;
@@ -246,7 +247,7 @@ extern DB_functions_t *deadbeef;
     [tableView addTableColumn:ctCol];
 
     NSTableColumn *pluginsCol = [[NSTableColumn alloc] initWithIdentifier:@"plugins"];
-    pluginsCol.title = @"Plugins";
+    pluginsCol.title = _(@"Plugins");
     pluginsCol.width = 278;
     pluginsCol.minWidth = 40;
     pluginsCol.maxWidth = 1000;
@@ -271,10 +272,10 @@ extern DB_functions_t *deadbeef;
     addRemove.segmentStyle = NSSegmentStyleSmallSquare;
     [addRemove setWidth:30 forSegment:0];
     [addRemove setWidth:30 forSegment:1];
-    [addRemove setToolTip:@"Add" forSegment:0];
-    [addRemove setToolTip:@"Remove" forSegment:1];
+    [addRemove setToolTip:_(@"Add") forSegment:0];
+    [addRemove setToolTip:_(@"Remove") forSegment:1];
 
-    NSSegmentedControl *resetControl = [NSSegmentedControl segmentedControlWithLabels:@[@"Reset"] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(resetContentTypeMapping:)];
+    NSSegmentedControl *resetControl = [NSSegmentedControl segmentedControlWithLabels:@[_(@"Reset")] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(resetContentTypeMapping:)];
     resetControl.translatesAutoresizingMaskIntoConstraints = NO;
     resetControl.segmentStyle = NSSegmentStyleSmallSquare;
     [resetControl setWidth:52 forSegment:0];
@@ -310,7 +311,7 @@ extern DB_functions_t *deadbeef;
     ]];
 
     NSTabViewItem *ctTab = [[NSTabViewItem alloc] initWithIdentifier:@"ContentTypes"];
-    ctTab.label = @"Content Types";
+    ctTab.label = _(@"Content Types");
     ctTab.view = ctView;
     [tabView addTabViewItem:ctTab];
 

@@ -23,6 +23,7 @@
 
 #import "DdbPlayItemPasteboardSerializer.h"
 #import "DdbShared.h"
+#import "Localization.h"
 #import "PlaylistDropHandler.h"
 #import "PlaylistLocalDragDropHolder.h"
 #import "UndoIntegration.h"
@@ -59,7 +60,7 @@ extern DB_functions_t *deadbeef;
 - (BOOL)appendDraggingInfo:(id<NSDraggingInfo>)draggingInfo toPlaylist:(ddb_playlist_t *)playlist {
     NSPasteboard *pboard = draggingInfo.draggingPasteboard;
 
-    ddb_undo->set_action_name ("Drag & drop");
+    ddb_undo->set_action_name (_("Drag & Drop"));
 
     // The order of checks matters: internal drags of playlist items contain file URLs as well
     if ([pboard.types containsObject:ddbPlaylistItemsUTIType]) {
@@ -204,7 +205,7 @@ extern DB_functions_t *deadbeef;
         dispatch_async(dispatch_get_main_queue(), ^{
             ddb_playItem_t *after = insertionPoint ();
             if (!abort) {
-                ddb_undo->set_action_name ("Drag & drop");
+                ddb_undo->set_action_name (_("Drag & Drop"));
                 // TODO: set cursor to the first dropped item
                 deadbeef->plt_move_all_items (playlist, plt, after);
             }

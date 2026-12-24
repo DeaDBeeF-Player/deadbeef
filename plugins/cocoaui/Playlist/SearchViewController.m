@@ -21,6 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 #import "DdbShared.h"
+#import "Localization.h"
 #import "SearchViewController.h"
 #include <deadbeef/deadbeef.h>
 
@@ -33,10 +34,17 @@ extern DB_functions_t *deadbeef;
 
 @implementation SearchViewController
 
-#define DEFAULT_COLUMNS "[{\"title\":\"Artist - Album\", \"format\":\"$if(%album artist%,%album artist%,Unknown Artist)[ - %album%]\", \"size\":\"150\"}, {\"title\":\"Track Nr\", \"format\":\"%track number%\", \"size\":\"50\"}, {\"title\":\"Track Title\", \"format\":\"%title%\", \"size\":\"150\"}, {\"title\":\"Length\", \"format\":\"%length%\", \"size\":\"50\"}]"
-
 - (NSString *)getColumnConfig {
-    return conf_get_nsstr ("cocoaui.search_columns", DEFAULT_COLUMNS);
+    return [self columnConfigForKey:"cocoaui.search_columns" defaultColumns:@[
+        @{
+            @"title": _(@"Artist - Album"),
+            @"format": @"$if(%album artist%,%album artist%,Unknown Artist)[ - %album%]",
+            @"size": @"150",
+        },
+        @{@"title": _(@"Track No"), @"format": @"%track number%", @"size": @"50"},
+        @{@"title": _(@"Track Title"), @"format": @"%title%", @"size": @"150"},
+        @{@"title": _(@"Duration"), @"format": @"%length%", @"size": @"50"},
+    ]];
 }
 
 - (void)writeColumnConfig:(NSString *)config {

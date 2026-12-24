@@ -769,12 +769,12 @@ create_widget_menu (ddb_gtkui_widget_t *ui_widget) {
     }
 
     if (strcmp (ui_widget->type, "placeholder")) {
-        item = gtk_menu_item_new_with_mnemonic (_ ("Replace with..."));
+        item = gtk_menu_item_new_with_mnemonic (_ ("Replace With…"));
         gtk_widget_show (item);
         gtk_container_add (GTK_CONTAINER (menu), item);
     }
     else {
-        item = gtk_menu_item_new_with_mnemonic (_ ("Insert..."));
+        item = gtk_menu_item_new_with_mnemonic (_ ("Insert…"));
         gtk_widget_show (item);
         gtk_container_add (GTK_CONTAINER (menu), item);
     }

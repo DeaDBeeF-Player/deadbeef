@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Inspect and update gettext .po files without editing them by hand.
 
-Only msgstr entries are rewritten; comments, references, msgid text and the
-header are kept byte-for-byte. Python 3 standard library only.
+Only msgstr entries are rewritten (by rename: only msgid); comments, references
+and the header are kept byte-for-byte. Python 3 (3.6 or later) standard library
+only.
 
 Commands:
   stats FILE...                 translated / fuzzy / untranslated counts
@@ -11,6 +12,18 @@ Commands:
   grep FILE [--id RE] [--str RE]  JSON list of entries whose msgid / msgstr match
   apply FILE CHANGES.json       set msgstr values from a JSON list, clear fuzzy
   check FILE...                 format / punctuation / mnemonic sanity checks
+  rename MAP.json FILE...       change msgids after a change of the English texts,
+                                keeping the translations. MAP.json is an object
+                                {"old text": "new text"}. Entries with a context
+                                or a plural, and obsolete ones, are left alone.
+                                If the new text exists already, the two entries
+                                become one; its own finished translation wins.
+
+  fill FILE...                  translate the untranslated entries which differ from
+                                a translated one only in the mnemonic underscore,
+                                in %@ for %s, or in "…", "..." or ":" at the end;
+                                and write "…"
+                                for "..." at the end where the msgid has it
 
 CHANGES.json is a list of objects:
   {"msgid": "Add", "msgctxt": "optional", "msgstr": "Додати"}
@@ -278,7 +291,122 @@ def cmd_apply(a):
     return 0
 
 
+def set_msgid(e, value):
+    start = next(i for i, l in enumerate(e.head) if re.match(r"msgid\s", l))
+    end = _read_quoted(e.head, start)[1]
+    e.head[start:end] = fmt_string("msgid", value)
+    e.id = value
+    e.changed = True
+
+
+def merge_comments(e, other):
+    """Add the references and comments of other, which e does not have, to e."""
+    refs = []
+    comments = []
+    for l in other.head:
+        if l.startswith("#:"):
+            if any(r not in e.refs for r in l[2:].split()):
+                refs.append(l)
+        elif re.match(r"#([. ]|$)", l) and l not in e.head:
+            comments.append(l)
+    # the order in an entry: comments, references, flags, texts
+    pos = next(i for i, l in enumerate(e.head) if not re.match(r"#([.: ]|$)", l))
+    e.head[pos:pos] = refs
+    pos = next(i for i, l in enumerate(e.head) if not re.match(r"#([. ]|$)", l))
+    e.head[pos:pos] = comments
+    e.refs.extend(other.refs)
+    e.changed = True
+
+
+def cmd_rename(a):
+    with open(a.map, encoding="utf-8") as f:
+        names = json.load(f)
+    for path in a.files:
+        _, entries = load(path)
+        index = {e.id: e for e in live(entries) if e.ctxt is None and e.plural is None}
+        renamed = merged = 0
+        for old, new in names.items():
+            e = index.get(old)
+            if e is None or old == new:
+                continue
+            del index[old]
+            renamed += 1
+            other = index.get(new)
+            if other is not None:
+                merged += 1
+                if (other.translated and not other.fuzzy) or not e.translated:
+                    e, other = other, e
+                merge_comments(e, other)
+                entries.remove(other)
+            if e.id != new:
+                set_msgid(e, new)
+            index[new] = e
+        if renamed:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(dump(entries))
+        print("%s: renamed %d of %d texts, %d merged with existing entries" % (
+            path, renamed, len(names), merged))
+
+
+_END = re.compile(r"(\s*(?:\.\.\.|…+|:|：))$")
+_MNEMONIC = re.compile(r"_(?=\w)")
+
+
+def _plain(s):
+    """The text without its mnemonic and its "…" or ":"."""
+    s = re.sub(r"\s*\(_\w\)", "", s)    # "ファイル(_F)"
+    return _END.sub("", _MNEMONIC.sub("", s))
+
+
+def _fill_key(s):
+    # one underscore before a letter is a mnemonic; more are a name, such as in a title formatting script
+    s = s.replace("%@", "%s")
+    return _plain(s) if len(_MNEMONIC.findall(s)) <= 1 and "%_" not in s else s
+
+
+def cmd_fill(a):
+    for path in a.files:
+        _, entries = load(path)
+        es = [e for e in live(entries) if e.ctxt is None and e.plural is None]
+        done = [e for e in es if e.translated and not e.fuzzy]
+        # how the language writes a colon at the end: ":", " :" or "："
+        colons = [m.group(1) for m in (_END.search(e.strs[0]) for e in done if e.id.endswith(":")) if m]
+        colons = [c for c in colons if c.strip() in (":", "：")]
+        colon = max(sorted(set(colons)), key=colons.count) if colons else ":"
+        sources = {}
+        for e in done:
+            sources.setdefault(_fill_key(e.id), e)
+        filled = 0
+        for e in es:
+            if e.translated or _MNEMONIC.search(e.id):
+                continue
+            source = sources.get(_fill_key(e.id))
+            if source is None:
+                continue
+            end = "…" if e.id.endswith(("…", "...")) else colon if e.id.endswith(":") else ""
+            text = _plain(source.strs[0]) + end
+            if "%@" in e.id:
+                text = text.replace("%s", "%@")
+            elif "%@" in source.id:
+                text = text.replace("%@", "%s")
+            set_msgstr(e, text)
+            filled += 1
+        dots = 0
+        for e in done:
+            if e.id.endswith("…") and e.strs[0].endswith("..."):
+                set_msgstr(e, e.strs[0][:-3].rstrip() + "…")
+                dots += 1
+        if filled or dots:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(dump(entries))
+        print("%s: filled %d, changed the ellipsis of %d" % (path, filled, dots))
+
+
 _SPEC = re.compile(r"%(?:\d+\$)?[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|z|j|t|L)?[diouxXeEfFgGaAcspn@]|%%")
+
+
+# What the program reads, and which stays in English: the fields of title formatting and the options of the command line
+_NAMES = re.compile(r"%[^\W\d]\w{2,}%|(?<![\w-])--[a-z][a-z-]+")
 
 
 def _specs(s):
@@ -304,6 +432,9 @@ def check_entry(e, problems):
             continue
         if e.cformat and _specs(src) != _specs(dst):
             problems.append((e, name, "format specifiers differ: %s vs %s" % (_specs(src), _specs(dst))))
+        if set(_NAMES.findall(src)) != set(_NAMES.findall(dst)):
+            problems.append((e, name, "names of fields or options differ: %s vs %s" % (
+                sorted(set(_NAMES.findall(src))), sorted(set(_NAMES.findall(dst))))))
         if src.endswith("\n") != dst.endswith("\n"):
             problems.append((e, name, "trailing newline differs"))
         if src.lstrip() != src and src[: len(src) - len(src.lstrip())] != dst[: len(dst) - len(dst.lstrip())]:
@@ -330,7 +461,7 @@ def cmd_check(a):
         if problems:
             rc = 1
         r = subprocess.run(["msgfmt", "-c", "--check-format", "-o", "/dev/null", path],
-                           capture_output=True, text=True)
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
         if r.returncode != 0:
             print(r.stderr.strip())
             rc = 1
@@ -341,12 +472,15 @@ def cmd_check(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = p.add_subparsers(dest="cmd", required=True)
+    sub = p.add_subparsers(dest="cmd")
+    sub.required = True     # not an argument of add_subparsers in Python 3.6
     s = sub.add_parser("stats"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_stats)
     s = sub.add_parser("todo"); s.add_argument("file"); s.add_argument("--all", action="store_true"); s.set_defaults(fn=cmd_todo)
     s = sub.add_parser("grep"); s.add_argument("file"); s.add_argument("--id"); s.add_argument("--str"); s.set_defaults(fn=cmd_grep)
     s = sub.add_parser("apply"); s.add_argument("file"); s.add_argument("changes"); s.set_defaults(fn=cmd_apply)
     s = sub.add_parser("check"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_check)
+    s = sub.add_parser("rename"); s.add_argument("map"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_rename)
+    s = sub.add_parser("fill"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_fill)
     a = p.parse_args()
     sys.exit(a.fn(a) or 0)
 

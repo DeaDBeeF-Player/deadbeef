@@ -8,6 +8,7 @@
 
 #import "DdbShared.h"
 #import "EqualizerWindowController.h"
+#import "Localization.h"
 #import "PropertySheetViewController.h"
 #import "PropertySheetContentView.h"
 #include <deadbeef/deadbeef.h>
@@ -112,7 +113,7 @@ extern DB_functions_t *deadbeef;
                                                    styleMask:styleMask
                                                      backing:NSBackingStoreBuffered
                                                        defer:NO];
-    window.title = @"Equalizer";
+    window.title = _(@"Equalizer");
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
@@ -122,23 +123,23 @@ extern DB_functions_t *deadbeef;
 
     NSView *contentView = window.contentView;
 
-    NSButton *enableButton = [NSButton checkboxWithTitle:@"Enable" target:self action:@selector(enableButtonAction:)];
+    NSButton *enableButton = [NSButton checkboxWithTitle:_(@"Enable") target:self action:@selector(enableButtonAction:)];
     enableButton.translatesAutoresizingMaskIntoConstraints = NO;
     [enableButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *zeroAllButton = [NSButton buttonWithTitle:@"Zero all" target:self action:@selector(zeroAllAction:)];
+    NSButton *zeroAllButton = [NSButton buttonWithTitle:_(@"Zero All") target:self action:@selector(zeroAllAction:)];
     zeroAllButton.translatesAutoresizingMaskIntoConstraints = NO;
     [zeroAllButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *zeroPreampButton = [NSButton buttonWithTitle:@"Zero preamp" target:self action:@selector(zeroPreampAction:)];
+    NSButton *zeroPreampButton = [NSButton buttonWithTitle:_(@"Zero Preamp") target:self action:@selector(zeroPreampAction:)];
     zeroPreampButton.translatesAutoresizingMaskIntoConstraints = NO;
     [zeroPreampButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *zeroBandsButton = [NSButton buttonWithTitle:@"Zero bands" target:self action:@selector(zeroBandsAction:)];
+    NSButton *zeroBandsButton = [NSButton buttonWithTitle:_(@"Zero Bands") target:self action:@selector(zeroBandsAction:)];
     zeroBandsButton.translatesAutoresizingMaskIntoConstraints = NO;
     [zeroBandsButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *presetsButton = [NSButton buttonWithTitle:@"Presets" target:self action:@selector(presetsButtonAction:)];
+    NSButton *presetsButton = [NSButton buttonWithTitle:_(@"Presets") target:self action:@selector(presetsButtonAction:)];
     presetsButton.translatesAutoresizingMaskIntoConstraints = NO;
     [presetsButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -152,13 +153,13 @@ extern DB_functions_t *deadbeef;
     sheetVC.view = sheetContentView;
 
     NSMenu *presetsMenu = [[NSMenu alloc] initWithTitle:@""];
-    NSMenuItem *loadItem = [[NSMenuItem alloc] initWithTitle:@"Load Preset" action:@selector(loadPresetAction:) keyEquivalent:@""];
+    NSMenuItem *loadItem = [[NSMenuItem alloc] initWithTitle:_(@"Load Preset") action:@selector(loadPresetAction:) keyEquivalent:@""];
     loadItem.target = self;
     [presetsMenu addItem:loadItem];
-    NSMenuItem *saveItem = [[NSMenuItem alloc] initWithTitle:@"Save Preset" action:@selector(savePresetAction:) keyEquivalent:@""];
+    NSMenuItem *saveItem = [[NSMenuItem alloc] initWithTitle:_(@"Save Preset") action:@selector(savePresetAction:) keyEquivalent:@""];
     saveItem.target = self;
     [presetsMenu addItem:saveItem];
-    NSMenuItem *importItem = [[NSMenuItem alloc] initWithTitle:@"Import Foobar2000 Preset" action:@selector(importFoobar2000PresetAction:) keyEquivalent:@""];
+    NSMenuItem *importItem = [[NSMenuItem alloc] initWithTitle:_(@"Import Foobar2000 Preset") action:@selector(importFoobar2000PresetAction:) keyEquivalent:@""];
     importItem.target = self;
     [presetsMenu addItem:importItem];
 
@@ -309,7 +310,7 @@ extern DB_functions_t *deadbeef;
 
 - (IBAction)savePresetAction:(id)sender {
     NSSavePanel *panel = [NSSavePanel savePanel];
-    panel.title = @"Save Playlist";
+    panel.title = _(@"Save DeaDBeeF EQ Preset");
     panel.canCreateDirectories = YES;
     panel.extensionHidden = NO;
     panel.allowedFileTypes = @[@"ddbeq"];

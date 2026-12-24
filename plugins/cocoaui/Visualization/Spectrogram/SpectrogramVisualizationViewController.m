@@ -23,6 +23,7 @@
 
 #import <QuartzCore/QuartzCore.h>
 #include <deadbeef/deadbeef.h>
+#import "Localization.h"
 #import "SoftwareView.h"
 #import "SpectrogramLabelsView.h"
 #import "SpectrogramPreferencesViewController.h"
@@ -47,7 +48,7 @@ static const float kDefaultFrameDuration = 1 / 30.f;
 static const float kMaxFrameDuration = 0.1f;
 
 static const int kScrollSpeeds[] = { 50, 100, 200, 400 };
-static NSString * const kScrollSpeedTitles[] = { @"Slow", @"Normal", @"Fast", @"Very Fast" };
+static NSString * const kScrollSpeedTitles[] = { N_(@"Slow"), N_(@"Normal"), N_(@"Fast"), N_(@"Very Fast") };
 
 @interface SpectrogramVisualizationViewController () <SoftwareViewDelegate
 #ifndef DISABLE_METAL
@@ -270,9 +271,9 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [super viewDidLoad];
 
     NSMenu *menu = [NSMenu new];
-    NSMenuItem *paletteMenuItem = [menu addItemWithTitle:@"Palette" action:nil keyEquivalent:@""];
-    NSMenuItem *scaleMenuItem = [menu addItemWithTitle:@"Frequency Scale" action:nil keyEquivalent:@""];
-    NSMenuItem *speedMenuItem = [menu addItemWithTitle:@"Scroll Speed" action:nil keyEquivalent:@""];
+    NSMenuItem *paletteMenuItem = [menu addItemWithTitle:_(@"Palette") action:nil keyEquivalent:@""];
+    NSMenuItem *scaleMenuItem = [menu addItemWithTitle:_(@"Frequency Scale") action:nil keyEquivalent:@""];
+    NSMenuItem *speedMenuItem = [menu addItemWithTitle:_(@"Scroll Speed") action:nil keyEquivalent:@""];
 
     paletteMenuItem.submenu = [NSMenu new];
     for (int i = 0; i < DDB_SPECTROGRAM_PALETTE_COUNT; i++) {
@@ -283,17 +284,17 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     }
 
     scaleMenuItem.submenu = [NSMenu new];
-    [scaleMenuItem.submenu addItemWithTitle:@"Logarithmic" action:@selector(setLogarithmicScale:) keyEquivalent:@""];
-    [scaleMenuItem.submenu addItemWithTitle:@"Linear" action:@selector(setLinearScale:) keyEquivalent:@""];
+    [scaleMenuItem.submenu addItemWithTitle:_(@"Logarithmic") action:@selector(setLogarithmicScale:) keyEquivalent:@""];
+    [scaleMenuItem.submenu addItemWithTitle:_(@"Linear") action:@selector(setLinearScale:) keyEquivalent:@""];
 
     speedMenuItem.submenu = [NSMenu new];
     for (size_t i = 0; i < sizeof (kScrollSpeeds) / sizeof (kScrollSpeeds[0]); i++) {
-        NSMenuItem *item = [speedMenuItem.submenu addItemWithTitle:kScrollSpeedTitles[i] action:@selector(setScrollSpeed:) keyEquivalent:@""];
+        NSMenuItem *item = [speedMenuItem.submenu addItemWithTitle:_(kScrollSpeedTitles[i]) action:@selector(setScrollSpeed:) keyEquivalent:@""];
         item.tag = kScrollSpeeds[i];
     }
 
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:@"Preferences" action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

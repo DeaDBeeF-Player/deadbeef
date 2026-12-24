@@ -26,6 +26,7 @@
 #import "AlbumArtImageView.h"
 #import "CoverManager.h"
 #import "DesignModeDefs.h"
+#import "Localization.h"
 #include <deadbeef/deadbeef.h>
 #include "artwork.h"
 #import "Weakify.h"
@@ -228,17 +229,17 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     menu.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     menu.autoenablesItems = NO;
 
-    self.playingTrackItem = [menu addItemWithTitle:@"Playing Track"
+    self.playingTrackItem = [menu addItemWithTitle:_(@"Playing Track")
                                             action:@selector(playingTrackAction:)
                                      keyEquivalent:@""];
     [self.playingTrackItem setTarget:self];
 
-    self.selectedTrackItem = [menu addItemWithTitle:@"Selected Track"
+    self.selectedTrackItem = [menu addItemWithTitle:_(@"Selected Track")
                                              action:@selector(selectedTrackAction:)
                                       keyEquivalent:@""];
     [self.selectedTrackItem setTarget:self];
 
-    self.playingOrSelectedTrackItem = [menu addItemWithTitle:@"Playing or Selected Track"
+    self.playingOrSelectedTrackItem = [menu addItemWithTitle:_(@"Playing or Selected Track")
                                                       action:@selector(playingOrSelectedTrackAction:)
                                                keyEquivalent:@""];
     [self.playingOrSelectedTrackItem setTarget:self];

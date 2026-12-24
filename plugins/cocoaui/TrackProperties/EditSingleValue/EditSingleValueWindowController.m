@@ -22,6 +22,7 @@
 */
 
 #import "EditSingleValueWindowController.h"
+#import "Localization.h"
 
 @interface EditSingleValueWindowController ()
 
@@ -39,7 +40,7 @@
                                                 styleMask:styleMask
                                                   backing:NSBackingStoreBuffered
                                                     defer:NO];
-    panel.title = @"Edit Value";
+    panel.title = _(@"Edit Value");
     panel.allowsToolTipsWhenApplicationIsInactive = NO;
     panel.autorecalculatesKeyViewLoop = NO;
     panel.hidesOnDeactivate = YES;
@@ -48,7 +49,7 @@
 
     NSView *contentView = panel.contentView;
 
-    NSTextField *fieldNameLabel = [NSTextField labelWithString:@"Field name:"];
+    NSTextField *fieldNameLabel = [NSTextField labelWithString:_(@"Field name:")];
     fieldNameLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [fieldNameLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [fieldNameLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
@@ -62,7 +63,7 @@
     fieldName.cell.scrollable = YES;
     [fieldName setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSTextField *fieldValueLabel = [NSTextField labelWithString:@"Field value:"];
+    NSTextField *fieldValueLabel = [NSTextField labelWithString:_(@"Field value:")];
     fieldValueLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [fieldValueLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [fieldValueLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
@@ -87,18 +88,18 @@
     fieldValue.textColor = NSColor.textColor;
     fieldValue.backgroundColor = NSColor.textBackgroundColor;
 
-    NSTextField *hintLabel = [NSTextField labelWithString:@"Use ; character to separate multiple values."];
+    NSTextField *hintLabel = [NSTextField labelWithString:_(@"Use ; character to separate multiple values.")];
     hintLabel.translatesAutoresizingMaskIntoConstraints = NO;
     hintLabel.font = [NSFont systemFontOfSize:11];
     [hintLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [hintLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelEditValuePanelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelEditValuePanelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
     [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okEditValuePanelAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okEditValuePanelAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
     [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];

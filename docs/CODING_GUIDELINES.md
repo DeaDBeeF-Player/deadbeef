@@ -51,6 +51,10 @@ Objective-C (cocoaui):
 - Cocoa-specific C helpers that need to be shared use `.c` files (e.g. `keyboard_shortcuts.c`), so they stay unit-testable.
 - Prefer instance methods with a `sharedInstance` class property over static/class methods on helper/manager classes
   (e.g. `LayoutManager`), so instances can be created and isolated in unit tests.
+- User-visible strings are wrapped in `_(@"...")` of `Utility/Localization.h`, with `P_()` for numbers and nouns; not
+  `NSLocalizedString`. The English texts are the same as in the GTK UI, so that both use one translation. Code never
+  compares or stores a translated text. Cancel buttons of alerts get `keyEquivalent = @"\033"`, since AppKit only gives
+  Escape to the English title.
 
 GTK UI:
 - User-visible strings are wrapped in `_("...")` of `shared/localization.h`. Don't use gettext or GLib's translation

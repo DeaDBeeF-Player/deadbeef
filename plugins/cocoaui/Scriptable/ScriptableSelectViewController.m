@@ -6,8 +6,10 @@
 //  Copyright © 2019 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "ScriptableSelectViewController.h"
 #import "ScriptableNodeEditorWindowController.h"
+#include "scriptable/scriptable_localized.h"
 
 @interface ScriptableSelectViewController () <ScriptableItemDelegate> {
     scriptableModelAPI_t *_modelAPI;
@@ -96,7 +98,7 @@
 
     [self.nameList removeAllItems];
     for (scriptableItem_t *c = scriptableItemChildren(self.dataSource.scriptable); c; c = scriptableItemNext(c)) {
-        const char *name = scriptableItemPropertyValueForKey(c, "name");
+        const char *name = scriptableItemLocalizedName(c);
         if (name) {
             [self.nameList addItemWithTitle:@(name)];
         }

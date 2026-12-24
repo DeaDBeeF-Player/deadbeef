@@ -1,3 +1,4 @@
+#import "Localization.h"
 #import "PropertySheetViewController.h"
 #import "PropertySheetContentView.h"
 // FIXME: needed for referencing other object lists
@@ -90,7 +91,11 @@ static const CGFloat kSliderValueFieldWidth = 100;
                 NSString *value = [self.dataSource propertySheet:self valueForKey:key def:def item:self.item];
                 if ([ctl isKindOfClass:[NSPopUpButton class]]) {
                     NSPopUpButton *pb = (NSPopUpButton *)ctl;
-                    pb.title = value;
+                    // the value is the index of the item
+                    NSInteger index = value.integerValue;
+                    if (index >= 0 && index < pb.numberOfItems) {
+                        [pb selectItemAtIndex:index];
+                    }
                 }
                 else {
                     if (binding[@"isInteger"] && [binding[@"isInteger"] boolValue]) {
@@ -219,7 +224,7 @@ static const CGFloat kSliderValueFieldWidth = 100;
         container.layer.masksToBounds = NO;
     }
 
-    NSString *title = @(_settingsData.props[i].title);
+    NSString *title = @(_(_settingsData.props[i].title));
     NSTextField *lbl = [NSTextField new];
     lbl.stringValue = title;
     lbl.bezeled = NO;
@@ -396,7 +401,7 @@ static const CGFloat kSliderValueFieldWidth = 100;
     case PROP_CHECKBOX: {
         NSButton *checkbox = [NSButton new];
         checkbox.buttonType = NSButtonTypeSwitch;
-        checkbox.title = @(_settingsData.props[i].title);
+        checkbox.title = @(_(_settingsData.props[i].title));
         checkbox.state = value.intValue ? NSControlStateValueOn : NSControlStateValueOff;
         checkbox.font = self.fontContent;
         checkbox.target = self;
@@ -488,7 +493,9 @@ static const CGFloat kSliderValueFieldWidth = 100;
         int selectedIdx = value.intValue;
 
         while ((script = gettoken (script, token)) && strcmp (token, ";")) {
-            [popUpButton addItemWithTitle:@(token)];
+            // The value is the index of the item. NSPopUpButton's addItemWithTitle: would remove an earlier item with
+            // the same title, which two translations can have.
+            [popUpButton.menu addItemWithTitle:@(_(token)) action:nil keyEquivalent:@""];
             if (selectedIdx == popUpButton.numberOfItems - 1) {
                 [popUpButton selectItemAtIndex:popUpButton.numberOfItems - 1];
             }
@@ -706,7 +713,7 @@ static const CGFloat kSliderValueFieldWidth = 100;
         }
 
         if (type == PROP_LABEL) {
-            NSString *title = @(_settingsData.props[i].title);
+            NSString *title = @(_(_settingsData.props[i].title));
             NSTextField *lbl = [self createWrappingLabelWithTitle:title fixedWidth:0];
             switch (_settingsData.props[i].label_alignment) {
             case PROP_LABEL_ALIGN_LEFT:
@@ -761,7 +768,7 @@ static const CGFloat kSliderValueFieldWidth = 100;
 
         NSView *control = [self createControlForPropertyIndex:i isReadonly:isReadonly];
         if (control) {
-            NSString *title = @(_settingsData.props[i].title);
+            NSString *title = @(_(_settingsData.props[i].title));
             NSTextField *lbl = [self createWrappingLabelWithTitle:title fixedWidth:[self effectiveLabelWidth]];
             [gridView addRowWithViews:@[lbl, control]];
         }
@@ -813,7 +820,7 @@ static const CGFloat kSliderValueFieldWidth = 100;
 
     if (!have_settings) {
         NSTextField *lbl = [NSTextField new];
-        lbl.stringValue = @"No properties available";
+        lbl.stringValue = _(@"No properties available");
         lbl.alignment = NSTextAlignmentCenter;
         lbl.bezeled = NO;
         lbl.drawsBackground = NO;

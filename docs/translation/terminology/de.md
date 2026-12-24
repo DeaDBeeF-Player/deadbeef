@@ -10,12 +10,17 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 - Buttons, menu items and actions use the infinitive: "Hinzufügen", "Speichern", "Öffnen", "Nach unten verschieben".
   Do not mix in imperatives ("Springe ...", "Schreibe ...").
 - Status states use the participle: "Pausiert", "Angehalten".
-- Progress messages use the passive form "Wird ... ...": "Wird geladen...", "Wird gespeichert...",
-  "Wird gescannt...". Do not use the bare first-person form ("Lade...") or "Lädt...".
+- Progress messages use the passive form "Wird ... …": "Wird geladen…", "Wird gespeichert…",
+  "Wird gescannt…". Do not use the bare first-person form ("Lade…") or "Lädt…".
 - Error messages "Failed to ..." are translated as "Fehler beim ..." ("Fehler beim Speichern des Layouts").
 - Keep mnemonic underscores (`_Datei`), format specifiers (`%s`, `%d`), `\n`, markup and leading/trailing whitespace
-  as in the source. Keep the same trailing punctuation as the source: `...` stays `...` (three dots, not `…`), a
-  trailing colon stays a colon, no colon is added where the source has none.
+  as in the source. Take the ending from the source: the ellipsis is the character `…` there, not three dots, and so it
+  is in the translation; a trailing colon stays a colon, no colon is added where the source has none.
+- Standard macOS menu items (Services, Hide Others, Show Toolbar, Substitutions, Zoom, ...) take the wording of macOS:
+  "Dienste", "Andere ausblenden", "Symbolleiste einblenden", "Ersetzungen", "Zoomen". Only a tab is "Reiter" there too
+  ("Reiter schließen").
+- "Relocate" (change the paths of the tracks of a playlist) is "Pfade ersetzen"; "Quellpfad", "Zielpfad".
+- Vectorscope: "Persistence" - "Nachleuchten", "Graticule" - "Raster", "Trace color" - "Linienfarbe".
 - Use "Ordner" for a folder, not "Verzeichnis". Use "aktivieren / deaktivieren", not "einschalten / ausschalten".
 - Use "Plugin" (not "Erweiterung") and "Voreinstellung" (not "Profil") everywhere; "Erweiterung" is not used for
   file extensions either (see "extension").
@@ -31,7 +36,7 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 
 | English | Deutsch | Notes |
 |---|---|---|
-| playback | Wiedergabe | "Scroll follows playback" - "Bildlauf folgt Wiedergabe" |
+| playback | Wiedergabe | "Scroll Follows Playback" - "Bildlauf folgt Wiedergabe" |
 | play | Abspielen | button / menu verb |
 | pause | Pause | verb "Pausieren"; state "Pausiert" |
 | stop | Stopp | button; verb "Anhalten"; state "Angehalten"; not "gestoppt", not "beenden" |
@@ -86,7 +91,7 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 | value | Wert | |
 | properties | Eigenschaften | |
 | ReplayGain | ReplayGain | not translated |
-| scan | Scan | verb "scannen"; "Wird gescannt..." |
+| scan | Scan | verb "scannen"; "Wird gescannt…" |
 
 ## Playlist and files
 
@@ -212,7 +217,7 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 | box | Box | "HBox", "VBox" are not translated |
 | log | Protokoll | not "Log" |
 | drag and drop | Ziehen und Ablegen | |
-| toolbar | Werkzeugleiste | |
+| toolbar | Symbolleiste | as in macOS: "Symbolleiste einblenden" |
 
 ## Conversion and processing
 
@@ -239,9 +244,9 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 | invalid value | Ungültiger Wert | |
 | nothing is selected | Nichts ausgewählt | |
 | do you really want to ...? | ... wirklich ...? | |
-| loading... | Wird geladen... | |
-| saving... | Wird gespeichert... | |
-| scanning... | Wird gescannt... | |
+| loading... | Wird geladen… | |
+| saving... | Wird gespeichert… | |
+| scanning... | Wird gescannt… | |
 | none | Kein | in a list of options, agreeing with the noun: "Kein", "Keine"; not "Nichts" |
 | all | Alle | "Alle Dateien" |
 | single | Einzeln | "Single Value" - "Einzelner Wert" |

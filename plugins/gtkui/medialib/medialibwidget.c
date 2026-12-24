@@ -180,16 +180,16 @@ _medialib_state_did_change (void *user_data) {
         }
         break;
     case DDB_MEDIASOURCE_STATE_LOADING:
-        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Loading..."), -1);
+        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Loading…"), -1);
         break;
     case DDB_MEDIASOURCE_STATE_SCANNING:
-        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Scanning..."), -1);
+        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Scanning…"), -1);
         break;
     case DDB_MEDIASOURCE_STATE_INDEXING:
-        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Indexing..."), -1);
+        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Indexing…"), -1);
         break;
     case DDB_MEDIASOURCE_STATE_SAVING:
-        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Saving..."), -1);
+        gtk_tree_store_set (store, &mlv->root_iter, COL_TITLE, _ ("Saving…"), -1);
         break;
     }
 
@@ -690,7 +690,7 @@ _get_target_playlist (void) {
     ddb_playlist_t *plt = NULL;
     if (deadbeef->conf_get_int ("cli_add_to_specific_playlist", 1)) {
         char str[200];
-        deadbeef->conf_get_str ("cli_add_playlist_name", "Default", str, sizeof (str));
+        deadbeef->conf_get_str ("cli_add_playlist_name", _ ("Default"), str, sizeof (str));
         plt = deadbeef->plt_find_by_name (str);
         if (plt == NULL) {
             plt = deadbeef->plt_append (str);

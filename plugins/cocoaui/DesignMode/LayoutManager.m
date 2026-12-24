@@ -22,6 +22,7 @@
 */
 
 #import "LayoutManager.h"
+#import "Localization.h"
 
 NSErrorDomain const LayoutManagerErrorDomain = @"LayoutManagerErrorDomain";
 
@@ -173,7 +174,7 @@ parseVersion (id value, NSInteger *major, NSInteger *minor) {
     id json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     if (![json isKindOfClass:NSDictionary.class]) {
         if (error) {
-            *error = makeError (LayoutManagerErrorInvalidFile, @"The file is not a valid layout file.");
+            *error = makeError (LayoutManagerErrorInvalidFile, _(@"The file is not a valid layout file."));
         }
         return nil;
     }
@@ -181,7 +182,7 @@ parseVersion (id value, NSInteger *major, NSInteger *minor) {
     NSDictionary *root = json;
     if (![root[@"magic"] isEqual:kLayoutMagic]) {
         if (error) {
-            *error = makeError (LayoutManagerErrorWrongMagic, @"The file is not a DeaDBeeF layout file.");
+            *error = makeError (LayoutManagerErrorWrongMagic, _(@"The file is not a DeaDBeeF layout file."));
         }
         return nil;
     }
@@ -189,15 +190,14 @@ parseVersion (id value, NSInteger *major, NSInteger *minor) {
     NSInteger major, minor;
     if (!parseVersion (root[@"version"], &major, &minor)) {
         if (error) {
-            *error = makeError (LayoutManagerErrorInvalidFile, @"The layout file has an invalid version.");
+            *error = makeError (LayoutManagerErrorInvalidFile, _(@"The layout file has an invalid version."));
         }
         return nil;
     }
     if (major > kLayoutVersionMajor || (major == kLayoutVersionMajor && minor > kLayoutVersionMinor)) {
         if (error) {
             *error = makeError (LayoutManagerErrorUnsupportedVersion,
-                                [NSString stringWithFormat:@"The layout file version %@ is newer than the supported version %ld.%ld. Please update DeaDBeeF.",
-                                 root[@"version"], (long)kLayoutVersionMajor, (long)kLayoutVersionMinor]);
+                                _(@"The layout file was created by a newer version of DeaDBeeF. Please update DeaDBeeF."));
         }
         return nil;
     }
@@ -205,7 +205,7 @@ parseVersion (id value, NSInteger *major, NSInteger *minor) {
     NSDictionary *layout = root[@"layout_cocoaui"];
     if (![layout isKindOfClass:NSDictionary.class]) {
         if (error) {
-            *error = makeError (LayoutManagerErrorInvalidFile, @"The layout file doesn't contain a layout.");
+            *error = makeError (LayoutManagerErrorInvalidFile, _(@"The layout file doesn't contain a layout."));
         }
         return nil;
     }

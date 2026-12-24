@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "RenamePlaylistViewController.h"
 
 @interface RenamePlaylistViewController ()
@@ -19,7 +20,7 @@
 - (void)loadView {
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 276, 65)];
 
-    NSTextField *label = [NSTextField labelWithString:@"Rename Playlist:"];
+    NSTextField *label = [NSTextField labelWithString:_(@"Rename playlist:")];
     label.translatesAutoresizingMaskIntoConstraints = NO;
     [label setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
@@ -31,12 +32,12 @@
     nameTextField.cell.sendsActionOnEndEditing = YES;
     [nameTextField setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *okButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(okAction:)];
+    NSButton *okButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(okAction:)];
     okButton.translatesAutoresizingMaskIntoConstraints = NO;
     okButton.keyEquivalent = @"\r";
     [okButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *cancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(cancelAction:)];
+    NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     cancelButton.keyEquivalent = @"\033";
     [cancelButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];

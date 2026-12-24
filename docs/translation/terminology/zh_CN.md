@@ -10,10 +10,12 @@ The Simplified Chinese translation of the terms in [en.md](en.md). The sections 
 - Mnemonics use the Chinese convention: the label followed by the letter in parentheses, with the underscore before the
   letter: `_File` - `文件(_F)`, `Cu_t` - `剪切(_T)`. Pick a letter that is unique within the menu.
 - Use Chinese full-width punctuation in sentences and labels: a trailing colon is `：` (not `:`), and `？`, `，`, `。`, `（）`
-  in running text. An ellipsis stays `...` (three ASCII dots, not `……` or `…`). Leave a space between Chinese text and
+  in running text. Take the ellipsis from the source: it is the single character `…` there, not three ASCII dots, and so
+  it is in the translation (not `……`). Leave a space between Chinese text and
   Latin words or numbers only where the existing text does it (e.g. `8 位`, `DSP 预设`, `ID3v2 版本`).
 - Buttons and menu items use the bare verb: "添加", "保存", "打开".
-- Progress messages: "正在加载...", "正在扫描...".
+- Progress messages: "正在加载…", "正在扫描…".
+- The standard macOS menu items take Apple's wording ("前置全部窗口", "显示边栏"), but copy is always "复制", not "拷贝".
 - Error messages "Failed to ..." are translated as "...失败" ("保存布局失败"), or "无法..." for a sentence.
 - Use "加载" for load (not "载入"), "预设" for preset (not "预设置"), "内置" for built-in (not "内建").
 - Do not use Traditional or Taiwan/Hong Kong forms (not "檔案", "資料夾", "播放清單", "軟體").
@@ -48,7 +50,7 @@ The Simplified Chinese translation of the terms in [en.md](en.md). The sections 
 | gain | 增益 | |
 | spectrum | 频谱 | |
 | oscilloscope | 示波器 | not "波形" |
-| visualization | 可视化 | |
+| visualization | 可视化 | "Spectrogram" - "声谱图" (not "频谱", that is spectrum), "Vectorscope" - "矢量示波器", its "Persistence" - "余辉" |
 
 ## Media and metadata
 
@@ -233,9 +235,9 @@ The Simplified Chinese translation of the terms in [en.md](en.md). The sections 
 | invalid value | 无效的值 | |
 | nothing is selected | 未选择任何项目 | |
 | do you really want to ...? | 您确定要...吗？ | |
-| loading... | 正在加载... | |
-| saving... | 正在保存... | |
-| scanning... | 正在扫描... | |
+| loading... | 正在加载… | |
+| saving... | 正在保存… | |
+| scanning... | 正在扫描… | |
 | none | 无 | |
 | all | 所有 | "所有文件"; "全部" in a menu item such as "Repeat - All" |
 | single | 单个 | "Single Value" - "单个值" |

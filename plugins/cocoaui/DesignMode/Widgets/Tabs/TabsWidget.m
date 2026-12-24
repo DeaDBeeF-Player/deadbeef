@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "TabsWidget.h"
 #import "PlaceholderWidget.h"
 #import "RenameTabViewController.h"
@@ -52,12 +53,12 @@
 
     menu.delegate = self;
 
-    NSMenuItem *renameTabItem = [menu addItemWithTitle:@"Rename Tab" action:@selector(renameTab:) keyEquivalent:@""];
-    NSMenuItem *removeTabItem = [menu addItemWithTitle:@"Remove Tab" action:@selector(removeTab:) keyEquivalent:@""];
-    NSMenuItem *addNewTabItem = [menu addItemWithTitle:@"Add New Tab" action:@selector(addNewTab:) keyEquivalent:@""];
+    NSMenuItem *renameTabItem = [menu addItemWithTitle:_(@"Rename Tab") action:@selector(renameTab:) keyEquivalent:@""];
+    NSMenuItem *removeTabItem = [menu addItemWithTitle:_(@"Remove Tab") action:@selector(removeTab:) keyEquivalent:@""];
+    NSMenuItem *addNewTabItem = [menu addItemWithTitle:_(@"Add New Tab") action:@selector(addNewTab:) keyEquivalent:@""];
     [menu addItem:NSMenuItem.separatorItem];
-    NSMenuItem *moveTabLeftItem = [menu addItemWithTitle:@"Move Tab Left" action:@selector(moveTabLeft:) keyEquivalent:@""];
-    NSMenuItem *moveTabRightItem = [menu addItemWithTitle:@"Move Tab Right" action:@selector(moveTabRight:) keyEquivalent:@""];
+    NSMenuItem *moveTabLeftItem = [menu addItemWithTitle:_(@"Move Tab Left") action:@selector(moveTabLeft:) keyEquivalent:@""];
+    NSMenuItem *moveTabRightItem = [menu addItemWithTitle:_(@"Move Tab Right") action:@selector(moveTabRight:) keyEquivalent:@""];
 
     renameTabItem.target = self;
     removeTabItem.target = self;
@@ -76,7 +77,7 @@
 
     // A new Tabs widget starts with a few empty tabs; a loaded layout replaces them (see deserializeFromSettingsDictionary:)
     for (int i = 1; i <= 3; i++) {
-        [self.labels addObject:[NSString stringWithFormat:@"Tab %d", i]];
+        [self.labels addObject:[NSString stringWithFormat:_(@"Tab %d"), i]];
         [self appendChild:[deps.factory createWidgetWithType:PlaceholderWidget.widgetType]];
     }
     [self.segmentedTabView selectTabViewItemAtIndex:0];
@@ -155,7 +156,7 @@
     [self.segmentedTabView setLabel:name forSegment:index];
     self.labels[index] = name;
 
-    [self.deps.state layoutDidChangeWithActionName:@"Rename Tab"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Rename Tab")];
 }
 
 - (void)removeTabItemForChild:(id<WidgetProtocol>)child {
@@ -183,11 +184,11 @@
 
     [self removeTabItemForChild:self.childWidgets[index]];
 
-    [self.deps.state layoutDidChangeWithActionName:@"Remove Tab"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Remove Tab")];
 }
 
 - (void)addNewTab:(NSMenuItem *)sender {
-    NSString *label = [NSString stringWithFormat:@"New Tab %d", (int)self.labels.count];
+    NSString *label = [NSString stringWithFormat:_(@"New Tab %d"), (int)self.labels.count];
     id<WidgetProtocol> child = [self.deps.factory createWidgetWithType:PlaceholderWidget.widgetType];
 
     if (self.clickedItem != nil) {
@@ -203,7 +204,7 @@
         [self.segmentedTabView selectTabViewItemAtIndex:self.childWidgets.count-1];
     }
 
-    [self.deps.state layoutDidChangeWithActionName:@"Add Tab"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Add Tab")];
 }
 
 - (void)moveTabLeft:(NSMenuItem *)sender {
@@ -234,7 +235,7 @@
         [self.segmentedTabView selectTabViewItemAtIndex:index];
     }
 
-    [self.deps.state layoutDidChangeWithActionName:@"Move Tab"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Move Tab")];
 }
 
 - (void)moveTabRight:(NSMenuItem *)sender {
@@ -265,7 +266,7 @@
         [self.segmentedTabView selectTabViewItemAtIndex:index];
     }
 
-    [self.deps.state layoutDidChangeWithActionName:@"Move Tab"];
+    [self.deps.state layoutDidChangeWithActionName:_(@"Move Tab")];
 }
 
 - (void)appendChild:(id<WidgetProtocol>)child {
@@ -275,7 +276,7 @@
         item.label = self.labels[self.childWidgets.count-1];
     }
     else {
-        item.label = @"<Missing Label>";
+        item.label = _(@"<Missing Label>");
     }
 
     [item.view addSubview:child.view];

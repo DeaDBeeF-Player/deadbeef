@@ -594,7 +594,8 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
     }
     else if (conf_get_int ("cli_add_to_specific_playlist", 1)) {
         char str[200];
-        conf_get_str ("cli_add_playlist_name", "Default", str, sizeof (str));
+        // the same name as that of the first playlist, see pl_load_all
+        conf_get_str ("cli_add_playlist_name", _ ("Default"), str, sizeof (str));
         int idx = plt_find (str);
         if (idx < 0) {
             idx = plt_add2 (plt_get_count (), str);

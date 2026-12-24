@@ -12,11 +12,23 @@ How to use:
 - Keep one English term to one translation, and one translation to one English term, unless a note says otherwise.
 - Product and format names (DeaDBeeF, DSP, ReplayGain, ID3v2, FLAC, URL, ...) are not translated.
 
+## Wording of the English texts
+
+This section is about the source texts only; the language files have style rules of their own instead of it.
+
+- gtkui and CocoaUI share the texts and their translations: use the same English text for the same thing in both.
+- Title case as in Apple's style ("Stop After Current Track", "Jump to Current Track"): menu items, buttons, titles of
+  windows, tabs and columns. Articles, "and", "or", "as" and short prepositions are in lower case.
+- Sentence case ("Proxy server address:", "16-bit signed int"): labels, check boxes, radio buttons, values of popups,
+  and whole sentences.
+- The ellipsis is the character "…", without a space before it, not three dots: "Select Folder…".
+- After a change of an English text, use `scripts/po_tool.py rename` to keep its translations.
+
 ## Player and playback
 
 | Term | Context / notes |
 |---|---|
-| playback | the act of playing audio; "Playback" menu, "Scroll follows playback" |
+| playback | the act of playing audio; "Playback" menu, "Scroll Follows Playback" |
 | play | verb on the Play button and menu item |
 | pause | verb; the state is "Paused" |
 | stop | verb; the state is "Stopped" |
@@ -31,7 +43,7 @@ How to use:
 | volume | audio loudness |
 | volume bar | the volume slider |
 | playing | the track that is currently playing ("Playing Track") |
-| current | the currently playing track ("Stop after current track") |
+| current | the currently playing track ("Stop After Current Track") |
 | player | the application / the Player section of preferences |
 | equalizer | the EQ window |
 | preamp | gain stage before the EQ bands |
@@ -96,7 +108,7 @@ How to use:
 | cut | |
 | paste | |
 | crop | remove everything except the selection |
-| select | choose an item from a dialog or a list ("Select action", "Select folder...") |
+| select | choose an item from a dialog or a list ("Select Action", "Select Folder…") |
 | selection | tracks selected in the playlist |
 | select all | |
 | deselect all | |
@@ -193,7 +205,8 @@ How to use:
 | layout | UI layout (saved arrangement of widgets) |
 | design mode | mode that allows editing the layout |
 | widget | a UI element placed in a layout |
-| splitter | |
+| splitter | not "divider" |
+| trash | the Trash on macOS and in the GTK UI; CocoaUI on Linux and Windows says "Recycle Bin" |
 | box | a container: HBox, VBox |
 | log | the log window |
 | drag and drop | |

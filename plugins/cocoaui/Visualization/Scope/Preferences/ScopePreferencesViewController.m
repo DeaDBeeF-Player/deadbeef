@@ -6,6 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import "Localization.h"
 #import "ScopePreferencesViewController.h"
 #import "ScopeSettings.h"
 #import "VisualizationSettingsUtil.h"
@@ -24,13 +25,13 @@
 - (void)loadView {
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 282, 113)];
 
-    NSTextField *titleLabel = [NSTextField labelWithString:@"Scope Preferences"];
+    NSTextField *titleLabel = [NSTextField labelWithString:_(@"Scope Preferences")];
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     titleLabel.font = [NSFont preferredFontForTextStyle:NSFontTextStyleTitle3 options:@{}];
     [titleLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [titleLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *useCustomColorButton = [NSButton checkboxWithTitle:@"Use custom color" target:self action:@selector(useCustomColorButtonAction:)];
+    NSButton *useCustomColorButton = [NSButton checkboxWithTitle:_(@"Use custom color") target:self action:@selector(useCustomColorButtonAction:)];
     useCustomColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [useCustomColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -39,7 +40,7 @@
     customColorWell.target = self;
     customColorWell.action = @selector(customColorWellAction:);
 
-    NSButton *useCustomBackgroundColorButton = [NSButton checkboxWithTitle:@"Use custom background color" target:self action:@selector(useCustomBackgroundColorAction:)];
+    NSButton *useCustomBackgroundColorButton = [NSButton checkboxWithTitle:_(@"Use custom background color") target:self action:@selector(useCustomBackgroundColorAction:)];
     useCustomBackgroundColorButton.translatesAutoresizingMaskIntoConstraints = NO;
     [useCustomBackgroundColorButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
@@ -48,11 +49,11 @@
     customBackgroundColorWell.target = self;
     customBackgroundColorWell.action = @selector(customBackgroundColorWellAction:);
 
-    NSButton *resetButton = [NSButton buttonWithTitle:@"Reset to Defaults" target:self action:@selector(resetButtonAction:)];
+    NSButton *resetButton = [NSButton buttonWithTitle:_(@"Reset to Defaults") target:self action:@selector(resetButtonAction:)];
     resetButton.translatesAutoresizingMaskIntoConstraints = NO;
     [resetButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *doneButton = [NSButton buttonWithTitle:@"Done" target:self action:@selector(doneButtonAction:)];
+    NSButton *doneButton = [NSButton buttonWithTitle:_(@"Done") target:self action:@selector(doneButtonAction:)];
     doneButton.translatesAutoresizingMaskIntoConstraints = NO;
     [doneButton setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 

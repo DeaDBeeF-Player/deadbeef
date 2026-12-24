@@ -193,7 +193,7 @@ dsp_setup_init (GtkWidget *prefwin) {
     GtkWidget *selectorHBox = gtk_hbox_new(FALSE, 8);
     gtk_widget_show(selectorHBox);
 
-    GtkWidget *label = gtk_label_new(_("DSP Preset:"));
+    GtkWidget *label = gtk_label_new(_("DSP preset:"));
     gtk_widget_show(label);
     gtk_box_pack_start(GTK_BOX(selectorHBox), label, FALSE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(selectorHBox), selectViewWidget, TRUE, TRUE, 0);

@@ -25,6 +25,7 @@
 #import "DdbShared.h"
 #import "DspPreferencesViewController.h"
 #import "GuiPreferencesWindowController.h"
+#import "Localization.h"
 #import "NetworkPreferencesViewController.h"
 #import "PlaybackPreferencesViewController.h"
 #import "PluginsPreferencesViewController.h"
@@ -72,7 +73,7 @@
                                                      backing:NSBackingStoreBuffered
                                                        defer:YES];
     window.identifier = @"Preferences";
-    window.title = @"DeaDBeeF Settings";
+    window.title = _(@"Preferences");
     window.releasedWhenClosed = NO;
     DdbOpenWindowCentered (window);
 
@@ -194,50 +195,50 @@ toolbarIcon(NSString *name, NSSize targetSize) {
     item.target = self;
 
     if ([itemIdentifier isEqualToString:@"Sound"]) {
-        item.label = @"Sound";
-        item.paletteLabel = @"Sound";
+        item.label = _(@"Sound");
+        item.paletteLabel = _(@"Sound");
         item.image = toolbarIcon(@"iconSoundTemplate", NSMakeSize(17, 22));
         item.action = @selector(soundAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Playback"]) {
-        item.label = @"Playback";
-        item.paletteLabel = @"Playback";
+        item.label = _(@"Playback");
+        item.paletteLabel = _(@"Playback");
         item.image = toolbarIcon(@"iconPlaybackTemplate", NSMakeSize(22, 22));
         item.action = @selector(playbackAction:);
     }
     else if ([itemIdentifier isEqualToString:@"DSP"]) {
-        item.label = @"DSP";
-        item.paletteLabel = @"DSP";
+        item.label = _(@"DSP");
+        item.paletteLabel = _(@"DSP");
         item.image = toolbarIcon(@"iconDSPTemplate", NSMakeSize(22, 22));
         item.action = @selector(dspAction:);
     }
     else if ([itemIdentifier isEqualToString:@"GUI"]) {
-        item.label = @"GUI/Misc";
-        item.paletteLabel = @"GUI/Misc";
+        item.label = _(@"GUI/Misc");
+        item.paletteLabel = _(@"GUI/Misc");
         item.image = toolbarIcon(@"iconGUISettingsTemplate", NSMakeSize(22, 22));
         item.action = @selector(guiAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Medialib"]) {
-        item.label = @"Media Library";
-        item.paletteLabel = @"Media Library";
+        item.label = _(@"Media Library");
+        item.paletteLabel = _(@"Media Library");
         item.image = toolbarIcon(@"iconLibraryTemplate", NSMakeSize(22, 22));
         item.action = @selector(medialibAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Network"]) {
-        item.label = @"Network";
-        item.paletteLabel = @"Network";
+        item.label = _(@"Network");
+        item.paletteLabel = _(@"Network");
         item.image = toolbarIcon(@"iconNetworkTemplate", NSMakeSize(22, 22));
         item.action = @selector(networkAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Hotkeys"]) {
-        item.label = @"Hotkeys";
-        item.paletteLabel = @"Hotkeys";
+        item.label = _(@"Hotkeys");
+        item.paletteLabel = _(@"Hotkeys");
         item.image = toolbarIcon(@"btnKeyboardTemplate", NSMakeSize(22, 22));
         item.action = @selector(hotkeysAction:);
     }
     else if ([itemIdentifier isEqualToString:@"Plugins"]) {
-        item.label = @"Plugins";
-        item.paletteLabel = @"Plugins";
+        item.label = _(@"Plugins");
+        item.paletteLabel = _(@"Plugins");
         item.image = toolbarIcon(@"iconPluginsTemplate", NSMakeSize(22, 22));
         item.action = @selector(pluginsAction:);
     }

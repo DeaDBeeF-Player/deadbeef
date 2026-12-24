@@ -316,206 +316,206 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 #ifdef __APPLE__
     // App menu
     NSMenu *appMenu = addSubmenu (mainMenu, @"deadbeef");
-    addMenuItem (appMenu, @"About DeaDBeeF", @selector(showAboutPanel:), self, @"", 0);
+    addMenuItem (appMenu, _(@"About DeaDBeeF"), @selector(showAboutPanel:), self, @"", 0);
     [appMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (appMenu, @"Preferences…", @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
-    addMenuItem (appMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
-    addMenuItem (appMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
-    addMenuItem (appMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
-    addMenuItem (appMenu, @"Custom Shell Commands…", @selector(openShellExecSettings:), self, @"", 0);
+    addMenuItem (appMenu, _(@"Preferences…"), @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
+    addMenuItem (appMenu, _(@"Media Library Settings…"), @selector(openMedialibPrefs:), self, @"", 0);
+    addMenuItem (appMenu, _(@"Hotkey Settings…"), @selector(openHotkeysPrefs:), self, @"", 0);
+    addMenuItem (appMenu, _(@"DSP Settings…"), @selector(openDSPSettings:), self, @"", 0);
+    addMenuItem (appMenu, _(@"Custom Shell Commands…"), @selector(openShellExecSettings:), self, @"", 0);
     // Services, hiding the application and the other applications is a macOS concept
     [appMenu addItem:NSMenuItem.separatorItem];
-    NSMenu *servicesMenu = addSubmenu (appMenu, @"Services");
+    NSMenu *servicesMenu = addSubmenu (appMenu, N_(@"Services"));
     NSApp.servicesMenu = servicesMenu;
     [appMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (appMenu, @"Hide DeaDBeeF", @selector(hide:), nil, @"h", NSEventModifierFlagCommand);
-    addMenuItem (appMenu, @"Hide Others", @selector(hideOtherApplications:), nil, @"h", NSEventModifierFlagOption | NSEventModifierFlagCommand);
-    addMenuItem (appMenu, @"Show All", @selector(unhideAllApplications:), nil, @"", 0);
+    addMenuItem (appMenu, _(@"Hide DeaDBeeF"), @selector(hide:), nil, @"h", NSEventModifierFlagCommand);
+    addMenuItem (appMenu, _(@"Hide Others"), @selector(hideOtherApplications:), nil, @"h", NSEventModifierFlagOption | NSEventModifierFlagCommand);
+    addMenuItem (appMenu, _(@"Show All"), @selector(unhideAllApplications:), nil, @"", 0);
     [appMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (appMenu, @"Quit DeaDBeeF", @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
+    addMenuItem (appMenu, _(@"Quit DeaDBeeF"), @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
 #endif
     // Off Apple there is no application menu: its items are the last ones of the File, Edit and Help menus
 
     // File menu
-    NSMenu *fileMenu = addSubmenu (mainMenu, @"File");
-    addMenuItem (fileMenu, @"Open File(s)", @selector(openFilesAction:), self, @"o", NSEventModifierFlagCommand);
+    NSMenu *fileMenu = addSubmenu (mainMenu, N_(@"File"));
+    addMenuItem (fileMenu, _(@"Open File(s)"), @selector(openFilesAction:), self, @"o", NSEventModifierFlagCommand);
     [fileMenu addItem:NSMenuItem.separatorItem];
 #ifndef __APPLE__
     // The Mac's Control+Command+W has no counterpart here: Ctrl+W closes the tab, Ctrl+Shift+W the window
-    addMenuItem (fileMenu, @"Close Window", @selector(performClose:), nil, @"w", NSEventModifierFlagCommand | NSEventModifierFlagShift);
-    addMenuItem (fileMenu, @"Close Tab", NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagCommand);
+    addMenuItem (fileMenu, _(@"Close Window"), @selector(performClose:), nil, @"w", NSEventModifierFlagCommand | NSEventModifierFlagShift);
+    addMenuItem (fileMenu, _(@"Close Tab"), NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagCommand);
 #else
-    addMenuItem (fileMenu, @"Close Window", @selector(performClose:), nil, @"w", NSEventModifierFlagCommand);
-    addMenuItem (fileMenu, @"Close Tab", NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagControl | NSEventModifierFlagCommand);
+    addMenuItem (fileMenu, _(@"Close Window"), @selector(performClose:), nil, @"w", NSEventModifierFlagCommand);
+    addMenuItem (fileMenu, _(@"Close Tab"), NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagControl | NSEventModifierFlagCommand);
 #endif
     [fileMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (fileMenu, @"Add File(s)", @selector(addFilesAction:), self, @"", 0);
-    addMenuItem (fileMenu, @"Add Folder(s)", @selector(addFoldersAction:), self, @"", 0);
-    addMenuItem (fileMenu, @"Add Location", @selector(addLocationAction:), self, @"", 0);
-    self.appleMusicTapMenuItem = addMenuItem (fileMenu, @"Add Apple Music Visualization Tap", @selector(addAppleMusicTapAction:), self, @"", 0);
+    addMenuItem (fileMenu, _(@"Add File(s)"), @selector(addFilesAction:), self, @"", 0);
+    addMenuItem (fileMenu, _(@"Add Folder(s)"), @selector(addFoldersAction:), self, @"", 0);
+    addMenuItem (fileMenu, _(@"Add Location"), @selector(addLocationAction:), self, @"", 0);
+    self.appleMusicTapMenuItem = addMenuItem (fileMenu, _(@"Add Apple Music Visualization Tap"), @selector(addAppleMusicTapAction:), self, @"", 0);
     [fileMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (fileMenu, @"New Playlist", @selector(newPlaylistAction:), self, @"n", NSEventModifierFlagCommand);
-    addMenuItem (fileMenu, @"Load Playlist", @selector(loadPlaylistAction:), self, @"", 0);
-    addMenuItem (fileMenu, @"Save Playlist", @selector(savePlaylistAction:), self, @"", 0);
+    addMenuItem (fileMenu, _(@"New Playlist"), @selector(newPlaylistAction:), self, @"n", NSEventModifierFlagCommand);
+    addMenuItem (fileMenu, _(@"Load Playlist"), @selector(loadPlaylistAction:), self, @"", 0);
+    addMenuItem (fileMenu, _(@"Save Playlist"), @selector(savePlaylistAction:), self, @"", 0);
     [fileMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (fileMenu, @"Relocate…", @selector(relocateAction:), self, @"", 0);
+    addMenuItem (fileMenu, _(@"Relocate…"), @selector(relocateAction:), self, @"", 0);
 #ifndef __APPLE__
     [fileMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (fileMenu, @"Quit DeaDBeeF", @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
+    addMenuItem (fileMenu, _(@"Quit DeaDBeeF"), @selector(terminate:), NSApp, @"q", NSEventModifierFlagCommand);
 #endif
 
     // Edit menu
-    NSMenu *editMenu = addSubmenu (mainMenu, @"Edit");
-    addMenuItem (editMenu, @"Undo", NSSelectorFromString (@"undo:"), nil, @"z", NSEventModifierFlagCommand);
-    addMenuItem (editMenu, @"Redo", NSSelectorFromString (@"redo:"), nil, @"Z", NSEventModifierFlagCommand);
+    NSMenu *editMenu = addSubmenu (mainMenu, N_(@"Edit"));
+    addMenuItem (editMenu, _(@"Undo"), NSSelectorFromString (@"undo:"), nil, @"z", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Redo"), NSSelectorFromString (@"redo:"), nil, @"Z", NSEventModifierFlagCommand);
     [editMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (editMenu, @"Cut", @selector(cut:), nil, @"x", NSEventModifierFlagCommand);
-    addMenuItem (editMenu, @"Copy", @selector(copy:), nil, @"c", NSEventModifierFlagCommand);
-    addMenuItem (editMenu, @"Paste", @selector(paste:), nil, @"v", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Cut"), @selector(cut:), nil, @"x", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Copy"), @selector(copy:), nil, @"c", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Paste"), @selector(paste:), nil, @"v", NSEventModifierFlagCommand);
 #ifdef __APPLE__
-    addMenuItem (editMenu, @"Paste and Match Style", @selector(pasteAsPlainText:), nil, @"V", NSEventModifierFlagOption | NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Paste and Match Style"), @selector(pasteAsPlainText:), nil, @"V", NSEventModifierFlagOption | NSEventModifierFlagCommand);
 #endif
-    addMenuItem (editMenu, @"Delete", @selector(delete:), nil, @"\b", 0);
-    addMenuItem (editMenu, @"Select All", @selector(selectAll:), nil, @"a", NSEventModifierFlagCommand);
-    addMenuItem (editMenu, @"Deselect All", NSSelectorFromString (@"deselectAll:"), nil, @"", 0);
-    addMenuItem (editMenu, @"Invert Selection", NSSelectorFromString (@"invertSelectionAction:"), nil, @"", 0);
+    addMenuItem (editMenu, _(@"Delete"), @selector(delete:), nil, @"\b", 0);
+    addMenuItem (editMenu, _(@"Select All"), @selector(selectAll:), nil, @"a", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Deselect All"), NSSelectorFromString (@"deselectAll:"), nil, @"", 0);
+    addMenuItem (editMenu, _(@"Invert Selection"), NSSelectorFromString (@"invertSelectionAction:"), nil, @"", 0);
     [editMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (editMenu, @"Track Properties", @selector(displayTrackProperties:), nil, @"i", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Track Properties"), @selector(displayTrackProperties:), nil, @"i", NSEventModifierFlagCommand);
     [editMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (editMenu, @"Clear Current Playlist", @selector(clearAction:), self, @"", 0);
+    addMenuItem (editMenu, _(@"Clear Current Playlist"), @selector(clearAction:), self, @"", 0);
 
-    NSMenu *sortMenu = addSubmenu (editMenu, @"Sort Current Playlist By");
-    self.descendingSortMode = addMenuItem (sortMenu, @"Descending", @selector(toggleDescendingSortOrderAction:), self, @"", 0);
+    NSMenu *sortMenu = addSubmenu (editMenu, N_(@"Sort Current Playlist By"));
+    self.descendingSortMode = addMenuItem (sortMenu, _(@"Descending"), @selector(toggleDescendingSortOrderAction:), self, @"", 0);
     [sortMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (sortMenu, @"Title", @selector(sortPlaylistByTitle:), self, @"", 0);
-    addMenuItem (sortMenu, @"Track Number", @selector(sortPlaylistByTrackNumber:), self, @"", 0);
-    addMenuItem (sortMenu, @"Album", @selector(sortPlaylistByAlbum:), self, @"", 0);
-    addMenuItem (sortMenu, @"Artist", @selector(sortPlaylistByArtist:), self, @"", 0);
-    addMenuItem (sortMenu, @"Date", @selector(sortPlaylistByDate:), self, @"", 0);
-    addMenuItem (sortMenu, @"Random", @selector(sortPlaylistRandom:), self, @"", 0);
-    addMenuItem (sortMenu, @"Custom", @selector(sortPlaylistCustom:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Title"), @selector(sortPlaylistByTitle:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Track Number"), @selector(sortPlaylistByTrackNumber:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Album"), @selector(sortPlaylistByAlbum:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Artist"), @selector(sortPlaylistByArtist:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Date"), @selector(sortPlaylistByDate:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Random"), @selector(sortPlaylistRandom:), self, @"", 0);
+    addMenuItem (sortMenu, _(@"Custom"), @selector(sortPlaylistCustom:), self, @"", 0);
 
     [editMenu addItem:NSMenuItem.separatorItem];
 
-    NSMenu *findMenu = addSubmenu (editMenu, @"Find");
-    addMenuItem (findMenu, @"Find…", @selector(performFindPanelAction:), nil, @"f", NSEventModifierFlagCommand).tag = 1;
-    addMenuItem (findMenu, @"Find Next", @selector(performFindPanelAction:), nil, @"g", NSEventModifierFlagCommand).tag = 2;
-    addMenuItem (findMenu, @"Find Previous", @selector(performFindPanelAction:), nil, @"G", NSEventModifierFlagCommand).tag = 3;
-    addMenuItem (findMenu, @"Use Selection for Find", @selector(performFindPanelAction:), nil, @"e", NSEventModifierFlagCommand).tag = 7;
-    addMenuItem (findMenu, @"Jump to Selection", @selector(centerSelectionInVisibleArea:), nil, @"j", NSEventModifierFlagCommand);
+    NSMenu *findMenu = addSubmenu (editMenu, N_(@"Find"));
+    addMenuItem (findMenu, _(@"Find…"), @selector(performFindPanelAction:), nil, @"f", NSEventModifierFlagCommand).tag = 1;
+    addMenuItem (findMenu, _(@"Find Next"), @selector(performFindPanelAction:), nil, @"g", NSEventModifierFlagCommand).tag = 2;
+    addMenuItem (findMenu, _(@"Find Previous"), @selector(performFindPanelAction:), nil, @"G", NSEventModifierFlagCommand).tag = 3;
+    addMenuItem (findMenu, _(@"Use Selection for Find"), @selector(performFindPanelAction:), nil, @"e", NSEventModifierFlagCommand).tag = 7;
+    addMenuItem (findMenu, _(@"Jump to Selection"), @selector(centerSelectionInVisibleArea:), nil, @"j", NSEventModifierFlagCommand);
 
 #ifndef __APPLE__
     [editMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (editMenu, @"Preferences…", @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
-    addMenuItem (editMenu, @"Media Library Settings…", @selector(openMedialibPrefs:), self, @"", 0);
-    addMenuItem (editMenu, @"Hotkey Settings…", @selector(openHotkeysPrefs:), self, @"", 0);
-    addMenuItem (editMenu, @"DSP Settings…", @selector(openDSPSettings:), self, @"", 0);
-    addMenuItem (editMenu, @"Custom Shell Commands…", @selector(openShellExecSettings:), self, @"", 0);
+    addMenuItem (editMenu, _(@"Preferences…"), @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Media Library Settings…"), @selector(openMedialibPrefs:), self, @"", 0);
+    addMenuItem (editMenu, _(@"Hotkey Settings…"), @selector(openHotkeysPrefs:), self, @"", 0);
+    addMenuItem (editMenu, _(@"DSP Settings…"), @selector(openDSPSettings:), self, @"", 0);
+    addMenuItem (editMenu, _(@"Custom Shell Commands…"), @selector(openShellExecSettings:), self, @"", 0);
 #endif
 #ifdef __APPLE__
     // Spelling, substitutions, transformations and speech are services of macOS text views
-    NSMenu *spellingMenu = addSubmenu (editMenu, @"Spelling and Grammar");
-    spellingMenu.title = @"Spelling";
-    addMenuItem (spellingMenu, @"Show Spelling and Grammar", @selector(showGuessPanel:), nil, @":", NSEventModifierFlagCommand);
-    addMenuItem (spellingMenu, @"Check Document Now", @selector(checkSpelling:), nil, @";", NSEventModifierFlagCommand);
+    NSMenu *spellingMenu = addSubmenu (editMenu, N_(@"Spelling and Grammar"));
+    spellingMenu.title = _(@"Spelling");
+    addMenuItem (spellingMenu, _(@"Show Spelling and Grammar"), @selector(showGuessPanel:), nil, @":", NSEventModifierFlagCommand);
+    addMenuItem (spellingMenu, _(@"Check Document Now"), @selector(checkSpelling:), nil, @";", NSEventModifierFlagCommand);
     [spellingMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (spellingMenu, @"Check Spelling While Typing", @selector(toggleContinuousSpellChecking:), nil, @"", 0);
-    addMenuItem (spellingMenu, @"Check Grammar With Spelling", @selector(toggleGrammarChecking:), nil, @"", 0);
-    addMenuItem (spellingMenu, @"Correct Spelling Automatically", @selector(toggleAutomaticSpellingCorrection:), nil, @"", 0);
+    addMenuItem (spellingMenu, _(@"Check Spelling While Typing"), @selector(toggleContinuousSpellChecking:), nil, @"", 0);
+    addMenuItem (spellingMenu, _(@"Check Grammar with Spelling"), @selector(toggleGrammarChecking:), nil, @"", 0);
+    addMenuItem (spellingMenu, _(@"Correct Spelling Automatically"), @selector(toggleAutomaticSpellingCorrection:), nil, @"", 0);
 
-    NSMenu *substitutionsMenu = addSubmenu (editMenu, @"Substitutions");
-    addMenuItem (substitutionsMenu, @"Show Substitutions", @selector(orderFrontSubstitutionsPanel:), nil, @"", 0);
+    NSMenu *substitutionsMenu = addSubmenu (editMenu, N_(@"Substitutions"));
+    addMenuItem (substitutionsMenu, _(@"Show Substitutions"), @selector(orderFrontSubstitutionsPanel:), nil, @"", 0);
     [substitutionsMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (substitutionsMenu, @"Smart Copy/Paste", @selector(toggleSmartInsertDelete:), nil, @"", 0);
-    addMenuItem (substitutionsMenu, @"Smart Quotes", @selector(toggleAutomaticQuoteSubstitution:), nil, @"", 0);
-    addMenuItem (substitutionsMenu, @"Smart Dashes", @selector(toggleAutomaticDashSubstitution:), nil, @"", 0);
-    addMenuItem (substitutionsMenu, @"Smart Links", @selector(toggleAutomaticLinkDetection:), nil, @"", 0);
-    addMenuItem (substitutionsMenu, @"Data Detectors", @selector(toggleAutomaticDataDetection:), nil, @"", 0);
-    addMenuItem (substitutionsMenu, @"Text Replacement", @selector(toggleAutomaticTextReplacement:), nil, @"", 0);
+    addMenuItem (substitutionsMenu, _(@"Smart Copy/Paste"), @selector(toggleSmartInsertDelete:), nil, @"", 0);
+    addMenuItem (substitutionsMenu, _(@"Smart Quotes"), @selector(toggleAutomaticQuoteSubstitution:), nil, @"", 0);
+    addMenuItem (substitutionsMenu, _(@"Smart Dashes"), @selector(toggleAutomaticDashSubstitution:), nil, @"", 0);
+    addMenuItem (substitutionsMenu, _(@"Smart Links"), @selector(toggleAutomaticLinkDetection:), nil, @"", 0);
+    addMenuItem (substitutionsMenu, _(@"Data Detectors"), @selector(toggleAutomaticDataDetection:), nil, @"", 0);
+    addMenuItem (substitutionsMenu, _(@"Text Replacement"), @selector(toggleAutomaticTextReplacement:), nil, @"", 0);
 
-    NSMenu *transformationsMenu = addSubmenu (editMenu, @"Transformations");
-    addMenuItem (transformationsMenu, @"Make Upper Case", @selector(uppercaseWord:), nil, @"", 0);
-    addMenuItem (transformationsMenu, @"Make Lower Case", @selector(lowercaseWord:), nil, @"", 0);
-    addMenuItem (transformationsMenu, @"Capitalize", @selector(capitalizeWord:), nil, @"", 0);
+    NSMenu *transformationsMenu = addSubmenu (editMenu, N_(@"Transformations"));
+    addMenuItem (transformationsMenu, _(@"Make Upper Case"), @selector(uppercaseWord:), nil, @"", 0);
+    addMenuItem (transformationsMenu, _(@"Make Lower Case"), @selector(lowercaseWord:), nil, @"", 0);
+    addMenuItem (transformationsMenu, _(@"Capitalize"), @selector(capitalizeWord:), nil, @"", 0);
 
-    NSMenu *speechMenu = addSubmenu (editMenu, @"Speech");
-    addMenuItem (speechMenu, @"Start Speaking", @selector(startSpeaking:), nil, @"", 0);
-    addMenuItem (speechMenu, @"Stop Speaking", @selector(stopSpeaking:), nil, @"", 0);
+    NSMenu *speechMenu = addSubmenu (editMenu, N_(@"Speech"));
+    addMenuItem (speechMenu, _(@"Start Speaking"), @selector(startSpeaking:), nil, @"", 0);
+    addMenuItem (speechMenu, _(@"Stop Speaking"), @selector(stopSpeaking:), nil, @"", 0);
 #endif
 
     // View menu
-    NSMenu *viewMenu = addSubmenu (mainMenu, @"View");
+    NSMenu *viewMenu = addSubmenu (mainMenu, N_(@"View"));
 #ifndef __APPLE__
     // Ctrl+Alt+T is "open a terminal" on many Linux desktops; the Mac's Control+Command items are F9 and F11 here
-    addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift);
+    addMenuItem (viewMenu, _(@"Show Toolbar"), @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift);
     [viewMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF9FunctionKey], 0);
-    addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF11FunctionKey], 0);
+    addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF9FunctionKey], 0);
+    addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF11FunctionKey], 0);
 #else
-    addMenuItem (viewMenu, @"Show Toolbar", @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand);
+    addMenuItem (viewMenu, _(@"Show Toolbar"), @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand);
     [viewMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (viewMenu, @"Show Sidebar", @selector(toggleSidebar:), nil, @"s", NSEventModifierFlagControl | NSEventModifierFlagCommand);
-    addMenuItem (viewMenu, @"Enter Full Screen", @selector(toggleFullScreen:), nil, @"f", NSEventModifierFlagControl | NSEventModifierFlagCommand);
+    addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, @"s", NSEventModifierFlagControl | NSEventModifierFlagCommand);
+    addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, @"f", NSEventModifierFlagControl | NSEventModifierFlagCommand);
 #endif
     [viewMenu addItem:NSMenuItem.separatorItem];
-    self.designModeMenuItem = addMenuItem (viewMenu, @"Design Mode", NSSelectorFromString (@"toggleDesignModeAction:"), nil, @"", 0);
+    self.designModeMenuItem = addMenuItem (viewMenu, _(@"Design Mode"), NSSelectorFromString (@"toggleDesignModeAction:"), nil, @"", 0);
 
     // Playback menu
-    NSMenu *playbackMenu = addSubmenu (mainMenu, @"Playback");
+    NSMenu *playbackMenu = addSubmenu (mainMenu, N_(@"Playback"));
     playbackMenu.delegate = self;
-    addMenuItem (playbackMenu, @"Previous", @selector(previousAction:), self, @"z", 0);
-    addMenuItem (playbackMenu, @"Play", @selector(playAction:), self, @"x", 0);
-    addMenuItem (playbackMenu, @"Pause", @selector(pauseAction:), self, @"c", 0);
-    addMenuItem (playbackMenu, @"Stop", @selector(stopAction:), self, @"v", 0);
-    addMenuItem (playbackMenu, @"Next", @selector(nextAction:), self, @"b", 0);
-    addMenuItem (playbackMenu, @"Play Random Track", @selector(playRandomAction:), self, @"n", 0);
+    addMenuItem (playbackMenu, _(@"Previous"), @selector(previousAction:), self, @"z", 0);
+    addMenuItem (playbackMenu, _(@"Play"), @selector(playAction:), self, @"x", 0);
+    addMenuItem (playbackMenu, _(@"Pause"), @selector(pauseAction:), self, @"c", 0);
+    addMenuItem (playbackMenu, _(@"Stop"), @selector(stopAction:), self, @"v", 0);
+    addMenuItem (playbackMenu, _(@"Next"), @selector(nextAction:), self, @"b", 0);
+    addMenuItem (playbackMenu, _(@"Play Random Track"), @selector(playRandomAction:), self, @"n", 0);
     [playbackMenu addItem:NSMenuItem.separatorItem];
 
-    NSMenu *shuffleMenu = addSubmenu (playbackMenu, @"Shuffle");
-    self.orderLinear = addMenuItem (shuffleMenu, @"Off", @selector(orderLinearAction:), self, @"", 0);
-    self.orderShuffle = addMenuItem (shuffleMenu, @"Tracks", @selector(orderShuffleAction:), self, @"", 0);
-    self.orderShuffleAlbums = addMenuItem (shuffleMenu, @"Albums", @selector(orderShuffleAlbumsAction:), self, @"", 0);
-    self.orderRandom = addMenuItem (shuffleMenu, @"Random Tracks", @selector(orderRandomAction:), self, @"", 0);
+    NSMenu *shuffleMenu = addSubmenu (playbackMenu, N_(@"Shuffle"));
+    self.orderLinear = addMenuItem (shuffleMenu, _(@"Off"), @selector(orderLinearAction:), self, @"", 0);
+    self.orderShuffle = addMenuItem (shuffleMenu, _(@"Tracks"), @selector(orderShuffleAction:), self, @"", 0);
+    self.orderShuffleAlbums = addMenuItem (shuffleMenu, _(@"Albums"), @selector(orderShuffleAlbumsAction:), self, @"", 0);
+    self.orderRandom = addMenuItem (shuffleMenu, _(@"Random Tracks"), @selector(orderRandomAction:), self, @"", 0);
 
-    NSMenu *repeatMenu = addSubmenu (playbackMenu, @"Repeat");
-    self.loopNone = addMenuItem (repeatMenu, @"Off", @selector(loopNoneAction:), self, @"", 0);
-    self.loopAll = addMenuItem (repeatMenu, @"All Tracks", @selector(loopAllAction:), self, @"", 0);
-    self.loopSingle = addMenuItem (repeatMenu, @"One Track", @selector(loopSingleAction:), self, @"", 0);
+    NSMenu *repeatMenu = addSubmenu (playbackMenu, N_(@"Repeat"));
+    self.loopNone = addMenuItem (repeatMenu, _(@"Off"), @selector(loopNoneAction:), self, @"", 0);
+    self.loopAll = addMenuItem (repeatMenu, _(@"All Tracks"), @selector(loopAllAction:), self, @"", 0);
+    self.loopSingle = addMenuItem (repeatMenu, _(@"One Track"), @selector(loopSingleAction:), self, @"", 0);
 
-    self.cursorFollowsPlayback = addMenuItem (playbackMenu, @"Cursor Follows Playback", @selector(cursorFollowsPlaybackAction:), self, @"", 0);
-    self.scrollFollowsPlayback = addMenuItem (playbackMenu, @"Scroll Follows Playback", @selector(scrollFollowsPlaybackAction:), self, @"", 0);
-    self.stopAfterCurrentTrack = addMenuItem (playbackMenu, @"Stop After Current Track", @selector(stopAfterCurrentTrackAction:), self, @"", 0);
-    self.stopAfterCurrentAlbum = addMenuItem (playbackMenu, @"Stop After Current Album", @selector(stopAfterCurrentAlbumAction:), self, @"", 0);
-    self.stopAfterPlaybackQueue = addMenuItem (playbackMenu, @"Stop After Playback Queue", @selector(stopAfterPlaybackQueueAction:), self, @"", 0);
+    self.cursorFollowsPlayback = addMenuItem (playbackMenu, _(@"Cursor Follows Playback"), @selector(cursorFollowsPlaybackAction:), self, @"", 0);
+    self.scrollFollowsPlayback = addMenuItem (playbackMenu, _(@"Scroll Follows Playback"), @selector(scrollFollowsPlaybackAction:), self, @"", 0);
+    self.stopAfterCurrentTrack = addMenuItem (playbackMenu, _(@"Stop After Current Track"), @selector(stopAfterCurrentTrackAction:), self, @"", 0);
+    self.stopAfterCurrentAlbum = addMenuItem (playbackMenu, _(@"Stop After Current Album"), @selector(stopAfterCurrentAlbumAction:), self, @"", 0);
+    self.stopAfterPlaybackQueue = addMenuItem (playbackMenu, _(@"Stop After Playback Queue"), @selector(stopAfterPlaybackQueueAction:), self, @"", 0);
 
     // Window menu
-    NSMenu *windowMenu = addSubmenu (mainMenu, @"Window");
+    NSMenu *windowMenu = addSubmenu (mainMenu, N_(@"Window"));
     windowMenu.delegate = self;
     NSApp.windowsMenu = windowMenu;
     self.windowMenu = windowMenu;
-    addMenuItem (windowMenu, @"Minimize", @selector(performMiniaturize:), nil, @"m", NSEventModifierFlagCommand);
-    addMenuItem (windowMenu, @"Zoom", @selector(performZoom:), nil, @"", 0);
+    addMenuItem (windowMenu, _(@"Minimize"), @selector(performMiniaturize:), nil, @"m", NSEventModifierFlagCommand);
+    addMenuItem (windowMenu, _(@"Zoom"), @selector(performZoom:), nil, @"", 0);
     [windowMenu addItem:NSMenuItem.separatorItem];
 #ifdef __APPLE__
-    addMenuItem (windowMenu, @"Bring All to Front", @selector(arrangeInFront:), nil, @"", 0);
+    addMenuItem (windowMenu, _(@"Bring All to Front"), @selector(arrangeInFront:), nil, @"", 0);
     [windowMenu addItem:NSMenuItem.separatorItem];
 #endif
-    self.mainWindowToggleMenuItem = addMenuItem (windowMenu, @"Main Window", @selector(showMainWinAction:), self, @"", 0);
+    self.mainWindowToggleMenuItem = addMenuItem (windowMenu, _(@"Main Window"), @selector(showMainWinAction:), self, @"", 0);
     self.mainWindowToggleMenuItem.state = NSControlStateValueOn;
-    self.equalizerWindowToggleMenuItem = addMenuItem (windowMenu, @"Equalizer Window", @selector(showEqualizerWindowAction:), self, @"", 0);
-    self.logWindowToggleMenuItem = addMenuItem (windowMenu, @"Log Window", @selector(showLogWindowAction:), self, @"", 0);
+    self.equalizerWindowToggleMenuItem = addMenuItem (windowMenu, _(@"Equalizer Window"), @selector(showEqualizerWindowAction:), self, @"", 0);
+    self.logWindowToggleMenuItem = addMenuItem (windowMenu, _(@"Log Window"), @selector(showLogWindowAction:), self, @"", 0);
 
     // Help menu
-    NSMenu *helpMenu = addSubmenu (mainMenu, @"Help");
+    NSMenu *helpMenu = addSubmenu (mainMenu, N_(@"Help"));
     NSApp.helpMenu = helpMenu;
-    addMenuItem (helpMenu, @"DeaDBeeF Help", @selector(showHelp:), self, @"?", NSEventModifierFlagCommand);
-    addMenuItem (helpMenu, @"ChangeLog", @selector(showChangelog:), self, @"", 0);
+    addMenuItem (helpMenu, _(@"DeaDBeeF Help"), @selector(showHelp:), self, @"?", NSEventModifierFlagCommand);
+    addMenuItem (helpMenu, _(@"ChangeLog"), @selector(showChangelog:), self, @"", 0);
     [helpMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (helpMenu, @"GPLv2", @selector(showGPL:), self, @"", 0);
-    addMenuItem (helpMenu, @"LGPLv2.1", @selector(showLGPL:), self, @"", 0);
+    addMenuItem (helpMenu, _(@"GPLv2"), @selector(showGPL:), self, @"", 0);
+    addMenuItem (helpMenu, _(@"LGPLv2.1"), @selector(showLGPL:), self, @"", 0);
 #ifndef __APPLE__
     [helpMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (helpMenu, @"About DeaDBeeF", @selector(showAboutPanel:), self, @"", 0);
+    addMenuItem (helpMenu, _(@"About DeaDBeeF"), @selector(showAboutPanel:), self, @"", 0);
 #endif
 
     self.mainMenu = mainMenu;
@@ -524,11 +524,11 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     // Dock menu
     NSMenu *dockMenu = [[NSMenu alloc] initWithTitle:@""];
     dockMenu.autoenablesItems = NO;
-    addMenuItem (dockMenu, @"Previous", @selector(previousAction:), self, @"z", 0);
-    addMenuItem (dockMenu, @"Play", @selector(playAction:), self, @"x", 0);
-    addMenuItem (dockMenu, @"Pause", @selector(pauseAction:), self, @"c", 0);
-    addMenuItem (dockMenu, @"Stop", @selector(stopAction:), self, @"v", 0);
-    addMenuItem (dockMenu, @"Next", @selector(nextAction:), self, @"b", 0);
+    addMenuItem (dockMenu, _(@"Previous"), @selector(previousAction:), self, @"z", 0);
+    addMenuItem (dockMenu, _(@"Play"), @selector(playAction:), self, @"x", 0);
+    addMenuItem (dockMenu, _(@"Pause"), @selector(pauseAction:), self, @"c", 0);
+    addMenuItem (dockMenu, _(@"Stop"), @selector(stopAction:), self, @"v", 0);
+    addMenuItem (dockMenu, _(@"Next"), @selector(nextAction:), self, @"b", 0);
     self.dockMenu = dockMenu;
 }
 
@@ -540,29 +540,29 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
                                                            styleMask:panelStyleMask
                                                              backing:NSBackingStoreBuffered
                                                                defer:NO];
-    addLocationPanel.title = @"Add Location";
+    addLocationPanel.title = _(@"Add Location");
     addLocationPanel.allowsToolTipsWhenApplicationIsInactive = NO;
     addLocationPanel.autorecalculatesKeyViewLoop = NO;
     addLocationPanel.hidesOnDeactivate = YES;
     addLocationPanel.releasedWhenClosed = NO;
 
     NSView *locContent = addLocationPanel.contentView;
-    NSTextField *locLabel = [NSTextField labelWithString:@"Location"];
+    NSTextField *locLabel = [NSTextField labelWithString:_(@"Location:")];
     locLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [locLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSTextField *addLocationTextField = [NSTextField textFieldWithString:@""];
     addLocationTextField.translatesAutoresizingMaskIntoConstraints = NO;
-    addLocationTextField.placeholderString = @"Type URL here";
+    addLocationTextField.placeholderString = _(@"Type URL here");
     addLocationTextField.font = [NSFont systemFontOfSize:11];
     addLocationTextField.lineBreakMode = NSLineBreakByClipping;
     addLocationTextField.cell.scrollable = YES;
 
-    NSButton *locCancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(addLocationCancelAction:)];
+    NSButton *locCancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(addLocationCancelAction:)];
     locCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     locCancelButton.keyEquivalent = @"\033";
 
-    NSButton *locAddButton = [NSButton buttonWithTitle:@"Add" target:self action:@selector(addLocationOKAction:)];
+    NSButton *locAddButton = [NSButton buttonWithTitle:_(@"Add") target:self action:@selector(addLocationOKAction:)];
     locAddButton.translatesAutoresizingMaskIntoConstraints = NO;
     locAddButton.keyEquivalent = @"\r";
 
@@ -593,7 +593,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
                                                            styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskMiniaturizable
                                                              backing:NSBackingStoreBuffered
                                                                defer:NO];
-    addFilesWindow.title = @"Adding files...";
+    addFilesWindow.title = _(@"Adding Files…");
     addFilesWindow.allowsToolTipsWhenApplicationIsInactive = NO;
     addFilesWindow.autorecalculatesKeyViewLoop = NO;
     addFilesWindow.releasedWhenClosed = NO;
@@ -606,7 +606,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     addFilesLabel.lineBreakMode = NSLineBreakByTruncatingHead;
     addFilesLabel.allowsEditingTextAttributes = NO;
 
-    NSButton *addFilesCancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(addFilesCancel:)];
+    NSButton *addFilesCancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(addFilesCancel:)];
     addFilesCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     addFilesCancelButton.keyEquivalent = @"\033";
 
@@ -631,7 +631,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
                                                           styleMask:panelStyleMask
                                                             backing:NSBackingStoreBuffered
                                                               defer:NO];
-    customSortPanel.title = @"Custom Sort";
+    customSortPanel.title = _(@"Custom Sort");
     customSortPanel.allowsToolTipsWhenApplicationIsInactive = NO;
     customSortPanel.autorecalculatesKeyViewLoop = NO;
     customSortPanel.hidesOnDeactivate = YES;
@@ -639,7 +639,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     customSortPanel.minSize = NSMakeSize (327, 120);
 
     NSView *sortContent = customSortPanel.contentView;
-    NSTextField *sortPatternLabel = [NSTextField labelWithString:@"Sort pattern"];
+    NSTextField *sortPatternLabel = [NSTextField labelWithString:_(@"Sort pattern:")];
     sortPatternLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [sortPatternLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
 
@@ -651,14 +651,14 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     DdbTitleFormattingHelpButton *helpButton = [[DdbTitleFormattingHelpButton alloc] initWithFrame:NSZeroRect];
     helpButton.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *customSortDescending = [NSButton checkboxWithTitle:@"Sort in descending order" target:nil action:nil];
+    NSButton *customSortDescending = [NSButton checkboxWithTitle:_(@"Sort in descending order") target:nil action:nil];
     customSortDescending.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSButton *sortCancelButton = [NSButton buttonWithTitle:@"Cancel" target:self action:@selector(customSortCancelAction:)];
+    NSButton *sortCancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(customSortCancelAction:)];
     sortCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     sortCancelButton.keyEquivalent = @"\033";
 
-    NSButton *sortOKButton = [NSButton buttonWithTitle:@"OK" target:self action:@selector(customSortOKAction:)];
+    NSButton *sortOKButton = [NSButton buttonWithTitle:_(@"OK") target:self action:@selector(customSortOKAction:)];
     sortOKButton.translatesAutoresizingMaskIntoConstraints = NO;
     sortOKButton.keyEquivalent = @"\r";
 
@@ -742,11 +742,11 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
         return;
     }
 
-    self.uiLayoutsMenu = [[NSMenu alloc] initWithTitle:@"UI Layouts"];
+    self.uiLayoutsMenu = [[NSMenu alloc] initWithTitle:_(@"UI Layouts")];
     self.uiLayoutsMenu.delegate = self;
     self.uiLayoutsMenu.autoenablesItems = NO;
 
-    NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"UI Layouts" action:nil keyEquivalent:@""];
+    NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:_(@"UI Layouts") action:nil keyEquivalent:@""];
     item.submenu = self.uiLayoutsMenu;
     [viewMenu insertItem:item atIndex:[viewMenu indexOfItem:self.designModeMenuItem] + 1];
 }
@@ -776,31 +776,32 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     NSArray<LayoutManagerEntry *> *user = LayoutManager.sharedInstance.userLayouts;
 
     if (builtIn.count == 0 && user.count == 0) {
-        [menu addItem:[self disabledMenuItemWithTitle:@"No layouts found"]];
+        [menu addItem:[self disabledMenuItemWithTitle:_(@"No Layouts Found")]];
     }
     if (builtIn.count != 0) {
-        [menu addItem:[self disabledMenuItemWithTitle:@"Built-in layouts:"]];
+        [menu addItem:[self disabledMenuItemWithTitle:_(@"Built-in Layouts:")]];
         [self addLayoutEntries:builtIn toMenu:menu];
     }
     if (builtIn.count != 0 && user.count != 0) {
         [menu addItem:NSMenuItem.separatorItem];
     }
     if (user.count != 0) {
-        [menu addItem:[self disabledMenuItemWithTitle:@"User layouts:"]];
+        [menu addItem:[self disabledMenuItemWithTitle:_(@"User Layouts:")]];
         [self addLayoutEntries:user toMenu:menu];
     }
 
     [menu addItem:NSMenuItem.separatorItem];
 
-    NSMenuItem *loadItem = [[NSMenuItem alloc] initWithTitle:@"Load from File…" action:@selector(loadLayoutFromFileAction:) keyEquivalent:@""];
+    NSMenuItem *loadItem = [[NSMenuItem alloc] initWithTitle:_(@"Load from File…") action:@selector(loadLayoutFromFileAction:) keyEquivalent:@""];
     loadItem.target = self;
     [menu addItem:loadItem];
 
-    NSMenuItem *saveItem = [[NSMenuItem alloc] initWithTitle:@"Save to File…" action:@selector(saveLayoutToFileAction:) keyEquivalent:@""];
+    NSMenuItem *saveItem = [[NSMenuItem alloc] initWithTitle:_(@"Save to File…") action:@selector(saveLayoutToFileAction:) keyEquivalent:@""];
     saveItem.target = self;
     [menu addItem:saveItem];
 
-    NSMenuItem *browseItem = [[NSMenuItem alloc] initWithTitle:@"Browse User Layouts in " DdbFileManagerName action:@selector(browseUserLayoutsAction:) keyEquivalent:@""];
+    NSString *browseTitle = [NSString stringWithFormat:_(@"Browse User Layouts in %@"), _(DdbFileManagerName)];
+    NSMenuItem *browseItem = [[NSMenuItem alloc] initWithTitle:browseTitle action:@selector(browseUserLayoutsAction:) keyEquivalent:@""];
     browseItem.target = self;
     [menu addItem:browseItem];
 }
@@ -826,10 +827,10 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {
     if (deadbeef->have_background_jobs ()) {
         NSAlert *alert = [NSAlert new];
-        alert.messageText = @"Do you really want to quit now?";
-        alert.informativeText = @"DeaDBeeF is currently running background tasks. If you quit now, the tasks will be cancelled or interrupted. This may result in data loss.";
-        [alert addButtonWithTitle:@"No"];
-        [alert addButtonWithTitle:@"Yes"];
+        alert.messageText = _(@"Do you really want to quit now?");
+        alert.informativeText = _(@"The player is currently running background tasks. If you quit now, the tasks will be cancelled or interrupted. This may result in data loss.");
+        [alert addButtonWithTitle:_(@"No")];
+        [alert addButtonWithTitle:_(@"Yes")];
         // Anything but "Yes" means "No", also when the alert couldn't be shown, or was closed without an answer
         NSModalResponse res = [alert runModal];
         if (res != NSAlertSecondButtonReturn) {
@@ -1058,7 +1059,7 @@ main_cleanup_and_quit (void);
                 if (!fileadd_cancelled) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         ddb_playItem_t *tail = deadbeef->plt_get_tail_item(plt_curr, PL_MAIN);
-                        ddb_undo->set_action_name ("Add Files");
+                        ddb_undo->set_action_name (_("Add Files"));
                         deadbeef->plt_move_all_items(plt_curr, plt, tail);
                         if (tail != NULL) {
                             deadbeef->pl_item_unref (tail);
@@ -1116,8 +1117,11 @@ main_cleanup_and_quit (void);
                     char *title = calloc(1, 1000);
                     BOOL isDefault = NO;
                     if (!deadbeef->plt_get_title (plt_curr, title, 1000)) {
+                        // The playlist got its default name in the language of that time: check the English one, too
                         const char *def = "New Playlist";
-                        isDefault = !strncmp (title, def, strlen (def));
+                        const char *translatedDef = _("New Playlist");
+                        isDefault = !strncmp (title, def, strlen (def))
+                            || !strncmp (title, translatedDef, strlen (translatedDef));
                     }
                     free (title);
                     title = NULL;
@@ -1144,7 +1148,7 @@ main_cleanup_and_quit (void);
                             deadbeef->pl_item_unref (tail);
                         }
                         deadbeef->pl_save_current();
-                        ddb_undo->set_action_name ("Add Folders");
+                        ddb_undo->set_action_name (_("Add Folders"));
                         deadbeef->plt_add_files_end (plt_curr, 0);
                         deadbeef->plt_unref (plt);
                         deadbeef->plt_unref (plt_curr);
@@ -1181,7 +1185,7 @@ main_cleanup_and_quit (void);
             dispatch_queue_t aQueue = dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0);
             dispatch_async(aQueue, ^{
                 deadbeef->plt_insert_file2 (0, plt, NULL, text.UTF8String, NULL, NULL, NULL);
-                ddb_undo->set_action_name ("Add Location");
+                ddb_undo->set_action_name (_("Add Location"));
                 DB_playItem_t *tail = deadbeef->plt_get_tail_item (plt_curr, PL_MAIN);
                 deadbeef->plt_move_all_items(plt_curr, plt, tail);
                 deadbeef->plt_add_files_end (plt_curr, 0);
@@ -1213,7 +1217,7 @@ main_cleanup_and_quit (void);
         deadbeef->pl_item_unref (tail);
     }
     deadbeef->pl_item_unref (it);
-    ddb_undo->set_action_name ("Add Apple Music Visualization Tap");
+    ddb_undo->set_action_name (_("Add Apple Music Visualization Tap"));
     deadbeef->plt_unref (plt);
     deadbeef->pl_save_current ();
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
@@ -1460,7 +1464,7 @@ main_cleanup_and_quit (void);
     }
 
     if (!_dockMenuNPHeading) {
-        _dockMenuNPHeading = [[NSMenuItem alloc] initWithTitle:@"Now playing:" action:nil keyEquivalent:@""];
+        _dockMenuNPHeading = [[NSMenuItem alloc] initWithTitle:_(@"Now playing") action:nil keyEquivalent:@""];
         _dockMenuNPHeading.enabled = NO;
         _dockMenuNPSeparator = [NSMenuItem separatorItem];
         [_dockMenu insertItem:_dockMenuNPHeading atIndex:0];
@@ -1562,11 +1566,11 @@ main_cleanup_and_quit (void);
 
 - (IBAction)savePlaylistAction:(id)sender {
     NSSavePanel *panel = [NSSavePanel savePanel];
-    panel.title = @"Save Playlist";
+    panel.title = _(@"Save Playlist");
     panel.canCreateDirectories = YES;
     panel.extensionHidden = NO;
 
-    NSString *message = @"Supported file types: .dbpl";
+    NSString *extensions = @".dbpl";
 
     NSMutableArray *types = [NSMutableArray new];
     [types addObject:@"dbpl"];
@@ -1580,14 +1584,13 @@ main_cleanup_and_quit (void);
                     NSString *ext = @(exts[e]);
                     [types addObject:ext];
 
-                    message = [message stringByAppendingString:@", "];
-                    message = [message stringByAppendingPathExtension:ext];
+                    extensions = [extensions stringByAppendingFormat:@", .%@", ext];
                 }
             }
         }
     }
 
-    panel.message = message;
+    panel.message = [NSString stringWithFormat:_(@"Supported file types: %@"), extensions];
     panel.allowedFileTypes = types;
     panel.allowsOtherFileTypes = NO;
 
@@ -1638,11 +1641,11 @@ main_cleanup_and_quit (void);
 
         NSAlert *alert = [NSAlert new];
         if (result.modified_tracks == 0) {
-            alert.messageText = @"No Matching Tracks Found";
-            alert.informativeText = @"No playlist entries matched the specified source path.";
+            alert.messageText = _(@"No Matching Tracks Found");
+            alert.informativeText = _(@"No playlist entries matched the specified source path.");
         }
         else {
-            alert.messageText = @"Relocation Complete";
+            alert.messageText = _(@"Relocation Complete");
             // Two sentences: a text can have the plural forms of one number only
             NSString *tracks = [NSString stringWithFormat:P_(@"%zu track was updated.", @"%zu tracks were updated.", result.modified_tracks), result.modified_tracks];
             NSString *playlists = [NSString stringWithFormat:P_(@"%zu playlist was changed.", @"%zu playlists were changed.", result.modified_playlists), result.modified_playlists];
@@ -1779,10 +1782,10 @@ main_cleanup_and_quit (void);
 - (IBAction)toggleDesignModeAction:(id)sender {
     if (!self.designModeState.enabled && !deadbeef->conf_get_int("cocoaui.suppress_designmode_help", 0)) {
         NSAlert *alert = [NSAlert new];
-        alert.messageText = @"Design Mode";
-        alert.informativeText = @"Use the right click menu to customize UI elements. Use Splitter and Tabs elements to place multiple elements.";
+        alert.messageText = _(@"Design Mode");
+        alert.informativeText = _(@"Use the right click menu to customize UI elements. Use Splitter and Tabs elements to place multiple elements.");
         alert.showsSuppressionButton = YES;
-        alert.suppressionButton.title = @"Do not show this message again";
+        alert.suppressionButton.title = _(@"Do not show this message again");
         alert.alertStyle = NSAlertStyleInformational;
 
         [alert beginSheetModalForWindow:self.mainWindow.window completionHandler:^(NSModalResponse returnCode) {
@@ -1811,12 +1814,12 @@ main_cleanup_and_quit (void);
     NSError *error;
     NSDictionary *layout = [LayoutManager.sharedInstance layoutFromURL:url error:&error];
     if (layout == nil) {
-        [self showLayoutError:error messageText:@"Failed to load the layout"];
+        [self showLayoutError:error messageText:_(@"Failed to load the layout")];
         return;
     }
     if (![self.designModeState applyLayoutDictionary:layout]) {
-        NSError *applyError = [NSError errorWithDomain:LayoutManagerErrorDomain code:LayoutManagerErrorInvalidFile userInfo:@{NSLocalizedDescriptionKey: @"The layout contains unknown or invalid widgets."}];
-        [self showLayoutError:applyError messageText:@"Failed to apply the layout"];
+        NSError *applyError = [NSError errorWithDomain:LayoutManagerErrorDomain code:LayoutManagerErrorInvalidFile userInfo:@{NSLocalizedDescriptionKey: _(@"The layout contains invalid widgets.")}];
+        [self showLayoutError:applyError messageText:_(@"Failed to apply the layout")];
     }
 }
 
@@ -1846,7 +1849,7 @@ main_cleanup_and_quit (void);
 
     NSSavePanel *panel = [NSSavePanel savePanel];
     panel.allowedContentTypes = @[[UTType typeWithFilenameExtension:LayoutManager.fileExtension]];
-    panel.nameFieldStringValue = [@"Layout" stringByAppendingPathExtension:LayoutManager.fileExtension];
+    panel.nameFieldStringValue = [_(@"Layout") stringByAppendingPathExtension:LayoutManager.fileExtension];
 
     // New user layouts go to the config folder. The folder the user picks is not remembered.
     NSURL *directoryURL = [LayoutManager.sharedInstance ensureUserLayoutsDirectory];
@@ -1860,7 +1863,7 @@ main_cleanup_and_quit (void);
 
     NSError *error;
     if (![LayoutManager.sharedInstance writeLayout:layout toURL:panel.URL error:&error]) {
-        [self showLayoutError:error messageText:@"Failed to save the layout"];
+        [self showLayoutError:error messageText:_(@"Failed to save the layout")];
     }
 }
 

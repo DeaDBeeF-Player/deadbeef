@@ -142,7 +142,7 @@ create_mainwin (void)
   File_menu = gtk_menu_new ();
   gtk_menu_item_set_submenu (GTK_MENU_ITEM (File), File_menu);
 
-  open = gtk_image_menu_item_new_with_mnemonic (_("_Open file(s)"));
+  open = gtk_image_menu_item_new_with_mnemonic (_("_Open File(s)"));
   gtk_widget_show (open);
   gtk_container_add (GTK_CONTAINER (File_menu), open);
 
@@ -155,7 +155,7 @@ create_mainwin (void)
   gtk_container_add (GTK_CONTAINER (File_menu), separator2);
   gtk_widget_set_sensitive (separator2, FALSE);
 
-  add_files = gtk_image_menu_item_new_with_mnemonic (_("Add file(s)"));
+  add_files = gtk_image_menu_item_new_with_mnemonic (_("Add File(s)"));
   gtk_widget_show (add_files);
   gtk_container_add (GTK_CONTAINER (File_menu), add_files);
 
@@ -163,7 +163,7 @@ create_mainwin (void)
   gtk_widget_show (image725);
   gtk_image_menu_item_set_image (GTK_IMAGE_MENU_ITEM (add_files), image725);
 
-  add_folders = gtk_image_menu_item_new_with_mnemonic (_("Add folder(s)"));
+  add_folders = gtk_image_menu_item_new_with_mnemonic (_("Add Folder(s)"));
   gtk_widget_show (add_folders);
   gtk_container_add (GTK_CONTAINER (File_menu), add_folders);
 
@@ -171,7 +171,7 @@ create_mainwin (void)
   gtk_widget_show (image726);
   gtk_image_menu_item_set_image (GTK_IMAGE_MENU_ITEM (add_folders), image726);
 
-  add_location1 = gtk_menu_item_new_with_mnemonic (_("Add location"));
+  add_location1 = gtk_menu_item_new_with_mnemonic (_("Add Location"));
   gtk_widget_show (add_location1);
   gtk_container_add (GTK_CONTAINER (File_menu), add_location1);
 
@@ -180,15 +180,15 @@ create_mainwin (void)
   gtk_container_add (GTK_CONTAINER (File_menu), separatormenuitem1);
   gtk_widget_set_sensitive (separatormenuitem1, FALSE);
 
-  new_playlist1 = gtk_menu_item_new_with_mnemonic (_("New playlist"));
+  new_playlist1 = gtk_menu_item_new_with_mnemonic (_("New Playlist"));
   gtk_widget_show (new_playlist1);
   gtk_container_add (GTK_CONTAINER (File_menu), new_playlist1);
 
-  playlist_load = gtk_menu_item_new_with_mnemonic (_("Load playlist"));
+  playlist_load = gtk_menu_item_new_with_mnemonic (_("Load Playlist"));
   gtk_widget_show (playlist_load);
   gtk_container_add (GTK_CONTAINER (File_menu), playlist_load);
 
-  playlist_save_as = gtk_menu_item_new_with_mnemonic (_("Save playlist"));
+  playlist_save_as = gtk_menu_item_new_with_mnemonic (_("Save Playlist"));
   gtk_widget_show (playlist_save_as);
   gtk_container_add (GTK_CONTAINER (File_menu), playlist_save_as);
 
@@ -228,15 +228,15 @@ create_mainwin (void)
   gtk_widget_show (image728);
   gtk_image_menu_item_set_image (GTK_IMAGE_MENU_ITEM (clear1), image728);
 
-  select_all1 = gtk_menu_item_new_with_mnemonic (_("Select all"));
+  select_all1 = gtk_menu_item_new_with_mnemonic (_("Select All"));
   gtk_widget_show (select_all1);
   gtk_container_add (GTK_CONTAINER (Edit_menu), select_all1);
 
-  deselect_all1 = gtk_menu_item_new_with_mnemonic (_("Deselect all"));
+  deselect_all1 = gtk_menu_item_new_with_mnemonic (_("Deselect All"));
   gtk_widget_show (deselect_all1);
   gtk_container_add (GTK_CONTAINER (Edit_menu), deselect_all1);
 
-  invert_selection1 = gtk_menu_item_new_with_mnemonic (_("Invert selection"));
+  invert_selection1 = gtk_menu_item_new_with_mnemonic (_("Invert Selection"));
   gtk_widget_show (invert_selection1);
   gtk_container_add (GTK_CONTAINER (Edit_menu), invert_selection1);
 
@@ -263,7 +263,7 @@ create_mainwin (void)
   gtk_widget_show (find1);
   gtk_container_add (GTK_CONTAINER (Edit_menu), find1);
 
-  sort_by1 = gtk_menu_item_new_with_mnemonic (_("Sort by"));
+  sort_by1 = gtk_menu_item_new_with_mnemonic (_("Sort By"));
   gtk_widget_show (sort_by1);
   gtk_container_add (GTK_CONTAINER (Edit_menu), sort_by1);
 
@@ -274,7 +274,7 @@ create_mainwin (void)
   gtk_widget_show (title1);
   gtk_container_add (GTK_CONTAINER (sort_by1_menu), title1);
 
-  track_nr1 = gtk_menu_item_new_with_mnemonic (_("Track number"));
+  track_nr1 = gtk_menu_item_new_with_mnemonic (_("Track Number"));
   gtk_widget_show (track_nr1);
   gtk_container_add (GTK_CONTAINER (sort_by1_menu), track_nr1);
 
@@ -314,7 +314,7 @@ create_mainwin (void)
   View_menu = gtk_menu_new ();
   gtk_menu_item_set_submenu (GTK_MENU_ITEM (View), View_menu);
 
-  view_status_bar = gtk_check_menu_item_new_with_mnemonic (_("Status bar"));
+  view_status_bar = gtk_check_menu_item_new_with_mnemonic (_("Status Bar"));
   gtk_widget_show (view_status_bar);
   gtk_container_add (GTK_CONTAINER (View_menu), view_status_bar);
 
@@ -322,7 +322,7 @@ create_mainwin (void)
   gtk_widget_show (view_eq);
   gtk_container_add (GTK_CONTAINER (View_menu), view_eq);
 
-  design_mode1 = gtk_check_menu_item_new_with_mnemonic (_("Design mode"));
+  design_mode1 = gtk_check_menu_item_new_with_mnemonic (_("Design Mode"));
   gtk_widget_show (design_mode1);
   gtk_container_add (GTK_CONTAINER (View_menu), design_mode1);
 
@@ -393,24 +393,24 @@ create_mainwin (void)
   gtk_container_add (GTK_CONTAINER (Looping_menu), loop_disable);
   gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (loop_disable), TRUE);
 
-  scroll_follows_playback = gtk_check_menu_item_new_with_mnemonic (_("Scroll follows playback"));
+  scroll_follows_playback = gtk_check_menu_item_new_with_mnemonic (_("Scroll Follows Playback"));
   gtk_widget_show (scroll_follows_playback);
   gtk_container_add (GTK_CONTAINER (Playback_menu), scroll_follows_playback);
   gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (scroll_follows_playback), TRUE);
 
-  cursor_follows_playback = gtk_check_menu_item_new_with_mnemonic (_("Cursor follows playback"));
+  cursor_follows_playback = gtk_check_menu_item_new_with_mnemonic (_("Cursor Follows Playback"));
   gtk_widget_show (cursor_follows_playback);
   gtk_container_add (GTK_CONTAINER (Playback_menu), cursor_follows_playback);
 
-  stop_after_current = gtk_check_menu_item_new_with_mnemonic (_("Stop after current track"));
+  stop_after_current = gtk_check_menu_item_new_with_mnemonic (_("Stop After Current Track"));
   gtk_widget_show (stop_after_current);
   gtk_container_add (GTK_CONTAINER (Playback_menu), stop_after_current);
 
-  stop_after_album = gtk_check_menu_item_new_with_mnemonic (_("Stop after current album"));
+  stop_after_album = gtk_check_menu_item_new_with_mnemonic (_("Stop After Current Album"));
   gtk_widget_show (stop_after_album);
   gtk_container_add (GTK_CONTAINER (Playback_menu), stop_after_album);
 
-  stop_after_queue = gtk_check_menu_item_new_with_mnemonic (_("Stop after playback queue"));
+  stop_after_queue = gtk_check_menu_item_new_with_mnemonic (_("Stop After Playback Queue"));
   gtk_widget_show (stop_after_queue);
   gtk_container_add (GTK_CONTAINER (Playback_menu), stop_after_queue);
 
@@ -419,7 +419,7 @@ create_mainwin (void)
   gtk_container_add (GTK_CONTAINER (Playback_menu), separator11);
   gtk_widget_set_sensitive (separator11, FALSE);
 
-  jump_to_current_track1 = gtk_menu_item_new_with_mnemonic (_("Jump to current track"));
+  jump_to_current_track1 = gtk_menu_item_new_with_mnemonic (_("Jump to Current Track"));
   gtk_widget_show (jump_to_current_track1);
   gtk_container_add (GTK_CONTAINER (Playback_menu), jump_to_current_track1);
 
@@ -1918,11 +1918,11 @@ create_prefwin (void)
   gtk_widget_show (combo_bit_override);
   gtk_box_pack_start (GTK_BOX (hbox151), combo_bit_override, TRUE, TRUE, 0);
   gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("Disabled"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("8 bit"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("16 bit"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("24 bit"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("32 bit"));
-  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("32 bit float"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("8-bit"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("16-bit"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("24-bit"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("32-bit"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo_bit_override), _("32-bit float"));
 
   frame15 = gtk_frame_new (NULL);
   gtk_widget_show (frame15);
@@ -1974,7 +1974,7 @@ create_prefwin (void)
   gtk_widget_show (hbox147);
   gtk_box_pack_start (GTK_BOX (vbox53), hbox147, TRUE, TRUE, 0);
 
-  label_sr_mult_48 = gtk_label_new (_("For multiples of 48KHz (96K, 192K, ...):"));
+  label_sr_mult_48 = gtk_label_new (_("For multiples of 48 kHz (96, 192, …):"));
   gtk_widget_show (label_sr_mult_48);
   gtk_box_pack_start (GTK_BOX (hbox147), label_sr_mult_48, FALSE, FALSE, 0);
   gtk_misc_set_alignment (GTK_MISC (label_sr_mult_48), 1, 0.5);
@@ -1993,7 +1993,7 @@ create_prefwin (void)
   gtk_widget_show (hbox148);
   gtk_box_pack_start (GTK_BOX (vbox53), hbox148, TRUE, TRUE, 0);
 
-  label_sr_mult_44 = gtk_label_new (_("For multiples of 44.1KHz (88.2K, 176.4K, ...):"));
+  label_sr_mult_44 = gtk_label_new (_("For multiples of 44.1 kHz (88.2, 176.4, …):"));
   gtk_widget_show (label_sr_mult_44);
   gtk_box_pack_start (GTK_BOX (hbox148), label_sr_mult_44, FALSE, FALSE, 0);
   gtk_misc_set_alignment (GTK_MISC (label_sr_mult_44), 1, 0.5);
@@ -2185,15 +2185,15 @@ create_prefwin (void)
   gtk_widget_show (ignore_archives);
   gtk_box_pack_start (GTK_BOX (vbox8), ignore_archives, FALSE, FALSE, 0);
 
-  reset_autostop = gtk_check_button_new_with_mnemonic (_("\"Stop after current track\" option will switch off after triggering"));
+  reset_autostop = gtk_check_button_new_with_mnemonic (_("\"Stop After Current Track\" option will switch off after triggering"));
   gtk_widget_show (reset_autostop);
   gtk_box_pack_start (GTK_BOX (vbox8), reset_autostop, FALSE, FALSE, 0);
 
-  reset_autostopqueue = gtk_check_button_new_with_mnemonic (_("\"Stop after queue\" option will switch off after triggering"));
+  reset_autostopqueue = gtk_check_button_new_with_mnemonic (_("\"Stop After Playback Queue\" option will switch off after triggering"));
   gtk_widget_show (reset_autostopqueue);
   gtk_box_pack_start (GTK_BOX (vbox8), reset_autostopqueue, FALSE, FALSE, 0);
 
-  reset_autostopalbum = gtk_check_button_new_with_mnemonic (_("\"Stop after current album\" option will switch off after triggering"));
+  reset_autostopalbum = gtk_check_button_new_with_mnemonic (_("\"Stop After Current Album\" option will switch off after triggering"));
   gtk_widget_show (reset_autostopalbum);
   gtk_box_pack_start (GTK_BOX (vbox8), reset_autostopalbum, FALSE, FALSE, 0);
 
@@ -2929,7 +2929,7 @@ create_prefwin (void)
   gtk_container_add (GTK_CONTAINER (notebook), vbox11);
   gtk_container_set_border_width (GTK_CONTAINER (vbox11), 12);
 
-  pref_network_enableproxy = gtk_check_button_new_with_mnemonic (_("Enable Proxy Server"));
+  pref_network_enableproxy = gtk_check_button_new_with_mnemonic (_("Enable proxy server"));
   gtk_widget_show (pref_network_enableproxy);
   gtk_box_pack_start (GTK_BOX (vbox11), pref_network_enableproxy, FALSE, FALSE, 0);
 
@@ -2937,7 +2937,7 @@ create_prefwin (void)
   gtk_widget_show (hbox13);
   gtk_box_pack_start (GTK_BOX (vbox11), hbox13, FALSE, FALSE, 0);
 
-  label18 = gtk_label_new (_("Proxy Server Address:"));
+  label18 = gtk_label_new (_("Proxy server address:"));
   gtk_widget_show (label18);
   gtk_box_pack_start (GTK_BOX (hbox13), label18, FALSE, FALSE, 0);
   gtk_misc_set_alignment (GTK_MISC (label18), 0, 0.5);
@@ -2951,7 +2951,7 @@ create_prefwin (void)
   gtk_widget_show (hbox14);
   gtk_box_pack_start (GTK_BOX (vbox11), hbox14, FALSE, FALSE, 0);
 
-  label19 = gtk_label_new (_("Proxy Server Port:"));
+  label19 = gtk_label_new (_("Proxy server port:"));
   gtk_widget_show (label19);
   gtk_box_pack_start (GTK_BOX (hbox14), label19, FALSE, FALSE, 0);
   gtk_misc_set_alignment (GTK_MISC (label19), 0, 0.5);
@@ -2965,7 +2965,7 @@ create_prefwin (void)
   gtk_widget_show (hbox15);
   gtk_box_pack_start (GTK_BOX (vbox11), hbox15, FALSE, FALSE, 0);
 
-  label20 = gtk_label_new (_("Proxy Type:"));
+  label20 = gtk_label_new (_("Proxy type:"));
   gtk_widget_show (label20);
   gtk_box_pack_start (GTK_BOX (hbox15), label20, FALSE, FALSE, 0);
   gtk_misc_set_alignment (GTK_MISC (label20), 0, 0.5);
@@ -2984,7 +2984,7 @@ create_prefwin (void)
   gtk_widget_show (hbox61);
   gtk_box_pack_start (GTK_BOX (vbox11), hbox61, FALSE, FALSE, 0);
 
-  label97 = gtk_label_new (_("Proxy Username:"));
+  label97 = gtk_label_new (_("Proxy username:"));
   gtk_widget_show (label97);
   gtk_box_pack_start (GTK_BOX (hbox61), label97, FALSE, FALSE, 0);
 
@@ -2997,7 +2997,7 @@ create_prefwin (void)
   gtk_widget_show (hbox62);
   gtk_box_pack_start (GTK_BOX (vbox11), hbox62, FALSE, FALSE, 0);
 
-  label98 = gtk_label_new (_("Proxy Password:"));
+  label98 = gtk_label_new (_("Proxy password:"));
   gtk_widget_show (label98);
   gtk_box_pack_start (GTK_BOX (hbox62), label98, FALSE, FALSE, 0);
 
@@ -3015,7 +3015,7 @@ create_prefwin (void)
   gtk_widget_show (hbox104);
   gtk_box_pack_start (GTK_BOX (vbox11), hbox104, FALSE, TRUE, 0);
 
-  label131 = gtk_label_new (_("HTTP User Agent:"));
+  label131 = gtk_label_new (_("HTTP user agent:"));
   gtk_widget_show (label131);
   gtk_box_pack_start (GTK_BOX (hbox104), label131, FALSE, FALSE, 0);
 
@@ -3243,7 +3243,7 @@ create_prefwin (void)
   gtk_box_pack_start (GTK_BOX (plugin_conf_tab_vbox), plugin_actions_btnbox, FALSE, TRUE, 0);
   gtk_button_box_set_layout (GTK_BUTTON_BOX (plugin_actions_btnbox), GTK_BUTTONBOX_END);
 
-  plugin_conf_reset_btn = gtk_button_new_with_mnemonic (_("Reset to defaults"));
+  plugin_conf_reset_btn = gtk_button_new_with_mnemonic (_("Reset to Defaults"));
   gtk_widget_show (plugin_conf_reset_btn);
   gtk_container_add (GTK_CONTAINER (plugin_actions_btnbox), plugin_conf_reset_btn);
   gtk_widget_set_can_default(plugin_conf_reset_btn, TRUE);
@@ -3260,7 +3260,7 @@ create_prefwin (void)
   gtk_widget_show (hbox103);
   gtk_box_pack_start (GTK_BOX (vbox12), hbox103, FALSE, TRUE, 0);
 
-  label130 = gtk_label_new (_("Version: "));
+  label130 = gtk_label_new (_("Version:"));
   gtk_widget_show (label130);
   gtk_box_pack_start (GTK_BOX (hbox103), label130, FALSE, FALSE, 0);
 
@@ -4094,7 +4094,7 @@ create_addlocationdlg (void)
   GtkWidget *label96;
 
   addlocationdlg = gtk_dialog_new ();
-  gtk_window_set_title (GTK_WINDOW (addlocationdlg), _("Add location"));
+  gtk_window_set_title (GTK_WINDOW (addlocationdlg), _("Add Location"));
   gtk_window_set_type_hint (GTK_WINDOW (addlocationdlg), GDK_WINDOW_TYPE_HINT_DIALOG);
 
   dialog_vbox4 = gtk_dialog_get_content_area (GTK_DIALOG (addlocationdlg));
@@ -4227,7 +4227,7 @@ create_groupbydlg (void)
   GtkWidget *label83;
 
   groupbydlg = gtk_dialog_new ();
-  gtk_window_set_title (GTK_WINDOW (groupbydlg), _("Group By ..."));
+  gtk_window_set_title (GTK_WINDOW (groupbydlg), _("Group By…"));
   gtk_window_set_type_hint (GTK_WINDOW (groupbydlg), GDK_WINDOW_TYPE_HINT_DIALOG);
 
   dialog_vbox5 = gtk_dialog_get_content_area (GTK_DIALOG (groupbydlg));
@@ -4351,7 +4351,7 @@ create_sortbydlg (void)
   GtkWidget *dialog_action_area7;
 
   sortbydlg = gtk_dialog_new ();
-  gtk_window_set_title (GTK_WINDOW (sortbydlg), _("Sort by ..."));
+  gtk_window_set_title (GTK_WINDOW (sortbydlg), _("Sort By…"));
   gtk_window_set_modal (GTK_WINDOW (sortbydlg), TRUE);
   gtk_window_set_default_size (GTK_WINDOW (sortbydlg), 540, 180);
   gtk_window_set_type_hint (GTK_WINDOW (sortbydlg), GDK_WINDOW_TYPE_HINT_DIALOG);
@@ -4951,7 +4951,7 @@ create_ctmappingdlg (void)
   gtk_widget_show (image628);
   gtk_box_pack_start (GTK_BOX (hbox113), image628, FALSE, FALSE, 0);
 
-  label139 = gtk_label_new_with_mnemonic (_("Reset to defaults"));
+  label139 = gtk_label_new_with_mnemonic (_("Reset to Defaults"));
   gtk_widget_show (label139);
   gtk_box_pack_start (GTK_BOX (hbox113), label139, FALSE, FALSE, 0);
 
@@ -5127,7 +5127,7 @@ create_button_properties (void)
 
   button_properties = gtk_dialog_new ();
   gtk_widget_set_size_request (button_properties, -1, 250);
-  gtk_window_set_title (GTK_WINDOW (button_properties), _("Button properties"));
+  gtk_window_set_title (GTK_WINDOW (button_properties), _("Button Properties"));
   gtk_window_set_type_hint (GTK_WINDOW (button_properties), GDK_WINDOW_TYPE_HINT_DIALOG);
 
   dialog_vbox14 = gtk_dialog_get_content_area (GTK_DIALOG (button_properties));
@@ -5259,7 +5259,7 @@ create_select_action (void)
 
   select_action = gtk_dialog_new ();
   gtk_widget_set_size_request (select_action, 494, 349);
-  gtk_window_set_title (GTK_WINDOW (select_action), _("Select action"));
+  gtk_window_set_title (GTK_WINDOW (select_action), _("Select Action"));
   gtk_window_set_type_hint (GTK_WINDOW (select_action), GDK_WINDOW_TYPE_HINT_DIALOG);
 
   dialog_vbox15 = gtk_dialog_get_content_area (GTK_DIALOG (select_action));
@@ -5403,7 +5403,7 @@ create_trkproperties_popup_menu (void)
   gtk_widget_show (trkproperties_edit);
   gtk_container_add (GTK_CONTAINER (trkproperties_popup_menu), trkproperties_edit);
 
-  trkproperties_edit_in_place = gtk_menu_item_new_with_mnemonic (_("Edit (in place)"));
+  trkproperties_edit_in_place = gtk_menu_item_new_with_mnemonic (_("Edit in Place"));
   gtk_widget_show (trkproperties_edit_in_place);
   gtk_container_add (GTK_CONTAINER (trkproperties_popup_menu), trkproperties_edit_in_place);
 
@@ -5415,7 +5415,7 @@ create_trkproperties_popup_menu (void)
   gtk_widget_show (trkproperties_crop);
   gtk_container_add (GTK_CONTAINER (trkproperties_popup_menu), trkproperties_crop);
 
-  trkproperties_add_new_field = gtk_menu_item_new_with_mnemonic (_("Add new field..."));
+  trkproperties_add_new_field = gtk_menu_item_new_with_mnemonic (_("Add New Field…"));
   gtk_widget_show (trkproperties_add_new_field);
   gtk_container_add (GTK_CONTAINER (trkproperties_popup_menu), trkproperties_add_new_field);
 
@@ -5754,7 +5754,7 @@ create_plugin_list_popup_menu (void)
 
   plugin_list_popup_menu = gtk_menu_new ();
 
-  copy_plugin_report_menuitem = gtk_image_menu_item_new_with_mnemonic (_("Copy report"));
+  copy_plugin_report_menuitem = gtk_image_menu_item_new_with_mnemonic (_("Copy Report"));
   gtk_widget_show (copy_plugin_report_menuitem);
   gtk_container_add (GTK_CONTAINER (plugin_list_popup_menu), copy_plugin_report_menuitem);
 

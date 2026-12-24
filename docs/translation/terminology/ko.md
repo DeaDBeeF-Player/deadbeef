@@ -10,7 +10,10 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 - Buttons, menu items and labels use the plain noun form without "-하기": "추가", "제거", "저장", "열기", "불러오기".
   Do not write "추가하기", "제거하기", "삭제하기".
 - Korean has no letter case; keep format specifiers (`%s`, `%d`), `\n`, markup and trailing punctuation as in the source.
-  `...` stays `...` (three dots, not `…`); a trailing colon stays a colon.
+  Take the ellipsis from the source: it is the character `…` there, not three dots, and so it is in the translation;
+  a trailing colon stays a colon.
+- The standard macOS menu items take Apple's wording, also where it differs from the terms below: "Show Toolbar" -
+  "도구 막대 보기", "Hide Sidebar" - "사이드바 가리기". Exception: a window is always "창" ("창 닫기"), not "윈도우".
 - Mnemonics follow the GNOME convention: put the source letter in parentheses, e.g. `_File` - `파일(_F)`.
 - Error messages "Failed to ..." are translated as "... 하지 못했습니다" ("레이아웃을 불러오지 못했습니다"); for a state
   without a verb use "... 실패".
@@ -22,7 +25,7 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 - Use the loanword spellings of the standard orthography: "라이선스", "스레드", "플러그인", "장르", "콘텐츠".
 - Do not translate product and format names: DeaDBeeF, DSP, ReplayGain, ID3v1/ID3v2, APEv2, FLAC, MP3, URL, HTTP.
   Do not write ReplayGain as "리플레이게인".
-- Plural markers like "(s)" are dropped: "Open file(s)" - "파일 열기".
+- Plural markers like "(s)" are dropped: "Open File(s)" - "파일 열기".
 
 ## Player and playback
 
@@ -51,7 +54,7 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 | gain | 게인 | |
 | spectrum | 스펙트럼 | |
 | oscilloscope | 오실로스코프 | |
-| visualization | 시각화 | |
+| visualization | 시각화 | "Spectrogram" - "스펙트로그램", "Vectorscope" - "벡터스코프", its "Persistence" - "잔상" |
 
 ## Media and metadata
 
@@ -209,7 +212,7 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 | box | 컨테이너 | "HBox" - "가로 컨테이너", "VBox" - "세로 컨테이너" |
 | log | 로그 | |
 | drag and drop | 끌어서 놓기 | |
-| toolbar | 도구 모음 | |
+| toolbar | 도구 모음 | "도구 막대" in the macOS menu items (see the style rules) |
 
 ## Conversion and processing
 
@@ -236,9 +239,9 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 | invalid value | 잘못된 값 | |
 | nothing is selected | 선택한 항목이 없습니다 | |
 | do you really want to ...? | 정말로 ...하시겠습니까? | |
-| loading... | 불러오는 중... | |
-| saving... | 저장하는 중... | |
-| scanning... | 스캔하는 중... | |
+| loading... | 불러오는 중… | |
+| saving... | 저장하는 중… | |
+| scanning... | 스캔하는 중… | |
 | none | 없음 | |
 | all | 모든 | "모든 파일" |
 | single | 단일 | "Single Value" - "단일 값" |

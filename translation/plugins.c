@@ -164,13 +164,13 @@ _("ReplayGain");
 // xgettext:no-c-format
 _("Remove ReplayGain Information");
 // xgettext:no-c-format
-_("Scan Selection As Albums (By Tags)");
+_("Scan Selection as Albums (By Tags)");
 // xgettext:no-c-format
-_("Scan Selection As Single Album");
+_("Scan Selection as Single Album");
 // xgettext:no-c-format
-_("Scan Per-file Track Gain");
+_("Scan Per-File Track Gain");
 // xgettext:no-c-format
-_("Scan Per-file Track Gain If Not Scanned");
+_("Scan Per-File Track Gain If Not Scanned");
 // xgettext:no-c-format
 _("Edit");
 // xgettext:no-c-format
@@ -222,9 +222,9 @@ _("Toggle Scroll Follows Playback");
 // xgettext:no-c-format
 _("View");
 // xgettext:no-c-format
-_("Show\\/Hide menu");
+_("Show\\/Hide Menu");
 // xgettext:no-c-format
-_("Show\\/Hide statusbar");
+_("Show\\/Hide Status Bar");
 // xgettext:no-c-format
 _("Toggle Design Mode");
 // xgettext:no-c-format
@@ -264,7 +264,7 @@ _("Show Player Window");
 // xgettext:no-c-format
 _("Find");
 // xgettext:no-c-format
-_("Show\\/Hide Log window");
+_("Show\\/Hide Log Window");
 // xgettext:no-c-format
 _("Undo");
 // xgettext:no-c-format
