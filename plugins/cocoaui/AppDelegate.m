@@ -1012,6 +1012,9 @@ main_cleanup_and_quit (void);
 
     [self.mainWindow.window recalculateKeyViewLoop];
     [self.mainWindow setupInitialFirstResponder:state.rootWidget];
+
+    // The core runs before the user interface: its messages up to here may have been lost
+    [NSNotificationCenter.defaultCenter postNotificationName:@"ApplicationDidStart" object:nil];
 }
 
 
