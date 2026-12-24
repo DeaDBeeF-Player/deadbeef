@@ -41,7 +41,7 @@
     panel.autorecalculatesKeyViewLoop = NO;
     panel.hidesOnDeactivate = YES;
     panel.releasedWhenClosed = NO;
-    panel.minSize = NSMakeSize (278, 193);
+    panel.contentMinSize = NSMakeSize (278, 193);
 
     NSView *contentView = panel.contentView;
 

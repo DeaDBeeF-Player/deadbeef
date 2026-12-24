@@ -43,7 +43,7 @@
     panel.releasedWhenClosed = NO;
     panel.frameAutosaveName = @"searchwin";
     DdbOpenWindowCentered (panel);
-    panel.minSize = NSMakeSize (480, 272);
+    panel.contentMinSize = NSMakeSize (480, 272);
 
     SearchViewController *viewController = [SearchViewController new];
 

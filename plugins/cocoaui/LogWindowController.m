@@ -58,7 +58,7 @@ static const int conf_autoopen_default = 1;
     window.releasedWhenClosed = NO;
     window.frameAutosaveName = @"logwindow";
     DdbOpenWindowCentered (window);
-    window.minSize = NSMakeSize (200, 100);
+    window.contentMinSize = NSMakeSize (200, 100);
     window.delegate = self;
 
     NSScrollView *scrollView = [NSTextView scrollableTextView];

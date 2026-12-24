@@ -124,7 +124,7 @@ static NSMutableArray *g_rgControllers;
     panel.releasedWhenClosed = NO;
     panel.frameAutosaveName = frameAutosaveName;
     DdbOpenWindowCentered (panel);
-    panel.minSize = NSMakeSize (458, 84);
+    panel.contentMinSize = NSMakeSize (458, 84);
 
     NSView *contentView = panel.contentView;
 

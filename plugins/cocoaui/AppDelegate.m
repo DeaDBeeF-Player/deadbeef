@@ -683,7 +683,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     customSortPanel.autorecalculatesKeyViewLoop = NO;
     customSortPanel.hidesOnDeactivate = YES;
     customSortPanel.releasedWhenClosed = NO;
-    customSortPanel.minSize = NSMakeSize (327, 120);
+    customSortPanel.contentMinSize = NSMakeSize (327, 120);
 
     NSView *sortContent = customSortPanel.contentView;
     NSTextField *sortPatternLabel = [NSTextField labelWithString:_(@"Sort pattern:")];

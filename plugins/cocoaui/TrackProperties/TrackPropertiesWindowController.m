@@ -291,7 +291,7 @@ extern DB_functions_t *deadbeef;
     tagWriterSettingsPanel.autorecalculatesKeyViewLoop = NO;
     tagWriterSettingsPanel.hidesOnDeactivate = YES;
     tagWriterSettingsPanel.releasedWhenClosed = NO;
-    tagWriterSettingsPanel.minSize = NSMakeSize (493, 263);
+    tagWriterSettingsPanel.contentMinSize = NSMakeSize (493, 263);
 
     NSView *settingsContent = tagWriterSettingsPanel.contentView;
 

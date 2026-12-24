@@ -144,7 +144,7 @@
     propertiesPanel.autorecalculatesKeyViewLoop = NO;
     propertiesPanel.hidesOnDeactivate = YES;
     propertiesPanel.releasedWhenClosed = NO;
-    propertiesPanel.minSize = NSMakeSize (541, 259);
+    propertiesPanel.contentMinSize = NSMakeSize (541, 259);
 
     NSScrollView *sheetScrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (20, 48, 551, 230)];
     sheetScrollView.translatesAutoresizingMaskIntoConstraints = NO;

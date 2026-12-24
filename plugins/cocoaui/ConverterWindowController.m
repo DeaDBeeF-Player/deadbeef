@@ -142,7 +142,7 @@ static NSMutableArray *g_converterControllers;
     window.autorecalculatesKeyViewLoop = NO;
     window.frameAutosaveName = @"converter";
     DdbOpenWindowCentered (window);
-    window.minSize = NSMakeSize (625, 303);
+    window.contentMinSize = NSMakeSize (625, 303);
 
     NSView *contentView = window.contentView;
 
@@ -366,7 +366,7 @@ static NSMutableArray *g_converterControllers;
     progressPanel.releasedWhenClosed = NO;
     progressPanel.frameAutosaveName = @"converterProgress";
     DdbOpenWindowCentered (progressPanel);
-    progressPanel.minSize = NSMakeSize (397, 104);
+    progressPanel.contentMinSize = NSMakeSize (397, 104);
 
     NSView *panelContent = progressPanel.contentView;
 

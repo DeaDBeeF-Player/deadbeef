@@ -32,8 +32,8 @@
     window.allowsToolTipsWhenApplicationIsInactive = NO;
     window.autorecalculatesKeyViewLoop = NO;
     window.releasedWhenClosed = NO;
-    window.minSize = NSMakeSize (212, 86);
-    window.maxSize = NSMakeSize (1000, 86);
+    window.contentMinSize = NSMakeSize (212, 86);
+    window.contentMaxSize = NSMakeSize (1000, 86);
 
     NSView *contentView = window.contentView;
     contentView.wantsLayer = YES;
