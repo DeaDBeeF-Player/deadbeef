@@ -375,7 +375,7 @@ static DUMB_IT_SIGDATA *it_riff_amff_load_sigdata( DUMBFILE * f, struct riff * s
 
             sigdata->global_volume = dumbfile_getc( f );
 
-            if ( c->size < 0x48 + (unsigned)sigdata->n_pchannels ) goto error_usd;
+            if ( sigdata->n_pchannels > DUMB_IT_N_CHANNELS || c->size < 0x48 + (unsigned)sigdata->n_pchannels ) goto error_usd;
 
 			for ( o = 0; o < sigdata->n_pchannels; ++o )
 			{
@@ -607,7 +607,7 @@ static DUMB_IT_SIGDATA *it_riff_am_load_sigdata( DUMBFILE * f, struct riff * str
 
             sigdata->global_volume = dumbfile_getc( f );
 
-            if ( c->size < 0x48 + (unsigned)sigdata->n_pchannels ) goto error_usd;
+            if ( sigdata->n_pchannels > DUMB_IT_N_CHANNELS || c->size < 0x48 + (unsigned)sigdata->n_pchannels ) goto error_usd;
 
 			for ( o = 0; o < sigdata->n_pchannels; ++o )
 			{
