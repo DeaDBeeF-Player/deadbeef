@@ -890,7 +890,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 // text instead, with the choice to log off anyway.
 - (NSString *)applicationReasonToRefuseSessionEnd:(NSApplication *)sender {
     if (deadbeef->have_background_jobs ()) {
-        return @"DeaDBeeF is currently running background tasks, which would be cancelled or interrupted.";
+        return _(@"DeaDBeeF is currently running background tasks, which would be cancelled or interrupted.");
     }
     return nil;
 }
