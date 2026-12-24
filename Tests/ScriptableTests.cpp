@@ -20,6 +20,7 @@
 #include "conf.h"
 #include <deadbeef/common.h>
 #include "logger.h"
+#include "plugins.h"
 #include "../shared/scriptable/scriptable.h"
 #include "../shared/scriptable/scriptable_dsp.h"
 #include "../shared/scriptable/scriptable_encoder.h"
@@ -375,4 +376,268 @@ TEST_F(ScriptablePresetFilesTests, duplicate_encoder_preset_keeps_file_of_origin
     EXPECT_EQ (files (_encoderFolder), strings ({ "eNC.txt" }));
     remove (encoderRoot, "eNC");
     EXPECT_EQ (files (_encoderFolder), strings ());
+}
+
+// A DSP plugin with two parameters, and one without parameters
+typedef struct {
+    ddb_dsp_context_t ctx;
+    float params[2];
+} test_dsp_t;
+
+static int test_dsp_invalid_params;
+static DB_dsp_t test_dsp;
+static DB_dsp_t test_dsp_no_params;
+
+static ddb_dsp_context_t *
+test_dsp_open_plugin (DB_dsp_t *plugin) {
+    test_dsp_t *dsp = (test_dsp_t *)malloc (sizeof (test_dsp_t));
+    DDB_INIT_DSP_CONTEXT (dsp, test_dsp_t, plugin);
+    return &dsp->ctx;
+}
+
+static ddb_dsp_context_t *
+test_dsp_open (void) {
+    return test_dsp_open_plugin (&test_dsp);
+}
+
+static ddb_dsp_context_t *
+test_dsp_no_params_open (void) {
+    return test_dsp_open_plugin (&test_dsp_no_params);
+}
+
+static void
+test_dsp_close (ddb_dsp_context_t *ctx) {
+    free (ctx);
+}
+
+static int
+test_dsp_num_params (void) {
+    return 2;
+}
+
+static void
+test_dsp_set_param (ddb_dsp_context_t *ctx, int p, const char *val) {
+    if (p < 0 || p >= 2) {
+        test_dsp_invalid_params++;
+        return;
+    }
+    ((test_dsp_t *)ctx)->params[p] = atof (val);
+}
+
+static void
+test_dsp_get_param (ddb_dsp_context_t *ctx, int p, char *val, int sz) {
+    snprintf (val, sz, "%f", ((test_dsp_t *)ctx)->params[p]);
+}
+
+// The files of DSP presets keep which plugins are switched off
+class DspPresetStateTests: public ScriptablePresetFilesTests {
+protected:
+    void SetUp() override {
+        ScriptablePresetFilesTests::SetUp ();
+
+        test_dsp_invalid_params = 0;
+        test_dsp.plugin.type = DB_PLUGIN_DSP;
+        test_dsp.plugin.id = "test_dsp";
+        test_dsp.plugin.name = "Test DSP";
+        test_dsp.open = test_dsp_open;
+        test_dsp.close = test_dsp_close;
+        test_dsp.num_params = test_dsp_num_params;
+        test_dsp.set_param = test_dsp_set_param;
+        test_dsp.get_param = test_dsp_get_param;
+        test_dsp.configdialog = "property \"A\" spinbtn[0,9,1] 0 3;\nproperty \"B\" spinbtn[0,9,1] 1 4;\n";
+        add (&test_dsp);
+
+        test_dsp_no_params.plugin.type = DB_PLUGIN_DSP;
+        test_dsp_no_params.plugin.id = "test_dsp_no_params";
+        test_dsp_no_params.plugin.name = "Test DSP without parameters";
+        test_dsp_no_params.open = test_dsp_no_params_open;
+        test_dsp_no_params.close = test_dsp_close;
+        add (&test_dsp_no_params);
+    }
+
+    void TearDown() override {
+        plug_remove_plugin (&test_dsp);
+        plug_remove_plugin (&test_dsp_no_params);
+        ScriptablePresetFilesTests::TearDown ();
+    }
+
+    static void add (DB_dsp_t *plugin) {
+        DB_dsp_t **dsps = deadbeef->plug_get_dsp_list ();
+        while (*dsps) {
+            dsps++;
+        }
+        dsps[0] = plugin;
+        dsps[1] = NULL;
+        DB_plugin_t **plugins = deadbeef->plug_get_list ();
+        while (*plugins) {
+            plugins++;
+        }
+        plugins[0] = &plugin->plugin;
+        plugins[1] = NULL;
+    }
+
+    std::string path (const char *name) {
+        return _dspFolder + "/" + name + ".txt";
+    }
+
+    // The plugins, their states and their parameters
+    static std::string describe (ddb_dsp_context_t *chain) {
+        std::string text;
+        for (; chain; chain = chain->next) {
+            text += std::string (chain->plugin->plugin.id) + (chain->enabled ? " on" : " off");
+            if (chain->plugin == &test_dsp) {
+                char params[100];
+                test_dsp_t *dsp = (test_dsp_t *)chain;
+                snprintf (params, sizeof (params), " %g %g", dsp->params[0], dsp->params[1]);
+                text += params;
+            }
+            text += ";";
+        }
+        return text;
+    }
+
+    // What the core reads from the file
+    std::string coreReads (const char *name) {
+        ddb_dsp_context_t *chain = NULL;
+        if (deadbeef->dsp_preset_load (path (name).c_str (), &chain)) {
+            return "(error)";
+        }
+        std::string text = describe (chain);
+        deadbeef->dsp_preset_free (chain);
+        return text;
+    }
+
+    // What the list of the presets reads from the file after a restart
+    std::string scriptableReads (const char *name) {
+        scriptableItem_t *fresh = scriptableItemAlloc ();
+        scriptableDspLoadPresets (fresh);
+        scriptableItem_t *preset = scriptableItemSubItemForName (scriptableDspRoot (fresh), name);
+        std::string text = "(no preset)";
+        if (preset) {
+            ddb_dsp_context_t *chain = scriptableDspConfigToDspChain (preset);
+            text = describe (chain);
+            deadbeef->dsp_preset_free (chain);
+        }
+        scriptableItemFree (fresh);
+        return text;
+    }
+
+    // Reads the file and writes it again, as after a change of the preset
+    void scriptableSavesAgain (const char *name) {
+        scriptableItem_t *fresh = scriptableItemAlloc ();
+        scriptableDspLoadPresets (fresh);
+        scriptableItem_t *preset = scriptableItemSubItemForName (scriptableDspRoot (fresh), name);
+        ASSERT_NE (preset, nullptr);
+        ASSERT_EQ (unlink (path (name).c_str ()), 0);
+        EXPECT_EQ (scriptableItemSave (preset), 0);
+        scriptableItemFree (fresh);
+    }
+
+    void coreSavesAgain (const char *name) {
+        ddb_dsp_context_t *chain = NULL;
+        ASSERT_EQ (deadbeef->dsp_preset_load (path (name).c_str (), &chain), 0);
+        ASSERT_EQ (unlink (path (name).c_str ()), 0);
+        EXPECT_EQ (deadbeef->dsp_preset_save (path (name).c_str (), chain), 0);
+        deadbeef->dsp_preset_free (chain);
+    }
+
+    static ddb_dsp_context_t *chain (bool enabled) {
+        ddb_dsp_context_t *first = test_dsp.open ();
+        first->plugin->set_param (first, 0, "1");
+        first->plugin->set_param (first, 1, "2");
+        first->enabled = enabled;
+        ddb_dsp_context_t *second = test_dsp_no_params.open ();
+        second->enabled = enabled;
+        first->next = second;
+        ddb_dsp_context_t *third = test_dsp.open ();
+        second->next = third;
+        return first;
+    }
+
+    // What "Save as Preset" does
+    void saveAsPreset (const char *name, ddb_dsp_context_t *chain) {
+        scriptableItem_t *current = scriptableDspPresetFromDspChain (chain);
+        scriptableItem_t *preset = scriptableItemClone (current);
+        scriptableItemSetUniqueNameUsingPrefixAndRoot (preset, name, dspRoot);
+        scriptableItemAddSubItem (dspRoot, preset);
+        scriptableItemFree (current);
+    }
+};
+
+static const char filePluginsOn[] =
+    "test_dsp {\n\t1.000000\n\t2.000000\n}\n"
+    "test_dsp_no_params {\n}\n"
+    "test_dsp {\n\t0.000000\n\t0.000000\n}\n";
+
+static const char filePluginsOff[] =
+    "test_dsp {\n\t1.000000\n\t2.000000\n\tenabled=0\n}\n"
+    "test_dsp_no_params {\n\tenabled=0\n}\n"
+    "test_dsp {\n\t0.000000\n\t0.000000\n}\n";
+
+static const char statePluginsOn[] = "test_dsp on 1 2;test_dsp_no_params on;test_dsp on 0 0;";
+static const char statePluginsOff[] = "test_dsp off 1 2;test_dsp_no_params off;test_dsp on 0 0;";
+
+TEST_F(DspPresetStateTests, saved_as_preset_keeps_switched_off_plugins) {
+    ddb_dsp_context_t *off = chain (false);
+    saveAsPreset ("Off", off);
+    deadbeef->dsp_preset_free (off);
+    EXPECT_EQ (read (path ("Off")), filePluginsOff);
+    EXPECT_EQ (scriptableReads ("Off"), statePluginsOff);
+    EXPECT_EQ (coreReads ("Off"), statePluginsOff);
+    EXPECT_EQ (test_dsp_invalid_params, 0);
+}
+
+TEST_F(DspPresetStateTests, saved_by_core_keeps_switched_off_plugins) {
+    ddb_dsp_context_t *off = chain (false);
+    EXPECT_EQ (deadbeef->dsp_preset_save (path ("Off").c_str (), off), 0);
+    deadbeef->dsp_preset_free (off);
+    EXPECT_EQ (read (path ("Off")), filePluginsOff);
+    EXPECT_EQ (scriptableReads ("Off"), statePluginsOff);
+    EXPECT_EQ (coreReads ("Off"), statePluginsOff);
+    EXPECT_EQ (test_dsp_invalid_params, 0);
+}
+
+TEST_F(DspPresetStateTests, switched_on_plugins_are_saved_without_state) {
+    ddb_dsp_context_t *on = chain (true);
+    saveAsPreset ("On", on);
+    EXPECT_EQ (deadbeef->dsp_preset_save (path ("On core").c_str (), on), 0);
+    deadbeef->dsp_preset_free (on);
+    EXPECT_EQ (read (path ("On")), filePluginsOn);
+    EXPECT_EQ (read (path ("On core")), filePluginsOn);
+}
+
+TEST_F(DspPresetStateTests, file_without_state_loads_switched_on) {
+    write (path ("Old"), filePluginsOn);
+    EXPECT_EQ (scriptableReads ("Old"), statePluginsOn);
+    EXPECT_EQ (coreReads ("Old"), statePluginsOn);
+    scriptableSavesAgain ("Old");
+    EXPECT_EQ (read (path ("Old")), filePluginsOn);
+    coreSavesAgain ("Old");
+    EXPECT_EQ (read (path ("Old")), filePluginsOn);
+}
+
+TEST_F(DspPresetStateTests, state_is_kept_when_saved_again) {
+    write (path ("Off"), filePluginsOff);
+    scriptableSavesAgain ("Off");
+    EXPECT_EQ (read (path ("Off")), filePluginsOff);
+    EXPECT_EQ (coreReads ("Off"), statePluginsOff);
+    coreSavesAgain ("Off");
+    EXPECT_EQ (read (path ("Off")), filePluginsOff);
+}
+
+TEST_F(DspPresetStateTests, missing_plugin_keeps_state_when_saved_again) {
+    const char *file = "test_missing_plugin {\n\t42\n\tenabled=0\n}\ntest_missing_plugin {\n\t43\n}\n";
+    write (path ("Missing"), file);
+    scriptableSavesAgain ("Missing");
+    EXPECT_EQ (read (path ("Missing")), file);
+}
+
+// A file of a version of the plugin which had only one parameter, and a file with the lines in another order
+TEST_F(DspPresetStateTests, state_is_not_a_parameter) {
+    write (path ("Short"), "test_dsp {\n\t1\n\tenabled=0\n}\n");
+    EXPECT_EQ (coreReads ("Short"), "test_dsp off 1 0;");
+    EXPECT_EQ (scriptableReads ("Short"), "test_dsp off 1 4;"); // the default value of the dialog
+    write (path ("First"), "test_dsp {\n\tenabled=0\n\t1\n\t2\n}\n");
+    EXPECT_EQ (coreReads ("First"), "test_dsp off 1 2;");
+    EXPECT_EQ (scriptableReads ("First"), "test_dsp off 1 2;");
 }

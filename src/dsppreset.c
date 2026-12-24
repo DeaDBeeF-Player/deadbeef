@@ -31,6 +31,11 @@
 #include <deadbeef/deadbeef.h>
 #include "plugins.h"
 
+// The line which marks a switched-off plugin; plugins which are switched on have no such line.
+// It's written after the parameters: older versions pass it to set_param with an index past the last parameter, which
+// plugins ignore. The same format is read and written in shared/scriptable/scriptable_dsp.c.
+#define DISABLED_VALUE "enabled=0"
+
 void
 dsp_preset_free (ddb_dsp_context_t *head) {
     while (head) {
@@ -98,6 +103,11 @@ dsp_preset_load (const char *fname, ddb_dsp_context_t **head) {
                 fprintf (stderr, "error loading param %d\n", n);
                 goto error;
             }
+            if (!strcmp (value, DISABLED_VALUE)) {
+                // not a parameter, wherever it is
+                ctx->enabled = 0;
+                continue;
+            }
             if (plug->num_params) {
                 plug->set_param (ctx, n, value);
             }
@@ -138,6 +148,9 @@ dsp_preset_save (const char *path, ddb_dsp_context_t *head) {
                 ctx->plugin->get_param (ctx, i, v, sizeof (v));
                 fprintf (fp, "\t%s\n", v);
             }
+        }
+        if (!ctx->enabled) {
+            fprintf (fp, "\t%s\n", DISABLED_VALUE);
         }
         fprintf (fp, "}\n");
         ctx = ctx->next;

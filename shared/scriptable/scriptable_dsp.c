@@ -9,6 +9,11 @@
 #include "../pluginsettings.h"
 #include "scriptable_dsp.h"
 
+// The line which marks a switched-off plugin in the file of a preset; plugins which are switched on have no such line.
+// It's written after the parameters: older versions pass it to set_param with an index past the last parameter, which
+// plugins ignore. The same format is read and written in src/dsppreset.c.
+#define DISABLED_VALUE "enabled=0"
+
 static DB_functions_t *deadbeef;
 
 static scriptableStringListItem_t *
@@ -165,6 +170,11 @@ scriptableItemLoadDspPreset (scriptableItem_t *preset, const char *fname) {
                 fprintf (stderr, "error loading param %d\n", n);
                 goto error;
             }
+            if (!strcmp (value, DISABLED_VALUE)) {
+                // not a parameter, wherever it is
+                scriptableItemSetPropertyValueForKey(plugin, "0", "enabled");
+                continue;
+            }
             char key[100];
             snprintf (key, sizeof (key), "%d", n);
             scriptableItemSetPropertyValueForKey(plugin, value, key);
@@ -262,6 +272,13 @@ scriptableDspPresetNodeReset (scriptableItem_t *node) {
     return 0;
 }
 
+static int
+scriptableDspNodeIsEnabled (scriptableItem_t *node) {
+    // Nodes which are new, or loaded from a file, have the property only if they're switched off
+    const char *enabled = scriptableItemPropertyValueForKey(node, "enabled");
+    return enabled ? atoi(enabled) : 1;
+}
+
 static char *
 scriptableDspPresetNodeSaveToString (scriptableItem_t *node) {
     const char *pluginId = scriptableItemPropertyValueForKey (node, "pluginId");
@@ -299,6 +316,10 @@ scriptableDspPresetNodeSaveToString (scriptableItem_t *node) {
             }
         }
         dsp->close (ctx);
+    }
+
+    if (!scriptableDspNodeIsEnabled(node)) {
+        growableBufferPrintf(&buffer, "\t%s\n", DISABLED_VALUE);
     }
     return strdup(buffer.buffer);
 }
@@ -597,11 +618,6 @@ scriptableDspInitContextFromItem(scriptableItem_t *c, ddb_dsp_context_t *ctx, DB
         assert (value);
         dsp->set_param (ctx, i, value);
     }
-    const char *enabled = scriptableItemPropertyValueForKey(c, "enabled");
-
-    // It's assumed that the property always exist,
-    // but if it doesn't - it seems that enabling the node is a better idea.
-    ctx->enabled = enabled ? atoi(enabled) : 1;
 
     if (dsp->configdialog) {
         settings_data_free(&dt);
@@ -624,8 +640,8 @@ scriptableDspConfigToDspChain (scriptableItem_t *item) {
         ddb_dsp_context_t *ctx = dsp->open ();
         if (dsp->num_params) {
             scriptableDspInitContextFromItem (c, ctx, dsp);
-
         }
+        ctx->enabled = scriptableDspNodeIsEnabled(c) != 0;
         if (tail) {
             tail->next = ctx;
         }
