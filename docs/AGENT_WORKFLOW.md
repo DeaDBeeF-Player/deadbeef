@@ -121,6 +121,9 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   ApeKitten does not depend on a C++ runtime library; its tracked text stays project-agnostic and new files carry the MIT header.
 - The Command/Control (and similar) key mapping lives in the application, not in ApeKitten; ApeKitten reports physical
   modifiers.
+- **UI layout changes: macOS first.** Implement every layout change in `plugins/cocoaui` on macOS and check it there in the
+  running application (a build alone is not enough). Then test the same layout on Linux and Windows. Only if something is
+  misaligned there while macOS is right, fix ApeKitten; do not bend the application's layout to suit a port.
 - Changes to `plugins/cocoaui` must keep macOS behaviour identical unless the item says otherwise, and must build with
   warnings as errors on macOS. Keep all build systems in sync when files are added (Makefiles, Meson lists, the Xcode project).
 - Fix what the item says; do not redesign. A fix needs a test that fails without it (or, for the real-app UI, before/after
