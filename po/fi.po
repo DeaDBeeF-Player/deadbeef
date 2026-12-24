@@ -1408,7 +1408,7 @@ msgstr "Oikea"
 #: plugins/gtkui/deadbeef.glade:2294 plugins/gtkui/deadbeef.glade:10352
 #: plugins/gtkui/interface.c:1454 plugins/gtkui/interface.c:5157
 msgid "Text color:"
-msgstr "Tekstin väri"
+msgstr "Tekstin väri:"
 
 #: plugins/cocoaui/EqualizerWindowController.m:116
 #: plugins/gtkui/deadbeef.glade:439 plugins/gtkui/interface.c:321
@@ -2068,7 +2068,7 @@ msgstr "ReplayGain"
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:54
 #: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
 msgid "Source mode:"
-msgstr "Lähdevalinta"
+msgstr "Lähdevalinta:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
 #: plugins/gtkui/interface.c:2055
@@ -2182,7 +2182,7 @@ msgstr "Määritykset"
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:182
 #: plugins/gtkui/deadbeef.glade:7522 plugins/gtkui/interface.c:3263
 msgid "Version:"
-msgstr "Versio: "
+msgstr "Versio:"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:232
 #: plugins/gtkui/deadbeef.glade:7342 plugins/gtkui/deadbeef.glade:7643
@@ -2275,7 +2275,7 @@ msgstr "Ohita näytteenottotaajuus"
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:71
 #: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
 msgid "Target samplerate:"
-msgstr "Kohdenäytteenottotaajuus"
+msgstr "Kohdenäytteenottotaajuus:"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:85
 #: plugins/gtkui/deadbeef.glade:2850 plugins/gtkui/interface.c:2011
@@ -3970,7 +3970,7 @@ msgstr "+12 dB"
 
 #: plugins/gtkui/deadbeef.glade:3321 plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
-msgstr "ReplayGain"
+msgstr "<b>ReplayGain</b>"
 
 #: plugins/gtkui/deadbeef.glade:3382
 msgid ""
@@ -4027,7 +4027,7 @@ msgstr "Sovita sarakkeet ikkunaan"
 
 #: plugins/gtkui/deadbeef.glade:4328 plugins/gtkui/interface.c:2366
 msgid "Group spacing:"
-msgstr "Ryhmän välistys"
+msgstr "Ryhmän välistys:"
 
 #: plugins/gtkui/deadbeef.glade:4373 plugins/gtkui/interface.c:2376
 msgid "pixels"
@@ -4116,7 +4116,7 @@ msgstr "Ryhmän otsake:"
 
 #: plugins/gtkui/deadbeef.glade:5509 plugins/gtkui/interface.c:2695
 msgid "<b>Foreground:</b>"
-msgstr "Etuala:"
+msgstr "<b>Etuala:</b>"
 
 #: plugins/gtkui/deadbeef.glade:5578 plugins/gtkui/interface.c:2720
 msgid "Even:"
@@ -4136,7 +4136,7 @@ msgstr "Osoitin:"
 
 #: plugins/gtkui/deadbeef.glade:5766 plugins/gtkui/interface.c:2772
 msgid "<b>Background:</b>"
-msgstr "Tausta:"
+msgstr "<b>Tausta:</b>"
 
 #: plugins/gtkui/deadbeef.glade:5799 plugins/gtkui/interface.c:2777
 msgid "Override (loses GTK treeview theming, but speeds up rendering)"
@@ -4239,7 +4239,7 @@ msgstr "Sisällön-Tyyppi:"
 
 #: plugins/gtkui/deadbeef.glade:10155 plugins/gtkui/interface.c:5062
 msgid "Plugins:"
-msgstr "Liitännäiset"
+msgstr "Liitännäiset:"
 
 #: plugins/gtkui/deadbeef.glade:10216 plugins/gtkui/interface.c:5130
 msgid "Button Properties"

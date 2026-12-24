@@ -621,7 +621,7 @@ msgstr "Spilles nå"
 #: plugins/cocoaui/AppDelegate.m:592 plugins/gtkui/deadbeef.glade:1239
 #: plugins/gtkui/interface.c:1099
 msgid "Location:"
-msgstr "Adresse: "
+msgstr "Adresse:"
 
 #: plugins/cocoaui/AppDelegate.m:598
 msgid "Type URL here"
@@ -876,7 +876,7 @@ msgstr "Ny bitdybde:"
 #: plugins/cocoaui/ConverterWindowController.m:155
 #: plugins/converter/converter.glade:645 plugins/converter/interface.c:242
 msgid "When file exists:"
-msgstr "Hvis fila eksisterer: "
+msgstr "Hvis fila eksisterer:"
 
 #: plugins/cocoaui/ConverterWindowController.m:171
 #: plugins/converter/converter.glade:174 plugins/converter/interface.c:120
@@ -1132,7 +1132,7 @@ msgstr "Spor som spilles eller er valgt"
 #: plugins/cocoaui/DesignMode/Widgets/ChiptuneVoices/ChiptuneVoicesViewController.m:50
 #: plugins/gtkui/widgets/w_ctvoices.c:64
 msgid "Voices:"
-msgstr "Stemmer: "
+msgstr "Stemmer:"
 
 #: plugins/cocoaui/DesignMode/Widgets/HolderWidget.m:45
 #: plugins/gtkui/widgets.c:224
@@ -1182,7 +1182,7 @@ msgstr "Lengde"
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:103
 #: plugins/gtkui/deadbeef.glade:5351 plugins/gtkui/interface.c:2651
 msgid "Columns:"
-msgstr "Kolonner: "
+msgstr "Kolonner:"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:107
 #: plugins/cocoaui/EditColumnWindowController.m:67
@@ -1331,7 +1331,7 @@ msgstr "Legg til kolonne"
 #: plugins/gtkui/interface.c:3994 plugins/gtkui/widgets/w_tabs.c:190
 #: plugins/shellexecui/interface.c:163 plugins/shellexecui/shellexec.glade:245
 msgid "Title:"
-msgstr "Tittel: "
+msgstr "Tittel:"
 
 #: plugins/cocoaui/EditColumnWindowController.m:54
 #: plugins/gtkui/deadbeef.glade:1990 plugins/gtkui/interface.c:1375
@@ -1341,7 +1341,7 @@ msgstr "Skriv ny kolonnetittel her"
 #: plugins/cocoaui/EditColumnWindowController.m:59
 #: plugins/gtkui/deadbeef.glade:2019 plugins/gtkui/interface.c:1383
 msgid "Type:"
-msgstr "Type: "
+msgstr "Type:"
 
 #: plugins/cocoaui/EditColumnWindowController.m:66
 #: plugins/gtkui/playlist/plcommon.c:73
@@ -1368,7 +1368,7 @@ msgstr "Albumartist"
 #: plugins/gtkui/deadbeef.glade:2072 plugins/gtkui/deadbeef.glade:8548
 #: plugins/gtkui/interface.c:1396 plugins/gtkui/interface.c:4245
 msgid "Format:"
-msgstr "Format: "
+msgstr "Format:"
 
 #: plugins/cocoaui/EditColumnWindowController.m:88
 #: plugins/cocoaui/EditColumnWindowController.m:103
@@ -1378,12 +1378,12 @@ msgstr "Skript for tittelformatering"
 #: plugins/cocoaui/EditColumnWindowController.m:97
 #: plugins/gtkui/deadbeef.glade:2157 plugins/gtkui/interface.c:1421
 msgid "Sort format:"
-msgstr "Sorteringsformat: "
+msgstr "Sorteringsformat:"
 
 #: plugins/cocoaui/EditColumnWindowController.m:108
 #: plugins/gtkui/deadbeef.glade:2239 plugins/gtkui/interface.c:1438
 msgid "Alignment:"
-msgstr "Justering: "
+msgstr "Justering:"
 
 #: plugins/cocoaui/EditColumnWindowController.m:114
 #: plugins/gtkui/interface.c:1446
@@ -1404,7 +1404,7 @@ msgstr "Høyre"
 #: plugins/gtkui/deadbeef.glade:2294 plugins/gtkui/deadbeef.glade:10352
 #: plugins/gtkui/interface.c:1454 plugins/gtkui/interface.c:5157
 msgid "Text color:"
-msgstr "Tekstfarge: "
+msgstr "Tekstfarge:"
 
 #: plugins/cocoaui/EqualizerWindowController.m:116
 #: plugins/gtkui/deadbeef.glade:439 plugins/gtkui/interface.c:321
@@ -1811,7 +1811,7 @@ msgstr "Nytt oppsett"
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:89
 #: plugins/gtkui/dspconfig.c:80 plugins/gtkui/trkproperties.c:1237
 msgid "Name:"
-msgstr "Navn: "
+msgstr "Navn:"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:181
 #: plugins/gtkui/dspconfig.c:99
@@ -1841,12 +1841,12 @@ msgstr "Behandle ID3v2 TPE2-rammen som albumartist i stedet for band"
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:100
 #: plugins/gtkui/deadbeef.glade:4004 plugins/gtkui/interface.c:2293
 msgid "Titlebar text while playing:"
-msgstr "Tittellinjas tekst under avspilling: "
+msgstr "Tittellinjas tekst under avspilling:"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:110
 #: plugins/gtkui/deadbeef.glade:4062 plugins/gtkui/interface.c:2307
 msgid "Titlebar text while stopped:"
-msgstr "Tittellinjas tekst ellers: "
+msgstr "Tittellinjas tekst ellers:"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:120
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
@@ -1983,32 +1983,32 @@ msgstr "Aktiver mellomtjener"
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:77
 #: plugins/gtkui/deadbeef.glade:6400 plugins/gtkui/interface.c:2940
 msgid "Proxy server address:"
-msgstr "Mellomtjenerens adresse: "
+msgstr "Mellomtjenerens adresse:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:87
 #: plugins/gtkui/deadbeef.glade:6458 plugins/gtkui/interface.c:2954
 msgid "Proxy server port:"
-msgstr "Mellomtjenerens port: "
+msgstr "Mellomtjenerens port:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
 #: plugins/gtkui/deadbeef.glade:6516 plugins/gtkui/interface.c:2968
 msgid "Proxy type:"
-msgstr "Type mellomtjener: "
+msgstr "Type mellomtjener:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:118
 #: plugins/gtkui/deadbeef.glade:6574 plugins/gtkui/interface.c:2987
 msgid "Proxy username:"
-msgstr "Brukernavn: "
+msgstr "Brukernavn:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:128
 #: plugins/gtkui/deadbeef.glade:6632 plugins/gtkui/interface.c:3000
 msgid "Proxy password:"
-msgstr "Passord: "
+msgstr "Passord:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:149
 #: plugins/gtkui/deadbeef.glade:6701 plugins/gtkui/interface.c:3018
 msgid "HTTP user agent:"
-msgstr "HTTP User-Agent: "
+msgstr "HTTP User-Agent:"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:214
 msgid "General"
@@ -2062,7 +2062,7 @@ msgstr "ReplayGain"
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:54
 #: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
 msgid "Source mode:"
-msgstr "Kildemodus: "
+msgstr "Kildemodus:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
 #: plugins/gtkui/interface.c:2055
@@ -2077,7 +2077,7 @@ msgstr "Spor"
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:65
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "Behandling: "
+msgstr "Behandling:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/interface.c:2073
@@ -2097,12 +2097,12 @@ msgstr "Unngå klipping"
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:81
 #: plugins/gtkui/deadbeef.glade:3169 plugins/gtkui/interface.c:2102
 msgid "Preamp with RG info:"
-msgstr "Forforsterk med RG-informasjon: "
+msgstr "Forforsterk med RG-informasjon:"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:98
 #: plugins/gtkui/deadbeef.glade:3197 plugins/gtkui/interface.c:2109
 msgid "Preamp without RG info:"
-msgstr "Forforsterk uten RG-informasjon: "
+msgstr "Forforsterk uten RG-informasjon:"
 
 #. Incoming files section
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:120
@@ -2175,7 +2175,7 @@ msgstr "Oppsett"
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:182
 #: plugins/gtkui/deadbeef.glade:7522 plugins/gtkui/interface.c:3263
 msgid "Version:"
-msgstr "Versjon: "
+msgstr "Versjon:"
 
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:232
 #: plugins/gtkui/deadbeef.glade:7342 plugins/gtkui/deadbeef.glade:7643
@@ -2253,12 +2253,12 @@ msgstr "Hurtigtaster"
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:41
 #: plugins/gtkui/deadbeef.glade:2421 plugins/gtkui/interface.c:1878
 msgid "Output plugin:"
-msgstr "Programtillegg for utdata: "
+msgstr "Programtillegg for utdata:"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:51
 #: plugins/gtkui/deadbeef.glade:2473 plugins/gtkui/interface.c:1892
 msgid "Output device:"
-msgstr "Utenhet: "
+msgstr "Utenhet:"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:65
 #: plugins/gtkui/deadbeef.glade:2879 plugins/gtkui/interface.c:2015
@@ -2268,7 +2268,7 @@ msgstr "Overstyr samplingsrate"
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:71
 #: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
 msgid "Target samplerate:"
-msgstr "Ønsket samplingsrate: "
+msgstr "Ønsket samplingsrate:"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:85
 #: plugins/gtkui/deadbeef.glade:2850 plugins/gtkui/interface.c:2011
@@ -2278,12 +2278,12 @@ msgstr "Basert på inndatas samplingsrate"
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:89
 #: plugins/gtkui/deadbeef.glade:2733 plugins/gtkui/interface.c:1977
 msgid "For multiples of 48 kHz (96, 192, …):"
-msgstr "For multipler av 48 kHz (96 kHz, 192 kHz, ...): "
+msgstr "For multipler av 48 kHz (96 kHz, 192 kHz, …):"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:103
 #: plugins/gtkui/deadbeef.glade:2792 plugins/gtkui/interface.c:1996
 msgid "For multiples of 44.1 kHz (88.2, 176.4, …):"
-msgstr "For multipler av 44,1 kHz (88,2 kHz, 176,4 kHz, ...): "
+msgstr "For multipler av 44,1 kHz (88,2 kHz, 176,4 kHz, …):"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:232
 #: plugins/gtkui/prefwin/prefwinsound.c:71
@@ -2365,7 +2365,7 @@ msgstr "Velg målmappe"
 #: plugins/cocoaui/ReplayGainScannerController.m:131
 #: plugins/gtkui/deadbeef.glade:11237 plugins/gtkui/interface.c:5641
 msgid "Current File:"
-msgstr "Gjeldende fil: "
+msgstr "Gjeldende fil:"
 
 #: plugins/cocoaui/ReplayGainScannerController.m:202
 #: plugins/gtkui/deadbeef.glade:11361 plugins/gtkui/interface.c:5698
@@ -2657,7 +2657,7 @@ msgstr "Nytt felt"
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:52
 #: plugins/gtkui/deadbeef.glade:10949 plugins/gtkui/interface.c:5480
 msgid "Field name:"
-msgstr "Feltnavn: "
+msgstr "Feltnavn:"
 
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:71
 msgid "The field already exists."
@@ -2699,7 +2699,7 @@ msgstr "Tegnet ';' skiller mellom flere verdier."
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:66
 #: plugins/gtkui/deadbeef.glade:10992 plugins/gtkui/interface.c:5492
 msgid "Field value:"
-msgstr "Feltverdi: "
+msgstr "Feltverdi:"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:194
 #: plugins/gtkui/selpropertieswidget.c:332 plugins/gtkui/trkproperties.c:467
@@ -3449,7 +3449,7 @@ msgstr "Korrelasjonsmåler"
 
 #: plugins/converter/converter.glade:258 plugins/converter/interface.c:140
 msgid "Output file name:"
-msgstr "Nytt filnavn: "
+msgstr "Nytt filnavn:"
 
 #: plugins/converter/converter.glade:289 plugins/converter/interface.c:151
 msgid ""
@@ -3462,7 +3462,7 @@ msgstr ""
 
 #: plugins/converter/converter.glade:529 plugins/converter/interface.c:211
 msgid "Number of threads:"
-msgstr "Antall tråder: "
+msgstr "Antall tråder:"
 
 #: plugins/converter/converter.glade:612
 msgid ""
@@ -3500,7 +3500,7 @@ msgstr "Navnløs omkoder"
 
 #: plugins/converter/converter.glade:874 plugins/converter/interface.c:433
 msgid "Output file extension:"
-msgstr "Resultatfilas etternavn: "
+msgstr "Resultatfilas etternavn:"
 
 #: plugins/converter/converter.glade:899 plugins/converter/interface.c:440
 msgid "E.g. mp3"
@@ -3995,11 +3995,11 @@ msgstr "Overstyr språk"
 
 #: plugins/gtkui/deadbeef.glade:3947 plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
-msgstr "Oppdateringsfrekvens for brukergrensesnittet (per sekund)"
+msgstr "Oppdateringsfrekvens for brukergrensesnittet (per sekund):"
 
 #: plugins/gtkui/deadbeef.glade:4120 plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
-msgstr "Brukergrensesnitt (endring krever omstart): "
+msgstr "Brukergrensesnitt (endring krever omstart):"
 
 #: plugins/gtkui/deadbeef.glade:4263 plugins/gtkui/interface.c:2350
 msgid ""
@@ -4012,7 +4012,7 @@ msgstr "Tilpass automatisk kolonnebreddene til vindusbredden"
 
 #: plugins/gtkui/deadbeef.glade:4328 plugins/gtkui/interface.c:2366
 msgid "Group spacing:"
-msgstr "Gruppemellomrom: "
+msgstr "Gruppemellomrom:"
 
 #: plugins/gtkui/deadbeef.glade:4373 plugins/gtkui/interface.c:2376
 msgid "pixels"
@@ -4037,23 +4037,23 @@ msgstr "Søkebryter/Volumkontroll/EQ"
 
 #: plugins/gtkui/deadbeef.glade:4692 plugins/gtkui/interface.c:2459
 msgid "Base:"
-msgstr "Bakgrunn: "
+msgstr "Bakgrunn:"
 
 #: plugins/gtkui/deadbeef.glade:4738 plugins/gtkui/interface.c:2472
 msgid "Dark:"
-msgstr "Mørk: "
+msgstr "Mørk:"
 
 #: plugins/gtkui/deadbeef.glade:4784 plugins/gtkui/interface.c:2485
 msgid "Light:"
-msgstr "Lys: "
+msgstr "Lys:"
 
 #: plugins/gtkui/deadbeef.glade:4830 plugins/gtkui/interface.c:2498
 msgid "Middle:"
-msgstr "Midt: "
+msgstr "Midt:"
 
 #: plugins/gtkui/deadbeef.glade:4858 plugins/gtkui/interface.c:2505
 msgid "Text:"
-msgstr "Tekst: "
+msgstr "Tekst:"
 
 #: plugins/gtkui/deadbeef.glade:4929 plugins/gtkui/deadbeef.glade:4985
 #: plugins/gtkui/deadbeef.glade:5889 plugins/gtkui/deadbeef.glade:5912
@@ -4075,7 +4075,7 @@ msgstr "Tekst i spillende:"
 
 #: plugins/gtkui/deadbeef.glade:5082 plugins/gtkui/interface.c:2565
 msgid "Selected text:"
-msgstr "Tekst i valgt: "
+msgstr "Tekst i valgt:"
 
 #: plugins/gtkui/deadbeef.glade:5141 plugins/gtkui/interface.c:2578
 msgid "Tab strip"
@@ -4083,21 +4083,21 @@ msgstr "Fanelinje"
 
 #: plugins/gtkui/deadbeef.glade:5213 plugins/gtkui/interface.c:2612
 msgid "Normal track(s):"
-msgstr "Normale spor: "
+msgstr "Normale spor:"
 
 #: plugins/gtkui/deadbeef.glade:5259 plugins/gtkui/deadbeef.glade:5832
 #: plugins/gtkui/interface.c:2625 plugins/gtkui/interface.c:2787
 msgid "Playing track:"
-msgstr "Spillende spor: "
+msgstr "Spillende spor:"
 
 #: plugins/gtkui/deadbeef.glade:5305 plugins/gtkui/deadbeef.glade:5860
 #: plugins/gtkui/interface.c:2638 plugins/gtkui/interface.c:2794
 msgid "Selected track(s):"
-msgstr "Utvalgt(e) spor: "
+msgstr "Utvalgt(e) spor:"
 
 #: plugins/gtkui/deadbeef.glade:5418 plugins/gtkui/interface.c:2670
 msgid "Group header:"
-msgstr "Gruppeoverskrift: "
+msgstr "Gruppeoverskrift:"
 
 #: plugins/gtkui/deadbeef.glade:5509 plugins/gtkui/interface.c:2695
 msgid "<b>Foreground:</b>"
@@ -4105,19 +4105,19 @@ msgstr "<b>Forgrunn:</b>"
 
 #: plugins/gtkui/deadbeef.glade:5578 plugins/gtkui/interface.c:2720
 msgid "Even:"
-msgstr "Partallsrad: "
+msgstr "Partallsrad:"
 
 #: plugins/gtkui/deadbeef.glade:5606 plugins/gtkui/interface.c:2727
 msgid "Odd:"
-msgstr "Oddetallsrad: "
+msgstr "Oddetallsrad:"
 
 #: plugins/gtkui/deadbeef.glade:5652 plugins/gtkui/interface.c:2740
 msgid "Selected:"
-msgstr "Valgt: "
+msgstr "Valgt:"
 
 #: plugins/gtkui/deadbeef.glade:5698 plugins/gtkui/interface.c:2753
 msgid "Cursor:"
-msgstr "Markør: "
+msgstr "Markør:"
 
 #: plugins/gtkui/deadbeef.glade:5766 plugins/gtkui/interface.c:2772
 msgid "<b>Background:</b>"
@@ -4138,12 +4138,12 @@ msgstr "Rediger innholdstypekoblinger"
 
 #: plugins/gtkui/deadbeef.glade:6823 plugins/gtkui/interface.c:3048
 msgid "Assigned Hotkeys:"
-msgstr "Tilordnede hurtigtaster: "
+msgstr "Tilordnede hurtigtaster:"
 
 #: plugins/gtkui/deadbeef.glade:6931 plugins/gtkui/deadbeef.glade:10505
 #: plugins/gtkui/interface.c:3083 plugins/gtkui/interface.c:5194
 msgid "Action:"
-msgstr "Handling: "
+msgstr "Handling:"
 
 #: plugins/gtkui/deadbeef.glade:6957 plugins/gtkui/deadbeef.glade:7012
 #: plugins/gtkui/deadbeef.glade:10531 plugins/gtkui/hotkeys.c:508
@@ -4157,7 +4157,7 @@ msgstr "<Ikke angitt>"
 
 #: plugins/gtkui/deadbeef.glade:6986 plugins/gtkui/interface.c:3096
 msgid "Key combination:"
-msgstr "Tastekombinasjon: "
+msgstr "Tastekombinasjon:"
 
 #: plugins/gtkui/deadbeef.glade:7053 plugins/gtkui/interface.c:3113
 msgid ""
@@ -4177,7 +4177,7 @@ msgstr "_Standardverdier"
 
 #: plugins/gtkui/deadbeef.glade:8237 plugins/gtkui/interface.c:4112
 msgid "URL:"
-msgstr "Adresse: "
+msgstr "Adresse:"
 
 #: plugins/gtkui/deadbeef.glade:8295 plugins/gtkui/deadbeef.glade:10673
 #: plugins/gtkui/deadbeef.glade:10775 plugins/gtkui/interface.c:4126
@@ -4220,11 +4220,11 @@ msgstr "Innholdstypekoblinger"
 
 #: plugins/gtkui/deadbeef.glade:10098 plugins/gtkui/interface.c:5049
 msgid "Content-Type:"
-msgstr "Innholdstype: "
+msgstr "Innholdstype:"
 
 #: plugins/gtkui/deadbeef.glade:10155 plugins/gtkui/interface.c:5062
 msgid "Plugins:"
-msgstr "Programtillegg: "
+msgstr "Programtillegg:"
 
 #: plugins/gtkui/deadbeef.glade:10216 plugins/gtkui/interface.c:5130
 msgid "Button Properties"
@@ -4232,15 +4232,15 @@ msgstr "Knappens egenskaper"
 
 #: plugins/gtkui/deadbeef.glade:10306 plugins/gtkui/interface.c:5145
 msgid "Color:"
-msgstr "Farge: "
+msgstr "Farge:"
 
 #: plugins/gtkui/deadbeef.glade:10397 plugins/gtkui/interface.c:5169
 msgid "Icon:"
-msgstr "Ikon: "
+msgstr "Ikon:"
 
 #: plugins/gtkui/deadbeef.glade:10448 plugins/gtkui/interface.c:5181
 msgid "Label:"
-msgstr "Tekst: "
+msgstr "Tekst:"
 
 #: plugins/gtkui/deadbeef.glade:10564 plugins/gtkui/interface.c:5262
 msgid "Select Action"
@@ -4436,7 +4436,7 @@ msgstr "Vil du virkelig slette fila som spiller nå? %s"
 
 #: plugins/gtkui/hotkeys.c:318 plugins/gtkui/hotkeys.c:457
 msgid "Action"
-msgstr "Handling: "
+msgstr "Handling"
 
 #: plugins/gtkui/hotkeys.c:328 plugins/gtkui/hotkeys.c:446
 msgid "Main"
@@ -4444,7 +4444,7 @@ msgstr "Hovedhandlinger"
 
 #: plugins/gtkui/hotkeys.c:332
 msgid "Selected track(s)"
-msgstr "Utvalgt(e) spor: "
+msgstr "Utvalgt(e) spor"
 
 #: plugins/gtkui/hotkeys.c:335
 msgid "Current playlist"
@@ -4453,7 +4453,7 @@ msgstr "Gjeldende spilleliste"
 #. setup hotkeys list
 #: plugins/gtkui/hotkeys.c:455
 msgid "Key combination"
-msgstr "Tastekombinasjon: "
+msgstr "Tastekombinasjon"
 
 #: plugins/gtkui/hotkeys.c:459
 msgid "Context"
@@ -6331,7 +6331,7 @@ msgstr "Legg til først i avspillingskøen"
 #: translation/plugins.c:539
 #, no-c-format
 msgid "Toggle in Playback Queue"
-msgstr "Legg til i/fjern fra avspillingskøen "
+msgstr "Legg til i/fjern fra avspillingskøen"
 
 #: translation/plugins.c:541
 #, no-c-format
