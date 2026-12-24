@@ -80,6 +80,25 @@ apekitten_deps = {}
 # The list_files.py arguments of each library's sources (checked at the end)
 apekitten_source_globs = {}
 
+# The translations of ApeKitten's own texts are compiled into each library, together with a copy of tinytext with hidden
+# symbols. It is DeaDBeeF's external/tinytext: the submodule of the same name inside ApeKitten is only for its Makefiles.
+apekitten_localization = declare_dependency()
+if nls and (build['cocoaui-windows'] or cocoaui_versions.length() > 0)
+    apekitten_translations = custom_target('apekitten-translations',
+        input: files(run_command(glob_cmd, meson.current_source_dir(), 'ApeKitten/po/*.po',
+            check: true).stdout().split()),
+        output: 'apekitten_translations.c',
+        command: [python3, files('tinytext/tools/tinytext_table.py'), '--msgfmt', find_program('msgfmt'),
+            '--name', '_CRTranslations', '-o', '@OUTPUT@', '@INPUT@'],
+        depend_files: files('tinytext/tools/tinytext_table.py'))
+    # (sources, not a static library: the link of the static build does not find the symbols of one)
+    apekitten_localization = declare_dependency(
+        sources: [files(run_command(glob_cmd, meson.current_source_dir(), 'tinytext/src/*.c',
+            check: true).stdout().split()), apekitten_translations],
+        compile_args: ['-DCR_LOCALIZATION=1', '-DTINYTEXT_STATIC'],
+        include_directories: include_directories('tinytext/src'))
+endif
+
 if build['cocoaui-windows']
     # What external/ApeKitten/Makefile.windows builds into its DLL
     glob_args = [meson.current_source_dir(),
@@ -114,7 +133,7 @@ if build['cocoaui-windows']
         cpp_args: win_args + ['-fno-exceptions', '-fno-rtti', '-fno-threadsafe-statics'],
         objc_args: ['-DUNICODE', '-D_UNICODE', '-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks',
             '-fno-exceptions', '-fno-objc-exceptions'],
-        dependencies: [deps['dispatch'], deps['zlib'], deps['threads']],
+        dependencies: [apekitten_localization, deps['dispatch'], deps['zlib'], deps['threads']],
         link_args: [
             '-lwinhttp', '-lshell32', '-lole32', '-luuid', '-lgdiplus', '-lgdi32', '-ldwmapi', '-ladvapi32',
             '-lcomctl32', '-lcomdlg32', '-lshcore', '-luser32',
@@ -159,7 +178,7 @@ foreach ver : cocoaui_versions
         c_args: gtk_args,
         objc_args: gtk_args + ['-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks'],
         dependencies: [deps['cocoaui_gtk' + ver], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'],
-            deps['m']],
+            deps['m'], apekitten_localization],
         link_args: cocoaui_link_args,
         install: true,
         install_dir: ddb_libdir)

@@ -26,6 +26,7 @@
 #import "DdbCocoaUI.h"
 #include <deadbeef/deadbeef.h>
 #import "DdbUndoBuffer.h"
+#import "Localization.h"
 #import "NSUndoManager+DdbUndoBuffer.h"
 #import "Undo/UndoIntegration.h"
 #include "scriptable_dsp.h"
@@ -48,6 +49,11 @@ int cocoaui_start(void) {
             [NSBundle addResourceDirectory:@(pixmapDir)];
             [NSBundle addResourceDirectory:[@(pixmapDir) stringByAppendingPathComponent:@"../cocoaui"]];
         }
+#if ENABLE_NLS
+        // ApeKitten's own texts are in the language which the core has loaded, English if there is none
+        const char *language = tinytext_language ();
+        [NSBundle crUseLanguage:language != NULL ? @(language) : nil];
+#endif
 #endif
         UndoIntegrationInit();
         // The DSP scriptable code in this plugin is its own copy of shared/scriptable (not the core's), and it

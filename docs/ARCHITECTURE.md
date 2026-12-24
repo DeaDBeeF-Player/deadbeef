@@ -34,6 +34,9 @@ The gettext tools are needed only at build time: `xgettext` and `msgmerge` maint
   the language must not be changed later. On macOS the default is the language of the system settings.
 - The languages in the preferences are in `shared/langnames.h`, which `scripts/gen_langnames.sh` makes from
   `po/LANGNAMES`.
+- ApeKitten has a few texts of its own ("Search", "Hide Toolbar", the file dialogs), with translations in
+  `external/ApeKitten/po`. They are compiled into its library, with a hidden copy of tinytext built from
+  `external/tinytext`; CocoaUI tells it the language which the core has loaded (`main.m`).
 - `setlocale` and the variable `LANGUAGE` are still set, for the texts of GTK itself.
 - With `-Dnls=false` (`ENABLE_NLS` undefined) the macros give the English text, and tinytext is neither built nor needed.
 - The Xcode phase "Build Translations" (`scripts/xcode_localization.sh`) makes the `.mo` files in the application and
@@ -69,7 +72,8 @@ ninja, pkg-config, nasm, gettext and glib from Homebrew:
 
 ```sh
 scripts/setup_windows_cross.sh      # once: toolchain, libraries and Meson (if missing), into windows-cross/
-git submodule update --init external/mp4p external/libsidplayfp external/libresidfp external/ddb_dsp_libretro
+git submodule update --init external/mp4p external/libsidplayfp external/libresidfp external/ddb_dsp_libretro \
+    external/tinytext external/ApeKitten
 bash -c '. ci_scripts/windows_cross_env.sh && ci_scripts/windows_build.sh release'
 ```
 
@@ -87,9 +91,9 @@ plugin `plugins/ddb_gui_cocoaui_windows.dll`, the default UI of Windows. It turn
 gtkui nor the plugins which need it (`lyrics`, `pltbrowser`, `shellexecui`, `converter_gtk3`) are built or shipped
 (the converter plugin itself is). A Windows build with GTK is still possible with `DDB_MESON_ARGS=-Dgtk3=enabled`
 (the GTK packages are in the Docker image and in `scripts/setup_windows_cross.sh`); `--gui GTK3` then selects it.
-CocoaUI has no localization, so it also passes `-Dnls=false`: no `libtinytext.dll`, no `.mo` files and no `locale/`
-folder (a GTK build needs `-Dnls=true` in `DDB_MESON_ARGS`, and the submodule `external/tinytext`). Its link must not
-drop unused sections (`--no-gc-sections`): the Objective-C classes would go with them.
+The translations are built and shipped too (`libtinytext.dll` and the `locale/` folder; `-Dnls=false` in `DDB_MESON_ARGS`
+leaves them out). The link of CocoaUI must not drop unused sections (`--no-gc-sections`): the Objective-C classes would go
+with them.
 `DDB_MESON_ARGS` is applied to a new build folder (`build/windows-<config>`) and to an existing one (`meson configure`).
 The process is made per monitor DPI aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that,
 since it would change the GTK UIs.
