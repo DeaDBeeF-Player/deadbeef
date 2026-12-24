@@ -399,6 +399,13 @@ scriptableDspPresetSave(scriptableItem_t *item) {
         }
     }
 
+    // In a new profile there's no folder for the presets.
+    // Not made from the path of the file: a slash in the name of the preset must not create more folders.
+    char folder[PATH_MAX];
+    if (snprintf (folder, sizeof (folder), "%s/presets/dsp", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG)) < sizeof (folder)) {
+        scriptableCreateFolder (folder);
+    }
+
     int res = scriptableDspPresetSaveAtPath(item, path);
     if (!res) {
         scriptableItemSetSavedName(item, presetName);

@@ -378,6 +378,52 @@ TEST_F(ScriptablePresetFilesTests, duplicate_encoder_preset_keeps_file_of_origin
     EXPECT_EQ (files (_encoderFolder), strings ());
 }
 
+// A new profile has no folder for the presets
+class ScriptablePresetNewProfileTests: public ScriptablePresetFilesTests {
+protected:
+    void SetUp() override {
+        ScriptablePresetFilesTests::SetUp ();
+        remove (dspRoot, "Test");
+        remove (encoderRoot, "Enc");
+        rmdir (_dspFolder.c_str ());
+        rmdir (_encoderFolder.c_str ());
+        ASSERT_EQ (rmdir ((std::string (_folder) + "/presets").c_str ()), 0);
+    }
+};
+
+TEST_F(ScriptablePresetNewProfileTests, new_dsp_preset_is_saved) {
+    scriptableItemAddSubItem (dspRoot, scriptableItemCreateItemOfType (dspRoot, "DSPPreset"));
+    expectDspPresets ({ "New DSP Preset" });
+}
+
+TEST_F(ScriptablePresetNewProfileTests, duplicate_of_readonly_dsp_preset_is_saved) {
+    duplicate (dspRoot, "Pass-through");
+    expectDspPresets ({ "Pass-through (Copy)" });
+}
+
+TEST_F(ScriptablePresetNewProfileTests, dsp_chain_saved_as_preset_is_saved) {
+    scriptableItem_t *preset = scriptableDspPresetFromDspChain (NULL);
+    scriptableItemAddSubItem (preset, scriptableItemCreateItemOfType (preset, "test_missing_plugin"));
+    scriptableItemSetUniqueNameUsingPrefixAndRoot (preset, "Saved", dspRoot);
+    scriptableItemAddSubItem (dspRoot, preset);
+    expectDspPresets ({ "Saved" });
+    EXPECT_EQ (read (_dspFolder + "/Saved.txt"), "test_missing_plugin {\n}\n");
+}
+
+TEST_F(ScriptablePresetNewProfileTests, slash_in_dsp_preset_name_creates_no_folder) {
+    duplicate (dspRoot, "Pass-through");
+    rename (dspRoot, "Pass-through (Copy)", "folder/name");
+    EXPECT_EQ (files (_dspFolder), strings ({ "Pass-through (Copy).txt" }));
+}
+
+TEST_F(ScriptablePresetNewProfileTests, new_encoder_preset_is_saved) {
+    scriptableItem_t *preset = scriptableItemCreateItemOfType (encoderRoot, "");
+    scriptableItemSetPropertyValueForKey (preset, "Encoder", "name");
+    scriptableItemAddSubItem (encoderRoot, preset);
+    scriptableItemSave (preset);
+    EXPECT_EQ (files (_encoderFolder), strings ({ "Encoder.txt" }));
+}
+
 // A DSP plugin with two parameters, and one without parameters
 typedef struct {
     ddb_dsp_context_t ctx;

@@ -158,6 +158,11 @@ scriptableItemSavedName (scriptableItem_t *item);
 void
 scriptableItemSetSavedName (scriptableItem_t *item, const char *savedName);
 
+/// Creates a folder for the files of saved items, with all missing parent folders.
+/// Returns 0 if the folder exists afterwards, or -1.
+int
+scriptableCreateFolder (const char *path);
+
 scriptableItem_t *
 scriptableItemParent (scriptableItem_t *item);
 

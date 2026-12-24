@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "scriptable.h"
 #include <deadbeef/deadbeef.h>
 
@@ -225,6 +226,34 @@ scriptableItemSetSavedName (scriptableItem_t *item, const char *savedName) {
     char *copy = savedName ? strdup (savedName) : NULL;
     free (item->savedName);
     item->savedName = copy;
+}
+
+int
+scriptableCreateFolder (const char *path) {
+    char *tmp = strdup (path);
+    char *slash = tmp;
+    struct stat stat_buf;
+    int res;
+    do {
+        slash = strchr (slash + 1, '/');
+        if (slash) {
+            *slash = 0;
+        }
+        // Only the result for the whole path counts: "C:" of "C:/folder" can't be found or created
+        res = 0;
+        if (-1 == stat (tmp, &stat_buf)) {
+            res = mkdir (tmp, 0755);
+        }
+        if (slash) {
+            *slash = '/';
+        }
+    } while (slash);
+    if (res) {
+        // FIXME: This should be displayed to a user
+        fprintf (stderr, "Failed to create %s\n", tmp);
+    }
+    free (tmp);
+    return res ? -1 : 0;
 }
 
 scriptableItem_t *

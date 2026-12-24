@@ -1,7 +1,6 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
 #include "scriptable_encoder.h"
@@ -152,34 +151,6 @@ error:
 }
 
 static int
-check_dir (const char *dir, mode_t mode)
-{
-    char *tmp = strdup (dir);
-    char *slash = tmp;
-    struct stat stat_buf;
-    do
-    {
-        slash = strstr (slash+1, "/");
-        if (slash)
-            *slash = 0;
-        if (-1 == stat (tmp, &stat_buf))
-        {
-            if (0 != mkdir (tmp, mode))
-            {
-                // FIXME: This should be displayed to a user
-                fprintf (stderr, "Failed to create %s\n", tmp);
-                free (tmp);
-                return 0;
-            }
-        }
-        if (slash)
-            *slash = '/';
-    } while (slash);
-    free (tmp);
-    return 1;
-}
-
-static int
 scriptableEncoderPresetSaveAtPath(scriptableItem_t *item, const char *path) {
     char temp_path[PATH_MAX];
     if (snprintf (temp_path, sizeof (temp_path), "%s.tmp", path) >= sizeof (temp_path)) {
@@ -194,7 +165,7 @@ scriptableEncoderPresetSaveAtPath(scriptableItem_t *item, const char *path) {
         }
 
         if (slash > dir_path) {
-            check_dir(dir_path, 0755);
+            scriptableCreateFolder(dir_path);
         }
     }
     free (dir_path);
