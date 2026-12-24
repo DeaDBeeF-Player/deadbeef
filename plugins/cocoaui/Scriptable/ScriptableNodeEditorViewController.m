@@ -342,8 +342,9 @@
     [_nodeList beginUpdates];
     NSIndexSet *is = [NSIndexSet indexSetWithIndex:index];
     [_nodeList removeRowsAtIndexes:is withAnimation:NSTableViewAnimationSlideUp];
-    [_nodeList endUpdates];
+    // endUpdates asks for the views of the rows which scroll in from below: the item must be gone by then
     [_dataSource removeItemAtIndex:(int)index];
+    [_nodeList endUpdates];
 
     if (index >= _nodeList.numberOfRows) {
         index--;
