@@ -36,7 +36,10 @@
 }
 
 - (void)tearDown {
-    self.plugin->free_source(self.source);
+    if (self.source != NULL) {
+        self.plugin->free_source(self.source);
+        self.source = NULL;
+    }
 
     conf_free();
     ddb_logger_free();
@@ -90,6 +93,29 @@ _listener(ddb_mediasource_event_type_t event, void *user_data) {
     scriptableItemFree(root);
 
     XCTAssertEqual(count, 1);
+}
+
+static void
+_slow_listener(ddb_mediasource_event_type_t event, void *user_data) {
+    usleep(20000);
+}
+
+// The initial loading starts to watch the folders when it ends, also when the source is being freed by then.
+- (void)test_FreeSource_WhileLoading_StopsWatchingFolders {
+    char path[PATH_MAX];
+    snprintf (path, sizeof (path), "%s/TestData/MediaLibrary/MultiArtist", dbplugindir);
+
+    for (int i = 0; i < 10; i++) {
+        conf_set_int("medialib.FreeSourceTest.enabled", 0);
+        ddb_mediasource_source_t *source = self.plugin->create_source("FreeSourceTest");
+        self.medialib->enable_file_operations(source, 0);
+        // The source has a watcher now
+        self.medialib->append_folder(source, path);
+        // Keeps the loading busy, so that the source is freed in the meantime
+        self.plugin->add_listener(source, _slow_listener, NULL);
+        self.plugin->set_source_enabled(source, 1);
+        self.plugin->free_source(source);
+    }
 }
 
 @end

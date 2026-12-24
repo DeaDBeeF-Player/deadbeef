@@ -179,6 +179,7 @@ ml_free_source (ddb_mediasource_source_t *_source) {
 
     dispatch_sync (source->sync_queue, ^{
         ml_watch_fs_stop (source->fs_watcher);
+        source->fs_watcher = NULL;
         source->scanner_terminate = 1;
         source->deleting_source = 1;
     });
@@ -190,8 +191,16 @@ ml_free_source (ddb_mediasource_source_t *_source) {
         });
     printf ("scanner queue finished\n");
 
+    // The initial loading, if it was still running, has started the watcher again: it must not outlive the source
+    dispatch_sync (source->sync_queue, ^{
+        ml_watch_fs_stop (source->fs_watcher);
+        source->fs_watcher = NULL;
+    });
+
     dispatch_release (source->scanner_queue);
     dispatch_release (source->sync_queue);
+    source->scanner_queue = NULL;
+    source->sync_queue = NULL;
 
     if (source->ml_playlist) {
         printf ("free medialib database\n");
@@ -212,6 +221,8 @@ ml_free_source (ddb_mediasource_source_t *_source) {
 
     free (source->folder_tree_sort_tf);
     source->folder_tree_sort_tf = NULL;
+
+    free (source);
 }
 
 void
