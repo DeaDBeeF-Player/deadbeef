@@ -386,7 +386,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 #ifdef __APPLE__
     addMenuItem (editMenu, _(@"Paste and Match Style"), @selector(pasteAsPlainText:), nil, @"V", NSEventModifierFlagOption | NSEventModifierFlagCommand);
 #endif
-    addMenuItem (editMenu, _(@"Delete"), @selector(delete:), nil, @"\b", 0);
+    addMenuItem (editMenu, _(@"Delete"), @selector(delete:), nil, DdbDeleteKeyEquivalent, 0);
     addMenuItem (editMenu, _(@"Select All"), @selector(selectAll:), nil, @"a", NSEventModifierFlagCommand);
     addMenuItem (editMenu, _(@"Deselect All"), NSSelectorFromString (@"deselectAll:"), nil, @"", 0);
     addMenuItem (editMenu, _(@"Invert Selection"), NSSelectorFromString (@"invertSelectionAction:"), nil, @"", 0);

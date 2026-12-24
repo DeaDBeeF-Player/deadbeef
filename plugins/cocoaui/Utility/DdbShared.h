@@ -39,6 +39,14 @@
 #define DdbControlClickOpensContextMenu 0
 #endif
 
+// The key equivalent of the menu items which delete the selection: the key which the Mac calls Delete is Backspace on the
+// other keyboards, which have a Del key for this (NSDeleteFunctionKey)
+#ifdef __APPLE__
+#define DdbDeleteKeyEquivalent @"\b"
+#else
+#define DdbDeleteKeyEquivalent @"\uF728"
+#endif
+
 // The modifiers to look at when an exact combination is needed. Caps Lock is a state of the keyboard, and some keys
 // set Function and NumericPad themselves.
 #define DdbModifierFlagsMask \

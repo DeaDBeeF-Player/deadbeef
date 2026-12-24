@@ -138,7 +138,7 @@ extern DB_functions_t *deadbeef;
             NSString *keyCharacter = item.keyEquivalent;
             if (keyCharacter.length != 0) {
                 unichar uc = [keyCharacter characterAtIndex:0];
-                if (isupper(uc)) {
+                if (uc < 0x80 && isupper(uc)) { // (isupper takes no larger values, such as the function keys have)
                     keyCharacter = keyCharacter.lowercaseString;
                     keyModifiers |= NSEventModifierFlagShift;
                 }
