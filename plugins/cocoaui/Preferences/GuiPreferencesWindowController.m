@@ -394,7 +394,7 @@ extern DB_functions_t *deadbeef;
     self.enableShiftJISDetectionButton.state = deadbeef->conf_get_int ("junk.enable_shift_jis_detection", 0) ? NSControlStateValueOn : NSControlStateValueOff;
     self.enableCP1251DetectionButton.state = deadbeef->conf_get_int ("junk.enable_cp1251_detection", 0) ? NSControlStateValueOn : NSControlStateValueOff;
     self.enableCP936DetectionButton.state = deadbeef->conf_get_int ("junk.enable_cp936_detection", 0) ? NSControlStateValueOn : NSControlStateValueOff;
-    self.id3v2TPE2AlbumArtistButton.state = deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 1) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.id3v2TPE2AlbumArtistButton.state = deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 0) ? NSControlStateValueOn : NSControlStateValueOff;
     self.titlebarPlayingTextField.stringValue = conf_get_nsstr ("cocoaui.titlebar_playing", DEFAULT_TITLEBAR_PLAYING_VALUE);
     self.titlebarStoppedTextField.stringValue = conf_get_nsstr ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_STOPPED_VALUE);
     self.displaySelectionTimeInStatusBarButton.state = deadbeef->conf_get_int ("cocoaui.statusbar_seltime", 0) ? NSControlStateValueOn : NSControlStateValueOff;

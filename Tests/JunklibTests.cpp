@@ -416,6 +416,28 @@ TEST_F(JunklibTPE2Tests, test_readTPE2_tpe2IsBand_readsAsBand) {
     pl_item_unref (read);
 }
 
+TEST_F(JunklibTPE2Tests, test_readTPE2_defaultSettings_readsAsBand) {
+    setTPE2IsAlbumArtist (1);
+    pl_add_meta (it, "album artist", "Value");
+    writeTags (3);
+
+    conf_remove_items ("junk.id3v2_tpe2_album_artist");
+    junk_configchanged ();
+    playItem_t *read = readTags ();
+    EXPECT_STREQ(pl_find_meta (read, "band"), "Value");
+    EXPECT_EQ(pl_find_meta (read, "album artist"), nullptr);
+    pl_item_unref (read);
+}
+
+TEST_F(JunklibTPE2Tests, test_writeBand_defaultSettings_keepsTPE2) {
+    junk_configchanged ();
+    pl_add_meta (it, "band", "Value");
+    writeTags (3);
+
+    EXPECT_EQ(frameValue ("TPE2"), "Value");
+    EXPECT_EQ(frameValue ("TXXX", "BAND"), "");
+}
+
 TEST_F(JunklibTPE2Tests, test_readTXXXBand_tpe2IsAlbumArtist_readsAsBand) {
     setTPE2IsAlbumArtist (1);
     pl_add_meta (it, "album artist", "Album Artist Value");

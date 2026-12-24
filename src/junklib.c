@@ -70,7 +70,7 @@ static int enable_shift_jis_detection = 0;
 // When enabled, the ID3v2 TPE2 frame is read and written as "album artist", and "band" goes to TXXX:BAND.
 // This is what foobar2000 (by default), iTunes, MusicBrainz Picard, Mp3tag and kid3 do.
 // When disabled, TPE2 is "band", and "album artist" goes to TXXX, which is the old foobar2000 layout.
-static int junk_tpe2_is_album_artist = 1;
+static int junk_tpe2_is_album_artist = 0;
 
 #define MAX_TEXT_FRAME_SIZE 10000
 #define MAX_CUESHEET_FRAME_SIZE 10000
@@ -5544,7 +5544,7 @@ junk_configchanged (void) {
     int cp936 = conf_get_int ("junk.enable_cp936_detection", 0);
     int shift_jis = conf_get_int ("junk.enable_shift_jis_detection", 0);
     conf_get_str("junk.multivalue_fields", DEFAULT_MULTIVALUE_FIELDS, junk_multivalue_fields, sizeof (junk_multivalue_fields));
-    junk_tpe2_is_album_artist = conf_get_int ("junk.id3v2_tpe2_album_artist", 1);
+    junk_tpe2_is_album_artist = conf_get_int ("junk.id3v2_tpe2_album_artist", 0);
     junk_enable_cp1251_detection (cp1251);
     junk_enable_cp936_detection (cp936);
     junk_enable_shift_jis_detection (shift_jis);
