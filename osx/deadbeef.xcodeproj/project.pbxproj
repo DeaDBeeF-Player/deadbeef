@@ -744,6 +744,8 @@
 		2D11E8B21AA0E3DD00A67A20 /* MainWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D11E8AF1AA0E3DD00A67A20 /* MainWindowController.h */; };
 		2D11E8B31AA0E3DD00A67A20 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D11E8B01AA0E3DD00A67A20 /* MainWindowController.m */; };
 		2D135EF0226E47AA00BAAE84 /* scriptable.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EE8226E38AF00BAAE84 /* scriptable.c */; };
+		2D5C7B103100000100A0B0C1 /* ScriptableTableDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D71C2691DC88E5C00247CEF /* ScriptableTableDataSource.m */; };
+		2D5C7B103100000100A0B0C2 /* ScriptableTableDataSourceTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */; };
 		2D135EF4226E47CE00BAAE84 /* ScriptableTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */; };
 		2D15721623785BD900985E47 /* VfsCurlTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D15721523785BD900985E47 /* VfsCurlTests.cpp */; };
 		2D15722423785BEC00985E47 /* vfs_curl.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA24B5019E724E100E34920 /* vfs_curl.c */; };
@@ -5536,6 +5538,7 @@
 		2D77A1C32F0B4E1000C5D901 /* scriptable_localized.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_localized.h; sourceTree = "<group>"; };
 		2D135EE7226E38AF00BAAE84 /* scriptable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable.h; sourceTree = "<group>"; };
 		2D135EE8226E38AF00BAAE84 /* scriptable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable.c; sourceTree = "<group>"; };
+		2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableTableDataSourceTests.m; sourceTree = "<group>"; };
 		2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ScriptableTests.cpp; sourceTree = "<group>"; };
 		2D15721523785BD900985E47 /* VfsCurlTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VfsCurlTests.cpp; sourceTree = "<group>"; };
 		2D15722523785C0500985E47 /* vfs_curl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vfs_curl.h; sourceTree = "<group>"; };
@@ -11826,6 +11829,7 @@
 				4D31BECD1E9FB194001D1B89 /* ResamplerTests.cpp */,
 				2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */,
 				2DA21F4C298680990077BD4C /* RingBufTests.cpp */,
+				2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */,
 				2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */,
 				2DA04EF123B6A81A0070AC01 /* ShellexecTests.cpp */,
 				2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */,
@@ -18514,6 +18518,8 @@
 				2DD3BC5C2F3D0A33002A9B62 /* UTF8Tests.cpp in Sources */,
 				2DA66EC81EDF4EF800E20989 /* StreamerTests.cpp in Sources */,
 				2D0214082DA12CA900BAEA12 /* MetacacheTests.cpp in Sources */,
+				2D5C7B103100000100A0B0C1 /* ScriptableTableDataSource.m in Sources */,
+				2D5C7B103100000100A0B0C2 /* ScriptableTableDataSourceTests.m in Sources */,
 				2D135EF4226E47CE00BAAE84 /* ScriptableTests.cpp in Sources */,
 				2DA80C7426C0708200E8EC7F /* CuesheetTests.cpp in Sources */,
 				2DD886A22B71056E000434FB /* KeyboardShortcutConverter.m in Sources */,

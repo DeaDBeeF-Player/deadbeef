@@ -342,7 +342,8 @@
     [_nodeList beginUpdates];
     NSIndexSet *is = [NSIndexSet indexSetWithIndex:index];
     [_nodeList removeRowsAtIndexes:is withAnimation:NSTableViewAnimationSlideUp];
-    // endUpdates asks for the views of the rows which scroll in from below: the item must be gone by then
+    // endUpdates asks for the views of the rows which scroll in from below: the item must be gone by then.
+    // The data source also notifies the delegate.
     [_dataSource removeItemAtIndex:(int)index];
     [_nodeList endUpdates];
 
@@ -353,7 +354,6 @@
         [_nodeList selectRowIndexes:[NSIndexSet indexSetWithIndex:index] byExtendingSelection:NO];
     }
     [self updateButtons];
-    [self.delegate scriptableItemDidChange:self.dataSource.scriptable change:ScriptableItemChangeUpdate];
 }
 
 - (IBAction)configureAction:(id)sender {

@@ -1,4 +1,4 @@
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #include <deadbeef/deadbeef.h>
 #include "scriptable/scriptable.h"
 #import "ScriptableProtocols.h"
