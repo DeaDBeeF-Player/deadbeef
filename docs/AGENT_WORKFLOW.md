@@ -41,7 +41,10 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 ## Batches
 
 - Backlog items run in **batches of up to 5 parallel workers**, on disjoint areas where possible.
-- Workers run **only fast, scoped tests** for their item. No worker runs the full test suite.
+- Workers run **only fast, scoped tests** for their item. No worker runs the full test suite. Scoped means tests chosen by
+  name (`SUITE:part_of_a_test_name`) which show the fault or cover a function that was changed, about 30 seconds of tests per
+  job. A whole suite does not count as scoped. The exception is a change of code which many views share (painting, layout,
+  event dispatch): then the suites of that code may run once, on the final commit, and the job's note and the report say why.
 - **No stress tests without permission.** They are off by default, for workers and the main agent: no repeated runs of the
   same test or application run to raise the odds of a failure, no long loops of actions, no load or endurance runs. One run
   without the fix and one with it are enough evidence. If a problem seems to need a stress test, say why and how long it
