@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef __APPLE__
+#    include <CoreFoundation/CoreFoundation.h>
+#endif
 
 static int checked;
 static int failed;
@@ -59,6 +62,47 @@ language_for_environment (const char *language, const char *lc_all, const char *
     }
     return language_for (NULL);
 }
+
+#ifdef __APPLE__
+// The languages of the user, separated by spaces
+static const char *system_languages = "fr-FR";
+
+// Takes the place of the function of the system in this program, so that the tests don't depend on the settings
+CFArrayRef
+CFLocaleCopyPreferredLanguages (void) {
+    CFStringRef joined = CFStringCreateWithCString (NULL, system_languages, kCFStringEncodingUTF8);
+    CFArrayRef list = CFStringCreateArrayBySeparatingStrings (NULL, joined, CFSTR (" "));
+    CFRelease (joined);
+    return list;
+}
+
+static void
+test_system_languages (void) {
+    system_languages = "de-DE en-DE";
+    CHECK ("de", language_for_environment (NULL, NULL, NULL, NULL));
+    CHECK ("de", language_for_environment ("", "", "", ""));
+    CHECK ("de", language_for (""));
+    // the environment wins
+    CHECK ("nb", language_for_environment ("nb", NULL, NULL, NULL));
+    CHECK ("pt", language_for_environment (NULL, NULL, NULL, "pt_PT.UTF-8"));
+    CHECK (NULL, language_for_environment (NULL, NULL, NULL, "C"));
+
+    system_languages = "fr-DE zh-Hans-DE de-DE";
+    CHECK ("zh_CN", language_for_environment (NULL, NULL, NULL, NULL));
+    // not past English
+    system_languages = "en-DE de-DE";
+    CHECK (NULL, language_for_environment (NULL, NULL, NULL, NULL));
+    // only the first language with a catalog, but with its territory and without it
+    system_languages = "de-DE pt-BR";
+    CHECK ("de", language_for_environment (NULL, NULL, NULL, NULL));
+    CHECK ("Only in pt", _ ("Only in pt"));
+    system_languages = "pt-BR de-DE";
+    CHECK ("pt_BR", language_for_environment (NULL, NULL, NULL, NULL));
+    CHECK ("Only in pt: yes", _ ("Only in pt"));
+
+    system_languages = "fr-FR";
+}
+#endif
 
 // The catalogs: de, en_GB, nb, pt, pt_BR, sr, sr@latin, zh_CN, zh_TW
 static void
@@ -307,6 +351,9 @@ main (int argc, char **argv) {
     }
     localedir = argv[1];
     test_lookup ();
+#ifdef __APPLE__
+    test_system_languages ();
+#endif
     test_language ();
     test_plural_rules ();
     test_damaged_files ();

@@ -15,16 +15,19 @@ trap 'rm -rf "$OUT"' EXIT
 
 INTL_CFLAGS=
 INTL_LIBS=
+# what tinytext itself needs
+LIBS=
 if [ "$(uname)" = Darwin ]; then
     PREFIX=$(brew --prefix gettext)
     PATH="$PREFIX/bin:$PATH"
     INTL_CFLAGS="-I$PREFIX/include"
     INTL_LIBS="-L$PREFIX/lib -lintl"
+    LIBS="-framework CoreFoundation"
 fi
 
 # tinytext is a dynamic library here, as it is in the player
 FLAGS="-std=gnu99 -O2 -Wall -Wextra -Werror -I$SRC"
-$CC $FLAGS -fPIC -shared -DTINYTEXT_BUILD "$SRC"/*.c -o "$OUT/libtinytext.so"
+$CC $FLAGS -fPIC -shared -DTINYTEXT_BUILD "$SRC"/*.c $LIBS -o "$OUT/libtinytext.so"
 $CC $FLAGS $INTL_CFLAGS "$HERE/benchmark.c" "$OUT/libtinytext.so" $INTL_LIBS -lpthread -Wl,-rpath,"$OUT" -o "$OUT/benchmark"
 
 for language in de pt pt_BR uk; do

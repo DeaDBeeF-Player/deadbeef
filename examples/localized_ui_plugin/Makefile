@@ -23,6 +23,7 @@ endif
 ifeq ($(SYSTEM),Darwin)
     EXT = dylib
     ARCH = universal
+    # tinytext needs CoreFoundation, to ask the system for the languages of the user
     PLATFORM_FLAGS = -fPIC -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -framework CoreFoundation
     PLUGIN_DIR ?= $(HOME)/Library/Application Support/Deadbeef/Plugins
 else ifeq ($(SYSTEM),Windows)

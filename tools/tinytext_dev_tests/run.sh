@@ -24,23 +24,27 @@ fi
 
 INTL_CFLAGS=
 INTL_LIBS=
+# what tinytext itself needs
+LIBS=
 if [ "$(uname)" = Darwin ]; then
     PREFIX=$(brew --prefix gettext)
     PATH="$PREFIX/bin:$PATH"
     INTL_CFLAGS="-I$PREFIX/include"
     INTL_LIBS="-L$PREFIX/lib -lintl"
+    LIBS="-framework CoreFoundation"
 fi
 
 # Build
 
 FLAGS="-std=gnu99 -g -O1 -Wall -Wextra -Wshadow -Wformat=2 -Werror -I$SRC"
 SANITIZE="-fsanitize=address,undefined -fno-sanitize-recover=undefined"
-$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC "$HERE/tests.c" "$SRC"/*.c -o "$OUT/tests"
-$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC $INTL_CFLAGS "$HERE/compare_gettext.c" "$SRC"/*.c $INTL_LIBS -o "$OUT/compare_gettext"
+$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC "$HERE/tests.c" "$SRC"/*.c $LIBS -o "$OUT/tests"
+$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC $INTL_CFLAGS "$HERE/compare_gettext.c" "$SRC"/*.c $INTL_LIBS $LIBS \
+    -o "$OUT/compare_gettext"
 
 # The dynamic library exports the public functions and nothing else
 
-$CC $FLAGS -std=c99 -pedantic -fPIC -shared -DTINYTEXT_BUILD "$SRC"/*.c -o "$OUT/libtinytext.so"
+$CC $FLAGS -std=c99 -pedantic -fPIC -shared -DTINYTEXT_BUILD "$SRC"/*.c $LIBS -o "$OUT/libtinytext.so"
 if [ "$(uname)" = Darwin ]; then
     nm -gU "$OUT/libtinytext.so"
 else
@@ -86,7 +90,7 @@ table() {
 }
 
 table --name small_table -o "$OUT/small_table.c" "$OUT"/small/*.po
-$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC -DTEST_TABLE "$HERE/tests.c" "$OUT/small_table.c" "$SRC"/*.c -o "$OUT/tests_table"
+$CC $FLAGS $SANITIZE -DTINYTEXT_STATIC -DTEST_TABLE "$HERE/tests.c" "$OUT/small_table.c" "$SRC"/*.c $LIBS -o "$OUT/tests_table"
 "$OUT/tests_table" "$OUT/small"
 
 if table --msgfmt no-such-program --name empty_table -o "$OUT/empty_table.c" "$OUT/small/de.po" 2> /dev/null; then
@@ -136,7 +140,7 @@ done
 table --name texts_table -o "$OUT/texts_table.c" "$ROOT"/po/*.po
 table --name plurals_table -o "$OUT/plurals_table.c" "$OUT"/plurals/*.po
 $CC $FLAGS $SANITIZE -DTINYTEXT_STATIC -DTEST_TABLE $INTL_CFLAGS "$HERE/compare_gettext.c" "$OUT/texts_table.c" \
-    "$OUT/plurals_table.c" "$SRC"/*.c $INTL_LIBS -o "$OUT/compare_gettext_table"
+    "$OUT/plurals_table.c" "$SRC"/*.c $INTL_LIBS $LIBS -o "$OUT/compare_gettext_table"
 
 for po in "$ROOT"/po/*.po; do
     language=$(basename "$po" .po)

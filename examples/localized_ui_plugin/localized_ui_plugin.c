@@ -24,38 +24,14 @@
 // An example of a plugin with translated texts: a setting, a menu item and a message. See README.md.
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <deadbeef/deadbeef.h>
 #include "tinytext.h"
-
-#ifdef __APPLE__
-#    include <CoreFoundation/CoreFoundation.h>
-#endif
 
 static DB_functions_t *deadbeef;
 static DB_misc_t plugin;
 
 // Made from po/*.po during the build
 extern const tinytext_table_t plugin_translations[];
-
-static void
-load_translations (void) {
-    // Empty: the language of the environment. The player puts the language of its preferences there, as LANGUAGE.
-    char languages[500] = "";
-#ifdef __APPLE__
-    // Apps on macOS don't get the language of the system in the environment
-    if (!getenv ("LANGUAGE")) {
-        CFArrayRef list = CFLocaleCopyPreferredLanguages ();
-        CFStringRef joined = CFStringCreateByCombiningStrings (NULL, list, CFSTR (":"));
-        if (!CFStringGetCString (joined, languages, sizeof (languages), kCFStringEncodingUTF8)) {
-            languages[0] = 0;
-        }
-        CFRelease (joined);
-        CFRelease (list);
-    }
-#endif
-    tinytext_init_table (plugin_translations, languages);
-}
 
 static int
 say_hello (DB_plugin_action_t *action, ddb_action_context_t ctx) {
@@ -99,7 +75,8 @@ static DB_misc_t plugin = {
 DB_plugin_t *
 localized_ui_plugin_load (DB_functions_t *api) {
     deadbeef = api;
-    load_translations ();
+    // NULL: the language which was chosen in the preferences of the player, otherwise the language of the system
+    tinytext_init_table (plugin_translations, NULL);
     snprintf (config_dialog, sizeof (config_dialog),
         "property \"%s\" spinbtn[1,10,1] localized_ui_plugin.count 1;\n",
         // TRANSLATORS: don't use the character " here

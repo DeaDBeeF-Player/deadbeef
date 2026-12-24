@@ -37,6 +37,7 @@ if host_machine.system() == 'darwin'
     extension = 'dylib'
     plugin_dir = '~/Library/Application Support/Deadbeef/Plugins'
     platform_flags = ['-arch', 'arm64', '-arch', 'x86_64', '-mmacosx-version-min=12.0']
+    # tinytext needs it, to ask the system for the languages of the user
     dependencies += dependency('CoreFoundation')
 elif host_machine.system() == 'windows'
     extension = 'dll'

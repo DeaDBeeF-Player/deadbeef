@@ -68,13 +68,12 @@ localized_ui_plugin_load (DB_functions_t *api) {
 }
 ```
 
-`NULL` means "take the language from the environment". When the user chooses a language in the preferences of the player,
-the player puts it into the variable `LANGUAGE`, so your plugin follows that choice. Otherwise it is the language of the
-system.
+`NULL` means "take the language of the user", and works on all systems. When the user chooses a language in the
+preferences of the player, the player puts it into the variable `LANGUAGE`, so your plugin follows that choice. Otherwise
+it is the language of the system.
 
-**On macOS this is not enough:** apps don't get the language of the system in the environment. Ask the system for it when
-`LANGUAGE` is not set, and pass the list in place of `NULL`. See `load_translations` in
-[localized_ui_plugin.c](../examples/localized_ui_plugin/localized_ui_plugin.c), which works on all systems.
+On macOS there is one difference if the player is started from a terminal: your plugin then uses the language of the
+terminal (the variable `LANG`), and the player the one of the system.
 
 ## 3. Texts which the player shows for you
 
@@ -177,7 +176,8 @@ gcc -std=c99 -shared -fPIC -O2 -DTINYTEXT_STATIC -Itinytext/src -o myplugin.so \
 
 - **`-DTINYTEXT_STATIC` is important**, and all the files need it. It hides the functions of tinytext inside your plugin.
   The player and other plugins have copies of tinytext too, with other translations.
-- **macOS:** name the output `myplugin.dylib`, and add `-framework CoreFoundation`.
+- **macOS:** name the output `myplugin.dylib`, and add `-framework CoreFoundation`: tinytext uses it to ask
+  the system for the languages of the user.
 - **Windows:** name the output `myplugin.dll`, and leave out `-fPIC`. Use the UCRT64 environment of MSYS2, as the player
   does. A plugin which is built with another C runtime may not see the language which was chosen in the player.
 
@@ -240,8 +240,7 @@ myplugin_start (void) {
 }
 ```
 
-`plug_get_path_for_plugin_ptr` needs API 1.14 or newer. On macOS, pass the list of languages in place of `NULL`, as in
-step 2.
+`plug_get_path_for_plugin_ptr` needs API 1.14 or newer.
 
 ## Moving from gettext
 
