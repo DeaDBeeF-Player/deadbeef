@@ -42,6 +42,10 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 - Backlog items run in **batches of up to 5 parallel workers**, on disjoint areas where possible.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite.
+- **No stress tests without permission.** They are off by default, for workers and the main agent: no repeated runs of the
+  same test or application run to raise the odds of a failure, no long loops of actions, no load or endurance runs. One run
+  without the fix and one with it are enough evidence. If a problem seems to need a stress test, say why and how long it
+  would take, and run it only after the maintainer has agreed; a permission is for that one case.
 - After a batch: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine, GTK3 and GTK4
   suites: `--kind full` of the test queue, which runs the GTK suites in parallel), and post the table. If a regression or a
   problem shows up, **bisect and fix it as one task**, then resume.
