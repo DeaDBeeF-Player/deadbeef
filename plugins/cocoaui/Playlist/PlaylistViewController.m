@@ -101,8 +101,9 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) ddb_artwork_plugin_t *artwork_plugin;
 @property (nonatomic) int64_t sourceId;
 
-// Set while the saved scroll position is being restored, to avoid overwriting it with intermediate values
-@property (nonatomic) BOOL isRestoringScrollPosition;
+// The playlist which the view was set up for: the current one may be another until the news of a switch arrives.
+// Only for comparing, not referenced.
+@property (nonatomic, assign) ddb_playlist_t *shownPlaylist;
 
 @end
 
@@ -1250,6 +1251,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
             }
             to_idx = deadbeef->pl_get_idx_of_iter (to, [self playlistIter]);
             if (to_idx != -1) {
+                [self setupPlaylistIfSwitched:listview];
                 if (cursor_follows_playback) {
                     [listview.contentView setCursor:to_idx noscroll:YES];
                 }
@@ -1284,20 +1286,35 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
                 deadbeef->pl_item_unref (it);
             }
         }
+        BOOL isSamePlaylist = plt == self.shownPlaylist;
+        self.shownPlaylist = plt;
         deadbeef->plt_unref (plt);
 
-        // reloading resizes the content, which reports intermediate scroll positions
-        self.isRestoringScrollPosition = YES;
-        [listview.contentView reloadData];
+        if ([self playlistIter] != PL_MAIN) {
+            // the saved scroll position is the one of the whole playlist, not of the search results
+            [listview.contentView reloadData];
+        }
+        else if (isSamePlaylist && listview.contentView.isRestoringVerticalPosition) {
+            // told once more: a row to show may be waiting for the layout too
+            [listview.contentView reloadData];
+        }
+        else {
+            [listview.contentView reloadDataWithVerticalPosition:scroll];
+        }
         deadbeef->pl_unlock ();
+    }
+}
 
-        // there's a delay in scrollview layout
-        weakify(self);
-        dispatch_after((dispatch_time_t)(0.01 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            strongify(self);
-            [listview.contentView scrollVerticalPosition:scroll];
-            self.isRestoringScrollPosition = NO;
-        });
+// A row of the current playlist is to be shown, but the news that the playlist was switched may still be on its way:
+// it would restore the saved scroll position afterwards
+- (void)setupPlaylistIfSwitched:(PlaylistView *)listview {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (plt) {
+        BOOL isSwitched = plt != self.shownPlaylist;
+        deadbeef->plt_unref (plt);
+        if (isSwitched) {
+            [self setupPlaylist:listview];
+        }
     }
 }
 
@@ -1455,11 +1472,9 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 
                     int idx = deadbeef->plt_get_item_idx (plt, it, [self playlistIter]);
                     if (idx != -1) {
-                        // there's a delay in scrollview layout
-                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.01 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-                            [listview.contentView setCursor:idx noscroll:YES];
-                            [listview.contentView scrollToRowWithIndex:idx];
-                        });
+                        [self setupPlaylistIfSwitched:listview];
+                        [listview.contentView setCursor:idx noscroll:YES];
+                        [listview.contentView scrollToRowWithIndex:idx];
                     }
                     deadbeef->plt_unref (plt);
                     deadbeef->plt_unref (prev_plt);
@@ -1599,12 +1614,14 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 }
 
 - (void)scrollChanged:(CGFloat)pos {
-    if (self.isRestoringScrollPosition) {
+    if ([self playlistIter] != PL_MAIN) {
         return;
     }
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();
     if (plt) {
-        deadbeef->plt_set_scroll (plt, (int)pos);
+        if (plt == self.shownPlaylist) {
+            deadbeef->plt_set_scroll (plt, (int)pos);
+        }
         deadbeef->plt_unref (plt);
     }
 }

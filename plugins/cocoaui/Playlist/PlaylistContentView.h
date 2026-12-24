@@ -34,6 +34,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)reloadData;
 
+/// Reload, and scroll to the position as soon as the layout has given the view the height of its new content.
+/// Until then no scroll position is reported to the delegate, and scrollToRowWithIndex: waits.
+- (void)reloadDataWithVerticalPosition:(CGFloat)verticalPosition;
+@property (nonatomic,readonly) BOOL isRestoringVerticalPosition;
+/// The layout gave the view, or the part of it which shows, another size
+- (void)layoutChanged;
+
 - (void)scrollChanged:(NSRect)visibleRect;
 - (void)updatePinnedGroup;
 

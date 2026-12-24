@@ -94,8 +94,16 @@ static int headerheight = 23;
         synchronizedContentView.postsBoundsChangedNotifications = YES;
         [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(scrollChanged:) name:NSViewBoundsDidChangeNotification object:synchronizedContentView];
 
+        for (NSView *view in @[lcv, sv]) {
+            view.postsFrameChangedNotifications = YES;
+            [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(layoutChanged:) name:NSViewFrameDidChangeNotification object:view];
+        }
     }
     return self;
+}
+
+- (void)layoutChanged:(NSNotification *)notification {
+    [self.contentView layoutChanged];
 }
 
 - (void)scrollChanged:(id)notification {
