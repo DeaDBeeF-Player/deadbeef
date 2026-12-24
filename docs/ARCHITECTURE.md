@@ -38,6 +38,8 @@ The gettext tools are needed only at build time: `xgettext` and `msgmerge` maint
   `external/ApeKitten/po`. They are compiled into its library, with a hidden copy of tinytext built from
   `external/tinytext`; CocoaUI tells it the language which the core has loaded (`main.m`).
 - `setlocale` and the variable `LANGUAGE` are still set, for the texts of GTK itself.
+- 3rd-party plugins compile in their own copy of tinytext and their own translations, see
+  [LOCALIZING_3RD_PARTY_PLUGINS.md](LOCALIZING_3RD_PARTY_PLUGINS.md) and `examples/localized_ui_plugin`.
 - With `-Dnls=false` (`ENABLE_NLS` undefined) the macros give the English text, and tinytext is neither built nor needed.
 - The Xcode phase "Build Translations" (`scripts/xcode_localization.sh`) makes the `.mo` files in the application and
   declares their languages in its `Info.plist`. Without `msgfmt` (`brew install gettext`) it only warns, and the

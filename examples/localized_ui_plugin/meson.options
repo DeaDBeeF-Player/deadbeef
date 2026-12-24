@@ -1,0 +1,4 @@
+# Change the first two when you copy the example out of the source tree of DeaDBeeF
+option('deadbeef_include', type: 'string', value: '../../include', description: 'Folder with deadbeef/deadbeef.h')
+option('tinytext', type: 'string', value: '../../external/tinytext', description: 'Folder with the sources of tinytext')
+option('plugin_dir', type: 'string', value: '', description: 'Where to install (default: the plugin folder of the user)')

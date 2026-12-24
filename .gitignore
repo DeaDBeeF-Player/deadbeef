@@ -48,6 +48,7 @@ osx/build
 .vscode/c_cpp_properties.json
 *.make
 Makefile
+!/examples/*/Makefile
 *.a
 docker-artifacts
 compile_commands.json
