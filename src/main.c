@@ -1058,34 +1058,34 @@ player_mainloop (void) {
 }
 
 #ifdef __GLIBC__
-void
+// Prints the backtrace, and passes the signal on to the system, so that the process ends with the status of a crash.
+// The crash may have happened inside of malloc or stdio: don't use anything here that allocates memory or takes their
+// locks. The default action is already restored at this point (SA_RESETHAND), so a crash in here ends the process too.
+static void
 sigsegv_handler (int sig) {
-    trace_err ("Segmentation Fault\n");
-    int j, nptrs;
-#    define SIZE 100
+    static const char message[] = "Segmentation Fault\n";
     void *buffer[100];
-    char **strings;
 
-    nptrs = backtrace (buffer, SIZE);
-    printf ("backtrace() returned %d addresses\n", nptrs);
+    ssize_t res = write (STDERR_FILENO, message, sizeof (message) - 1);
+    (void)res;
 
-    /* The call
-     * backtrace_symbols_fd(buffer,
-     * nptrs,
-     * STDOUT_FILENO)
-     would produce similar output to the following: */
+    int count = backtrace (buffer, sizeof (buffer) / sizeof (buffer[0]));
+    backtrace_symbols_fd (buffer, count, STDOUT_FILENO);
 
-    strings = backtrace_symbols (buffer, nptrs);
-    if (strings == NULL) {
-        perror ("backtrace_symbols");
-        exit (EXIT_FAILURE);
-    }
+    raise (sig);
+}
 
-    for (j = 0; j < nptrs; j++)
-        printf ("%s\n", strings[j]);
+static void
+install_sigsegv_handler (void) {
+    // The first call loads a library, which allocates memory: do it now, and not in the handler
+    void *buffer[1];
+    backtrace (buffer, 1);
 
-    free (strings);
-    exit (0);
+    struct sigaction action = { 0 };
+    action.sa_handler = sigsegv_handler;
+    action.sa_flags = SA_RESETHAND | SA_NODEFER;
+    sigemptyset (&action.sa_mask);
+    sigaction (SIGSEGV, &action, NULL);
 }
 #endif
 
@@ -1376,7 +1376,7 @@ main (int argc, char *argv[]) {
     }
 
 #ifdef __GLIBC__
-    signal (SIGSEGV, sigsegv_handler);
+    install_sigsegv_handler ();
 #endif
     setlocale (LC_ALL, "");
     setlocale (LC_NUMERIC, "C");
