@@ -28,6 +28,9 @@ struct scriptableItem_s {
     char *configDialog;
 
     scriptableOverrides_t *overrides;
+
+    /// See scriptableItemSavedName
+    char *savedName;
 };
 
 static scriptableKeyValue_t *
@@ -121,6 +124,7 @@ scriptableItemFree (scriptableItem_t *item) {
 
     free (item->type);
     free (item->configDialog);
+    free (item->savedName);
 
     free (item);
 }
@@ -206,8 +210,21 @@ scriptableItemClone (scriptableItem_t *item) {
     cloned->type = item->type ? strdup(item->type) : NULL;
     cloned->flags = item->flags;
     cloned->configDialog = item->configDialog ? strdup(item->configDialog) : NULL;
+    // savedName is left out: the file belongs to the original
 
     return cloned;
+}
+
+const char *
+scriptableItemSavedName (scriptableItem_t *item) {
+    return item->savedName;
+}
+
+void
+scriptableItemSetSavedName (scriptableItem_t *item, const char *savedName) {
+    char *copy = savedName ? strdup (savedName) : NULL;
+    free (item->savedName);
+    item->savedName = copy;
 }
 
 scriptableItem_t *

@@ -381,8 +381,11 @@ scriptableDspPresetSave(scriptableItem_t *item) {
         return -1;
     }
 
-
-    return scriptableDspPresetSaveAtPath(item, path);
+    int res = scriptableDspPresetSaveAtPath(item, path);
+    if (!res) {
+        scriptableItemSetSavedName(item, presetName);
+    }
+    return res;
 }
 
 static int
@@ -427,7 +430,8 @@ scriptableDspCreatePresetWithType (scriptableItem_t *root, const char *type) {
 
 static int
 scriptableDspPresetDelete(scriptableItem_t *subItem) {
-    const char *name = scriptableItemPropertyValueForKey(subItem, "name");
+    // Not the "name" property: a preset with this name can have a file which belongs to another item
+    const char *name = scriptableItemSavedName(subItem);
     if (!name) {
         return -1;
     }
@@ -442,7 +446,11 @@ scriptableDspPresetDelete(scriptableItem_t *subItem) {
         return -1;
     }
 
-    return unlink (path);
+    int res = unlink (path);
+    if (!res) {
+        scriptableItemSetSavedName(subItem, NULL);
+    }
+    return res;
 }
 
 static int
@@ -518,6 +526,10 @@ scriptableDspLoadPresets (scriptableItem_t *scriptableRoot) {
                 scriptableItemFree (preset);
             }
             else {
+                const char *presetName = scriptableItemPropertyValueForKey(preset, "name");
+                if (presetName && !strcasecmp (presetName, name)) {
+                    scriptableItemSetSavedName(preset, name);
+                }
                 scriptableItemAddSubItem(root, preset);
             }
             scriptableItemFlagsRemove(preset, SCRIPTABLE_FLAG_IS_LOADING);

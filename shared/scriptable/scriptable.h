@@ -145,8 +145,18 @@ scriptableItemCreateItemOfType (scriptableItem_t *item, const char *type);
 void
 scriptableItemAddSubItem (scriptableItem_t *item, scriptableItem_t *subItem);
 
+/// The clone has no saved name (see @c scriptableItemSavedName), even if the original has one.
 scriptableItem_t *
 scriptableItemClone (scriptableItem_t *item);
+
+/// The name (without the extension) of the file which belongs to the item, or NULL if the item was never saved.
+/// This is for the items which are saved to a file of their own; it's set by the code which loads and saves them.
+/// Only this file may be deleted when the item is renamed or removed.
+const char *
+scriptableItemSavedName (scriptableItem_t *item);
+
+void
+scriptableItemSetSavedName (scriptableItem_t *item, const char *savedName);
 
 scriptableItem_t *
 scriptableItemParent (scriptableItem_t *item);

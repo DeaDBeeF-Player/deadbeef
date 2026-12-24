@@ -258,8 +258,11 @@ scriptableEncoderPresetSave(scriptableItem_t *item) {
         return -1;
     }
 
-
-    return scriptableEncoderPresetSaveAtPath(item, path);
+    int res = scriptableEncoderPresetSaveAtPath(item, path);
+    if (!res) {
+        scriptableItemSetSavedName(item, presetName);
+    }
+    return res;
 }
 
 static int
@@ -291,7 +294,8 @@ scriptableEncoderRoot (scriptableItem_t *scriptableRoot) {
 
 static int
 scriptableEncoderDelete (scriptableItem_t *item) {
-    const char *name = scriptableItemPropertyValueForKey(item, "name");
+    // Not the "name" property: a preset with this name can have a file which belongs to another item
+    const char *name = scriptableItemSavedName(item);
     if (!name) {
         return -1;
     }
@@ -306,7 +310,11 @@ scriptableEncoderDelete (scriptableItem_t *item) {
         return -1;
     }
 
-    return unlink (path);
+    int res = unlink (path);
+    if (!res) {
+        scriptableItemSetSavedName(item, NULL);
+    }
+    return res;
 }
 
 static int
@@ -351,6 +359,16 @@ scriptableEncoderLoadPresets (scriptableItem_t *scriptableRoot) {
                 else {
                     if (di == 0) {
                         scriptableItemFlagsAdd(preset, SCRIPTABLE_FLAG_IS_READONLY);
+                    }
+                    else {
+                        // the title in the file can differ from the file name
+                        char name[PATH_MAX];
+                        snprintf (name, sizeof (name), "%s", namelist[i]->d_name);
+                        *strrchr (name, '.') = 0; // scandir_preset_filter lets only names with an extension through
+                        const char *title = scriptableItemPropertyValueForKey(preset, "name");
+                        if (title && !strcasecmp (title, name)) {
+                            scriptableItemSetSavedName(preset, name);
+                        }
                     }
                     scriptableItemAddSubItem(root, preset);
                 }

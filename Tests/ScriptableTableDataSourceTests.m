@@ -23,7 +23,9 @@
 
 #import <XCTest/XCTest.h>
 #import "ScriptableTableDataSource.h"
+#include <deadbeef/common.h>
 #include "scriptable/scriptable.h"
+#include "scriptable/scriptable_dsp.h"
 
 /// Tests that the delegate is told about each change exactly once, when the list already has it.
 @interface ScriptableTableDataSourceTests : XCTestCase <ScriptableItemDelegate>
@@ -87,6 +89,34 @@
 - (void)test_duplicateItem_notifiesOnceAfterInsertion {
     [self.dataSource duplicateItem:[self.dataSource itemAtIndex:0] atIndex:1];
     XCTAssertEqualObjects(self.notifications, @[[self change:ScriptableItemChangeCreate names:@"a a (Copy) b"]]);
+}
+
+- (void)test_duplicateItem_dspPresets_savesCopyAndKeepsOriginal {
+    // the presets are in a temporary folder of the test
+    NSFileManager *fileManager = NSFileManager.defaultManager;
+    NSString *folder = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    NSString *dspFolder = [folder stringByAppendingPathComponent:@"presets/dsp"];
+    XCTAssertTrue([fileManager createDirectoryAtPath:dspFolder withIntermediateDirectories:YES attributes:nil error:NULL]);
+    XCTAssertTrue([fileManager createFileAtPath:[dspFolder stringByAppendingPathComponent:@"Test.txt"] contents:NSData.data attributes:nil]);
+    NSString *savedConfDir = @(dbconfdir);
+    strlcpy(dbconfdir, folder.UTF8String, sizeof (dbconfdir));
+
+    scriptableDspInit(deadbeef);
+    scriptableItem_t *root = scriptableItemAlloc();
+    scriptableDspLoadPresets(root);
+    ScriptableTableDataSource *presets = [ScriptableTableDataSource dataSourceWithScriptable:scriptableDspRoot(root)];
+    XCTAssertEqual([presets numberOfRowsInTableView:[NSTableView new]], 2);
+
+    [presets duplicateItem:[presets itemAtIndex:1] atIndex:2];
+    [presets duplicateItem:[presets itemAtIndex:0] atIndex:1]; // the built-in, read-only one
+
+    NSArray *files = [[fileManager contentsOfDirectoryAtPath:dspFolder error:NULL] sortedArrayUsingSelector:@selector(compare:)];
+    NSArray *expectedFiles = @[@"Pass-through (Copy).txt", @"Test (Copy).txt", @"Test.txt"];
+    XCTAssertEqualObjects(files, expectedFiles);
+
+    scriptableItemFree(root);
+    strlcpy(dbconfdir, savedConfDir.UTF8String, sizeof (dbconfdir));
+    [fileManager removeItemAtPath:folder error:NULL];
 }
 
 @end
