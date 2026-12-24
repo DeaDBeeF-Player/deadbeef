@@ -4040,7 +4040,7 @@ msgstr "Ohita"
 
 #: plugins/gtkui/deadbeef.glade:4510 plugins/gtkui/interface.c:2408
 msgid "Bars"
-msgstr "Tahtia"
+msgstr "Palkit"
 
 #: plugins/gtkui/deadbeef.glade:4538 plugins/gtkui/interface.c:2415
 msgid "Background (EQ)"

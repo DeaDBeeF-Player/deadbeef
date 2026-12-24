@@ -49,7 +49,7 @@ The Swedish translation of the terms in [en.md](en.md). The sections and the ter
 | preamp | förförstärkare | |
 | band | band | |
 | gain | förstärkning | not "vinst" |
-| spectrum | spektrum | |
+| spectrum | spektrum | the "Bar" of the analyzer is "stapel", not "takt" |
 | oscilloscope | oscilloskop | |
 | visualization | visualisering | |
 

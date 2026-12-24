@@ -44,7 +44,7 @@ The Norwegian Bokmål translation of the terms in [en.md](en.md). The sections a
 | preamp | forforsterkning | |
 | band | bånd | an EQ band; the metadata field (a music group) is "Band" |
 | gain | forsterkning | |
-| spectrum | spektrum | "Spectrum Analyzer" - "Spektrumanalysator" |
+| spectrum | spektrum | "Spectrum Analyzer" - "Spektrumanalysator"; its "Bar" is "stolpe", not "takt" |
 | oscilloscope | oscilloskop | |
 | visualization | visualisering | |
 

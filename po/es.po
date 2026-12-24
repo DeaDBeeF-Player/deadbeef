@@ -3369,47 +3369,47 @@ msgstr "Bandas de 1/24 de octava"
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:237
 #: plugins/gtkui/widgets/w_spectrum.c:637
 msgid "1/2 Bar"
-msgstr "1/2 compás"
+msgstr "1/2 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:238
 #: plugins/gtkui/widgets/w_spectrum.c:640
 msgid "1/3 Bar"
-msgstr "1/3 compás"
+msgstr "1/3 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:239
 #: plugins/gtkui/widgets/w_spectrum.c:643
 msgid "1/4 Bar"
-msgstr "1/4 compás"
+msgstr "1/4 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:240
 #: plugins/gtkui/widgets/w_spectrum.c:646
 msgid "1/5 Bar"
-msgstr "1/5 compás"
+msgstr "1/5 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:241
 #: plugins/gtkui/widgets/w_spectrum.c:649
 msgid "1/6 Bar"
-msgstr "1/6 compás"
+msgstr "1/6 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:242
 #: plugins/gtkui/widgets/w_spectrum.c:652
 msgid "1/7 Bar"
-msgstr "1/7 compás"
+msgstr "1/7 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:243
 #: plugins/gtkui/widgets/w_spectrum.c:655
 msgid "1/8 Bar"
-msgstr "1/8 compás"
+msgstr "1/8 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:244
 #: plugins/gtkui/widgets/w_spectrum.c:658
 msgid "1/9 Bar"
-msgstr "1/9 compás"
+msgstr "1/9 barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:245
 #: plugins/gtkui/widgets/w_spectrum.c:661
 msgid "1/10 Bar"
-msgstr "1/10 compás"
+msgstr "1/10 barra"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Models/VectorscopeSettings.m:33
 #: plugins/gtkui/widgets/w_vectorscope.c:143

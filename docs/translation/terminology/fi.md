@@ -44,7 +44,7 @@ The Finnish translation of the terms in [en.md](en.md). The sections and the ter
 | preamp | esivahvistin | |
 | band | kaista | an EQ band; the metadata field (a music group) is "Yhtye" |
 | gain | vahvistus | |
-| spectrum | spektri | "Spectrum Analyzer" - "Spektrianalysaattori" |
+| spectrum | spektri | "Spectrum Analyzer" - "Spektrianalysaattori"; its "Bar" is "palkki", not "tahti" |
 | oscilloscope | oskilloskooppi | |
 | visualization | visualisointi | |
 

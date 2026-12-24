@@ -3311,47 +3311,47 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:237
 #: plugins/gtkui/widgets/w_spectrum.c:637
 msgid "1/2 Bar"
-msgstr "1/2 de mesura"
+msgstr "1/2 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:238
 #: plugins/gtkui/widgets/w_spectrum.c:640
 msgid "1/3 Bar"
-msgstr "1/3 de mesura"
+msgstr "1/3 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:239
 #: plugins/gtkui/widgets/w_spectrum.c:643
 msgid "1/4 Bar"
-msgstr "1/4 de mesura"
+msgstr "1/4 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:240
 #: plugins/gtkui/widgets/w_spectrum.c:646
 msgid "1/5 Bar"
-msgstr "1/5 de mesura"
+msgstr "1/5 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:241
 #: plugins/gtkui/widgets/w_spectrum.c:649
 msgid "1/6 Bar"
-msgstr "1/6 de mesura"
+msgstr "1/6 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:242
 #: plugins/gtkui/widgets/w_spectrum.c:652
 msgid "1/7 Bar"
-msgstr "1/7 de mesura"
+msgstr "1/7 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:243
 #: plugins/gtkui/widgets/w_spectrum.c:655
 msgid "1/8 Bar"
-msgstr "1/8 de mesura"
+msgstr "1/8 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:244
 #: plugins/gtkui/widgets/w_spectrum.c:658
 msgid "1/9 Bar"
-msgstr "1/9 de mesura"
+msgstr "1/9 de barra"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:245
 #: plugins/gtkui/widgets/w_spectrum.c:661
 msgid "1/10 Bar"
-msgstr "1/10 de mesura"
+msgstr "1/10 de barra"
 
 #: plugins/cocoaui/Visualization/Vectorscope/Models/VectorscopeSettings.m:33
 #: plugins/gtkui/widgets/w_vectorscope.c:143

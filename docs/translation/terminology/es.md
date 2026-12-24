@@ -51,7 +51,7 @@ The variant is neutral international Spanish, close to the GNOME / KDE Spanish g
 | preamp | preamplificador | |
 | band | banda | an EQ band; "Zero Bands" - "Restablecer bandas" |
 | gain | ganancia | |
-| spectrum | espectro | |
+| spectrum | espectro | the "Bar" of the analyzer is "barra", not "compás" |
 | oscilloscope | osciloscopio | |
 | visualization | visualización | |
 
