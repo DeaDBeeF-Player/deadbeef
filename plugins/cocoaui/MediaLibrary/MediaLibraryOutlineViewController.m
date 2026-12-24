@@ -196,6 +196,11 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
         _modelListenerId = 0;
     }
 
+    if (self.artworkPlugin != NULL) {
+        self.artworkPlugin->remove_listener (_artwork_listener, (__bridge void *)self);
+        self.artworkPlugin = NULL;
+    }
+
     if (self.medialibPlugin == NULL) {
         return;
     }
@@ -204,7 +209,6 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
         self.medialibListenerId = -1;
     }
     self.medialibPlugin = NULL;
-    self.artworkPlugin = NULL;
 }
 
 - (void)applicationWillQuit:(NSNotification *)notification {
@@ -213,9 +217,6 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
 }
 
 - (void)dealloc {
-    if (self.artworkPlugin != NULL) {
-        self.artworkPlugin->remove_listener(_artwork_listener, (__bridge void *)self);
-    }
     [self.mediaLibraryManager removeObserver:self forKeyPath:@"preset" context:kPresetCtx];
     [self disconnect];
     [NSNotificationCenter.defaultCenter removeObserver:self];
