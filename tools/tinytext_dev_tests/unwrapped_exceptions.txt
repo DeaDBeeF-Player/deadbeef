@@ -1,0 +1,38 @@
+# Strings in plugins/cocoaui which look like texts, but are not to be translated (see unwrapped.py)
+# <file name>: <string>
+
+# Title formatting scripts
+NowPlayable.m: $if2(%artist%,Unknown Artist)
+NowPlayable.m: $if2(%album%,Unknown Album)
+PlaylistViewController.m: %album artist% - ['['$year(%date%)']' ]%album%
+PlaylistViewController.m: $if(%album artist%,%album artist%,Unknown Artist)[ - %album%]
+PlaylistViewController.m: $if(%artist%,%artist%,Unknown Artist)
+PlaylistViewController.m: %title%[ // %track artist%]
+PlaylistViewController.m: $if(%album artist%,%album artist%,Unknown Artist)
+PlaylistViewController.m: %track number%
+SearchViewController.m: $if(%album artist%,%album artist%,Unknown Artist)[ - %album%]
+SearchViewController.m: %track number%
+TrackPropertiesListViewController.m: %title%[ // %track artist%]
+
+# Names in the configuration, identifiers, and texts which are compared with the English ones
+AppDelegate.m: New Playlist
+AppDelegate.m: Apple Music (live)
+AppDelegate.m: Copyright © 2009-%@ Oleksiy Yakovenko and other contributors. All rights reserved.
+ShellExecWindowController.m: Title
+DesignModeState.m: Placeholder
+WidgetMenuBuilder.m: Placeholder
+PlaceholderWidget.m: Placeholder
+LyricsViewController.m: unsynced lyrics
+MediaLibraryOutlineViewController.m: MediaLib Action Playlist
+main.m: System Default
+NSMenu+ActionItems.m: Duplicate
+
+# Translated where the settings of a plugin are shown
+EqualizerWindowController.m: property \"\" hbox[19] hmg fill expand border=0 spacing=8 height=200 width=600 noclip itemwidth=30;\n
+main.m: property \"Use Metal for visualizations\" checkbox cocoaui.use_metal 1;\n
+
+# Never shown
+MainWindowController.m: Label
+ReplayGainScannerController.m: Placeholder
+AlbumArtWidgetViewController.m: Album Art Display Mode
+SpectrogramVisualizationViewController.m: grid line count mismatch

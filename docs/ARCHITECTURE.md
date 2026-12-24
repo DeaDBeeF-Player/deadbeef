@@ -36,7 +36,12 @@ The gettext tools are needed only at build time: `xgettext` and `msgmerge` maint
   `po/LANGNAMES`.
 - `setlocale` and the variable `LANGUAGE` are still set, for the texts of GTK itself.
 - With `-Dnls=false` (`ENABLE_NLS` undefined) the macros give the English text, and tinytext is neither built nor needed.
-- The tests of tinytext are in `tools/tinytext_dev_tests` (`run.sh`), not in the unit tests.
+- The Xcode phase "Build Translations" (`scripts/xcode_localization.sh`) makes the `.mo` files in the application and
+  declares their languages in its `Info.plist`. Without `msgfmt` (`brew install gettext`) it only warns, and the
+  application is English; with the build setting `REQUIRE_LOCALIZATION=YES`, which CI uses, it fails.
+- The tests of tinytext are in `tools/tinytext_dev_tests` (`run.sh`), not in the unit tests. `unwrapped.py` there finds
+  texts in CocoaUI which are not translated, and `pseudo.py` makes a pseudo language to see them, and texts which are
+  too long for their place, in the running player.
 
 ## Build systems
 

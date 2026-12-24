@@ -122,3 +122,7 @@ for po in "$ROOT"/po/*.po; do
     compared=$((compared + 1))
 done
 echo "compared with gettext: $compared languages, no difference"
+
+# Texts of CocoaUI outside of the macros
+
+python3 "$HERE/unwrapped.py"
