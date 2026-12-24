@@ -138,8 +138,19 @@ extern DB_functions_t *deadbeef;
 
 - (void)dealloc
 {
+    [self disconnect];
+}
+
+- (void)disconnect {
+    // NOTE: called both when the application terminates and in dealloc, so it must be safe to call more than once.
+    if (_medialibPlugin == NULL) {
+        return;
+    }
     _medialibPlugin->remove_listener (_medialibSource, _listenerId);
     _listenerId = 0;
+    _medialibSource = NULL;
+    _medialib = NULL;
+    _medialibPlugin = NULL;
 }
 
 static void
@@ -151,6 +162,9 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
         case DDB_MEDIASOURCE_EVENT_ENABLED_DID_CHANGE:
             {
                 dispatch_async(dispatch_get_main_queue(), ^{
+                    if (self.medialibPlugin == NULL) {
+                        return; // disconnected in the meantime
+                    }
                     self.enabledButton.state = self.medialibPlugin->is_source_enabled(self.medialibSource) ? NSControlStateValueOn : NSControlStateValueOff;
                 });
             }

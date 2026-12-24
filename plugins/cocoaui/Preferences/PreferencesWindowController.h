@@ -29,4 +29,7 @@
 
 - (void)switchToTab:(NSString *)identifier;
 
+/// To be called when the application terminates, before the media library source is freed.
+- (void)cleanup;
+
 @end

@@ -335,4 +335,8 @@ toolbarIcon(NSString *name, NSSize targetSize) {
     [self.window close];
 }
 
+- (void)cleanup {
+    [self.mediaLibraryPreferencesViewController disconnect];
+}
+
 @end

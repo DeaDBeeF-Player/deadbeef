@@ -14,6 +14,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic,readonly) BOOL isAvailable;
 
+/// Stops using the media library. Must be called before its source is freed.
+- (void)disconnect;
+
 @end
 
 NS_ASSUME_NONNULL_END

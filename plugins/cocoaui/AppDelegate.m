@@ -931,6 +931,8 @@ main_cleanup_and_quit (void);
         [self.mainWindow.window close];
         self.mainWindow = nil;
         [TrackPropertiesManager deinitializeSharedInstance];
+        // The preferences stay alive until the application delegate is released, which is after the media library is freed
+        [_prefWindow cleanup];
         [self.mediaLibraryManager cleanup];
         self.mediaLibraryManager = nil;
 
