@@ -69,7 +69,7 @@ extern DB_functions_t *deadbeef;
     // Two more rows, and there may be one for the GUI plugin
     const CGFloat height = [self availableGuiPluginNames].count > 1 ? 415 : 380;
 #else
-    const CGFloat height = 305;
+    const CGFloat height = 320;
 #endif
     NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, height)];
     root.identifier = @"GUI_Misc";
@@ -144,6 +144,11 @@ extern DB_functions_t *deadbeef;
     [playerView addSubview:coversLabel];
     [playerView addSubview:coversPopup];
 
+    // The labels of the rows below make one column: they end at the same edge, as far to the left as the longest of them
+    // allows, and the fields and popup buttons start next to it.
+    NSLayoutConstraint *narrowLabelColumn = [playingLabel.trailingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor];
+    narrowLabelColumn.priority = NSLayoutPriorityDefaultLow;
+
     [NSLayoutConstraint activateConstraints:@[
         [shiftJis.topAnchor constraintEqualToAnchor:playerView.topAnchor constant:4],
         [shiftJis.leadingAnchor constraintEqualToAnchor:playerView.leadingAnchor constant:20],
@@ -162,13 +167,14 @@ extern DB_functions_t *deadbeef;
         [tpe2.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
 
         [playingField.topAnchor constraintEqualToAnchor:tpe2.bottomAnchor constant:8],
-        [playingLabel.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        narrowLabelColumn,
+        [playingLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
         [playingLabel.firstBaselineAnchor constraintEqualToAnchor:playingField.firstBaselineAnchor],
         [playingField.leadingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor constant:8],
         [playingField.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
 
         [stoppedField.topAnchor constraintEqualToAnchor:playingField.bottomAnchor constant:8],
-        [stoppedLabel.leadingAnchor constraintEqualToAnchor:playingLabel.leadingAnchor],
+        [stoppedLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
         [stoppedLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
         [stoppedLabel.firstBaselineAnchor constraintEqualToAnchor:stoppedField.firstBaselineAnchor],
         [stoppedField.leadingAnchor constraintEqualToAnchor:playingField.leadingAnchor],
@@ -178,20 +184,20 @@ extern DB_functions_t *deadbeef;
         [selTime.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
         [selTime.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
 
-        [coversLabel.topAnchor constraintEqualToAnchor:selTime.bottomAnchor constant:10],
-        [coversLabel.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-        [coversPopup.leadingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor constant:8],
-        [coversPopup.firstBaselineAnchor constraintEqualToAnchor:coversLabel.firstBaselineAnchor],
+        [coversPopup.topAnchor constraintEqualToAnchor:selTime.bottomAnchor constant:8],
+        [coversLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
+        [coversLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
+        [coversLabel.firstBaselineAnchor constraintEqualToAnchor:coversPopup.firstBaselineAnchor],
+        [coversPopup.leadingAnchor constraintEqualToAnchor:playingField.leadingAnchor],
         [coversPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
     ]];
 
-    // The label which the next row is placed under
-    NSTextField *lastLabel = coversLabel;
+    // The popup button which the next row is placed under
+    NSPopUpButton *lastPopup = coversPopup;
 
 #if ENABLE_NLS
     NSTextField *languageLabel = [NSTextField labelWithString:_(@"Language:")];
     languageLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    languageLabel.alignment = NSTextAlignmentRight;
     [languageLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     // The first item is the language of the system, the others are the entries of the languages array
@@ -210,15 +216,14 @@ extern DB_functions_t *deadbeef;
     [playerView addSubview:languagePopup];
 
     [NSLayoutConstraint activateConstraints:@[
-        [languageLabel.topAnchor constraintEqualToAnchor:lastLabel.bottomAnchor constant:10],
-        // Same columns as the "Show album art" row above
-        [languageLabel.leadingAnchor constraintEqualToAnchor:coversLabel.leadingAnchor],
-        [languageLabel.trailingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor],
+        [languagePopup.topAnchor constraintEqualToAnchor:lastPopup.bottomAnchor constant:8],
+        [languageLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
+        [languageLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
+        [languageLabel.firstBaselineAnchor constraintEqualToAnchor:languagePopup.firstBaselineAnchor],
         [languagePopup.leadingAnchor constraintEqualToAnchor:coversPopup.leadingAnchor],
-        [languagePopup.firstBaselineAnchor constraintEqualToAnchor:languageLabel.firstBaselineAnchor],
-        [languagePopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
+        [languagePopup.widthAnchor constraintEqualToAnchor:coversPopup.widthAnchor],
     ]];
-    lastLabel = languageLabel;
+    lastPopup = languagePopup;
 #endif
 
     // The GUI plugin selector only makes sense if there's more than one GUI plugin to choose from.
@@ -226,7 +231,6 @@ extern DB_functions_t *deadbeef;
     if (self.guiPluginNames.count > 1) {
         NSTextField *guiPluginLabel = [NSTextField labelWithString:_(@"GUI plugin:")];
         guiPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
-        guiPluginLabel.alignment = NSTextAlignmentRight;
         [guiPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
         NSPopUpButton *guiPluginPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
@@ -241,15 +245,19 @@ extern DB_functions_t *deadbeef;
         [playerView addSubview:guiPluginPopup];
 
         [NSLayoutConstraint activateConstraints:@[
-            [guiPluginLabel.topAnchor constraintEqualToAnchor:lastLabel.bottomAnchor constant:10],
-            // Same column as the "Show album art" row above: the label is right aligned, the popup lines up.
-            [guiPluginLabel.leadingAnchor constraintEqualToAnchor:coversLabel.leadingAnchor],
-            [guiPluginLabel.trailingAnchor constraintEqualToAnchor:coversLabel.trailingAnchor],
+            [guiPluginPopup.topAnchor constraintEqualToAnchor:lastPopup.bottomAnchor constant:8],
+            [guiPluginLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
+            [guiPluginLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
+            [guiPluginLabel.firstBaselineAnchor constraintEqualToAnchor:guiPluginPopup.firstBaselineAnchor],
             [guiPluginPopup.leadingAnchor constraintEqualToAnchor:coversPopup.leadingAnchor],
-            [guiPluginPopup.firstBaselineAnchor constraintEqualToAnchor:guiPluginLabel.firstBaselineAnchor],
-            [guiPluginPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
+            [guiPluginPopup.widthAnchor constraintEqualToAnchor:coversPopup.widthAnchor],
         ]];
+        lastPopup = guiPluginPopup;
     }
+
+#ifndef _WIN32
+    [lastPopup.bottomAnchor constraintLessThanOrEqualToAnchor:playerView.bottomAnchor constant:-8].active = YES;
+#endif
 
 #ifdef _WIN32
     NSButton *trayIcon = [NSButton checkboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
@@ -265,7 +273,7 @@ extern DB_functions_t *deadbeef;
     [playerView addSubview:closeToTray];
 
     [NSLayoutConstraint activateConstraints:@[
-        [trayIcon.topAnchor constraintEqualToAnchor:(self.guiPluginPopupButton ?: self.languagePopupButton ?: coversPopup).bottomAnchor constant:8],
+        [trayIcon.topAnchor constraintEqualToAnchor:lastPopup.bottomAnchor constant:8],
         [trayIcon.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
         [trayIcon.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
 
