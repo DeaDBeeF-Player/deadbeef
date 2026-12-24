@@ -433,7 +433,7 @@ static int grouptitleheight = 22;
     return grp;
 }
 
-- (void)updatePinnedGroup {
+- (void)updatePinnedGroupTitle {
     NSScrollView *scrollView = self.enclosingScrollView;
     NSRect visibleRect = scrollView.documentVisibleRect;
 
@@ -463,6 +463,27 @@ static int grouptitleheight = 22;
     if (!self.isRestoringVerticalPosition && [self.delegate respondsToSelector:@selector(scrollChanged:)]) {
         [self.delegate scrollChanged:scrollPos];
     }
+}
+
+/// Draws the album art of the group again: that of the pinned group moves with its title, but never leaves the group.
+- (void)redrawAlbumArtOfGroup:(PlaylistGroup *)group {
+    if (group == nil) {
+        return;
+    }
+    int x = 0;
+    for (DdbListviewCol_t col = (self.delegate).firstColumn;
+         col != (self.delegate).invalidColumn;
+         col = [self.delegate nextColumn:col]) {
+        int w = [self.delegate columnWidth:col];
+        if ([self.delegate isAlbumArtColumn:col]) {
+            [self setNeedsDisplayInRect:NSMakeRect (x, group->y, w, group->height)];
+        }
+        x += w;
+    }
+}
+
+- (void)updatePinnedGroup {
+    [self updatePinnedGroupTitle];
 
     if (self.delegate.pinGroups) {
         for (DdbListviewCol_t col = (self.delegate).firstColumn;
@@ -470,7 +491,7 @@ static int grouptitleheight = 22;
              col = [self.delegate nextColumn:col]) {
 
             if ([self.delegate isAlbumArtColumn:col]) {
-                // Trigger full redraw, because album art can move with pinned group title when scrolling
+                // Trigger full redraw, because the pinned album art may be of a group which is not there any more
                 self.needsDisplay = YES;
                 break;
             }
@@ -484,7 +505,15 @@ static int grouptitleheight = 22;
 }
 
 - (void)scrollChanged:(NSRect)visibleRect {
-    [self updatePinnedGroup];
+    PlaylistGroup *previousGroup = self.pinnedGroupTitleView.group;
+    [self updatePinnedGroupTitle];
+
+    // Only the album art moves in the view when it scrolls: the rest of the list is not drawn again
+    PlaylistGroup *group = self.pinnedGroupTitleView.group;
+    [self redrawAlbumArtOfGroup:group];
+    if (previousGroup != group) {
+        [self redrawAlbumArtOfGroup:previousGroup];
+    }
 }
 
 - (BOOL)becomeFirstResponder {
