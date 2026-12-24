@@ -343,12 +343,16 @@ streamer_dsp_init (void) {
     _current_dsp_chain = streamer_dsp_chain_load (fname);
     if (!_current_dsp_chain) {
         // first run, let's add resampler
-        DB_dsp_t *src = (DB_dsp_t *)plug_get_for_id ("SRC");
+        // the parameters of both resamplers have the same indexes
+        DB_dsp_t *src = (DB_dsp_t *)plug_get_for_id ("resampler_libretro");
+        if (!src) {
+            src = (DB_dsp_t *)plug_get_for_id ("SRC");
+        }
         if (src) {
             ddb_dsp_context_t *inst = src->open ();
             inst->enabled = 1;
             src->set_param (inst, 0, "48000"); // samplerate
-            src->set_param (inst, 1, "2"); // quality=SINC_FASTEST
+            src->set_param (inst, 1, "2"); // quality: Normal in libretro, SINC_FASTEST in SRC
             src->set_param (inst, 2, "1"); // auto
             inst->next = _current_dsp_chain;
             _current_dsp_chain = inst;
