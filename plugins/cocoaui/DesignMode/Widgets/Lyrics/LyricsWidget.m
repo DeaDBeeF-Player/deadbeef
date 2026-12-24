@@ -47,33 +47,56 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)update {
+    [self updateOnlyIfTrackChanged:NO];
+}
+
+// Playlist changes are frequent, and showing the lyrics of the same track again would scroll them to the top.
+- (void)updateOnlyIfTrackChanged:(BOOL)onlyIfTrackChanged {
+    ddb_playItem_t *track = NULL;
+
     int cursor = deadbeef->pl_get_cursor(PL_MAIN);
-    if (cursor == -1) {
-        self.viewController.track = NULL;
-    }
-    else {
+    if (cursor != -1) {
         ddb_playlist_t *plt = deadbeef->plt_get_curr();
         if (plt) {
-            ddb_playItem_t *track = deadbeef->plt_get_item_for_idx(plt, cursor, PL_MAIN);
-
-            if (track != NULL) {
-                self.viewController.track = track;
-                deadbeef->pl_item_unref (track);
-            }
-
+            track = deadbeef->plt_get_item_for_idx(plt, cursor, PL_MAIN);
             deadbeef->plt_unref (plt);
         }
+    }
+
+    if (!onlyIfTrackChanged || track != self.viewController.track) {
+        self.viewController.track = track;
+    }
+
+    if (track != NULL) {
+        deadbeef->pl_item_unref (track);
     }
 }
 
 - (void)message:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {
-    if (_id == DB_EV_CURSOR_MOVED) {
-        weakify(self);
-        dispatch_async (dispatch_get_main_queue(), ^{
-            strongify(self);
-            [self update];
-        });
+    BOOL onlyIfTrackChanged = NO;
+
+    switch (_id) {
+    case DB_EV_CURSOR_MOVED:
+        break;
+    case DB_EV_PLAYLISTSWITCHED:
+        onlyIfTrackChanged = YES;
+        break;
+    case DB_EV_PLAYLISTCHANGED:
+        // Adding, removing or moving tracks may put another track (or none) under the cursor, without moving it
+        if (p1 != DDB_PLAYLIST_CHANGE_CONTENT) {
+            return;
+        }
+        onlyIfTrackChanged = YES;
+        break;
+    default:
+        return;
     }
+
+    weakify(self);
+    dispatch_async (dispatch_get_main_queue(), ^{
+        strongify(self);
+        [self updateOnlyIfTrackChanged:onlyIfTrackChanged];
+    });
 }
 
 @end
