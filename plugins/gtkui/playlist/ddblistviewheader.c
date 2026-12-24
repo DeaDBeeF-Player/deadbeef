@@ -262,14 +262,15 @@ draw_header_fg(DdbListviewHeader *header, cairo_t *cr, DdbListviewColumn *c, Gdk
     if (c->sort_order != DdbListviewColumnSortOrderNone) {
         int arrow_sz = 10;
         text_width = max(0, text_width - arrow_sz);
+        // GTK points the arrow down for the ascending order, unless this setting inverts it
+        gboolean inverted = FALSE;
+        g_object_get (gtk_widget_get_settings (GTK_WIDGET(header)), "gtk-alternative-sort-arrows", &inverted, NULL);
+        gboolean arrow_down = (c->sort_order == DdbListviewColumnSortOrderAscending) != inverted;
 #if GTK_CHECK_VERSION(3,0,0)
-        gdouble angle = 0;
-        if (c->sort_order == DdbListviewColumnSortOrderAscending) {
-            angle = G_PI;
-        }
+        gdouble angle = arrow_down ? G_PI : 0;
         gtk_render_arrow(gtk_widget_get_style_context(theme_treeview), cr, angle, xx-arrow_sz-5, h/2-arrow_sz/2, arrow_sz);
 #else
-        int dir = c->sort_order == DdbListviewColumnSortOrderAscending ? GTK_ARROW_DOWN : GTK_ARROW_UP;
+        int dir = arrow_down ? GTK_ARROW_DOWN : GTK_ARROW_UP;
         gtk_paint_arrow(GTK_WIDGET(header)->style, GTK_WIDGET(header)->window, GTK_STATE_NORMAL, GTK_SHADOW_NONE, NULL, GTK_WIDGET(header), NULL, dir, TRUE, xx-arrow_sz-5, h/2-arrow_sz/2, arrow_sz, arrow_sz);
 #endif
     }
