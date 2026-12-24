@@ -43,6 +43,11 @@ extern DB_functions_t *deadbeef;
 @property (weak) NSPopUpButton *guiPluginPopupButton;
 @property (nonatomic) NSArray<NSString *> *guiPluginNames;
 
+#ifdef _WIN32
+@property (weak) NSButton *trayIconButton;
+@property (weak) NSButton *closeToTrayButton;
+#endif
+
 @property (nonatomic, readwrite) NSView *appearancePaneContainerView;
 
 @end
@@ -60,7 +65,13 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)loadView {
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 305)];
+#ifdef _WIN32
+    // Two more rows, and there may be one for the GUI plugin
+    const CGFloat height = [self availableGuiPluginNames].count > 1 ? 415 : 380;
+#else
+    const CGFloat height = 305;
+#endif
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, height)];
     root.identifier = @"GUI_Misc";
 
     NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSZeroRect];
@@ -240,6 +251,30 @@ extern DB_functions_t *deadbeef;
         ]];
     }
 
+#ifdef _WIN32
+    NSButton *trayIcon = [NSButton checkboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
+    trayIcon.translatesAutoresizingMaskIntoConstraints = NO;
+    self.trayIconButton = trayIcon;
+
+    NSButton *closeToTray = [NSButton checkboxWithTitle:_(@"Close to the system tray") target:self action:@selector(closeToTrayAction:)];
+    closeToTray.translatesAutoresizingMaskIntoConstraints = NO;
+    closeToTray.toolTip = _(@"Closing the main window hides it, and playback goes on");
+    self.closeToTrayButton = closeToTray;
+
+    [playerView addSubview:trayIcon];
+    [playerView addSubview:closeToTray];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [trayIcon.topAnchor constraintEqualToAnchor:(self.guiPluginPopupButton ?: self.languagePopupButton ?: coversPopup).bottomAnchor constant:8],
+        [trayIcon.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
+        [trayIcon.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+
+        [closeToTray.topAnchor constraintEqualToAnchor:trayIcon.bottomAnchor constant:6],
+        [closeToTray.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor constant:20],
+        [closeToTray.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
+    ]];
+#endif
+
     NSTabViewItem *playerTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
     playerTab.label = _(@"Player");
     playerTab.view = playerView;
@@ -393,6 +428,13 @@ extern DB_functions_t *deadbeef;
         // else: the core falls back to the first available plugin, which is the first item
     }
 
+#ifdef _WIN32
+    BOOL trayIcon = deadbeef->conf_get_int ("cocoaui.tray_icon", 0) != 0;
+    self.trayIconButton.state = trayIcon ? NSControlStateValueOn : NSControlStateValueOff;
+    self.closeToTrayButton.state = deadbeef->conf_get_int ("close_send_to_tray", 0) ? NSControlStateValueOn : NSControlStateValueOff;
+    self.closeToTrayButton.enabled = trayIcon;
+#endif
+
     // gui/misc -> playlist
     self.mmbDeletePlaylistButton.state = deadbeef->conf_get_int ("cocoaui.mmb_delete_playlist", 1) ? NSControlStateValueOn : NSControlStateValueOff;
     self.hideRemoveFromDiskButton.state = deadbeef->conf_get_int ("cocoaui.hide_remove_from_disk", 0) ? NSControlStateValueOn : NSControlStateValueOff;
@@ -459,6 +501,20 @@ extern DB_functions_t *deadbeef;
     }
     conf_set_nsstr ("gui_plugin", self.guiPluginNames[index]);
 }
+
+#ifdef _WIN32
+- (void)trayIconAction:(NSButton *)sender {
+    BOOL trayIcon = sender.state == NSControlStateValueOn;
+    self.closeToTrayButton.enabled = trayIcon;
+    deadbeef->conf_set_int ("cocoaui.tray_icon", trayIcon);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+
+- (void)closeToTrayAction:(NSButton *)sender {
+    deadbeef->conf_set_int ("close_send_to_tray", sender.state == NSControlStateValueOn);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
+}
+#endif
 
 - (IBAction)mmbDeletePlaylistAction:(NSButton *)sender {
     deadbeef->conf_set_int ("cocoaui.mmb_delete_playlist", sender.state == NSControlStateValueOn);

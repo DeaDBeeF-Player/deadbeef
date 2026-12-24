@@ -53,6 +53,9 @@
 #import "RelocateWindowController.h"
 #import "ReplayGainScannerController.h"
 #import "ShellExecWindowController.h"
+#ifdef _WIN32
+#import "StatusItemController.h"
+#endif
 #include "relocate.h"
 #import "TrackPropertiesManager.h"
 #import "streamer.h"
@@ -166,10 +169,10 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) HelpWindowController *helpWindow;
 @property (nonatomic) EqualizerWindowController *equalizerWindow;
 
-@property (nonatomic) NSMenuItem *dockMenuNPHeading;
-@property (nonatomic) NSMenuItem *dockMenuNPTitle;
-@property (nonatomic) NSMenuItem *dockMenuNPArtistAlbum;
-@property (nonatomic) NSMenuItem *dockMenuNPSeparator;
+#ifdef _WIN32
+@property (nonatomic) NSMenu *trayMenu;
+@property (nonatomic) StatusItemController *statusItemController;
+#endif
 
 @property (nonatomic) NSInteger firstSelected;
 
@@ -231,6 +234,9 @@ extern DB_functions_t *deadbeef;
     [_mainWindow updateTitleBarConfig];
     [_mainWindow updateTitleBar];
     [_mainWindow updateSonginfo];
+#ifdef _WIN32
+    [self.statusItemController configChanged];
+#endif
 }
 
 static int fileadd_cancelled = 0;
@@ -522,14 +528,50 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     NSApp.mainMenu = mainMenu;
 
     // Dock menu
-    NSMenu *dockMenu = [[NSMenu alloc] initWithTitle:@""];
-    dockMenu.autoenablesItems = NO;
-    addMenuItem (dockMenu, _(@"Previous"), @selector(previousAction:), self, @"z", 0);
-    addMenuItem (dockMenu, _(@"Play"), @selector(playAction:), self, @"x", 0);
-    addMenuItem (dockMenu, _(@"Pause"), @selector(pauseAction:), self, @"c", 0);
-    addMenuItem (dockMenu, _(@"Stop"), @selector(stopAction:), self, @"v", 0);
-    addMenuItem (dockMenu, _(@"Next"), @selector(nextAction:), self, @"b", 0);
-    self.dockMenu = dockMenu;
+    self.dockMenu = [self createPlaybackMenuWithKeyEquivalents:YES];
+
+#ifdef _WIN32
+    // The menu of the icon in the system tray. The keys don't work while the application is in the background.
+    NSMenu *trayMenu = [self createPlaybackMenuWithKeyEquivalents:NO];
+    [trayMenu addItem:NSMenuItem.separatorItem];
+    addMenuItem (trayMenu, _(@"Quit"), @selector(terminate:), NSApp, @"", 0);
+    self.trayMenu = trayMenu;
+#endif
+}
+
+- (NSMenu *)createPlaybackMenuWithKeyEquivalents:(BOOL)keyEquivalents {
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:@""];
+    menu.autoenablesItems = NO;
+    addMenuItem (menu, _(@"Previous"), @selector(previousAction:), self, keyEquivalents ? @"z" : @"", 0);
+    addMenuItem (menu, _(@"Play"), @selector(playAction:), self, keyEquivalents ? @"x" : @"", 0);
+    addMenuItem (menu, _(@"Pause"), @selector(pauseAction:), self, keyEquivalents ? @"c" : @"", 0);
+    addMenuItem (menu, _(@"Stop"), @selector(stopAction:), self, keyEquivalents ? @"v" : @"", 0);
+    addMenuItem (menu, _(@"Next"), @selector(nextAction:), self, keyEquivalents ? @"b" : @"", 0);
+    return menu;
+}
+
+// The items about the current track, which are above the others in the playback menu: none if title is nil
+- (void)setNowPlayingTitle:(NSString *)title artistAlbum:(NSString *)artistAlbum inMenu:(NSMenu *)menu {
+    static const NSInteger nowPlayingTag = 1;
+    NSMenuItem *previous;
+    while ((previous = [menu itemWithTag:nowPlayingTag])) {
+        [menu removeItem:previous];
+    }
+    if (title == nil) {
+        return;
+    }
+
+    NSArray<NSMenuItem *> *items = @[
+        [[NSMenuItem alloc] initWithTitle:_(@"Now playing") action:nil keyEquivalent:@""],
+        [[NSMenuItem alloc] initWithTitle:title action:nil keyEquivalent:@""],
+        [[NSMenuItem alloc] initWithTitle:artistAlbum action:nil keyEquivalent:@""],
+        [NSMenuItem separatorItem],
+    ];
+    for (NSUInteger i = 0; i < items.count; i++) {
+        items[i].enabled = NO;
+        items[i].tag = nowPlayingTag;
+        [menu insertItem:items[i] atIndex:i];
+    }
 }
 
 - (void)buildUtilityPanels {
@@ -873,6 +915,9 @@ main_cleanup_and_quit (void);
     }
 #endif
     @autoreleasepool {
+#ifdef _WIN32
+        self.statusItemController = nil;
+#endif
         [DdbUndoBufferRetainer cleanupShared];
         [ConverterWindowController cleanup];
         [ReplayGainScannerController cleanup];
@@ -933,6 +978,11 @@ main_cleanup_and_quit (void);
         appleMusicTapAvailable = NO;
     }
     _appleMusicTapMenuItem.hidden = !appleMusicTapAvailable;
+
+#ifdef _WIN32
+    self.statusItemController = [[StatusItemController alloc] initWithMenu:self.trayMenu window:self.mainWindow.window];
+    self.mainWindow.statusItemController = self.statusItemController;
+#endif
 
     // initialize gui from settings
     [self configChanged];
@@ -1456,6 +1506,14 @@ main_cleanup_and_quit (void);
             [self.mainMenu addPluginActionItemsForSelectedTrack:NULL selectedCount:0 actionContext:DDB_ACTION_CTX_MAIN];
         });
     }
+#ifdef _WIN32
+    else if (_id == DB_EV_ACTIVATED) {
+        // Started a second time: the main window may be hidden in the system tray
+        dispatch_async (dispatch_get_main_queue (), ^{
+            [self.statusItemController showWindow];
+        });
+    }
+#endif
     else if (_id == DB_EV_TERMINATE) {
         [NSNotificationCenter.defaultCenter postNotificationName:@"ApplicationWillQuit" object:nil];
     }
@@ -1469,14 +1527,24 @@ main_cleanup_and_quit (void);
     [_mainWindow updateTitleBar];
 }
 
-- (void) clearDockNowPlaying {
-    if (_dockMenuNPHeading) {
-        [_dockMenu removeItem:_dockMenuNPHeading];
-        [_dockMenu removeItem:_dockMenuNPTitle];
-        [_dockMenu removeItem:_dockMenuNPArtistAlbum];
-        [_dockMenu removeItem:_dockMenuNPSeparator];
-        _dockMenuNPHeading = _dockMenuNPTitle = _dockMenuNPArtistAlbum = _dockMenuNPSeparator = nil;
+- (void)setNowPlayingTitle:(NSString *)title artistAlbum:(NSString *)artistAlbum {
+    [self setNowPlayingTitle:title artistAlbum:artistAlbum inMenu:_dockMenu];
+#ifdef _WIN32
+    [self setNowPlayingTitle:title artistAlbum:artistAlbum inMenu:self.trayMenu];
+
+    NSMutableArray<NSString *> *lines = [NSMutableArray new];
+    for (NSString *text in title ? @[title, artistAlbum] : @[]) {
+        NSString *line = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        if (line.length != 0) {
+            [lines addObject:line];
+        }
     }
+    self.statusItemController.trackDescription = [lines componentsJoinedByString:@"\n"];
+#endif
+}
+
+- (void) clearDockNowPlaying {
+    [self setNowPlayingTitle:nil artistAlbum:nil];
 }
 
 - (void) updateDockNowPlaying {
@@ -1484,18 +1552,6 @@ main_cleanup_and_quit (void);
     if (!it) {
         [self clearDockNowPlaying];
         return;
-    }
-    if (_dockMenuNPHeading) {
-        [_dockMenu removeItem:_dockMenuNPTitle];
-        [_dockMenu removeItem:_dockMenuNPArtistAlbum];
-    }
-
-    if (!_dockMenuNPHeading) {
-        _dockMenuNPHeading = [[NSMenuItem alloc] initWithTitle:_(@"Now playing") action:nil keyEquivalent:@""];
-        _dockMenuNPHeading.enabled = NO;
-        _dockMenuNPSeparator = [NSMenuItem separatorItem];
-        [_dockMenu insertItem:_dockMenuNPHeading atIndex:0];
-        [_dockMenu insertItem:_dockMenuNPSeparator atIndex:1];
     }
 
     if (!_titleScript) {
@@ -1520,12 +1576,8 @@ main_cleanup_and_quit (void);
     if (it) {
         deadbeef->pl_item_unref (it);
     }
-    _dockMenuNPTitle = [[NSMenuItem alloc] initWithTitle:@(title) action:nil keyEquivalent:@""];
-    _dockMenuNPTitle.enabled = NO;
-    _dockMenuNPArtistAlbum = [[NSMenuItem alloc] initWithTitle:@(artistAlbum) action:nil keyEquivalent:@""];
-    _dockMenuNPArtistAlbum.enabled = NO;
-    [_dockMenu insertItem:_dockMenuNPTitle atIndex:1];
-    [_dockMenu insertItem:_dockMenuNPArtistAlbum atIndex:2];
+    // (a text which is not valid UTF-8 gives nil)
+    [self setNowPlayingTitle:@(title) ?: @"" artistAlbum:@(artistAlbum) ?: @""];
 }
 
 - (IBAction)performFindPanelAction:(id)sender {

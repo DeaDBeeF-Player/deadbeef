@@ -30,6 +30,9 @@
 @protocol WidgetProtocol;
 
 @class MediaLibraryManager;
+#ifdef _WIN32
+@class StatusItemController;
+#endif
 
 @interface MainWindowController : NSWindowController
 
@@ -40,6 +43,10 @@
 @property (unsafe_unretained) IBOutlet NSSegmentedControl *buttonBar;
 
 @property (nonatomic) MediaLibraryManager *mediaLibraryManager;
+
+#ifdef _WIN32
+@property (nonatomic, weak) StatusItemController *statusItemController;
+#endif
 
 - (IBAction)seekBarAction:(id)sender;
 - (IBAction)volumeBarAction:(id)sender;
