@@ -93,7 +93,7 @@ prefwin_init_gui_misc_tab (GtkWidget *_prefwin) {
     prefwin_set_toggle_button("enable_cp936_recoding", deadbeef->conf_get_int ("junk.enable_cp936_detection", 0));
 
     // ID3v2 TPE2 as album artist
-    prefwin_set_toggle_button("id3v2_tpe2_album_artist", deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 1));
+    prefwin_set_toggle_button("id3v2_tpe2_album_artist", deadbeef->conf_get_int ("junk.id3v2_tpe2_album_artist", 0));
 
     // language override toggle
     // (main.c uses "language", which CocoaUI sets too, and the settings of gtkui only when it doesn't exist)
