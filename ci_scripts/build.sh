@@ -66,16 +66,23 @@ case "$BUILD_OS_NAME" in
         fi
     ;;
     osx)
-        echo "Install xcbeautify ..."
-        brew install xcbeautify 1> /dev/null 2> /dev/null
+        echo "Install xcbeautify and gettext ..."
+        # gettext: msgfmt makes the translations, see scripts/xcode_localization.sh
+        brew install xcbeautify gettext 1> /dev/null 2> /dev/null
         echo "Write build number ..."
         SRCROOT='./osx' ./scripts/setup_xcode_variables.sh
         echo "Build & run tests ..."
         mkdir -p osx/build/reports
         mkdir -p osx/build/Release
-        xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release | tee osx/build/Release/test.log | xcbeautify --report junit --report-path "osx/build/reports"  ; test ${PIPESTATUS[0]} -eq 0
+        xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" "REQUIRE_LOCALIZATION=YES" test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release | tee osx/build/Release/test.log | xcbeautify --report junit --report-path "osx/build/reports"  ; test ${PIPESTATUS[0]} -eq 0
         echo "Build DeaDBeeF.app ..."
-        xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" -project osx/deadbeef.xcodeproj -target DeaDBeeF -configuration Release | tee osx/build/Release/build.log | xcbeautify ; test ${PIPESTATUS[0]} -eq 0
+        xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" "REQUIRE_LOCALIZATION=YES" -project osx/deadbeef.xcodeproj -target DeaDBeeF -configuration Release | tee osx/build/Release/build.log | xcbeautify ; test ${PIPESTATUS[0]} -eq 0
+        for lang in $(grep -v '^#' po/LINGUAS); do
+            if [ ! -s "osx/build/Release/DeaDBeeF.app/Contents/Resources/locale/$lang/LC_MESSAGES/deadbeef.mo" ]; then
+                echo "The translation $lang is missing in DeaDBeeF.app"
+                exit 1
+            fi
+        done
         cd osx/build/Release
         zip -r deadbeef-${VERSION}-macos-universal.zip DeaDBeeF.app
         zip -r deadbeef-${VERSION}-macos-dSYM.zip *.dSYM

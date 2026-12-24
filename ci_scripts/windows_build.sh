@@ -12,8 +12,8 @@
 # only used for a new folder).
 set -e
 
-# No localization (-Dnls=false): CocoaUI has none, so the package has no libtinytext and no locale folder
-options="-Dcocoaui_windows=enabled -Dgtk2=disabled -Dgtk3=disabled -Dnls=false"
+# -Dnls=true is the default, but build folders made by an older version of this script have it switched off
+options="-Dcocoaui_windows=enabled -Dgtk2=disabled -Dgtk3=disabled -Dnls=true"
 
 if [ $# = 0 ]; then
     set -- release debug

@@ -5521,6 +5521,7 @@
 		2D11D3C31B9DC69C00C7C731 /* vtxfile.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vtxfile.c; sourceTree = "<group>"; };
 		2D11E8AF1AA0E3DD00A67A20 /* MainWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MainWindowController.h; sourceTree = "<group>"; };
 		2D11E8B01AA0E3DD00A67A20 /* MainWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MainWindowController.m; sourceTree = "<group>"; };
+		2D77A1C32F0B4E1000C5D901 /* scriptable_localized.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_localized.h; sourceTree = "<group>"; };
 		2D135EE7226E38AF00BAAE84 /* scriptable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable.h; sourceTree = "<group>"; };
 		2D135EE8226E38AF00BAAE84 /* scriptable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable.c; sourceTree = "<group>"; };
 		2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ScriptableTests.cpp; sourceTree = "<group>"; };
@@ -11889,6 +11890,7 @@
 				2D25568D2E47680D00DA3757 /* scriptable_encoder.c */,
 				2D135EE8226E38AF00BAAE84 /* scriptable.c */,
 				2D135EE7226E38AF00BAAE84 /* scriptable.h */,
+				2D77A1C32F0B4E1000C5D901 /* scriptable_localized.h */,
 				2DC5A3002B0A125000CBDA66 /* scriptable_model.h */,
 				2DC5A3012B0A125000CBDA66 /* scriptable_model.c */,
 			);
@@ -16411,6 +16413,7 @@
 				2DE1B22024A89E550070CD7C /* Copy Plugins */,
 				2D9E5C6524AE6DC60099B108 /* Copy Frameworks */,
 				2D7C1F7C2945EBB400163538 /* CopyFiles */,
+				2D7E5C233100000100C0FFEE /* Build Translations */,
 			);
 			buildRules = (
 			);
@@ -17121,6 +17124,26 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		2D7E5C233100000100C0FFEE /* Build Translations */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Build Translations";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/../scripts/xcode_localization.sh\"\n";
+		};
 		2D3645B32EB75FFC00E7EA7A /* Setup Build Parameters */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
