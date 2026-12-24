@@ -233,7 +233,29 @@ extern DB_functions_t *deadbeef;
 #pragma mark - ScriptableSelectDelegate
 
 - (void)scriptableSelectItemSelected:(nonnull scriptableItem_t *)item {
-    self.dspChainDataSource.scriptable = scriptableItemClone(item);
+    // Not a clone of the preset: the current chain must have no name, otherwise its changes are saved to the file of the
+    // preset, and don't reach the playing chain.
+    ddb_dsp_context_t *chain = scriptableDspConfigToDspChain (item);
+
+    // The streamer adds a disabled equalizer to a chain which has none. The changes of the properties are matched to the
+    // playing chain by position, so this chain needs it as well.
+    DB_dsp_t *equalizer = (DB_dsp_t *)deadbeef->plug_get_for_id ("supereq");
+    ddb_dsp_context_t *node = chain;
+    while (node != NULL && node->plugin != equalizer) {
+        node = node->next;
+    }
+    if (equalizer != NULL && node == NULL) {
+        node = equalizer->open ();
+        node->enabled = 0;
+        node->next = chain;
+        chain = node;
+    }
+
+    scriptableItem_t *newDspChain = scriptableDspPresetFromDspChain (chain);
+    deadbeef->dsp_preset_free (chain);
+
+    self.dspChainDataSource.scriptable = newDspChain; // this also sets the playing chain
+    self.currentDspChain = newDspChain; // frees the previous one, which the data source must not use anymore
     [self.dspNodeEditorViewController reloadData];
 }
 
