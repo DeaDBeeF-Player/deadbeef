@@ -51,6 +51,12 @@
     case DB_EV_CURSOR_MOVED:
         [self.viewController refresh];
         break;
+    case DB_EV_PLAYLISTCHANGED:
+        // Adding, removing or moving tracks may put another track (or none) under the cursor, without moving it
+        if (p1 == DDB_PLAYLIST_CHANGE_CONTENT) {
+            [self.viewController trackInfoDidChange];
+        }
+        break;
     case DB_EV_SONGCHANGED:
     case DB_EV_TRACKINFOCHANGED:
         [self.viewController trackInfoDidChange];
