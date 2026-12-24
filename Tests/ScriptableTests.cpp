@@ -329,6 +329,29 @@ TEST_F(ScriptablePresetFilesTests, rename_dsp_preset_changing_only_case_keeps_fi
     EXPECT_EQ (read (_dspFolder + "/tEST.txt"), "test_missing_plugin {\n\t42\n}\n");
 }
 
+TEST_F(ScriptablePresetFilesTests, rename_dsp_preset_failed_save_keeps_contents) {
+    // the new contents can't be written: there's a folder in the place of the temporary file
+    mkdir ((_dspFolder + "/Renamed.txt.tmp").c_str (), 0755);
+    rename (dspRoot, "Test", "Renamed");
+    EXPECT_EQ (files (_dspFolder), strings ({ "Renamed.txt", "Renamed.txt.tmp" }));
+    EXPECT_EQ (read (_dspFolder + "/Renamed.txt"), "test_missing_plugin {\n\t42\n}\n");
+}
+
+TEST_F(ScriptablePresetFilesTests, rename_dsp_preset_to_impossible_file_name_keeps_old_file) {
+    rename (dspRoot, "Test", "no such folder/Test");
+    EXPECT_EQ (files (_dspFolder), strings ({ "Test.txt" }));
+    // the next name can be saved
+    rename (dspRoot, "no such folder/Test", "Renamed");
+    expectDspPresets ({ "Renamed" });
+}
+
+TEST_F(ScriptablePresetFilesTests, rename_encoder_preset_failed_save_keeps_contents) {
+    mkdir ((_encoderFolder + "/Renamed.txt.tmp").c_str (), 0755);
+    rename (encoderRoot, "Enc", "Renamed");
+    EXPECT_EQ (files (_encoderFolder), strings ({ "Renamed.txt", "Renamed.txt.tmp" }));
+    EXPECT_EQ (read (_encoderFolder + "/Renamed.txt"), "title Enc\next foo\nencoder cp %i %o\n");
+}
+
 TEST_F(ScriptablePresetFilesTests, remove_duplicated_dsp_preset_keeps_file_of_original) {
     duplicate (dspRoot, "Test");
     remove (dspRoot, "Test (Copy)");

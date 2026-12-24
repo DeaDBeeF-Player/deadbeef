@@ -51,9 +51,6 @@ static char *
 scriptableDspPresetNodeSaveToString (scriptableItem_t *item);
 
 static void
-scriptableDspPropertyValueWillChangeForKey (scriptableItem_t *item, const char *key);
-
-static void
 scriptableDspPresetNodePropertyValueDidChangeForKey (scriptableItem_t *item, const char *key);
 
 static int
@@ -86,7 +83,6 @@ scriptableDspPresetCallbacks = {
     .didUpdateItem = scriptableDspPresetUpdateItem,
     .didUpdateChildItem = scriptableDspPresetUpdateItemForSubItem,
     .save = scriptableDspPresetSave,
-    .propertyValueWillChangeForKey = scriptableDspPropertyValueWillChangeForKey,
 };
 
 static scriptableOverrides_t scriptableDspPresetListCallbacks = {
@@ -247,18 +243,6 @@ scriptableDspPresetNodePropertyValueDidChangeForKey (scriptableItem_t *item, con
     }
 }
 
-static void
-scriptableDspPropertyValueWillChangeForKey (scriptableItem_t *item, const char *key) {
-    if (scriptableItemFlags(item) & SCRIPTABLE_FLAG_IS_LOADING) {
-        return;
-    }
-    if (!strcmp (key, "name")) {
-        // FIXME: this deletes the preset during rename.
-        // If the next save operation fails - data loss will occur.
-        scriptableDspPresetDelete(item);
-    }
-}
-
 static int
 scriptableDspPresetNodeReset (scriptableItem_t *node) {
     const char *pluginId = scriptableItemPropertyValueForKey (node, "pluginId");
@@ -379,6 +363,19 @@ scriptableDspPresetSave(scriptableItem_t *item) {
     char path[PATH_MAX];
     if (getDspPresetFullPathName (fname, path, sizeof (path)) < 0) {
         return -1;
+    }
+
+    // Renamed: move the file, and replace its contents afterwards, so that there's a complete file at any time.
+    // Deleting the old file after saving the new one could delete the new one, if the file system takes both names for
+    // the same (upper and lower case).
+    const char *savedName = scriptableItemSavedName(item);
+    if (savedName && strcmp (savedName, presetName)) {
+        char savedPath[PATH_MAX];
+        if (snprintf (fname, sizeof (fname), "%s.txt", savedName) < sizeof (fname)
+            && !getDspPresetFullPathName (fname, savedPath, sizeof (savedPath))
+            && !rename (savedPath, path)) {
+            scriptableItemSetSavedName(item, presetName);
+        }
     }
 
     int res = scriptableDspPresetSaveAtPath(item, path);

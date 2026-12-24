@@ -23,9 +23,6 @@ scriptableEncoderPresetSave(scriptableItem_t *item);
 static int
 scriptableEncoderUpdateItem (scriptableItem_t *item);
 
-static void
-scriptableEncoderPropertyValueWillChangeForKey (scriptableItem_t *item, const char *key);
-
 static int
 scriptableEncoderDelete (scriptableItem_t *item);
 
@@ -41,7 +38,6 @@ static scriptableOverrides_t scriptableEncoderCallbacks = {
     .readonlyPrefix = _readonlyPrefix,
     .save = scriptableEncoderPresetSave,
     .didUpdateItem = scriptableEncoderUpdateItem,
-    .propertyValueWillChangeForKey = scriptableEncoderPropertyValueWillChangeForKey,
 };
 
 static scriptableOverrides_t scriptableRootCallbacks = {
@@ -258,6 +254,19 @@ scriptableEncoderPresetSave(scriptableItem_t *item) {
         return -1;
     }
 
+    // Renamed: move the file, and replace its contents afterwards, so that there's a complete file at any time.
+    // Deleting the old file after saving the new one could delete the new one, if the file system takes both names for
+    // the same (upper and lower case).
+    const char *savedName = scriptableItemSavedName(item);
+    if (savedName && strcmp (savedName, presetName)) {
+        char savedPath[PATH_MAX];
+        if (snprintf (fname, sizeof (fname), "%s.txt", savedName) < sizeof (fname)
+            && !getEncoderPresetFullPathName (fname, savedPath, sizeof (savedPath))
+            && !rename (savedPath, path)) {
+            scriptableItemSetSavedName(item, presetName);
+        }
+    }
+
     int res = scriptableEncoderPresetSaveAtPath(item, path);
     if (!res) {
         scriptableItemSetSavedName(item, presetName);
@@ -268,15 +277,6 @@ scriptableEncoderPresetSave(scriptableItem_t *item) {
 static int
 scriptableEncoderUpdateItem (scriptableItem_t *item) {
     return scriptableItemSave (item);
-}
-
-static void
-scriptableEncoderPropertyValueWillChangeForKey (scriptableItem_t *item, const char *key) {
-    if (!strcmp (key, "name")) {
-        // FIXME: this deletes the preset during rename.
-        // If the next save operation fails - data loss will occur.
-        scriptableEncoderDelete(item);
-    }
 }
 
 scriptableItem_t *
