@@ -26,8 +26,8 @@ msgid "About DeaDBeeF"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "Preferències…"
+msgid "Settings…"
+msgstr "Configuració…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"
@@ -3818,7 +3818,7 @@ msgstr "Sobre"
 
 #: plugins/gtkui/deadbeef.glade:1370 plugins/gtkui/interface.c:1140
 msgid "Settings"
-msgstr ""
+msgstr "Configuració"
 
 #: plugins/gtkui/deadbeef.glade:1456 plugins/gtkui/interface.c:1166
 msgid "_Apply"

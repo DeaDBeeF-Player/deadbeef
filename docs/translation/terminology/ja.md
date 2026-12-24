@@ -131,8 +131,8 @@ The Japanese translation of the terms in [en.md](en.md). The sections and the te
 
 | English | 日本語 | Notes |
 |---|---|---|
-| preferences | 環境設定 | the main window and menu item |
-| settings | 設定 | a plugin or a dialog |
+| preferences | 環境設定 | the main window and menu item in GTKUI |
+| settings | 設定 | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | 設定 | the same word as "settings"; the verb form is "設定する" |
 | configuration | 構成 | |
 | default | デフォルト | |

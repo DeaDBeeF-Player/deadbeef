@@ -31,8 +31,8 @@ msgid "About DeaDBeeF"
 msgstr "DeaDBeeF 정보"
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "기본 설정…"
+msgid "Settings…"
+msgstr "설정…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"

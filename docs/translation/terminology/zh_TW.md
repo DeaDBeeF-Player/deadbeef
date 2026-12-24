@@ -132,8 +132,8 @@ same order as in `en.md`. Use these translations in every UI string.
 
 | English | 繁體中文 (臺灣) | Notes |
 |---|---|---|
-| preferences | 偏好設定 | the main window and menu item |
-| settings | 設定 | a plugin or a dialog |
+| preferences | 偏好設定 | the main window and menu item in GTKUI |
+| settings | 設定 | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | 設定 | verb, same word as "settings" |
 | configuration | 組態 | |
 | default | 預設 | |

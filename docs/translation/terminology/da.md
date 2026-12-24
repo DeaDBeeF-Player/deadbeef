@@ -127,8 +127,8 @@ The Danish translation of the terms in [en.md](en.md). The sections and the term
 
 | English | Dansk | Notes |
 |---|---|---|
-| preferences | indstillinger | |
-| settings | indstillinger | same as preferences |
+| preferences | indstillinger | the main window and menu item in GTKUI |
+| settings | indstillinger | same as preferences; a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | konfigurer | |
 | configuration | konfiguration | |
 | default | standard | |

@@ -73,7 +73,7 @@
                                                      backing:NSBackingStoreBuffered
                                                        defer:YES];
     window.identifier = @"Preferences";
-    window.title = _(@"Preferences");
+    window.title = _(@"Settings");
     window.releasedWhenClosed = NO;
     DdbOpenWindowCentered (window);
 

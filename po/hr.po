@@ -27,8 +27,8 @@ msgid "About DeaDBeeF"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "Svojstva…"
+msgid "Settings…"
+msgstr "Postavke…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"
@@ -2211,7 +2211,7 @@ msgstr ""
 #: plugins/gtkui/widgets/w_vectorscope.c:1204 translation/plugins.c:231
 #, no-c-format
 msgid "Preferences"
-msgstr "Svojstva"
+msgstr "Postavke"
 
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:198
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:199

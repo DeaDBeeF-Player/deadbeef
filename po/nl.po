@@ -28,8 +28,8 @@ msgid "About DeaDBeeF"
 msgstr "Over DeaDBeeF"
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "Voorkeuren…"
+msgid "Settings…"
+msgstr "Instellingen…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"

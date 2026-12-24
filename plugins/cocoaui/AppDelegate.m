@@ -326,7 +326,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     NSMenu *appMenu = addSubmenu (mainMenu, @"deadbeef");
     addMenuItem (appMenu, _(@"About DeaDBeeF"), @selector(showAboutPanel:), self, @"", 0);
     [appMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (appMenu, _(@"Preferences…"), @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
+    addMenuItem (appMenu, _(@"Settings…"), @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
     addMenuItem (appMenu, _(@"Media Library Settings…"), @selector(openMedialibPrefs:), self, @"", 0);
     addMenuItem (appMenu, _(@"Hotkey Settings…"), @selector(openHotkeysPrefs:), self, @"", 0);
     addMenuItem (appMenu, _(@"DSP Settings…"), @selector(openDSPSettings:), self, @"", 0);
@@ -417,7 +417,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 
 #ifndef __APPLE__
     [editMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (editMenu, _(@"Preferences…"), @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
+    addMenuItem (editMenu, _(@"Settings…"), @selector(openPrefWindow:), self, @",", NSEventModifierFlagCommand);
     addMenuItem (editMenu, _(@"Media Library Settings…"), @selector(openMedialibPrefs:), self, @"", 0);
     addMenuItem (editMenu, _(@"Hotkey Settings…"), @selector(openHotkeysPrefs:), self, @"", 0);
     addMenuItem (editMenu, _(@"DSP Settings…"), @selector(openDSPSettings:), self, @"", 0);

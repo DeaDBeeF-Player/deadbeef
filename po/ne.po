@@ -25,7 +25,7 @@ msgid "About DeaDBeeF"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
+msgid "Settings…"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416

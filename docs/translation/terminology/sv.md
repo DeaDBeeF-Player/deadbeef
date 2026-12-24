@@ -129,8 +129,8 @@ The Swedish translation of the terms in [en.md](en.md). The sections and the ter
 
 | English | Svenska | Notes |
 |---|---|---|
-| preferences | inställningar | not "egenskaper", which is "properties" |
-| settings | inställningar | |
+| preferences | inställningar | the main window and menu item in GTKUI; not "egenskaper", which is "properties" |
+| settings | inställningar | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | konfigurera | |
 | configuration | konfiguration | |
 | default | standard | "standardvärde" for a default value |

@@ -131,8 +131,8 @@ The variant is neutral international Spanish, close to the GNOME / KDE Spanish g
 
 | English | Español | Notes |
 |---|---|---|
-| preferences | preferencias | the main window and menu item |
-| settings | ajustes | a plugin or a dialog; not "configuración" |
+| preferences | preferencias | the main window and menu item in GTKUI |
+| settings | ajustes | a plugin or a dialog; the main window and menu item in CocoaUI; not "configuración" |
 | configure | configurar | |
 | configuration | configuración | |
 | default | predeterminado | "por defecto" only where an adjective does not fit |

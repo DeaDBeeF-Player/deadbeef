@@ -135,8 +135,8 @@ The Dutch translation of the terms in [en.md](en.md). The sections and the terms
 
 | English | Nederlands | Notes |
 |---|---|---|
-| preferences | voorkeuren | the main window and menu item |
-| settings | instellingen | a plugin or a dialog |
+| preferences | voorkeuren | the main window and menu item in GTKUI |
+| settings | instellingen | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | instellen | |
 | configuration | configuratie | |
 | default | standaard | "standaardwaarden" for default values |

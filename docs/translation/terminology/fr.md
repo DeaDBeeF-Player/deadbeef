@@ -129,8 +129,8 @@ The French translation of the terms in [en.md](en.md). The sections and the term
 
 | English | Français | Notes |
 |---|---|---|
-| preferences | préférences | the main window and menu item |
-| settings | paramètres | a plugin or a dialog |
+| preferences | préférences | the main window and menu item in GTKUI |
+| settings | paramètres | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | configurer | |
 | configuration | configuration | |
 | default | par défaut | |

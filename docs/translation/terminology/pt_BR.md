@@ -126,8 +126,8 @@ The Brazilian Portuguese translation of the terms in [en.md](en.md). The section
 
 | English | Português (Brasil) | Notes |
 |---|---|---|
-| preferences | preferências | the main window and menu item |
-| settings | configurações | a plugin or a dialog |
+| preferences | preferências | the main window and menu item in GTKUI |
+| settings | configurações | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | configurar | |
 | configuration | configuração | |
 | default | padrão | |

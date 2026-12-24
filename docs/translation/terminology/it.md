@@ -125,8 +125,8 @@ The Italian translation of the terms in [en.md](en.md). The sections and the ter
 
 | English | Italiano | Notes |
 |---|---|---|
-| preferences | preferenze | the main window and menu item |
-| settings | impostazioni | a plugin or a dialog |
+| preferences | preferenze | the main window and menu item in GTKUI |
+| settings | impostazioni | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | configura | |
 | configuration | configurazione | |
 | default | predefinito | agree in gender and number |

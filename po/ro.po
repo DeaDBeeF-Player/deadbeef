@@ -34,8 +34,8 @@ msgid "About DeaDBeeF"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "Preferințe…"
+msgid "Settings…"
+msgstr "Setări…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"
@@ -2771,7 +2771,7 @@ msgstr ""
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:289
 #: plugins/gtkui/deadbeef.glade:8986 plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
-msgstr "Opțiuni pentru scrierea etichetelor"
+msgstr "Setări pentru scrierea etichetelor"
 
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:302
 #: plugins/gtkui/deadbeef.glade:9076 plugins/gtkui/interface.c:4598
@@ -3873,7 +3873,7 @@ msgstr "Despre"
 
 #: plugins/gtkui/deadbeef.glade:1370 plugins/gtkui/interface.c:1140
 msgid "Settings"
-msgstr "Opțiuni"
+msgstr "Setări"
 
 #: plugins/gtkui/deadbeef.glade:1456 plugins/gtkui/interface.c:1166
 msgid "_Apply"
@@ -4591,8 +4591,7 @@ msgstr "Configurare %s"
 
 #: plugins/gtkui/prefwin/prefwin.c:138
 msgid "You modified the hotkeys settings, but didn't save your changes."
-msgstr ""
-"Ați schimbat opțiunile tastelor rapide, dar nu ați salvat modificările."
+msgstr "Ați schimbat setările tastelor rapide, dar nu ați salvat modificările."
 
 #: plugins/gtkui/prefwin/prefwin.c:140
 msgid "Are you sure you want to continue without saving?"

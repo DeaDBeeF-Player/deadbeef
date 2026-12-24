@@ -34,8 +34,8 @@ msgid "About DeaDBeeF"
 msgstr "关于 DeaDBeeF"
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "偏好设置…"
+msgid "Settings…"
+msgstr "设置…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"

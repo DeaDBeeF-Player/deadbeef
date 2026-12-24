@@ -124,8 +124,8 @@ The Norwegian Bokmål translation of the terms in [en.md](en.md). The sections a
 
 | English | Norsk bokmål | Notes |
 |---|---|---|
-| preferences | innstillinger | |
-| settings | innstillinger | same as preferences |
+| preferences | innstillinger | the main window and menu item in GTKUI |
+| settings | innstillinger | same as preferences; a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | sett opp | |
 | configuration | oppsett | |
 | default | standard | |

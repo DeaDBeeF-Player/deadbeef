@@ -130,8 +130,8 @@ The Ukrainian translation of the terms in [en.md](en.md). The sections and the t
 
 | English | Українська | Notes |
 |---|---|---|
-| preferences | параметри | the main window and menu item |
-| settings | налаштування | a plugin or a dialog |
+| preferences | параметри | the main window and menu item in GTKUI |
+| settings | налаштування | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | налаштувати | |
 | configuration | конфігурація | |
 | default | типовий | "за замовчуванням" only where an adjective does not fit; not "замовчування" |

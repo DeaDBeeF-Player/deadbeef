@@ -132,8 +132,8 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 
 | English | 한국어 | Notes |
 |---|---|---|
-| preferences | 기본 설정 | the main window and menu item |
-| settings | 설정 | a plugin or a dialog |
+| preferences | 기본 설정 | the main window and menu item in GTKUI |
+| settings | 설정 | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | 구성 | "Configure %s" - "%s 구성" |
 | configuration | 구성 | |
 | default | 기본 | "기본값" for a value |

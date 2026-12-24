@@ -137,8 +137,8 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 
 | English | Deutsch | Notes |
 |---|---|---|
-| preferences | Einstellungen | the main window and menu item |
-| settings | Einstellungen | a plugin or a dialog |
+| preferences | Einstellungen | the main window and menu item in GTKUI |
+| settings | Einstellungen | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | Konfigurieren | |
 | configuration | Konfiguration | |
 | default | Standard | "Standardwerte" for default values; not "Vorgabe" |

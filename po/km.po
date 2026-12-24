@@ -25,7 +25,7 @@ msgid "About DeaDBeeF"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
+msgid "Settings…"
 msgstr "ចំណង់ចំណូលចិត្ត…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
@@ -3810,7 +3810,7 @@ msgstr "អំពី"
 
 #: plugins/gtkui/deadbeef.glade:1370 plugins/gtkui/interface.c:1140
 msgid "Settings"
-msgstr ""
+msgstr "ចំណង់ចំណូលចិត្ត"
 
 #: plugins/gtkui/deadbeef.glade:1456 plugins/gtkui/interface.c:1166
 msgid "_Apply"

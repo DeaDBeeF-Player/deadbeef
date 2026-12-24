@@ -39,8 +39,8 @@ msgid "About DeaDBeeF"
 msgstr "Про DeaDBeeF"
 
 #: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:415
-msgid "Preferences…"
-msgstr "Параметри…"
+msgid "Settings…"
+msgstr "Налаштування…"
 
 #: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:416
 msgid "Media Library Settings…"

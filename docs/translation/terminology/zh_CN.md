@@ -128,8 +128,8 @@ The Simplified Chinese translation of the terms in [en.md](en.md). The sections 
 
 | English | 简体中文 | Notes |
 |---|---|---|
-| preferences | 偏好设置 | the main window and menu item |
-| settings | 设置 | a plugin or a dialog |
+| preferences | 偏好设置 | the main window and menu item in GTKUI |
+| settings | 设置 | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | 配置 | |
 | configuration | 配置 | |
 | default | 默认 | |

@@ -129,8 +129,8 @@ This section is about the source texts only; the language files have style rules
 
 | Term | Context / notes |
 |---|---|
-| preferences | the main application settings window and menu item |
-| settings | settings of a plugin or dialog |
+| preferences | the main application settings window and menu item in GTKUI |
+| settings | settings of a plugin or dialog; the main application settings window and menu item in CocoaUI |
 | configure | open the configuration of a plugin or a widget |
 | configuration | |
 | default | the default value, or the thing used by default |

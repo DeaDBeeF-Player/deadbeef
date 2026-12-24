@@ -128,8 +128,8 @@ The older translations in `po/pl.po` are not consistent everywhere (for example 
 
 | English | Polski | Notes |
 |---|---|---|
-| preferences | preferencje | the main window and menu item; the preferences of a widget are "Ustawienia" |
-| settings | ustawienia | a plugin or a dialog |
+| preferences | preferencje | the main window and menu item in GTKUI; the preferences of a widget are "Ustawienia" |
+| settings | ustawienia | a plugin or a dialog; the main window and menu item in CocoaUI |
 | configure | konfiguruj | |
 | configuration | konfiguracja | |
 | default | domyślny | |
