@@ -36,8 +36,11 @@ C / C++ / Obj-C common:
 - Memory/refcounting: playlist items and playlists are refcounted (`pl_item_ref`/`pl_item_unref`,
   `plt_ref`/`plt_unref`). Every get/alloc must be balanced. Use `pl_lock`/`pl_unlock` around playlist traversal.
   Metadata strings come from the metacache (`metacache_add_string`/`metacache_remove_string`) where applicable.
-- C code should stay portable (Linux/macOS/Windows via mingw). Guard platform code with `#ifdef __APPLE__`,
-  `#ifdef __linux__`, `#ifdef _WIN32`.
+- C code should stay portable (Linux/macOS/Windows via mingw). Keep `#ifdef __APPLE__`, `#ifdef __linux__` and
+  `#ifdef _WIN32` to a minimum, in Objective-C too: when the platforms need different code, declare one interface in a
+  shared header, and implement it in a separate source file for each platform. The build systems choose the file, and
+  the code which calls it has no conditionals. An `#ifdef` is fine where a separate file makes no sense, for example
+  around an `#include` or a single constant.
 - Every new 1st-party source file (C, C++, Obj-C, headers, ...) must contain the license header block from
   `shortlicense.zlib` in the repo root, copied verbatim, and it is the only file header: remove the default Xcode-template header
   (`//  File.m`, `//  Created by ...`) from new files. Plugins may be GPL/LGPL; check the plugin's `COPYING` and match the neighbors.
