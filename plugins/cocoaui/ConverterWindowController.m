@@ -90,7 +90,8 @@ _homeFolder (void) {
 @property (weak) IBOutlet NSButton *retagAfterCopy;
 @property (unsafe_unretained) IBOutlet NSTextField *outputFileName;
 @property (weak) IBOutlet NSTableView *filenamePreviewTableView;
-@property (nonatomic) NSArray<NSString *> *filenamePreviewItems;
+// The preview has no rows without it
+@property (nonatomic,unsafe_unretained) ddb_encoder_preset_t *previewEncoderPreset;
 @property (unsafe_unretained) IBOutlet NSPopUpButton *outputFormat;
 @property (unsafe_unretained) IBOutlet NSPopUpButton *fileExistsAction;
 - (IBAction)cancelAction:(id)sender;
@@ -574,10 +575,9 @@ static NSMutableArray *g_converterControllers;
     deadbeef->conf_save ();
 }
 
+// The table asks for the text of a row when it shows it: formatting the names of thousands of tracks at every key typed
+// would be slow
 -(void)updateFilenamesPreview {
-    NSMutableArray *convert_items_preview = [NSMutableArray arrayWithCapacity:_convert_items_count];
-
-
     NSInteger selectedEncoderPreset = self.encoderSelectViewController.indexOfSelectedItem;
     if (selectedEncoderPreset == -1) {
         return;
@@ -585,25 +585,8 @@ static NSMutableArray *g_converterControllers;
     scriptableItem_t *preset = scriptableItemChildAtIndex(scriptableEncoderRoot(deadbeef->get_shared_scriptable_root()), (unsigned int)selectedEncoderPreset);
     ddb_encoder_preset_t *encoder_preset = self.converter_plugin->encoder_preset_alloc();
     scriptableEncoderPresetToConverterEncoderPreset(preset, encoder_preset);
+    self.previewEncoderPreset = encoder_preset;
 
-    NSString *outfile = _outputFileName.stringValue;
-
-    if ([outfile isEqual:@""]) {
-        outfile = default_format;
-    }
-
-    for (int n = 0; n < self.convert_items_count; n++) {
-        DB_playItem_t *it = self.convert_items[n];
-        if (it) {
-            char outpath[PLATFORM_PATH_MAX];
-
-            self.converter_plugin->get_output_path2 (it, self.convert_playlist, self.selectedOutputFolder.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, self.commonFolder ?: "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
-
-            [convert_items_preview addObject:@(outpath)];
-        }
-    }
-
-    self.filenamePreviewItems = convert_items_preview;
     [self.filenamePreviewTableView reloadData];
 }
 
@@ -654,6 +637,7 @@ static NSMutableArray *g_converterControllers;
     if (self.encoder_preset) {
         self.encoder_preset = NULL;
     }
+    self.previewEncoderPreset = NULL;
     if (self.dsp_preset) {
         self.dsp_preset = NULL;
     }
@@ -734,6 +718,13 @@ static NSMutableArray *g_converterControllers;
         self.converter_plugin->encoder_preset_free (_encoder_preset);
     }
     _encoder_preset = encoder_preset;
+}
+
+- (void)setPreviewEncoderPreset:(ddb_encoder_preset_t *)previewEncoderPreset {
+    if (_previewEncoderPreset) {
+        self.converter_plugin->encoder_preset_free (_previewEncoderPreset);
+    }
+    _previewEncoderPreset = previewEncoderPreset;
 }
 
 - (void)setDsp_preset:(ddb_dsp_preset_t *)dsp_preset {
@@ -971,11 +962,23 @@ static NSMutableArray *g_converterControllers;
 #pragma mark - NSTableViewDataSource
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
-    return self.filenamePreviewItems.count;
+    return self.previewEncoderPreset ? self.convert_items_count : 0;
 }
 
 - (id)tableView:(NSTableView *)tableView objectValueForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row {
-    return self.filenamePreviewItems[row];
+    if (!self.previewEncoderPreset || row < 0 || row >= self.convert_items_count) {
+        return nil;
+    }
+
+    NSString *outfile = _outputFileName.stringValue;
+
+    if ([outfile isEqual:@""]) {
+        outfile = default_format;
+    }
+
+    char outpath[PLATFORM_PATH_MAX];
+    self.converter_plugin->get_output_path2 (_convert_items[row], self.convert_playlist, self.selectedOutputFolder.UTF8String, outfile.UTF8String, self.previewEncoderPreset, self.preserveFolderStructure.state == NSControlStateValueOn, self.commonFolder ?: "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
+    return @(outpath);
 }
 
 @end
