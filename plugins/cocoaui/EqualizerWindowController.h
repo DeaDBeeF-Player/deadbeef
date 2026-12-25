@@ -12,6 +12,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface EqualizerWindowController : NSWindowController
 
+/// Shows the values of the equalizer in the playing DSP chain
+- (void)reloadValues;
+
 @end
 
 NS_ASSUME_NONNULL_END

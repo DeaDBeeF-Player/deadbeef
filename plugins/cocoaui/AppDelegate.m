@@ -1520,6 +1520,12 @@ main_cleanup_and_quit (void);
             [self.mainMenu addPluginActionItemsForSelectedTrack:NULL selectedCount:0 actionContext:DDB_ACTION_CTX_MAIN];
         });
     }
+    else if (_id == DB_EV_DSPCHAINCHANGED) {
+        // Another chain is playing now, e.g. after a preset was chosen
+        dispatch_async (dispatch_get_main_queue (), ^{
+            [self.equalizerWindow reloadValues];
+        });
+    }
 #ifdef _WIN32
     else if (_id == DB_EV_ACTIVATED) {
         // Started a second time: the main window may be hidden in the system tray

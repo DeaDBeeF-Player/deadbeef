@@ -32,6 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL canReset;
 
 - (void)reloadData;
+/// Shows the changed values of the items, when the list has the same items as before. Keeps the selection.
+- (void)updateItemValues;
 - (void)reset;
 
 @end

@@ -35,14 +35,23 @@ extern DB_functions_t *deadbeef;
 @property (weak) IBOutlet NSTextField *dspPresetNameTextField;
 
 @property (nonatomic) scriptableItem_t *currentDspChain; // owned by this object, must be freed
+@property (nonatomic) BOOL takingOverPlayingChain; // the list gets the playing chain, which must not be set again
 
 @end
 
 @implementation DspPreferencesViewController
 
 - (void)loadView {
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 222)];
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 238)];
     root.identifier = @"DSP";
+
+    NSTextField *activeChainLabel = [NSTextField labelWithString:_(@"This is the active DSP chain. Changes here affect playback immediately.")];
+    activeChainLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    activeChainLabel.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    activeChainLabel.textColor = NSColor.secondaryLabelColor;
+    // A long translation must not make the window wider
+    activeChainLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    [activeChainLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     NSView *nodeEditorContainer = [[NSView alloc] initWithFrame:NSMakeRect(20, 52, 480, 150)];
     nodeEditorContainer.translatesAutoresizingMaskIntoConstraints = NO;
@@ -56,12 +65,17 @@ extern DB_functions_t *deadbeef;
     presetSelectorContainer.translatesAutoresizingMaskIntoConstraints = NO;
     self.dspPresetSelectorContainer = presetSelectorContainer;
 
+    [root addSubview:activeChainLabel];
     [root addSubview:nodeEditorContainer];
     [root addSubview:presetLabel];
     [root addSubview:presetSelectorContainer];
 
     [NSLayoutConstraint activateConstraints:@[
-        [nodeEditorContainer.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
+        [activeChainLabel.topAnchor constraintEqualToAnchor:root.topAnchor constant:16],
+        [activeChainLabel.leadingAnchor constraintEqualToAnchor:nodeEditorContainer.leadingAnchor],
+        [activeChainLabel.trailingAnchor constraintLessThanOrEqualToAnchor:nodeEditorContainer.trailingAnchor],
+
+        [nodeEditorContainer.topAnchor constraintEqualToAnchor:activeChainLabel.bottomAnchor constant:6],
         [nodeEditorContainer.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
         [nodeEditorContainer.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
         [nodeEditorContainer.heightAnchor constraintEqualToConstant:150],
@@ -167,10 +181,22 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)dspChainDidChange:(NSNotification *)notification {
-    // Posted from the EQ window.
-    // This is unreliable, and instead the controller should listen to DB_EV_DSPCHAINCHANGED
-    self.currentDspChain = scriptableDspPresetFromDspChain (deadbeef->streamer_get_dsp_chain ());
-    self.dspChainDataSource.scriptable = self.currentDspChain;
+    // Posted by the EQ window, and by this object for the EQ window.
+    if (notification.object == self) {
+        return;
+    }
+    ddb_dsp_context_t *chain = deadbeef->streamer_get_dsp_chain ();
+    if (!scriptableDspPresetUpdateFromDspChain (self.currentDspChain, chain)) {
+        [self.dspNodeEditorViewController updateItemValues];
+        return;
+    }
+
+    // Other plugins than in the list, e.g. the equalizer which the streamer adds after it was removed from the list
+    scriptableItem_t *newDspChain = scriptableDspPresetFromDspChain (chain);
+    self.takingOverPlayingChain = YES;
+    self.dspChainDataSource.scriptable = newDspChain;
+    self.takingOverPlayingChain = NO;
+    self.currentDspChain = newDspChain; // frees the previous one, which the data source must not use anymore
     [self.dspNodeEditorViewController reloadData];
 }
 
@@ -218,8 +244,14 @@ extern DB_functions_t *deadbeef;
 
 // NOTE this method is reused for 2 different delegates
 - (void)scriptableItemDidChange:(scriptableItem_t *)scriptable change:(ScriptableItemChange)change {
-    if (scriptable == self.dspChainDataSource.scriptable
-        || scriptableItemIndexOfChild(self.dspChainDataSource.scriptable, scriptable) >= 0) {
+    if (scriptableItemIndexOfChild(self.dspChainDataSource.scriptable, scriptable) >= 0) {
+        // A parameter or the on/off state of one plugin: the playing chain already has it, only the EQ window must know.
+        [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:self];
+    }
+    else if (scriptable == self.dspChainDataSource.scriptable) {
+        if (self.takingOverPlayingChain) {
+            return;
+        }
         // create dsp chain from the new state
         ddb_dsp_context_t *chain = scriptableDspConfigToDspChain (self.dspChainDataSource.scriptable);
         deadbeef->streamer_set_dsp_chain (chain);

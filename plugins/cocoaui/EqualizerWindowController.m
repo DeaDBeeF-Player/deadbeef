@@ -20,6 +20,10 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic,unsafe_unretained,readonly) ddb_dsp_context_t *supereq;
 
+- (void)setParam:(int)param value:(const char *)value;
+/// Saves the playing chain, and tells the DSP page of the preferences about the change
+- (void)chainDidChange;
+
 @end
 
 @implementation EQPropertySheetDataSource
@@ -70,14 +74,21 @@ extern DB_functions_t *deadbeef;
     return @(str);
 }
 
-- (void)propertySheet:(PropertySheetViewController *)vc setValue:(NSString *)value forKey:(NSString *)key item:(id)item {
+- (void)setParam:(int)param value:(const char *)value {
     ddb_dsp_context_t *eq = self.supereq;
-    if (!eq) {
-        return;
+    if (eq) {
+        eq->plugin->set_param (eq, param, value);
     }
+}
 
-    eq->plugin->set_param (eq, key.intValue, value.UTF8String);
+- (void)chainDidChange {
     deadbeef->streamer_dsp_chain_save ();
+    [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:self];
+}
+
+- (void)propertySheet:(PropertySheetViewController *)vc setValue:(NSString *)value forKey:(NSString *)key item:(id)item {
+    [self setParam:key.intValue value:value.UTF8String];
+    [self chainDidChange];
 }
 
 - (void)propertySheetBeginChanges {
@@ -211,6 +222,23 @@ extern DB_functions_t *deadbeef;
     self.propertySheetViewController.dataSource = self.propertySheetDataSource;
 
     self.enableButton.state = self.enabled ? NSControlStateValueOn : NSControlStateValueOff;
+
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(dspChainDidChange:) name:@"DSPChainDidChange" object:nil];
+}
+
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+
+- (void)dspChainDidChange:(NSNotification *)notification {
+    if (notification.object != self.propertySheetDataSource) {
+        [self reloadValues];
+    }
+}
+
+- (void)reloadValues {
+    [self.propertySheetViewController reload];
+    self.enableButton.state = self.enabled ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
 - (IBAction)enableButtonAction:(NSButton *)sender {
@@ -224,10 +252,9 @@ extern DB_functions_t *deadbeef;
     }
 
     eq->enabled = enabled;
-    deadbeef->streamer_dsp_chain_save();
-
-    // a horrible hack to notify the preferences window about the change in the dsp chain
-    [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:nil];
+    // the streamer skips the whole chain when all plugins are switched off, and must look again
+    deadbeef->streamer_dsp_refresh ();
+    [self.propertySheetDataSource chainDidChange];
 }
 
 - (BOOL)enabled {
@@ -255,35 +282,29 @@ extern DB_functions_t *deadbeef;
         eq->plugin->set_param(eq, i+1, str);
     }
     [self.propertySheetViewController reload];
-    deadbeef->streamer_dsp_chain_save ();
-    [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:nil];
+    [self.propertySheetDataSource chainDidChange];
 }
 
 #pragma mark - Button actions
 
-- (IBAction)zeroAllAction:(id)sender {
-    for (int i = 0; i < 19; i++) {
-        [self.propertySheetDataSource propertySheet:self.propertySheetViewController setValue:@"0" forKey:[NSString stringWithFormat:@"%d", i] item:nil];
+- (void)zeroParamsFrom:(int)first to:(int)last {
+    for (int i = first; i <= last; i++) {
+        [self.propertySheetDataSource setParam:i value:"0"];
     }
     [self.propertySheetViewController reload];
-    deadbeef->streamer_dsp_chain_save ();
-    [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:nil];
+    [self.propertySheetDataSource chainDidChange];
+}
+
+- (IBAction)zeroAllAction:(id)sender {
+    [self zeroParamsFrom:0 to:18];
 }
 
 - (IBAction)zeroPreampAction:(id)sender {
-    [self.propertySheetDataSource propertySheet:self.propertySheetViewController setValue:@"0" forKey:@"0" item:nil];
-    [self.propertySheetViewController reload];
-    deadbeef->streamer_dsp_chain_save ();
-    [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:nil];
+    [self zeroParamsFrom:0 to:0];
 }
 
 - (IBAction)zeroBandsAction:(id)sender {
-    for (int i = 1; i < 19; i++) {
-        [self.propertySheetDataSource propertySheet:self.propertySheetViewController setValue:@"0" forKey:[NSString stringWithFormat:@"%d", i] item:nil];
-    }
-    [self.propertySheetViewController reload];
-    deadbeef->streamer_dsp_chain_save ();
-    [NSNotificationCenter.defaultCenter postNotificationName:@"DSPChainDidChange" object:nil];
+    [self zeroParamsFrom:1 to:18];
 }
 
 

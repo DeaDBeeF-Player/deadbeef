@@ -15,6 +15,18 @@
 #import "ScriptableNodeEditorWindowController.h"
 #include "scriptable/scriptable_localized.h"
 
+#pragma mark - ScriptableNodeCellView
+
+/// A row of a list whose items can be switched on and off
+@interface ScriptableNodeCellView : NSTableCellView
+
+@property (weak) NSButton *enabledButton;
+
+@end
+
+@implementation ScriptableNodeCellView
+@end
+
 #pragma mark - ScriptableNodeEditorViewController
 
 @interface ScriptableNodeEditorViewController () <ScriptableItemDelegate,NSMenuDelegate,NSTableViewDelegate,NSTextFieldDelegate>
@@ -224,6 +236,19 @@
     [self updateButtons];
 }
 
+- (void)updateItemValues {
+    for (NSInteger row = 0; row < self.nodeList.numberOfRows; row++) {
+        NSView *view = [self.nodeList viewAtColumn:0 row:row makeIfNecessary:NO];
+        scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)row);
+        if (item && [view isKindOfClass:ScriptableNodeCellView.class]) {
+            [self updateEnabledStateOfView:(ScriptableNodeCellView *)view item:item];
+        }
+    }
+    if (self.propertiesPanel.visible) {
+        [self.propertiesViewController reload];
+    }
+}
+
 - (NSMenu *)getCreateItemMenu {
     scriptableStringListItem_t *names = scriptableItemFactoryItemNames (self.dataSource.scriptable);
     if (!names) {
@@ -381,8 +406,8 @@
         self.propertiesViewController.unitSpacing = 4;
         self.propertiesViewController.autoAlignLabels = NO;
 
-        self.propertiesDataSource.delegate = self;
         self.propertiesDataSource = [[ScriptablePropertySheetDataSource alloc] initWithScriptable:item];
+        self.propertiesDataSource.delegate = self;
 
         self.propertiesViewController.dataSource = self.propertiesDataSource;
         self.propertiesPanelResetButton.enabled = !(scriptableItemFlags(item) & SCRIPTABLE_FLAG_IS_READONLY);
@@ -486,13 +511,40 @@
     [self.delegate scriptableItemDidChange:scriptable change:change];
 }
 
+#pragma mark - Switching items on and off
+
+- (void)updateEnabledStateOfView:(ScriptableNodeCellView *)view item:(scriptableItem_t *)item {
+    BOOL enabled = scriptableItemIsEnabled(item) != 0;
+    uint64_t flags = scriptableItemFlags(item) | scriptableItemFlags(self.dataSource.scriptable);
+    view.enabledButton.state = enabled ? NSControlStateValueOn : NSControlStateValueOff;
+    view.enabledButton.enabled = !(flags & SCRIPTABLE_FLAG_IS_READONLY);
+    view.textField.textColor = enabled ? NSColor.controlTextColor : NSColor.secondaryLabelColor;
+}
+
+- (IBAction)enabledAction:(NSButton *)sender {
+    NSInteger row = [self.nodeList rowForView:sender];
+    if (row == -1) {
+        return;
+    }
+    scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)row);
+    if (!item) {
+        return;
+    }
+    scriptableItemSetEnabled(item, sender.state == NSControlStateValueOn);
+    [self updateItemValues];
+    [self.delegate scriptableItemDidChange:item change:ScriptableItemChangeUpdate];
+}
+
 #pragma mark - NSTableViewDelegate
 
 
 - (nullable NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(nullable NSTableColumn *)tableColumn row:(NSInteger)row {
+    BOOL canDisableItems = (scriptableItemFlags(self.dataSource.scriptable) & SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS) != 0;
     NSTableCellView *view = [tableView makeViewWithIdentifier:tableColumn.identifier owner:self];
     if (view == nil) {
-        view = [[NSTableCellView alloc] initWithFrame:NSMakeRect (0, 0, 313, 17)];
+        NSRect frame = NSMakeRect (0, 0, 313, 17);
+        ScriptableNodeCellView *nodeView = canDisableItems ? [[ScriptableNodeCellView alloc] initWithFrame:frame] : nil;
+        view = nodeView ?: [[NSTableCellView alloc] initWithFrame:frame];
         view.identifier = tableColumn.identifier;
         NSTextField *textField = [[NSTextField alloc] initWithFrame:NSMakeRect (0, 1, 313, 16)];
         textField.translatesAutoresizingMaskIntoConstraints = NO;
@@ -506,10 +558,27 @@
         [view addSubview:textField];
         view.textField = textField;
         [NSLayoutConstraint activateConstraints:@[
-            [textField.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
             [textField.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
             [textField.topAnchor constraintEqualToAnchor:view.topAnchor],
         ]];
+
+        if (nodeView) {
+            NSButton *enabledButton = [NSButton checkboxWithTitle:@"" target:self action:@selector(enabledAction:)];
+            enabledButton.translatesAutoresizingMaskIntoConstraints = NO;
+            enabledButton.controlSize = NSControlSizeSmall;
+            enabledButton.toolTip = _(@"Enable");
+            [enabledButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+            [view addSubview:enabledButton];
+            nodeView.enabledButton = enabledButton;
+            [NSLayoutConstraint activateConstraints:@[
+                [enabledButton.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:2],
+                [enabledButton.centerYAnchor constraintEqualToAnchor:textField.centerYAnchor],
+                [textField.leadingAnchor constraintEqualToAnchor:enabledButton.trailingAnchor constant:4],
+            ]];
+        }
+        else {
+            [textField.leadingAnchor constraintEqualToAnchor:view.leadingAnchor].active = YES;
+        }
     }
 
     scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)row);
@@ -528,6 +597,10 @@
     view.textField.stringValue = @(name);
 
     free (name);
+
+    if ([view isKindOfClass:ScriptableNodeCellView.class]) {
+        [self updateEnabledStateOfView:(ScriptableNodeCellView *)view item:item];
+    }
 
     return view;
 }
