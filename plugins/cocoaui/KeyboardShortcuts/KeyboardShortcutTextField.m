@@ -56,10 +56,9 @@
     if (lowercaseKey.length == 1 && ![lowercaseKey isEqualToString:key.uppercaseString]) {
         key = lowercaseKey;
     }
-#ifdef __APPLE__
     // A symbol typed with Shift, such as "!", is matched by AppKit without Shift, and with Control or Option only
     // without it. The other keys (space, Return, Tab, arrows, F-keys, keypad) need Shift to stay.
-    // ApeKitten compares the modifiers exactly, so it needs Shift for the symbols too.
+    // (Shortcuts which Linux and Windows stored with Shift before still work: ApeKitten matches "!" with it too.)
     else if (!(modifierFlags & NSEventModifierFlagNumericPad)) {
         unichar uc = [key characterAtIndex:0];
         BOOL isFunctionKey = uc >= 0xf700 && uc <= 0xf8ff;
@@ -67,7 +66,6 @@
             modifierFlags &= ~NSEventModifierFlagShift;
         }
     }
-#endif
     modifierFlags = DdbMacModifiersFromPhysicalModifiers (modifierFlags);
 
     self.key = key;
