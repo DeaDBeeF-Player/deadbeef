@@ -401,6 +401,8 @@ static NSString *const kPathSeparator = @" ▸ ";
             [self applyShortcut:shortcut];
         }
     });
+    // There are no added actions by default
+    ddb_keyboard_shortcut_remove_children (self.addedRoot);
     self.storedShortcuts = self.serializedShortcuts;
     [self shortcutsDidChange];
 }

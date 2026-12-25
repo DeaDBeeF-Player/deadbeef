@@ -359,14 +359,16 @@ static DB_plugin_t _cd = { .id = "cda", .name = "Audio CD", .get_actions = _get_
     XCTAssertTrue([self.manager addedActionForKeyEquivalent:@"k" modifierMask:0] == NULL);
 }
 
-- (void)test_reset_restoresTheMenuAndKeepsTheAdded {
+- (void)test_reset_restoresTheMenuAndRemovesTheAdded {
     [self loadSetting:@"{\"shortcuts\":[{\"mac_action\":\"playAction:\",\"character\":\"p\"},{\"action\":\"seek_5s_fwd\",\"context\":\"main\",\"character\":\"f\"}]}"];
     XCTAssertEqualObjects(self.playItem.keyEquivalent, @"p");
     [self.manager resetAllShortcutsToDefaults];
     XCTAssertEqualObjects(self.playItem.keyEquivalent, @"x");
     XCTAssertEqual(self.playItem.keyEquivalentModifierMask, 0u);
-    XCTAssertEqual([self savedEntries].count, 1u);
-    XCTAssertTrue([self.manager addedActionForKeyEquivalent:@"f" modifierMask:0] != NULL);
+    XCTAssertNil([self viewItemWithPath:@"Seek 5s Forward"]);
+    XCTAssertEqual([self savedEntries].count, 0u);
+    XCTAssertTrue([self.manager addedActionForKeyEquivalent:@"f" modifierMask:0] == NULL);
+    XCTAssertNotNil([self actionToAdd:@"seek_5s_fwd"]);
 }
 
 @end

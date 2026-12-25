@@ -31,7 +31,7 @@
 - (void)updateShortcut:(nonnull ddb_keyboard_shortcut_t *)shortcut keyCharacter:(nonnull NSString *)keyCharacter modifiers:(NSEventModifierFlags)modifiers;
 /// The other menu items and actions with the same shortcut, as pointers to ddb_keyboard_shortcut_t
 - (nonnull NSArray<NSValue *> *)shortcutsInConflictWithShortcut:(nonnull ddb_keyboard_shortcut_t *)shortcut;
-/// Gives the menu items their default shortcuts. The added actions stay as they are.
+/// Gives the menu items their default shortcuts, and removes the added actions
 - (void)resetAllShortcutsToDefaults;
 
 /// The actions which are neither in the menu nor added
