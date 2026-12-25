@@ -130,9 +130,15 @@ update_progress_cb (gpointer ctx) {
     return FALSE;
 }
 
+// The end of the conversion. The progress dialog uses the context, so it's freed here, after the dialog.
 static gboolean
-destroy_progress_cb (gpointer ctx) {
-    gtk_widget_destroy (ctx);
+converter_finished_cb (gpointer ctx) {
+    converter_ctx_t *conv = ctx;
+    // does nothing if the user has closed the dialog
+    gtk_widget_destroy (conv->progress);
+    g_object_unref (conv->progress_entry);
+    g_object_unref (conv->progress);
+    free (conv);
     return FALSE;
 }
 
@@ -229,7 +235,6 @@ converter_worker (void *ctx) {
         }
         deadbeef->pl_item_unref (conv->convert_items[n]);
     }
-    g_idle_add (destroy_progress_cb, conv->progress);
     if (conv->convert_items) {
         free (conv->convert_items);
     }
@@ -245,7 +250,7 @@ converter_worker (void *ctx) {
     }
     converter_plugin->encoder_preset_free (conv->encoder_preset);
     converter_plugin->dsp_preset_free (conv->dsp_preset);
-    free (conv);
+    g_idle_add (converter_finished_cb, conv);
     deadbeef->background_job_decrement ();
 }
 
@@ -261,8 +266,9 @@ get_output_folder (converter_ctx_t *conv) {
     return strdup (folder);
 }
 
-int
-converter_process (converter_ctx_t *conv)
+// Takes the settings from the dialog and shows the progress dialog. The conversion is started after closing the dialog.
+static int
+converter_prepare (converter_ctx_t *conv)
 {
     // the files can have been moved while the window was open
     free (conv->common_folder);
@@ -342,10 +348,9 @@ converter_process (converter_ctx_t *conv)
 
     gtk_widget_show (progress);
 
-    conv->progress = progress;
-    conv->progress_entry = entry;
-    intptr_t tid = deadbeef->thread_start (converter_worker, conv);
-    deadbeef->thread_detach (tid);
+    // the user can close the dialog before the end of the conversion
+    conv->progress = g_object_ref (progress);
+    conv->progress_entry = g_object_ref (entry);
     return 0;
 }
 
@@ -609,11 +614,14 @@ converter_show_cb (void *data) {
     for (;;) {
         int response = gtk_dialog_run (GTK_DIALOG (conv->converter));
         if (response == GTK_RESPONSE_OK) {
-            int err = converter_process (conv);
+            int err = converter_prepare (conv);
             if (err != 0) {
                 continue;
             }
             gtk_widget_destroy (conv->converter);
+            // the last use of the context here: it's freed after the end of the thread
+            intptr_t tid = deadbeef->thread_start (converter_worker, conv);
+            deadbeef->thread_detach (tid);
         }
         else {
             gtk_widget_destroy (conv->converter);
