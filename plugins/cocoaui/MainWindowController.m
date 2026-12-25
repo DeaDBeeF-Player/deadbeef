@@ -166,7 +166,7 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
 
     NSTextField *statusBar = [NSTextField labelWithString:@"Label"];
     statusBar.translatesAutoresizingMaskIntoConstraints = NO;
-    statusBar.font = [NSFont systemFontOfSize:9];
+    statusBar.font = [NSFont systemFontOfSize:10];
     statusBar.lineBreakMode = NSLineBreakByTruncatingTail;
     statusBar.usesSingleLineMode = YES;
     statusBar.allowsEditingTextAttributes = NO;
@@ -184,10 +184,10 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
         [splitView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
         [splitView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
 
-        [statusBar.topAnchor constraintEqualToAnchor:splitView.bottomAnchor constant:2],
+        [statusBar.topAnchor constraintEqualToAnchor:splitView.bottomAnchor constant:3],
         [statusBar.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:8],
         [statusBar.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-8],
-        [statusBar.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-2],
+        [statusBar.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-3],
     ]];
 
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"DeaDBeeFMainToolbar"];
