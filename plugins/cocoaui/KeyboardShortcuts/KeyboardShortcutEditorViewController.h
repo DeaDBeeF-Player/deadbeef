@@ -22,12 +22,23 @@
 */
 
 #import <Cocoa/Cocoa.h>
+#import "KeyboardShortcutActions.h"
 #import "KeyboardShortcutViewItem.h"
 
+/// Posts KeyboardShortcutManagerDidChangeNotification after each change
 @protocol KeyboardShortcutModelProtocol
+- (nullable KeyboardShortcutViewItem *)createViewItems;
 - (void)updateShortcut:(nonnull ddb_keyboard_shortcut_t *)shortcut keyCharacter:(nonnull NSString *)keyCharacter modifiers:(NSEventModifierFlags)modifiers;
-- (BOOL)shortcutHasDuplicates:(nonnull ddb_keyboard_shortcut_t *)shortcut;
+/// The other menu items and actions with the same shortcut, as pointers to ddb_keyboard_shortcut_t
+- (nonnull NSArray<NSValue *> *)shortcutsInConflictWithShortcut:(nonnull ddb_keyboard_shortcut_t *)shortcut;
+/// Gives the menu items their default shortcuts. The added actions stay as they are.
 - (void)resetAllShortcutsToDefaults;
+
+/// The actions which are neither in the menu nor added
+- (nonnull NSArray<KeyboardShortcutActionGroup *> *)actionsToAdd;
+/// Returns the identifier of the view item
+- (nonnull NSString *)addAction:(nonnull KeyboardShortcutAction *)action context:(ddb_action_context_t)context;
+- (void)removeAddedAction:(nonnull ddb_keyboard_shortcut_t *)shortcut;
 @end
 
 @interface KeyboardShortcutEditorViewController : NSViewController

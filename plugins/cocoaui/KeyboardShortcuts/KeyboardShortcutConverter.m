@@ -170,6 +170,59 @@
     return keyEquivalent;
 }
 
+- (NSString *)keyEquivalentFromTypedKey:(NSString *)key modifierMask:(NSEventModifierFlags *)modifierMask {
+    // "ignoring modifiers" still applies Shift, so a letter arrives in uppercase:
+    // store it in lowercase, with Shift kept as a modifier
+    NSString *lowercaseKey = key.lowercaseString;
+    if (lowercaseKey.length == 1 && ![lowercaseKey isEqualToString:key.uppercaseString]) {
+        return lowercaseKey;
+    }
+    // A symbol typed with Shift, such as "!", is matched by AppKit without Shift, and with Control or Option only
+    // without it. The other keys (space, Return, Tab, arrows, F-keys, keypad) need Shift to stay.
+    // (Shortcuts which Linux and Windows stored with Shift before still work: ApeKitten matches "!" with it too.)
+    if (!(*modifierMask & NSEventModifierFlagNumericPad)) {
+        unichar uc = [key characterAtIndex:0];
+        BOOL isFunctionKey = uc >= 0xf700 && uc <= 0xf8ff;
+        if (uc > ' ' && uc != 0x7f && !isFunctionKey) {
+            *modifierMask &= ~NSEventModifierFlagShift;
+        }
+    }
+    return key;
+}
+
+- (NSString *)identityOfKeyEquivalent:(NSString *)keyEquivalent modifierMask:(NSEventModifierFlags)modifierMask {
+    if (keyEquivalent.length == 0) {
+        return nil;
+    }
+    NSString *key = keyEquivalent.lowercaseString;
+    unichar uc = [key characterAtIndex:0];
+    BOOL isFunctionKey = uc >= 0xf700 && uc <= 0xf8ff;
+
+    switch (uc) {
+    case 0x08: // a recorded Backspace, and the one of a menu item
+        uc = 0x7f;
+        break;
+    case 0x19: // backtab: Shift is among the modifiers
+        uc = 0x09;
+        break;
+    case 0x2423:
+        uc = ' ';
+        break;
+    }
+
+    // The keys which are not on all keyboards have the flag from some of them only
+    if (isFunctionKey || uc == 0x03) {
+        modifierMask &= ~NSEventModifierFlagFunction;
+    }
+    // See keyEquivalentFromTypedKey: a symbol can be stored with Shift and without it
+    BOOL hasCase = ![key isEqualToString:keyEquivalent.uppercaseString];
+    BOOL isDigit = uc >= '0' && uc <= '9';
+    if (uc > ' ' && uc != 0x7f && !isFunctionKey && !hasCase && !isDigit) {
+        modifierMask &= ~NSEventModifierFlagShift;
+    }
+    return [NSString stringWithFormat:@"%d %d", (int)[self ddbModifiersFromAppKitModifiers:modifierMask], (int)uc];
+}
+
 - (ddb_keyboard_shortcut_modifiers_t)ddbModifiersFromAppKitModifiers:(NSEventModifierFlags)modifierMask {
     ddb_keyboard_shortcut_modifiers_t result = 0;
 

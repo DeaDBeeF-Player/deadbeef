@@ -22,14 +22,35 @@
 */
 
 #import <AppKit/AppKit.h>
+#import "KeyboardShortcutActions.h"
 #import "KeyboardShortcutViewItem.h"
 
-@interface KeyboardShortcutManager : NSObject
+/// The shortcuts are other ones, or are replaced: the pointers to them in view items which were created before are not
+/// valid any more. Posted on the main thread, at once.
+extern NSString *_Nonnull const KeyboardShortcutManagerDidChangeNotification;
 
-- (void)updateWithMenu:(nonnull NSMenu *)menu;
+/// The shortcuts of the main menu, and those of the actions which the user added. Main thread only.
+@interface KeyboardShortcutManager : NSObject
 
 @property (class,nonatomic,readonly,nonnull) KeyboardShortcutManager *shared;
 
+@property (nonatomic, readonly, nonnull) KeyboardShortcutActions *actions;
+
+/// The setting with the shortcuts. Tests keep it elsewhere.
+@property (nonatomic, copy, nonnull) NSString *storedShortcuts;
+
+- (nonnull instancetype)initWithActions:(nonnull KeyboardShortcutActions *)actions;
+
+/// Reads the menu and the stored shortcuts, and gives the menu items their shortcuts
+- (void)updateWithMenu:(nonnull NSMenu *)menu;
+
+/// To be called when the items of plugins in the menu were replaced
+- (void)pluginActionsDidChange;
+
 - (nullable KeyboardShortcutViewItem *)createViewItems;
+
+/// The action which the user added for this shortcut, or NULL. A menu item with the same shortcut goes before it.
+/// The modifiers are those of the Mac (DdbPlatformKeys.h).
+- (nullable ddb_keyboard_shortcut_t *)addedActionForKeyEquivalent:(nonnull NSString *)keyEquivalent modifierMask:(NSEventModifierFlags)modifierMask;
 
 @end

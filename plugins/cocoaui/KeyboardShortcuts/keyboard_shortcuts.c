@@ -28,6 +28,12 @@
 struct ddb_keyboard_shortcut_s {
     char *title; // NOTE: this may be localized
     char *mac_action;
+    int mac_tag;
+
+    char *action;
+    ddb_action_context_t action_context;
+
+    char *unknown_json;
 
     char *key_character;
     ddb_keyboard_shortcut_modifiers_t key_modifiers;
@@ -39,37 +45,50 @@ struct ddb_keyboard_shortcut_s {
     ddb_keyboard_shortcut_t *next;
 };
 
-static ddb_keyboard_shortcut_t _shortcuts;
+ddb_keyboard_shortcut_t *
+ddb_keyboard_shortcut_alloc (void) {
+    ddb_keyboard_shortcut_t *shortcut = calloc (1, sizeof (ddb_keyboard_shortcut_t));
+    shortcut->action_context = DDB_ACTION_CTX_MAIN;
+    return shortcut;
+}
 
-static void
-_deinit_shortcut (ddb_keyboard_shortcut_t *shortcut) {
-    for (ddb_keyboard_shortcut_t *child = shortcut->children; child != NULL; child = child->next) {
-        _deinit_shortcut(child);
-    }
+void
+ddb_keyboard_shortcut_free (ddb_keyboard_shortcut_t *shortcut) {
+    ddb_keyboard_shortcut_remove_children (shortcut);
     free (shortcut->title);
     free (shortcut->mac_action);
+    free (shortcut->action);
+    free (shortcut->unknown_json);
     free (shortcut->key_character);
     free (shortcut->default_key_character);
     free (shortcut);
 }
 
-ddb_keyboard_shortcut_t *
-ddb_keyboard_shortcuts_get_root (void) {
-    return &_shortcuts;
+void
+ddb_keyboard_shortcut_remove_children (ddb_keyboard_shortcut_t *parent) {
+    ddb_keyboard_shortcut_t *child = parent->children;
+    parent->children = NULL;
+    while (child != NULL) {
+        ddb_keyboard_shortcut_t *next = child->next;
+        ddb_keyboard_shortcut_free (child);
+        child = next;
+    }
 }
 
 void
-ddb_keyboard_shortcuts_deinit (void) {
-    _deinit_shortcut (&_shortcuts);
-}
-
-void
-ddb_keyboard_shortcuts_init_with_config (const char *config_json) {
+ddb_keyboard_shortcut_remove (ddb_keyboard_shortcut_t *parent, ddb_keyboard_shortcut_t *child) {
+    for (ddb_keyboard_shortcut_t **link = &parent->children; *link != NULL; link = &(*link)->next) {
+        if (*link == child) {
+            *link = child->next;
+            ddb_keyboard_shortcut_free (child);
+            return;
+        }
+    }
 }
 
 ddb_keyboard_shortcut_t *
 ddb_keyboard_shortcut_append (ddb_keyboard_shortcut_t *parent) {
-    ddb_keyboard_shortcut_t *shortcut = calloc (1, sizeof (ddb_keyboard_shortcut_t));
+    ddb_keyboard_shortcut_t *shortcut = ddb_keyboard_shortcut_alloc ();
 
     ddb_keyboard_shortcut_t *tail = parent->children;
     while (tail != NULL && tail->next != NULL) {
@@ -122,6 +141,54 @@ ddb_keyboard_shortcut_set_mac_action (ddb_keyboard_shortcut_t *shortcut, const c
     shortcut->mac_action = NULL;
     if (selector != NULL) {
         shortcut->mac_action = strdup (selector);
+    }
+}
+
+int
+ddb_keyboard_shortcut_get_mac_tag (ddb_keyboard_shortcut_t *shortcut) {
+    return shortcut->mac_tag;
+}
+
+void
+ddb_keyboard_shortcut_set_mac_tag (ddb_keyboard_shortcut_t *shortcut, int tag) {
+    shortcut->mac_tag = tag;
+}
+
+const char *
+ddb_keyboard_shortcut_get_action (ddb_keyboard_shortcut_t *shortcut) {
+    return shortcut->action;
+}
+
+void
+ddb_keyboard_shortcut_set_action (ddb_keyboard_shortcut_t *shortcut, const char *action) {
+    free (shortcut->action);
+    shortcut->action = NULL;
+    if (action != NULL) {
+        shortcut->action = strdup (action);
+    }
+}
+
+ddb_action_context_t
+ddb_keyboard_shortcut_get_action_context (ddb_keyboard_shortcut_t *shortcut) {
+    return shortcut->action_context;
+}
+
+void
+ddb_keyboard_shortcut_set_action_context (ddb_keyboard_shortcut_t *shortcut, ddb_action_context_t context) {
+    shortcut->action_context = context;
+}
+
+const char *
+ddb_keyboard_shortcut_get_unknown_json (ddb_keyboard_shortcut_t *shortcut) {
+    return shortcut->unknown_json;
+}
+
+void
+ddb_keyboard_shortcut_set_unknown_json (ddb_keyboard_shortcut_t *shortcut, const char *json) {
+    free (shortcut->unknown_json);
+    shortcut->unknown_json = NULL;
+    if (json != NULL) {
+        shortcut->unknown_json = strdup (json);
     }
 }
 

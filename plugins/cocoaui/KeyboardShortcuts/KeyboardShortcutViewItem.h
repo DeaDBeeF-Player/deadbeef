@@ -30,6 +30,16 @@
 
 @property (nonatomic, nullable) ddb_keyboard_shortcut_t *shortcut;
 @property (nonatomic, nonnull) NSString *displayText;
+/// The name with what is above it, "Window ▸ Minimize", to mention the item elsewhere
+@property (nonatomic, nullable) NSString *pathText;
+/// What an added action is applied to; shown behind the name
+@property (nonatomic, nullable) NSString *detailText;
+/// The same for the item each time when the view items are created
+@property (nonatomic, nullable) NSString *identifier;
+/// An action which the user added, and can remove
+@property (nonatomic) BOOL isAddedAction;
+/// The plugin or the shell command of the added action is not there
+@property (nonatomic) BOOL isMissing;
 @property (nonatomic, nullable) NSArray<KeyboardShortcutViewItem *> *children;
 
 @end

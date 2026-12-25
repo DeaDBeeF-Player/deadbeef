@@ -2551,6 +2551,31 @@
 		2DD8865D2B72362E000434FB /* KeyboardShortcutManager+ViewController.h in Sources */ = {isa = PBXBuildFile; fileRef = 2DD8865C2B72362E000434FB /* KeyboardShortcutManager+ViewController.h */; };
 		2DD886A12B71056E000434FB /* KeyboardShortcutConverterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */; };
 		2DD886A22B71056E000434FB /* KeyboardShortcutConverter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */; };
+		2DA1C10131A0000000D1B0A5 /* AddShortcutActionWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1C00131A0000000D1B0A5 /* AddShortcutActionWindowController.h */; };
+		2DA1C10231A0000000D1B0A5 /* AddShortcutActionWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00231A0000000D1B0A5 /* AddShortcutActionWindowController.m */; };
+		2DA1C10331A0000000D1B0A5 /* KeyboardShortcutActions.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1C00331A0000000D1B0A5 /* KeyboardShortcutActions.h */; };
+		2DA1C10431A0000000D1B0A5 /* KeyboardShortcutActions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00431A0000000D1B0A5 /* KeyboardShortcutActions.m */; };
+		2DA1C10531A0000000D1B0A5 /* KeyboardShortcutDispatcher.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1C00531A0000000D1B0A5 /* KeyboardShortcutDispatcher.h */; };
+		2DA1C10631A0000000D1B0A5 /* KeyboardShortcutDispatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00631A0000000D1B0A5 /* KeyboardShortcutDispatcher.m */; };
+		2DA1C10731A0000000D1B0A5 /* ActionDisplayName.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1C00731A0000000D1B0A5 /* ActionDisplayName.h */; };
+		2DA1C10831A0000000D1B0A5 /* ActionDisplayName.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00831A0000000D1B0A5 /* ActionDisplayName.m */; };
+		2DA1C20131A0000000D1B0A5 /* AddShortcutActionWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00231A0000000D1B0A5 /* AddShortcutActionWindowController.m */; };
+		2DA1C20231A0000000D1B0A5 /* KeyboardShortcutActions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00431A0000000D1B0A5 /* KeyboardShortcutActions.m */; };
+		2DA1C20331A0000000D1B0A5 /* KeyboardShortcutDispatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00631A0000000D1B0A5 /* KeyboardShortcutDispatcher.m */; };
+		2DA1C20431A0000000D1B0A5 /* ActionDisplayName.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00831A0000000D1B0A5 /* ActionDisplayName.m */; };
+		2DA1C20531A0000000D1B0A5 /* keyboard_shortcut_serializer.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D29ADF82B72473B001648B0 /* keyboard_shortcut_serializer.c */; };
+		2DA1C20631A0000000D1B0A5 /* keyboard_shortcuts.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D9EF30E2B6FAF5C0042F6D8 /* keyboard_shortcuts.c */; };
+		2DA1C20731A0000000D1B0A5 /* KeyboardShortcutEditorViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D9EF3162B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.m */; };
+		2DA1C20831A0000000D1B0A5 /* KeyboardShortcutManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D9EF3122B6FB0800042F6D8 /* KeyboardShortcutManager.m */; };
+		2DA1C20931A0000000D1B0A5 /* KeyboardShortcutTextField.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886552B70D83B000434FB /* KeyboardShortcutTextField.m */; };
+		2DA1C20A31A0000000D1B0A5 /* KeyboardShortcutViewItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD886512B6FD4C2000434FB /* KeyboardShortcutViewItem.m */; };
+		2DA1C20B31A0000000D1B0A5 /* DdbPlatformKeys.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D7A3C2130F1A00200D1B0A5 /* DdbPlatformKeys.m */; };
+		2DA1C20C31A0000000D1B0A5 /* PluginActionMenuItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D824027DA500CA8E91 /* PluginActionMenuItem.m */; };
+		2DA1C20D31A0000000D1B0A5 /* BorderedTableRowView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D29AE002B7288C9001648B0 /* BorderedTableRowView.m */; };
+		2DA1C30131A0000000D1B0A5 /* KeyboardShortcutActionsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00931A0000000D1B0A5 /* KeyboardShortcutActionsTests.m */; };
+		2DA1C30231A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00A31A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m */; };
+		2DA1C30331A0000000D1B0A5 /* KeyboardShortcutEditorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */; };
+		2DA1C30431A0000000D1B0A5 /* KeyboardShortcutManagerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */; };
 		2DD9F4E92A7A65FD00BC76DC /* TrackPropertiesManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */; };
 		2DD9F4EA2A7A65FD00BC76DC /* TrackPropertiesManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD9F4E82A7A65FD00BC76DC /* TrackPropertiesManager.m */; };
 		2DDBA24D23E5E66D00051320 /* PlaylistContentView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDBA24B23E5E66D00051320 /* PlaylistContentView.h */; };
@@ -7147,6 +7172,18 @@
 		2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutConverter.m; sourceTree = "<group>"; };
 		2DD8865C2B72362E000434FB /* KeyboardShortcutManager+ViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "KeyboardShortcutManager+ViewController.h"; sourceTree = "<group>"; };
 		2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutConverterTests.m; sourceTree = "<group>"; };
+		2DA1C00131A0000000D1B0A5 /* AddShortcutActionWindowController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AddShortcutActionWindowController.h; sourceTree = "<group>"; };
+		2DA1C00231A0000000D1B0A5 /* AddShortcutActionWindowController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AddShortcutActionWindowController.m; sourceTree = "<group>"; };
+		2DA1C00331A0000000D1B0A5 /* KeyboardShortcutActions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyboardShortcutActions.h; sourceTree = "<group>"; };
+		2DA1C00431A0000000D1B0A5 /* KeyboardShortcutActions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutActions.m; sourceTree = "<group>"; };
+		2DA1C00531A0000000D1B0A5 /* KeyboardShortcutDispatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyboardShortcutDispatcher.h; sourceTree = "<group>"; };
+		2DA1C00631A0000000D1B0A5 /* KeyboardShortcutDispatcher.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutDispatcher.m; sourceTree = "<group>"; };
+		2DA1C00731A0000000D1B0A5 /* ActionDisplayName.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ActionDisplayName.h; sourceTree = "<group>"; };
+		2DA1C00831A0000000D1B0A5 /* ActionDisplayName.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ActionDisplayName.m; sourceTree = "<group>"; };
+		2DA1C00931A0000000D1B0A5 /* KeyboardShortcutActionsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutActionsTests.m; sourceTree = "<group>"; };
+		2DA1C00A31A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutDispatcherTests.m; sourceTree = "<group>"; };
+		2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutEditorTests.m; sourceTree = "<group>"; };
+		2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutManagerTests.m; sourceTree = "<group>"; };
 		2DD9EF0419A5089F00189344 /* cocoautil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cocoautil.h; sourceTree = "<group>"; };
 		2DD9EF0519A5089F00189344 /* cocoautil.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = cocoautil.m; sourceTree = "<group>"; };
 		2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackPropertiesManager.h; sourceTree = "<group>"; };
@@ -9804,6 +9841,8 @@
 		2D46220D226DBA2A003997E9 /* Utility */ = {
 			isa = PBXGroup;
 			children = (
+				2DA1C00731A0000000D1B0A5 /* ActionDisplayName.h */,
+				2DA1C00831A0000000D1B0A5 /* ActionDisplayName.m */,
 				2D9FD9E12607C68500F406D1 /* AlbumArtImageView.h */,
 				2D9FD9E22607C68500F406D1 /* AlbumArtImageView.m */,
 				2D29ADFF2B7288C9001648B0 /* BorderedTableRowView.h */,
@@ -11396,13 +11435,19 @@
 		2D9EF30C2B6FAEFB0042F6D8 /* KeyboardShortcuts */ = {
 			isa = PBXGroup;
 			children = (
+				2DA1C00131A0000000D1B0A5 /* AddShortcutActionWindowController.h */,
+				2DA1C00231A0000000D1B0A5 /* AddShortcutActionWindowController.m */,
 				2D7A3C2030F1A00200D1B0A5 /* DdbPlatformKeys.h */,
 				2D9EF30D2B6FAF5C0042F6D8 /* keyboard_shortcuts.h */,
 				2D9EF30E2B6FAF5C0042F6D8 /* keyboard_shortcuts.c */,
 				2D29ADF72B72473B001648B0 /* keyboard_shortcut_serializer.h */,
 				2D29ADF82B72473B001648B0 /* keyboard_shortcut_serializer.c */,
+				2DA1C00331A0000000D1B0A5 /* KeyboardShortcutActions.h */,
+				2DA1C00431A0000000D1B0A5 /* KeyboardShortcutActions.m */,
 				2DD886582B71056E000434FB /* KeyboardShortcutConverter.h */,
 				2DD886592B71056E000434FB /* KeyboardShortcutConverter.m */,
+				2DA1C00531A0000000D1B0A5 /* KeyboardShortcutDispatcher.h */,
+				2DA1C00631A0000000D1B0A5 /* KeyboardShortcutDispatcher.m */,
 				2D9EF3152B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.h */,
 				2D9EF3162B6FB86F0042F6D8 /* KeyboardShortcutEditorViewController.m */,
 				2D9EF31B2B6FBC380042F6D8 /* KeyboardShortcutEditorWindowController.h */,
@@ -11870,7 +11915,11 @@
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
 				2D7F38021B2858AC00692A7B /* JunklibTests.cpp */,
+				2DA1C00931A0000000D1B0A5 /* KeyboardShortcutActionsTests.m */,
 				2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */,
+				2DA1C00A31A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m */,
+				2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */,
+				2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */,
 				2DFF2560309524A6004C03E7 /* LayoutManagerTests.m */,
 				2DD6A3F03100C4A2004C03E7 /* SplitterWidgetTests.m */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
@@ -15205,6 +15254,10 @@
 				2DFF270330960001004C03E7 /* ShellExecWindowController.h in Headers */,
 				2DA5E341238DB1A8005832B7 /* EditColumnWindowController.h in Headers */,
 				2DD8865A2B71056E000434FB /* KeyboardShortcutConverter.h in Headers */,
+				2DA1C10131A0000000D1B0A5 /* AddShortcutActionWindowController.h in Headers */,
+				2DA1C10331A0000000D1B0A5 /* KeyboardShortcutActions.h in Headers */,
+				2DA1C10531A0000000D1B0A5 /* KeyboardShortcutDispatcher.h in Headers */,
+				2DA1C10731A0000000D1B0A5 /* ActionDisplayName.h in Headers */,
 				2D72F6FF277BA9D800868136 /* DdbVolumeBar.h in Headers */,
 				2DD6D0A519AE609F009308A5 /* DdbSeekBar.h in Headers */,
 				2D208EB02CE8D5FA002E4892 /* MetalBufferLoop.h in Headers */,
@@ -18612,6 +18665,23 @@
 				2DA80C7426C0708200E8EC7F /* CuesheetTests.cpp in Sources */,
 				2DD886A22B71056E000434FB /* KeyboardShortcutConverter.m in Sources */,
 				2DD886A12B71056E000434FB /* KeyboardShortcutConverterTests.m in Sources */,
+				2DA1C20131A0000000D1B0A5 /* AddShortcutActionWindowController.m in Sources */,
+				2DA1C20231A0000000D1B0A5 /* KeyboardShortcutActions.m in Sources */,
+				2DA1C20331A0000000D1B0A5 /* KeyboardShortcutDispatcher.m in Sources */,
+				2DA1C20431A0000000D1B0A5 /* ActionDisplayName.m in Sources */,
+				2DA1C20531A0000000D1B0A5 /* keyboard_shortcut_serializer.c in Sources */,
+				2DA1C20631A0000000D1B0A5 /* keyboard_shortcuts.c in Sources */,
+				2DA1C20731A0000000D1B0A5 /* KeyboardShortcutEditorViewController.m in Sources */,
+				2DA1C20831A0000000D1B0A5 /* KeyboardShortcutManager.m in Sources */,
+				2DA1C20931A0000000D1B0A5 /* KeyboardShortcutTextField.m in Sources */,
+				2DA1C20A31A0000000D1B0A5 /* KeyboardShortcutViewItem.m in Sources */,
+				2DA1C20B31A0000000D1B0A5 /* DdbPlatformKeys.m in Sources */,
+				2DA1C20C31A0000000D1B0A5 /* PluginActionMenuItem.m in Sources */,
+				2DA1C20D31A0000000D1B0A5 /* BorderedTableRowView.m in Sources */,
+				2DA1C30131A0000000D1B0A5 /* KeyboardShortcutActionsTests.m in Sources */,
+				2DA1C30231A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m in Sources */,
+				2DA1C30331A0000000D1B0A5 /* KeyboardShortcutEditorTests.m in Sources */,
+				2DA1C30431A0000000D1B0A5 /* KeyboardShortcutManagerTests.m in Sources */,
 				2DFF25623095260AA04C03E7 /* LayoutManager.m in Sources */,
 				2DFF2561309524A6004C03E7 /* LayoutManagerTests.m in Sources */,
 				2DD6A3F03100C4A1004C03E7 /* SplitterWidgetTests.m in Sources */,
@@ -19106,6 +19176,10 @@
 				2DC657FA274A7C4600583E14 /* RenamePlaylistViewController.m in Sources */,
 				2DD062E12EC14A1A006F3223 /* EditMultipleValuesWindowController.m in Sources */,
 				2DD8865B2B71056E000434FB /* KeyboardShortcutConverter.m in Sources */,
+				2DA1C10231A0000000D1B0A5 /* AddShortcutActionWindowController.m in Sources */,
+				2DA1C10431A0000000D1B0A5 /* KeyboardShortcutActions.m in Sources */,
+				2DA1C10631A0000000D1B0A5 /* KeyboardShortcutDispatcher.m in Sources */,
+				2DA1C10831A0000000D1B0A5 /* ActionDisplayName.m in Sources */,
 				2DC657C82748502F00583E14 /* SegmentedTabView.m in Sources */,
 				2DDD779025E153D000FA6FE5 /* WidgetFactory.m in Sources */,
 				2DA30B8023F1C9A3003D22E3 /* PropertySheetContentView.m in Sources */,

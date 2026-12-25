@@ -37,4 +37,11 @@
 // (NSDeleteFunctionKey) and stays as it is.
 - (NSString *)menuItemKeyEquivalentFromKeyEquivalent:(NSString *)keyEquivalent;
 
+// The key as shortcuts are stored, for the one of a key press (charactersIgnoringModifiers, a single character).
+// Changes the modifiers of the key press to those to store with it.
+- (NSString *)keyEquivalentFromTypedKey:(NSString *)key modifierMask:(NSEventModifierFlags *)modifierMask;
+
+// A string which is the same for all ways to write the same shortcut, to compare them; nil if there is no key
+- (NSString *)identityOfKeyEquivalent:(NSString *)keyEquivalent modifierMask:(NSEventModifierFlags)modifierMask;
+
 @end

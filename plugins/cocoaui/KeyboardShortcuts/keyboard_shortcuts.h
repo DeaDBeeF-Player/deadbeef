@@ -24,6 +24,8 @@
 #ifndef keyboard_shortcuts_h
 #define keyboard_shortcuts_h
 
+#include <deadbeef/deadbeef.h>
+
 struct ddb_keyboard_shortcut_s;
 typedef struct ddb_keyboard_shortcut_s ddb_keyboard_shortcut_t;
 
@@ -36,17 +38,27 @@ typedef enum {
     ddb_keyboard_shortcut_modifiers_fn = 0x00000010,
 } ddb_keyboard_shortcut_modifiers_t;
 
+// The shortcuts are in two trees. The one of the menus has the items of the main menu, with its submenus as parents.
+// The other one is a flat list of the actions which the user added: they are in no menu. That list also keeps the
+// stored entries which this version, or this platform, doesn't know (see `ddb_keyboard_shortcut_get_unknown_json`).
+
+/// Creates a shortcut without a parent: the root of a tree. To be freed with `ddb_keyboard_shortcut_free`.
 ddb_keyboard_shortcut_t *
-ddb_keyboard_shortcuts_get_root (void);
+ddb_keyboard_shortcut_alloc (void);
 
+/// Frees the shortcut and its children. It must not have a parent.
 void
-ddb_keyboard_shortcuts_deinit (void);
-
-void
-ddb_keyboard_shortcuts_init_with_config (const char *config_json);
+ddb_keyboard_shortcut_free (ddb_keyboard_shortcut_t *shortcut);
 
 ddb_keyboard_shortcut_t *
 ddb_keyboard_shortcut_append (ddb_keyboard_shortcut_t *parent);
+
+/// Removes the child from its parent, and frees it
+void
+ddb_keyboard_shortcut_remove (ddb_keyboard_shortcut_t *parent, ddb_keyboard_shortcut_t *child);
+
+void
+ddb_keyboard_shortcut_remove_children (ddb_keyboard_shortcut_t *parent);
 
 ddb_keyboard_shortcut_t *
 ddb_keyboard_shortcut_get_children (ddb_keyboard_shortcut_t *shortcut);
@@ -65,6 +77,36 @@ ddb_keyboard_shortcut_get_mac_action (ddb_keyboard_shortcut_t *shortcut);
 
 void
 ddb_keyboard_shortcut_set_mac_action (ddb_keyboard_shortcut_t *shortcut, const char *selector);
+
+/// The tag of the menu item: tells apart the items which have the same `mac_action`. 0 if it has none.
+int
+ddb_keyboard_shortcut_get_mac_tag (ddb_keyboard_shortcut_t *shortcut);
+
+void
+ddb_keyboard_shortcut_set_mac_tag (ddb_keyboard_shortcut_t *shortcut, int tag);
+
+/// The name of the plugin action (`DB_plugin_action_t.name`), or NULL.
+/// Has a value for the actions which the user added, and for the items which plugins added to the main menu.
+const char *
+ddb_keyboard_shortcut_get_action (ddb_keyboard_shortcut_t *shortcut);
+
+void
+ddb_keyboard_shortcut_set_action (ddb_keyboard_shortcut_t *shortcut, const char *action);
+
+/// What the action is applied to
+ddb_action_context_t
+ddb_keyboard_shortcut_get_action_context (ddb_keyboard_shortcut_t *shortcut);
+
+void
+ddb_keyboard_shortcut_set_action_context (ddb_keyboard_shortcut_t *shortcut, ddb_action_context_t context);
+
+/// The stored entry, as it was read, if it is none that can be used; NULL for a usable shortcut.
+/// Such an entry is not shown, and is written back as it is.
+const char *
+ddb_keyboard_shortcut_get_unknown_json (ddb_keyboard_shortcut_t *shortcut);
+
+void
+ddb_keyboard_shortcut_set_unknown_json (ddb_keyboard_shortcut_t *shortcut, const char *json);
 
 const char *
 ddb_keyboard_shortcut_get_key_character (ddb_keyboard_shortcut_t *shortcut);
@@ -90,6 +132,7 @@ ddb_keyboard_shortcut_get_default_key_modifiers (ddb_keyboard_shortcut_t *shortc
 void
 ddb_keyboard_shortcut_set_default_key_modifiers (ddb_keyboard_shortcut_t *shortcut, ddb_keyboard_shortcut_modifiers_t modifiers);
 
+/// Whether the shortcut of a menu item differs from the default. Actions which are in no menu have no default.
 int
 ddb_keyboard_shortcut_is_modified (ddb_keyboard_shortcut_t *shortcut);
 

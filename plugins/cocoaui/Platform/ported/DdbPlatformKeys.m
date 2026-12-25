@@ -25,6 +25,8 @@
 
 const NSEventModifierFlags DdbCommandModifierFlag = NSEventModifierFlagControl;
 const BOOL DdbControlClickOpensContextMenu = NO;
+const NSEventModifierFlags DdbNoTextModifierFlags = NSEventModifierFlagControl | NSEventModifierFlagOption;
+NSString *const DdbTextEditingControlKeys = @"";
 
 // An involution, so both directions are the same
 static NSEventModifierFlags

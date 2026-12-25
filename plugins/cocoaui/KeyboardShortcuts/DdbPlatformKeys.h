@@ -39,6 +39,13 @@ extern const NSEventModifierFlags DdbCommandModifierFlag;
 /// Control+click is the right click on the Mac. Elsewhere Ctrl+click toggles the selection.
 extern const BOOL DdbControlClickOpensContextMenu;
 
+/// The flags of an event with which a key types no text, so that a shortcut works while a text is edited.
+/// Option types characters on the Mac.
+extern const NSEventModifierFlags DdbNoTextModifierFlags;
+
+/// The letters which edit a text together with the Control key of the Mac ("Emacs" keys)
+extern NSString *const DdbTextEditingControlKeys;
+
 /// Modifiers of the Mac -> those of a menu item or an event. Command and Control change places where Command is Ctrl.
 NSEventModifierFlags
 DdbPhysicalModifiersFromMacModifiers (NSEventModifierFlags modifiers);

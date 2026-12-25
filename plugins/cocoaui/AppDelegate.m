@@ -42,6 +42,7 @@
 #import "EqualizerWindowController.h"
 #import "HelpWindowController.h"
 #import "junklib.h"
+#import "KeyboardShortcuts/KeyboardShortcutDispatcher.h"
 #import "KeyboardShortcuts/KeyboardShortcutManager.h"
 #import "KeyboardShortcuts/KeyboardShortcutManager+ViewController.h"
 #import "KeyboardShortcuts/KeyboardShortcutEditorViewController.h"
@@ -728,6 +729,9 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     [self initSearchWindow];
     [self initLogWindow];
     [self initEqualizerWindow];
+
+    KeyboardShortcutDispatcher.shared.mainWindow = self.mainWindow.window;
+    [KeyboardShortcutDispatcher.shared start];
 }
 
 - (void)initMainWindow {
@@ -1473,6 +1477,7 @@ main_cleanup_and_quit (void);
         dispatch_async (dispatch_get_main_queue (), ^{
             [self.mainMenu removePluginActionItems];
             [self.mainMenu addPluginActionItemsForSelectedTrack:NULL selectedCount:0 actionContext:DDB_ACTION_CTX_MAIN];
+            [KeyboardShortcutManager.shared pluginActionsDidChange];
         });
     }
     else if (_id == DB_EV_DSPCHAINCHANGED) {

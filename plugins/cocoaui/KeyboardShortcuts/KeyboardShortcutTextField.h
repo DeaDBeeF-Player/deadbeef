@@ -34,6 +34,9 @@
 
 @interface KeyboardShortcutTextField : NSTextField
 
+/// One of the fields waits for the shortcut to record: the next key is for it, whatever it does otherwise
+@property (class, nonatomic, readonly) BOOL isRecording;
+
 @property (weak) id<KeyboardShortcutTextFieldDelegate> delegate;
 
 @property (nonatomic, readonly) NSString *key;

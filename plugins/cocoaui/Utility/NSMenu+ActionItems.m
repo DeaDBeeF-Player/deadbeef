@@ -9,30 +9,15 @@
 #include <deadbeef/deadbeef.h>
 #import <AppKit/AppKit.h>
 #import <objc/runtime.h>
+#import "ActionDisplayName.h"
 #import "DdbShared.h"
-#import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
-#include "actiontitle.h"
 
 extern DB_functions_t *deadbeef;
 
 // The represented object of the separators added after the actions of the main menu, to remove them with the actions
 static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
-
-static const char *
-localize (const char *text) {
-    return _(text);
-}
-
-// The text to show for one name of the title of an action
-static NSString *
-display_name (const char *name, size_t len) {
-    char *text = action_title_copy_display_name (name, len, localize);
-    NSString *result = @(text);
-    free (text);
-    return result;
-}
 
 @implementation NSMenu (ActionItems)
 
@@ -171,7 +156,7 @@ display_name (const char *name, size_t len) {
                 // create
                 if (!newMenu) {
                     // A PluginActionMenuItem without an action, to find the submenus created here later
-                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:display_name (prev, slash - prev) action:@selector(pluginAction:) keyEquivalent:@""];
+                    NSMenuItem *item = [[PluginActionMenuItem alloc] initWithTitle:DdbActionDisplayName (prev, slash - prev) action:@selector(pluginAction:) keyEquivalent:@""];
                     item.representedObject = @(name);
                     newMenu = [NSMenu new];
                     item.submenu = newMenu;
@@ -192,7 +177,7 @@ display_name (const char *name, size_t len) {
             }
 
             const char *name = lastMenu ? prev : action->title;
-            PluginActionMenuItem *actionitem = [[PluginActionMenuItem alloc] initWithTitle:display_name (name, strlen (name)) action:@selector(pluginAction:) keyEquivalent:@""];
+            PluginActionMenuItem *actionitem = [[PluginActionMenuItem alloc] initWithTitle:DdbActionDisplayName (name, strlen (name)) action:@selector(pluginAction:) keyEquivalent:@""];
             actionitem.target = self;
             actionitem.pluginAction = action;
             actionitem.pluginActionContext = actionContext;

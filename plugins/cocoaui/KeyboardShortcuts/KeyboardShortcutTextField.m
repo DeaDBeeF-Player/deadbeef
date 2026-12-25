@@ -32,9 +32,15 @@
 @property (nonatomic, readwrite) NSEventModifierFlags modifierFlags;
 @end
 
+static __weak KeyboardShortcutTextField *recordingField;
+
 @implementation KeyboardShortcutTextField
 
 @dynamic delegate;
+
++ (BOOL)isRecording {
+    return recordingField != nil;
+}
 
 - (void)dealloc
 {
@@ -50,30 +56,14 @@
         self.stringValue = @"";
         return nil;
     }
-    // "ignoring modifiers" still applies Shift, so a letter arrives in uppercase:
-    // store it in lowercase, with Shift kept as a modifier
-    NSString *lowercaseKey = key.lowercaseString;
-    if (lowercaseKey.length == 1 && ![lowercaseKey isEqualToString:key.uppercaseString]) {
-        key = lowercaseKey;
-    }
-    // A symbol typed with Shift, such as "!", is matched by AppKit without Shift, and with Control or Option only
-    // without it. The other keys (space, Return, Tab, arrows, F-keys, keypad) need Shift to stay.
-    // (Shortcuts which Linux and Windows stored with Shift before still work: ApeKitten matches "!" with it too.)
-    else if (!(modifierFlags & NSEventModifierFlagNumericPad)) {
-        unichar uc = [key characterAtIndex:0];
-        BOOL isFunctionKey = uc >= 0xf700 && uc <= 0xf8ff;
-        if (uc > ' ' && uc != 0x7f && !isFunctionKey) {
-            modifierFlags &= ~NSEventModifierFlagShift;
-        }
-    }
+    key = [KeyboardShortcutConverter.shared keyEquivalentFromTypedKey:key modifierMask:&modifierFlags];
     modifierFlags = DdbMacModifiersFromPhysicalModifiers (modifierFlags);
 
     self.key = key;
     self.modifierFlags = modifierFlags;
     NSString *displayString = [KeyboardShortcutConverter.shared keyCombinationDisplayStringFromKeyEquivalent:key modifierMask:modifierFlags];
     self.stringValue = displayString;
-    [NSEvent removeMonitor:self.eventMonitor];
-    self.eventMonitor = nil;
+    [self stopRecording];
     [self.delegate textFieldDidAssignShortcut:self];
     return nil;
 }
@@ -83,6 +73,15 @@
     if (!result) {
         return NO;
     }
+
+    [self stopRecording];
+    recordingField = self;
+
+    // The first responder is the field editor on macOS: a click elsewhere ends the editing, and this field doesn't resign
+    [NSNotificationCenter.defaultCenter addObserver:self
+                                           selector:@selector(didEndEditing:)
+                                               name:NSControlTextDidEndEditingNotification
+                                             object:self];
 
     NSEventMask eventMask = (NSEventMaskKeyDown | NSEventMaskFlagsChanged);
     weakify(self);
@@ -101,12 +100,24 @@
     return YES;
 }
 
-- (BOOL)resignFirstResponder {
+- (void)stopRecording {
+    [NSNotificationCenter.defaultCenter removeObserver:self name:NSControlTextDidEndEditingNotification object:self];
     if (self.eventMonitor != nil) {
         [NSEvent removeMonitor:self.eventMonitor];
         self.eventMonitor = nil;
     }
+    if (recordingField == self) {
+        recordingField = nil;
+    }
+}
+
+- (BOOL)resignFirstResponder {
+    [self stopRecording];
     return [super resignFirstResponder];
+}
+
+- (void)didEndEditing:(NSNotification *)notification {
+    [self stopRecording];
 }
 
 @end
