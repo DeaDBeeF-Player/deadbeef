@@ -41,6 +41,11 @@
 #define MAXPAGE 65536
 #define MAXPAYLOAD 65025
 
+#ifdef _WIN32
+/* The one of the C runtime doesn't take UTF-8 paths */
+#define unlink(path) win_unlink(path)
+#endif
+
 void _oggpack_chars(oggpack_buffer *opb, const char *s, size_t length);
 void _oggpack_string(oggpack_buffer *opb, const char *s);
 void _oggpackB_string(oggpack_buffer *opb, const char *s);

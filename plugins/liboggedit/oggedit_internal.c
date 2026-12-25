@@ -144,9 +144,16 @@ FILE *open_new_file(const char *outname)
 int open_temp_file(const char *fname, char *tempname, FILE **out)
 {
     snprintf(tempname, PATH_MAX, "%s.temp", fname);
+#ifdef _WIN32
+    /* freopen of the C runtime doesn't take UTF-8 paths */
+    fclose(*out);
+    if (!(*out = fopen(tempname, "wb")))
+        return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
+#else
     unlink(tempname);
     if (!(*out = freopen(tempname, "abx", *out)))
         return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
+#endif
 
     struct stat stat_struct;
     if (!stat(fname, &stat_struct)) {

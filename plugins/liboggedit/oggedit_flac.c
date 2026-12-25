@@ -214,6 +214,11 @@ off_t oggedit_write_flac_metadata(DB_FILE *in, const char *fname, const off_t of
             res = flac_serial;
             goto cleanup;
         }
+        fclose(out);
+        out = NULL;
+        /* Windows doesn't replace an open file */
+        in->vfs->close(in);
+        in = NULL;
         if (rename(tempname, fname)) {
             res = OGGEDIT_RENAME_FAILED;
             goto cleanup;

@@ -547,12 +547,62 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it) {
     return mp4file;
 }
 
+#ifdef _WIN32
+// mp4p_file_open_readwrite opens the file in text mode, which damages it, and doesn't take UTF-8 paths
+static ssize_t
+_fd_read (mp4p_file_callbacks_t *stream, void *ptr, size_t size) {
+    return read (stream->handle, ptr, (unsigned)size);
+}
+
+static ssize_t
+_fd_write (mp4p_file_callbacks_t *stream, void *ptr, size_t size) {
+    return write (stream->handle, ptr, (unsigned)size);
+}
+
+static off_t
+_fd_seek (mp4p_file_callbacks_t *stream, off_t offset, int whence) {
+    return lseek (stream->handle, offset, whence);
+}
+
+static off_t
+_fd_tell (mp4p_file_callbacks_t *stream) {
+    return lseek (stream->handle, 0, SEEK_CUR);
+}
+
+static int
+_fd_truncate (mp4p_file_callbacks_t *stream, off_t length) {
+    return ftruncate (stream->handle, length);
+}
+
+static mp4p_file_callbacks_t *
+_open_readwrite (const char *fname) {
+    int fd = win_open (fname, O_RDWR | O_BINARY, 0);
+    if (fd == -1) {
+        return NULL;
+    }
+    mp4p_file_callbacks_t *file = calloc (1, sizeof (mp4p_file_callbacks_t));
+    if (!file) {
+        close (fd);
+        return NULL;
+    }
+    file->handle = fd;
+    file->read = _fd_read;
+    file->write = _fd_write;
+    file->seek = _fd_seek;
+    file->tell = _fd_tell;
+    file->truncate = _fd_truncate;
+    return file; // to be closed by mp4p_file_close
+}
+#else
+#define _open_readwrite mp4p_file_open_readwrite
+#endif
+
 int
 mp4_write_metadata (DB_playItem_t *it) {
     char fname[PATH_MAX];
     deadbeef->pl_get_meta (it, ":URI", fname, sizeof (fname));
 
-    mp4p_file_callbacks_t *file = mp4p_file_open_readwrite (fname);
+    mp4p_file_callbacks_t *file = _open_readwrite (fname);
 
     if (!file) {
         return -1;
