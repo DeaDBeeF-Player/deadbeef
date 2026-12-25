@@ -156,6 +156,10 @@ dsp_preset_save (const char *path, ddb_dsp_context_t *head) {
         ctx = ctx->next;
     }
 
-    fclose (fp);
-    return 0;
+    // the disk can be full
+    int err = ferror (fp);
+    if (fclose (fp) != 0) {
+        err = 1;
+    }
+    return err ? -1 : 0;
 }

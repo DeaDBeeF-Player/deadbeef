@@ -42,11 +42,15 @@
 #include "../mkstemp.c"
 #include "../opendir.c"
 #include "../platformfile.c"
+#define _path_to_wide _path_to_wide_rename // both files have a static function with this name
+#include "../rename.c"
+#undef _path_to_wide
 #include "../rmdir.c"
 #include "../stat.c"
 #include "../unlink.c"
 #include "../utils.c"
 #include "../utime.c"
+#include "../../../plugins/converter/presetfiles.c"
 
 static int failures;
 
@@ -243,6 +247,47 @@ test_file_names (void) {
     }
 }
 
+static int
+folder_has (const char *folder, const char *name) {
+    int found = 0;
+    DIR *dir = opendir (folder);
+    struct dirent *entry;
+    while (dir && (entry = readdir (dir))) {
+        found += !strcmp (entry->d_name, name);
+    }
+    if (dir) {
+        closedir (dir);
+    }
+    return found;
+}
+
+// The converter saves a preset with its new title, and removes the file with the old one
+static void
+test_renamed_preset (const char *folder) {
+    char old_path[1000];
+    char new_path[1000];
+    snprintf (old_path, sizeof (old_path), "%s/Old.txt", folder);
+    snprintf (new_path, sizeof (new_path), "%s/oLD.txt", folder);
+
+    // upper and lower case: it's the same file, with the old name
+    write_file (old_path, 1);
+    write_file (new_path, 5);
+    CHECK (folder_has (folder, "Old.txt") == 1 && folder_has (folder, "oLD.txt") == 0);
+    converter_remove_file_of_renamed_preset (folder, "Old", "oLD");
+    struct stat st;
+    CHECK (stat (new_path, &st) == 0 && st.st_size == 5);
+    // Wine reports success for a rename which only changes the case, but does nothing
+    if (!GetProcAddress (GetModuleHandleW (L"ntdll.dll"), "wine_get_version")) {
+        CHECK (folder_has (folder, "Old.txt") == 0 && folder_has (folder, "oLD.txt") == 1);
+    }
+
+    snprintf (old_path, sizeof (old_path), "%s/New.txt", folder);
+    write_file (old_path, 3);
+    converter_remove_file_of_renamed_preset (folder, "oLD", "New");
+    CHECK (folder_has (folder, "oLD.txt") == 0 && folder_has (folder, "New.txt") == 1);
+    CHECK (unlink (old_path) == 0);
+}
+
 int
 main (void) {
     test_file_names ();
@@ -264,6 +309,7 @@ main (void) {
         test_dlopen (folder, i == 0);
         test_temp_file (folder);
         test_short_path (folder);
+        test_renamed_preset (folder);
         for (int j = 0; j < 4; j++) {
             test_file (folder, names[j]);
         }

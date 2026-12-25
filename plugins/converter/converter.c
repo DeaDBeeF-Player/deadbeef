@@ -225,8 +225,12 @@ encoder_preset_save (ddb_encoder_preset_t *p, int overwrite) {
     fprintf (fp, "tag_oggvorbis %d\n", p->tag_oggvorbis);
     fprintf (fp, "tag_mp4 %d\n", p->tag_mp4);
 
-    fclose (fp);
-    return 0;
+    // the disk can be full
+    int err = ferror (fp);
+    if (fclose (fp) != 0) {
+        err = 1;
+    }
+    return err ? -1 : 0;
 }
 
 void

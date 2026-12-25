@@ -38,6 +38,7 @@
 #include "../converter/converter.h"
 #include "../../shared/commonfolder.h"
 #include "../../shared/platformfile.h"
+#include "presetfiles.h"
 #include "support.h"
 #include "interface.h"
 #include "../gtkui/gtkui_api.h"
@@ -972,12 +973,9 @@ edit_encoder_preset (const char *title, GtkWidget *toplevel) {
                     err = converter_plugin->encoder_preset_save (p, 1);
                 }
                 if (!err) {
-                    if (old->title && strcmp (p->title, old->title)) {
-                        char path[1024];
-                        if (snprintf (path, sizeof (path), "%s/presets/encoders/%s.txt", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG), old->title) > 0) {
-                            unlink (path);
-                        }
-                    }
+                    char folder[PATH_MAX];
+                    snprintf (folder, sizeof (folder), "%s/presets/encoders", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
+                    converter_remove_file_of_renamed_preset (folder, old->title, p->title);
                     free (old->title);
                     free (old->ext);
                     free (old->encoder);
@@ -1544,17 +1542,21 @@ edit_dsp_preset (const char *title, GtkWidget *toplevel, ddb_dsp_preset_t *orig)
             }
 
             if (!err) {
-                if (current_ctx->current_dsp_preset->title && strcmp (title, current_ctx->current_dsp_preset->title)) {
-                    char path[1024];
-                    if (snprintf (path, sizeof (path), "%s/presets/dsp/%s.txt", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG), current_ctx->current_dsp_preset->title) > 0) {
-                        unlink (path);
-                    }
-                }
-                if (current_ctx->current_dsp_preset->title) {
-                    free (current_ctx->current_dsp_preset->title);
-                }
-                current_ctx->current_dsp_preset->title = strdup (title);
+                // The preset has the new title only after it was saved: the next attempt needs the old one again
+                char *old_title = current_ctx->current_dsp_preset->title;
+                char *new_title = strdup (title);
+                current_ctx->current_dsp_preset->title = new_title;
                 err = converter_plugin->dsp_preset_save (current_ctx->current_dsp_preset, 1);
+                if (!err) {
+                    char folder[PATH_MAX];
+                    snprintf (folder, sizeof (folder), "%s/presets/dsp", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
+                    converter_remove_file_of_renamed_preset (folder, old_title, new_title);
+                    free (old_title);
+                }
+                else {
+                    current_ctx->current_dsp_preset->title = old_title;
+                    free (new_title);
+                }
             }
 
             if (err < 0) {
