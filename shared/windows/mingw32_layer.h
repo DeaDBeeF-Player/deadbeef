@@ -28,6 +28,12 @@
 #include <malloc.h>
 //#include <windows.h>
 #include <stdio.h>
+// The functions which are replaced below have to be declared before the macros with their names. Otherwise the macro
+// renames the declaration in the header, which also names the symbol to link with (stat64): then it depends on the order
+// of the libraries whether the calls reach our function or the one of the C runtime, which doesn't take UTF-8 paths.
+#include <io.h>
+#include <sys/stat.h>
+#include <utime.h>
 // min and max are defined in windows.h, but source files define them too
 // undefine them to avoid redefinition warnings
 #undef max
@@ -79,23 +85,14 @@
 
 // used by shn
 /*
- * File type macros.  Note that block devices, sockets and links cannot be
- * distinguished on Windows and the macros S_ISBLK, S_ISSOCK and S_ISLNK are
- * only defined for compatibility.  These macros should always return false
- * on Windows.
+ * File type macros which sys/stat.h doesn't have.  Sockets and links cannot be
+ * distinguished on Windows and the macros S_ISSOCK and S_ISLNK are only defined
+ * for compatibility.  These macros should always return false on Windows.
  */
-#ifndef S_IFMT /* File type mask */
-#define S_IFMT _S_IFMT
-#endif
 #ifndef S_IFSOCK /* Socket */
 #define S_IFSOCK 0
 #endif
-#define S_ISFIFO(mode) (((mode) & S_IFMT) == S_IFIFO)
-#define S_ISDIR(mode)  (((mode) & S_IFMT) == S_IFDIR)
-#define S_ISREG(mode)  (((mode) & S_IFMT) == S_IFREG)
 #define S_ISSOCK(mode) (((mode) & S_IFMT) == S_IFSOCK)
-#define S_ISCHR(mode)  (((mode) & S_IFMT) == S_IFCHR)
-#define S_ISBLK(mode)  (((mode) & S_IFMT) == S_IFBLK)
 
 // ?
 #include <pthread.h>
@@ -132,9 +129,35 @@ int win_rmdir (const char *path);
 // Own scandir implementation
 int scandir (const char *__dir, struct dirent ***__namelist, int (*__selector) (const struct dirent *), int (*__cmp) (const struct dirent **, const struct dirent **));
 
-// stat implementation which should work with non-ASCII paths
+// The functions of the C runtime with UTF-8 paths
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// struct stat depends on this macro: it has to be the same for the callers and for stat.c
+#if !defined(_FILE_OFFSET_BITS) || _FILE_OFFSET_BITS != 64
+#error "The compatibility layer needs _FILE_OFFSET_BITS=64"
+#endif
 #define stat(X,Y) stat_windows(X,Y)
-//int stat_windows (const char *path, struct stat *buffer);
+int stat_windows (const char *path, struct stat *buffer);
+
+#define utime(X,Y) win_utime(X,Y)
+int win_utime (const char *path, struct utimbuf *times);
+
+#define unlink(X) win_unlink(X)
+int win_unlink (const char *path);
+
+#define opendir(X) win_opendir(X)
+#define readdir(X) win_readdir(X)
+#define closedir(X) win_closedir(X)
+DIR *win_opendir (const char *path);
+struct dirent *win_readdir (DIR *dir);
+int win_closedir (DIR *dir);
+
+#ifdef __cplusplus
+}
+#endif
 
 // mmap.c
 void *mmap(void *, size_t, int, int, int, off_t);

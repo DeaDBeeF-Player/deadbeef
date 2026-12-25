@@ -44,10 +44,8 @@
 #endif
 #include <sys/stat.h>
 #include <sys/time.h>
-#ifdef _WIN32
-#    include <sys/utime.h>
-#endif
 #include <unistd.h>
+#include <utime.h>
 
 #include <deadbeef/deadbeef.h>
 #include "artwork_flac.h"
@@ -1087,11 +1085,7 @@ _touch (const char *path) {
         }
     }
     else {
-#ifdef _WIN32
-        (void)_utime (path, NULL);
-#else
-        (void)utimes (path, NULL);
-#endif
+        (void)utime (path, NULL);
     }
 }
 #endif

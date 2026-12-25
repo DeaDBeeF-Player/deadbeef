@@ -20,11 +20,33 @@
 
     3. This notice may not be removed or altered from any source distribution.
 */
+#include <errno.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <sys/stat.h>
 #include <wchar.h>
 #include "utils.h"
 
+// Altered from the original: the size and the times are those of the struct which the callers have, with 64 bits each.
+#define CHECK_FIELD(field) \
+    _Static_assert (offsetof (struct stat, field) == offsetof (struct _stat64, field) \
+        && sizeof (((struct stat *)0)->field) == sizeof (((struct _stat64 *)0)->field), "layout of struct stat: " #field)
+
+_Static_assert (sizeof (struct stat) == sizeof (struct _stat64), "size of struct stat");
+CHECK_FIELD (st_mode);
+CHECK_FIELD (st_size);
+CHECK_FIELD (st_atime);
+CHECK_FIELD (st_mtime);
+CHECK_FIELD (st_ctime);
+
 int stat_windows (const char *path, struct stat *buffer) {
-    wchar_t path_w[strlen(path) * 2 + 2];
-    int iconv_ret = win_charset_conv (path, strlen(path) + 1, (char *) path_w, strlen(path) * 2 + 2, "UTF-8", "WCHAR_T");
-    return _wstat (path_w, (struct _stat64i32 *) buffer);
+    wchar_t *path_w = win_wide_path (path);
+    if (!path_w) {
+        errno = EINVAL;
+        return -1;
+    }
+    // takes the struct of the callers, without a cast
+    int res = wstat (path_w, buffer);
+    free (path_w);
+    return res;
 }

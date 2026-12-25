@@ -21,9 +21,14 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#include <wchar.h>
+
 // convert from UTF-8 and UTF-16 (WCHAR_T) and vice-versa
 // works as junk_iconv() and has same argument strucutre
 int win_charset_conv (const void *in, int inlen, void *out, int outlen, const char *cs_in, const char *cs_out);
+
+// convert an UTF-8 path to a wide path with backslashes, to be freed by the caller; NULL on failure
+wchar_t *win_wide_path (const char *path);
 
 // path_short converts path to DOS path (8.3 naming, ASCII)
 int path_short(const char * path_in, char * path_out, int len);

@@ -86,6 +86,22 @@ win_charset_conv (const void *in, int inlen, void *out, int outlen, const char *
 }
 #endif
 
+wchar_t *
+win_wide_path (const char *path) {
+    int n = MultiByteToWideChar (CP_UTF8, 0, path, -1, NULL, 0);
+    wchar_t *w = n > 0 ? malloc (n * sizeof (wchar_t)) : NULL;
+    if (!w) {
+        return NULL;
+    }
+    MultiByteToWideChar (CP_UTF8, 0, path, -1, w, n);
+    for (wchar_t *p = w; *p; p++) {
+        if (*p == L'/') {
+            *p = L'\\';
+        }
+    }
+    return w;
+}
+
 // path_short converts path to DOS path (8.3 naming, ASCII)
 int path_short(const char * path_in, char * path_out, int len) {
     // ensure correct slashes
