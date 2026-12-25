@@ -81,10 +81,8 @@ _album_art_mode_from_conf (void) {
 
 @property (nonatomic) BOOL hasChangedSelection;
 
-#ifndef __APPLE__
 // The items of the current tree which are stored as selected (so that saving the selection does not visit them all)
 @property (nonatomic) NSMutableArray<MediaLibraryItem *> *storedSelectedItems;
-#endif
 
 @end
 
@@ -263,7 +261,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     // Keep the selection across the reload, the same as refreshMediasource does
     if (self.medialibRootItem != nil && self.hasChangedSelection) {
         self.hasChangedSelection = NO;
-        [self saveSelectionStateWithItem:self.medialibRootItem];
+        [self saveSelectionState];
     }
 
     if (self.medialibItemTree) {
@@ -279,10 +277,8 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 
 // Shows the tree in self.medialibItemTree
 - (void)showItemTree {
-#ifndef __APPLE__
     // These belong to the tree which is replaced (and freed) now
     self.storedSelectedItems = nil;
-#endif
     self.medialibRootItem = [[MediaLibraryItem alloc] initWithItem:self.medialibItemTree];
 
     self.topLevelItems = @[
@@ -304,30 +300,22 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 }
 
 - (void)applyStoredState {
-#ifndef __APPLE__
     self.storedSelectedItems = [NSMutableArray new];
-#endif
     NSMutableIndexSet *selectedRowIndexes = [NSMutableIndexSet new];
     [self.outlineView beginUpdates];
     [self restoreSelectedExpandedStateForItem:self.medialibRootItem selectedRows:selectedRowIndexes];
-#ifndef __APPLE__
     // Restoring the stored selection is not a change which has to be stored again
     BOOL hadChangedSelection = self.hasChangedSelection;
-#endif
     [self.outlineView selectRowIndexes:selectedRowIndexes byExtendingSelection:NO];
     [self.outlineView endUpdates];
-#ifndef __APPLE__
     self.hasChangedSelection = hadChangedSelection;
-#endif
 }
 
-- (void)saveSelectionStateWithItem:(MediaLibraryItem *)item {
-#ifndef __APPLE__
+- (void)saveSelectionState {
     // The expanded state of the items is stored when they are expanded and collapsed (outlineViewItemDid...),
     // and only a few items are selected: no need to visit all the items of a tree with 40,000 of them.
     // storedSelectedItems has the items of the current tree which the plugin has as selected.
-    MediaLibraryItem *root = item;
-    if (root.medialibItem == NULL) {
+    if (self.medialibRootItem.medialibItem == NULL) {
         return;
     }
     NSMutableArray<MediaLibraryItem *> *selectedNow = [NSMutableArray new];
@@ -350,23 +338,6 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
         }
     }
     self.storedSelectedItems = selectedNow;
-    return;
-#endif
-    const ddb_medialib_item_t *medialibItem = item.medialibItem;
-    if (medialibItem == NULL) {
-        return;
-    }
-
-    // Rows hidden below a collapsed row have no row index (-1), and can't be selected.
-    NSInteger rowIndex = [self.outlineView rowForItem:item];
-    BOOL selected = rowIndex != -1 && [self.outlineView isRowSelected:rowIndex];
-    BOOL expanded = [self.outlineView isItemExpanded:item];
-    self.medialibPlugin->set_tree_item_selected (self.medialibSource, medialibItem, selected ? 1 : 0);
-    self.medialibPlugin->set_tree_item_expanded (self.medialibSource, medialibItem, expanded ? 1 : 0);
-
-    for (NSUInteger i = 0; i < item.numberOfChildren; i++) {
-        [self saveSelectionStateWithItem:item.children[i]];
-    }
 }
 
 - (void)restoreSelectedExpandedStateForItem:(MediaLibraryItem *)item selectedRows:(NSMutableIndexSet *)selectedRows {
@@ -386,9 +357,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
 
     if (selected) {
-#ifndef __APPLE__
         [self.storedSelectedItems addObject:item];
-#endif
         NSInteger rowIndex = [self.outlineView rowForItem:item];
         if (rowIndex != -1) {
             [selectedRows addIndex:rowIndex];
@@ -983,7 +952,7 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
 - (void)refreshMediasource {
     if (self.hasChangedSelection) {
         self.hasChangedSelection = NO;
-        [self saveSelectionStateWithItem:self.medialibRootItem];
+        [self saveSelectionState];
     }
     self.medialibPlugin->refresh(self.medialibSource);
 }
