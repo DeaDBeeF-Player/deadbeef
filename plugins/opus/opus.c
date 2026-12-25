@@ -718,9 +718,12 @@ opusdec_write_metadata (DB_playItem_t *it) {
     }
 
     OpusTags *tags = tags_list(it, opusfile, link);
+
+    // Windows doesn't replace an open file
+    op_free (opusfile);
+    deadbeef->fclose (fp);
+
     if (!tags) {
-        op_free (opusfile);
-        deadbeef->fclose (fp);
         return -1;
     }
 
@@ -767,9 +770,6 @@ opusdec_write_metadata (DB_playItem_t *it) {
     if (file_size <= 0) {
         res = -1;
     }
-
-    op_free (opusfile);
-    deadbeef->fclose (fp);
 
     if (!res) {
         set_meta_ll(it, ":FILE_SIZE", (int64_t)file_size);
