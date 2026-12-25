@@ -12,6 +12,7 @@
 #import "PlaylistGroup.h"
 #import "PlaylistView.h"
 #import "QuickLookViewController.h"
+#import "DdbPlatformKeys.h"
 #import "DdbShared.h"
 #import "DdbPlayItemPasteboardSerializer.h"
 #import "PlaylistLocalDragDropHolder.h"

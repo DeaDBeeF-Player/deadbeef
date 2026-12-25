@@ -22,6 +22,7 @@
 */
 
 #include <deadbeef/deadbeef.h>
+#import "DdbPlatformKeys.h"
 #import "DdbShared.h"
 #import "DdbTabStrip.h"
 #import "DeletePlaylistConfirmationController.h"

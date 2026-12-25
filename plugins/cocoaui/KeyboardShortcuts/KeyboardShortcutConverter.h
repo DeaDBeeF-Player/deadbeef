@@ -37,10 +37,4 @@
 // (NSDeleteFunctionKey) and stays as it is.
 - (NSString *)menuItemKeyEquivalentFromKeyEquivalent:(NSString *)keyEquivalent;
 
-// The shortcuts are stored, and displayed, as the Mac has them: Command, Control. Off Apple the keys of the menu items
-// and of the events are the physical ones (ApeKitten does not map them), and Command is the Ctrl key, Control is
-// Super (Windows). These convert between the stored form and the mask of a menu item; on the Mac they are the identity.
-- (NSEventModifierFlags)menuItemModifiersFromKeyEquivalentModifiers:(NSEventModifierFlags)modifierMask;
-- (NSEventModifierFlags)keyEquivalentModifiersFromMenuItemModifiers:(NSEventModifierFlags)modifierMask;
-
 @end

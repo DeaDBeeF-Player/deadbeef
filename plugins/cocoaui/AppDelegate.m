@@ -34,6 +34,7 @@
 #import "DdbTitleFormattingHelpButton.h"
 #import "conf.h"
 #import "CoverManager.h"
+#import "DdbPlatformKeys.h"
 #import "DdbShared.h"
 #import "DdbUndoBufferRetainer.h"
 #import "DesignModeDefs.h"
@@ -186,16 +187,11 @@ extern DB_functions_t *deadbeef;
 
 @implementation AppDelegate
 
-#ifndef __APPLE__
 + (void)initialize {
-    // AppKit toggles a row of a table with Command; ApeKitten does not map the keys, so the tables take Ctrl, the key of
-    // the Mac's Command here (DdbCommandModifierFlag). The class default covers the tables made by the stock code
-    // (the media library, Track Properties, the preferences), which the playlist view, with its own mouse handling, is not.
     if (self == [AppDelegate class]) {
-        [NSTableView setDefaultToggleSelectionModifierMask:DdbCommandModifierFlag];
+        DdbSetUpTableModifiers ();
     }
 }
-#endif
 
 - (instancetype)init {
     self = [super init];
@@ -285,14 +281,7 @@ static NSMenuItem *
 addMenuItem (NSMenu *menu, NSString *title, SEL action, id target, NSString *keyEquivalent, NSEventModifierFlags modifierMask) {
     NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:title action:action keyEquivalent:keyEquivalent ?: @""];
     item.target = target;
-#ifndef __APPLE__
-    // ApeKitten matches key equivalents literally (Control is Ctrl, Command is the Super/Windows key): the Mac's
-    // Command shortcuts are Ctrl+key here (DdbCommandModifierFlag)
-    if (modifierMask & NSEventModifierFlagCommand) {
-        modifierMask = (modifierMask & ~NSEventModifierFlagCommand) | DdbCommandModifierFlag;
-    }
-#endif
-    item.keyEquivalentModifierMask = modifierMask;
+    item.keyEquivalentModifierMask = DdbPhysicalModifiersFromMacModifiers (modifierMask);
     [menu addItem:item];
     return item;
 }

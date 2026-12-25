@@ -22,6 +22,7 @@
 */
 
 #import "KeyboardShortcutTextField.h"
+#import "DdbPlatformKeys.h"
 #import "KeyboardShortcutConverter.h"
 #import "Weakify.h"
 
@@ -67,10 +68,7 @@
         }
     }
 #endif
-#ifndef __APPLE__
-    // An event carries Ctrl as Control and Super as Command; a stored shortcut has them the other way round
-    modifierFlags = [KeyboardShortcutConverter.shared keyEquivalentModifiersFromMenuItemModifiers:modifierFlags];
-#endif
+    modifierFlags = DdbMacModifiersFromPhysicalModifiers (modifierFlags);
 
     self.key = key;
     self.modifierFlags = modifierFlags;

@@ -27,19 +27,6 @@
 #import <Foundation/Foundation.h>
 #import "DdbPlatform.h"
 
-// The key which the Mac calls Command, on the platform the program runs on. ApeKitten (Linux, Windows) reports the
-// physical modifiers, Control is Ctrl and Command is the Super/Windows key, and does not map them, so the program
-// does: the key of the Mac's Command shortcuts is Ctrl there. Macros (not a constant), the flags are AppKit's.
-#ifdef __APPLE__
-#define DdbCommandModifierFlag NSEventModifierFlagCommand
-// Control+click is the right click on the Mac
-#define DdbControlClickOpensContextMenu 1
-#else
-#define DdbCommandModifierFlag NSEventModifierFlagControl
-// Ctrl+click toggles the selection
-#define DdbControlClickOpensContextMenu 0
-#endif
-
 // The key equivalent of the menu items which delete the selection: the key which the Mac calls Delete is Backspace on the
 // other keyboards, which have a Del key for this (NSDeleteFunctionKey)
 #ifdef __APPLE__

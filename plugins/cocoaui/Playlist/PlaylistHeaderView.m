@@ -9,6 +9,7 @@
 #import "PlaylistView.h"
 #import "PlaylistHeaderView.h"
 #import "PlaylistContentView.h"
+#import "DdbPlatformKeys.h"
 #import "DdbShared.h"
 #include <deadbeef/deadbeef.h>
 
