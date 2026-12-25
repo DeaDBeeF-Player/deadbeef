@@ -249,10 +249,10 @@ on_metadata_edited (GtkCellRendererText *renderer, gchar *path, gchar *new_text,
         svalue = "";
     }
 
-    // The multiple values case gets cleared on attempt to edit,
-    // that's why the change gets applied unconditionally for multivalue case
+    // The edit of a field with multiple values starts with an empty text,
+    // so an empty result means that nothing was typed, and the values are kept
     int imult = g_value_get_int (&mult);
-    if (strcmp (svalue, new_text) || imult) {
+    if (strcmp (svalue, new_text) && (!imult || *new_text)) {
         _apply_field_to_all_tracks (skey, new_text);
         _set_metadata_row(store, &iter, skey, 0, stitle, new_text);
         trkproperties_modified = 1;
@@ -263,6 +263,14 @@ on_metadata_edited (GtkCellRendererText *renderer, gchar *path, gchar *new_text,
     G_IS_VALUE (&value) ? ((void)(g_value_unset (&value)), NULL) : NULL;
     G_IS_VALUE (&mult) ? ((void)(g_value_unset (&mult)), NULL) : NULL;
     trkproperties_block_keyhandler = 0;
+}
+
+// The text view of the renderer would insert a tab character: Tab ends the edit, as in other tables
+static void
+on_metadata_editing_started (GtkCellRenderer *renderer, GtkCellEditable *editable, gchar *path, gpointer user_data) {
+    if (GTK_IS_TEXT_VIEW (editable)) {
+        gtk_text_view_set_accepts_tab (GTK_TEXT_VIEW (editable), FALSE);
+    }
 }
 
 static void
@@ -461,6 +469,7 @@ show_track_properties_dlg_with_current_track_list (void) {
         rend_text2 = GTK_CELL_RENDERER (ddb_cell_renderer_text_multiline_new ());
         g_object_set (G_OBJECT (rend_text2), "editable", TRUE, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
 
+        g_signal_connect ((gpointer)rend_text2, "editing-started", G_CALLBACK (on_metadata_editing_started), NULL);
         g_signal_connect ((gpointer)rend_text2, "edited", G_CALLBACK (on_metadata_edited), store);
 
         GtkTreeViewColumn *col1 = gtk_tree_view_column_new_with_attributes (_("Name"), rend_text, "text", META_COL_TITLE, NULL);
@@ -1097,7 +1106,7 @@ _edit_field_multiple_tracks (void) {
                 display_val += ml;
             }
 
-            _set_metadata_row(store, &iter, skey, 0, stitle, display_val);
+            _set_metadata_row(store, &iter, skey, n, stitle, display_val);
 
             free (val);
 
