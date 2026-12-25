@@ -12561,7 +12561,7 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		2DE1D3DF19B11286009B5BC6 /* Widgets */ = {
+		2DE1D3DF19B11286009B5BC6 /* widgets */ = {
 			isa = PBXGroup;
 			children = (
 				2DAD809F2416DBB100EB3075 /* CustomToolbarItem.h */,
@@ -12573,7 +12573,7 @@
 				2D72F6FD277BA9D800868136 /* DdbVolumeBar.h */,
 				2D72F6FE277BA9D800868136 /* DdbVolumeBar.m */,
 			);
-			path = Widgets;
+			path = widgets;
 			sourceTree = "<group>";
 		};
 		2DE3B5772269BB4300AFF9AE /* gtkui */ = {
@@ -13127,7 +13127,7 @@
 			path = plugins/coreaudio;
 			sourceTree = "<group>";
 		};
-		4D2362B218395D0300C9E818 /* Images */ = {
+		4D2362B218395D0300C9E818 /* images */ = {
 			isa = PBXGroup;
 			children = (
 				2D3E0E1B1B39AAC20007ECC3 /* btnBrowseTemplate.pdf */,
@@ -13149,7 +13149,7 @@
 				2DB05E26252E3CF10090635E /* iconSoundTemplate.pdf */,
 				2D8D96B01D1091F900A5C7E6 /* noartwork.png */,
 			);
-			path = Images;
+			path = images;
 			sourceTree = "<group>";
 		};
 		4D32F99619A62F03000FFDE0 /* flac */ = {
@@ -13591,7 +13591,7 @@
 				2DBCA69727944B0B00D7432F /* Assets */,
 				2DC657D92749607600583E14 /* DdbTabStrip */,
 				2D30D13625E2A6B40023A299 /* DesignMode */,
-				4D2362B218395D0300C9E818 /* Images */,
+				4D2362B218395D0300C9E818 /* images */,
 				2D76285224CB29F20029C98C /* MediaLibrary */,
 				2DA3720B2370B7C3005E64A3 /* NowPlayable */,
 				2D7A3C1330F1A00100D1B0A5 /* Platform */,
@@ -13605,7 +13605,7 @@
 				2D95F71E293BA390002D8499 /* Undo */,
 				2D46220D226DBA2A003997E9 /* Utility */,
 				2DBC62D324CCDEE800AA20BF /* Visualization */,
-				2DE1D3DF19B11286009B5BC6 /* Widgets */,
+				2DE1D3DF19B11286009B5BC6 /* widgets */,
 				4DA72BD91838EAAB00A98C62 /* AppDelegate.h */,
 				4DA72BDA1838EAAB00A98C62 /* AppDelegate.m */,
 				2D932AA03092896C00933201 /* cocoaui_api.h */,

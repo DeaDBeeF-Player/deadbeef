@@ -2,12 +2,12 @@
 
 ## Goal
 
-The 17 vector icons in `plugins/cocoaui/Images/*.pdf` become reproducible from simple SVG sources:
+The 17 vector icons in `plugins/cocoaui/images/*.pdf` become reproducible from simple SVG sources:
 
 1. An AI model draws each icon as SVG from a written description only (it never sees the existing icons).
 2. The SVG files live in `osx/icons/svg/`, one per icon, with the original base name and the original dimensions.
 3. `osx/icons/icons2pdf.sh` converts them to PDF in `osx/icons/pdf/`.
-4. The result is reviewed against the originals and, when accepted, the PDFs replace the ones in `plugins/cocoaui/Images/`.
+4. The result is reviewed against the originals and, when accepted, the PDFs replace the ones in `plugins/cocoaui/images/`.
 
 ## Files
 
@@ -22,7 +22,7 @@ The 17 vector icons in `plugins/cocoaui/Images/*.pdf` become reproducible from s
 ## Inventory: all PDF icons
 
 Found with `find . -name '*.pdf'` outside `osx/deps` and `external`: exactly 17 icons, all in
-`plugins/cocoaui/Images/` and all registered in `osx/deadbeef.xcodeproj` (Resources); GTK builds install all of them
+`plugins/cocoaui/images/` and all registered in `osx/deadbeef.xcodeproj` (Resources); GTK builds install all of them
 (`plugins/cocoaui/meson.build`). The other PDFs in the tree (`plugins/fdk/documentation/*.pdf`, `osx/deps/**`) are
 documentation, not icons.
 
@@ -103,7 +103,7 @@ the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` su
 4. **Review.** Render the new PDFs next to the originals (for example `sips -s format png`) at a large size and at 16 to
    24 pt, compare shape, proportions, stroke weight and centring. Re-run step 1 for the icons that are off, adding a
    correction to that icon's description in the prompt (never a picture).
-5. **Adopt.** When accepted, copy the PDFs from `osx/icons/pdf/` over `plugins/cocoaui/Images/`, build, and check the
+5. **Adopt.** When accepted, copy the PDFs from `osx/icons/pdf/` over `plugins/cocoaui/images/`, build, and check the
    preferences toolbar, the transport buttons and the playlist play-state column in the running app. This step changes
    shipped resources, so it needs the maintainer's go-ahead and is not part of generating the SVGs.
 
@@ -114,5 +114,5 @@ the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` su
 - [x] `icons2pdf.sh` written and tested with a sample SVG (12 x 10 SVG gives a 12 x 10 pt PDF)
 - [x] SVG icons generated (all 17, second round with the style-system prompt)
 - [x] Icons reviewed against the originals (visual comparison; see the notes in the conversation)
-- [x] PDFs copied over `plugins/cocoaui/Images` (uncommitted; the originals are in git history)
+- [x] PDFs copied over `plugins/cocoaui/images` (uncommitted; the originals are in git history)
 - [ ] Built and checked in the running app (toolbar, transport buttons, playlist column)
