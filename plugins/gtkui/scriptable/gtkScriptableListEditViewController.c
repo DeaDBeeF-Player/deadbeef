@@ -30,6 +30,14 @@
 #include "../../../shared/localization.h"
 #include "../../../shared/scriptable/scriptable_localized.h"
 
+enum {
+    COLUMN_NAME,
+    COLUMN_ITEM,
+    COLUMN_ENABLED,
+    COLUMN_CAN_TOGGLE,
+    COLUMN_COUNT
+};
+
 struct gtkScriptableListEditViewController_t {
     scriptableItem_t *scriptable;
     GtkWidget *view;
@@ -38,6 +46,9 @@ struct gtkScriptableListEditViewController_t {
     gboolean is_reloading;
 
     GtkCellRenderer *cell_renderer;
+
+    // Checkboxes, only for lists with SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS
+    GtkTreeViewColumn *enabled_column;
 
     GtkWidget *add_button;
     GtkWidget *remove_button;
@@ -112,6 +123,9 @@ static void
 _did_edit_name (GtkCellRendererText *renderer, gchar *path, gchar *new_text, gpointer user_data);
 
 static void
+_did_toggle_enabled (GtkCellRendererToggle *renderer, gchar *path, gpointer user_data);
+
+static void
 _did_reorder_items (GtkWidget *widget, GdkDragContext *context, gpointer user_data);
 
 static void
@@ -164,20 +178,38 @@ gtkScriptableListEditViewControllerLoad (gtkScriptableListEditViewController_t *
     gtk_tree_view_set_headers_visible (GTK_TREE_VIEW (list_view), FALSE);
     self->tree_view = GTK_TREE_VIEW (list_view);
 
-    GtkListStore *store = gtk_list_store_new (2, G_TYPE_STRING, G_TYPE_POINTER);
+    GtkListStore *store = gtk_list_store_new (COLUMN_COUNT, G_TYPE_STRING, G_TYPE_POINTER, G_TYPE_BOOLEAN, G_TYPE_BOOLEAN);
     self->list_store = store;
     gtk_tree_view_set_model (GTK_TREE_VIEW (list_view), GTK_TREE_MODEL (store));
     g_signal_connect ((gpointer)list_view, "drag_end", G_CALLBACK (_did_reorder_items), self);
+
+    GtkCellRenderer *enabled_renderer = gtk_cell_renderer_toggle_new ();
+    g_signal_connect ((gpointer)enabled_renderer, "toggled", G_CALLBACK (_did_toggle_enabled), self);
+
+    // A column of its own, so that a double click on a checkbox can be told from one on the name
+    GtkTreeViewColumn *enabled_column = gtk_tree_view_column_new_with_attributes (
+        "Enabled",
+        enabled_renderer,
+        "active",
+        COLUMN_ENABLED,
+        "activatable",
+        COLUMN_CAN_TOGGLE,
+        NULL);
+    gtk_tree_view_column_set_visible (enabled_column, FALSE);
+    gtk_tree_view_append_column (GTK_TREE_VIEW (list_view), enabled_column);
+    self->enabled_column = enabled_column;
 
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new ();
     self->cell_renderer = renderer;
 
     g_signal_connect ((gpointer)renderer, "edited", G_CALLBACK (_did_edit_name), self);
 
-    GtkTreeViewColumn *column = gtk_tree_view_column_new_with_attributes ("Name", renderer, "text", 0, NULL);
+    // The names of switched-off items are grey
+    GtkTreeViewColumn *column =
+        gtk_tree_view_column_new_with_attributes ("Name", renderer, "text", COLUMN_NAME, "sensitive", COLUMN_ENABLED, NULL);
     gtk_tree_view_column_set_sizing (column, GTK_TREE_VIEW_COLUMN_AUTOSIZE);
     gtk_tree_view_column_set_expand (column, TRUE);
-    gtk_tree_view_insert_column (GTK_TREE_VIEW (list_view), column, 0);
+    gtk_tree_view_append_column (GTK_TREE_VIEW (list_view), column);
 
     GtkWidget *button_box = gtk_hbox_new (FALSE, 0);
     gtk_widget_show (button_box);
@@ -262,7 +294,37 @@ gtkScriptableListEditViewControllerSetScriptable (
 
     gtk_tree_view_set_reorderable (self->tree_view, reorderable);
 
+    gboolean can_disable_items = 0 != (scriptableItemFlags (scriptable) & SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS);
+    gtk_tree_view_column_set_visible (self->enabled_column, can_disable_items);
+
     _reload_data (self);
+}
+
+static void
+_update_enabled_state (gtkScriptableListEditViewController_t *self, GtkTreeIter *iter, scriptableItem_t *item) {
+    gboolean enabled = TRUE;
+    gboolean can_toggle = FALSE;
+    if (scriptableItemFlags (self->scriptable) & SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS) {
+        enabled = scriptableItemIsEnabled (item) != 0;
+        uint64_t flags = scriptableItemFlags (item) | scriptableItemFlags (self->scriptable);
+        can_toggle = !(flags & SCRIPTABLE_FLAG_IS_READONLY);
+    }
+    gtk_list_store_set (self->list_store, iter, COLUMN_ENABLED, enabled, COLUMN_CAN_TOGGLE, can_toggle, -1);
+}
+
+void
+gtkScriptableListEditViewControllerUpdateItemValues (gtkScriptableListEditViewController_t *self) {
+    if (self->scriptable == NULL) {
+        return;
+    }
+    GtkTreeIter iter;
+    gboolean res = gtk_tree_model_get_iter_first (GTK_TREE_MODEL (self->list_store), &iter);
+    scriptableItem_t *item = scriptableItemChildren (self->scriptable);
+    while (res && item != NULL) {
+        _update_enabled_state (self, &iter, item);
+        res = gtk_tree_model_iter_next (GTK_TREE_MODEL (self->list_store), &iter);
+        item = scriptableItemNext (item);
+    }
 }
 
 scriptableItem_t *
@@ -355,12 +417,10 @@ _init_treeview_cell_from_scriptable_item (
     GtkTreeIter *iter,
     scriptableItem_t *item) {
     char *text = scriptableItemLocalizedFormattedName (item);
-    gtk_list_store_set (self->list_store, iter, 0, text, 1, item, -1);
-
-    scriptableItem_t *ppp;
-    gtk_tree_model_get (GTK_TREE_MODEL (self->list_store), iter, 1, &ppp, -1);
-
+    gtk_list_store_set (self->list_store, iter, COLUMN_NAME, text, COLUMN_ITEM, item, -1);
     free (text);
+
+    _update_enabled_state (self, iter, item);
 }
 
 static void
@@ -604,7 +664,33 @@ _did_activate_row(GtkTreeView *tree_view,
                  GtkTreeViewColumn *column,
                  gpointer user_data) {
     gtkScriptableListEditViewController_t *self = user_data;
+    if (column == self->enabled_column) {
+        return; // a checkbox was clicked twice
+    }
     _configure_for_selected_row(self);
+}
+
+static void
+_did_toggle_enabled (GtkCellRendererToggle *renderer, gchar *path, gpointer user_data) {
+    gtkScriptableListEditViewController_t *self = user_data;
+
+    GtkTreeIter iter;
+    if (!gtk_tree_model_get_iter_from_string (GTK_TREE_MODEL (self->list_store), &iter, path)) {
+        return;
+    }
+
+    scriptableItem_t *item = NULL;
+    gtk_tree_model_get (GTK_TREE_MODEL (self->list_store), &iter, COLUMN_ITEM, &item, -1);
+    if (item == NULL) {
+        return;
+    }
+
+    scriptableItemSetEnabled (item, !scriptableItemIsEnabled (item));
+    _update_enabled_state (self, &iter, item);
+
+    if (self->delegate != NULL && self->delegate->scriptable_did_change != NULL) {
+        self->delegate->scriptable_did_change (self, ScriptableItemChangeProperty, self->context);
+    }
 }
 
 static void
@@ -769,7 +855,7 @@ _did_reorder_items (GtkWidget *widget, GdkDragContext *context, gpointer user_da
     while (res) {
         char *str;
         scriptableItem_t *item = NULL;
-        gtk_tree_model_get (GTK_TREE_MODEL (self->list_store), &iter, 0, &str, 1, &item, -1);
+        gtk_tree_model_get (GTK_TREE_MODEL (self->list_store), &iter, COLUMN_NAME, &str, COLUMN_ITEM, &item, -1);
 
         if (item == NULL) {
             return;

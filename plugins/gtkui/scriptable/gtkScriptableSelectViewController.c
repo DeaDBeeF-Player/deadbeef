@@ -286,6 +286,10 @@ _scriptable_did_change (
     void *context) {
     gtkScriptableSelectViewController_t *self = context;
 
+    if (change_type == ScriptableItemChangeProperty) {
+        return; // the names in the list are the same, and a reload would select the item again
+    }
+
     _reload_data (self);
 
     if (self->delegate != NULL && self->delegate->scriptable_did_change != NULL) {

@@ -56,14 +56,17 @@ gtkScriptablePropertySheetEditViewControllerFree (gtkScriptablePropertySheetEdit
 
 static void
 _set_param (void *context, const char *key, const char *value) {
-    scriptableItem_t *item = context;
-    scriptableItemSetPropertyValueForKey(item, value, key);
+    gtkScriptablePropertySheetEditViewController_t *self = context;
+    scriptableItemSetPropertyValueForKey(self->scriptable, value, key);
+    if (self->delegate != NULL && self->delegate->scriptable_did_change != NULL) {
+        self->delegate->scriptable_did_change (self, ScriptableItemChangeProperty, self->context);
+    }
 }
 
 static void
 _get_param (void *context, const char *key, char *value, int len, const char *def) {
-    scriptableItem_t *item = context;
-    const char *itemValue = scriptableItemPropertyValueForKey(item, key);
+    gtkScriptablePropertySheetEditViewController_t *self = context;
+    const char *itemValue = scriptableItemPropertyValueForKey(self->scriptable, key);
     if (itemValue == NULL) {
         itemValue = def;
     }
@@ -92,7 +95,7 @@ gtkScriptablePropertySheetEditViewControllerSetScriptable (
         return;
     }
 
-    self->script_model.context = scriptable;
+    self->script_model.context = self;
     self->script_model.updates_immediately = TRUE;
     self->script_model.set_param = _set_param;
     self->script_model.get_param = _get_param;

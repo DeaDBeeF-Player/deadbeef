@@ -37,6 +37,8 @@
 #include "interface.h"
 #include "support.h"
 #include <deadbeef/deadbeef.h>
+#include "dspconfig.h"
+#include "eq.h"
 #include "gtkui.h"
 #include "pluginconf.h"
 
@@ -104,6 +106,12 @@ static void _add_buttons (gtkScriptableListEditViewController_t *view_controller
 }
 
 static void _list_scriptable_did_change (gtkScriptableListEditViewController_t *view_controller, gtkScriptableChange_t change_type, void *context) {
+    if (change_type == ScriptableItemChangeProperty) {
+        // The playing chain already has it, only the equalizer panel must know
+        eq_refresh ();
+        return;
+    }
+
     // create dsp chain from the new state
 
     scriptableItem_t *item = gtkScriptableListEditViewControllerGetScriptable(view_controller);
@@ -144,6 +152,24 @@ dsp_setup_chain_changed (void) {
     // * This would update streamer DSP chain
     // * This would in turn call this method
     // * This would delete old scriptable, and corrupt current editor
+}
+
+void
+dsp_setup_equalizer_changed (void) {
+    if (_listView == NULL || _current_dsp_chain == NULL) {
+        return;
+    }
+
+    ddb_dsp_context_t *chain = deadbeef->streamer_get_dsp_chain ();
+    if (!scriptableDspPresetUpdateFromDspChain (_current_dsp_chain, chain)) {
+        gtkScriptableListEditViewControllerUpdateItemValues (_listView);
+        return;
+    }
+
+    // The list doesn't have the equalizer, which the streamer adds to every chain.
+    // Replacing the scriptable is safe here: the nested dialogs are modal, so none is open while the panel is used.
+    _update_current_dsp_chain (chain);
+    gtkScriptableListEditViewControllerSetScriptable (_listView, _current_dsp_chain);
 }
 
 void

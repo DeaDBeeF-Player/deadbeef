@@ -28,6 +28,9 @@
 
 typedef enum gtkScriptableChange_t {
     ScriptableItemChangeUpdate,
+    /// Only a property of one item, e.g. a parameter or the on/off state of a DSP plugin.
+    /// The item has saved it already, and in the current DSP chain the playing plugin has it too.
+    ScriptableItemChangeProperty,
 } gtkScriptableChange_t;
 
 /// Need to call free on the returned value

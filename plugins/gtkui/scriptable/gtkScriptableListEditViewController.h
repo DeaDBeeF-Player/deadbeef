@@ -70,4 +70,8 @@ gtkScriptableListEditViewControllerSetScriptable(gtkScriptableListEditViewContro
 scriptableItem_t *
 gtkScriptableListEditViewControllerGetScriptable(gtkScriptableListEditViewController_t *self);
 
+/// Shows the current on/off states of the items, for a list which has the same items as before
+void
+gtkScriptableListEditViewControllerUpdateItemValues(gtkScriptableListEditViewController_t *self);
+
 #endif /* gtkScriptableListEditViewController_h */

@@ -33,5 +33,9 @@ dsp_setup_free (void);
 void
 dsp_setup_chain_changed (void);
 
+/// To be called after the equalizer panel has changed the playing equalizer
+void
+dsp_setup_equalizer_changed (void);
+
 #endif
 

@@ -28,6 +28,8 @@
 #include "gtkui.h"
 #include "support.h"
 #include "ddbequalizer.h"
+#include "dspconfig.h"
+#include "eq.h"
 #include "../../shared/eqpreset.h"
 
 static GtkWidget *eqcont;
@@ -54,6 +56,13 @@ set_param (ddb_dsp_context_t *eq, int i, float v) {
     eq->plugin->set_param (eq, i, fv);
 }
 
+// The playing equalizer was changed here: saves it, and the DSP preferences show it
+static void
+did_change_equalizer (void) {
+    deadbeef->streamer_dsp_chain_save ();
+    dsp_setup_equalizer_changed ();
+}
+
 void
 eq_value_changed (DdbEqualizer *widget)
 {
@@ -63,7 +72,7 @@ eq_value_changed (DdbEqualizer *widget)
             set_param (eq, i+1, ddb_equalizer_get_band (widget, i));
         }
         set_param (eq, 0, ddb_equalizer_get_preamp (widget));
-        deadbeef->streamer_dsp_chain_save ();
+        did_change_equalizer ();
     }
 }
 
@@ -75,7 +84,7 @@ on_enable_toggled         (GtkToggleButton *togglebutton,
         int enabled = gtk_toggle_button_get_active (togglebutton) ? 1 : 0;
         eq->enabled =  enabled;
         deadbeef->streamer_dsp_refresh ();
-        deadbeef->streamer_dsp_chain_save ();
+        did_change_equalizer ();
     }
 }
 
@@ -95,7 +104,7 @@ on_zero_all_clicked                  (GtkButton       *button,
                 set_param (eq, i+1, 0);
             }
             gtk_widget_queue_draw (eqwin);
-            deadbeef->streamer_dsp_chain_save ();
+            did_change_equalizer ();
         }
     }
 }
@@ -109,7 +118,7 @@ on_zero_preamp_clicked                  (GtkButton       *button,
             set_param (eq, 0, 0);
             ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), 0);
             gtk_widget_queue_draw (eqwin);
-            deadbeef->streamer_dsp_chain_save ();
+            did_change_equalizer ();
         }
     }
 }
@@ -125,7 +134,7 @@ on_zero_bands_clicked                  (GtkButton       *button,
                 set_param (eq, i+1, 0);
             }
             gtk_widget_queue_draw (eqwin);
-            deadbeef->streamer_dsp_chain_save ();
+            did_change_equalizer ();
         }
     }
 }
@@ -174,7 +183,7 @@ eq_preset_apply (float preamp, float values[18]) {
         set_param (eq, i+1, values[i]);
     }
     gtk_widget_queue_draw (eqwin);
-    deadbeef->streamer_dsp_chain_save ();
+    did_change_equalizer ();
 }
 
 void
@@ -401,8 +410,12 @@ eq_refresh (void) {
         ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), atof(s));
         for (int i = 0; i < 18; i++) {
             eq->plugin->get_param (eq, i+1, s, sizeof (s));
-            ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, atoi(s));
+            ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, atof(s));
         }
+        // only shows the state: the handler would set and save it again
+        g_signal_handlers_block_by_func (eqenablebtn, on_enable_toggled, NULL);
+        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (eqenablebtn), eq->enabled);
+        g_signal_handlers_unblock_by_func (eqenablebtn, on_enable_toggled, NULL);
         eq_redraw ();
     }
 }
