@@ -9,6 +9,8 @@
 #import "DdbShared.h"
 #import "GuiPreferencesWindowController.h"
 #import "Localization.h"
+#import "PreferencesFormView.h"
+#import "PreferencesPageView.h"
 #include <deadbeef/deadbeef.h>
 #include "../../../shared/default_plugins.h"
 #include "../../../shared/langnames.h"
@@ -64,226 +66,50 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)loadView {
-    CGFloat height = 320;
-    if (DdbTrayIconSupported) {
-        // Two more rows, and there may be one for the GUI plugin
-        height = [self availableGuiPluginNames].count > 1 ? 415 : 380;
-    }
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, height)];
-    root.identifier = @"GUI_Misc";
-
-    NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSZeroRect];
-    tabView.translatesAutoresizingMaskIntoConstraints = NO;
-    [root addSubview:tabView];
-
     // --- Tab 1: Player ---
-    NSView *playerView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 235)];
+    PreferencesFormView *form = [PreferencesFormView new];
 
-    NSButton *shiftJis = [NSButton checkboxWithTitle:_(@"Enable Japanese SHIFT-JIS detection and recoding") target:self action:@selector(enableShiftJISDetectionAction:)];
-    shiftJis.translatesAutoresizingMaskIntoConstraints = NO;
-    self.enableShiftJISDetectionButton = shiftJis;
+    self.enableShiftJISDetectionButton = [form addCheckboxWithTitle:_(@"Enable Japanese SHIFT-JIS detection and recoding") target:self action:@selector(enableShiftJISDetectionAction:)];
+    self.enableCP1251DetectionButton = [form addCheckboxWithTitle:_(@"Enable cyrillic CP1251 detection and recoding") target:self action:@selector(enableCP1251DetectionAction:)];
+    self.enableCP936DetectionButton = [form addCheckboxWithTitle:_(@"Enable Chinese CP936 detection and recoding") target:self action:@selector(enableCP936DetectionAction:)];
+    self.id3v2TPE2AlbumArtistButton = [form addCheckboxWithTitle:_(@"Treat ID3v2 TPE2 frame as album artist instead of band") target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
 
-    NSButton *cp1251 = [NSButton checkboxWithTitle:_(@"Enable cyrillic CP1251 detection and recoding") target:self action:@selector(enableCP1251DetectionAction:)];
-    cp1251.translatesAutoresizingMaskIntoConstraints = NO;
-    self.enableCP1251DetectionButton = cp1251;
+    self.titlebarPlayingTextField = [form addTextFieldWithLabel:_(@"Titlebar text while playing") target:self action:@selector(titlebarPlayingAction:)];
+    self.titlebarStoppedTextField = [form addTextFieldWithLabel:_(@"Titlebar text while stopped") target:self action:@selector(titlebarStoppedAction:)];
 
-    NSButton *cp936 = [NSButton checkboxWithTitle:_(@"Enable Chinese CP936 detection and recoding") target:self action:@selector(enableCP936DetectionAction:)];
-    cp936.translatesAutoresizingMaskIntoConstraints = NO;
-    self.enableCP936DetectionButton = cp936;
+    self.displaySelectionTimeInStatusBarButton = [form addCheckboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
 
-    NSButton *tpe2 = [NSButton checkboxWithTitle:_(@"Treat ID3v2 TPE2 frame as album artist instead of band") target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
-    tpe2.translatesAutoresizingMaskIntoConstraints = NO;
-    self.id3v2TPE2AlbumArtistButton = tpe2;
-
-    NSTextField *playingLabel = [NSTextField labelWithString:_(@"Titlebar text while playing:")];
-    playingLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [playingLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSTextField *playingField = [NSTextField textFieldWithString:@""];
-    playingField.translatesAutoresizingMaskIntoConstraints = NO;
-    playingField.target = self;
-    playingField.action = @selector(titlebarPlayingAction:);
-    self.titlebarPlayingTextField = playingField;
-
-    NSTextField *stoppedLabel = [NSTextField labelWithString:_(@"Titlebar text while stopped:")];
-    stoppedLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [stoppedLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSTextField *stoppedField = [NSTextField textFieldWithString:@""];
-    stoppedField.translatesAutoresizingMaskIntoConstraints = NO;
-    stoppedField.target = self;
-    stoppedField.action = @selector(titlebarStoppedAction:);
-    self.titlebarStoppedTextField = stoppedField;
-
-    NSButton *selTime = [NSButton checkboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
-    selTime.translatesAutoresizingMaskIntoConstraints = NO;
-    self.displaySelectionTimeInStatusBarButton = selTime;
-
-    NSTextField *coversLabel = [NSTextField labelWithString:_(@"Show album art in media library:")];
-    coversLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [coversLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSPopUpButton *coversPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
-    coversPopup.translatesAutoresizingMaskIntoConstraints = NO;
-    [coversPopup addItemsWithTitles:@[_(@"None"), _(@"Folders"), _(@"Tracks"), _(@"Folders and tracks")]];
-    coversPopup.target = self;
-    coversPopup.action = @selector(showMedialibCoversAction:);
-    self.showMedialibCoversPopupButton = coversPopup;
-
-    [playerView addSubview:shiftJis];
-    [playerView addSubview:cp1251];
-    [playerView addSubview:cp936];
-    [playerView addSubview:tpe2];
-    [playerView addSubview:playingLabel];
-    [playerView addSubview:playingField];
-    [playerView addSubview:stoppedLabel];
-    [playerView addSubview:stoppedField];
-    [playerView addSubview:selTime];
-    [playerView addSubview:coversLabel];
-    [playerView addSubview:coversPopup];
-
-    // The labels of the rows below make one column: they end at the same edge, as far to the left as the longest of them
-    // allows, and the fields and popup buttons start next to it.
-    NSLayoutConstraint *narrowLabelColumn = [playingLabel.trailingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor];
-    narrowLabelColumn.priority = NSLayoutPriorityDefaultLow;
-
-    [NSLayoutConstraint activateConstraints:@[
-        [shiftJis.topAnchor constraintEqualToAnchor:playerView.topAnchor constant:4],
-        [shiftJis.leadingAnchor constraintEqualToAnchor:playerView.leadingAnchor constant:20],
-        [shiftJis.trailingAnchor constraintEqualToAnchor:playerView.trailingAnchor constant:-20],
-
-        [cp1251.topAnchor constraintEqualToAnchor:shiftJis.bottomAnchor constant:6],
-        [cp1251.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-        [cp1251.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-
-        [cp936.topAnchor constraintEqualToAnchor:cp1251.bottomAnchor constant:6],
-        [cp936.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-        [cp936.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-
-        [tpe2.topAnchor constraintEqualToAnchor:cp936.bottomAnchor constant:6],
-        [tpe2.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-        [tpe2.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-
-        [playingField.topAnchor constraintEqualToAnchor:tpe2.bottomAnchor constant:8],
-        narrowLabelColumn,
-        [playingLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
-        [playingLabel.firstBaselineAnchor constraintEqualToAnchor:playingField.firstBaselineAnchor],
-        [playingField.leadingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor constant:8],
-        [playingField.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-
-        [stoppedField.topAnchor constraintEqualToAnchor:playingField.bottomAnchor constant:8],
-        [stoppedLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
-        [stoppedLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
-        [stoppedLabel.firstBaselineAnchor constraintEqualToAnchor:stoppedField.firstBaselineAnchor],
-        [stoppedField.leadingAnchor constraintEqualToAnchor:playingField.leadingAnchor],
-        [stoppedField.trailingAnchor constraintEqualToAnchor:playingField.trailingAnchor],
-
-        [selTime.topAnchor constraintEqualToAnchor:stoppedField.bottomAnchor constant:8],
-        [selTime.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-        [selTime.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-
-        [coversPopup.topAnchor constraintEqualToAnchor:selTime.bottomAnchor constant:8],
-        [coversLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
-        [coversLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
-        [coversLabel.firstBaselineAnchor constraintEqualToAnchor:coversPopup.firstBaselineAnchor],
-        [coversPopup.leadingAnchor constraintEqualToAnchor:playingField.leadingAnchor],
-        [coversPopup.trailingAnchor constraintLessThanOrEqualToAnchor:shiftJis.trailingAnchor],
-    ]];
-
-    // The popup button which the next row is placed under
-    NSPopUpButton *lastPopup = coversPopup;
+    self.showMedialibCoversPopupButton = [form addPopUpButtonWithLabel:_(@"Show album art in media library")
+                                                                titles:@[_(@"None"), _(@"Folders"), _(@"Tracks"), _(@"Folders and tracks")]
+                                                                target:self
+                                                                action:@selector(showMedialibCoversAction:)];
 
 #if ENABLE_NLS
-    NSTextField *languageLabel = [NSTextField labelWithString:_(@"Language:")];
-    languageLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [languageLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
     // The first item is the language of the system, the others are the entries of the languages array
-    NSPopUpButton *languagePopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
-    languagePopup.translatesAutoresizingMaskIntoConstraints = NO;
-    [languagePopup addItemWithTitle:_(@"System Default")];
+    NSMutableArray<NSString *> *languageTitles = [NSMutableArray arrayWithObject:_(@"System Default")];
     for (int i = 0; languages[i].code != NULL; i++) {
-        [languagePopup addItemWithTitle:@(languages[i].name)];
+        [languageTitles addObject:@(languages[i].name)];
     }
-    languagePopup.target = self;
-    languagePopup.action = @selector(languageAction:);
-    languagePopup.toolTip = _(@"Takes effect after restarting the player");
-    self.languagePopupButton = languagePopup;
-
-    [playerView addSubview:languageLabel];
-    [playerView addSubview:languagePopup];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [languagePopup.topAnchor constraintEqualToAnchor:lastPopup.bottomAnchor constant:8],
-        [languageLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
-        [languageLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
-        [languageLabel.firstBaselineAnchor constraintEqualToAnchor:languagePopup.firstBaselineAnchor],
-        [languagePopup.leadingAnchor constraintEqualToAnchor:coversPopup.leadingAnchor],
-        [languagePopup.widthAnchor constraintEqualToAnchor:coversPopup.widthAnchor],
-    ]];
-    lastPopup = languagePopup;
+    self.languagePopupButton = [form addPopUpButtonWithLabel:_(@"Language") titles:languageTitles target:self action:@selector(languageAction:)];
+    self.languagePopupButton.toolTip = _(@"Takes effect after restarting the player");
 #endif
 
     // The GUI plugin selector only makes sense if there's more than one GUI plugin to choose from.
     self.guiPluginNames = [self availableGuiPluginNames];
     if (self.guiPluginNames.count > 1) {
-        NSTextField *guiPluginLabel = [NSTextField labelWithString:_(@"GUI plugin:")];
-        guiPluginLabel.translatesAutoresizingMaskIntoConstraints = NO;
-        [guiPluginLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-        NSPopUpButton *guiPluginPopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
-        guiPluginPopup.translatesAutoresizingMaskIntoConstraints = NO;
-        [guiPluginPopup addItemsWithTitles:self.guiPluginNames];
-        guiPluginPopup.target = self;
-        guiPluginPopup.action = @selector(guiPluginAction:);
-        guiPluginPopup.toolTip = _(@"Takes effect after restarting the player");
-        self.guiPluginPopupButton = guiPluginPopup;
-
-        [playerView addSubview:guiPluginLabel];
-        [playerView addSubview:guiPluginPopup];
-
-        [NSLayoutConstraint activateConstraints:@[
-            [guiPluginPopup.topAnchor constraintEqualToAnchor:lastPopup.bottomAnchor constant:8],
-            [guiPluginLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:shiftJis.leadingAnchor],
-            [guiPluginLabel.trailingAnchor constraintEqualToAnchor:playingLabel.trailingAnchor],
-            [guiPluginLabel.firstBaselineAnchor constraintEqualToAnchor:guiPluginPopup.firstBaselineAnchor],
-            [guiPluginPopup.leadingAnchor constraintEqualToAnchor:coversPopup.leadingAnchor],
-            [guiPluginPopup.widthAnchor constraintEqualToAnchor:coversPopup.widthAnchor],
-        ]];
-        lastPopup = guiPluginPopup;
+        self.guiPluginPopupButton = [form addPopUpButtonWithLabel:_(@"GUI plugin") titles:self.guiPluginNames target:self action:@selector(guiPluginAction:)];
+        self.guiPluginPopupButton.toolTip = _(@"Takes effect after restarting the player");
     }
 
     if (DdbTrayIconSupported) {
-        NSButton *trayIcon = [NSButton checkboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
-        trayIcon.translatesAutoresizingMaskIntoConstraints = NO;
-        self.trayIconButton = trayIcon;
-
-        NSButton *closeToTray = [NSButton checkboxWithTitle:_(@"Close to the system tray") target:self action:@selector(closeToTrayAction:)];
-        closeToTray.translatesAutoresizingMaskIntoConstraints = NO;
-        closeToTray.toolTip = _(@"Closing the main window hides it, and playback goes on");
-        self.closeToTrayButton = closeToTray;
-
-        [playerView addSubview:trayIcon];
-        [playerView addSubview:closeToTray];
-
-        [NSLayoutConstraint activateConstraints:@[
-            [trayIcon.topAnchor constraintEqualToAnchor:lastPopup.bottomAnchor constant:8],
-            [trayIcon.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor],
-            [trayIcon.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-
-            [closeToTray.topAnchor constraintEqualToAnchor:trayIcon.bottomAnchor constant:6],
-            [closeToTray.leadingAnchor constraintEqualToAnchor:shiftJis.leadingAnchor constant:20],
-            [closeToTray.trailingAnchor constraintEqualToAnchor:shiftJis.trailingAnchor],
-        ]];
-    }
-    else {
-        [lastPopup.bottomAnchor constraintLessThanOrEqualToAnchor:playerView.bottomAnchor constant:-8].active = YES;
+        self.trayIconButton = [form addCheckboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
+        self.closeToTrayButton = [form addDependentCheckboxWithTitle:_(@"Close to the system tray") target:self action:@selector(closeToTrayAction:)];
+        self.closeToTrayButton.toolTip = _(@"Closing the main window hides it, and playback goes on");
     }
 
-    NSTabViewItem *playerTab = [[NSTabViewItem alloc] initWithIdentifier:@"1"];
-    playerTab.label = _(@"Player");
-    playerTab.view = playerView;
-    [tabView addTabViewItem:playerTab];
+    PreferencesPageView *root = [[PreferencesPageView alloc] initWithForm:form tabLabel:_(@"Player")];
+    root.identifier = @"GUI_Misc";
+    NSTabView *tabView = root.tabView;
 
     // --- Tab 2: Playlist ---
     NSView *playlistView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 185)];
@@ -376,13 +202,6 @@ extern DB_functions_t *deadbeef;
     appearanceTab.label = _(@"Appearance");
     appearanceTab.view = appearanceContainer;
     [tabView addTabViewItem:appearanceTab];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [tabView.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
-        [tabView.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
-        [tabView.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
-        [tabView.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
-    ]];
 
     self.view = root;
 }

@@ -29,6 +29,7 @@
 #import "NetworkPreferencesViewController.h"
 #import "PlaybackPreferencesViewController.h"
 #import "PluginsPreferencesViewController.h"
+#import "PreferencesPageView.h"
 #import "PreferencesWindowController.h"
 #import "SoundPreferencesViewController.h"
 #import "MediaLibraryPreferencesViewController.h"
@@ -276,6 +277,11 @@ toolbarIcon(NSString *name, NSSize targetSize) {
 
 - (void)switchToView:(NSView *)view {
     self.window.contentView = nil;
+
+    if ([view isKindOfClass:PreferencesPageView.class]) {
+        // The height of the page depends on its texts and on its width, which is that of the toolbar if that is wider
+        [(PreferencesPageView *)view sizeToFitWidth:[self.window frameRectForContentRect:view.frame].size.width];
+    }
 
     NSRect oldFrame = (self.window).frame;
     NSRect rc = [self.window frameRectForContentRect:view.frame];

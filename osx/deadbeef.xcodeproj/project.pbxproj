@@ -2115,6 +2115,12 @@
 		2DAA4C141AAF88FF00519559 /* TitleFormattingTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */; };
 		2DAB1A3026A5FB9C00EA8B8F /* PreferencesPluginEntry.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DAB1A2E26A5FB9C00EA8B8F /* PreferencesPluginEntry.h */; };
 		2DAB1A3126A5FB9C00EA8B8F /* PreferencesPluginEntry.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAB1A2F26A5FB9C00EA8B8F /* PreferencesPluginEntry.m */; };
+		2D5E7A1130FA000100C0A181 /* PreferencesFormView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D5E7A0130FA000100C0A181 /* PreferencesFormView.h */; };
+		2D5E7A1230FA000100C0A181 /* PreferencesFormView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5E7A0230FA000100C0A181 /* PreferencesFormView.m */; };
+		2D5E7A1330FA000100C0A181 /* PreferencesPageView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D5E7A0330FA000100C0A181 /* PreferencesPageView.h */; };
+		2D5E7A1430FA000100C0A181 /* PreferencesPageView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5E7A0430FA000100C0A181 /* PreferencesPageView.m */; };
+		2D5E7A1530FA000100C0A181 /* WrappingCheckbox.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D5E7A0530FA000100C0A181 /* WrappingCheckbox.h */; };
+		2D5E7A1630FA000100C0A181 /* WrappingCheckbox.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5E7A0630FA000100C0A181 /* WrappingCheckbox.m */; };
 		2DAC162126B9C0AF0080F8E6 /* samplerate.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DAC162026B9C0AF0080F8E6 /* samplerate.h */; };
 		2DACBB241A40CEB100CCF401 /* mp3.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D32FA5019A64577000FFDE0 /* mp3.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DAD80A12416DBB100EB3075 /* CustomToolbarItem.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DAD809F2416DBB100EB3075 /* CustomToolbarItem.h */; };
@@ -6905,6 +6911,12 @@
 		2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = TitleFormattingTests.cpp; sourceTree = "<group>"; };
 		2DAB1A2E26A5FB9C00EA8B8F /* PreferencesPluginEntry.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PreferencesPluginEntry.h; sourceTree = "<group>"; };
 		2DAB1A2F26A5FB9C00EA8B8F /* PreferencesPluginEntry.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PreferencesPluginEntry.m; sourceTree = "<group>"; };
+		2D5E7A0130FA000100C0A181 /* PreferencesFormView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PreferencesFormView.h; sourceTree = "<group>"; };
+		2D5E7A0230FA000100C0A181 /* PreferencesFormView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PreferencesFormView.m; sourceTree = "<group>"; };
+		2D5E7A0330FA000100C0A181 /* PreferencesPageView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PreferencesPageView.h; sourceTree = "<group>"; };
+		2D5E7A0430FA000100C0A181 /* PreferencesPageView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PreferencesPageView.m; sourceTree = "<group>"; };
+		2D5E7A0530FA000100C0A181 /* WrappingCheckbox.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WrappingCheckbox.h; sourceTree = "<group>"; };
+		2D5E7A0630FA000100C0A181 /* WrappingCheckbox.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WrappingCheckbox.m; sourceTree = "<group>"; };
 		2DAC162026B9C0AF0080F8E6 /* samplerate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = samplerate.h; path = "deps/libsamplerate-0.2.1/include/samplerate.h"; sourceTree = "<group>"; };
 		2DAD809F2416DBB100EB3075 /* CustomToolbarItem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CustomToolbarItem.h; sourceTree = "<group>"; };
 		2DAD80A02416DBB100EB3075 /* CustomToolbarItem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CustomToolbarItem.m; sourceTree = "<group>"; };
@@ -9882,6 +9894,8 @@
 				2D31044F2D7B51C300B2E846 /* Weakify.h */,
 				2D3992DF25C2038700CFA936 /* WeakRefWrapper.h */,
 				2D3992E025C2038700CFA936 /* WeakRefWrapper.m */,
+				2D5E7A0530FA000100C0A181 /* WrappingCheckbox.h */,
+				2D5E7A0630FA000100C0A181 /* WrappingCheckbox.m */,
 			);
 			path = Utility;
 			sourceTree = "<group>";
@@ -11480,6 +11494,10 @@
 				2DA30E782403292D001BAB8A /* PlaybackPreferencesViewController.m */,
 				2DB2F73D240466AF00F7C000 /* PluginsPreferencesViewController.h */,
 				2DB2F73E240466AF00F7C000 /* PluginsPreferencesViewController.m */,
+				2D5E7A0130FA000100C0A181 /* PreferencesFormView.h */,
+				2D5E7A0230FA000100C0A181 /* PreferencesFormView.m */,
+				2D5E7A0330FA000100C0A181 /* PreferencesPageView.h */,
+				2D5E7A0430FA000100C0A181 /* PreferencesPageView.m */,
 				2DAB1A2E26A5FB9C00EA8B8F /* PreferencesPluginEntry.h */,
 				2DAB1A2F26A5FB9C00EA8B8F /* PreferencesPluginEntry.m */,
 				2DCF73B21A952F8900495740 /* PreferencesWindowController.h */,
@@ -15299,7 +15317,10 @@
 				2D92F37C2B6D226F00BD07E8 /* UndoIntegration.h in Headers */,
 				2DB951CB26B1E05300602876 /* SpectrumAnalyzerSettings.h in Headers */,
 				2D9EF3132B6FB0800042F6D8 /* KeyboardShortcutManager.h in Headers */,
+				2D5E7A1130FA000100C0A181 /* PreferencesFormView.h in Headers */,
+				2D5E7A1330FA000100C0A181 /* PreferencesPageView.h in Headers */,
 				2DAB1A3026A5FB9C00EA8B8F /* PreferencesPluginEntry.h in Headers */,
+				2D5E7A1530FA000100C0A181 /* WrappingCheckbox.h in Headers */,
 				2D60108D1A9CDF06000136AF /* SearchWindowController.h in Headers */,
 				2DDD7ABB25E1831000FA6FE5 /* PlaylistDataModel.h in Headers */,
 				2DF7D39330CBDD2D0036A807 /* PlaylistDropHandler.h in Headers */,
@@ -19218,7 +19239,10 @@
 				2DFF25413095219D004C03E7 /* LayoutManager.m in Sources */,
 				2DDD789E25E15C9E00FA6FE5 /* WidgetBase.m in Sources */,
 				2DA2738A2406FBD800FB9BE1 /* DspPreferencesViewController.m in Sources */,
+				2D5E7A1230FA000100C0A181 /* PreferencesFormView.m in Sources */,
+				2D5E7A1430FA000100C0A181 /* PreferencesPageView.m in Sources */,
 				2DAB1A3126A5FB9C00EA8B8F /* PreferencesPluginEntry.m in Sources */,
+				2D5E7A1630FA000100C0A181 /* WrappingCheckbox.m in Sources */,
 				2DB2F740240466AF00F7C000 /* PluginsPreferencesViewController.m in Sources */,
 				4DA72BE71838EAAB00A98C62 /* AppDelegate.m in Sources */,
 				2DC657C12746F67600583E14 /* RenameTabViewController.m in Sources */,

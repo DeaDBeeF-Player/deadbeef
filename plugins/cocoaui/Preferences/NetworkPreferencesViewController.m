@@ -9,6 +9,8 @@
 #import "DdbShared.h"
 #import "Localization.h"
 #import "NetworkPreferencesViewController.h"
+#import "PreferencesFormView.h"
+#import "PreferencesPageView.h"
 #include "ctmap.h"
 #include <deadbeef/deadbeef.h>
 
@@ -60,36 +62,13 @@ extern DB_functions_t *deadbeef;
 @implementation NetworkPreferencesViewController
 
 - (void)loadView {
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 334)];
-    root.identifier = @"Network";
-
-    NSTabView *tabView = [[NSTabView alloc] initWithFrame:NSZeroRect];
-    tabView.translatesAutoresizingMaskIntoConstraints = NO;
-    [root addSubview:tabView];
-
     // --- Tab 1: General ---
-    NSView *generalView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 264)];
+    PreferencesFormView *form = [PreferencesFormView new];
 
-    NSButton *enableProxy = [NSButton checkboxWithTitle:_(@"Enable proxy server") target:self action:@selector(enableNetworkProxyAction:)];
-    enableProxy.translatesAutoresizingMaskIntoConstraints = NO;
-    self.enableNetworkProxyButton = enableProxy;
+    self.enableNetworkProxyButton = [form addCheckboxWithTitle:_(@"Enable proxy server") target:self action:@selector(enableNetworkProxyAction:)];
+    self.networkProxyAddressTextField = [form addTextFieldWithLabel:_(@"Proxy server address") target:self action:@selector(networkProxyAddressAction:)];
 
-    NSTextField *addressLabel = [NSTextField labelWithString:_(@"Proxy server address:")];
-    addressLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [addressLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSTextField *addressField = [NSTextField textFieldWithString:@""];
-    addressField.translatesAutoresizingMaskIntoConstraints = NO;
-    addressField.target = self;
-    addressField.action = @selector(networkProxyAddressAction:);
-    self.networkProxyAddressTextField = addressField;
-
-    NSTextField *portLabel = [NSTextField labelWithString:_(@"Proxy server port:")];
-    portLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [portLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSTextField *portField = [NSTextField textFieldWithString:@""];
-    portField.translatesAutoresizingMaskIntoConstraints = NO;
+    NSTextField *portField = [form addTextFieldWithLabel:_(@"Proxy server port") target:self action:@selector(networkProxyPortAction:)];
     portField.usesSingleLineMode = YES;
     NSNumberFormatter *portFormatter = [NSNumberFormatter new];
     portFormatter.formatterBehavior = NSNumberFormatterBehavior10_4;
@@ -100,37 +79,15 @@ extern DB_functions_t *deadbeef;
     portFormatter.minimum = @0;
     portFormatter.maximum = @65535;
     portField.formatter = portFormatter;
-    portField.target = self;
-    portField.action = @selector(networkProxyPortAction:);
     self.networkProxyPortTextField = portField;
 
-    NSTextField *typeLabel = [NSTextField labelWithString:_(@"Proxy type:")];
-    typeLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [typeLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSPopUpButton *typePopup = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
-    typePopup.translatesAutoresizingMaskIntoConstraints = NO;
-    [typePopup addItemsWithTitles:@[@"HTTP", @"HTTP_1_0", @"SOCKS4", @"SOCKS5", @"SOCKS4A", @"SOCKS5_HOSTNAME"]];
-    typePopup.target = self;
-    typePopup.action = @selector(networkProxyTypeAction:);
-    self.networkProxyTypePopupButton = typePopup;
-
-    NSTextField *userLabel = [NSTextField labelWithString:_(@"Proxy username:")];
-    userLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [userLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSTextField *userField = [NSTextField textFieldWithString:@""];
-    userField.translatesAutoresizingMaskIntoConstraints = NO;
-    userField.target = self;
-    userField.action = @selector(networkProxyUserNameAction:);
-    self.networkProxyUserNameTextField = userField;
-
-    NSTextField *passLabel = [NSTextField labelWithString:_(@"Proxy password:")];
-    passLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [passLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.networkProxyTypePopupButton = [form addPopUpButtonWithLabel:_(@"Proxy type")
+                                                              titles:@[@"HTTP", @"HTTP_1_0", @"SOCKS4", @"SOCKS5", @"SOCKS4A", @"SOCKS5_HOSTNAME"]
+                                                              target:self
+                                                              action:@selector(networkProxyTypeAction:)];
+    self.networkProxyUserNameTextField = [form addTextFieldWithLabel:_(@"Proxy username") target:self action:@selector(networkProxyUserNameAction:)];
 
     NSSecureTextField *passField = [[NSSecureTextField alloc] initWithFrame:NSZeroRect];
-    passField.translatesAutoresizingMaskIntoConstraints = NO;
     passField.bezeled = YES;
     passField.bezelStyle = NSTextFieldSquareBezel;
     passField.editable = YES;
@@ -140,80 +97,16 @@ extern DB_functions_t *deadbeef;
     passField.cell.sendsActionOnEndEditing = YES;
     passField.target = self;
     passField.action = @selector(networkProxyPasswordAction:);
+    [form addRowWithLabel:_(@"Proxy password") view:passField];
     self.networkProxyPasswordTextField = passField;
 
-    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
-    separator.translatesAutoresizingMaskIntoConstraints = NO;
-    separator.boxType = NSBoxSeparator;
+    [form addSeparator];
 
-    NSTextField *uaLabel = [NSTextField labelWithString:_(@"HTTP user agent:")];
-    uaLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    [uaLabel setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    self.networkProxyUserAgentTextField = [form addTextFieldWithLabel:_(@"HTTP user agent") target:self action:@selector(networkProxyUserAgentAction:)];
 
-    NSTextField *uaField = [NSTextField textFieldWithString:@""];
-    uaField.translatesAutoresizingMaskIntoConstraints = NO;
-    uaField.target = self;
-    uaField.action = @selector(networkProxyUserAgentAction:);
-    self.networkProxyUserAgentTextField = uaField;
-
-    for (NSView *v in @[
-        enableProxy, addressLabel, addressField, portLabel, portField,
-        typeLabel, typePopup, userLabel, userField, passLabel, passField,
-        separator, uaLabel, uaField
-    ]) {
-        [generalView addSubview:v];
-    }
-
-    [NSLayoutConstraint activateConstraints:@[
-        [enableProxy.topAnchor constraintEqualToAnchor:generalView.topAnchor constant:8],
-        [enableProxy.trailingAnchor constraintEqualToAnchor:generalView.trailingAnchor constant:-8],
-
-        [addressField.topAnchor constraintEqualToAnchor:enableProxy.bottomAnchor constant:8],
-        [addressLabel.leadingAnchor constraintEqualToAnchor:generalView.leadingAnchor constant:8],
-        [addressLabel.firstBaselineAnchor constraintEqualToAnchor:addressField.firstBaselineAnchor],
-        [addressField.leadingAnchor constraintEqualToAnchor:addressLabel.trailingAnchor constant:18],
-        [addressField.leadingAnchor constraintEqualToAnchor:enableProxy.leadingAnchor],
-        [addressField.trailingAnchor constraintEqualToAnchor:enableProxy.trailingAnchor],
-
-        [portField.topAnchor constraintEqualToAnchor:addressField.bottomAnchor constant:8],
-        [portLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
-        [portLabel.firstBaselineAnchor constraintEqualToAnchor:portField.firstBaselineAnchor],
-        [portField.leadingAnchor constraintEqualToAnchor:addressField.leadingAnchor],
-        [portField.trailingAnchor constraintEqualToAnchor:addressField.trailingAnchor],
-
-        [typePopup.topAnchor constraintEqualToAnchor:portField.bottomAnchor constant:8],
-        [typeLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
-        [typeLabel.firstBaselineAnchor constraintEqualToAnchor:typePopup.firstBaselineAnchor],
-        [typePopup.leadingAnchor constraintEqualToAnchor:portField.leadingAnchor],
-        [typePopup.trailingAnchor constraintEqualToAnchor:portField.trailingAnchor],
-
-        [userField.topAnchor constraintEqualToAnchor:typePopup.bottomAnchor constant:8],
-        [userLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
-        [userLabel.firstBaselineAnchor constraintEqualToAnchor:userField.firstBaselineAnchor],
-        [userField.leadingAnchor constraintEqualToAnchor:typePopup.leadingAnchor],
-        [userField.trailingAnchor constraintEqualToAnchor:typePopup.trailingAnchor],
-
-        [passField.topAnchor constraintEqualToAnchor:userField.bottomAnchor constant:8],
-        [passLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
-        [passLabel.firstBaselineAnchor constraintEqualToAnchor:passField.firstBaselineAnchor],
-        [passField.leadingAnchor constraintEqualToAnchor:userField.leadingAnchor],
-        [passField.trailingAnchor constraintEqualToAnchor:userField.trailingAnchor],
-
-        [separator.topAnchor constraintEqualToAnchor:passField.bottomAnchor constant:8],
-        [separator.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
-        [separator.trailingAnchor constraintEqualToAnchor:passField.trailingAnchor],
-
-        [uaField.topAnchor constraintEqualToAnchor:separator.bottomAnchor constant:8],
-        [uaLabel.leadingAnchor constraintEqualToAnchor:addressLabel.leadingAnchor],
-        [uaLabel.firstBaselineAnchor constraintEqualToAnchor:uaField.firstBaselineAnchor],
-        [uaField.leadingAnchor constraintEqualToAnchor:passField.leadingAnchor],
-        [uaField.trailingAnchor constraintEqualToAnchor:passField.trailingAnchor],
-    ]];
-
-    NSTabViewItem *generalTab = [[NSTabViewItem alloc] initWithIdentifier:@"General"];
-    generalTab.label = _(@"General");
-    generalTab.view = generalView;
-    [tabView addTabViewItem:generalTab];
+    PreferencesPageView *root = [[PreferencesPageView alloc] initWithForm:form tabLabel:_(@"General")];
+    root.identifier = @"Network";
+    NSTabView *tabView = root.tabView;
 
     // --- Tab 2: Content Types ---
     NSView *ctView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 474, 264)];
@@ -314,13 +207,6 @@ extern DB_functions_t *deadbeef;
     ctTab.label = _(@"Content Types");
     ctTab.view = ctView;
     [tabView addTabViewItem:ctTab];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [tabView.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
-        [tabView.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
-        [tabView.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
-        [tabView.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
-    ]];
 
     self.view = root;
 }
