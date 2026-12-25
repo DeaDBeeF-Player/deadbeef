@@ -55,3 +55,14 @@ void
 DdbSetUpTableModifiers (void) {
     [NSTableView setDefaultToggleSelectionModifierMask:DdbCommandModifierFlag];
 }
+
+const DdbMainMenuShortcuts ddbMainMenuShortcuts = {
+    // The Mac's Control+Command+W has no counterpart here: Ctrl+W closes the tab, Ctrl+Shift+W the window
+    .closeWindow = { @"w", NSEventModifierFlagCommand | NSEventModifierFlagShift },
+    .closeTab = { @"w", NSEventModifierFlagCommand },
+    // Ctrl+Alt+T is "open a terminal" on many Linux desktops
+    .showToolbar = { @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift },
+    // The Mac's Control+Command items are F9 (NSF9FunctionKey) and F11 (NSF11FunctionKey) here
+    .showSidebar = { @"\uF70C", 0 },
+    .enterFullScreen = { @"\uF70E", 0 },
+};

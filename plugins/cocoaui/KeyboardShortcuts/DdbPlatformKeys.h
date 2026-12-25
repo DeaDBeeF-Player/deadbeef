@@ -21,7 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-// The modifier keys, which differ between the platforms: Platform/apple/DdbPlatformKeys.m,
+// The modifier keys and the shortcuts which differ between the platforms: Platform/apple/DdbPlatformKeys.m,
 // Platform/ported/DdbPlatformKeys.m (Linux and Windows).
 //
 // The code of the UI, the stored shortcuts and their settings have the modifiers of the Mac: Command is the usual key of
@@ -50,5 +50,21 @@ DdbMacModifiersFromPhysicalModifiers (NSEventModifierFlags modifiers);
 /// Lets all tables toggle a row with the key which the Mac calls Command. AppKit's tables do that already.
 void
 DdbSetUpTableModifiers (void);
+
+typedef struct {
+    __unsafe_unretained NSString *key;
+    NSEventModifierFlags modifiers; // those of the Mac
+} DdbShortcut;
+
+/// The shortcuts of the main menu which are not the same on all platforms
+typedef struct {
+    DdbShortcut closeWindow;
+    DdbShortcut closeTab;
+    DdbShortcut showToolbar;
+    DdbShortcut showSidebar;
+    DdbShortcut enterFullScreen;
+} DdbMainMenuShortcuts;
+
+extern const DdbMainMenuShortcuts ddbMainMenuShortcuts;
 
 #endif /* DdbPlatformKeys_h */

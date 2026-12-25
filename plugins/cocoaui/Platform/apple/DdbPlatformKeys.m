@@ -39,3 +39,11 @@ DdbMacModifiersFromPhysicalModifiers (NSEventModifierFlags modifiers) {
 void
 DdbSetUpTableModifiers (void) {
 }
+
+const DdbMainMenuShortcuts ddbMainMenuShortcuts = {
+    .closeWindow = { @"w", NSEventModifierFlagCommand },
+    .closeTab = { @"w", NSEventModifierFlagControl | NSEventModifierFlagCommand },
+    .showToolbar = { @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand },
+    .showSidebar = { @"s", NSEventModifierFlagControl | NSEventModifierFlagCommand },
+    .enterFullScreen = { @"f", NSEventModifierFlagControl | NSEventModifierFlagCommand },
+};

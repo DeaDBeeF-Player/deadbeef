@@ -308,6 +308,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 }
 
 - (void)buildMainMenu {
+    const DdbMainMenuShortcuts shortcuts = ddbMainMenuShortcuts;
     NSMenu *mainMenu = [[NSMenu alloc] initWithTitle:@"AMainMenu"];
 
 #ifdef __APPLE__
@@ -337,14 +338,8 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     NSMenu *fileMenu = addSubmenu (mainMenu, N_(@"File"));
     addMenuItem (fileMenu, _(@"Open File(s)"), @selector(openFilesAction:), self, @"o", NSEventModifierFlagCommand);
     [fileMenu addItem:NSMenuItem.separatorItem];
-#ifndef __APPLE__
-    // The Mac's Control+Command+W has no counterpart here: Ctrl+W closes the tab, Ctrl+Shift+W the window
-    addMenuItem (fileMenu, _(@"Close Window"), @selector(performClose:), nil, @"w", NSEventModifierFlagCommand | NSEventModifierFlagShift);
-    addMenuItem (fileMenu, _(@"Close Tab"), NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagCommand);
-#else
-    addMenuItem (fileMenu, _(@"Close Window"), @selector(performClose:), nil, @"w", NSEventModifierFlagCommand);
-    addMenuItem (fileMenu, _(@"Close Tab"), NSSelectorFromString (@"performCloseTabAction:"), nil, @"w", NSEventModifierFlagControl | NSEventModifierFlagCommand);
-#endif
+    addMenuItem (fileMenu, _(@"Close Window"), @selector(performClose:), nil, shortcuts.closeWindow.key, shortcuts.closeWindow.modifiers);
+    addMenuItem (fileMenu, _(@"Close Tab"), NSSelectorFromString (@"performCloseTabAction:"), nil, shortcuts.closeTab.key, shortcuts.closeTab.modifiers);
     [fileMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (fileMenu, _(@"Add File(s)"), @selector(addFilesAction:), self, @"", 0);
     addMenuItem (fileMenu, _(@"Add Folder(s)"), @selector(addFoldersAction:), self, @"", 0);
@@ -444,18 +439,10 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 
     // View menu
     NSMenu *viewMenu = addSubmenu (mainMenu, N_(@"View"));
-#ifndef __APPLE__
-    // Ctrl+Alt+T is "open a terminal" on many Linux desktops; the Mac's Control+Command items are F9 and F11 here
-    addMenuItem (viewMenu, _(@"Show Toolbar"), @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagCommand | NSEventModifierFlagShift);
+    addMenuItem (viewMenu, _(@"Show Toolbar"), @selector(toggleToolbarShown:), nil, shortcuts.showToolbar.key, shortcuts.showToolbar.modifiers);
     [viewMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF9FunctionKey], 0);
-    addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, [NSString stringWithFormat:@"%C", (unichar)NSF11FunctionKey], 0);
-#else
-    addMenuItem (viewMenu, _(@"Show Toolbar"), @selector(toggleToolbarShown:), nil, @"t", NSEventModifierFlagOption | NSEventModifierFlagCommand);
-    [viewMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, @"s", NSEventModifierFlagControl | NSEventModifierFlagCommand);
-    addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, @"f", NSEventModifierFlagControl | NSEventModifierFlagCommand);
-#endif
+    addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, shortcuts.showSidebar.key, shortcuts.showSidebar.modifiers);
+    addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, shortcuts.enterFullScreen.key, shortcuts.enterFullScreen.modifiers);
     [viewMenu addItem:NSMenuItem.separatorItem];
     self.designModeMenuItem = addMenuItem (viewMenu, _(@"Design Mode"), NSSelectorFromString (@"toggleDesignModeAction:"), nil, @"", 0);
 
