@@ -101,8 +101,3 @@ void
 platform_path_as_subfolder (const char *path, char *out, size_t size) {
     snprintf (out, size, "%s", path);
 }
-
-int
-platform_run_file_command (const char *command, const char *from, const char *to) {
-    return 1;
-}

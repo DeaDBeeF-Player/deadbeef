@@ -71,10 +71,4 @@ platform_last_separator (const char *path);
 void
 platform_path_as_subfolder (const char *path, char *out, size_t size);
 
-// Copies or moves a file without the programs "cp" and "mv", on a platform which doesn't have them. The command is that
-// of an encoder preset: "cp %i %o" or "mv %i %o". Returns 0 on success, -1 on failure, and 1 when the command has to be
-// executed as any other one.
-int
-platform_run_file_command (const char *command, const char *from, const char *to);
-
 #endif /* platformfile_h */

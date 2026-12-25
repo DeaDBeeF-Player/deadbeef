@@ -52,7 +52,8 @@ platform_process_stdin (platform_process_t *process);
 int
 platform_process_finish (platform_process_t *process);
 
-// Prepares a path to be put between quotes in a command line. Returns -1 if it doesn't fit.
+// Prepares a path to be put between quotes in a command line. Returns -1 if it doesn't fit, and on Windows also when it
+// has characters which can't be in the name of a file and are unsafe in a command line: quotes and control characters.
 int
 platform_escape_path_arg (const char *path, char *out, size_t size);
 

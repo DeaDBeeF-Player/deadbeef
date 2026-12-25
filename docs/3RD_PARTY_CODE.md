@@ -51,7 +51,7 @@ Treat as **third-party (don't restyle or refactor; make only minimal, targeted f
   - `plugins/wma/libwma`
 
   Plugin subfolders **not** on this list are 1st-party: everything under `plugins/cocoaui/` and `plugins/gtkui/`,
-  and `plugins/converter/convpresets` (preset data).
+  and `plugins/converter/convpresets*` (preset data).
 
 How to tell, in general:
 - A file header that says *"This file is part of Deadbeef Player source code"* / *"Copyright (C) ... Oleksiy Yakovenko"*,

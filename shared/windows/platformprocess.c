@@ -50,12 +50,17 @@ platform_escape_path_arg (const char *path, char *out, size_t size) {
 
     for (const char *p = path;; p++) {
         char c = *p == '/' && !is_url ? '\\' : *p;
+        if (c == '"' || (c > 0 && c < ' ')) {
+            // No file has such a name, but a playlist or a tag can contain it. There is no way to escape a quote which
+            // both cmd.exe and other programs understand: cmd.exe would execute the text after it.
+            break;
+        }
         if (c == '\\') {
             backslashes++;
         }
         else {
-            // Backslashes are doubled only before a quote, and the end of the path is followed by one
-            size_t add = c == '"' ? backslashes + 1 : c == 0 ? backslashes : 0;
+            // The end of the path is followed by a quote, which needs doubled backslashes before it
+            size_t add = c == 0 ? backslashes : 0;
             if (n + add >= size) {
                 break;
             }

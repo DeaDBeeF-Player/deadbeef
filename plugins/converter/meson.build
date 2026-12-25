@@ -24,5 +24,9 @@ foreach ver : gtk_versions
         install_rpath: tinytext_plugin_rpath)
 endforeach
 
+# The presets of all platforms, and those whose commands exist only here. convpresets_macos is used by the Xcode project.
 install_subdir('convpresets', install_dir: ddb_plugindir)
+install_subdir(is_windows ? 'convpresets_windows' : 'convpresets_posix',
+    install_dir: ddb_plugindir / 'convpresets',
+    strip_directory: true)
 install_headers('converter.h', install_dir: ddb_sdkdir)

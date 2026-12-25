@@ -239,28 +239,3 @@ platform_same_file (const char *path1, const char *path2) {
         && info1.dwVolumeSerialNumber == info2.dwVolumeSerialNumber && info1.nFileIndexHigh == info2.nFileIndexHigh
         && info1.nFileIndexLow == info2.nFileIndexLow;
 }
-
-static int
-_copy_or_move (const char *from, const char *to, int move) {
-    wchar_t *wfrom = _path_to_wide (from);
-    wchar_t *wto = _path_to_wide (to);
-    BOOL ok = FALSE;
-    if (wfrom && wto) {
-        ok = move ? MoveFileExW (wfrom, wto, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED | MOVEFILE_WRITE_THROUGH)
-                  : CopyFileW (wfrom, wto, FALSE);
-    }
-    free (wfrom);
-    free (wto);
-    return ok ? 0 : -1;
-}
-
-int
-platform_run_file_command (const char *command, const char *from, const char *to) {
-    if (!strcmp (command, "cp %i %o")) {
-        return _copy_or_move (from, to, 0);
-    }
-    if (!strcmp (command, "mv %i %o")) {
-        return _copy_or_move (from, to, 1);
-    }
-    return 1;
-}

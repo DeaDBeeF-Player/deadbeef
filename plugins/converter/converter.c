@@ -1054,7 +1054,7 @@ _get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, int len, 
     char path_buffer[PLATFORM_PATH_MAX];
     const char *input_path = platform_native_path (input_file_name, path_buffer, sizeof (path_buffer));
     if (!input_path) {
-        trace ("Input path is too long: %s\n", input_file_name);
+        trace ("Input path is too long or invalid: %s\n", input_file_name);
         return -1;
     }
 
@@ -1384,7 +1384,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
     }
     char escaped_out[PLATFORM_PATH_MAX];
     if (platform_escape_path_arg (out, escaped_out, sizeof (escaped_out)) < 0) {
-        trace ("Output path is too long: %s\n", out);
+        trace ("Output path is too long or invalid: %s\n", out);
         goto error;
     }
 
@@ -1482,13 +1482,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
         }
     }
     else if (encoder_preset->method == DDB_ENCODER_METHOD_FILENAME) {
-        // The command line stays empty when the platform does the work of the presets "File Copy" and "File Move"
-        int res = platform_run_file_command (encoder_preset->encoder, fname, out);
-        if (res < 0) {
-            trace ("Failed to copy or move %s to %s\n", fname, out);
-            goto error;
-        }
-        if (res > 0 && _get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, fname) < 0) {
+        if (_get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, fname) < 0) {
             goto error;
         }
     }

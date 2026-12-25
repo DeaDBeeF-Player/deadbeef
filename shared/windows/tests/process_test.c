@@ -101,8 +101,12 @@ test_escape (void) {
     check_escaped ("C:/Music/a b.mp3", "C:\\Music\\a b.mp3");
     check_escaped ("//server/share/%PATH%&.mp3", "\\\\server\\share\\%PATH%&.mp3");
     check_escaped ("C:\\folder\\", "C:\\folder\\\\");
-    check_escaped ("a\"b\\\"", "a\\\"b\\\\\\\"");
     check_escaped ("http://host/a.mp3", "http://host/a.mp3");
+
+    // characters which no file name has, and which could end the argument
+    char escaped[100] = "x";
+    CHECK (platform_escape_path_arg ("http://host/a\"&b", escaped, sizeof (escaped)) == -1 && !*escaped);
+    CHECK (platform_escape_path_arg ("a\nb", escaped, sizeof (escaped)) == -1);
 }
 
 static void
@@ -182,15 +186,6 @@ test_files (void) {
     strcat (path, "\\file");
     CHECK (platform_same_file (path, path2));
 
-    snprintf (path2, sizeof (path2), "%s/copy", base);
-    write_text (path2, "old content");
-    CHECK (platform_run_file_command ("other %i %o", path, path2) == 1);
-    CHECK (platform_run_file_command ("cp %i %o", path, path2) == 0);
-    CHECK (platform_path_exists (path) && platform_path_exists (path2));
-    CHECK (!platform_same_file (path, path2));
-    CHECK (platform_run_file_command ("mv %i %o", path2, path) == 0);
-    CHECK (platform_path_exists (path) && !platform_path_exists (path2));
-    CHECK (platform_run_file_command ("cp %i %o", path2, path) == -1);
     fd = platform_open (path, _O_RDONLY | _O_BINARY, 0);
     char text[20] = "";
     CHECK (_read (fd, text, sizeof (text)) == 3 && !strcmp (text, "one"));

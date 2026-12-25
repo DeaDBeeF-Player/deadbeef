@@ -7741,6 +7741,7 @@
 		4DC96E6D1E4CC9670093CFD3 /* dsp.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = dsp.c; sourceTree = "<group>"; };
 		4DC96E6E1E4CC9670093CFD3 /* dsp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = dsp.h; sourceTree = "<group>"; };
 		7A1C0DE02F0000010000AAA1 /* convpresets_macos */ = {isa = PBXFileReference; lastKnownFileType = folder; path = convpresets_macos; sourceTree = "<group>"; };
+		7A1C0DE02F0000010000AAA2 /* convpresets_posix */ = {isa = PBXFileReference; lastKnownFileType = folder; path = convpresets_posix; sourceTree = "<group>"; };
 		83BA8E4F1D542D0D00D345EE /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = System/Library/Frameworks/VideoToolbox.framework; sourceTree = SDKROOT; };
 		83BA8E5E1D542D2700D345EE /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
 		A1B2C3D4E5F60718293A4B01 /* QuickLookViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QuickLookViewController.h; sourceTree = "<group>"; };
@@ -9533,6 +9534,7 @@
 			children = (
 				2DF622B81B335DF400C70C7D /* convpresets */,
 				7A1C0DE02F0000010000AAA1 /* convpresets_macos */,
+				7A1C0DE02F0000010000AAA2 /* convpresets_posix */,
 				2D2351231B138F3200A62936 /* converter.c */,
 				2D2351241B138F3200A62936 /* converter.h */,
 			);
@@ -17259,6 +17261,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../plugins/converter/convpresets_macos",
+				"$(SRCROOT)/../plugins/converter/convpresets_posix",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets",
 			);
 			name = "Copy macOS Converter Presets";
@@ -17268,10 +17271,12 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_192Kbps_(Apple_afconvert).txt",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_256Kbps_(Apple_afconvert).txt",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_320Kbps_(Apple_afconvert).txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/File_Copy.txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/File_Move.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "mkdir -p \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets\"\ncp -R \"$SRCROOT/../plugins/converter/convpresets_macos/.\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets/\"\n";
+			shellScript = "mkdir -p \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets\"\ncp -R \"$SRCROOT/../plugins/converter/convpresets_macos/.\" \"$SRCROOT/../plugins/converter/convpresets_posix/.\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets/\"\n";
 		};
 		7A1C0DE02F00000300000042 /* Copy macOS Converter Presets */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -17282,6 +17287,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../plugins/converter/convpresets_macos",
+				"$(SRCROOT)/../plugins/converter/convpresets_posix",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets",
 			);
 			name = "Copy macOS Converter Presets";
@@ -17291,10 +17297,12 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_192Kbps_(Apple_afconvert).txt",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_256Kbps_(Apple_afconvert).txt",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_320Kbps_(Apple_afconvert).txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/File_Copy.txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/File_Move.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "mkdir -p \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets\"\ncp -R \"$SRCROOT/../plugins/converter/convpresets_macos/.\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets/\"\n";
+			shellScript = "mkdir -p \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets\"\ncp -R \"$SRCROOT/../plugins/converter/convpresets_macos/.\" \"$SRCROOT/../plugins/converter/convpresets_posix/.\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets/\"\n";
 		};
 		7A1C0DE02F00000300000043 /* Copy macOS Converter Presets */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -17305,6 +17313,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../plugins/converter/convpresets_macos",
+				"$(SRCROOT)/../plugins/converter/convpresets_posix",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets",
 			);
 			name = "Copy macOS Converter Presets";
@@ -17314,10 +17323,12 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_192Kbps_(Apple_afconvert).txt",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_256Kbps_(Apple_afconvert).txt",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/AAC_VBR_320Kbps_(Apple_afconvert).txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/File_Copy.txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/convpresets/File_Move.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "mkdir -p \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets\"\ncp -R \"$SRCROOT/../plugins/converter/convpresets_macos/.\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets/\"\n";
+			shellScript = "mkdir -p \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets\"\ncp -R \"$SRCROOT/../plugins/converter/convpresets_macos/.\" \"$SRCROOT/../plugins/converter/convpresets_posix/.\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/convpresets/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
