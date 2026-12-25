@@ -22,11 +22,15 @@
 */
 
 #import <XCTest/XCTest.h>
+#import "EditMultipleValuesWindowController.h"
 #import "TrackPropertiesListViewController.h"
+#import "TrackPropertiesMultipleFieldsTableData.h"
 
-@interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource>
+@interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource, EditMultipleValuesWindowControllerDelegate>
 
 @property (nonatomic) NSTableView *tableView;
+@property (nonatomic) EditMultipleValuesWindowController *editMultipleValuesWindowController;
+@property (nonatomic) TrackPropertiesMultipleFieldsTableData *multipleFieldsTableData;
 
 - (IBAction)editInPlaceAction:(id)sender;
 - (IBAction)delete:(id)sender;
@@ -166,6 +170,45 @@
     [self endEditingWithCommand:@selector (insertNewline:)];
     NSArray *expected = @[@"", @"", @""];
     XCTAssertEqualObjects (self.list.store[1].values, expected);
+    XCTAssertTrue (self.list.isModified);
+}
+
+/// Ends the "Edit" dialog with OK. The dialog isn't opened with the menu action, because that needs real tracks.
+- (void)endDialogForRow:(NSInteger)row tab:(NSString *)tab text:(NSString *)text fields:(NSArray<NSString *> *)fields {
+    [self.list.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    EditMultipleValuesWindowController *dialog = [EditMultipleValuesWindowController new];
+    (void)dialog.window;
+    dialog.multiValueSingle.string = text;
+    [dialog.multiValueTabView selectTabViewItemWithIdentifier:tab];
+    self.list.editMultipleValuesWindowController = dialog;
+    self.list.multipleFieldsTableData = [TrackPropertiesMultipleFieldsTableData new];
+    self.list.multipleFieldsTableData.fields = [fields mutableCopy];
+    [self.list editMultipleValuedDidEndWithResponse:NSModalResponseOK];
+}
+
+- (void)test_dialogForDifferingValues_nothingTyped_keepsValues {
+    [self endDialogForRow:0 tab:@"singleValue" text:@"" fields:@[@"First", @"Second", @"First"]];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_dialogForDifferingValues_typedText_isSetForAllTracks {
+    [self endDialogForRow:0 tab:@"singleValue" text:@"Typed" fields:@[@"First", @"Second", @"First"]];
+    NSArray *expected = @[@"Typed", @"Typed", @"Typed"];
+    XCTAssertEqualObjects (self.list.store[0].values, expected);
+    XCTAssertTrue (self.list.isModified);
+}
+
+- (void)test_dialogForSameValue_cleared_isEmptyForAllTracks {
+    [self endDialogForRow:1 tab:@"singleValue" text:@"" fields:@[@"Same", @"Same", @"Same"]];
+    NSArray *expected = @[@"", @"", @""];
+    XCTAssertEqualObjects (self.list.store[1].values, expected);
+    XCTAssertTrue (self.list.isModified);
+}
+
+- (void)test_dialogWithIndividualValues_setsThem {
+    NSArray *fields = @[@"First", @"", @"Third"];
+    [self endDialogForRow:0 tab:@"individualValues" text:@"" fields:fields];
+    XCTAssertEqualObjects (self.list.store[0].values, fields);
     XCTAssertTrue (self.list.isModified);
 }
 

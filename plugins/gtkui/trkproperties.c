@@ -1074,7 +1074,10 @@ _edit_field_multiple_tracks (void) {
 
         if (tab == 0) {
             GtkTextBuffer *buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW(lookup_widget (dlg, "textview_single_value")));
-            _update_single_value(buffer, &iter, skey, stitle);
+            // For differing values the text is empty at first, so an empty one means that nothing was typed
+            if (!imult || gtk_text_buffer_get_char_count (buffer) != 0) {
+                _update_single_value(buffer, &iter, skey, stitle);
+            }
         }
         else if (tab == 1) {
             GtkTreeIter curr_item_iter;

@@ -706,21 +706,22 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
         NSIndexSet *ind = self.tableView.selectedRowIndexes;
         NSInteger idx = ind.firstIndex;
 
-        self.isModified = YES;
-
-        self.store[idx].values = [[NSMutableArray alloc] initWithArray: self.multipleFieldsTableData.fields copyItems:NO];
-
-        [self.tableView reloadData];
-
         if ([(self.editMultipleValuesWindowController.multiValueTabView).selectedTabViewItem.identifier isEqualToString:@"singleValue"]) {
-            [self setSameValuesForIndex:(int)idx value:(self.editMultipleValuesWindowController.multiValueSingle).textStorage.string];
-        }
-        else {
-            for (int i = 0; i < self.numtracks; i++) {
-                self.store[idx].values = [[NSMutableArray alloc] initWithArray:self.multipleFieldsTableData.fields copyItems:NO];
+            // For differing values the text is empty at first, so an empty one means that nothing was typed
+            BOOL isMult;
+            [self fieldValueForIndex:idx store:self.store isMult:&isMult];
+            NSString *value = [(self.editMultipleValuesWindowController.multiValueSingle).string copy];
+            if (!isMult || value.length != 0) {
+                [self setSameValuesForIndex:idx value:value];
+                self.isModified = YES;
             }
         }
-        self.isModified = YES;
+        else {
+            self.store[idx].values = [[NSMutableArray alloc] initWithArray:self.multipleFieldsTableData.fields copyItems:NO];
+            self.isModified = YES;
+        }
+
+        [self.tableView reloadData];
     }
     [self.view.window endSheet:self.editMultipleValuesWindowController.window returnCode:response];
 }
