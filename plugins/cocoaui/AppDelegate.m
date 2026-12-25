@@ -1692,11 +1692,70 @@ main_cleanup_and_quit (void);
         if (fname) {
             ddb_playlist_t *plt = deadbeef->plt_get_curr ();
             if (plt) {
-                deadbeef->plt_save (plt, NULL, NULL, fname.UTF8String, NULL, NULL, NULL);
+                [self savePlaylist:plt toFile:fname];
                 deadbeef->plt_unref (plt);
             }
         }
     }
+}
+
+- (void)savePlaylist:(ddb_playlist_t *)plt toFile:(NSString *)fname {
+    if (![self confirmFormatOfFile:fname forPlaylist:plt]) {
+        return;
+    }
+    if (deadbeef->plt_save (plt, NULL, NULL, fname.UTF8String, NULL, NULL, NULL) < 0) {
+        NSAlert *alert = [NSAlert new];
+        alert.alertStyle = NSAlertStyleCritical;
+        alert.messageText = _(@"Failed to save the playlist");
+        // A C string, as %s of NSString doesn't take UTF-8
+        char text[PATH_MAX + 1000];
+        snprintf (text, sizeof (text), _("Couldn't write to %s"), fname.UTF8String);
+        alert.informativeText = @(text) ?: @"";
+        [alert addButtonWithTitle:_(@"OK")];
+        [alert runModal];
+    }
+}
+
+// Counts the tracks which the m3u and pls writers skip; the condition must be the same as in plugins/m3u/m3u.c
+static int
+countSkippedSubtracks (ddb_playlist_t *plt) {
+    int count = 0;
+    deadbeef->pl_lock ();
+    ddb_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    while (it) {
+        if ((deadbeef->pl_get_item_flags (it) & DDB_IS_SUBTRACK) && deadbeef->pl_find_meta_int (it, ":TRACKNUM", 0)) {
+            count++;
+        }
+        ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        deadbeef->pl_item_unref (it);
+        it = next;
+    }
+    deadbeef->pl_unlock ();
+    return count;
+}
+
+// The m3u and pls writers skip tracks that are part of a CUE sheet or a multi-track file; any other format stores them.
+// Returns YES if saving can go ahead: nothing would be lost, or the user agreed to leave those tracks out.
+- (BOOL)confirmFormatOfFile:(NSString *)fname forPlaylist:(ddb_playlist_t *)plt {
+    if (![@[@"m3u", @"m3u8", @"pls"] containsObject:fname.pathExtension.lowercaseString]) {
+        return YES;
+    }
+    int count = countSkippedSubtracks (plt);
+    if (!count) {
+        return YES;
+    }
+
+    NSAlert *alert = [NSAlert new];
+    alert.alertStyle = NSAlertStyleWarning;
+    // A C string, as %s of NSString doesn't take UTF-8
+    char text[PATH_MAX + 1000];
+    snprintf (text, sizeof (text), _("Some tracks can't be saved to \"%s\""), fname.lastPathComponent.UTF8String);
+    alert.messageText = @(text) ?: @"";
+    alert.informativeText = [NSString stringWithFormat:P_(@"%d track in this playlist comes from a CUE sheet or a file with several tracks. This playlist format can only store whole files, so the track will be left out. To keep it, save the playlist as .dbpl instead.", @"%d tracks in this playlist come from CUE sheets or files with several tracks. This playlist format can only store whole files, so the tracks will be left out. To keep them, save the playlist as .dbpl instead.", count), count];
+    // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+    [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+    [alert addButtonWithTitle:_(@"Save Anyway")];
+    return [alert runModal] == NSAlertSecondButtonReturn;
 }
 
 - (IBAction)relocateAction:(id)sender {
