@@ -29,6 +29,31 @@ static const CGFloat kColumnSpacing = 8;
 static const CGFloat kRowSpacing = 4;
 static const CGFloat kDependentIndent = 20;
 static const CGFloat kSliderValueSpacing = 8;
+static const NSInteger kVisibleComboBoxItems = 5;
+
+/// A combo box whose text is in line with its label
+@interface PreferencesComboBox : NSComboBox
+
+@end
+
+@implementation PreferencesComboBox
+
+#ifdef __APPLE__
+// AppKit's first baseline of a combo box is almost 3 points above its text. The last one is right, and there is only one line.
+- (CGFloat)firstBaselineOffsetFromTop {
+    return self.intrinsicContentSize.height - self.lastBaselineOffsetFromBottom;
+}
+#endif
+
+@end
+
+#pragma mark -
+
+@interface PreferencesFormView ()
+
+@property (nonatomic) NSMapTable<NSComboBox *, NSTextField *> *comboBoxLabels;
+
+@end
 
 @implementation PreferencesFormView
 
@@ -37,6 +62,8 @@ static const CGFloat kSliderValueSpacing = 8;
     if (!self) {
         return nil;
     }
+
+    _comboBoxLabels = [NSMapTable strongToStrongObjectsMapTable];
 
     self.translatesAutoresizingMaskIntoConstraints = NO;
     self.rowSpacing = kRowSpacing;
@@ -53,10 +80,10 @@ static const CGFloat kSliderValueSpacing = 8;
     return self;
 }
 
-- (void)addRowWithOptionalLabel:(NSString *)label view:(NSView *)view {
+- (nullable NSTextField *)addRowWithOptionalLabel:(NSString *)label view:(NSView *)view {
     if (label == nil) {
         [self addRowWithViews:@[NSGridCell.emptyContentView, view]];
-        return;
+        return nil;
     }
 
     NSTextField *labelView = [NSTextField wrappingLabelWithString:label];
@@ -66,6 +93,7 @@ static const CGFloat kSliderValueSpacing = 8;
     [labelView setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationVertical];
 
     [self addRowWithViews:@[labelView, view]];
+    return labelView;
 }
 
 - (void)addRowWithLabel:(NSString *)label view:(NSView *)view {
@@ -88,6 +116,52 @@ static const CGFloat kSliderValueSpacing = 8;
     [popUpButton setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
     [self addRowWithOptionalLabel:label view:popUpButton];
     return popUpButton;
+}
+
+- (NSComboBox *)comboBoxWithValues:(NSArray<NSString *> *)values target:(id)target action:(SEL)action {
+    NSComboBox *comboBox = [[PreferencesComboBox alloc] initWithFrame:NSZeroRect];
+    comboBox.completes = NO;
+    comboBox.numberOfVisibleItems = kVisibleComboBoxItems;
+    [comboBox addItemsWithObjectValues:values];
+    comboBox.target = target;
+    comboBox.action = action;
+    return comboBox;
+}
+
+- (NSComboBox *)addComboBoxWithLabel:(NSString *)label values:(NSArray<NSString *> *)values target:(id)target action:(SEL)action {
+    NSComboBox *comboBox = [self comboBoxWithValues:values target:target action:action];
+    NSTextField *labelView = [self addRowWithOptionalLabel:label view:comboBox];
+    [self.comboBoxLabels setObject:labelView forKey:comboBox];
+    return comboBox;
+}
+
+- (void)addDependentRowWithView:(NSView *)view {
+    NSStackView *stackView = [NSStackView stackViewWithViews:@[view]];
+    stackView.distribution = NSStackViewDistributionFill;
+    stackView.alignment = NSLayoutAttributeFirstBaseline;
+    stackView.edgeInsets = NSEdgeInsetsMake (0, kDependentIndent, 0, 0);
+    [self addRowWithOptionalLabel:nil view:stackView];
+}
+
+- (NSComboBox *)addDependentComboBoxWithLabel:(NSString *)label values:(NSArray<NSString *> *)values target:(id)target action:(SEL)action {
+    NSTextField *labelView = [NSTextField wrappingLabelWithString:label];
+    labelView.selectable = NO;
+    [labelView setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [labelView setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationVertical];
+    [self addDependentRowWithView:labelView];
+
+    NSComboBox *comboBox = [self comboBoxWithValues:values target:target action:action];
+    [self addDependentRowWithView:comboBox];
+    [self.comboBoxLabels setObject:labelView forKey:comboBox];
+    return comboBox;
+}
+
+- (void)setComboBox:(NSComboBox *)comboBox enabled:(BOOL)enabled {
+    comboBox.enabled = enabled;
+    NSTextField *label = [self.comboBoxLabels objectForKey:comboBox];
+    label.enabled = enabled;
+    // (AppKit doesn't make a label grey by itself)
+    label.textColor = enabled ? NSColor.labelColor : NSColor.tertiaryLabelColor;
 }
 
 - (NSTextField *)addSlider:(NSSlider *)slider label:(NSString *)label widestValues:(NSArray<NSString *> *)widestValues {

@@ -41,6 +41,15 @@ NS_ASSUME_NONNULL_BEGIN
 /// A popup button. An item which is too long doesn't make it wider.
 - (NSPopUpButton *)addPopUpButtonWithLabel:(NSString *)label titles:(NSArray<NSString *> *)titles target:(id)target action:(SEL)action;
 
+/// A combo box with a list of suggested values
+- (NSComboBox *)addComboBoxWithLabel:(NSString *)label values:(NSArray<NSString *> *)values target:(id)target action:(SEL)action;
+
+/// The same, for an option of the checkbox above: it's indented, and has its label above it
+- (NSComboBox *)addDependentComboBoxWithLabel:(NSString *)label values:(NSArray<NSString *> *)values target:(id)target action:(SEL)action;
+
+/// Enables or disables a combo box together with its label
+- (void)setComboBox:(NSComboBox *)comboBox enabled:(BOOL)enabled;
+
 /// A slider, with its value at the right.
 /// @param widestValues The place for the value is as wide as the widest of these texts
 /// @return The label for the value
