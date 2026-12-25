@@ -73,14 +73,17 @@ extern DB_functions_t *deadbeef;
     self.enableCP1251DetectionButton = [form addCheckboxWithTitle:_(@"Enable cyrillic CP1251 detection and recoding") target:self action:@selector(enableCP1251DetectionAction:)];
     self.enableCP936DetectionButton = [form addCheckboxWithTitle:_(@"Enable Chinese CP936 detection and recoding") target:self action:@selector(enableCP936DetectionAction:)];
     self.id3v2TPE2AlbumArtistButton = [form addCheckboxWithTitle:_(@"Treat ID3v2 TPE2 frame as album artist instead of band") target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
+    self.displaySelectionTimeInStatusBarButton = [form addCheckboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
+
+    [form addSeparator];
+
     if (DdbTrayIconSupported) {
         self.trayIconButton = [form addCheckboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
         self.closeToTrayButton = [form addDependentCheckboxWithTitle:_(@"Close to the system tray") target:self action:@selector(closeToTrayAction:)];
         self.closeToTrayButton.toolTip = _(@"Closing the main window hides it, and playback goes on");
-    }
-    self.displaySelectionTimeInStatusBarButton = [form addCheckboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
 
-    [form addSeparator];
+        [form addSeparator];
+    }
 
     self.titlebarPlayingTextField = [form addTextFieldWithLabel:_(@"Titlebar text while playing") target:self action:@selector(titlebarPlayingAction:)];
     self.titlebarStoppedTextField = [form addTextFieldWithLabel:_(@"Titlebar text while stopped") target:self action:@selector(titlebarStoppedAction:)];
