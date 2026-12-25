@@ -37,6 +37,10 @@ struct gtkScriptableSelectViewController_t {
 
     gboolean is_reloading;
 
+    /// The selected item, to find it again after it was renamed.
+    /// It may be deleted already, so it can only be compared with the items of the list.
+    scriptableItem_t *selected_item;
+
     gtkScriptableListEditWindowController_t *editListWindowController;
     gtkScriptableListEditWindowControllerDelegate_t list_edit_window_delegate;
 
@@ -227,10 +231,15 @@ _get_selected_item (gtkScriptableSelectViewController_t *self) {
 static void
 _selection_did_change (GtkComboBox *comboBox, gpointer user_data) {
     gtkScriptableSelectViewController_t *self = user_data;
-    if (self->delegate == NULL || self->is_reloading) {
+    if (self->is_reloading) {
         return;
     }
     scriptableItem_t *item = _get_selected_item (self);
+    self->selected_item = item;
+
+    if (self->delegate == NULL) {
+        return;
+    }
 
     _apply_active_selection_to_model (item, self);
 
@@ -287,10 +296,14 @@ _scriptable_did_change (
     gtkScriptableSelectViewController_t *self = context;
 
     if (change_type == ScriptableItemChangeProperty) {
-        return; // the names in the list are the same, and a reload would select the item again
+        return; // the names in the list are the same
     }
 
     _reload_data (self);
+
+    // The selected item may have a new name, or another one is selected because it was deleted.
+    // That's not a choice of the user, so selection_did_change is not called.
+    _apply_active_selection_to_model (_get_selected_item (self), self);
 
     if (self->delegate != NULL && self->delegate->scriptable_did_change != NULL) {
         self->delegate->scriptable_did_change (self, change_type, self->context);
@@ -317,12 +330,14 @@ _reload_data (gtkScriptableSelectViewController_t *self) {
     gtk_list_store_clear (GTK_LIST_STORE (model));
 
     if (self->scriptable == NULL) {
+        self->selected_item = NULL;
         self->is_reloading = FALSE;
         free (selected_text);
         return;
     }
 
     int active = -1;
+    int renamed = -1;
 
     int index = 0;
     for (scriptableItem_t *item = scriptableItemChildren (self->scriptable); item != NULL;
@@ -333,12 +348,19 @@ _reload_data (gtkScriptableSelectViewController_t *self) {
         if (selected_text != NULL && !strcmp (selected_text, name)) {
             active = index;
         }
+        if (item == self->selected_item) {
+            renamed = index;
+        }
 
         free (name);
     }
     free (selected_text);
     selected_text = NULL;
-    self->is_reloading = FALSE;
+
+    // No item has the name anymore: the selected item was renamed
+    if (active == -1) {
+        active = renamed;
+    }
 
     // Selected item was deleted, select the first one
     if (active == -1 && index != 0) {
@@ -348,4 +370,6 @@ _reload_data (gtkScriptableSelectViewController_t *self) {
     if (active != -1) {
         gtk_combo_box_set_active (GTK_COMBO_BOX (self->comboBox), active);
     }
+    self->selected_item = _get_selected_item (self);
+    self->is_reloading = FALSE;
 }
