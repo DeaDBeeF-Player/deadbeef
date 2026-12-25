@@ -21,9 +21,11 @@ plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m
 plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m
 plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m
 plugins/cocoaui/LogWindowController.m
-plugins/cocoaui/MainWindow.m
 plugins/cocoaui/MainWindowController.m
 plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m
+plugins/cocoaui/Platform/apple/DdbPlatform.m
+plugins/cocoaui/Platform/linux/DdbPlatform.m
+plugins/cocoaui/Platform/windows/DdbPlatform.m
 plugins/cocoaui/Playlist/PlaylistContentView.m
 plugins/cocoaui/Playlist/PlaylistDropHandler.m
 plugins/cocoaui/Playlist/PlaylistViewController.m
@@ -48,7 +50,6 @@ plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m
 plugins/cocoaui/Scriptable/ScriptableTableDataSource.m
 plugins/cocoaui/ShellExecWindowController.m
 plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m
-plugins/cocoaui/SplitViewMainWindow/SidebarSplitViewController.m
 plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m
 plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m
 plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m
