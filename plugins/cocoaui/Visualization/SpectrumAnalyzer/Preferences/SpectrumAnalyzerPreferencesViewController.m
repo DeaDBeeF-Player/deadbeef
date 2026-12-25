@@ -28,7 +28,7 @@
 - (void)loadView {
     NSView *rootView = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, 349, 135)];
 
-    NSTextField *titleLabel = [NSTextField labelWithString:_(@"Spectrum Analyzer Preferences")];
+    NSTextField *titleLabel = [NSTextField labelWithString:_(@"Spectrum Analyzer Settings")];
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     titleLabel.font = [NSFont preferredFontForTextStyle:NSFontTextStyleTitle3 options:@{}];
     [titleLabel setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];

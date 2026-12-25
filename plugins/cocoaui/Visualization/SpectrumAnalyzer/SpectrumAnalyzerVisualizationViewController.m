@@ -245,7 +245,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [gapSizeMenuItem.submenu addItemWithTitle:_(@"1/10 Bar") action:@selector(setTenthGap:) keyEquivalent:@""];
 
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Settings") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

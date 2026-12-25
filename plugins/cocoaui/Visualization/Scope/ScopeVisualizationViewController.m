@@ -172,7 +172,7 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [fragmentDurationMenuItem.submenu addItemWithTitle:@"500 ms" action:@selector(setFragmentDuration500ms:) keyEquivalent:@""];
 
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Settings") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

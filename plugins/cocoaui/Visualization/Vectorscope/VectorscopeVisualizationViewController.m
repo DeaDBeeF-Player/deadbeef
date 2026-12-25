@@ -249,7 +249,7 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [menu addItemWithTitle:_(@"Graticule") action:@selector(toggleGraticule:) keyEquivalent:@""];
     [menu addItemWithTitle:_(@"Correlation Meter") action:@selector(toggleCorrelation:) keyEquivalent:@""];
     [menu addItem:NSMenuItem.separatorItem];
-    [menu addItemWithTitle:_(@"Preferences") action:@selector(preferences:) keyEquivalent:@""];
+    [menu addItemWithTitle:_(@"Settings") action:@selector(preferences:) keyEquivalent:@""];
 
     self.view.menu = menu;
 

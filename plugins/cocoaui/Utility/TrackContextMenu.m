@@ -544,7 +544,7 @@ _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
         alert.alertStyle = NSAlertStyleWarning;
         alert.messageText = _(@"Delete Files from Disk");
         if (question != nil) {
-            alert.informativeText = [NSString stringWithFormat:@"%@ %@\n\n%@", question, consequence, _(@"(This dialog can be turned off in the Preferences)")];
+            alert.informativeText = [NSString stringWithFormat:@"%@ %@\n\n%@", question, consequence, _(@"(This dialog can be turned off in the Settings)")];
         }
         // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
         [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
