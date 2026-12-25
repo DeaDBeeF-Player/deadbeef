@@ -41,6 +41,9 @@ struct gtkScriptableSelectViewController_t {
     /// It may be deleted already, so it can only be compared with the items of the list.
     scriptableItem_t *selected_item;
 
+    /// Index of the selected item when the menu was opened, to notice that the user has chosen it again
+    int active_at_popup;
+
     gtkScriptableListEditWindowController_t *editListWindowController;
     gtkScriptableListEditWindowControllerDelegate_t list_edit_window_delegate;
 
@@ -57,6 +60,9 @@ struct gtkScriptableSelectViewController_t {
 
 static void
 _selection_did_change (GtkComboBox *self, gpointer user_data);
+
+static void
+_popup_shown_did_change (GObject *object, GParamSpec *pspec, gpointer user_data);
 
 static void
 _edit_did_activate (GtkButton *self, gpointer user_data);
@@ -106,6 +112,8 @@ gtkScriptableSelectViewControllerNew (void) {
     self->editButton = button;
 
     g_signal_connect ((gpointer)comboBox, "changed", G_CALLBACK (_selection_did_change), self);
+
+    g_signal_connect ((gpointer)comboBox, "notify::popup-shown", G_CALLBACK (_popup_shown_did_change), self);
 
     g_signal_connect ((gpointer)button, "clicked", G_CALLBACK (_edit_did_activate), self);
 
@@ -245,6 +253,49 @@ _selection_did_change (GtkComboBox *comboBox, gpointer user_data) {
 
     if (self->delegate != NULL && self->delegate->selection_did_change != NULL) {
         self->delegate->selection_did_change (self, item, self->context);
+    }
+}
+
+static void
+_menu_item_did_activate (GtkMenuItem *menu_item, gpointer user_data) {
+    gtkScriptableSelectViewController_t *self = user_data;
+    int active = gtk_combo_box_get_active (GTK_COMBO_BOX (self->comboBox));
+    if (active == -1 || active != self->active_at_popup) {
+        return; // "changed" was emitted
+    }
+    if (self->delegate == NULL || self->delegate->selection_did_repeat == NULL) {
+        return;
+    }
+
+    scriptableItem_t *item = _get_selected_item (self);
+    _apply_active_selection_to_model (item, self);
+    self->delegate->selection_did_repeat (self, item, self->context);
+}
+
+// GtkComboBox doesn't emit "changed" when the user chooses the item which is selected already. Its menu items are
+// activated then as well, but not when the menu is closed without a choice.
+// With a theme which shows a list instead of a menu (appears-as-list) there are no menu items, and only "changed" works.
+static void
+_popup_shown_did_change (GObject *object, GParamSpec *pspec, gpointer user_data) {
+    gtkScriptableSelectViewController_t *self = user_data;
+
+    gboolean shown = FALSE;
+    g_object_get (object, "popup-shown", &shown, NULL);
+    if (!shown) {
+        return; // comes before the activation of the chosen item
+    }
+
+    self->active_at_popup = gtk_combo_box_get_active (GTK_COMBO_BOX (self->comboBox));
+
+    // The items are created again when the list changes
+    for (GList *menu = gtk_menu_get_for_attach_widget (self->comboBox); menu != NULL; menu = menu->next) {
+        GList *menu_items = gtk_container_get_children (GTK_CONTAINER (menu->data));
+        for (GList *menu_item = menu_items; menu_item != NULL; menu_item = menu_item->next) {
+            // The handler must be called after the one of GtkComboBox, which selects the item
+            g_signal_handlers_disconnect_by_func (menu_item->data, _menu_item_did_activate, self);
+            g_signal_connect_after (menu_item->data, "activate", G_CALLBACK (_menu_item_did_activate), self);
+        }
+        g_list_free (menu_items);
     }
 }
 

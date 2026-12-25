@@ -41,6 +41,8 @@ typedef struct {
         gtkScriptableSelectViewController_t *view_controller,
         gtkScriptableChange_t change_type,
         void *context);
+    /// Optional: the user has chosen the item which was selected already
+    void (*selection_did_repeat) (gtkScriptableSelectViewController_t *vc, scriptableItem_t *item, void *context);
 } gtkScriptableSelectViewControllerDelegate_t;
 
 gtkScriptableSelectViewController_t *

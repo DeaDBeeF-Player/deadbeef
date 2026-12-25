@@ -244,6 +244,8 @@ dsp_setup_init (GtkWidget *prefwin) {
     _listViewDelegate.scriptable_did_change = _list_scriptable_did_change;
     _selectViewDelegate.scriptable_did_change = _select_scriptable_did_change;
     _selectViewDelegate.selection_did_change = _selection_did_change;
+    // Choosing the shown preset again undoes the changes of the active chain
+    _selectViewDelegate.selection_did_repeat = _selection_did_change;
 }
 
 void
