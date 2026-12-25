@@ -792,7 +792,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Неке песме не могу да се сачувају у „%s“"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -805,12 +805,21 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d песма са ове плејлисте потиче из CUE датотеке или из датотеке са више "
+"песама. Овај формат плејлисте може да чува само целе датотеке, па ће песма "
+"бити изостављена. Да бисте је задржали, сачувајте плејлисту као .dbpl."
 msgstr[1] ""
+"%d песме са ове плејлисте потичу из CUE датотека или из датотека са више "
+"песама. Овај формат плејлисте може да чува само целе датотеке, па ће песме "
+"бити изостављене. Да бисте их задржали, сачувајте плејлисту као .dbpl."
 msgstr[2] ""
+"%d песама са ове плејлисте потиче из CUE датотека или из датотека са више "
+"песама. Овај формат плејлисте може да чува само целе датотеке, па ће песме "
+"бити изостављене. Да бисте их задржали, сачувајте плејлисту као .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Ипак сачувај"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1865,7 +1874,7 @@ msgstr ""
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "Ово је активни DSP ланац. Измене овде одмах утичу на репродукцију."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3158,13 +3167,12 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Овај прозор се може искључити у подешавањима)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Подешавања"
+msgstr "Подешавања осцилоскопа"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3322,7 +3330,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Подешавања анализатора спектра"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4780,7 +4788,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Подешавања спектрограма"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4826,7 +4834,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Подешавања векторскопа"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5693,7 +5701,7 @@ msgstr "Укључи/Искључи Дизајнерски режим"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "Подешавања DSP-а"
 
 #: translation/plugins.c:235
 #, no-c-format

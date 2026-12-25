@@ -783,7 +783,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "కొన్ని ట్రాక్‌లను “%s”లో భద్రపరచడం సాధ్యం కాదు"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -796,11 +796,19 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"ఈ పాటలజాబితాలోని %d ట్రాక్ CUE షీట్ నుండి లేదా అనేక ట్రాక్‌లు ఉన్న ఫైల్ "
+"నుండి వచ్చింది. ఈ పాటలజాబితా ఫార్మేట్ పూర్తి ఫైళ్ళను మాత్రమే భద్రపరచగలదు, "
+"కాబట్టి ఈ ట్రాక్ వదిలివేయబడుతుంది. దానిని ఉంచుకోవడానికి, పాటలజాబితాను .dbpl "
+"గా భద్రపరచండి."
 msgstr[1] ""
+"ఈ పాటలజాబితాలోని %d ట్రాక్‌లు CUE షీట్‌ల నుండి లేదా అనేక ట్రాక్‌లు ఉన్న "
+"ఫైళ్ళ నుండి వచ్చాయి. ఈ పాటలజాబితా ఫార్మేట్ పూర్తి ఫైళ్ళను మాత్రమే "
+"భద్రపరచగలదు, కాబట్టి ఈ ట్రాక్‌లు వదిలివేయబడతాయి. వాటిని ఉంచుకోవడానికి, "
+"పాటలజాబితాను .dbpl గా భద్రపరచండి."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "అయినా భద్రపరుచు"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1847,6 +1855,8 @@ msgstr ""
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"ఇది క్రియాశీల DSP చైన్. ఇక్కడ చేసే మార్పులు ప్లేబాక్‌పై వెంటనే ప్రభావం "
+"చూపుతాయి."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3122,13 +3132,12 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(ఈ డైలాగ్‌ను అమరికలలో ఆపివేయవచ్చు)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "ప్రాధాన్యతలు"
+msgstr "స్కోప్ అమరికలు"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3286,7 +3295,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "స్పెక్ట్రమ్ ఎనలైజర్ అమరికలు"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4694,7 +4703,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "స్పెక్ట్రోగ్రామ్ అమరికలు"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4739,7 +4748,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "వెక్టర్‌స్కోప్ అమరికలు"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5587,7 +5596,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "DSP అమరికలు"
 
 #: translation/plugins.c:235
 #, no-c-format

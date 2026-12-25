@@ -795,7 +795,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Kai kurių takelių negalima įrašyti į \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -808,13 +808,29 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d takelis šiame grojaraštyje yra iš CUE failo arba iš failo su keliais "
+"takeliais. Šis grojaraščio formatas gali saugoti tik ištisus failus, todėl "
+"takelis bus praleistas. Norėdami jį išsaugoti, įrašykite grojaraštį kaip "
+".dbpl."
 msgstr[1] ""
+"%d takeliai šiame grojaraštyje yra iš CUE failų arba iš failų su keliais "
+"takeliais. Šis grojaraščio formatas gali saugoti tik ištisus failus, todėl "
+"takeliai bus praleisti. Norėdami juos išsaugoti, įrašykite grojaraštį kaip "
+".dbpl."
 msgstr[2] ""
+"%d takelio šiame grojaraštyje yra iš CUE failų arba iš failų su keliais "
+"takeliais. Šis grojaraščio formatas gali saugoti tik ištisus failus, todėl "
+"takeliai bus praleisti. Norėdami juos išsaugoti, įrašykite grojaraštį kaip "
+".dbpl."
 msgstr[3] ""
+"%d takelių šiame grojaraštyje yra iš CUE failų arba iš failų su keliais "
+"takeliais. Šis grojaraščio formatas gali saugoti tik ištisus failus, todėl "
+"takeliai bus praleisti. Norėdami juos išsaugoti, įrašykite grojaraštį kaip "
+".dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Vis tiek įrašyti"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1874,6 +1890,7 @@ msgstr ""
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Tai yra aktyvi DSP grandinė. Pakeitimai čia iš karto paveikia atkūrimą."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3173,13 +3190,12 @@ msgstr "Ištrinti failus iš disko"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Šį dialogą galima išjungti nustatymuose)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Nuostatos"
+msgstr "Osciloskopo nustatymai"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3337,7 +3353,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Spektro analizatoriaus nustatymai"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4802,7 +4818,7 @@ msgstr "500 ms"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Spektrogramos nustatymai"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4848,7 +4864,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Vektoroskopo nustatymai"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5717,7 +5733,7 @@ msgstr "Perjungti dizaino veikseną"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "DSP nustatymai"
 
 #: translation/plugins.c:235
 #, no-c-format

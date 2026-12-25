@@ -790,7 +790,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Algumas faixas não podem ser guardadas em \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -803,12 +803,24 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d faixa desta lista de reprodução provém de uma folha CUE ou de um ficheiro "
+"com várias faixas. Este formato de lista de reprodução só permite guardar "
+"ficheiros completos, pelo que a faixa ficará de fora. Para a manter, guarde "
+"a lista de reprodução como .dbpl."
 msgstr[1] ""
+"%d de faixas desta lista de reprodução provêm de folhas CUE ou de ficheiros "
+"com várias faixas. Este formato de lista de reprodução só permite guardar "
+"ficheiros completos, pelo que as faixas ficarão de fora. Para as manter, "
+"guarde a lista de reprodução como .dbpl."
 msgstr[2] ""
+"%d faixas desta lista de reprodução provêm de folhas CUE ou de ficheiros com "
+"várias faixas. Este formato de lista de reprodução só permite guardar "
+"ficheiros completos, pelo que as faixas ficarão de fora. Para as manter, "
+"guarde a lista de reprodução como .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Guardar mesmo assim"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1864,6 +1876,8 @@ msgstr ""
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Esta é a cadeia DSP ativa. As alterações feitas aqui afetam imediatamente a "
+"reprodução."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3152,13 +3166,12 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Este diálogo pode ser desativado nas Definições)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Preferências"
+msgstr "Definições do osciloscópio"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3316,7 +3329,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Definições do analisador de espetro"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4770,7 +4783,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Definições do espetrograma"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4816,7 +4829,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Definições do vetorscópio"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5694,7 +5707,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "Definições DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

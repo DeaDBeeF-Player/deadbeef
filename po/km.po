@@ -784,7 +784,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "មិនអាចរក្សាទុកដានមួយចំនួនទៅក្នុង “%s” បានទេ"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -800,7 +800,7 @@ msgstr[0] ""
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "រក្សាទុកទោះយ៉ាងណាក៏ដោយ"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -3113,7 +3113,7 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(អាចបិទប្រអប់នេះបាននៅក្នុងចំណង់ចំណូលចិត្ត)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
@@ -5574,7 +5574,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "ចំណង់ចំណូលចិត្ត DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

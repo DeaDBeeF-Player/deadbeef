@@ -788,7 +788,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Pista batzuk ezin dira \"%s\" fitxategian gorde"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -801,11 +801,19 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"Erreprodukzio-zerrenda honetako pista %d CUE orri batetik edo hainbat pista "
+"dituen fitxategi batetik dator. Erreprodukzio-zerrendaren formatu honek "
+"fitxategi osoak soilik gorde ditzake; beraz, pista kanpoan geratuko da. Hura "
+"mantentzeko, gorde erreprodukzio-zerrenda .dbpl gisa."
 msgstr[1] ""
+"Erreprodukzio-zerrenda honetako %d pista CUE orrietatik edo hainbat pista "
+"dituzten fitxategietatik datoz. Erreprodukzio-zerrendaren formatu honek "
+"fitxategi osoak soilik gorde ditzake; beraz, pistak kanpoan geratuko dira. "
+"Haiek mantentzeko, gorde erreprodukzio-zerrenda .dbpl gisa."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Gorde hala ere"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1854,6 +1862,8 @@ msgstr ""
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Hau DSP kate aktiboa da. Hemen egindako aldaketek berehala eragiten diote "
+"erreprodukzioari."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3138,13 +3148,12 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Elkarrizketa-koadro hau Ezarpenetan desaktiba daiteke)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Hobespenak"
+msgstr "Osziloskopioaren ezarpenak"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3302,7 +3311,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Espektro-analizatzailearen ezarpenak"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4725,7 +4734,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Espektrogramaren ezarpenak"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4771,7 +4780,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Bektoreskopioaren ezarpenak"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5630,7 +5639,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "DSP ezarpenak"
 
 #: translation/plugins.c:235
 #, no-c-format

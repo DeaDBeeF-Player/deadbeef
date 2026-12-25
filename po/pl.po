@@ -812,7 +812,7 @@ msgstr "Nie można zapisać do %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Niektórych utworów nie można zapisać w \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -825,13 +825,25 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d utwór z tej playlisty pochodzi z arkusza CUE lub z pliku z wieloma "
+"utworami. Ten format playlisty może przechowywać tylko całe pliki, więc "
+"utwór zostanie pominięty. Aby go zachować, zapisz playlistę jako .dbpl."
 msgstr[1] ""
+"%d utwory z tej playlisty pochodzą z arkuszy CUE lub z plików z wieloma "
+"utworami. Ten format playlisty może przechowywać tylko całe pliki, więc "
+"utwory zostaną pominięte. Aby je zachować, zapisz playlistę jako .dbpl."
 msgstr[2] ""
+"%d utworów z tej playlisty pochodzi z arkuszy CUE lub z plików z wieloma "
+"utworami. Ten format playlisty może przechowywać tylko całe pliki, więc "
+"utwory zostaną pominięte. Aby je zachować, zapisz playlistę jako .dbpl."
 msgstr[3] ""
+"%d utworów z tej playlisty pochodzi z arkuszy CUE lub z plików z wieloma "
+"utworami. Ten format playlisty może przechowywać tylko całe pliki, więc "
+"utwory zostaną pominięte. Aby je zachować, zapisz playlistę jako .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Zapisz mimo to"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1884,6 +1896,8 @@ msgstr "Własny kolor tła wizualizacji"
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"To jest aktywny łańcuch DSP. Zmiany wprowadzone tutaj od razu wpływają na "
+"odtwarzanie."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3182,7 +3196,7 @@ msgstr "Usuń pliki z dysku"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr "(To okno można wyłączyć w preferencjach)"
+msgstr "(To okno można wyłączyć w ustawieniach)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329

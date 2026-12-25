@@ -788,7 +788,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Niektoré stopy sa nedajú uložiť do \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -801,13 +801,29 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d stopa v tomto zozname stôp pochádza z CUE súboru alebo zo súboru s "
+"viacerými stopami. Tento formát zoznamu stôp dokáže uložiť iba celé súbory, "
+"takže stopa bude vynechaná. Ak ju chcete zachovať, uložte zoznam stôp ako "
+".dbpl."
 msgstr[1] ""
+"%d stopy v tomto zozname stôp pochádzajú z CUE súborov alebo zo súborov s "
+"viacerými stopami. Tento formát zoznamu stôp dokáže uložiť iba celé súbory, "
+"takže stopy budú vynechané. Ak ich chcete zachovať, uložte zoznam stôp ako "
+".dbpl."
 msgstr[2] ""
+"%d stopy v tomto zozname stôp pochádza z CUE súborov alebo zo súborov s "
+"viacerými stopami. Tento formát zoznamu stôp dokáže uložiť iba celé súbory, "
+"takže stopy budú vynechané. Ak ich chcete zachovať, uložte zoznam stôp ako "
+".dbpl."
 msgstr[3] ""
+"%d stôp v tomto zozname stôp pochádza z CUE súborov alebo zo súborov s "
+"viacerými stopami. Tento formát zoznamu stôp dokáže uložiť iba celé súbory, "
+"takže stopy budú vynechané. Ak ich chcete zachovať, uložte zoznam stôp ako "
+".dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Napriek tomu uložiť"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1862,6 +1878,8 @@ msgstr ""
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Toto je aktívny reťazec DSP. Zmeny vykonané tu okamžite ovplyvnia "
+"prehrávanie."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3143,13 +3161,12 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Tento dialóg sa dá vypnúť v Nastaveniach)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Nastavenia"
+msgstr "Nastavenia osciloskopu"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3307,7 +3324,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Nastavenia spektrálneho analyzátora"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4715,7 +4732,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Nastavenia spektrogramu"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4760,7 +4777,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Nastavenia vektorskopu"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5612,7 +5629,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "Nastavenia DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

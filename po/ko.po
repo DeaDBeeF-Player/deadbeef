@@ -794,7 +794,7 @@ msgstr "%s에 쓸 수 없습니다"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "일부 곡을 \"%s\"에 저장할 수 없습니다"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -807,10 +807,12 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"이 재생목록의 %d곡은 CUE 시트 또는 여러 곡이 들어 있는 파일에서 온 것입니다. 이 재생목록 형식에는 전체 파일만 저장할 수 "
+"있으므로 해당 곡은 제외됩니다. 해당 곡을 유지하려면 재생목록을 .dbpl로 저장하십시오."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "그래도 저장"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1851,7 +1853,7 @@ msgstr "사용자 지정 시각화 배경색"
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "현재 사용 중인 DSP 체인입니다. 여기에서 변경한 내용은 재생에 즉시 적용됩니다."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3130,7 +3132,7 @@ msgstr "디스크에서 파일 삭제"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr "(이 대화상자는 기본 설정에서 해제할 수 있습니다)"
+msgstr "(이 대화상자는 설정에서 해제할 수 있습니다)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329

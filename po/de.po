@@ -810,7 +810,7 @@ msgstr "%s konnte nicht geschrieben werden"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Einige Titel können nicht in \"%s\" gespeichert werden"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -823,11 +823,19 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d Titel in dieser Wiedergabeliste stammt aus einem CUE-Sheet oder einer "
+"Datei mit mehreren Titeln. Dieses Wiedergabelistenformat kann nur ganze "
+"Dateien speichern, daher wird der Titel ausgelassen. Um ihn zu behalten, "
+"speichern Sie die Wiedergabeliste stattdessen als .dbpl."
 msgstr[1] ""
+"%d Titel in dieser Wiedergabeliste stammen aus CUE-Sheets oder Dateien mit "
+"mehreren Titeln. Dieses Wiedergabelistenformat kann nur ganze Dateien "
+"speichern, daher werden die Titel ausgelassen. Um sie zu behalten, speichern "
+"Sie die Wiedergabeliste stattdessen als .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Trotzdem speichern"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1875,6 +1883,8 @@ msgstr "Benutzerdefinierte Hintergrundfarbe der Visualisierung"
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Dies ist die aktive DSP-Kette. Änderungen wirken sich sofort auf die "
+"Wiedergabe aus."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84

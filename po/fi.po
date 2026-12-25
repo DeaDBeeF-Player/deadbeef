@@ -792,7 +792,7 @@ msgstr "Kirjoittaminen epäonnistui: %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Joitakin kappaleita ei voi tallentaa tiedostoon \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -805,11 +805,19 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d tämän soittolistan kappale on peräisin CUE-tiedostosta tai useita "
+"kappaleita sisältävästä tiedostosta. Tähän soittolistamuotoon voi tallentaa "
+"vain kokonaisia tiedostoja, joten kappale jätetään pois. Jos haluat "
+"säilyttää sen, tallenna soittolista .dbpl-muodossa."
 msgstr[1] ""
+"%d tämän soittolistan kappaletta on peräisin CUE-tiedostoista tai useita "
+"kappaleita sisältävistä tiedostoista. Tähän soittolistamuotoon voi tallentaa "
+"vain kokonaisia tiedostoja, joten kappaleet jätetään pois. Jos haluat "
+"säilyttää ne, tallenna soittolista .dbpl-muodossa."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Tallenna silti"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1854,7 +1862,7 @@ msgstr "Mukautettu visualisoinnin taustaväri"
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "Tämä on käytössä oleva DSP-ketju. Muutokset vaikuttavat toistoon heti."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84

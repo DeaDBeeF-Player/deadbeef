@@ -801,7 +801,7 @@ msgstr "Не вдалося записати до %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Деякі треки неможливо зберегти до \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -814,13 +814,29 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d трек у цьому списку відтворення взято з CUE-файлу або файлу з кількома "
+"треками. Цей формат списку відтворення може зберігати лише цілі файли, тому "
+"такі треки буде пропущено. Щоб не втратити їх, збережіть список відтворення "
+"як .dbpl."
 msgstr[1] ""
+"%d треки в цьому списку відтворення взято з CUE-файлів або файлів із "
+"кількома треками. Цей формат списку відтворення може зберігати лише цілі "
+"файли, тому ці треки буде пропущено. Щоб не втратити їх, збережіть список "
+"відтворення як .dbpl."
 msgstr[2] ""
+"%d треків у цьому списку відтворення взято з CUE-файлів або файлів із "
+"кількома треками. Цей формат списку відтворення може зберігати лише цілі "
+"файли, тому ці треки буде пропущено. Щоб не втратити їх, збережіть список "
+"відтворення як .dbpl."
 msgstr[3] ""
+"%d треків у цьому списку відтворення взято з CUE-файлів або файлів із "
+"кількома треками. Цей формат списку відтворення може зберігати лише цілі "
+"файли, тому ці треки буде пропущено. Щоб не втратити їх, збережіть список "
+"відтворення як .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Усе одно зберегти"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1874,7 +1890,7 @@ msgstr "Власний колір фону візуалізації"
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "Це активний ланцюжок DSP. Зміни тут одразу впливають на відтворення."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3171,12 +3187,12 @@ msgstr "Видалити файли з диска"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr "(Це вікно можна вимкнути в параметрах)"
+msgstr "(Це вікно можна вимкнути в налаштуваннях)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
 msgid "Scope Settings"
-msgstr "Параметри осцилографа"
+msgstr "Налаштування осцилографа"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3334,7 +3350,7 @@ msgstr "Швидкість прокручування"
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr "Параметри аналізатора спектра"
+msgstr "Налаштування аналізатора спектра"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4805,7 +4821,7 @@ msgstr "500 мс"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr "Параметри спектрограми"
+msgstr "Налаштування спектрограми"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4850,7 +4866,7 @@ msgstr "%d px"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr "Параметри вектороскопа"
+msgstr "Налаштування вектороскопа"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5731,7 +5747,7 @@ msgstr "Перемикнути режим дизайну"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr "Параметри DSP"
+msgstr "Налаштування DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

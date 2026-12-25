@@ -795,7 +795,7 @@ msgstr "无法写入 %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "部分音轨无法保存到“%s”"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -808,10 +808,12 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"此播放列表中有 %d 条音轨来自 CUE 表或包含多条音轨的文件。这种播放列表格式只能存储整个文件，因此这些音轨将被忽略。如需保留，请将播放列表保存为 "
+".dbpl。"
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "仍要保存"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1848,7 +1850,7 @@ msgstr "自定义可视化背景颜色"
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "这是当前使用的 DSP 链。此处的更改会立即影响播放。"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3122,12 +3124,12 @@ msgstr "从硬盘中删除文件"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr "（可以在偏好设置中关闭此对话框）"
+msgstr "（可以在设置中关闭此对话框）"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
 msgid "Scope Settings"
-msgstr "示波器偏好设置"
+msgstr "示波器设置"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3285,7 +3287,7 @@ msgstr "滚动速度"
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr "频谱分析器偏好设置"
+msgstr "频谱分析器设置"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4745,7 +4747,7 @@ msgstr "500毫秒"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr "声谱图偏好设置"
+msgstr "声谱图设置"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4790,7 +4792,7 @@ msgstr "%d px"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr "矢量示波器偏好设置"
+msgstr "矢量示波器设置"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5658,7 +5660,7 @@ msgstr "切换设计模式"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr "DSP 偏好设置"
+msgstr "DSP 设置"
 
 #: translation/plugins.c:235
 #, no-c-format

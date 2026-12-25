@@ -791,7 +791,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Кейбір тректерді «%s» ішіне сақтау мүмкін емес"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -804,11 +804,19 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"Бұл ойнату тізіміндегі %d трек CUE файлынан немесе бірнеше трегі бар файлдан "
+"алынған. Ойнату тізімінің бұл пішімі тек бүтін файлдарды сақтай алады, "
+"сондықтан бұл трек сақталмайды. Оны жоғалтпау үшін ойнату тізімін .dbpl "
+"пішімінде сақтаңыз."
 msgstr[1] ""
+"Бұл ойнату тізіміндегі %d трек CUE файлдарынан немесе бірнеше трегі бар "
+"файлдардан алынған. Ойнату тізімінің бұл пішімі тек бүтін файлдарды сақтай "
+"алады, сондықтан бұл тректер сақталмайды. Оларды жоғалтпау үшін ойнату "
+"тізімін .dbpl пішімінде сақтаңыз."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Бәрібір сақтау"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1860,6 +1868,7 @@ msgstr "Визуализацияның жеке фон түсі"
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Бұл — белсенді DSP тізбегі. Мұндағы өзгерістер ойнатуға бірден әсер етеді."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3152,13 +3161,12 @@ msgstr "Файлдарды дискіден өшіру"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Бұл сұхбат терезесін баптауларда сөндіруге болады)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "DSP баптаулары"
+msgstr "Осциллограф баптаулары"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3317,7 +3325,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Спектралды талдағыш баптаулары"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4784,7 +4792,7 @@ msgstr "500 мс"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Спектрограмма баптаулары"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4830,7 +4838,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Вектороскоп баптаулары"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"

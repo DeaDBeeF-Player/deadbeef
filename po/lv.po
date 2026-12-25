@@ -790,7 +790,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Dažus celiņus nevar saglabāt failā \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -803,12 +803,21 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d celiņš šajā repertuārā ir no CUE faila vai no faila ar vairākiem "
+"celiņiem. Šis repertuāra formāts var glabāt tikai veselus failus, tāpēc "
+"celiņš tiks izlaists. Lai to paturētu, saglabājiet repertuāru kā .dbpl."
 msgstr[1] ""
+"%d celiņi šajā repertuārā ir no CUE failiem vai no failiem ar vairākiem "
+"celiņiem. Šis repertuāra formāts var glabāt tikai veselus failus, tāpēc "
+"celiņi tiks izlaisti. Lai tos paturētu, saglabājiet repertuāru kā .dbpl."
 msgstr[2] ""
+"%d celiņu šajā repertuārā ir no CUE failiem vai no failiem ar vairākiem "
+"celiņiem. Šis repertuāra formāts var glabāt tikai veselus failus, tāpēc "
+"celiņi tiks izlaisti. Lai tos paturētu, saglabājiet repertuāru kā .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Tik un tā saglabāt"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1860,7 +1869,7 @@ msgstr ""
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "Šī ir aktīvā DSA ķēde. Izmaiņas šeit nekavējoties ietekmē atskaņošanu."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3151,13 +3160,12 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Šo dialoglodziņu var izslēgt iestatījumos)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Iestatījumi"
+msgstr "Osciloskopa iestatījumi"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3315,7 +3323,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Spektra analizatora iestatījumi"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4751,7 +4759,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Spektrogrammas iestatījumi"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4797,7 +4805,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Vektorskopa iestatījumi"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5655,7 +5663,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "DSA iestatījumi"
 
 #: translation/plugins.c:235
 #, no-c-format

@@ -802,7 +802,7 @@ msgstr "Impossible d’écrire dans %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Certaines pistes ne peuvent pas être enregistrées dans « %s »"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -815,12 +815,24 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d piste de cette liste de lecture provient d’un cuesheet (CUE) ou d’un "
+"fichier contenant plusieurs pistes. Ce format de liste de lecture ne peut "
+"contenir que des fichiers entiers, la piste sera donc omise. Pour la "
+"conserver, enregistrez plutôt la liste de lecture au format .dbpl."
 msgstr[1] ""
+"%d de pistes de cette liste de lecture proviennent de cuesheets (CUE) ou de "
+"fichiers contenant plusieurs pistes. Ce format de liste de lecture ne peut "
+"contenir que des fichiers entiers, les pistes seront donc omises. Pour les "
+"conserver, enregistrez plutôt la liste de lecture au format .dbpl."
 msgstr[2] ""
+"%d pistes de cette liste de lecture proviennent de cuesheets (CUE) ou de "
+"fichiers contenant plusieurs pistes. Ce format de liste de lecture ne peut "
+"contenir que des fichiers entiers, les pistes seront donc omises. Pour les "
+"conserver, enregistrez plutôt la liste de lecture au format .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Enregistrer quand même"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1872,6 +1884,8 @@ msgstr "Couleur d’arrière-plan de la visualisation personnalisée"
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Ceci est la chaîne DSP active. Les modifications apportées ici agissent "
+"immédiatement sur la lecture."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3177,12 +3191,12 @@ msgstr "Supprimer les fichiers du disque"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr "(Cet avertissement peut être désactivé dans les préférences)"
+msgstr "(Cet avertissement peut être désactivé dans les paramètres)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
 msgid "Scope Settings"
-msgstr "Préférences de l’oscilloscope"
+msgstr "Paramètres de l’oscilloscope"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3340,7 +3354,7 @@ msgstr "Vitesse de défilement"
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr "Préférences de l’analyseur de spectre"
+msgstr "Paramètres de l’analyseur de spectre"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4822,7 +4836,7 @@ msgstr "500 ms"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr "Préférences du spectrogramme"
+msgstr "Paramètres du spectrogramme"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4867,7 +4881,7 @@ msgstr "%d px"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr "Préférences du vectorscope"
+msgstr "Paramètres du vectorscope"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5754,7 +5768,7 @@ msgstr "Basculer le mode design"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr "Préférences DSP"
+msgstr "Paramètres DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

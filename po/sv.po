@@ -794,7 +794,7 @@ msgstr "Kunde inte skriva till %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Vissa spår kan inte sparas i \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -807,11 +807,17 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d spår i den här spellistan kommer från en CUE-fil eller en fil med flera "
+"spår. Det här spellisteformatet kan bara lagra hela filer, så spåret "
+"utelämnas. Spara spellistan som .dbpl i stället om du vill behålla det."
 msgstr[1] ""
+"%d spår i den här spellistan kommer från CUE-filer eller filer med flera "
+"spår. Det här spellisteformatet kan bara lagra hela filer, så spåren "
+"utelämnas. Spara spellistan som .dbpl i stället om du vill behålla dem."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Spara ändå"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1856,6 +1862,8 @@ msgstr "Anpassad bakgrundsfärg för visualisering"
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Det här är den aktiva DSP-kedjan. Ändringar här påverkar uppspelningen "
+"direkt."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84

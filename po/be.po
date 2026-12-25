@@ -806,7 +806,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Некаторыя трэкі немагчыма захаваць у «%s»"
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -819,13 +819,27 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d трэк у гэтым плэй-лісьце паходзіць з CUE-сьпісу або файла з некалькімі "
+"трэкамі. Гэты фармат плэй-ліста можа захоўваць толькі цэлыя файлы, таму трэк "
+"будзе прапушчаны. Каб не страціць яго, захавайце плэй-ліст як .dbpl."
 msgstr[1] ""
+"%d трэкі ў гэтым плэй-лісьце паходзяць з CUE-сьпісаў або файлаў з некалькімі "
+"трэкамі. Гэты фармат плэй-ліста можа захоўваць толькі цэлыя файлы, таму "
+"трэкі будуць прапушчаныя. Каб не страціць іх, захавайце плэй-ліст як .dbpl."
 msgstr[2] ""
+"%d трэкаў у гэтым плэй-лісьце паходзяць з CUE-сьпісаў або файлаў з "
+"некалькімі трэкамі. Гэты фармат плэй-ліста можа захоўваць толькі цэлыя "
+"файлы, таму трэкі будуць прапушчаныя. Каб не страціць іх, захавайце "
+"плэй-ліст як .dbpl."
 msgstr[3] ""
+"%d трэкаў у гэтым плэй-лісьце паходзяць з CUE-сьпісаў або файлаў з "
+"некалькімі трэкамі. Гэты фармат плэй-ліста можа захоўваць толькі цэлыя "
+"файлы, таму трэкі будуць прапушчаныя. Каб не страціць іх, захавайце "
+"плэй-ліст як .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Усё роўна захаваць"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1884,7 +1898,7 @@ msgstr "Уласны колер фону візуалізацыі"
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
-msgstr ""
+msgstr "Гэта дзейны ланцуг DSP. Зьмены тут адразу ўплываюць на прайграваньне."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3184,13 +3198,12 @@ msgstr "Выдаліць файлы з дыска"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr ""
+msgstr "(Гэты дыялёг можна адключыць у наладах)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-#, fuzzy
 msgid "Scope Settings"
-msgstr "Парамэтры"
+msgstr "Налады асцылёграфа"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3349,7 +3362,7 @@ msgstr ""
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr ""
+msgstr "Налады аналізатара спэктру"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4819,7 +4832,7 @@ msgstr "500 мс"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr ""
+msgstr "Налады спэктраграмы"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4865,7 +4878,7 @@ msgstr ""
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr ""
+msgstr "Налады вэктараскопа"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5747,7 +5760,7 @@ msgstr "Пераключыць рэжым дызайну"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "Налады DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

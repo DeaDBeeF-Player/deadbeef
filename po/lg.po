@@ -5618,7 +5618,7 @@ msgstr ""
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr ""
+msgstr "Enteekateeka ya DSP"
 
 #: translation/plugins.c:235
 #, no-c-format

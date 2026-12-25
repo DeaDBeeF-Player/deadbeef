@@ -789,7 +789,7 @@ msgstr "Tidak dapat menulis ke %s"
 #: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
-msgstr ""
+msgstr "Beberapa trek tidak dapat disimpan ke \"%s\""
 
 #: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
 #, c-format
@@ -802,10 +802,14 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
+"%d trek dalam daftar putar ini berasal dari cuesheet (CUE) atau berkas yang "
+"berisi beberapa trek. Format daftar putar ini hanya dapat menyimpan berkas "
+"utuh, sehingga trek tersebut tidak akan disertakan. Untuk mempertahankannya, "
+"simpan daftar putar sebagai .dbpl."
 
 #: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
-msgstr ""
+msgstr "Tetap Simpan"
 
 #: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
@@ -1848,6 +1852,8 @@ msgstr "Warna latar belakang visualisasi khusus"
 #: plugins/gtkui/dspconfig.c:187
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
+"Ini adalah rantai DSP yang aktif. Perubahan di sini langsung memengaruhi "
+"pemutaran."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
 #: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
@@ -3132,12 +3138,12 @@ msgstr "Menghapus berkas dari disk"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:543
 msgid "(This dialog can be turned off in the Settings)"
-msgstr "(Dialog ini dapat dimatikan di Preferensi)"
+msgstr "(Dialog ini dapat dimatikan di Pengaturan)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
 msgid "Scope Settings"
-msgstr "Preferensi Osiloskop"
+msgstr "Pengaturan Osiloskop"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
 #: plugins/gtkui/widgets/w_scope.c:326
@@ -3295,7 +3301,7 @@ msgstr "Kecepatan Gulir"
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:31
 #: plugins/gtkui/widgets/w_spectrum.c:409
 msgid "Spectrum Analyzer Settings"
-msgstr "Preferensi Penganalisis Spektrum"
+msgstr "Pengaturan Penganalisis Spektrum"
 
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:37
 #: plugins/gtkui/widgets/w_spectrum.c:405
@@ -4766,7 +4772,7 @@ msgstr "500 ms"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:741
 msgid "Spectrogram Settings"
-msgstr "Preferensi Spektrogram"
+msgstr "Pengaturan Spektrogram"
 
 #: plugins/gtkui/widgets/w_spectrogram.c:798
 msgid "Scroll speed (pixels per second):"
@@ -4811,7 +4817,7 @@ msgstr "%d px"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:852
 msgid "Vectorscope Settings"
-msgstr "Preferensi Vektorskop"
+msgstr "Pengaturan Vektorskop"
 
 #: plugins/gtkui/widgets/w_vectorscope.c:921
 msgid "Persistence time (ms):"
@@ -5693,7 +5699,7 @@ msgstr "Jungkitkan Mode Rancangan"
 #: translation/plugins.c:233
 #, no-c-format
 msgid "DSP Settings"
-msgstr "Preferensi DSP"
+msgstr "Pengaturan DSP"
 
 #: translation/plugins.c:235
 #, no-c-format
