@@ -689,6 +689,9 @@ get_output_path_int (DB_playItem_t *it, ddb_playlist_t *plt, const char *outfold
         size_t rootlen = strlen (root_folder);
         const char *e = platform_last_separator (uri);
         if (e) {
+            if (e < uri + rootlen || strncmp (uri, root_folder, rootlen)) {
+                rootlen = 0; // the file was moved out of the root folder after the caller has found it
+            }
             const char *s = uri + rootlen;
             char subpath[e-s+1];
             memcpy (subpath, s, e-s);

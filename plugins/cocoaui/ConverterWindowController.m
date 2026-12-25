@@ -82,6 +82,8 @@ _homeFolder (void) {
 @property (nonatomic) ddb_playItem_t **convert_items;
 @property (nonatomic) ddb_playlist_t *convert_playlist;
 @property (nonatomic) NSInteger convert_items_count;
+// The folder which has all tracks, without a separator at its end. For preserving the folder structure.
+@property (nonatomic) char *commonFolder;
 
 @property (nonatomic,unsafe_unretained) ddb_dsp_preset_t *dsp_preset;
 @property (nonatomic,unsafe_unretained) ddb_encoder_preset_t *encoder_preset;
@@ -608,7 +610,7 @@ static NSMutableArray *g_converterControllers;
         if (it) {
             char outpath[PLATFORM_PATH_MAX];
 
-            self.converter_plugin->get_output_path2 (it, self.convert_playlist, self.selectedOutputFolder.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
+            self.converter_plugin->get_output_path2 (it, self.convert_playlist, self.selectedOutputFolder.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, self.commonFolder ?: "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
 
             [convert_items_preview addObject:@(outpath)];
         }
@@ -651,6 +653,8 @@ static NSMutableArray *g_converterControllers;
         self.convert_items = NULL;
     }
     self.convert_items_count = 0;
+    free (_commonFolder);
+    self.commonFolder = NULL;
 
     if (_convert_playlist) {
         deadbeef->plt_unref (_convert_playlist);
@@ -693,7 +697,31 @@ static NSMutableArray *g_converterControllers;
         self.convert_items[i] = it;
     }
 
+    [self updateCommonFolder];
     [self updateFilenamesPreview];
+}
+
+// Goes through all tracks: not to be called for each update of the preview
+- (void)updateCommonFolder {
+    free (_commonFolder);
+    self.commonFolder = NULL;
+    if (self.convert_items_count < 1) {
+        return;
+    }
+
+    deadbeef->pl_lock ();
+    // start with the folder of the 1st track
+    char *folder = strdup (deadbeef->pl_find_meta (_convert_items[0], ":URI"));
+    _cutLastPathComponent (folder);
+    // go up to the folder which has all tracks
+    for (NSInteger n = 1; n < self.convert_items_count && folder[0]; n++) {
+        const char *path = deadbeef->pl_find_meta (_convert_items[n], ":URI");
+        while (folder[0] && !_isPathInFolder (path, folder)) {
+            _cutLastPathComponent (folder);
+        }
+    }
+    deadbeef->pl_unlock ();
+    self.commonFolder = folder;
 }
 
 
@@ -746,6 +774,9 @@ static NSMutableArray *g_converterControllers;
 }
 
 - (IBAction)okAction:(id)sender {
+    // the files can have been moved while the window was open
+    [self updateCommonFolder];
+
     self.outfolder = self.selectedOutputFolder;
 
     self.outfile = _outputFileName.stringValue;
@@ -830,23 +861,6 @@ static NSMutableArray *g_converterControllers;
 - (void)converterWorker {
     deadbeef->background_job_increment ();
 
-    char root[2000] = "";
-    // prepare for preserving folder struct
-    if (self.preserve_folder_structure && self.convert_items_count >= 1) {
-        // start with the folder of the 1st track
-        deadbeef->pl_get_meta (_convert_items[0], ":URI", root, sizeof (root));
-        _cutLastPathComponent (root);
-        // go up to the folder which has all tracks
-        for (int n = 1; n < self.convert_items_count; n++) {
-            deadbeef->pl_lock ();
-            const char *path = deadbeef->pl_find_meta (_convert_items[n], ":URI");
-            while (root[0] && !_isPathInFolder (path, root)) {
-                _cutLastPathComponent (root);
-            }
-            deadbeef->pl_unlock ();
-        }
-    }
-
     ddb_converter_settings_t settings = {
         .output_bps = self.output_bps,
         .output_is_float = self.output_is_float,
@@ -861,7 +875,7 @@ static NSMutableArray *g_converterControllers;
         NSString *text = @(deadbeef->pl_find_meta (_convert_items[n], ":URI"));
         deadbeef->pl_unlock ();
         char outpath[PLATFORM_PATH_MAX];
-        self.converter_plugin->get_output_path2 (_convert_items[n], self.convert_playlist, (self.outfolder).UTF8String, (self.outfile).UTF8String, self.encoder_preset, self.preserve_folder_structure, root, self.write_to_source_folder, outpath, sizeof (outpath));
+        self.converter_plugin->get_output_path2 (_convert_items[n], self.convert_playlist, (self.outfolder).UTF8String, (self.outfile).UTF8String, self.encoder_preset, self.preserve_folder_structure, self.commonFolder ?: "", self.write_to_source_folder, outpath, sizeof (outpath));
         NSString *nsoutpath = @(outpath);
 
         dispatch_async(dispatch_get_main_queue(), ^{
