@@ -73,11 +73,19 @@ extern DB_functions_t *deadbeef;
     self.enableCP1251DetectionButton = [form addCheckboxWithTitle:_(@"Enable cyrillic CP1251 detection and recoding") target:self action:@selector(enableCP1251DetectionAction:)];
     self.enableCP936DetectionButton = [form addCheckboxWithTitle:_(@"Enable Chinese CP936 detection and recoding") target:self action:@selector(enableCP936DetectionAction:)];
     self.id3v2TPE2AlbumArtistButton = [form addCheckboxWithTitle:_(@"Treat ID3v2 TPE2 frame as album artist instead of band") target:self action:@selector(id3v2TPE2AlbumArtistAction:)];
+    if (DdbTrayIconSupported) {
+        self.trayIconButton = [form addCheckboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
+        self.closeToTrayButton = [form addDependentCheckboxWithTitle:_(@"Close to the system tray") target:self action:@selector(closeToTrayAction:)];
+        self.closeToTrayButton.toolTip = _(@"Closing the main window hides it, and playback goes on");
+    }
+    self.displaySelectionTimeInStatusBarButton = [form addCheckboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
+
+    [form addSeparator];
 
     self.titlebarPlayingTextField = [form addTextFieldWithLabel:_(@"Titlebar text while playing") target:self action:@selector(titlebarPlayingAction:)];
     self.titlebarStoppedTextField = [form addTextFieldWithLabel:_(@"Titlebar text while stopped") target:self action:@selector(titlebarStoppedAction:)];
 
-    self.displaySelectionTimeInStatusBarButton = [form addCheckboxWithTitle:_(@"Display selection playback time in status bar") target:self action:@selector(displaySelectionTimeInStatusBarAction:)];
+    [form addSeparator];
 
     self.showMedialibCoversPopupButton = [form addPopUpButtonWithLabel:_(@"Show album art in media library")
                                                                 titles:@[_(@"None"), _(@"Folders"), _(@"Tracks"), _(@"Folders and tracks")]
@@ -85,6 +93,8 @@ extern DB_functions_t *deadbeef;
                                                                 action:@selector(showMedialibCoversAction:)];
 
 #if ENABLE_NLS
+    [form addSeparator];
+
     // The first item is the language of the system, the others are the entries of the languages array
     NSMutableArray<NSString *> *languageTitles = [NSMutableArray arrayWithObject:_(@"System Default")];
     for (int i = 0; languages[i].code != NULL; i++) {
@@ -97,14 +107,11 @@ extern DB_functions_t *deadbeef;
     // The GUI plugin selector only makes sense if there's more than one GUI plugin to choose from.
     self.guiPluginNames = [self availableGuiPluginNames];
     if (self.guiPluginNames.count > 1) {
+        if (self.languagePopupButton == nil) {
+            [form addSeparator];
+        }
         self.guiPluginPopupButton = [form addPopUpButtonWithLabel:_(@"GUI plugin") titles:self.guiPluginNames target:self action:@selector(guiPluginAction:)];
         self.guiPluginPopupButton.toolTip = _(@"Takes effect after restarting the player");
-    }
-
-    if (DdbTrayIconSupported) {
-        self.trayIconButton = [form addCheckboxWithTitle:_(@"Show icon in the system tray") target:self action:@selector(trayIconAction:)];
-        self.closeToTrayButton = [form addDependentCheckboxWithTitle:_(@"Close to the system tray") target:self action:@selector(closeToTrayAction:)];
-        self.closeToTrayButton.toolTip = _(@"Closing the main window hides it, and playback goes on");
     }
 
     PreferencesPageView *root = [[PreferencesPageView alloc] initWithForm:form tabLabel:_(@"Player")];

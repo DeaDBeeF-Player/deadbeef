@@ -26,7 +26,7 @@
 
 static const CGFloat kLabelWidth = 150;
 static const CGFloat kColumnSpacing = 8;
-static const CGFloat kRowSpacing = 10;
+static const CGFloat kRowSpacing = 4;
 static const CGFloat kDependentIndent = 20;
 static const CGFloat kSliderValueSpacing = 8;
 
