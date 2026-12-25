@@ -247,7 +247,7 @@ create_mainwin (void)
   Selection_menu = gtk_menu_new ();
   gtk_menu_item_set_submenu (GTK_MENU_ITEM (Selection), Selection_menu);
 
-  remove1 = gtk_image_menu_item_new_with_mnemonic (_("Remove"));
+  remove1 = gtk_image_menu_item_new_with_mnemonic (_("Remove From Playlist"));
   gtk_widget_show (remove1);
   gtk_container_add (GTK_CONTAINER (Selection_menu), remove1);
 

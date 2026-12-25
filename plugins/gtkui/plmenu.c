@@ -606,7 +606,7 @@ trk_context_menu_build (GtkWidget *menu) {
 
     if (!_menuPlaylistIsDynamic) {
         GtkWidget *remove2;
-        remove2 = gtk_menu_item_new_with_mnemonic (_("Remove"));
+        remove2 = gtk_menu_item_new_with_mnemonic (_("Remove From Playlist"));
         gtk_widget_show (remove2);
         gtk_container_add (GTK_CONTAINER (menu), remove2);
         gtk_widget_set_sensitive(remove2, selected_count != 0 && _menuPlaylist != NULL);
