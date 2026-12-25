@@ -102,7 +102,7 @@ playqueue_remove (playItem_t *it) {
         for (i = 0; i < playqueue_count; i++) {
             if (playqueue[i] == it) {
                 if (i < playqueue_count-1) {
-                    memmove (&playqueue[i], &playqueue[i+1], (playqueue_count-i) * sizeof (playItem_t*));
+                    memmove (&playqueue[i], &playqueue[i+1], (playqueue_count-i-1) * sizeof (playItem_t*));
                     messagepump_push (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_PLAYQUEUE, 0);
                 }
                 else {
@@ -165,7 +165,7 @@ playqueue_remove_nth (int n) {
     pl_lock ();
     playItem_t *it = playqueue[n];
     if (n < playqueue_count-1) {
-        memmove (playqueue + n, playqueue + n + 1, (playqueue_count-n) * sizeof (playItem_t*));
+        memmove (playqueue + n, playqueue + n + 1, (playqueue_count-n-1) * sizeof (playItem_t*));
     }
     playqueue_count--;
 
