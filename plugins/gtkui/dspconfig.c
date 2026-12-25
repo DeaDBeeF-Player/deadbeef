@@ -184,6 +184,20 @@ dsp_setup_init (GtkWidget *prefwin) {
     _selectViewDelegate.selection_did_change = NULL;
 
 
+    GtkWidget *active_chain_label = gtk_label_new (_("This is the active DSP chain. Changes here affect playback immediately."));
+    PangoAttrList *attrs = pango_attr_list_new ();
+    pango_attr_list_insert (attrs, pango_attr_scale_new (PANGO_SCALE_SMALL));
+    gtk_label_set_attributes (GTK_LABEL (active_chain_label), attrs);
+    pango_attr_list_unref (attrs);
+#if GTK_CHECK_VERSION(3, 0, 0)
+    gtk_style_context_add_class (gtk_widget_get_style_context (active_chain_label), "dim-label");
+#endif
+    gtk_misc_set_alignment (GTK_MISC (active_chain_label), 0, 0.5f);
+    // A long translation must not make the window wider
+    gtk_label_set_ellipsize (GTK_LABEL (active_chain_label), PANGO_ELLIPSIZE_END);
+    gtk_widget_show (active_chain_label);
+    gtk_box_pack_start (GTK_BOX (vbox), active_chain_label, FALSE, FALSE, 0);
+
     // Editor for current dsp chain
 
     _listView = gtkScriptableListEditViewControllerNew();
