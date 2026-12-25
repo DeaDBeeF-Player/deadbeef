@@ -142,6 +142,42 @@ strcasecmp_numeric (const char *a, const char *b) {
     return u8_strcasecmp (a,b);
 }
 
+// Tracks without a number come first, then the ones starting with a digit (1, 1a, 1b, 2), then the rest (A1, A2, A10).
+static int
+compare_track_numbers (const char *a, const char *b) {
+    int group_a = a == NULL ? 0 : (isdigit ((unsigned char)*a) ? 1 : 2);
+    int group_b = b == NULL ? 0 : (isdigit ((unsigned char)*b) ? 1 : 2);
+    if (group_a != group_b) {
+        return group_a - group_b;
+    }
+    if (a == NULL) {
+        return 0;
+    }
+
+    while (*a && *b) {
+        if (isdigit ((unsigned char)*a) && isdigit ((unsigned char)*b)) {
+            char *end_a;
+            char *end_b;
+            long num_a = strtol (a, &end_a, 10);
+            long num_b = strtol (b, &end_b, 10);
+            if (num_a != num_b) {
+                return num_a < num_b ? -1 : 1;
+            }
+            a = end_a;
+            b = end_b;
+        }
+        else {
+            int res = tolower ((unsigned char)*a) - tolower ((unsigned char)*b);
+            if (res != 0) {
+                return res;
+            }
+            a++;
+            b++;
+        }
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
+
 static int
 pl_sort_compare_str (playItem_t *a, playItem_t *b) {
     if (pl_sort_is_duration) {
@@ -150,24 +186,8 @@ pl_sort_compare_str (playItem_t *a, playItem_t *b) {
         return !pl_sort_ascending ? (int)(dur_b - dur_a) : (int)(dur_a - dur_b);
     }
     else if (pl_sort_is_track) {
-        int t1;
-        int t2;
-        const char *t;
-        t = pl_find_meta_raw (a, "track");
-        if (t && !isdigit (*t)) {
-            t1 = 999999;
-        }
-        else {
-            t1 = t ? atoi (t) : -1;
-        }
-        t = pl_find_meta_raw (b, "track");
-        if (t && !isdigit (*t)) {
-            t2 = 999999;
-        }
-        else {
-            t2 = t ? atoi (t) : -1;
-        }
-        return !pl_sort_ascending ? t2 - t1 : t1 - t2;
+        int res = compare_track_numbers (pl_find_meta_raw (a, "track"), pl_find_meta_raw (b, "track"));
+        return !pl_sort_ascending ? -res : res;
     }
     else {
         char tmp1[1024];

@@ -18,6 +18,7 @@
 #include "sort.h"
 #include <string.h>
 #include <string>
+#include <vector>
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
@@ -117,6 +118,47 @@ TEST(PlaylistTests, test_PlaylistSort) {
     pl_item_unref(it_C);
 
     plt_unref(plt);
+}
+
+static std::string
+sorted_tracks (const std::vector<const char *> &tracks, int order) {
+    messagepump_init();
+
+    playlist_t *plt = plt_alloc("test");
+    playItem_t *tail = NULL;
+    for (const char *track : tracks) {
+        playItem_t *it = pl_item_alloc();
+        if (track != NULL) {
+            pl_add_meta(it, "track", track);
+        }
+        tail = plt_insert_item(plt, tail, it);
+        pl_item_unref(it);
+    }
+
+    plt_sort_v2(plt, PL_MAIN, -1, "%tracknumber%", order);
+
+    std::string result;
+    for (playItem_t *it = plt->head[PL_MAIN]; it != NULL; it = it->next[PL_MAIN]) {
+        const char *track = pl_find_meta_raw(it, "track");
+        result += track ? track : "-";
+        result += " ";
+    }
+
+    plt_unref(plt);
+    return result;
+}
+
+TEST(PlaylistTests, sort_by_track_number_with_letter_suffix_sorts_by_letter) {
+    EXPECT_EQ(sorted_tracks({"02b", "01b", "10", "02a", "01a", "2"}, DDB_SORT_ASCENDING), "01a 01b 2 02a 02b 10 ");
+    EXPECT_EQ(sorted_tracks({"01a", "02a", "01b", "02b"}, DDB_SORT_DESCENDING), "02b 02a 01b 01a ");
+}
+
+TEST(PlaylistTests, sort_by_track_number_with_side_letter_sorts_by_side_then_number) {
+    EXPECT_EQ(sorted_tracks({"B1", "A10", "b2", "A2", "A1"}, DDB_SORT_ASCENDING), "A1 A2 A10 B1 b2 ");
+}
+
+TEST(PlaylistTests, sort_by_track_number_keeps_missing_first_and_letters_last) {
+    EXPECT_EQ(sorted_tracks({"A1", "2", NULL, "01"}, DDB_SORT_ASCENDING), "- 01 2 A1 ");
 }
 
 TEST(PlaylistTests, test_PlaylistAutosort) {
