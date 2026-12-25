@@ -6,19 +6,10 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
-#import <objc/runtime.h>
 #import "MainWindow.h"
 #import "DesignModeEventHandler.h"
 #import "DesignModeDeps.h"
 #import "DdbVolumeBar.h"
-#import "Localization.h"
-
-#ifndef __APPLE__
-// ApeKitten implements the method, but doesn't declare it
-@interface NSWindow (MenuValidation)
-- (BOOL)validateMenuItem:(NSMenuItem *)menuItem;
-@end
-#endif
 
 @interface MainWindow()
 
@@ -85,44 +76,5 @@
 
     return view;
 }
-
-#ifndef __APPLE__
-// Formatted as a C string: stringWithFormat: does not take the bytes of %s as UTF-8 everywhere
-static NSString *
-titleWithName (const char *format, NSString *name) {
-    char title[1024];
-    snprintf (title, sizeof (title), format, name.UTF8String);
-    return [NSString stringWithUTF8String:title] ?: name;
-}
-
-// ApeKitten sets the English titles of these items, depending on the state of the window
-- (BOOL)validateMenuItem:(NSMenuItem *)menuItem {
-    BOOL valid = [super validateMenuItem:menuItem];
-
-    if (sel_isEqual (menuItem.action, @selector(toggleToolbarShown:))) {
-        menuItem.title = self.toolbar.visible ? _(@"Hide Toolbar") : _(@"Show Toolbar");
-    }
-    else if (sel_isEqual (menuItem.action, @selector(toggleFullScreen:))) {
-        // The window doesn't tell its state otherwise: look up the title it has set
-        static NSString *const titles[] = { N_(@"Enter Full Screen"), N_(@"Exit Full Screen") };
-        for (size_t i = 0; i < sizeof (titles) / sizeof (titles[0]); i++) {
-            if ([menuItem.title isEqualToString:titles[i]]) {
-                menuItem.title = _(titles[i]);
-                break;
-            }
-        }
-    }
-    else if (sel_isEqual (menuItem.action, NSSelectorFromString (@"undo:"))) {
-        NSString *name = self.undoManager.undoActionName;
-        menuItem.title = name.length ? titleWithName (_("Undo %s"), name) : _(@"Undo");
-    }
-    else if (sel_isEqual (menuItem.action, NSSelectorFromString (@"redo:"))) {
-        NSString *name = self.undoManager.redoActionName;
-        menuItem.title = name.length ? titleWithName (_("Redo %s"), name) : _(@"Redo");
-    }
-
-    return valid;
-}
-#endif
 
 @end
