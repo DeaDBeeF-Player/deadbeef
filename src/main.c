@@ -1146,14 +1146,17 @@ _async_exit_handler(void) {
     // at this point we can simply do exit(0), but let's clean up for debugging
     scriptableDeinitShared ();
 
+    // The plugins have stopped, but may have sent events meanwhile. These can hold the last reference to a track, and
+    // releasing it needs the mutex of the playlists. The messages which pl_free sends are ignored.
+    trace ("messagepump_free\n");
+    messagepump_free ();
+
     pl_free (); // may access conf_*, frees the shared undo manager too
 
     conf_free ();
 
     tf_deinit ();
 
-    trace ("messagepump_free\n");
-    messagepump_free ();
     trace ("plug_cleanup\n");
     plug_cleanup ();
     trace ("logger_free\n");

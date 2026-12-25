@@ -26,7 +26,6 @@
 */
 #include <stdio.h>
 #include <string.h>
-#include <assert.h>
 #include <stdlib.h>
 #include "messagepump.h"
 #include "threading.h"
@@ -62,26 +61,24 @@ messagepump_init (void) {
 
 void
 messagepump_free (void) {
-    mutex_lock (mutex);
-
-    // this helps catching any ref leaks caused by messages sent at exit
-    for (message_t *m = mqueue; m; m = m->next) {
-        switch (m->id) {
-        case DB_EV_SONGCHANGED:
-        case DB_EV_SONGSTARTED:
-        case DB_EV_SONGFINISHED:
-        case DB_EV_TRACKINFOCHANGED:
-        case DB_EV_CURSOR_MOVED:
-        case DB_EV_SEEKED:
-            assert (0);
+    // Plugins may send events while they are stopped, and nobody handles these anymore. The events hold tracks.
+    uint32_t id;
+    uintptr_t ctx;
+    uint32_t p1;
+    uint32_t p2;
+    while (messagepump_pop (&id, &ctx, &p1, &p2) != -1) {
+        if (id >= DB_EV_FIRST && ctx) {
+            messagepump_event_free ((ddb_event_t *)ctx);
         }
     }
 
+    mutex_lock (mutex);
     messagepump_reset ();
     mutex_unlock (mutex);
     mutex_free (mutex);
     cond_free (cond);
     mutex = 0;
+    cond = 0;
 }
 
 static void
@@ -98,6 +95,13 @@ messagepump_reset (void) {
 
 int
 messagepump_push (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
+    if (!mutex) {
+        // after messagepump_free: freeing the playlists still sends messages
+        if (id >= DB_EV_FIRST && ctx) {
+            messagepump_event_free ((ddb_event_t *)ctx);
+        }
+        return -1;
+    }
     mutex_lock (mutex);
     if (!mfree) {
         mutex_unlock (mutex);
