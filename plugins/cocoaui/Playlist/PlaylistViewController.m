@@ -919,6 +919,10 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
         [imgColor set];
         [NSBezierPath fillRect:maskRect];
         CGContextRestoreGState(c);
+
+        // The icon is there instead of the text of the column, such as the numbers in the playback queue
+        deadbeef->pl_item_unref (playing_track);
+        return;
     }
 
     if (playing_track) {
