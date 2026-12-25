@@ -380,7 +380,13 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     int enabled = self.medialibPlugin->is_source_enabled (self.medialibSource);
     switch (state) {
     case DDB_MEDIASOURCE_STATE_IDLE:
-        view.textField.stringValue = enabled ? _(@"All Music") : _(@"Media library is disabled");
+        if (enabled) {
+            // The number of the rows directly below: with a search, only those which were found
+            view.textField.stringValue = [NSString stringWithFormat:@"%@ (%d)", _(@"All Music"), (int)self.medialibRootItem.numberOfChildren];
+        }
+        else {
+            view.textField.stringValue = _(@"Media library is disabled");
+        }
         break;
     case DDB_MEDIASOURCE_STATE_LOADING:
         view.textField.stringValue = _(@"Loading…");
