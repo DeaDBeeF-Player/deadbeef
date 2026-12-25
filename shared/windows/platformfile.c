@@ -21,8 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-// File functions which take UTF-8 paths, with "/" or "\" as separators. The functions of the C runtime with the same
-// purpose (open, unlink, mktemp, getenv...) use the ANSI code page of the system.
+// The functions of the C runtime with the same purpose (open, unlink, getenv...) use the ANSI code page of the system.
 
 #include <errno.h>
 #include <fcntl.h>
@@ -33,6 +32,7 @@
 #include <sys/stat.h>
 #include <wchar.h>
 #include <windows.h>
+#include "../platformfile.h"
 
 // Converts an UTF-8 path to a newly allocated wide path with backslashes. Returns NULL on failure.
 static wchar_t *
@@ -86,19 +86,19 @@ _is_directory (const wchar_t *path) {
 }
 
 int
-win_open (const char *path, int flags, int mode) {
+platform_open (const char *path, int flags, int mode) {
     wchar_t *w = _path_to_wide (path);
     if (!w) {
         errno = EINVAL;
         return -1;
     }
-    int fd = _wopen (w, flags, mode & (_S_IREAD | _S_IWRITE));
+    int fd = _wopen (w, flags | _O_BINARY, mode & (_S_IREAD | _S_IWRITE));
     free (w);
     return fd;
 }
 
 int
-win_unlink (const char *path) {
+platform_unlink (const char *path) {
     wchar_t *w = _path_to_wide (path);
     if (!w) {
         errno = EINVAL;
@@ -110,35 +110,7 @@ win_unlink (const char *path) {
 }
 
 int
-win_open_temp (const char *prefix, const char *suffix, char *path, size_t size) {
-    static volatile LONG counter;
-    wchar_t wfolder[MAX_PATH + 2];
-    char folder[(MAX_PATH + 2) * 3];
-
-    DWORD length = GetTempPathW (sizeof (wfolder) / sizeof (wfolder[0]), wfolder); // ends with a separator
-    if (length == 0 || length >= sizeof (wfolder) / sizeof (wfolder[0])
-        || _path_from_wide (wfolder, folder, sizeof (folder)) != 0) {
-        errno = ENOENT;
-        return -1;
-    }
-
-    for (int attempt = 0; attempt < 100; attempt++) {
-        int n = snprintf (path, size, "%s%s%lu-%lu%s", folder, prefix, (unsigned long)GetCurrentProcessId (),
-            (unsigned long)InterlockedIncrement (&counter), suffix);
-        if (n < 0 || (size_t)n >= size) {
-            errno = ENAMETOOLONG;
-            return -1;
-        }
-        int fd = win_open (path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY | _O_NOINHERIT, _S_IREAD | _S_IWRITE);
-        if (fd != -1 || errno != EEXIST) {
-            return fd;
-        }
-    }
-    return -1;
-}
-
-int
-win_make_dirs (const char *path) {
+platform_make_dirs (char *path) {
     wchar_t *w = _path_to_wide (path);
     if (!w) {
         errno = EINVAL;
@@ -193,7 +165,7 @@ win_make_dirs (const char *path) {
 }
 
 int
-win_home_dir (char *out, size_t size) {
+platform_home_dir (char *out, size_t size) {
     const wchar_t *home = _wgetenv (L"USERPROFILE");
     if (!home) {
         if (size > 0) {
@@ -205,7 +177,37 @@ win_home_dir (char *out, size_t size) {
 }
 
 int
-win_path_exists (const char *path) {
+platform_is_separator (char c) {
+    return c == '/' || c == '\\';
+}
+
+char *
+platform_last_separator (const char *path) {
+    char *slash = strrchr (path, '/');
+    char *backslash = strrchr (path, '\\');
+    return backslash && (!slash || backslash > slash) ? backslash : slash;
+}
+
+void
+platform_path_as_subfolder (const char *path, char *out, size_t size) {
+    // The drive ("C:/Music") or the server ("//server/share/Music") become folders
+    while (platform_is_separator (*path)) {
+        path++;
+    }
+    size_t n = 0;
+    if (*path && size > 1) {
+        out[n++] = '/';
+    }
+    for (; *path && n + 1 < size; path++) {
+        if (*path != ':') {
+            out[n++] = *path;
+        }
+    }
+    out[n] = 0;
+}
+
+int
+platform_path_exists (const char *path) {
     wchar_t *w = _path_to_wide (path);
     int res = w && GetFileAttributesW (w) != INVALID_FILE_ATTRIBUTES;
     free (w);
@@ -230,7 +232,7 @@ _file_information (const char *path, BY_HANDLE_FILE_INFORMATION *info) {
 }
 
 int
-win_same_file (const char *path1, const char *path2) {
+platform_same_file (const char *path1, const char *path2) {
     BY_HANDLE_FILE_INFORMATION info1;
     BY_HANDLE_FILE_INFORMATION info2;
     return _file_information (path1, &info1) == 0 && _file_information (path2, &info2) == 0
@@ -253,11 +255,12 @@ _copy_or_move (const char *from, const char *to, int move) {
 }
 
 int
-win_copy_file (const char *from, const char *to) {
-    return _copy_or_move (from, to, 0);
-}
-
-int
-win_move_file (const char *from, const char *to) {
-    return _copy_or_move (from, to, 1);
+platform_run_file_command (const char *command, const char *from, const char *to) {
+    if (!strcmp (command, "cp %i %o")) {
+        return _copy_or_move (from, to, 0);
+    }
+    if (!strcmp (command, "mv %i %o")) {
+        return _copy_or_move (from, to, 1);
+    }
+    return 1;
 }

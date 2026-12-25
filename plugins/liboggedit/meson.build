@@ -17,5 +17,6 @@ liboggedit_lib = static_library('oggedit',
     override_options: ['c_std=c99'],
     pic: true)
 
-# Without libogg: flac links it, opus and vorbis get it through libopusfile and libvorbis
-liboggedit_dep = declare_dependency(link_with: liboggedit_lib)
+# Without libogg: flac links it, opus and vorbis get it through libopusfile and libvorbis.
+# shared_lib has the platform_ functions.
+liboggedit_dep = declare_dependency(link_with: [liboggedit_lib, shared_lib])

@@ -53,7 +53,7 @@ int oggedit_write_opus_file(DB_FILE *in, const char *outname, const off_t offset
     cleanup(in, out, &oy, NULL);
 
     if (res <= OGGEDIT_EOF)
-        unlink(outname);
+        platform_unlink(outname);
 
     return res;
 }
@@ -197,7 +197,7 @@ off_t oggedit_write_opus_metadata(DB_FILE *in, const char *fname, const off_t of
 cleanup:
     cleanup(in, out, &oy, vendor);
     if (res < OGGEDIT_OK)
-        unlink(tempname);
+        platform_unlink(tempname);
     return res;
 }
 /*

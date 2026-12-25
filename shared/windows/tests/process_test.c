@@ -21,12 +21,12 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-// Test of shared/windows/files.c and process.c. Built with mingw and run under Wine or Windows by run-wine.sh.
+// Test of shared/windows/platformfile.c and platformprocess.c. Built with mingw and run under Wine or Windows by run-wine.sh.
 // It starts itself as the program with a pipe. Exit code: 0 pass, 1 failed check.
 
 #include <stdio.h>
-#include "../files.c"
-#include "../process.c"
+#include "../platformfile.c"
+#include "../platformprocess.c"
 
 static int failures;
 
@@ -74,26 +74,26 @@ run_child (const char *exe, const char *path, const char *code) {
     char escaped[1000];
     char cmdline[3000];
     fill_data (data);
-    CHECK (win_escape_path_arg (path, escaped, sizeof (escaped)) == 0);
+    CHECK (platform_escape_path_arg (path, escaped, sizeof (escaped)) == 0);
     snprintf (cmdline, sizeof (cmdline), "\"%s\" child \"%s\" %s", exe, escaped, code);
-    struct win_process_s *process = win_process_start (cmdline);
+    struct platform_process_s *process = platform_process_start (cmdline);
     CHECK (process != NULL);
     if (!process) {
         return -1;
     }
-    CHECK (_write (win_process_stdin (process), data, sizeof (data)) == sizeof (data));
-    return win_process_finish (process);
+    CHECK (_write (platform_process_stdin (process), data, sizeof (data)) == sizeof (data));
+    return platform_process_finish (process);
 }
 
 static void
 check_escaped (const char *path, const char *expected) {
     char escaped[100];
-    CHECK (win_escape_path_arg (path, escaped, sizeof (escaped)) == 0);
+    CHECK (platform_escape_path_arg (path, escaped, sizeof (escaped)) == 0);
     CHECK (!strcmp (escaped, expected));
     // the smallest buffer which is enough, and one less
-    CHECK (win_escape_path_arg (path, escaped, strlen (expected) + 1) == 0);
+    CHECK (platform_escape_path_arg (path, escaped, strlen (expected) + 1) == 0);
     CHECK (!strcmp (escaped, expected));
-    CHECK (win_escape_path_arg (path, escaped, strlen (expected)) == -1);
+    CHECK (platform_escape_path_arg (path, escaped, strlen (expected)) == -1);
 }
 
 static void
@@ -106,8 +106,26 @@ test_escape (void) {
 }
 
 static void
+check_subfolder (const char *path, const char *expected) {
+    char out[100];
+    platform_path_as_subfolder (path, out, sizeof (out));
+    CHECK (!strcmp (out, expected));
+}
+
+static void
+test_paths (void) {
+    check_subfolder ("C:/Music", "/C/Music");
+    check_subfolder ("//server/share/Music", "/server/share/Music");
+    check_subfolder ("/Album", "/Album");
+    check_subfolder ("", "");
+    char path[] = "C:/Music\\a";
+    CHECK (platform_last_separator (path) == path + 8);
+    CHECK (platform_last_separator ("a") == NULL);
+}
+
+static void
 write_text (const char *path, const char *text) {
-    int fd = win_open (path, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, 0644);
+    int fd = platform_open (path, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, 0644);
     CHECK (fd != -1);
     CHECK (_write (fd, text, (unsigned)strlen (text)) == (int)strlen (text));
     _close (fd);
@@ -121,34 +139,34 @@ test_files (void) {
     char path[2000];
     char path2[2000];
 
-    int fd = win_open_temp ("ddbtest", ".wav", temp, sizeof (temp));
-    int fd2 = win_open_temp ("ddbtest", ".wav", temp2, sizeof (temp2));
+    int fd = platform_open_temp ("ddbtest", ".wav", temp, sizeof (temp));
+    int fd2 = platform_open_temp ("ddbtest", ".wav", temp2, sizeof (temp2));
     CHECK (fd != -1 && fd2 != -1 && strcmp (temp, temp2));
     CHECK (!strcmp (temp + strlen (temp) - 4, ".wav"));
     _close (fd);
     _close (fd2);
-    CHECK (win_path_exists (temp));
-    CHECK (win_same_file (temp, temp));
-    CHECK (!win_same_file (temp, temp2));
-    CHECK (win_unlink (temp) == 0);
-    CHECK (win_unlink (temp2) == 0);
-    CHECK (!win_path_exists (temp));
+    CHECK (platform_path_exists (temp));
+    CHECK (platform_same_file (temp, temp));
+    CHECK (!platform_same_file (temp, temp2));
+    CHECK (platform_unlink (temp) == 0);
+    CHECK (platform_unlink (temp2) == 0);
+    CHECK (!platform_path_exists (temp));
 
     // Folders with spaces and non-ASCII characters, with both separators, and twice
     snprintf (base, sizeof (base), "%s-\xc3\x9c \xd1\x97", temp);
     snprintf (path, sizeof (path), "%s/a b\\\xe6\x97\xa5//c", base);
-    CHECK (win_make_dirs (path) == 0);
-    CHECK (win_make_dirs (path) == 0);
-    CHECK (win_path_exists (path));
-    CHECK (win_make_dirs ("C:") == 0);
-    CHECK (win_make_dirs ("C:/") == 0);
-    CHECK (win_make_dirs ("") == 0);
+    CHECK (platform_make_dirs (path) == 0);
+    CHECK (platform_make_dirs (path) == 0);
+    CHECK (platform_path_exists (path));
+    CHECK (platform_make_dirs ("C:") == 0);
+    CHECK (platform_make_dirs ("C:/") == 0);
+    CHECK (platform_make_dirs ("") == 0);
     // the temporary folder through the share of its drive
     if (temp[1] == ':') {
         snprintf (path2, sizeof (path2), "//localhost/%c$%s/unc", temp[0], base + 2);
-        printf ("UNC path: %s\n", win_make_dirs (path2) == 0 && win_path_exists (path2) ? "yes" : "no such share");
+        printf ("UNC path: %s\n", platform_make_dirs (path2) == 0 && platform_path_exists (path2) ? "yes" : "no such share");
         snprintf (path2, sizeof (path2), "//?/%s/verbatim", base);
-        CHECK (win_make_dirs (path2) == 0);
+        CHECK (platform_make_dirs (path2) == 0);
         RemoveDirectoryW (_path_to_wide (path2));
         snprintf (path2, sizeof (path2), "%s/unc", base);
         RemoveDirectoryW (_path_to_wide (path2));
@@ -156,27 +174,28 @@ test_files (void) {
 
     snprintf (path2, sizeof (path2), "%s/file", path);
     write_text (path2, "one");
-    CHECK (win_make_dirs (path2) == -1); // there's a file with this name
+    CHECK (platform_make_dirs (path2) == -1); // there's a file with this name
     strcat (path2, "/sub");
-    CHECK (win_make_dirs (path2) == -1);
+    CHECK (platform_make_dirs (path2) == -1);
 
     snprintf (path2, sizeof (path2), "%s/FILE", path);
     strcat (path, "\\file");
-    CHECK (win_same_file (path, path2));
+    CHECK (platform_same_file (path, path2));
 
     snprintf (path2, sizeof (path2), "%s/copy", base);
     write_text (path2, "old content");
-    CHECK (win_copy_file (path, path2) == 0);
-    CHECK (win_path_exists (path) && win_path_exists (path2));
-    CHECK (!win_same_file (path, path2));
-    CHECK (win_move_file (path2, path) == 0);
-    CHECK (win_path_exists (path) && !win_path_exists (path2));
-    CHECK (win_copy_file (path2, path) == -1);
-    fd = win_open (path, _O_RDONLY | _O_BINARY, 0);
+    CHECK (platform_run_file_command ("other %i %o", path, path2) == 1);
+    CHECK (platform_run_file_command ("cp %i %o", path, path2) == 0);
+    CHECK (platform_path_exists (path) && platform_path_exists (path2));
+    CHECK (!platform_same_file (path, path2));
+    CHECK (platform_run_file_command ("mv %i %o", path2, path) == 0);
+    CHECK (platform_path_exists (path) && !platform_path_exists (path2));
+    CHECK (platform_run_file_command ("cp %i %o", path2, path) == -1);
+    fd = platform_open (path, _O_RDONLY | _O_BINARY, 0);
     char text[20] = "";
     CHECK (_read (fd, text, sizeof (text)) == 3 && !strcmp (text, "one"));
     _close (fd);
-    CHECK (win_unlink (path) == 0);
+    CHECK (platform_unlink (path) == 0);
 
     snprintf (path, sizeof (path), "%s/a b/\xe6\x97\xa5/c", base);
     for (int i = 0; i < 4; i++) {
@@ -184,9 +203,9 @@ test_files (void) {
         *strrchr (path, '/') = 0;
     }
 
-    CHECK (win_home_dir (path, sizeof (path)) == 0);
-    CHECK (win_path_exists (path) && !strchr (path, '\\'));
-    CHECK (win_home_dir (path, 2) == -1);
+    CHECK (platform_home_dir (path, sizeof (path)) == 0);
+    CHECK (platform_path_exists (path) && !strchr (path, '\\'));
+    CHECK (platform_home_dir (path, 2) == -1);
 }
 
 int
@@ -203,12 +222,13 @@ main (void) {
     _path_from_wide (wexe, exe, sizeof (exe));
 
     test_escape ();
+    test_paths ();
     test_files ();
 
     const char *path = "C:/100% & \xc3\x9c\xd1\x97 \xe6\x97\xa5/a b.wav";
     CHECK (run_child (exe, path, "0") == 0);
     CHECK (run_child (exe, path, "3") == 3);
-    CHECK (win_process_start ("ddb-no-such-program - \"C:\\out.mp3\"") == NULL);
+    CHECK (platform_process_start ("ddb-no-such-program - \"C:\\out.mp3\"") == NULL);
 
     printf (failures ? "%d checks failed\n" : "all checks passed\n", failures);
     return failures ? 1 : 0;

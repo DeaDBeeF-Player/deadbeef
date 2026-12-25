@@ -231,7 +231,7 @@ cleanup:
     clear_header_list(headers);
     cleanup(in, out, &oy, vendor);
     if (res < OGGEDIT_OK)
-        unlink(tempname);
+        platform_unlink(tempname);
     return res;
 }
 

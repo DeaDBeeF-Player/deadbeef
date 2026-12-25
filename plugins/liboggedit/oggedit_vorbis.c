@@ -178,6 +178,6 @@ cleanup:
     ogg_packet_clear(&codebooks);
     cleanup(in, out, &oy, vendor);
     if (res < OGGEDIT_OK)
-        unlink(tempname);
+        platform_unlink(tempname);
     return res;
 }

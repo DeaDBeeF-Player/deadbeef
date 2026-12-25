@@ -31,82 +31,31 @@
 #import "scriptable_dsp.h"
 #import "scriptable_encoder.h"
 #include "../converter/converter.h"
+#include "platformfile.h"
 #include <deadbeef/deadbeef.h>
 
 extern DB_functions_t *deadbeef;
 static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
 
-#ifdef _WIN32
-// The limit of Windows is in UTF-16 units, and each of them can need 3 bytes in UTF-8
-#define OUTPUT_PATH_MAX (PATH_MAX * 3)
-#else
-#define OUTPUT_PATH_MAX PATH_MAX
-#endif
-
-static BOOL
-_isPathSeparator (char c) {
-#ifdef _WIN32
-    return c == '/' || c == '\\';
-#else
-    return c == '/';
-#endif
-}
-
 // "/Music/Album/track" becomes "/Music/Album", then "/Music", then an empty string
 static void
 _cutLastPathComponent (char *path) {
-    char *sep = path + strlen (path);
-    while (sep > path && !_isPathSeparator (*sep)) {
-        sep--;
-    }
-    *sep = 0;
+    char *sep = platform_last_separator (path);
+    *(sep ? sep : path) = 0;
 }
 
 // The folder has no separator at its end. "/Music/Album2/track" isn't in "/Music/Album".
 static BOOL
 _isPathInFolder (const char *path, const char *folder) {
     size_t length = strlen (folder);
-    return !strncmp (path, folder, length) && _isPathSeparator (path[length]);
-}
-
-// Returns whether the file exists. The input path can be of the same file.
-static BOOL
-_outputFileExists (const char *outpath, const char *inpath, BOOL *isSameFile) {
-#ifdef _WIN32
-    *isSameFile = win_same_file (outpath, inpath);
-    return win_path_exists (outpath);
-#else
-    *isSameFile = NO;
-    char *real_out = realpath (outpath, NULL);
-    if (!real_out) {
-        return NO;
-    }
-    char *real_in = realpath (inpath, NULL);
-    *isSameFile = real_in && !strcmp (real_in, real_out);
-    free (real_in);
-    free (real_out);
-    return YES;
-#endif
-}
-
-static void
-_deleteOutputFile (const char *outpath) {
-#ifdef _WIN32
-    win_unlink (outpath);
-#else
-    unlink (outpath);
-#endif
+    return !strncmp (path, folder, length) && platform_is_separator (path[length]);
 }
 
 static NSString *
 _homeFolder (void) {
-#ifdef _WIN32
-    char home[OUTPUT_PATH_MAX];
-    win_home_dir (home, sizeof (home));
+    char home[PLATFORM_PATH_MAX];
+    platform_home_dir (home, sizeof (home));
     return @(home);
-#else
-    return @(getenv ("HOME"));
-#endif
 }
 
 @interface ConverterWindowController () <ScriptableSelectDelegate,NSTextFieldDelegate,NSTableViewDataSource>
@@ -657,7 +606,7 @@ static NSMutableArray *g_converterControllers;
     for (int n = 0; n < self.convert_items_count; n++) {
         DB_playItem_t *it = self.convert_items[n];
         if (it) {
-            char outpath[OUTPUT_PATH_MAX];
+            char outpath[PLATFORM_PATH_MAX];
 
             self.converter_plugin->get_output_path2 (it, self.convert_playlist, self.selectedOutputFolder.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
 
@@ -911,7 +860,7 @@ static NSMutableArray *g_converterControllers;
         deadbeef->pl_lock ();
         NSString *text = @(deadbeef->pl_find_meta (_convert_items[n], ":URI"));
         deadbeef->pl_unlock ();
-        char outpath[OUTPUT_PATH_MAX];
+        char outpath[PLATFORM_PATH_MAX];
         self.converter_plugin->get_output_path2 (_convert_items[n], self.convert_playlist, (self.outfolder).UTF8String, (self.outfile).UTF8String, self.encoder_preset, self.preserve_folder_structure, root, self.write_to_source_folder, outpath, sizeof (outpath));
         NSString *nsoutpath = @(outpath);
 
@@ -923,20 +872,19 @@ static NSMutableArray *g_converterControllers;
         });
 
         int skip = 0;
-        BOOL isSameFile = NO;
-        if (_outputFileExists (outpath, text.UTF8String, &isSameFile)) {
+        if (platform_path_exists (outpath)) {
             skip = 1;
-            if (isSameFile) {
+            if (platform_same_file (outpath, text.UTF8String)) {
                 fprintf (stderr, "converter: destination file is the same as source file, skipping\n");
             }
             else if (self.overwrite_action == 2) {
-                _deleteOutputFile (outpath);
+                platform_unlink (outpath);
                 skip = 0;
             }
             else if (self.overwrite_action == 1) {
                 NSInteger result = [self overwritePrompt:@(outpath)];
                 if (result == NSAlertSecondButtonReturn) {
-                    _deleteOutputFile (outpath);
+                    platform_unlink (outpath);
                     skip = 0;
                 }
                 else if (result == NSAlertThirdButtonReturn) {

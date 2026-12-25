@@ -1,0 +1,80 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+// File functions which differ between the platforms: posix/platformfile.c and windows/platformfile.c.
+// All paths are UTF-8. On Windows both "/" and "\" are separators.
+
+#ifndef platformfile_h
+#define platformfile_h
+
+#include <limits.h>
+#include <stddef.h>
+
+#ifdef _WIN32
+// The limit of Windows is in UTF-16 units, and each of them can need 3 bytes in UTF-8
+#define PLATFORM_PATH_MAX (PATH_MAX * 3)
+#else
+#define PLATFORM_PATH_MAX PATH_MAX
+#endif
+
+// open and unlink. Files are always opened in binary mode.
+int
+platform_open (const char *path, int flags, int mode);
+
+int
+platform_unlink (const char *path);
+
+int
+platform_path_exists (const char *path);
+
+// Whether both paths exist, and are of the same file.
+int
+platform_same_file (const char *path1, const char *path2);
+
+// Creates the folder and the missing ones above it. Returns 0 when it exists in the end. After a failure the path can be
+// cut to the folder which couldn't be created.
+int
+platform_make_dirs (char *path);
+
+// The home folder of the user. Returns 0 on success, otherwise the result is an empty string.
+int
+platform_home_dir (char *out, size_t size);
+
+int
+platform_is_separator (char c);
+
+// The last separator of the path, or NULL.
+char *
+platform_last_separator (const char *path);
+
+// Makes a part of a path which can be appended to another folder: "C:/Music" becomes "/C/Music".
+void
+platform_path_as_subfolder (const char *path, char *out, size_t size);
+
+// Copies or moves a file without the programs "cp" and "mv", on a platform which doesn't have them. The command is that
+// of an encoder preset: "cp %i %o" or "mv %i %o". Returns 0 on success, -1 on failure, and 1 when the command has to be
+// executed as any other one.
+int
+platform_run_file_command (const char *command, const char *from, const char *to);
+
+#endif /* platformfile_h */

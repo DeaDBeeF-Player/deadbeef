@@ -25,21 +25,25 @@
 // binary, the command line is UTF-8 and doesn't go through cmd.exe, no console window appears, and a program which
 // can't be started is an error.
 
+#include <errno.h>
 #include <fcntl.h>
 #include <io.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <wchar.h>
 #include <windows.h>
+#include "../platformprocess.h"
 
-struct win_process_s {
+struct platform_process_s {
     HANDLE process;
     int stdin_fd;
 };
 
 int
-win_escape_path_arg (const char *path, char *out, size_t size) {
+platform_escape_path_arg (const char *path, char *out, size_t size) {
     int is_url = strstr (path, "://") != NULL;
     size_t n = 0;
     size_t backslashes = 0; // the number of them right before the current character
@@ -69,6 +73,45 @@ win_escape_path_arg (const char *path, char *out, size_t size) {
     }
     if (size > 0) {
         *out = 0;
+    }
+    return -1;
+}
+
+const char *
+platform_native_path (const char *path, char *buffer, size_t size) {
+    // The name of a file has no quotes, and no separator at its end: only the separators change
+    return platform_escape_path_arg (path, buffer, size) == 0 ? buffer : NULL;
+}
+
+int
+platform_open_temp (const char *prefix, const char *suffix, char *path, size_t size) {
+    static volatile LONG counter;
+    wchar_t wfolder[MAX_PATH + 2];
+    char folder[(MAX_PATH + 2) * 3];
+
+    DWORD length = GetTempPathW (sizeof (wfolder) / sizeof (wfolder[0]), wfolder); // ends with a separator
+    if (length == 0 || length >= sizeof (wfolder) / sizeof (wfolder[0])
+        || WideCharToMultiByte (CP_UTF8, 0, wfolder, -1, folder, sizeof (folder), NULL, NULL) <= 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    for (char *p = folder; *p; p++) {
+        if (*p == '\\') {
+            *p = '/';
+        }
+    }
+
+    for (int attempt = 0; attempt < 100; attempt++) {
+        int n = snprintf (path, size, "%s%s%lu-%lu%s", folder, prefix, (unsigned long)GetCurrentProcessId (),
+            (unsigned long)InterlockedIncrement (&counter), suffix);
+        if (n < 0 || (size_t)n >= size) {
+            errno = ENAMETOOLONG;
+            return -1;
+        }
+        int fd = platform_open (path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_NOINHERIT, _S_IREAD | _S_IWRITE);
+        if (fd != -1 || errno != EEXIST) {
+            return fd;
+        }
     }
     return -1;
 }
@@ -108,9 +151,9 @@ _create_process (wchar_t *cmdline, HANDLE input, HANDLE output, PROCESS_INFORMAT
     return ok;
 }
 
-struct win_process_s *
-win_process_start (const char *cmdline) {
-    struct win_process_s *process = calloc (1, sizeof (struct win_process_s));
+struct platform_process_s *
+platform_process_start (const char *cmdline) {
+    struct platform_process_s *process = calloc (1, sizeof (struct platform_process_s));
     int length = MultiByteToWideChar (CP_UTF8, 0, cmdline, -1, NULL, 0);
     wchar_t *wcmdline = length > 0 ? malloc (length * sizeof (wchar_t)) : NULL;
     if (!process || !wcmdline) {
@@ -163,12 +206,12 @@ win_process_start (const char *cmdline) {
 }
 
 int
-win_process_stdin (struct win_process_s *process) {
+platform_process_stdin (struct platform_process_s *process) {
     return process->stdin_fd;
 }
 
 int
-win_process_finish (struct win_process_s *process) {
+platform_process_finish (struct platform_process_s *process) {
     DWORD code = 0;
     _close (process->stdin_fd);
     if (WaitForSingleObject (process->process, INFINITE) != WAIT_OBJECT_0

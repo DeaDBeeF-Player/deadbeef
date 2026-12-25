@@ -62,6 +62,7 @@ uint16_t sj_to_unicode[] = {
 #include "utf8.h"
 #include "plugins.h"
 #include "conf.h"
+#include "../shared/platformfile.h"
 
 static int enable_cp1251_detection = 1;
 static int enable_cp936_detection = 0;
@@ -4986,11 +4987,7 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
     if (stat(fname, &stat_struct) != 0) {
         stat_struct.st_mode = 00640;
     }
-#ifdef _WIN32
-    out = win_open (tmppath, O_CREAT | O_WRONLY | _O_BINARY, stat_struct.st_mode);
-#else
-    out = open (tmppath, O_CREAT | O_LARGEFILE | O_WRONLY | _O_BINARY, stat_struct.st_mode);
-#endif
+    out = platform_open (tmppath, O_CREAT | O_LARGEFILE | O_WRONLY | _O_BINARY, stat_struct.st_mode);
     trace ("will write tags into %s\n", tmppath);
     if (out < 0) {
         fprintf (stderr, "cmp3_write_metadata: failed to open temp file %s\n", tmppath);
@@ -5522,11 +5519,7 @@ error:
         rename (tmppath, fname);
     }
     else {
-#ifdef _WIN32
-        win_unlink (tmppath);
-#else
-        unlink (tmppath);
-#endif
+        platform_unlink (tmppath);
     }
     return err;
 }

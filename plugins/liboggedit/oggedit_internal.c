@@ -33,6 +33,7 @@
 #include <unistd.h>
 #include <libgen.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <limits.h>
 #include "oggedit_internal.h"
@@ -137,23 +138,19 @@ FILE *open_new_file(const char *outname)
     if (!ensure_directory(dirname(outpath)))
         return NULL;
 
-    unlink(outname);
+    platform_unlink(outname);
     return fopen(outname, "wbx");
 }
 
 int open_temp_file(const char *fname, char *tempname, FILE **out)
 {
     snprintf(tempname, PATH_MAX, "%s.temp", fname);
-#ifdef _WIN32
-    /* freopen of the C runtime doesn't take UTF-8 paths */
+    platform_unlink(tempname);
+    /* The same as freopen with "abx", which on Windows doesn't take UTF-8 paths */
     fclose(*out);
-    if (!(*out = fopen(tempname, "wb")))
+    const int fd = platform_open(tempname, O_WRONLY | O_CREAT | O_EXCL | O_APPEND, 0666);
+    if (!(*out = fd == -1 ? NULL : fdopen(fd, "ab")))
         return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
-#else
-    unlink(tempname);
-    if (!(*out = freopen(tempname, "abx", *out)))
-        return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
-#endif
 
     struct stat stat_struct;
     if (!stat(fname, &stat_struct)) {
