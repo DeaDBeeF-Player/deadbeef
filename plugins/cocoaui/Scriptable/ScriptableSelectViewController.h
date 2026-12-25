@@ -30,6 +30,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic,readonly) NSInteger indexOfSelectedItem;
 
+/// NULL if nothing is selected, or if the list was changed by something else since the last reload, and is shorter now.
+@property (nonatomic,readonly,nullable) scriptableItem_t *selectedItem;
+
+/// Keeps the selected item. If it was removed, its neighbour gets selected, without telling the delegate.
 - (void)reloadData;
 - (void)selectItem:(scriptableItem_t *)item;
 

@@ -71,9 +71,11 @@
 }
 
 - (IBAction)nameSelectedAction:(NSPopUpButton *)sender {
-    NSUInteger index = sender.indexOfSelectedItem;
     [self updateModelFromCurrent];
-    [self.delegate scriptableSelectItemSelected:scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)index)];
+    scriptableItem_t *item = self.selectedItem;
+    if (item != NULL) {
+        [self.delegate scriptableSelectItemSelected:item];
+    }
 }
 
 - (void)initNodeEditorWindowController {
@@ -95,22 +97,42 @@
         return;
     }
     NSInteger index = self.indexOfSelectedItem;
+    NSString *title = self.nameList.titleOfSelectedItem;
+
+    // The selected item can have another index now
+    NSInteger newIndex = -1;
 
     [self.nameList removeAllItems];
     for (scriptableItem_t *c = scriptableItemChildren(self.dataSource.scriptable); c; c = scriptableItemNext(c)) {
         const char *name = scriptableItemLocalizedName(c);
         if (name) {
             [self.nameList addItemWithTitle:@(name)];
+            if (newIndex == -1 && [@(name) isEqualToString:title]) {
+                newIndex = self.nameList.numberOfItems - 1;
+            }
         }
     }
 
-    if (index != -1) {
-        [self.nameList selectItemAtIndex:index];
+    // If it was renamed, it is still at its index; if it was removed, the next one takes its place, or the previous one
+    // at the end of the list
+    if (newIndex == -1) {
+        newIndex = MIN (index, self.nameList.numberOfItems - 1);
+    }
+    if (newIndex != -1) {
+        [self.nameList selectItemAtIndex:newIndex];
     }
 }
 
 - (NSInteger)indexOfSelectedItem {
     return self.nameList.indexOfSelectedItem;
+}
+
+- (scriptableItem_t *)selectedItem {
+    NSInteger index = self.indexOfSelectedItem;
+    if (index == -1) {
+        return NULL;
+    }
+    return scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)index);
 }
 
 - (void)selectItem:(scriptableItem_t *)item {
@@ -137,8 +159,7 @@
         return;
     }
 
-    NSUInteger index = self.nameList.indexOfSelectedItem;
-    scriptableItem_t *item = scriptableItemChildAtIndex(self.dataSource.scriptable, (unsigned int)index);
+    scriptableItem_t *item = self.selectedItem;
 
     const char *name = "";
     if (item != NULL) {
@@ -187,6 +208,8 @@ _model_listener (struct scriptableModel_t *model, void *user_data) {
 #pragma mark - ScriptableItemDelegate
 
 - (void)scriptableItemDidChange:(scriptableItem_t *)scriptable change:(ScriptableItemChange)change {
+    // The list and the selection first: the index of the selected item is that from before the change
+    [self reloadData];
     [self updateModelFromCurrent];
     [self.delegate scriptableItemDidChange:scriptable change:change];
 }

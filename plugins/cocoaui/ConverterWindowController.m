@@ -578,14 +578,15 @@ static NSMutableArray *g_converterControllers;
 // The table asks for the text of a row when it shows it: formatting the names of thousands of tracks at every key typed
 // would be slow
 -(void)updateFilenamesPreview {
-    NSInteger selectedEncoderPreset = self.encoderSelectViewController.indexOfSelectedItem;
-    if (selectedEncoderPreset == -1) {
-        return;
+    scriptableItem_t *preset = self.encoderSelectViewController.selectedItem;
+    if (preset != NULL) {
+        ddb_encoder_preset_t *encoder_preset = self.converter_plugin->encoder_preset_alloc();
+        scriptableEncoderPresetToConverterEncoderPreset(preset, encoder_preset);
+        self.previewEncoderPreset = encoder_preset;
     }
-    scriptableItem_t *preset = scriptableItemChildAtIndex(scriptableEncoderRoot(deadbeef->get_shared_scriptable_root()), (unsigned int)selectedEncoderPreset);
-    ddb_encoder_preset_t *encoder_preset = self.converter_plugin->encoder_preset_alloc();
-    scriptableEncoderPresetToConverterEncoderPreset(preset, encoder_preset);
-    self.previewEncoderPreset = encoder_preset;
+    else {
+        self.previewEncoderPreset = NULL;
+    }
 
     [self.filenamePreviewTableView reloadData];
 }
@@ -767,11 +768,10 @@ static NSMutableArray *g_converterControllers;
             break;
     }
 
-    NSInteger selectedEncoderPreset = self.encoderSelectViewController.indexOfSelectedItem;
-    if (selectedEncoderPreset != -1) {
-        scriptableItem_t *preset = scriptableItemChildAtIndex(scriptableEncoderRoot(deadbeef->get_shared_scriptable_root()), (unsigned int)selectedEncoderPreset);
+    scriptableItem_t *encoderPreset = self.encoderSelectViewController.selectedItem;
+    if (encoderPreset != NULL) {
         self.encoder_preset = self.converter_plugin->encoder_preset_alloc();
-        scriptableEncoderPresetToConverterEncoderPreset(preset, self.encoder_preset);
+        scriptableEncoderPresetToConverterEncoderPreset(encoderPreset, self.encoder_preset);
     }
 
 
@@ -787,10 +787,9 @@ static NSMutableArray *g_converterControllers;
         return;
     }
 
-    NSInteger selectedDspPreset = self.dspSelectViewController.indexOfSelectedItem;
-    if (selectedDspPreset != -1) {
-        scriptableItem_t *preset = scriptableItemChildAtIndex(scriptableDspRoot(deadbeef->get_shared_scriptable_root()), (unsigned int)selectedDspPreset);
-        ddb_dsp_context_t *chain = scriptableDspConfigToDspChain(preset);
+    scriptableItem_t *dspPreset = self.dspSelectViewController.selectedItem;
+    if (dspPreset != NULL) {
+        ddb_dsp_context_t *chain = scriptableDspConfigToDspChain(dspPreset);
         if (chain) {
             self.dsp_preset = self.converter_plugin->dsp_preset_alloc ();
             self.dsp_preset->chain = chain;
@@ -932,31 +931,30 @@ static NSMutableArray *g_converterControllers;
 
 #pragma mark - ScriptableSelectDelegate
 
-- (void)scriptableSelectItemSelected:(nonnull scriptableItem_t *)item {
-    if (scriptableItemParent(item) == scriptableEncoderRoot(deadbeef->get_shared_scriptable_root())) {
-        const char *name = scriptableItemPropertyValueForKey(item, "name");
-        deadbeef->conf_set_str ("converter.encoder_preset_name", name);
+// The name of the selected preset, or an empty one when none is selected, for example when the last one was removed
+- (void)saveSelectedPresetOfController:(ScriptableSelectViewController *)controller key:(const char *)key {
+    scriptableItem_t *preset = controller.selectedItem;
+    const char *name = preset != NULL ? scriptableItemPropertyValueForKey(preset, "name") : NULL;
+    deadbeef->conf_set_str (key, name ?: "");
+}
+
+// The list was changed, or another item of it was selected
+- (void)presetListDidChange:(scriptableItem_t *)list {
+    if (list == scriptableEncoderRoot(deadbeef->get_shared_scriptable_root())) {
+        [self saveSelectedPresetOfController:self.encoderSelectViewController key:"converter.encoder_preset_name"];
         [self updateFilenamesPreview];
     }
-    else if (scriptableItemParent(item) == scriptableDspRoot(deadbeef->get_shared_scriptable_root())) {
-        const char *name = scriptableItemPropertyValueForKey(item, "name");
-        deadbeef->conf_set_str ("converter.dsp_preset_name", name);
+    else if (list == scriptableDspRoot(deadbeef->get_shared_scriptable_root())) {
+        [self saveSelectedPresetOfController:self.dspSelectViewController key:"converter.dsp_preset_name"];
     }
 }
 
+- (void)scriptableSelectItemSelected:(nonnull scriptableItem_t *)item {
+    [self presetListDidChange:scriptableItemParent(item)];
+}
+
 - (void)scriptableItemDidChange:(scriptableItem_t * _Nonnull)scriptable change:(ScriptableItemChange)change {
-    if (scriptable == scriptableEncoderRoot(deadbeef->get_shared_scriptable_root())) {
-        NSInteger selectedEncPresetIndex = self.encoderSelectViewController.indexOfSelectedItem;
-        scriptableItem_t *selectedEncPreset = scriptableItemChildAtIndex(scriptableEncoderRoot(deadbeef->get_shared_scriptable_root()), (unsigned int)selectedEncPresetIndex);
-        [self scriptableSelectItemSelected:selectedEncPreset];
-        [self.encoderSelectViewController reloadData];
-    }
-    else if (scriptable == scriptableDspRoot(deadbeef->get_shared_scriptable_root())) {
-        NSInteger selectedDspPresetIndex = self.dspSelectViewController.indexOfSelectedItem;
-        scriptableItem_t *selectedDspPreset = scriptableItemChildAtIndex(scriptableDspRoot(deadbeef->get_shared_scriptable_root()), (unsigned int)selectedDspPresetIndex);
-        [self scriptableSelectItemSelected:selectedDspPreset];
-        [self.dspSelectViewController reloadData];
-    }
+    [self presetListDidChange:scriptable];
 }
 
 #pragma mark - NSTableViewDataSource
