@@ -64,13 +64,34 @@ static DB_plugin_t *_plugins[] = { &_core, NULL };
 @property (weak) NSButton *showConflictButton;
 
 - (void)showConflictAction:(id)sender;
+- (void)resetToDefaultsAction:(id)sender;
+- (void)showAlert:(NSAlert *)alert completionHandler:(void (^)(NSModalResponse returnCode))handler;
+
+@end
+
+/// Answers the alerts without showing them
+@interface AnsweringEditorViewController : KeyboardShortcutEditorViewController
+
+@property (nonatomic) NSString *answer;
+@property (nonatomic) NSAlert *shownAlert;
+
+@end
+
+@implementation AnsweringEditorViewController
+
+- (void)showAlert:(NSAlert *)alert completionHandler:(void (^)(NSModalResponse returnCode))handler {
+    self.shownAlert = alert;
+    NSUInteger index = [[alert.buttons valueForKey:@"title"] indexOfObject:self.answer];
+    XCTAssertNotEqual (index, (NSUInteger)NSNotFound);
+    handler (NSAlertFirstButtonReturn + (NSInteger)index);
+}
 
 @end
 
 @interface KeyboardShortcutEditorTests : XCTestCase
 
 @property (nonatomic) EditorTestManager *manager;
-@property (nonatomic) KeyboardShortcutEditorViewController *editor;
+@property (nonatomic) AnsweringEditorViewController *editor;
 
 @end
 
@@ -86,7 +107,7 @@ static DB_plugin_t *_plugins[] = { &_core, NULL };
     self.manager = [[EditorTestManager alloc] initWithActions:[[KeyboardShortcutActions alloc] initWithPlugins:_plugins]];
     [self.manager updateWithMenu:menu];
 
-    self.editor = [KeyboardShortcutEditorViewController new];
+    self.editor = [AnsweringEditorViewController new];
     (void)self.editor.view;
     self.editor.model = self.manager;
     [self.editor updateWithViewItem:[self.manager createViewItems]];
@@ -159,6 +180,46 @@ static DB_plugin_t *_plugins[] = { &_core, NULL };
     XCTAssertEqual([self rows].count, 4u);
     XCTAssertEqual(self.editor.outlineView.selectedRow, 3);
     XCTAssertTrue(self.editor.conflictTextField.hidden);
+}
+
+- (NSString *)keyOfRow:(NSInteger)row {
+    KeyboardShortcutViewItem *item = [self.editor.outlineView itemAtRow:row];
+    return @(ddb_keyboard_shortcut_get_key_character (item.shortcut));
+}
+
+- (void)changeKeyOfPlay {
+    KeyboardShortcutViewItem *play = [self.editor.outlineView itemAtRow:3];
+    [self.manager updateShortcut:play.shortcut keyCharacter:@"p" modifiers:NSEventModifierFlagCommand];
+    XCTAssertEqualObjects([self keyOfRow:3], @"p");
+}
+
+- (void)test_reset_cancelled_changesNothing {
+    [self changeKeyOfPlay];
+    self.editor.answer = @"Cancel";
+    [self.editor resetToDefaultsAction:nil];
+    XCTAssertNotNil(self.editor.shownAlert);
+    XCTAssertEqual([self rows].count, 6u);
+    XCTAssertEqualObjects([self keyOfRow:3], @"p");
+}
+
+- (void)test_reset_confirmed_resetsAndRemovesTheAdded {
+    [self changeKeyOfPlay];
+    self.editor.answer = @"Reset";
+    [self.editor resetToDefaultsAction:nil];
+    NSArray *expected = @[@"Playback Menu", @"Play", @"Window Menu", @"Minimize"];
+    XCTAssertEqualObjects([self rows], expected);
+    XCTAssertEqualObjects([self keyOfRow:1], @"x");
+}
+
+- (void)test_resetAlert_isAWarning_andReturnDoesNotReset {
+    self.editor.answer = @"Cancel";
+    [self.editor resetToDefaultsAction:nil];
+    NSAlert *alert = self.editor.shownAlert;
+    XCTAssertEqual(alert.alertStyle, NSAlertStyleWarning);
+    NSArray *titles = @[@"Cancel", @"Reset"];
+    XCTAssertEqualObjects([alert.buttons valueForKey:@"title"], titles);
+    XCTAssertEqualObjects(alert.buttons[0].keyEquivalent, @"\033");
+    XCTAssertEqualObjects(alert.buttons[1].keyEquivalent, @"");
 }
 
 @end

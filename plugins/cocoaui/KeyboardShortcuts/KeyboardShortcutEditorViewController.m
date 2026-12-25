@@ -414,8 +414,31 @@ enum {
     }
 }
 
+/// (the tests answer the alert here)
+- (void)showAlert:(NSAlert *)alert completionHandler:(void (^)(NSModalResponse returnCode))handler {
+    [alert beginSheetModalForWindow:self.view.window completionHandler:handler];
+}
+
 - (IBAction)resetToDefaultsAction:(id)sender {
-    [self.model resetAllShortcutsToDefaults];
+    NSAlert *alert = [NSAlert new];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = _(@"Reset all hotkeys to their defaults?");
+    alert.informativeText = _(@"All hotkeys you changed will get their default values, and all actions you added will be removed. This is permanent and cannot be undone.");
+    // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
+    // It takes the place of Return, so that no key resets the hotkeys by accident.
+    [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+    [alert addButtonWithTitle:_(@"Reset")];
+#if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 101600
+    if (@available(macOS 10.16, *)) {
+        alert.buttons[1].hasDestructiveAction = YES;
+    }
+#endif
+
+    [self showAlert:alert completionHandler:^(NSModalResponse returnCode) {
+        if (returnCode == NSAlertSecondButtonReturn) {
+            [self.model resetAllShortcutsToDefaults];
+        }
+    }];
 }
 
 - (void)controlTextDidChange:(NSNotification *)notification {
