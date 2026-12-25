@@ -60,8 +60,75 @@ static ddb_converter_t plugin;
 #define _O_BINARY 0
 #endif
 
+#ifdef _WIN32
+// The limit of Windows is in UTF-16 units, and each of them can need 3 bytes in UTF-8
+#define CONVERTER_PATH_MAX (PATH_MAX * 3)
+// for the encoder command line, with both paths in it
+#define CONVERTER_CMDLINE_MAX (2000 + CONVERTER_PATH_MAX * 2)
+#define converter_open win_open
+#define converter_unlink win_unlink
+#else
+#define CONVERTER_PATH_MAX PATH_MAX
+#define CONVERTER_CMDLINE_MAX 2000
+#define converter_open open
+#define converter_unlink unlink
+#endif
+
 static ddb_converter_t plugin;
 DB_functions_t *deadbeef;
+
+// A running encoder, which gets its data through a pipe
+#ifdef _WIN32
+typedef win_process_t encoder_process_t;
+
+static encoder_process_t *
+_encoder_start (const char *cmdline) {
+    return win_process_start (cmdline);
+}
+
+static int
+_encoder_get_fd (encoder_process_t *process) {
+    return win_process_stdin (process);
+}
+
+// Waits for the end of the encoder, and returns its exit code
+static int
+_encoder_finish (encoder_process_t *process) {
+    return win_process_finish (process);
+}
+#else
+typedef FILE encoder_process_t;
+
+static encoder_process_t *
+_encoder_start (const char *cmdline) {
+    return popen (cmdline, "w");
+}
+
+static int
+_encoder_get_fd (encoder_process_t *process) {
+    return fileno (process);
+}
+
+// Waits for the end of the encoder, and returns its exit code
+static int
+_encoder_finish (encoder_process_t *process) {
+    int status = pclose (process);
+    return WEXITSTATUS (status);
+}
+#endif
+
+// The last separator of the path, or NULL
+static char *
+_find_last_separator (const char *path) {
+    char *sep = strrchr (path, '/');
+#ifdef _WIN32
+    char *backslash = strrchr (path, '\\');
+    if (backslash && (!sep || backslash > sep)) {
+        sep = backslash;
+    }
+#endif
+    return sep;
+}
 
 static ddb_encoder_preset_t *encoder_presets;
 static ddb_dsp_preset_t *dsp_presets;
@@ -366,7 +433,7 @@ dsp_preset_load (const char *fname) {
     if (!end) {
         end = fname + strlen (fname);
     }
-    const char *start = strrchr (fname, '/');
+    const char *start = _find_last_separator (fname);
     if (!start) {
         start = fname;
     }
@@ -623,8 +690,11 @@ dsp_preset_replace (ddb_dsp_preset_t *from, ddb_dsp_preset_t *to) {
     to->next = from->next;
 }
 
-static void
+static int
 escape_filepath (const char *path, char *out, int sz) {
+#ifdef _WIN32
+    return win_escape_path_arg (path, out, sz);
+#else
     // escape special chars
     char invalid[] = "$\"`\\";
     char *p = out;
@@ -644,13 +714,15 @@ escape_filepath (const char *path, char *out, int sz) {
         t++;
     }
     *p = 0;
+    return 0;
+#endif
 }
 
 static void
 get_output_field (DB_playItem_t *it, const char *field, char *out, int sz)
 {
     int idx = deadbeef->pl_get_idx_of (it);
-    char temp[PATH_MAX];
+    char temp[CONVERTER_PATH_MAX];
     char fmt[strlen(field)+3];
     snprintf (fmt, sizeof (fmt), "%%/%s", field);
     deadbeef->pl_format_title (it, idx, temp, sizeof (temp), -1, fmt);
@@ -704,17 +776,38 @@ get_output_path_int (DB_playItem_t *it, ddb_playlist_t *plt, const char *outfold
     const char *uri = strdupa (deadbeef->pl_find_meta (it, ":URI"));
     deadbeef->pl_unlock ();
 
-    char outfolder_preserve[PATH_MAX];
+    char outfolder_preserve[CONVERTER_PATH_MAX];
     if (preserve_folder_structure) {
         // generate new outfolder
         size_t rootlen = strlen (root_folder);
-        const char *e = strrchr (uri, '/');
+        const char *e = _find_last_separator (uri);
         if (e) {
             const char *s = uri + rootlen;
             char subpath[e-s+1];
             memcpy (subpath, s, e-s);
             subpath[e-s] = 0;
+#ifdef _WIN32
+            char home[CONVERTER_PATH_MAX];
+            win_home_dir (home, sizeof (home));
+
+            // Without a common root the subpath has the drive ("C:/Music") or the server ("//server/share/Music"),
+            // which become folders
+            const char *folder = subpath;
+            while (rootlen == 0 && (*folder == '/' || *folder == '\\')) {
+                folder++;
+            }
+            char *c = subpath;
+            for (const char *p = subpath; *p; p++) {
+                if (*p != ':') {
+                    *c++ = *p;
+                }
+            }
+            *c = 0;
+            const char *separator = rootlen == 0 && *folder ? "/" : "";
+            snprintf (outfolder_preserve, sizeof (outfolder_preserve), "%s%s%s", outfolder_user[0] ? outfolder_user : home, separator, folder);
+#else
             snprintf (outfolder_preserve, sizeof (outfolder_preserve), "%s%s", outfolder_user[0] ? outfolder_user : getenv("HOME"), subpath);
+#endif
         }
     }
 
@@ -722,7 +815,7 @@ get_output_path_int (DB_playItem_t *it, ddb_playlist_t *plt, const char *outfold
 
     if (write_to_source_folder) {
         char *path = strdupa (uri);
-        char *sep = strrchr (path, '/');
+        char *sep = _find_last_separator (path);
         if (sep) {
             *sep = 0;
         }
@@ -732,7 +825,7 @@ get_output_path_int (DB_playItem_t *it, ddb_playlist_t *plt, const char *outfold
         outfolder = preserve_folder_structure ? outfolder_preserve : outfolder_user;
     }
 
-    char fname[PATH_MAX];
+    char fname[CONVERTER_PATH_MAX];
 
     snprintf (out, sz, "%s/", outfolder);
 
@@ -797,6 +890,13 @@ get_output_path_1_0 (DB_playItem_t *it, const char *outfolder, const char *outfi
 static int
 check_dir (const char *dir, mode_t mode)
 {
+#ifdef _WIN32
+    if (win_make_dirs (dir) != 0) {
+        trace ("Failed to create %s\n", dir);
+        return 0;
+    }
+    return 1;
+#else
     char *tmp = strdup (dir);
     char *slash = tmp;
     struct stat stat_buf;
@@ -819,6 +919,7 @@ check_dir (const char *dir, mode_t mode)
     } while (slash);
     free (tmp);
     return 1;
+#endif
 }
 
 static inline void
@@ -1080,6 +1181,15 @@ error:
 
 static int
 _get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, int len, const char *escaped_out, const char *input_file_name) {
+#ifdef _WIN32
+    char escaped_in[CONVERTER_PATH_MAX];
+    if (escape_filepath (input_file_name, escaped_in, sizeof (escaped_in)) < 0) {
+        trace ("Input path is too long: %s\n", input_file_name);
+        return -1;
+    }
+    input_file_name = escaped_in;
+#endif
+
     // formatting: %o = outfile, %i = infile
     char *e = encoder_preset->encoder;
     char *o = enc;
@@ -1115,6 +1225,11 @@ _get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, int len, 
         }
     }
 
+    if (len <= 0) {
+        trace ("Failed to assemble encoder command line - buffer is not big enough, try to shorten your parameters.\n");
+        return -1;
+    }
+
     return 0;
 }
 
@@ -1122,7 +1237,7 @@ _get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, int len, 
 static int
 _copy_file (const char *in, const char *out) {
     char *final_path = strdupa (out);
-    char *sep = strrchr (final_path, '/');
+    char *sep = _find_last_separator (final_path);
     if (sep) {
         *sep = 0;
         if (!check_dir (final_path, 0755)) {
@@ -1137,8 +1252,8 @@ _copy_file (const char *in, const char *out) {
         return -1;
     }
 
-    char tmp_out[PATH_MAX];
-    snprintf (tmp_out, PATH_MAX, "%s.part", out);
+    char tmp_out[CONVERTER_PATH_MAX];
+    snprintf (tmp_out, sizeof (tmp_out), "%s.part", out);
     FILE *fout = fopen (tmp_out, "w+b");
     if (!fout) {
         trace ("Failed to open file %s for writing\n", tmp_out);
@@ -1163,7 +1278,7 @@ _copy_file (const char *in, const char *out) {
 
     if (fclose (fout)) {
         trace ("Failed to write file %s: %s\n", tmp_out, strerror (errno));
-        unlink (tmp_out);
+        converter_unlink (tmp_out);
         return -1;
     }
 
@@ -1174,7 +1289,7 @@ _copy_file (const char *in, const char *out) {
         }
     }
 
-    unlink (tmp_out);
+    converter_unlink (tmp_out);
     return err;
 }
 
@@ -1320,12 +1435,13 @@ _converter_write_tags (ddb_encoder_preset_t *encoder_preset, DB_playItem_t *it, 
     return err;
 }
 
+#ifndef _WIN32
 static int
 ddb_mktemp(char *template, size_t template_size, char *suffix) {
-#if PORTABLE || defined(_WIN32) || !HAVE_MKSTEMPS
+#if PORTABLE || !HAVE_MKSTEMPS
     // This codepath should only be used when building with older LIBC
     // which doesn't support mkstemps,
-    // such as glibc < 2.19 or MSVCRT.
+    // such as glibc < 2.19.
     (void)mktemp (template);
     strncat(template, suffix, template_size);
     return open(template,
@@ -1339,6 +1455,22 @@ ddb_mktemp(char *template, size_t template_size, char *suffix) {
     return mkstemps(template, (int)strlen (suffix));
 #endif
 }
+#endif
+
+// Creates the temporary wave file for an encoder which can't read from a pipe
+static int
+_open_temp_wave_file (char *path, size_t size) {
+#ifdef _WIN32
+    return win_open_temp ("ddbconv", ".wav", path, size);
+#else
+    const char *tmp = getenv ("TMPDIR");
+    if (!tmp) {
+        tmp = "/tmp";
+    }
+    snprintf (path, size, "%s/ddbconvXXXXXX", tmp);
+    return ddb_mktemp(path, size, ".wav");
+#endif
+}
 
 static int
 convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out, int *pabort) {
@@ -1349,7 +1481,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
     int bypass_conversion_on_same_format = settings->bypass_conversion_on_same_format;
     int rewrite_tags_after_copy = settings->rewrite_tags_after_copy;
 
-    char enc[2000];
+    char enc[CONVERTER_CMDLINE_MAX];
     memset (enc, 0, sizeof (enc));
 
     const char *fname;
@@ -1385,11 +1517,11 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
     }
 
     int err = -1;
-    FILE *enc_pipe = NULL;
+    encoder_process_t *enc_pipe = NULL;
     int temp_file = -1;
     DB_decoder_t *dec = NULL;
     DB_fileinfo_t *fileinfo = NULL;
-    char input_file_name[PATH_MAX] = "";
+    char input_file_name[CONVERTER_PATH_MAX] = "";
 
 #ifdef __APPLE__
     // Remember/copy the original PATH variable.
@@ -1411,7 +1543,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
 #endif
 
     char *final_path = strdupa (out);
-    char *sep = strrchr (final_path, '/');
+    char *sep = _find_last_separator (final_path);
     if (sep) {
         *sep = 0;
         if (!check_dir (final_path, 0755)) {
@@ -1419,8 +1551,11 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
             goto error;
         }
     }
-    char escaped_out[PATH_MAX];
-    escape_filepath (out, escaped_out, sizeof (escaped_out));
+    char escaped_out[CONVERTER_PATH_MAX];
+    if (escape_filepath (out, escaped_out, sizeof (escaped_out)) < 0) {
+        trace ("Output path is too long: %s\n", out);
+        goto error;
+    }
 
     // only need to decode / process the file if not passing the source filename
     if (encoder_preset->method == DDB_ENCODER_METHOD_FILE || encoder_preset->method == DDB_ENCODER_METHOD_PIPE) {
@@ -1442,18 +1577,14 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
 
                 switch (encoder_preset->method) {
                     case DDB_ENCODER_METHOD_FILE:
-                    {
-                        const char *tmp = getenv ("TMPDIR");
-                        if (!tmp) {
-                            tmp = "/tmp";
+                        // Without an encoder the output file is written directly
+                        if (encoder_preset->encoder[0]) {
+                            temp_file = _open_temp_wave_file (input_file_name, sizeof (input_file_name));
+                            if (temp_file == -1) {
+                                trace ("Failed to open temp file %s\n", input_file_name);
+                                goto error;
+                            }
                         }
-                        snprintf (input_file_name, sizeof (input_file_name), "%s/ddbconvXXXXXX", tmp);
-                        temp_file = ddb_mktemp(input_file_name, sizeof(input_file_name), ".wav");
-                        if (temp_file == -1) {
-                            trace ("Failed to open temp file %s\n", input_file_name);
-                            goto error;
-                        }
-                    }
                         break;
                     case DDB_ENCODER_METHOD_PIPE:
                         strcpy (input_file_name, "-");
@@ -1471,7 +1602,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
 
                 if (!encoder_preset->encoder[0]) {
                     // write to wave file
-                    temp_file = open (out, O_LARGEFILE | O_WRONLY | O_CREAT | O_TRUNC | _O_BINARY, wrmode);
+                    temp_file = converter_open (out, O_LARGEFILE | O_WRONLY | O_CREAT | O_TRUNC | _O_BINARY, wrmode);
                     if (temp_file == -1) {
                         trace ("Failed to open output wave file %s\n", out);
                         goto error;
@@ -1480,15 +1611,12 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
                 else if (encoder_preset->method == DDB_ENCODER_METHOD_FILE) {
                     // File should have been opened already
                     if (temp_file == -1) {
-                        temp_file = open (input_file_name, O_LARGEFILE | O_WRONLY | O_CREAT | O_TRUNC | _O_BINARY, wrmode);
-                    }
-                    if (temp_file == -1) {
                         trace ("Failed to open temp file %s\n", input_file_name);
                         goto error;
                     }
                 }
                 else {
-                    enc_pipe = popen (enc, "w");
+                    enc_pipe = _encoder_start (enc);
                     if (!enc_pipe) {
                         trace ("Failed to execute the encoder, command used:\n%s\n", enc[0] ? enc : "internal RIFF WAVE writer");
                         goto error;
@@ -1497,7 +1625,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
 
                 if (encoder_preset->method == DDB_ENCODER_METHOD_FILE || encoder_preset->method == DDB_ENCODER_METHOD_PIPE) {
                     if (temp_file == -1 && enc_pipe) {
-                        temp_file = fileno (enc_pipe);
+                        temp_file = _encoder_get_fd (enc_pipe);
                     }
                 }
 
@@ -1513,7 +1641,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
                     }
 
                     if (encoder_preset->method == DDB_ENCODER_METHOD_FILE) {
-                        if (temp_file != -1 && (!enc_pipe || temp_file != fileno (enc_pipe))) {
+                        if (temp_file != -1 && (!enc_pipe || temp_file != _encoder_get_fd (enc_pipe))) {
                             close (temp_file);
                             temp_file = -1;
                         }
@@ -1523,13 +1651,29 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
         }
     }
     else if (encoder_preset->method == DDB_ENCODER_METHOD_FILENAME) {
+#ifdef _WIN32
+        // The programs of the presets "File Copy" and "File Move" don't exist on Windows: it's done here instead, and
+        // the command line stays empty
+        const int is_move = !strcmp (encoder_preset->encoder, "mv %i %o");
+        if (is_move || !strcmp (encoder_preset->encoder, "cp %i %o")) {
+            if ((is_move ? win_move_file (fname, out) : win_copy_file (fname, out)) != 0) {
+                trace ("Failed to %s %s to %s\n", is_move ? "move" : "copy", fname, out);
+                goto error;
+            }
+        }
+        else
+#endif
         if (_get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, fname) < 0) {
             goto error;
         }
     }
 
     if (enc[0] && (encoder_preset->method == DDB_ENCODER_METHOD_FILE || encoder_preset->method == DDB_ENCODER_METHOD_FILENAME)) {
-        enc_pipe = popen (enc, "w");
+        enc_pipe = _encoder_start (enc);
+        if (!enc_pipe) {
+            trace ("Failed to execute the encoder, command used:\n%s\n", enc);
+            goto error;
+        }
     }
 
     err = 0;
@@ -1540,13 +1684,12 @@ error:
     free(pathenvcopy);
     pathenvcopy = NULL;
 #endif
-    if (temp_file != -1 && (!enc_pipe || temp_file != fileno (enc_pipe))) {
+    if (temp_file != -1 && (!enc_pipe || temp_file != _encoder_get_fd (enc_pipe))) {
         close (temp_file);
         temp_file = -1;
     }
     if (enc_pipe) {
-        err = pclose (enc_pipe);
-        err = WEXITSTATUS(err);
+        err = _encoder_finish (enc_pipe);
         if (err) {
             trace ("Failed to execute the encoder, command used:\n%s\n", enc[0] ? enc : "internal RIFF WAVE writer");
             err = -1;
@@ -1558,10 +1701,10 @@ error:
         fileinfo = NULL;
     }
     if (pabort && *pabort && out[0]) {
-        unlink (out);
+        converter_unlink (out);
     }
     if (input_file_name[0] && strcmp (input_file_name, "-")) {
-        unlink (input_file_name);
+        converter_unlink (input_file_name);
     }
     if (err != 0) {
         return err;

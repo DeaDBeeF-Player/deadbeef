@@ -36,6 +36,51 @@
 extern DB_functions_t *deadbeef;
 static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
 
+#ifdef _WIN32
+// The limit of Windows is in UTF-16 units, and each of them can need 3 bytes in UTF-8
+#define OUTPUT_PATH_MAX (PATH_MAX * 3)
+#else
+#define OUTPUT_PATH_MAX PATH_MAX
+#endif
+
+static BOOL
+_isPathSeparator (char c) {
+#ifdef _WIN32
+    return c == '/' || c == '\\';
+#else
+    return c == '/';
+#endif
+}
+
+// Returns whether the file exists. The input path can be of the same file.
+static BOOL
+_outputFileExists (const char *outpath, const char *inpath, BOOL *isSameFile) {
+#ifdef _WIN32
+    *isSameFile = win_same_file (outpath, inpath);
+    return win_path_exists (outpath);
+#else
+    *isSameFile = NO;
+    char *real_out = realpath (outpath, NULL);
+    if (!real_out) {
+        return NO;
+    }
+    char *real_in = realpath (inpath, NULL);
+    *isSameFile = real_in && !strcmp (real_in, real_out);
+    free (real_in);
+    free (real_out);
+    return YES;
+#endif
+}
+
+static void
+_deleteOutputFile (const char *outpath) {
+#ifdef _WIN32
+    win_unlink (outpath);
+#else
+    unlink (outpath);
+#endif
+}
+
 @interface ConverterWindowController () <ScriptableSelectDelegate,NSTextFieldDelegate,NSTableViewDataSource>
 
 @property (nonatomic) ddb_converter_t *converter_plugin;
@@ -502,9 +547,17 @@ static NSMutableArray *g_converterControllers;
 - (void)initializeWidgets {
     deadbeef->conf_lock ();
     const char *out_folder = deadbeef->conf_get_str_fast ("converter.output_folder", "");
+#ifdef _WIN32
+    char home[OUTPUT_PATH_MAX];
+    if (!out_folder[0]) {
+        win_home_dir (home, sizeof (home));
+        out_folder = home;
+    }
+#else
     if (!out_folder[0]) {
         out_folder = getenv("HOME");
     }
+#endif
 
     self.outputFolder.stringValue = @(out_folder);
     self.outputFileName.stringValue = @(deadbeef->conf_get_str_fast ("converter.output_file", ""));
@@ -578,7 +631,7 @@ static NSMutableArray *g_converterControllers;
     for (int n = 0; n < self.convert_items_count; n++) {
         DB_playItem_t *it = self.convert_items[n];
         if (it) {
-            char outpath[PATH_MAX];
+            char outpath[OUTPUT_PATH_MAX];
 
             self.converter_plugin->get_output_path2 (it, self.convert_playlist, _outputFolder.stringValue.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
 
@@ -807,8 +860,11 @@ static NSMutableArray *g_converterControllers;
     if (self.preserve_folder_structure && self.convert_items_count >= 1) {
         // start with the 1st track path
         deadbeef->pl_get_meta (_convert_items[0], ":URI", root, sizeof (root));
-        char *sep = strrchr (root, '/');
-        if (sep) {
+        char *sep = root + strlen (root);
+        while (sep > root && !_isPathSeparator (*sep)) {
+            sep--;
+        }
+        if (_isPathSeparator (*sep)) {
             *sep = 0;
         }
         // reduce
@@ -822,7 +878,7 @@ static NSMutableArray *g_converterControllers;
                 while (*path && *r) {
                     if (*path != *r) {
                         // find new separator
-                        while (r > root && *r != '/') {
+                        while (r > root && !_isPathSeparator (*r)) {
                             r--;
                         }
                         *r = 0;
@@ -850,7 +906,7 @@ static NSMutableArray *g_converterControllers;
         deadbeef->pl_lock ();
         NSString *text = @(deadbeef->pl_find_meta (_convert_items[n], ":URI"));
         deadbeef->pl_unlock ();
-        char outpath[PATH_MAX];
+        char outpath[OUTPUT_PATH_MAX];
         self.converter_plugin->get_output_path2 (_convert_items[n], self.convert_playlist, (self.outfolder).UTF8String, (self.outfile).UTF8String, self.encoder_preset, self.preserve_folder_structure, root, self.write_to_source_folder, outpath, sizeof (outpath));
         NSString *nsoutpath = @(outpath);
 
@@ -862,26 +918,20 @@ static NSMutableArray *g_converterControllers;
         });
 
         int skip = 0;
-        char *real_out = realpath(outpath, NULL);
-        if (real_out) {
+        BOOL isSameFile = NO;
+        if (_outputFileExists (outpath, text.UTF8String, &isSameFile)) {
             skip = 1;
-            deadbeef->pl_lock();
-            char *real_in = realpath(deadbeef->pl_find_meta(_convert_items[n], ":URI"), NULL);
-            deadbeef->pl_unlock();
-            const int paths_match = real_in && !strcmp(real_in, real_out);
-            free(real_in);
-            free(real_out);
-            if (paths_match) {
+            if (isSameFile) {
                 fprintf (stderr, "converter: destination file is the same as source file, skipping\n");
             }
             else if (self.overwrite_action == 2) {
-                unlink (outpath);
+                _deleteOutputFile (outpath);
                 skip = 0;
             }
             else {
                 NSInteger result = [self overwritePrompt:@(outpath)];
                 if (result == NSAlertSecondButtonReturn) {
-                    unlink (outpath);
+                    _deleteOutputFile (outpath);
                     skip = 0;
                 }
                 else if (result == NSAlertThirdButtonReturn) {
@@ -909,6 +959,7 @@ static NSMutableArray *g_converterControllers;
 
 - (NSInteger)overwritePrompt:(NSString *)path {
     self.overwritePromptCondition = [NSCondition new];
+    self.overwritePromptResult = 0;
     dispatch_sync(dispatch_get_main_queue(), ^{
         NSAlert *alert = [NSAlert new];
         [alert addButtonWithTitle:_(@"No")];
@@ -928,7 +979,10 @@ static NSMutableArray *g_converterControllers;
     });
 
     [self.overwritePromptCondition lock];
-    [self.overwritePromptCondition wait];
+    // The answer can be there already: on Windows the alert is modal, and ends before dispatch_sync returns
+    while (self.overwritePromptResult == 0) {
+        [self.overwritePromptCondition wait];
+    }
     [self.overwritePromptCondition unlock];
     self.overwritePromptCondition = nil;
     return self.overwritePromptResult;

@@ -77,9 +77,6 @@
 #include <fnmatch.h>
 #endif
 
-// used by plugin converter
-# define WEXITSTATUS(x) (x)
-
 // used by shn
 /*
  * File type macros.  Note that block devices, sockets and links cannot be
@@ -163,5 +160,33 @@ int path_short(const char * path_in, char * path_out, int len);
 
 // realpath implementation
 char *realpath (const char *path, char *resolved_path);
+
+// files.c: UTF-8 paths, with "/" or "\" as separators
+// open and unlink, which take paths in the ANSI code page in the C runtime
+int win_open (const char *path, int flags, int mode);
+int win_unlink (const char *path);
+// makes a new file in the temporary folder of the user, and opens it for writing; path receives its name
+int win_open_temp (const char *prefix, const char *suffix, char *path, size_t size);
+// creates the folder and the missing ones above it; returns 0 when it exists in the end
+int win_make_dirs (const char *path);
+// the profile folder of the user, with "/" as the separator; returns 0 on success
+int win_home_dir (char *out, size_t size);
+int win_path_exists (const char *path);
+// both paths exist, and are of the same file: whatever the case, the separators, short names and links
+int win_same_file (const char *path1, const char *path2);
+// both replace an existing file, and return 0 on success; a file can be moved to another volume
+int win_copy_file (const char *from, const char *to);
+int win_move_file (const char *from, const char *to);
+
+// process.c: a command line program which gets data through its standard input
+typedef struct win_process_s win_process_t;
+// the command line is UTF-8 and isn't interpreted by a shell; returns NULL when the program can't be started
+win_process_t *win_process_start (const char *cmdline);
+// file descriptor of the pipe (binary), closed by win_process_finish
+int win_process_stdin (win_process_t *process);
+// ends the input, waits for the end of the program, and returns its exit code
+int win_process_finish (win_process_t *process);
+// prepares a path to be put between quotes in a command line, with "\" as the separator; returns -1 if it doesn't fit
+int win_escape_path_arg (const char *path, char *out, size_t size);
 
 #endif
