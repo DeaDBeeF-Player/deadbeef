@@ -28,12 +28,21 @@
 
 #import <Foundation/Foundation.h>
 
+@class NSMenu;
 @class NSWindow;
+@class StatusItemController;
 
 /// The origins which the windows are created with place them only on the Mac. Elsewhere a window without a saved frame
 /// first opens in the middle of the main window (the main window: of the screen).
 void
 DdbOpenWindowCentered (NSWindow *window);
+
+/// Whether the player can have an icon in the system tray: only on Windows
+extern const BOOL DdbTrayIconSupported;
+
+/// Controls that icon, with its menu and the main window. Returns nil if it is not supported.
+StatusItemController *
+DdbCreateStatusItemController (NSMenu *menu, NSWindow *window);
 
 // Texts of the UI, in English: _() translates them (needs Localization.h)
 

@@ -30,9 +30,7 @@
 @protocol WidgetProtocol;
 
 @class MediaLibraryManager;
-#ifdef _WIN32
 @class StatusItemController;
-#endif
 
 @interface MainWindowController : NSWindowController
 
@@ -44,9 +42,8 @@
 
 @property (nonatomic) MediaLibraryManager *mediaLibraryManager;
 
-#ifdef _WIN32
+/// The icon in the system tray, nil where it is not supported
 @property (nonatomic, weak) StatusItemController *statusItemController;
-#endif
 
 - (IBAction)seekBarAction:(id)sender;
 - (IBAction)volumeBarAction:(id)sender;

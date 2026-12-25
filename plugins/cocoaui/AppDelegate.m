@@ -53,9 +53,7 @@
 #import "RelocateWindowController.h"
 #import "ReplayGainScannerController.h"
 #import "ShellExecWindowController.h"
-#ifdef _WIN32
 #import "StatusItemController.h"
-#endif
 #include "relocate.h"
 #import "TrackPropertiesManager.h"
 #import "streamer.h"
@@ -171,10 +169,9 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) HelpWindowController *helpWindow;
 @property (nonatomic) EqualizerWindowController *equalizerWindow;
 
-#ifdef _WIN32
+// The icon in the system tray, nil where it is not supported
 @property (nonatomic) NSMenu *trayMenu;
 @property (nonatomic) StatusItemController *statusItemController;
-#endif
 
 @property (nonatomic) NSInteger firstSelected;
 
@@ -236,9 +233,7 @@ extern DB_functions_t *deadbeef;
     [_mainWindow updateTitleBarConfig];
     [_mainWindow updateTitleBar];
     [_mainWindow updateSonginfo];
-#ifdef _WIN32
     [self.statusItemController configChanged];
-#endif
 }
 
 static int fileadd_cancelled = 0;
@@ -535,13 +530,13 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     // Dock menu
     self.dockMenu = [self createPlaybackMenuWithKeyEquivalents:YES];
 
-#ifdef _WIN32
-    // The menu of the icon in the system tray. The keys don't work while the application is in the background.
-    NSMenu *trayMenu = [self createPlaybackMenuWithKeyEquivalents:NO];
-    [trayMenu addItem:NSMenuItem.separatorItem];
-    addMenuItem (trayMenu, _(@"Quit"), @selector(terminate:), NSApp, @"", 0);
-    self.trayMenu = trayMenu;
-#endif
+    if (DdbTrayIconSupported) {
+        // The menu of the icon in the system tray. The keys don't work while the application is in the background.
+        NSMenu *trayMenu = [self createPlaybackMenuWithKeyEquivalents:NO];
+        [trayMenu addItem:NSMenuItem.separatorItem];
+        addMenuItem (trayMenu, _(@"Quit"), @selector(terminate:), NSApp, @"", 0);
+        self.trayMenu = trayMenu;
+    }
 }
 
 - (NSMenu *)createPlaybackMenuWithKeyEquivalents:(BOOL)keyEquivalents {
@@ -920,9 +915,7 @@ main_cleanup_and_quit (void);
     }
 #endif
     @autoreleasepool {
-#ifdef _WIN32
         self.statusItemController = nil;
-#endif
         [DdbUndoBufferRetainer cleanupShared];
         [ConverterWindowController cleanup];
         [ReplayGainScannerController cleanup];
@@ -988,10 +981,8 @@ main_cleanup_and_quit (void);
     _appleMusicTapMenuItem.hidden = !appleMusicTapAvailable;
 #endif
 
-#ifdef _WIN32
-    self.statusItemController = [[StatusItemController alloc] initWithMenu:self.trayMenu window:self.mainWindow.window];
+    self.statusItemController = DdbCreateStatusItemController (self.trayMenu, self.mainWindow.window);
     self.mainWindow.statusItemController = self.statusItemController;
-#endif
 
     // initialize gui from settings
     [self configChanged];
@@ -1526,14 +1517,12 @@ main_cleanup_and_quit (void);
             [self.equalizerWindow reloadValues];
         });
     }
-#ifdef _WIN32
     else if (_id == DB_EV_ACTIVATED) {
         // Started a second time: the main window may be hidden in the system tray
         dispatch_async (dispatch_get_main_queue (), ^{
             [self.statusItemController showWindow];
         });
     }
-#endif
     else if (_id == DB_EV_TERMINATE) {
         [NSNotificationCenter.defaultCenter postNotificationName:@"ApplicationWillQuit" object:nil];
     }
@@ -1549,7 +1538,6 @@ main_cleanup_and_quit (void);
 
 - (void)setNowPlayingTitle:(NSString *)title artistAlbum:(NSString *)artistAlbum {
     [self setNowPlayingTitle:title artistAlbum:artistAlbum inMenu:_dockMenu];
-#ifdef _WIN32
     [self setNowPlayingTitle:title artistAlbum:artistAlbum inMenu:self.trayMenu];
 
     NSMutableArray<NSString *> *lines = [NSMutableArray new];
@@ -1560,7 +1548,6 @@ main_cleanup_and_quit (void);
         }
     }
     self.statusItemController.trackDescription = [lines componentsJoinedByString:@"\n"];
-#endif
 }
 
 - (void) clearDockNowPlaying {

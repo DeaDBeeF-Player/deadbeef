@@ -21,8 +21,6 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#ifdef _WIN32
-
 #include <deadbeef/deadbeef.h>
 #import "StatusItemController.h"
 
@@ -121,5 +119,3 @@ extern DB_functions_t *deadbeef;
 }
 
 @end
-
-#endif

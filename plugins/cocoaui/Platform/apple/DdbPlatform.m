@@ -29,6 +29,13 @@ void
 DdbOpenWindowCentered (NSWindow *window) {
 }
 
+const BOOL DdbTrayIconSupported = NO;
+
+StatusItemController *
+DdbCreateStatusItemController (NSMenu *menu, NSWindow *window) {
+    return nil;
+}
+
 NSString * const DdbFileManagerName = N_(@"Finder");
 
 NSString * const DdbUseTrashTitle = N_(@"Use Trash");

@@ -24,10 +24,18 @@
 #import <Cocoa/Cocoa.h>
 #import "DdbPlatform.h"
 #import "Localization.h"
+#import "StatusItemController.h"
 
 void
 DdbOpenWindowCentered (NSWindow *window) {
     window.crCentersWhenFirstShown = YES;
+}
+
+const BOOL DdbTrayIconSupported = YES;
+
+StatusItemController *
+DdbCreateStatusItemController (NSMenu *menu, NSWindow *window) {
+    return [[StatusItemController alloc] initWithMenu:menu window:window];
 }
 
 NSString * const DdbFileManagerName = N_(@"File Manager");

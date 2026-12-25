@@ -30,6 +30,13 @@ DdbOpenWindowCentered (NSWindow *window) {
     window.crCentersWhenFirstShown = YES;
 }
 
+const BOOL DdbTrayIconSupported = NO;
+
+StatusItemController *
+DdbCreateStatusItemController (NSMenu *menu, NSWindow *window) {
+    return nil;
+}
+
 NSString * const DdbFileManagerName = N_(@"File Manager");
 
 NSString * const DdbUseTrashTitle = N_(@"Use Trash");

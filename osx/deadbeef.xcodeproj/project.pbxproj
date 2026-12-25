@@ -5489,6 +5489,7 @@
 		2D05A8D51B4BE616004C913D /* sndfile.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = sndfile.c; sourceTree = "<group>"; };
 		2D7A3C1030F1A00100D1B0A5 /* DdbPlatform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DdbPlatform.h; sourceTree = "<group>"; };
 		2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DdbPlatform.m; sourceTree = "<group>"; };
+		2D7A3C1530F1A00100D1B0A5 /* StatusItemController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StatusItemController.h; sourceTree = "<group>"; };
 		2D061F7919E9685000CE6C29 /* DdbShared.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DdbShared.m; sourceTree = "<group>"; };
 		2D061F7B19E9685E00CE6C29 /* DdbShared.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DdbShared.h; sourceTree = "<group>"; };
 		2D06573A309602FF00B72EF6 /* w_placeholder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = w_placeholder.h; sourceTree = "<group>"; };
@@ -13626,6 +13627,7 @@
 				2D1A56491D9FFB10005E5CDD /* ReplayGainScannerController.m */,
 				2DFF270130960001004C03E7 /* ShellExecWindowController.h */,
 				2DFF270230960001004C03E7 /* ShellExecWindowController.m */,
+				2D7A3C1530F1A00100D1B0A5 /* StatusItemController.h */,
 			);
 			name = cocoaui;
 			path = plugins/cocoaui;

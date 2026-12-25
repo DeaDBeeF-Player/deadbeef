@@ -21,14 +21,13 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#ifdef _WIN32
-
 #import <Cocoa/Cocoa.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 /// The icon in the system tray of Windows: a click shows or hides the main window, a middle click pauses, and a right
 /// click opens the menu. It is there only while it is switched on in the preferences.
+/// Only Windows has this class: DdbCreateStatusItemController makes an instance, and returns nil elsewhere.
 @interface StatusItemController : NSObject
 
 - (instancetype)initWithMenu:(NSMenu *)menu window:(NSWindow *)window NS_DESIGNATED_INITIALIZER;
@@ -50,5 +49,3 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
-
-#endif
