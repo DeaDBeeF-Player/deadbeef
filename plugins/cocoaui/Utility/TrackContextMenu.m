@@ -165,7 +165,7 @@ extern DB_functions_t *deadbeef;
         self.removeFromQueueItem = [self addItemWithTitle:_(@"Remove from Playback Queue") action:@selector(removeFromPlaybackQueue) keyEquivalent:@""];
         self.removeFromQueueItem.target = self;
 
-        self.removeFromPlaylistItem = [self addItemWithTitle:_(@"Delete") action:@selector(delete:) keyEquivalent:DdbDeleteKeyEquivalent];
+        self.removeFromPlaylistItem = [self addItemWithTitle:_(@"Remove From Playlist") action:@selector(delete:) keyEquivalent:DdbDeleteKeyEquivalent];
         self.removeFromPlaylistItem.target = self;
         self.removeFromPlaylistItem.keyEquivalentModifierMask = 0;
     }
