@@ -281,6 +281,10 @@ in_sc68_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
 
         in_c68_meta_from_music_info (it, &ti, tr);
 
+        if (di.tracks > 1) {
+            deadbeef->pl_set_item_flags (it, deadbeef->pl_get_item_flags (it) | DDB_IS_SUBTRACK);
+        }
+
         // now the track is ready, insert into playlist
         after = deadbeef->plt_insert_item (plt, after, it);
         deadbeef->pl_item_unref (it);

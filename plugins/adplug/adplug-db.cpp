@@ -311,6 +311,7 @@ adplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     }
 
     int subsongs = p->getsubsongs ();
+    int inserted = 0;
     for (int i = 0; i < subsongs; i++) {
         // prepare track for addition
         float dur = p->songlength (i)/1000.f;
@@ -337,9 +338,15 @@ adplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
         }
 #endif
         deadbeef->pl_add_meta (it, "title", NULL);
+        // m3u and pls get only the subtrack 0 of a file. If it was skipped above, the first inserted one
+        // is not marked, otherwise the file would be missing there.
+        if (subsongs > 1 && (i == 0 || inserted > 0)) {
+            deadbeef->pl_set_item_flags (it, deadbeef->pl_get_item_flags (it) | DDB_IS_SUBTRACK);
+        }
         // insert
         after = deadbeef->plt_insert_item (plt, after, it);
         deadbeef->pl_item_unref (it);
+        inserted++;
     }
 
     // free decoder

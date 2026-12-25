@@ -465,6 +465,9 @@ csid_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
             }
             deadbeef->plt_set_item_duration (plt, it, length);
             deadbeef->pl_add_meta (it, ":FILETYPE", "SID");
+            if (tunes > 1) {
+                deadbeef->pl_set_item_flags (it, deadbeef->pl_get_item_flags (it) | DDB_IS_SUBTRACK);
+            }
 
             after = deadbeef->plt_insert_item (plt, after, it);
             deadbeef->pl_item_unref (it);
