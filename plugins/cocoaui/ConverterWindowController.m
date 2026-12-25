@@ -928,7 +928,7 @@ static NSMutableArray *g_converterControllers;
                 _deleteOutputFile (outpath);
                 skip = 0;
             }
-            else {
+            else if (self.overwrite_action == 1) {
                 NSInteger result = [self overwritePrompt:@(outpath)];
                 if (result == NSAlertSecondButtonReturn) {
                     _deleteOutputFile (outpath);
