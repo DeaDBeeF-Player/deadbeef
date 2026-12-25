@@ -22,6 +22,39 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
+extern "C" {
+#include "undo/undobuffer.h"
+#include "undo/undomanager.h"
+}
+
+TEST(PlaylistTests, test_FreeWithRemovedPlaylistInUndoHistory_ReleasesTheHistory) {
+    ddb_logger_init ();
+    conf_init ();
+    conf_enable_saving (0);
+    messagepump_init ();
+    ddb_undomanager_shared_init (NULL);
+
+    plt_add (plt_get_count (), "kept");
+    int idx = plt_add (plt_get_count (), "removed");
+    playlist_t *plt = plt_get_for_idx (idx);
+    playItem_t *it = pl_item_alloc ();
+    plt_insert_item (plt, NULL, it);
+    plt_unref (plt);
+    plt_remove (idx); // now only the undo history holds the playlist
+
+    EXPECT_TRUE (ddb_undobuffer_has_operations (ddb_undomanager_get_buffer (ddb_undomanager_shared ())));
+    EXPECT_GT (it->_refc, 1);
+
+    pl_free ();
+
+    EXPECT_EQ (ddb_undomanager_shared (), nullptr);
+    EXPECT_EQ (it->_refc, 1);
+
+    pl_init ();
+    pl_item_unref (it);
+    messagepump_free ();
+}
+
 TEST(PlaylistTests, test_SearchForValueInSingleValueItems_FindsTheItem) {
     playlist_t *plt = plt_alloc("test");
     playItem_t *it = pl_item_alloc();

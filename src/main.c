@@ -1146,8 +1146,7 @@ _async_exit_handler(void) {
     // at this point we can simply do exit(0), but let's clean up for debugging
     scriptableDeinitShared ();
 
-    pl_free (); // may access conf_*
-    ddb_undomanager_free(ddb_undomanager_shared());
+    pl_free (); // may access conf_*, frees the shared undo manager too
 
     conf_free ();
 
