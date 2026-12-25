@@ -161,6 +161,12 @@ TEST(PlaylistTests, sort_by_track_number_keeps_missing_first_and_letters_last) {
     EXPECT_EQ(sorted_tracks({"A1", "2", NULL, "01"}, DDB_SORT_ASCENDING), "- 01 2 A1 ");
 }
 
+TEST(PlaylistTests, sort_by_track_number_with_total_ignores_total) {
+    EXPECT_EQ(sorted_tracks({"2/9", "1/12", "1/9", "1"}, DDB_SORT_ASCENDING), "1/12 1/9 1 2/9 ");
+    EXPECT_EQ(sorted_tracks({"1/12", "1/9", "1", "2/9"}, DDB_SORT_DESCENDING), "2/9 1/12 1/9 1 ");
+    EXPECT_EQ(sorted_tracks({"1b/9", "1a/12", "1/12"}, DDB_SORT_ASCENDING), "1/12 1a/12 1b/9 ");
+}
+
 TEST(PlaylistTests, test_PlaylistAutosort) {
     messagepump_init();
 

@@ -142,6 +142,12 @@ strcasecmp_numeric (const char *a, const char *b) {
     return u8_strcasecmp (a,b);
 }
 
+// Some formats store the total in the same field (1/12), it's not a part of the track number.
+static int
+is_track_number_end (char c) {
+    return c == 0 || c == '/';
+}
+
 // Tracks without a number come first, then the ones starting with a digit (1, 1a, 1b, 2), then the rest (A1, A2, A10).
 static int
 compare_track_numbers (const char *a, const char *b) {
@@ -154,7 +160,7 @@ compare_track_numbers (const char *a, const char *b) {
         return 0;
     }
 
-    while (*a && *b) {
+    while (!is_track_number_end (*a) && !is_track_number_end (*b)) {
         if (isdigit ((unsigned char)*a) && isdigit ((unsigned char)*b)) {
             char *end_a;
             char *end_b;
@@ -175,7 +181,7 @@ compare_track_numbers (const char *a, const char *b) {
             b++;
         }
     }
-    return (unsigned char)*a - (unsigned char)*b;
+    return is_track_number_end (*b) - is_track_number_end (*a);
 }
 
 static int
