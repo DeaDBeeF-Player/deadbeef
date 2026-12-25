@@ -54,6 +54,10 @@ int cocoaui_start(void) {
         const char *language = tinytext_language ();
         [NSBundle crUseLanguage:language != NULL ? @(language) : nil];
 #endif
+#else
+        // The core opens the files of the command line. AppKit would open them once more; those from Finder and the Dock
+        // come as events, and still arrive in application:openFiles:
+        [NSUserDefaults.standardUserDefaults registerDefaults:@{ @"NSTreatUnknownArgumentsAsOpen" : @"NO" }];
 #endif
         UndoIntegrationInit();
         // The DSP scriptable code in this plugin is its own copy of shared/scriptable (not the core's), and it
