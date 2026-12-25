@@ -16,6 +16,8 @@
 
 extern DB_functions_t *deadbeef;
 
+static const CGFloat kResetTextMargin = 10;
+
 @interface ContentTypeMap : NSObject
 
 - (instancetype)init NS_UNAVAILABLE;
@@ -171,7 +173,9 @@ extern DB_functions_t *deadbeef;
     NSSegmentedControl *resetControl = [NSSegmentedControl segmentedControlWithLabels:@[_(@"Reset")] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(resetContentTypeMapping:)];
     resetControl.translatesAutoresizingMaskIntoConstraints = NO;
     resetControl.segmentStyle = NSSegmentStyleSmallSquare;
-    [resetControl setWidth:52 forSegment:0];
+    // As wide as the translated text needs
+    CGFloat resetTextWidth = [NSTextField labelWithString:[resetControl labelForSegment:0]].intrinsicContentSize.width;
+    [resetControl setWidth:ceil (resetTextWidth) + 2 * kResetTextMargin forSegment:0];
 
     [ctView addSubview:infoLabel];
     [ctView addSubview:scrollView];
