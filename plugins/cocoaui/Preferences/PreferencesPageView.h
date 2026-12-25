@@ -33,6 +33,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// The page has only the form
 - (instancetype)initWithForm:(PreferencesFormView *)form;
 
+/// The page has another view below the form, as wide as both columns together. It keeps the height which it has now.
+- (instancetype)initWithForm:(PreferencesFormView *)form viewBelow:(NSView *)viewBelow;
+
 /// The page has a tab view, and the form is in its first tab. The other tabs get the same size.
 - (instancetype)initWithForm:(PreferencesFormView *)form tabLabel:(NSString *)tabLabel;
 

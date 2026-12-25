@@ -27,8 +27,6 @@ extern DB_functions_t *deadbeef;
 @property (weak) IBOutlet NSTextField *titlebarPlayingTextField;
 @property (weak) IBOutlet NSTextField *titlebarStoppedTextField;
 @property (weak) IBOutlet NSButton *displaySelectionTimeInStatusBarButton;
-// 0: none, 1: folders, 2: tracks, 3: folders and tracks
-@property (weak) IBOutlet NSPopUpButton *showMedialibCoversPopupButton;
 @property (weak) NSPopUpButton *languagePopupButton;
 
 // GUI Playlist controls
@@ -87,13 +85,6 @@ extern DB_functions_t *deadbeef;
 
     self.titlebarPlayingTextField = [form addTextFieldWithLabel:_(@"Titlebar text while playing") target:self action:@selector(titlebarPlayingAction:)];
     self.titlebarStoppedTextField = [form addTextFieldWithLabel:_(@"Titlebar text while stopped") target:self action:@selector(titlebarStoppedAction:)];
-
-    [form addSeparator];
-
-    self.showMedialibCoversPopupButton = [form addPopUpButtonWithLabel:_(@"Show album art in media library")
-                                                                titles:@[_(@"None"), _(@"Folders"), _(@"Tracks"), _(@"Folders and tracks")]
-                                                                target:self
-                                                                action:@selector(showMedialibCoversAction:)];
 
 #if ENABLE_NLS
     [form addSeparator];
@@ -228,12 +219,6 @@ extern DB_functions_t *deadbeef;
     self.titlebarStoppedTextField.stringValue = conf_get_nsstr ("cocoaui.titlebar_stopped", DEFAULT_TITLEBAR_STOPPED_VALUE);
     self.displaySelectionTimeInStatusBarButton.state = deadbeef->conf_get_int ("cocoaui.statusbar_seltime", 0) ? NSControlStateValueOn : NSControlStateValueOff;
 
-    NSInteger showMedialibCovers = deadbeef->conf_get_int ("cocoaui.show_medialib_covers", 1);
-    if (showMedialibCovers < 0 || showMedialibCovers > 3) {
-        showMedialibCovers = 1;
-    }
-    [self.showMedialibCoversPopupButton selectItemAtIndex:showMedialibCovers];
-
 #if ENABLE_NLS
     // The same rule as in main.c: "language", or the settings of gtkui when it doesn't exist
     NSString *language = conf_get_nsstr ("language", "unset");
@@ -305,11 +290,6 @@ extern DB_functions_t *deadbeef;
 
 - (IBAction)displaySelectionTimeInStatusBarAction:(NSButton *)sender {
     deadbeef->conf_set_int ("cocoaui.statusbar_seltime", sender.state == NSControlStateValueOn);
-    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
-}
-
-- (IBAction)showMedialibCoversAction:(NSPopUpButton *)sender {
-    deadbeef->conf_set_int ("cocoaui.show_medialib_covers", (int)sender.indexOfSelectedItem);
     deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 

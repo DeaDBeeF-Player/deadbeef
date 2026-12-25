@@ -10,6 +10,8 @@
 #import "AppDelegate.h"
 #import "Localization.h"
 #import "MediaLibraryPreferencesViewController.h"
+#import "PreferencesFormView.h"
+#import "PreferencesPageView.h"
 #include <deadbeef/deadbeef.h>
 #include "medialib.h"
 
@@ -21,6 +23,8 @@ extern DB_functions_t *deadbeef;
 
 @property (weak) IBOutlet NSTableView *tableView;
 @property (weak) IBOutlet NSButton *enabledButton;
+// 0: none, 1: folders, 2: tracks, 3: folders and tracks
+@property (weak) IBOutlet NSPopUpButton *showCoversPopupButton;
 
 @property (nonatomic) DB_mediasource_t *medialibPlugin;
 @property (nonatomic) ddb_medialib_plugin_api_t *medialib;
@@ -33,15 +37,17 @@ extern DB_functions_t *deadbeef;
 @implementation MediaLibraryPreferencesViewController
 
 - (void)loadView {
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 520, 330)];
+    PreferencesFormView *form = [PreferencesFormView new];
 
-    NSButton *enabledButton = [NSButton checkboxWithTitle:_(@"Enable media library") target:self action:@selector(enabledAction:)];
-    enabledButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.enabledButton = enabledButton;
+    self.enabledButton = [form addCheckboxWithTitle:_(@"Enable media library") target:self action:@selector(enabledAction:)];
+    self.showCoversPopupButton = [form addPopUpButtonWithLabel:_(@"Show album art in media library")
+                                                        titles:@[_(@"None"), _(@"Folders"), _(@"Tracks"), _(@"Folders and tracks")]
+                                                        target:self
+                                                        action:@selector(showCoversAction:)];
 
-    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
-    separator.translatesAutoresizingMaskIntoConstraints = NO;
-    separator.boxType = NSBoxSeparator;
+    [form addSeparator];
+
+    NSView *foldersView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 480, 258)];
 
     NSTextField *foldersLabel = [NSTextField labelWithString:_(@"Add / remove music folders")];
     foldersLabel.translatesAutoresizingMaskIntoConstraints = NO;
@@ -95,24 +101,15 @@ extern DB_functions_t *deadbeef;
     [addRemove setToolTip:_(@"Add") forSegment:0];
     [addRemove setToolTip:_(@"Remove") forSegment:1];
 
-    [root addSubview:enabledButton];
-    [root addSubview:separator];
-    [root addSubview:foldersLabel];
-    [root addSubview:scrollView];
-    [root addSubview:barBg];
-    [root addSubview:addRemove];
+    [foldersView addSubview:foldersLabel];
+    [foldersView addSubview:scrollView];
+    [foldersView addSubview:barBg];
+    [foldersView addSubview:addRemove];
 
     [NSLayoutConstraint activateConstraints:@[
-        [enabledButton.topAnchor constraintEqualToAnchor:root.topAnchor constant:20],
-        [enabledButton.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
-
-        [separator.topAnchor constraintEqualToAnchor:enabledButton.bottomAnchor constant:8],
-        [separator.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:10],
-        [separator.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-10],
-
-        [foldersLabel.topAnchor constraintEqualToAnchor:separator.bottomAnchor constant:8],
-        [foldersLabel.leadingAnchor constraintEqualToAnchor:root.leadingAnchor constant:20],
-        [foldersLabel.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-20],
+        [foldersLabel.topAnchor constraintEqualToAnchor:foldersView.topAnchor],
+        [foldersLabel.leadingAnchor constraintEqualToAnchor:foldersView.leadingAnchor],
+        [foldersLabel.trailingAnchor constraintEqualToAnchor:foldersView.trailingAnchor],
 
         [scrollView.topAnchor constraintEqualToAnchor:foldersLabel.bottomAnchor constant:8],
         [scrollView.leadingAnchor constraintEqualToAnchor:foldersLabel.leadingAnchor],
@@ -122,14 +119,15 @@ extern DB_functions_t *deadbeef;
         [barBg.leadingAnchor constraintEqualToAnchor:scrollView.leadingAnchor],
         [barBg.trailingAnchor constraintEqualToAnchor:scrollView.trailingAnchor],
         [barBg.heightAnchor constraintEqualToConstant:24],
-        [barBg.bottomAnchor constraintEqualToAnchor:root.bottomAnchor constant:-20],
+        [barBg.bottomAnchor constraintEqualToAnchor:foldersView.bottomAnchor],
 
         [addRemove.leadingAnchor constraintEqualToAnchor:barBg.leadingAnchor],
         [addRemove.topAnchor constraintEqualToAnchor:barBg.topAnchor],
         [addRemove.bottomAnchor constraintEqualToAnchor:barBg.bottomAnchor],
     ]];
 
-    self.view = root;
+    self.view = [[PreferencesPageView alloc] initWithForm:form viewBelow:foldersView];
+    self.view.identifier = @"MediaLibrary";
 }
 
 - (void)dealloc
@@ -185,6 +183,12 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
 - (void)viewDidLoad {
     [super viewDidLoad];
 
+    NSInteger showCovers = deadbeef->conf_get_int ("cocoaui.show_medialib_covers", 1);
+    if (showCovers < 0 || showCovers > 3) {
+        showCovers = 1;
+    }
+    [self.showCoversPopupButton selectItemAtIndex:showCovers];
+
     self.medialibPlugin = (DB_mediasource_t *)deadbeef->plug_get_for_id ("medialib");
     if (self.medialibPlugin == nil) {
         return;
@@ -213,6 +217,11 @@ _listener (ddb_mediasource_event_type_t _event, void *user_data) {
         self.medialibPlugin->set_source_enabled(self.medialibSource, enabled);
         self.medialibPlugin->refresh (self.medialibSource);
     }
+}
+
+- (IBAction)showCoversAction:(NSPopUpButton *)sender {
+    deadbeef->conf_set_int ("cocoaui.show_medialib_covers", (int)sender.indexOfSelectedItem);
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
 - (IBAction)addRemoveAction:(NSSegmentedControl *)sender {

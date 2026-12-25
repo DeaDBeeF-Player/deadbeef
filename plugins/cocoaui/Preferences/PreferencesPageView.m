@@ -26,6 +26,7 @@
 
 static const CGFloat kPageWidth = 520;
 static const CGFloat kPageMargin = 20;
+static const CGFloat kViewBelowSpacing = 4;
 static const CGFloat kTabTopMargin = 10;
 static const CGFloat kTabBottomMargin = 14;
 
@@ -33,6 +34,7 @@ static const CGFloat kTabBottomMargin = 14;
 
 @property (nonatomic) PreferencesFormView *form;
 @property (nonatomic, readwrite, nullable) NSTabView *tabView;
+@property (nonatomic) CGFloat heightBelowForm;
 
 @end
 
@@ -46,6 +48,26 @@ static const CGFloat kTabBottomMargin = 14;
 
     _form = form;
     [self addFormToView:self topMargin:kPageMargin];
+    return self;
+}
+
+- (instancetype)initWithForm:(PreferencesFormView *)form viewBelow:(NSView *)viewBelow {
+    self = [self initWithForm:form];
+    if (!self) {
+        return nil;
+    }
+
+    CGFloat height = viewBelow.frame.size.height;
+    _heightBelowForm = kViewBelowSpacing + height;
+
+    viewBelow.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:viewBelow];
+    [NSLayoutConstraint activateConstraints:@[
+        [viewBelow.topAnchor constraintEqualToAnchor:form.bottomAnchor constant:kViewBelowSpacing],
+        [viewBelow.leadingAnchor constraintEqualToAnchor:form.leadingAnchor],
+        [viewBelow.trailingAnchor constraintEqualToAnchor:form.trailingAnchor],
+        [viewBelow.heightAnchor constraintEqualToConstant:height],
+    ]];
     return self;
 }
 
@@ -108,7 +130,7 @@ static const CGFloat kTabBottomMargin = 14;
     [self layoutSubtreeIfNeeded];
 
     NSSize formArea = self.bounds.size;
-    CGFloat margins = 2 * kPageMargin;
+    CGFloat margins = 2 * kPageMargin + self.heightBelowForm;
     if (self.tabView != nil) {
         // The view of a tab which is not selected still has its old size
         formArea = self.tabView.contentRect.size;
