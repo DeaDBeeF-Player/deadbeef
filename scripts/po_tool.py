@@ -2,7 +2,7 @@
 """Inspect and update gettext .po files without editing them by hand.
 
 Only msgstr entries are rewritten (by rename: only msgid); comments, references
-and the header are kept byte-for-byte. Python 3 (3.6 or later) standard library
+and the header (except by header) are kept byte-for-byte. Python 3 (3.6 or later) standard library
 only.
 
 Commands:
@@ -18,6 +18,7 @@ Commands:
                                 or a plural, and obsolete ones, are left alone.
                                 If the new text exists already, the two entries
                                 become one; its own finished translation wins.
+  header FIELD VALUE FILE...    set a field of the header, such as Language-Team
 
   fill FILE...                  translate the untranslated entries which differ from
                                 a translated one only in the mnemonic underscore,
@@ -291,6 +292,27 @@ def cmd_apply(a):
     return 0
 
 
+def cmd_header(a):
+    rc = 0
+    for path in a.files:
+        _, entries = load(path)
+        e = next((e for e in entries if e.is_header and not e.obsolete), None)
+        lines = e.strs[0].split("\n") if e is not None and e.strs else []
+        at = [i for i, l in enumerate(lines) if l.startswith(a.field + ": ")]
+        if len(at) != 1:
+            print("%s: no field %s in the header" % (path, a.field), file=sys.stderr)
+            rc = 1
+            continue
+        old = lines[at[0]]
+        lines[at[0]] = "%s: %s" % (a.field, a.value)
+        if lines[at[0]] != old:
+            set_msgstr(e, "\n".join(lines))
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(dump(entries))
+        print("%s: %s" % (path, lines[at[0]]))
+    return rc
+
+
 def set_msgid(e, value):
     start = next(i for i, l in enumerate(e.head) if re.match(r"msgid\s", l))
     end = _read_quoted(e.head, start)[1]
@@ -480,7 +502,8 @@ def main():
     s = sub.add_parser("apply"); s.add_argument("file"); s.add_argument("changes"); s.set_defaults(fn=cmd_apply)
     s = sub.add_parser("check"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_check)
     s = sub.add_parser("rename"); s.add_argument("map"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_rename)
-    s = sub.add_parser("fill"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_fill)
+    s = sub.add_parser("header"); s.add_argument("field"); s.add_argument("value"); s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_header)
+    s = sub.add_parser("fill");s.add_argument("files", nargs="+"); s.set_defaults(fn=cmd_fill)
     a = p.parse_args()
     sys.exit(a.fn(a) or 0)
 

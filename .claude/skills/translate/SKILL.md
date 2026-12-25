@@ -33,8 +33,6 @@ mnemonic underscore, in `%@` for `%s`, or in "…" or ":" at the end (CocoaUI ha
 
 A new language also needs a line in `po/LINGUAS` and `po/LANGNAMES` (then `scripts/gen_langnames.sh`).
 
-`scripts/tx-sync.sh` (the Transifex synchronization) is for the maintainer only: don't run it.
-
 ## Workflow
 
 1. **Terminology first.** If `docs/translation/terminology/<lang>.md` does not exist, create it:
