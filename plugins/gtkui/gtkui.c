@@ -828,12 +828,14 @@ gtkui_get_gui_refresh_rate (void) {
 
 static void
 send_messages_to_widgets (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
+    w_message_lock ();
     for (ddb_gtkui_widget_t *c = w->children; c; c = c->next) {
         send_messages_to_widgets (c, id, ctx, p1, p2);
     }
     if (w->message) {
         w->message (w, id, ctx, p1, p2);
     }
+    w_message_unlock ();
 }
 
 gboolean
@@ -1009,10 +1011,12 @@ gtkui_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     }
 
     search_message (id, ctx, p1, p2);
+    w_message_lock ();
     ddb_gtkui_widget_t *rootwidget = w_get_rootwidget ();
     if (rootwidget) {
         send_messages_to_widgets (rootwidget, id, ctx, p1, p2);
     }
+    w_message_unlock ();
 
     switch (id) {
     case DB_EV_ACTIVATED:

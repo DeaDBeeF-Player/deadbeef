@@ -71,6 +71,13 @@ w_tabstrip_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t 
     return 0;
 }
 
+static void
+w_tabstrip_destroy (ddb_gtkui_widget_t *w) {
+    // Each call removes one of the idle callbacks
+    while (g_source_remove_by_user_data (w)) {
+    }
+}
+
 ddb_gtkui_widget_t *
 w_tabstrip_create (void) {
     w_tabstrip_t *w = malloc (sizeof (w_tabstrip_t));
@@ -78,6 +85,7 @@ w_tabstrip_create (void) {
     w->base.flags = DDB_GTKUI_WIDGET_FLAG_NON_EXPANDABLE;
     w->base.widget = gtk_event_box_new ();
     w->base.message = w_tabstrip_message;
+    w->base.destroy = w_tabstrip_destroy;
     GtkWidget *ts = ddb_tabstrip_new ();
     gtk_widget_show (ts);
     gtk_container_add (GTK_CONTAINER (w->base.widget), ts);

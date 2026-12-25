@@ -30,7 +30,6 @@
 #include "albumartwidget.h"
 #include "covermanager.h"
 #include "gobjcache.h"
-#include <Block.h>
 #include "../gtkui.h"
 
 #define min(x, y) ((x) < (y) ? (x) : (y))
@@ -62,6 +61,26 @@ typedef struct {
     GtkWidget *mode_selected_track;
     GtkWidget *mode_playing_or_selected_track;
 } w_albumart_t;
+
+// The data of the drawing area which points to the w_albumart_t, while it exists
+static const char _owner_key[] = "albumart";
+
+static void
+_receive_cover (w_albumart_t *w, GdkPixbuf *img, GtkAllocation available_size) {
+    if (img != NULL) {
+        covermanager_t *cm = covermanager_shared ();
+        GtkAllocation original_size = { 0 };
+        original_size.width = gdk_pixbuf_get_width (img);
+        original_size.height = gdk_pixbuf_get_height (img);
+        GtkAllocation desired_size = covermanager_desired_size_for_image_size (cm, original_size, available_size);
+        w->image = covermanager_create_scaled_image (cm, img, desired_size);
+    }
+    else if (w->image != NULL) {
+        gobj_unref (w->image);
+        w->image = NULL;
+    }
+    gtk_widget_queue_draw (w->drawing_area);
+}
 
 static gboolean
 _update (w_albumart_t *w) {
@@ -123,38 +142,26 @@ _update (w_albumart_t *w) {
 
     covermanager_t *cm = covermanager_shared ();
 
+    // The widget can be destroyed before the cover is loaded. The drawing area then stays alive until the block runs,
+    // but the pointer to the widget is removed from it, see _destroy.
+    GtkWidget *drawing_area = g_object_ref (w->drawing_area);
+
     GdkPixbuf *image = covermanager_cover_for_track (cm, it, w->source_id, ^(GdkPixbuf *img) {
-        if (currentIndex != w->request_index - 1) {
-            return;
+        w_albumart_t *owner = g_object_get_data (G_OBJECT (drawing_area), _owner_key);
+        if (owner != NULL && currentIndex == owner->request_index - 1) {
+            _receive_cover (owner, img, availableSize);
         }
-        if (img != NULL) {
-            GtkAllocation originalSize = { 0 };
-            originalSize.width = gdk_pixbuf_get_width (img);
-            originalSize.height = gdk_pixbuf_get_height (img);
-            GtkAllocation desired_size = covermanager_desired_size_for_image_size (cm, originalSize, availableSize);
-            GdkPixbuf *scaled_image = covermanager_create_scaled_image (cm, img, desired_size);
-            w->image = scaled_image;
-        }
-        else {
-            if (w->image != NULL) {
-                gobj_unref (w->image);
-                w->image = NULL;
-            }
-        }
-        gtk_widget_queue_draw (w->drawing_area);
+        g_object_unref (drawing_area);
     });
 
     deadbeef->pl_item_unref (it);
     it = NULL;
 
     if (image != NULL) {
-        GtkAllocation originalSize = { 0 };
-        originalSize.width = gdk_pixbuf_get_width (image);
-        originalSize.height = gdk_pixbuf_get_height (image);
-        GtkAllocation desired_size = covermanager_desired_size_for_image_size (cm, originalSize, availableSize);
+        // The block won't be called
+        g_object_unref (drawing_area);
 
-        GdkPixbuf *scaled_image = covermanager_create_scaled_image (cm, image, desired_size);
-        w->image = scaled_image;
+        _receive_cover (w, image, availableSize);
         gobj_unref (image);
     }
 
@@ -180,6 +187,12 @@ _size_did_change (GtkWidget *self, GdkEventConfigure *event, w_albumart_t *w) {
     return FALSE;
 }
 
+static gboolean
+_throttled_update_cb (void *user_data) {
+    _throttled_update (user_data);
+    return FALSE;
+}
+
 static int
 _message (ddb_gtkui_widget_t *base, uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     w_albumart_t *w = (w_albumart_t *)base;
@@ -189,11 +202,9 @@ _message (ddb_gtkui_widget_t *base, uint32_t id, uintptr_t ctx, uint32_t p1, uin
     switch (id) {
     case DB_EV_PLAYLISTCHANGED:
     case DB_EV_PLAYLISTSWITCHED:
-    case DB_EV_CURSOR_MOVED: {
-        gtkui_dispatch_on_main (^{
-            _throttled_update (w);
-        });
-    } break;
+    case DB_EV_CURSOR_MOVED:
+        g_idle_add (_throttled_update_cb, w);
+        break;
     }
     return 0;
 }
@@ -350,6 +361,20 @@ _destroy (ddb_gtkui_widget_t *base) {
     if (w->plugin != NULL) {
         covermanager_remove_listener (covermanager_shared (), _covermanager_did_reset, w);
     }
+    // The idle callbacks of the messages, and the throttled update: each call removes one of them
+    while (g_source_remove_by_user_data (w)) {
+    }
+    w->throttle_id = 0;
+
+    // Has the handlers which use the widget
+    gtk_widget_destroy (w->menu);
+    w->menu = NULL;
+
+    // The blocks which still wait for a cover can keep the drawing area, but they must not find the widget
+    g_signal_handlers_disconnect_matched (w->drawing_area, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, w);
+    g_object_set_data (G_OBJECT (w->drawing_area), _owner_key, NULL);
+    g_object_unref (w->drawing_area);
+    w->drawing_area = NULL;
 }
 
 ddb_gtkui_widget_t *
@@ -360,7 +385,8 @@ w_albumart_create (void) {
     w->base.widget = gtk_event_box_new ();
     w->base.message = _message;
     w->base.destroy = _destroy;
-    w->drawing_area = gtk_drawing_area_new ();
+    w->drawing_area = g_object_ref_sink (gtk_drawing_area_new ()); // released in _destroy
+    g_object_set_data (G_OBJECT (w->drawing_area), _owner_key, w);
     w->exapi._size = sizeof (ddb_gtkui_widget_extended_api_t);
     w->exapi.deserialize_from_keyvalues = _deserialize_from_keyvalues;
     w->exapi.serialize_to_keyvalues = _serialize_to_keyvalues;

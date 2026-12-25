@@ -76,6 +76,13 @@ typedef struct {
     GHashTable *art_requested;
 } w_medialib_viewer_t;
 
+// The data of the tree store which points to the w_medialib_viewer_t, while it exists
+static const char _owner_key[] = "medialibviewer";
+
+// The widget which has shown the context menu last. The track properties window can stay open after it's destroyed,
+// then this is NULL.
+static w_medialib_viewer_t *_context_menu_owner;
+
 enum {
     COL_ICON,
     COL_TITLE,
@@ -468,8 +475,18 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
         // Waits for a running notification, so the listener adds no idle callbacks after this
         plugin->remove_listener (mlv->source, mlv->listener_id);
     }
-    // The idle callbacks which the listener added, and the timeout of the selection: each call removes one of them
+    // The idle callbacks which the listener and the messages added, and the timeout of the selection:
+    // each call removes one of them
     while (g_source_remove_by_user_data (mlv)) {
+    }
+    if (mlv->store != NULL) {
+        // The blocks which still wait for a cover can keep the store, but they must not find the widget
+        g_object_set_data (G_OBJECT (mlv->store), _owner_key, NULL);
+        g_object_unref (mlv->store);
+        mlv->store = NULL;
+    }
+    if (_context_menu_owner == mlv) {
+        _context_menu_owner = NULL;
     }
     if (mlv->item_tree != NULL) {
         plugin->free_item_tree (mlv->source, mlv->item_tree);
@@ -487,22 +504,24 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
     }
 }
 
+static gboolean
+_update_art_mode (void *user_data) {
+    w_medialib_viewer_t *mlv = user_data;
+    int new_value = deadbeef->conf_get_int ("gtkui.show_medialib_covers", MEDIALIB_ART_FOLDERS);
+    if (new_value != mlv->art_mode) {
+        mlv->art_mode = new_value;
+        _setup_columns (mlv);
+        // Drop the loaded thumbnails, the visible cells request the ones for the new mode again
+        _covermanager_did_reset (mlv);
+    }
+    return FALSE;
+}
+
 static int
 w_medialib_viewer_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
-    w_medialib_viewer_t *mlv = (w_medialib_viewer_t *)w;
     switch (id) {
     case DB_EV_CONFIGCHANGED:
-        {
-            int new_value = deadbeef->conf_get_int ("gtkui.show_medialib_covers", MEDIALIB_ART_FOLDERS);
-            gtkui_dispatch_on_main (^{
-                if (new_value != mlv->art_mode) {
-                    mlv->art_mode = new_value;
-                    _setup_columns (mlv);
-                    // Drop the loaded thumbnails, the visible cells request the ones for the new mode again
-                    _covermanager_did_reset (mlv);
-                }
-            });
-        }
+        g_idle_add (_update_art_mode, w);
         break;
     }
     return 0;
@@ -785,15 +804,15 @@ _refresh_mediasource(w_medialib_viewer_t *mlv) {
 
 static void
 _trkproperties_did_change_tracks (void *user_data) {
-    w_medialib_viewer_t *mlv = user_data;
-    _refresh_mediasource(mlv);
+    if (_context_menu_owner != NULL) {
+        _refresh_mediasource (_context_menu_owner);
+    }
 }
 
 static void
 _trkproperties_did_delete_files (void *user_data, int cancelled) {
     if (!cancelled) {
-        w_medialib_viewer_t *mlv = user_data;
-        _refresh_mediasource(mlv);
+        _trkproperties_did_change_tracks (user_data);
     }
 }
 
@@ -835,7 +854,7 @@ _treeview_row_mousedown (GtkWidget *self, GdkEventButton *event, gpointer user_d
 
     // context menu
     if (event->button == 3) {
-        _trkproperties_delegate.user_data = mlv;
+        _context_menu_owner = mlv;
 
         ddb_playlist_t *plt = deadbeef->plt_alloc ("MediaLib Action Playlist");
 
@@ -916,9 +935,12 @@ _covermanager_did_reset (void *user_data) {
     gtk_widget_queue_draw (GTK_WIDGET (mlv->tree));
 }
 
+// The widget can be destroyed while a cover is being loaded or scaled. The blocks keep a reference to the tree store
+// instead of using the widget, and find the widget through it, on the main thread only.
 static void
 _receive_cover (w_medialib_viewer_t *mlv, GtkTreePath *path, GdkPixbuf *img) {
     int reload_index = mlv->reload_index;
+    GtkTreeStore *store = g_object_ref (mlv->store);
     g_object_ref (img);
     dispatch_async (mlv->background_queue, ^{
         // scale
@@ -930,13 +952,14 @@ _receive_cover (w_medialib_viewer_t *mlv, GtkTreePath *path, GdkPixbuf *img) {
         GdkPixbuf *scaled_img = covermanager_create_scaled_image (covermanager_shared (), img, a);
 
         gtkui_dispatch_on_main (^{
-            GtkTreeStore *store = mlv->store;
             GtkTreeIter iter;
-            GtkTreeModel *model = GTK_TREE_MODEL (mlv->store);
+            w_medialib_viewer_t *owner = g_object_get_data (G_OBJECT (store), _owner_key);
             // The tree was reloaded, or the covers were reset, while the cover was being scaled
-            if (reload_index == mlv->reload_index && gtk_tree_model_get_iter (model, &iter, path)) {
+            if (owner != NULL && reload_index == owner->reload_index
+                && gtk_tree_model_get_iter (GTK_TREE_MODEL (store), &iter, path)) {
                 gtk_tree_store_set (store, &iter, COL_ICON, scaled_img, -1);
             }
+            g_object_unref (store);
             g_object_unref (scaled_img);
             gtk_tree_path_free (path);
             g_object_unref (img);
@@ -1035,21 +1058,25 @@ _pixbuf_cell_did_become_visible (void *ctx, const char *pathstr) {
 
     // The path is owned by the completion block, and is freed by it, or by _receive_cover.
     int64_t reload_index = mlv->reload_index;
+    GtkTreeStore *store = g_object_ref (mlv->store);
     GdkPixbuf *cached_cover = covermanager_cover_for_track_no_default (
         covermanager_shared (),
         track,
         mlv->artwork_source_id,
         ^(GdkPixbuf *img) {
-            if (reload_index == mlv->reload_index && img != NULL) {
-                _receive_cover (mlv, path, img);
+            w_medialib_viewer_t *owner = g_object_get_data (G_OBJECT (store), _owner_key);
+            if (owner != NULL && reload_index == owner->reload_index && img != NULL) {
+                _receive_cover (owner, path, img);
             }
             else {
                 gtk_tree_path_free (path);
             }
+            g_object_unref (store);
         });
 
     if (cached_cover != NULL) {
         // The completion block won't be called, and the cover is returned retained
+        g_object_unref (store);
         _receive_cover (mlv, path, cached_cover);
         g_object_unref (cached_cover);
     }
@@ -1177,6 +1204,7 @@ w_medialib_viewer_create (void) {
         G_TYPE_STRING // COL_PATH
     );
     w->store = store;
+    g_object_set_data (G_OBJECT (store), _owner_key, w);
 
     gtk_tree_view_set_model (GTK_TREE_VIEW (w->tree), GTK_TREE_MODEL (store));
 

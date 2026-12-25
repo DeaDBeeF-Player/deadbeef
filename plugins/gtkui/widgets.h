@@ -38,6 +38,13 @@ w_init (void);
 void
 w_free (void);
 
+// To be held while walking the widget tree outside of the main thread. The main thread waits for it in w_destroy.
+void
+w_message_lock (void);
+
+void
+w_message_unlock (void);
+
 // Saves the layout to the config. If the layout has changed since the previous save,
 // registers an undo operation named "Change Layout".
 void

@@ -48,10 +48,18 @@ typedef struct {
 
 static gboolean
 playlist_tabstriprefresh_cb (gpointer p) {
-    w_tabbed_playlist_t *tp = p;
-    ddb_tabstrip_refresh (tp->tabstrip);
-    g_object_unref (tp->tabstrip);
+    ddb_tabstrip_refresh (DDB_TABSTRIP (p));
     return FALSE;
+}
+
+// The callback only uses the tab strip, which it keeps a reference to, because the widget can be destroyed before it runs
+static void
+_schedule_tabstrip_refresh (w_tabbed_playlist_t *w) {
+    g_idle_add_full (
+        G_PRIORITY_DEFAULT_IDLE,
+        playlist_tabstriprefresh_cb,
+        g_object_ref (w->tabstrip),
+        g_object_unref);
 }
 
 static int
@@ -61,28 +69,30 @@ w_tabbed_playlist_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, ui
         if (ctx) {
             char *str = (char *)ctx;
             if (gtkui_tabstrip_override_conf (str) || gtkui_tabstrip_colors_conf (str) || gtkui_tabstrip_font_conf (str) || gtkui_tabstrip_font_style_conf (str)) {
-                w_tabbed_playlist_t *p = (w_tabbed_playlist_t *)w;
-                g_object_ref (p->tabstrip);
-                g_idle_add (playlist_tabstriprefresh_cb, w);
+                _schedule_tabstrip_refresh ((w_tabbed_playlist_t *)w);
             }
         }
         break;
     case DB_EV_TRACKINFOCHANGED:
-    case DB_EV_PLAYLISTSWITCHED: {
-        w_tabbed_playlist_t *p = (w_tabbed_playlist_t *)w;
-        g_object_ref (p->tabstrip);
-        g_idle_add (playlist_tabstriprefresh_cb, w);
-    } break;
+    case DB_EV_PLAYLISTSWITCHED:
+        _schedule_tabstrip_refresh ((w_tabbed_playlist_t *)w);
+        break;
     case DB_EV_PLAYLISTCHANGED:
         if (p1 == DDB_PLAYLIST_CHANGE_TITLE || p1 == DDB_PLAYLIST_CHANGE_POSITION || p1 == DDB_PLAYLIST_CHANGE_DELETED || p1 == DDB_PLAYLIST_CHANGE_CREATED) {
-            w_tabbed_playlist_t *p = (w_tabbed_playlist_t *)w;
-            g_object_ref (p->tabstrip);
-            g_idle_add (playlist_tabstriprefresh_cb, w);
+            _schedule_tabstrip_refresh ((w_tabbed_playlist_t *)w);
         }
         break;
     }
     w_playlist_message (w, id, ctx, p1, p2);
     return 0;
+}
+
+static void
+w_tabbed_playlist_destroy (ddb_gtkui_widget_t *base) {
+    w_tabbed_playlist_t *w = (w_tabbed_playlist_t *)base;
+    w_playlist_destroy (base);
+    g_object_unref (w->tabstrip);
+    w->tabstrip = NULL;
 }
 
 ddb_gtkui_widget_t *
@@ -95,12 +105,13 @@ w_tabbed_playlist_create (void) {
     w->plt.base.save = w_playlist_save;
     w->plt.base.load = w_playlist_load;
     w->plt.base.init = w_playlist_init;
-    w->plt.base.destroy = w_playlist_destroy;
+    w->plt.base.destroy = w_tabbed_playlist_destroy;
     w->plt.base.initmenu = w_playlist_initmenu;
     gtk_widget_show (vbox);
 
     GtkWidget *tabstrip = ddb_tabstrip_new ();
-    w->tabstrip = DDB_TABSTRIP (tabstrip);
+    // Messages can arrive on another thread until w_tabbed_playlist_destroy, after GTK has released the tab strip
+    w->tabstrip = DDB_TABSTRIP (g_object_ref_sink (tabstrip));
     gtk_widget_show (tabstrip);
     DdbListview *listview = DDB_LISTVIEW (ddb_listview_new ());
     gtk_widget_set_size_request (vbox, 250, 100);

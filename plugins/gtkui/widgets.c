@@ -61,8 +61,29 @@ static const char associated_widget_data_id[] = "uiwidget";
 
 //// common functions
 
+// Locked while a message is sent to the widgets, which happens on the player's thread: see w_destroy.
+// It's never freed, because messages can still arrive after w_free.
+static uintptr_t _message_mutex;
+
+void
+w_message_lock (void) {
+    if (_message_mutex != 0) {
+        deadbeef->mutex_lock (_message_mutex);
+    }
+}
+
+void
+w_message_unlock (void) {
+    if (_message_mutex != 0) {
+        deadbeef->mutex_unlock (_message_mutex);
+    }
+}
+
 void
 w_init (void) {
+    if (_message_mutex == 0) {
+        _message_mutex = deadbeef->mutex_create ();
+    }
     rootwidget = w_create ("box");
 }
 
@@ -79,9 +100,10 @@ w_free (void) {
     _undo_snapshot = NULL;
 
     if (rootwidget != NULL) {
-        w_remove (NULL, rootwidget);
-        w_destroy (rootwidget);
+        ddb_gtkui_widget_t *w = rootwidget;
         rootwidget = NULL;
+        w_remove (NULL, w);
+        w_destroy (w);
     }
 }
 
@@ -998,6 +1020,11 @@ w_get_type_flags (const char *type) {
 
 void
 w_destroy (ddb_gtkui_widget_t *w) {
+    // The widget was already removed from the tree, so no new message can reach it. Wait for a message which is being
+    // sent now: after that, no more callbacks are scheduled for the widget, and its destroy function can cancel them all.
+    w_message_lock ();
+    w_message_unlock ();
+
     if (w->destroy) {
         w->destroy (w);
     }

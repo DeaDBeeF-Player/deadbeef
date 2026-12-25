@@ -69,6 +69,13 @@ w_volumebar_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t
 }
 
 static void
+w_volumebar_destroy (ddb_gtkui_widget_t *w) {
+    // Each call removes one of the idle callbacks
+    while (g_source_remove_by_user_data (w)) {
+    }
+}
+
+static void
 w_volumebar_dbscale_activate (GtkWidget *item, struct ddb_gtkui_widget_s *w) {
     DdbVolumeBar *bar = DDB_VOLUMEBAR (((w_volumebar_t *)w)->volumebar);
     if (gtk_check_menu_item_get_active (GTK_CHECK_MENU_ITEM (item))) {
@@ -201,6 +208,7 @@ w_volumebar_create (void) {
     memset (w, 0, sizeof (w_volumebar_t));
     w->base.widget = gtk_event_box_new ();
     w->base.message = w_volumebar_message;
+    w->base.destroy = w_volumebar_destroy;
     w->base.initmenu = w_volumebar_initmenu;
     w->exapi._size = sizeof (ddb_gtkui_widget_extended_api_t);
     w->exapi.deserialize_from_keyvalues = w_volumebar_deserialize_from_keyvalues;

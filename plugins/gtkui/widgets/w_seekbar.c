@@ -117,10 +117,10 @@ w_seekbar_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t p
 static void
 w_seekbar_destroy (ddb_gtkui_widget_t *wbase) {
     w_seekbar_t *w = (w_seekbar_t *)wbase;
-    if (w->timer) {
-        g_source_remove (w->timer);
-        w->timer = 0;
+    // The timer and the idle callbacks: each call removes one of them
+    while (g_source_remove_by_user_data (w)) {
     }
+    w->timer = 0;
 }
 
 ddb_gtkui_widget_t *
