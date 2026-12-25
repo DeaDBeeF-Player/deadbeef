@@ -177,6 +177,12 @@ platform_home_dir (char *out, size_t size) {
 }
 
 int
+platform_is_local_path (const char *path) {
+    int is_letter = (path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z');
+    return (is_letter && path[1] == ':') || (platform_is_separator (path[0]) && path[1] == path[0]);
+}
+
+int
 platform_is_separator (char c) {
     return c == '/' || c == '\\';
 }

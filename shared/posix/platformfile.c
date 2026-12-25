@@ -88,6 +88,11 @@ platform_home_dir (char *out, size_t size) {
 }
 
 int
+platform_is_local_path (const char *path) {
+    return path[0] == '/';
+}
+
+int
 platform_is_separator (char c) {
     return c == '/';
 }

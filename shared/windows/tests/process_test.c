@@ -128,6 +128,22 @@ test_paths (void) {
 }
 
 static void
+test_local_paths (void) {
+    CHECK (platform_is_local_path ("C:/a"));
+    CHECK (platform_is_local_path ("c:\\a"));
+    CHECK (platform_is_local_path ("//server/share"));
+    CHECK (platform_is_local_path ("\\\\server\\share"));
+    CHECK (!platform_is_local_path ("/a"));
+    CHECK (!platform_is_local_path ("file:///C:/a"));
+    CHECK (!platform_is_local_path ("http://host/a.mp3"));
+    CHECK (!platform_is_local_path ("cdda:///D:#track1.cda"));
+    CHECK (!platform_is_local_path ("zip://C:/a.zip:b.mp3"));
+    CHECK (!platform_is_local_path ("a/b.mp3"));
+    CHECK (!platform_is_local_path ("a"));
+    CHECK (!platform_is_local_path (""));
+}
+
+static void
 write_text (const char *path, const char *text) {
     int fd = platform_open (path, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, 0644);
     CHECK (fd != -1);
@@ -218,6 +234,7 @@ main (void) {
 
     test_escape ();
     test_paths ();
+    test_local_paths ();
     test_files ();
 
     const char *path = "C:/100% & \xc3\x9c\xd1\x97 \xe6\x97\xa5/a b.wav";

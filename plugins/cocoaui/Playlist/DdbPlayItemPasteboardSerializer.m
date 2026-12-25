@@ -8,6 +8,7 @@
 
 #import "DdbPlayItemPasteboardSerializer.h"
 #import "DdbShared.h"
+#include "platformfile.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -64,13 +65,7 @@ extern DB_functions_t *deadbeef;
     deadbeef->pl_lock ();
     for (NSInteger i = 0; i < count; i++) {
         const char *uri = deadbeef->pl_find_meta_raw (items[i], ":URI");
-#ifdef _WIN32
-        // a local file is a path with a drive letter (C:\ or C:/), or a UNC path
-        BOOL isLocalFile = uri != NULL && ((((uri[0] >= 'A' && uri[0] <= 'Z') || (uri[0] >= 'a' && uri[0] <= 'z')) && uri[1] == ':') || ((uri[0] == '\\' || uri[0] == '/') && uri[1] == uri[0]));
-#else
-        BOOL isLocalFile = uri != NULL && uri[0] == '/';
-#endif
-        if (isLocalFile) {
+        if (uri != NULL && platform_is_local_path (uri)) {
             NSString *path = @(uri);
             if (path != nil && ![paths containsObject:path]) {
                 [paths addObject:path];

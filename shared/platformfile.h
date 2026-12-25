@@ -60,6 +60,11 @@ platform_make_dirs (char *path);
 int
 platform_home_dir (char *out, size_t size);
 
+// Whether the location of a track is the full path of a file: not a relative path, not a URL ("file://" neither), and not
+// a file inside an archive ("zip://"). On Windows it starts with a drive ("C:/"), or with a server ("//server/share").
+int
+platform_is_local_path (const char *path);
+
 int
 platform_is_separator (char c);
 
