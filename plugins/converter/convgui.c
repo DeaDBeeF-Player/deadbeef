@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <dirent.h>
+#include <pthread.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
 #include "../converter/converter.h"
@@ -142,10 +143,12 @@ converter_finished_cb (gpointer ctx) {
     return FALSE;
 }
 
+// cond_wait of the plugin API can't be used: it locks the mutex itself, so the answer can't be checked before waiting
 struct overwrite_prompt_ctx {
-    const char *fname;
-    uintptr_t mutex;
-    uintptr_t cond;
+    const char *fname; // valid until the answer
+    pthread_mutex_t mutex;
+    pthread_cond_t cond;
+    int answered;
     int result;
 };
 
@@ -160,23 +163,43 @@ overwrite_prompt_cb (void *ctx) {
 
     int response = gtk_dialog_run (GTK_DIALOG (dlg));
     gtk_widget_destroy (dlg);
+    pthread_mutex_lock (&ctl->mutex);
     ctl->result = response == GTK_RESPONSE_YES ? 1 : 0;
-    deadbeef->cond_signal (ctl->cond);
+    ctl->answered = 1;
+    pthread_cond_signal (&ctl->cond);
+    pthread_mutex_unlock (&ctl->mutex);
+    return FALSE;
+}
+
+static gboolean
+overwrite_prompt_free_cb (void *ctx) {
+    struct overwrite_prompt_ctx *ctl = ctx;
+    pthread_cond_destroy (&ctl->cond);
+    pthread_mutex_destroy (&ctl->mutex);
+    free (ctl);
     return FALSE;
 }
 
 static int
 overwrite_prompt (const char *outpath) {
-    struct overwrite_prompt_ctx ctl;
-    ctl.mutex = deadbeef->mutex_create ();
-    ctl.cond = deadbeef->cond_create ();
-    ctl.fname = outpath;
-    ctl.result = 0;
-    gdk_threads_add_idle (overwrite_prompt_cb, &ctl);
-    deadbeef->cond_wait (ctl.cond, ctl.mutex);
-    deadbeef->cond_free (ctl.cond);
-    deadbeef->mutex_free (ctl.mutex);
-    return ctl.result;
+    struct overwrite_prompt_ctx *ctl = calloc (1, sizeof (struct overwrite_prompt_ctx));
+    if (!ctl) {
+        return 0;
+    }
+    pthread_mutex_init (&ctl->mutex, NULL);
+    pthread_cond_init (&ctl->cond, NULL);
+    ctl->fname = outpath;
+    gdk_threads_add_idle (overwrite_prompt_cb, ctl);
+
+    pthread_mutex_lock (&ctl->mutex);
+    while (!ctl->answered) {
+        pthread_cond_wait (&ctl->cond, &ctl->mutex);
+    }
+    int result = ctl->result;
+    pthread_mutex_unlock (&ctl->mutex);
+    // in the main thread, where overwrite_prompt_cb has returned by then
+    g_idle_add (overwrite_prompt_free_cb, ctl);
+    return result;
 }
 
 static void
@@ -273,6 +296,10 @@ converter_prepare (converter_ctx_t *conv)
     // the files can have been moved while the window was open
     free (conv->common_folder);
     conv->common_folder = tracks_get_common_folder (conv->convert_items, conv->convert_items_count);
+
+    // they are set already if there was no encoder at the previous attempt
+    free (conv->outfolder);
+    free (conv->outfile);
 
     conv->outfolder = get_output_folder (conv);
     const char *outfile = gtk_entry_get_text (GTK_ENTRY (lookup_widget (conv->converter, "output_file")));
@@ -635,6 +662,8 @@ converter_show_cb (void *data) {
                 deadbeef->plt_unref (conv->convert_playlist);
             }
             free (conv->common_folder);
+            free (conv->outfolder);
+            free (conv->outfile);
             free (conv);
         }
         current_ctx = NULL;
