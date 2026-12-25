@@ -126,3 +126,8 @@ void
 platform_path_as_subfolder (const char *path, char *out, size_t size) {
     snprintf (out, size, "%s", path);
 }
+
+int
+platform_is_file_name_allowed (const char *name) {
+    return *name && strcmp (name, ".") && strcmp (name, "..") && !strchr (name, '/');
+}

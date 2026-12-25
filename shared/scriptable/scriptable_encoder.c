@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
+#include "scriptable_dsp.h"
 #include "scriptable_encoder.h"
 
 static DB_functions_t *deadbeef;
@@ -44,6 +45,7 @@ static scriptableOverrides_t scriptableRootCallbacks = {
     .factoryItemTypes = scriptableEncoderItemTypes,
     .createItemOfType = scriptableEncoderCreatePreset,
     .willRemoveChildItem = scriptableEncoderRootRemoveSubItem,
+    .isSubItemNameAllowed = scriptableIsPresetNameAllowed,
 };
 
 static int
@@ -157,19 +159,6 @@ scriptableEncoderPresetSaveAtPath(scriptableItem_t *item, const char *path) {
         return -1;
     }
 
-    char *dir_path = strdup (path);
-    char *slash = strrchr (dir_path, '/');
-    if (slash) {
-        while (slash >= dir_path && *slash == '/') {
-            *slash-- = 0;
-        }
-
-        if (slash > dir_path) {
-            scriptableCreateFolder(dir_path);
-        }
-    }
-    free (dir_path);
-
     FILE *fp = fopen (temp_path, "w+b");
     if (!fp) {
         return -1;
@@ -236,6 +225,13 @@ scriptableEncoderPresetSave(scriptableItem_t *item) {
             && !rename (savedPath, path)) {
             scriptableItemSetSavedName(item, presetName);
         }
+    }
+
+    // In a new profile there's no folder for the presets.
+    // Not made from the path of the file: the title of a loaded preset can have a slash, which must not create more folders.
+    char folder[PATH_MAX];
+    if (snprintf (folder, sizeof (folder), "%s/presets/encoders", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG)) < sizeof (folder)) {
+        scriptableCreateFolder (folder);
     }
 
     int res = scriptableEncoderPresetSaveAtPath(item, path);

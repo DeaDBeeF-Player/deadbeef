@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include "../growableBuffer.h"
+#include "../platformfile.h"
 #include "../pluginsettings.h"
 #include "scriptable_dsp.h"
 
@@ -45,9 +46,6 @@ scriptableDspPresetItemTypes (scriptableItem_t *item);
 
 static int
 scriptableDspRootRemoveSubItem (scriptableItem_t *item, scriptableItem_t *subItem);
-
-static int
-isPresetNameAllowed (scriptableItem_t *preset, const char *name);
 
 static int
 scriptableDspPresetNodeReset (scriptableItem_t *item);
@@ -95,7 +93,7 @@ static scriptableOverrides_t scriptableDspPresetListCallbacks = {
     .factoryItemNames = scriptableDspPresetItemNames,
     .factoryItemTypes = scriptableDspPresetItemTypes,
     .willRemoveChildItem = scriptableDspRootRemoveSubItem,
-    .isSubItemNameAllowed = isPresetNameAllowed,
+    .isSubItemNameAllowed = scriptableIsPresetNameAllowed,
 };
 
 
@@ -534,8 +532,8 @@ scriptableDspRootRemoveSubItem (scriptableItem_t *item, scriptableItem_t *subIte
     return scriptableDspPresetDelete(subItem);
 }
 
-static int
-isPresetNameAllowed (scriptableItem_t *preset, const char *name) {
+int
+scriptableIsPresetNameAllowed (scriptableItem_t *presetList, const char *name) {
     // all space or empty?
     const uint8_t *p = (const uint8_t *)name;
     for (; *p; p++) {
@@ -552,7 +550,7 @@ isPresetNameAllowed (scriptableItem_t *preset, const char *name) {
         return 0;
     }
 
-    return 1;
+    return platform_is_file_name_allowed (name);
 }
 
 scriptableItem_t *

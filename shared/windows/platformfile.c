@@ -250,6 +250,16 @@ platform_path_as_subfolder (const char *path, char *out, size_t size) {
 }
 
 int
+platform_is_file_name_allowed (const char *name) {
+    for (const unsigned char *p = (const unsigned char *)name; *p; p++) {
+        if (*p < 0x20 || strchr ("<>:\"/\\|?*", *p)) {
+            return 0;
+        }
+    }
+    return *name && strcmp (name, ".") && strcmp (name, "..");
+}
+
+int
 platform_path_exists (const char *path) {
     wchar_t *w = _path_to_wide (path);
     int res = w && GetFileAttributesW (w) != INVALID_FILE_ATTRIBUTES;

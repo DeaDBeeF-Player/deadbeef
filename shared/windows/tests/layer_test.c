@@ -21,8 +21,9 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-// Test of the functions of mingw32_layer.h which replace those of the C runtime. Built with mingw, with the layer
-// included first as in the player, and run under Wine or Windows by run-wine.sh. Exit code: 0 pass, 1 failed check.
+// Test of the functions of mingw32_layer.h which replace those of the C runtime, and of platformfile.c. Built with mingw,
+// with the layer included first as in the player, and run under Wine or Windows by run-wine.sh. Exit code: 0 pass, 1 failed
+// check.
 
 #include <dirent.h>
 #include <errno.h>
@@ -40,6 +41,7 @@
 #include "../mkdir.c"
 #include "../mkstemp.c"
 #include "../opendir.c"
+#include "../platformfile.c"
 #include "../rmdir.c"
 #include "../stat.c"
 #include "../unlink.c"
@@ -227,8 +229,24 @@ test_short_path (const char *folder) {
     CHECK (path_short (missing, missing, sizeof (missing)) > 0 && !strcmp (missing, expected));
 }
 
+static void
+test_file_names (void) {
+    static const char *const allowed[] = { "name", ".name", "a.b", "...", " ", "Jos\xc3\xa9", "\xe6\x97\xa5" };
+    for (int i = 0; i < sizeof (allowed) / sizeof (allowed[0]); i++) {
+        CHECK (platform_is_file_name_allowed (allowed[i]));
+    }
+    static const char *const refused[] = {
+        "", ".", "..", "a/b", "a\\b", "C:", "a*", "a?", "a\"", "<a", "a>", "a|b", "a\tb", "a\nb", "/", "../a"
+    };
+    for (int i = 0; i < sizeof (refused) / sizeof (refused[0]); i++) {
+        CHECK (!platform_is_file_name_allowed (refused[i]));
+    }
+}
+
 int
 main (void) {
+    test_file_names ();
+
     wchar_t wtemp[MAX_PATH];
     char base[MAX_PATH * 3];
     GetTempPathW (MAX_PATH, wtemp);

@@ -74,4 +74,8 @@ gtkScriptableListEditViewControllerGetScriptable(gtkScriptableListEditViewContro
 void
 gtkScriptableListEditViewControllerUpdateItemValues(gtkScriptableListEditViewController_t *self);
 
+/// The message for a name which scriptableItemIsSubItemNameAllowed refuses
+void
+gtkScriptableDisplayInvalidNameAlert (GtkWindow *modalForWindow);
+
 #endif /* gtkScriptableListEditViewController_h */

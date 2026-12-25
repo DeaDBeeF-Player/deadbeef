@@ -31,6 +31,10 @@ scriptableDspPresetUpdateFromDspChain (scriptableItem_t *preset, ddb_dsp_context
 ddb_dsp_context_t *
 scriptableDspConfigToDspChain (scriptableItem_t *item);
 
+/// The @c isSubItemNameAllowed of the lists of presets, DSP and encoder presets: the name is also the one of the file.
+int
+scriptableIsPresetNameAllowed (scriptableItem_t *presetList, const char *name);
+
 #ifdef __cplusplus
 }
 #endif

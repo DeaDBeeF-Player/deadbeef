@@ -378,6 +378,35 @@ TEST_F(ScriptablePresetFilesTests, duplicate_encoder_preset_keeps_file_of_origin
     EXPECT_EQ (files (_encoderFolder), strings ());
 }
 
+// The lists of the presets ask this before they take a new name
+TEST_F(ScriptablePresetFilesTests, names_which_files_cant_have_are_not_allowed) {
+    for (scriptableItem_t *list : { dspRoot, encoderRoot }) {
+        for (const char *name : { "", "  ", ".", "..", ".name", "/", "a/b", "../a", "/a", "a/" }) {
+            EXPECT_FALSE (scriptableItemIsSubItemNameAllowed (list, name)) << "\"" << name << "\"";
+        }
+        for (const char *name : { "a", "a.b", "a b", "New Preset", "\xe6\x97\xa5", "a..", "Test (Copy)" }) {
+            EXPECT_TRUE (scriptableItemIsSubItemNameAllowed (list, name)) << "\"" << name << "\"";
+        }
+    }
+}
+
+// The title in the file of an encoder preset can be any text
+TEST_F(ScriptablePresetFilesTests, encoder_preset_with_slash_in_title_is_loaded_and_creates_no_folder) {
+    write (_encoderFolder + "/Flac.txt", "title FLAC 24/96\next foo\nencoder cp %i %o\n");
+    scriptableItem_t *fresh = scriptableItemAlloc ();
+    scriptableEncoderLoadPresets (fresh);
+    scriptableItem_t *preset = scriptableItemSubItemForName (scriptableEncoderRoot (fresh), "FLAC 24/96");
+    ASSERT_NE (preset, nullptr);
+    scriptableItemSetPropertyValueForKey (preset, "bar", "ext");
+    EXPECT_EQ (files (_encoderFolder), strings ({ "Enc.txt", "Flac.txt" }));
+    // it can get another name, and can be removed
+    rename (scriptableEncoderRoot (fresh), "FLAC 24/96", "FLAC 24-96");
+    EXPECT_EQ (files (_encoderFolder), strings ({ "Enc.txt", "FLAC 24-96.txt", "Flac.txt" }));
+    remove (scriptableEncoderRoot (fresh), "FLAC 24-96");
+    EXPECT_EQ (files (_encoderFolder), strings ({ "Enc.txt", "Flac.txt" }));
+    scriptableItemFree (fresh);
+}
+
 // A new profile has no folder for the presets
 class ScriptablePresetNewProfileTests: public ScriptablePresetFilesTests {
 protected:

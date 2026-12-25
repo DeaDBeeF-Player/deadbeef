@@ -82,12 +82,17 @@ _save_as_preset(GtkButton *button,
     gtk_label_set_text (GTK_LABEL (e), _ ("Name:"));
     e = lookup_widget (dlg, "title");
     gtk_entry_set_text (GTK_ENTRY (e), _("New Preset"));
+    scriptableItem_t *presetList = scriptableDspRoot(deadbeef->get_shared_scriptable_root());
     int res = gtk_dialog_run (GTK_DIALOG (dlg));
+    while (res == GTK_RESPONSE_OK
+           && !scriptableItemIsSubItemNameAllowed (presetList, gtk_entry_get_text (GTK_ENTRY (e)))) {
+        gtkScriptableDisplayInvalidNameAlert (GTK_WINDOW (dlg));
+        res = gtk_dialog_run (GTK_DIALOG (dlg));
+    }
     if (res == GTK_RESPONSE_OK) {
         const char *name = gtk_entry_get_text (GTK_ENTRY (e));
         _is_saving_new_preset = TRUE;
         scriptableItem_t *preset = scriptableItemClone (_current_dsp_chain);
-        scriptableItem_t *presetList = scriptableDspRoot(deadbeef->get_shared_scriptable_root());
         scriptableItemSetUniqueNameUsingPrefixAndRoot(preset, name, presetList);
         scriptableItemAddSubItem(presetList, preset);
         gtkScriptableSelectViewControllerSetScriptable(_selectView, presetList);

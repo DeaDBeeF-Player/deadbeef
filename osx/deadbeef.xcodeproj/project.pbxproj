@@ -2844,6 +2844,8 @@
 		2DFF281530980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281630980001004C03E7 /* platformprocess.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280330980001004C03E7 /* platformprocess.c */; };
 		2DFF281730980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
+		2DFF281830980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
+		2DFF281930980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */; };
@@ -18807,6 +18809,7 @@
 				2DC656A02744289C00583E14 /* gtkui_deletefromdisk.c in Sources */,
 				2DAC71E03100000100A0B0C5 /* actiontitle.c in Sources */,
 				2D92D31E29B92F8D00218F1D /* deletefromdisk.c in Sources */,
+				2DFF281830980001004C03E7 /* platformfile.c in Sources */,
 				2DFF259330953000004C03E7 /* plpaste.c in Sources */,
 				2DFF261630960002004C03E7 /* relocate.c in Sources */,
 				2DFF261130960002004C03E7 /* relocatedlg.c in Sources */,
@@ -18953,6 +18956,7 @@
 				2DA62BA626F3C8A800ED449A /* gtkui_deletefromdisk.c in Sources */,
 				2DAC71E03100000100A0B0C6 /* actiontitle.c in Sources */,
 				2D92D32029B92F8D00218F1D /* deletefromdisk.c in Sources */,
+				2DFF281930980001004C03E7 /* platformfile.c in Sources */,
 				2DFF259430953000004C03E7 /* plpaste.c in Sources */,
 				2DFF261730960002004C03E7 /* relocate.c in Sources */,
 				2DFF261230960002004C03E7 /* relocatedlg.c in Sources */,

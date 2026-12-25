@@ -84,4 +84,9 @@ platform_last_separator (const char *path);
 void
 platform_path_as_subfolder (const char *path, char *out, size_t size);
 
+// Whether a file can have this name: it isn't empty, "." or "..", and has no separator and no other character which file
+// names can't have on this platform.
+int
+platform_is_file_name_allowed (const char *name);
+
 #endif /* platformfile_h */

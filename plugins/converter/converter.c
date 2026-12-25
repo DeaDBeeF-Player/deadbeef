@@ -182,8 +182,8 @@ encoder_preset_load (const char *fname) {
 // @return -1 on path/write error, -2 if file already exists
 int
 encoder_preset_save (ddb_encoder_preset_t *p, int overwrite) {
-    if (!p->title || !p->title[0]) {
-        trace ("encoder_preset_save: empty title\n");
+    if (!p->title || !platform_is_file_name_allowed (p->title)) {
+        trace ("encoder_preset_save: the title is empty, or can't be the name of a file\n");
         return -1;
     }
     const char *confdir = deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG);
@@ -389,8 +389,8 @@ dsp_preset_load (const char *fname) {
 
 int
 dsp_preset_save (ddb_dsp_preset_t *p, int overwrite) {
-    if (!p->title || !p->title[0]) {
-        trace ("dsp_preset_save: empty title\n");
+    if (!p->title || !platform_is_file_name_allowed (p->title)) {
+        trace ("dsp_preset_save: the title is empty, or can't be the name of a file\n");
         return -1;
     }
     const char *confdir = deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG);
