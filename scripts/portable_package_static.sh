@@ -50,6 +50,7 @@ fi
 tar jcvf ../../portable_out/build/$OUTNAME\
     $SRCDIR/deadbeef\
     $SRCDIR/deadbeef.png\
+    $SRCDIR/icons\
     $DOCDIR\
     $LIBDIR\
     $PLUGDIR/aac.so\

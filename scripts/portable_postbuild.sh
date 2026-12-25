@@ -114,8 +114,10 @@ for i in ChangeLog help.txt COPYING.GPLv2 COPYING.LGPLv2.1 about.txt translators
     cp $INDIR/share/doc/deadbeef/$i $DOCDIR/
 done
 
-# icon
+# icon: the player knows a portable folder by deadbeef.png, and gtkui shows it; CocoaUI finds all sizes in icons/hicolor
 cp $INDIR/share/icons/hicolor/32x32/apps/deadbeef.png $OUTDIR/
+mkdir -p $OUTDIR/icons
+cp -r $INDIR/share/icons/hicolor $OUTDIR/icons/
 
 # converter presets
 cp -r $INPLUGDIR/convpresets $PLUGDIR/
