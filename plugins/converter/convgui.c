@@ -908,6 +908,9 @@ init_encoder_preset_from_dlg (GtkWidget *dlg, ddb_encoder_preset_t *p) {
     case 1:
         p->method = DDB_ENCODER_METHOD_FILE;
         break;
+    case 2:
+        p->method = DDB_ENCODER_METHOD_FILENAME;
+        break;
     }
 
     p->id3v2_version = gtk_combo_box_get_active (GTK_COMBO_BOX (lookup_widget (dlg, "id3v2_version")));
