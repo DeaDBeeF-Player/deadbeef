@@ -25,6 +25,7 @@
 #define deadbeef_DdbShared_h
 
 #import <Foundation/Foundation.h>
+#import "DdbPlatform.h"
 
 // The key which the Mac calls Command, on the platform the program runs on. ApeKitten (Linux, Windows) reports the
 // physical modifiers, Control is Ctrl and Command is the Super/Windows key, and does not map them, so the program
@@ -51,22 +52,6 @@
 // set Function and NumericPad themselves.
 #define DdbModifierFlagsMask \
     (NSEventModifierFlagShift | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagCommand)
-
-// The origins which the windows are created with place them only on the Mac. Elsewhere a window without a saved frame
-// first opens in the middle of the main window (the main window: of the screen).
-#ifdef __APPLE__
-#define DdbOpenWindowCentered(window) ((void)0)
-#else
-#define DdbOpenWindowCentered(window) ((window).crCentersWhenFirstShown = YES)
-#endif
-
-// The program which shows the files and folders, for the texts of the UI (needs Localization.h):
-// [NSString stringWithFormat:_(@"Show in %@"), _(DdbFileManagerName)]
-#ifdef __APPLE__
-#define DdbFileManagerName N_(@"Finder")
-#else
-#define DdbFileManagerName N_(@"File Manager")
-#endif
 
 extern NSString * const ddbPlaylistItemsUTIType;
 extern NSString * const ddbPlaylistDataUTIType;

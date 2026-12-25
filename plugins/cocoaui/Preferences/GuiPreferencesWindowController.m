@@ -311,12 +311,7 @@ extern DB_functions_t *deadbeef;
     deleteHeader.translatesAutoresizingMaskIntoConstraints = NO;
     deleteHeader.font = [NSFont boldSystemFontOfSize:NSFont.systemFontSize];
 
-#ifdef __APPLE__
-    NSString *useBinTitle = _(@"Use Trash");
-#else
-    NSString *useBinTitle = _(@"Use Recycle Bin");
-#endif
-    NSButton *useBin = [NSButton checkboxWithTitle:useBinTitle target:self action:@selector(deleteFromDiskUseBinAction:)];
+    NSButton *useBin = [NSButton checkboxWithTitle:_(DdbUseTrashTitle) target:self action:@selector(deleteFromDiskUseBinAction:)];
     useBin.translatesAutoresizingMaskIntoConstraints = NO;
     self.deleteFromDiskUseBinButton = useBin;
 

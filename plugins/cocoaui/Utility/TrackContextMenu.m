@@ -533,11 +533,7 @@ _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
             consequence = single ? _(@"The file will be deleted permanently.") : _(@"The files will be deleted permanently.");
         }
         else {
-#ifdef __APPLE__
-            consequence = single ? _(@"The file will be moved to the Trash.") : _(@"The files will be moved to the Trash.");
-#else
-            consequence = single ? _(@"The file will be moved to the Recycle Bin.") : _(@"The files will be moved to the Recycle Bin.");
-#endif
+            consequence = single ? _(DdbFileMovedToTrashText) : _(DdbFilesMovedToTrashText);
         }
 
         NSAlert *alert = [NSAlert new];

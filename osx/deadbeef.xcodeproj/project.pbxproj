@@ -659,6 +659,7 @@
 		2D05A8D91B4BE63D004C913D /* sndfile.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2D05A8291B4BE59D004C913D /* sndfile.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D05A8DC1B4BE652004C913D /* libsndfilelib.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D05A8311B4BE5BC004C913D /* libsndfilelib.a */; };
 		2D061F7A19E9685000CE6C29 /* DdbShared.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D061F7919E9685000CE6C29 /* DdbShared.m */; };
+		2D7A3C1230F1A00100D1B0A5 /* DdbPlatform.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */; };
 		2D06573B309602FF00B72EF6 /* w_placeholder.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D06573A309602FF00B72EF6 /* w_placeholder.h */; };
 		2D06573C309602FF00B72EF6 /* w_placeholder.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D06573A309602FF00B72EF6 /* w_placeholder.h */; };
 		2D06573E3096031400B72EF6 /* w_placeholder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D06573D3096031400B72EF6 /* w_placeholder.c */; };
@@ -5486,6 +5487,8 @@
 		2D05A8291B4BE59D004C913D /* sndfile.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = sndfile.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D05A8311B4BE5BC004C913D /* libsndfilelib.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libsndfilelib.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D05A8D51B4BE616004C913D /* sndfile.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = sndfile.c; sourceTree = "<group>"; };
+		2D7A3C1030F1A00100D1B0A5 /* DdbPlatform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DdbPlatform.h; sourceTree = "<group>"; };
+		2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DdbPlatform.m; sourceTree = "<group>"; };
 		2D061F7919E9685000CE6C29 /* DdbShared.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DdbShared.m; sourceTree = "<group>"; };
 		2D061F7B19E9685E00CE6C29 /* DdbShared.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DdbShared.h; sourceTree = "<group>"; };
 		2D06573A309602FF00B72EF6 /* w_placeholder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = w_placeholder.h; sourceTree = "<group>"; };
@@ -9766,6 +9769,22 @@
 			path = plugins/vfs_zip;
 			sourceTree = "<group>";
 		};
+		2D7A3C1330F1A00100D1B0A5 /* Platform */ = {
+			isa = PBXGroup;
+			children = (
+				2D7A3C1430F1A00100D1B0A5 /* apple */,
+			);
+			path = Platform;
+			sourceTree = "<group>";
+		};
+		2D7A3C1430F1A00100D1B0A5 /* apple */ = {
+			isa = PBXGroup;
+			children = (
+				2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */,
+			);
+			path = apple;
+			sourceTree = "<group>";
+		};
 		2D46220D226DBA2A003997E9 /* Utility */ = {
 			isa = PBXGroup;
 			children = (
@@ -9775,6 +9794,7 @@
 				2D29AE002B7288C9001648B0 /* BorderedTableRowView.m */,
 				2D986140226C815F00BAACB1 /* BrowseButton.h */,
 				2D986141226C816000BAACB1 /* BrowseButton.m */,
+				2D7A3C1030F1A00100D1B0A5 /* DdbPlatform.h */,
 				2D061F7B19E9685E00CE6C29 /* DdbShared.h */,
 				2D061F7919E9685000CE6C29 /* DdbShared.m */,
 				2D6D81ED1CCF9E0B00028788 /* DdbTableViewRightClickActivate.h */,
@@ -13559,6 +13579,7 @@
 				4D2362B218395D0300C9E818 /* Images */,
 				2D76285224CB29F20029C98C /* MediaLibrary */,
 				2DA3720B2370B7C3005E64A3 /* NowPlayable */,
+				2D7A3C1330F1A00100D1B0A5 /* Platform */,
 				2DDBA26623E5FBA000051320 /* Playlist */,
 				2D9FA3862404515500276E00 /* Preferences */,
 				A1B2C3D4E5F60718293A4B04 /* QuickLook */,
@@ -19126,6 +19147,7 @@
 				2DC657CE2749544000583E14 /* PlaylistWithTabsWidget.m in Sources */,
 				2DF55C442270FF7E002C44DC /* ScriptablePropertySheetDataSource.m in Sources */,
 				2DE0072E1B30B5FE0016DA68 /* ConverterWindowController.m in Sources */,
+				2D7A3C1230F1A00100D1B0A5 /* DdbPlatform.m in Sources */,
 				2D061F7A19E9685000CE6C29 /* DdbShared.m in Sources */,
 				2D29AE022B7288C9001648B0 /* BorderedTableRowView.m in Sources */,
 				2DDBA24E23E5E66D00051320 /* PlaylistContentView.m in Sources */,

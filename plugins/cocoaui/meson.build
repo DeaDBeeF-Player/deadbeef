@@ -31,7 +31,9 @@ foreach base : ['.', '../../shared']
 endforeach
 cocoaui_inc = include_directories(cocoaui_inc_dirs, '../../src', '../artwork', '../medialib', '../rg_scanner')
 
+# (Platform/ has a folder for each platform; Xcode builds apple/)
 cocoaui_sources = files(run_command(glob_cmd, meson.current_source_dir(), '**/*.c', '**/*.m',
+    '--exclude=Platform/apple/', is_windows ? '--exclude=Platform/linux/' : '--exclude=Platform/windows/',
     check: true).stdout().split())
 cocoaui_sources += files('../../src/utf8.c')
 
