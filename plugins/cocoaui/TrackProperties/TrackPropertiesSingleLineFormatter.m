@@ -46,7 +46,14 @@
 }
 
 - (NSString *)editingStringForObjectValue:(id)anObject {
-    return anObject;
+    return self.startsEditingEmpty ? @"" : anObject;
+}
+
+// a cell which is copied may copy its formatter too
+- (id)copyWithZone:(NSZone *)zone {
+    TrackPropertiesSingleLineFormatter *copy = [[self.class allocWithZone:zone] init];
+    copy.startsEditingEmpty = self.startsEditingEmpty;
+    return copy;
 }
 
 - (BOOL)getObjectValue:(out id *)anObject

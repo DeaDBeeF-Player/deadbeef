@@ -24,4 +24,8 @@
 #import <Foundation/Foundation.h>
 
 @interface TrackPropertiesSingleLineFormatter : NSFormatter
+
+/// Editing starts with an empty text instead of the shown one. For the values which are only a description of several values.
+@property (nonatomic) BOOL startsEditingEmpty;
+
 @end

@@ -1,0 +1,180 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+#import <XCTest/XCTest.h>
+#import "TrackPropertiesListViewController.h"
+
+@interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource>
+
+@property (nonatomic) NSTableView *tableView;
+
+- (IBAction)editInPlaceAction:(id)sender;
+- (IBAction)delete:(id)sender;
+
+@end
+
+/// Edits the cells of the table in place, the way the window does it, with values which are not of real tracks
+@interface TrackPropertiesListTests : XCTestCase
+
+@property (nonatomic) NSWindow *window;
+@property (nonatomic) TrackPropertiesListViewController *list;
+
+@end
+
+@implementation TrackPropertiesListTests
+
+- (void)setUp {
+    self.list = [TrackPropertiesListViewController new];
+    self.window = [[NSWindow alloc] initWithContentRect:NSMakeRect (0, 0, 500, 200) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+    self.window.releasedWhenClosed = NO;
+    self.list.view.frame = self.window.contentView.bounds;
+    [self.window.contentView addSubview:self.list.view];
+    [self.list loadFromPlaylist:NULL context:DDB_ACTION_CTX_SELECTION flags:TrackPropertiesListFlagMetadata | TrackPropertiesListFlagEditable];
+
+    [self addItemWithKey:@"artist" values:@[@"First", @"Second", @"First"]];
+    [self addItemWithKey:@"album" values:@[@"Same", @"Same", @"Same"]];
+    [self.list.tableView reloadData];
+}
+
+- (void)tearDown {
+    [self.window close];
+}
+
+- (void)addItemWithKey:(NSString *)key values:(NSArray<NSString *> *)values {
+    TrackPropertiesListItem *item = [TrackPropertiesListItem new];
+    item.title = key;
+    item.key = key;
+    item.values = [values mutableCopy];
+    [self.list.store addObject:item];
+}
+
+- (NSText *)editRow:(NSInteger)row {
+    [self.list.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    [self.list editInPlaceAction:nil];
+    NSText *editor = self.list.tableView.currentEditor;
+    XCTAssertNotNil (editor);
+    return editor;
+}
+
+- (void)typeText:(NSString *)text {
+    NSTextView *editor = (NSTextView *)self.list.tableView.currentEditor;
+    [editor insertText:text replacementRange:NSMakeRange (0, editor.string.length)];
+}
+
+- (void)endEditingWithCommand:(SEL)command {
+    [(NSTextView *)self.list.tableView.currentEditor doCommandBySelector:command];
+}
+
+- (NSString *)shownTextOfRow:(NSInteger)row {
+    NSTableView *table = self.list.tableView;
+    return [table preparedCellAtColumn:1 row:row].stringValue;
+}
+
+- (void)assertDifferingValuesAreKept {
+    NSArray *expected = @[@"First", @"Second", @"First"];
+    XCTAssertEqualObjects (self.list.store[0].values, expected);
+    XCTAssertFalse (self.list.isModified);
+    XCTAssertTrue ([[self shownTextOfRow:0] hasSuffix:@"First; Second"]);
+    XCTAssertGreaterThan ([self shownTextOfRow:0].length, @"First; Second".length);
+}
+
+- (void)test_editDifferingValues_startsEmpty {
+    XCTAssertEqualObjects ([self editRow:0].string, @"");
+}
+
+- (void)test_editDifferingValues_endedWithReturn_keepsValues {
+    [self editRow:0];
+    [self endEditingWithCommand:@selector (insertNewline:)];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_editDifferingValues_endedWithTab_keepsValues {
+    [self editRow:0];
+    [self endEditingWithCommand:@selector (insertTab:)];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_editDifferingValues_endedByLosingFocus_keepsValues {
+    [self editRow:0];
+    [self.window makeFirstResponder:self.list.tableView];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_editDifferingValues_cancelled_keepsValues {
+    [self editRow:0];
+    [self typeText:@"Typed"];
+    [self endEditingWithCommand:@selector (cancelOperation:)];
+    XCTAssertEqual (self.list.tableView.editedRow, -1);
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_editDifferingValues_typedAndDeleted_keepsValues {
+    [self editRow:0];
+    [self typeText:@"Typed"];
+    [self typeText:@""];
+    [self endEditingWithCommand:@selector (insertNewline:)];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_editDifferingValues_typedText_isSetForAllTracks {
+    [self editRow:0];
+    [self typeText:@"Typed"];
+    [self endEditingWithCommand:@selector (insertNewline:)];
+    NSArray *expected = @[@"Typed", @"Typed", @"Typed"];
+    XCTAssertEqualObjects (self.list.store[0].values, expected);
+    XCTAssertTrue (self.list.isModified);
+    XCTAssertEqualObjects ([self shownTextOfRow:0], @"Typed");
+}
+
+- (void)test_setShownTextOfDifferingValues_keepsValues {
+    NSTableView *table = self.list.tableView;
+    [self.list tableView:table setObjectValue:[self shownTextOfRow:0] forTableColumn:table.tableColumns[1] row:0];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_editSameValue_startsWithValue_unchangedIsNotModified {
+    XCTAssertEqualObjects ([self editRow:1].string, @"Same");
+    [self endEditingWithCommand:@selector (insertNewline:)];
+    NSArray *expected = @[@"Same", @"Same", @"Same"];
+    XCTAssertEqualObjects (self.list.store[1].values, expected);
+    XCTAssertFalse (self.list.isModified);
+}
+
+- (void)test_editSameValue_cleared_isEmptyForAllTracks {
+    [self editRow:1];
+    [self typeText:@""];
+    [self endEditingWithCommand:@selector (insertNewline:)];
+    NSArray *expected = @[@"", @"", @""];
+    XCTAssertEqualObjects (self.list.store[1].values, expected);
+    XCTAssertTrue (self.list.isModified);
+}
+
+- (void)test_removeDifferingValues_isEmptyForAllTracks {
+    [self.list.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+    [self.list delete:nil];
+    NSArray *expected = @[@"", @"", @""];
+    XCTAssertEqualObjects (self.list.store[0].values, expected);
+    XCTAssertTrue (self.list.isModified);
+}
+
+@end

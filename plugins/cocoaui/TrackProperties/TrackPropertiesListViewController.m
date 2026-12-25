@@ -613,26 +613,26 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (void)tableView:(NSTableView *)aTableView setObjectValue:(id)anObject forTableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)rowIndex {
-    NSArray<TrackPropertiesListItem *> *store = self.store;
-    if (store == nil) {
+    if (self.store == nil) {
         return;
     }
 
-    TrackPropertiesListItem *item = store[rowIndex];
-
-    NSMutableArray<NSString *> *values = item.values;
-    for (NSUInteger i = 0; i < values.count; i++) {
-        if ([values[i] isNotEqualTo:anObject]) {
-            values[i] = anObject;
-            self.isModified = YES;
-        }
+    // The edit of differing values starts with an empty text, so an empty result means that nothing was typed.
+    // The shown text is not a value, and is never stored.
+    BOOL isMult;
+    NSString *shownValue = [self fieldValueForIndex:rowIndex store:self.store isMult:&isMult];
+    NSString *newValue = anObject ?: @"";
+    if ([newValue isEqualToString:shownValue] || (isMult && newValue.length == 0)) {
+        return;
     }
+
+    [self setSameValuesForIndex:rowIndex value:newValue];
+    self.isModified = YES;
 }
 
 #pragma mark - NSTableViewDelegate
 
-// when editing the "multiple values" cells, turn them into ""
-// this, unfortunately, is not undoable, so as soon as the user starts editing -- no way back
+// The edit of a "multiple values" cell starts with an empty text, see tableView:setObjectValue:forTableColumn:row:
 - (void)tableView:(NSTableView *)aTableView willDisplayCell:(id)aCell forTableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)rowIndex {
     NSMutableArray *store = self.store;
     if (store == nil) {
@@ -640,7 +640,11 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     }
 
     if([aTableColumn.identifier isEqualToString:@"value"]){
-        ((NSTextFieldCell *)aCell).formatter = [TrackPropertiesSingleLineFormatter new];
+        BOOL isMult;
+        [self fieldValueForIndex:rowIndex store:store isMult:&isMult];
+        TrackPropertiesSingleLineFormatter *formatter = [TrackPropertiesSingleLineFormatter new];
+        formatter.startsEditingEmpty = isMult;
+        ((NSTextFieldCell *)aCell).formatter = formatter;
     }
 }
 
