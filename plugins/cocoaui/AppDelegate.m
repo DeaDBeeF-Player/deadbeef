@@ -889,16 +889,14 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     return NSTerminateLater;
 }
 
-#ifdef _WIN32
 // Windows doesn't let an application ask anything at a logoff, as applicationShouldTerminate: does on macOS. It shows this
-// text instead, with the choice to log off anyway.
+// text instead, with the choice to log off anyway. (Only ApeKitten on Windows calls this)
 - (NSString *)applicationReasonToRefuseSessionEnd:(NSApplication *)sender {
     if (deadbeef->have_background_jobs ()) {
         return _(@"DeaDBeeF is currently running background tasks, which would be cancelled or interrupted.");
     }
     return nil;
 }
-#endif
 
 #ifdef __APPLE__
 extern void
