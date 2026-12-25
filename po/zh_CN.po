@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:15+0100\n"
+"POT-Creation-Date: 2026-12-25 21:10+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: pingplug <pingplug@foxmail.com>, 2016-2018,2021,2025\n"
 "Language-Team: Chinese (China) (http://app.transifex.com/deadbeef-player/"
@@ -29,84 +29,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: plugins/cocoaui/AppDelegate.m:317 plugins/cocoaui/AppDelegate.m:504
+#: plugins/cocoaui/AppDelegate.m:318 plugins/cocoaui/AppDelegate.m:505
 msgid "About DeaDBeeF"
 msgstr "关于 DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:319 plugins/cocoaui/AppDelegate.m:403
+#: plugins/cocoaui/AppDelegate.m:320 plugins/cocoaui/AppDelegate.m:404
 msgid "Settings…"
 msgstr "设置…"
 
-#: plugins/cocoaui/AppDelegate.m:320 plugins/cocoaui/AppDelegate.m:404
+#: plugins/cocoaui/AppDelegate.m:321 plugins/cocoaui/AppDelegate.m:405
 msgid "Media Library Settings…"
 msgstr "媒体库设置…"
 
-#: plugins/cocoaui/AppDelegate.m:321 plugins/cocoaui/AppDelegate.m:405
+#: plugins/cocoaui/AppDelegate.m:322 plugins/cocoaui/AppDelegate.m:406
 msgid "Hotkey Settings…"
 msgstr "快捷键设置…"
 
-#: plugins/cocoaui/AppDelegate.m:322 plugins/cocoaui/AppDelegate.m:406
+#: plugins/cocoaui/AppDelegate.m:323 plugins/cocoaui/AppDelegate.m:407
 msgid "DSP Settings…"
 msgstr "DSP 设置…"
 
-#: plugins/cocoaui/AppDelegate.m:323 plugins/cocoaui/AppDelegate.m:407
+#: plugins/cocoaui/AppDelegate.m:324 plugins/cocoaui/AppDelegate.m:408
 msgid "Custom Shell Commands…"
 msgstr "自定义 shell 命令…"
 
-#: plugins/cocoaui/AppDelegate.m:326
+#: plugins/cocoaui/AppDelegate.m:327
 msgid "Services"
 msgstr "服务"
 
-#: plugins/cocoaui/AppDelegate.m:329
+#: plugins/cocoaui/AppDelegate.m:330
 msgid "Hide DeaDBeeF"
 msgstr "隐藏 DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:330
+#: plugins/cocoaui/AppDelegate.m:331
 msgid "Hide Others"
 msgstr "隐藏其他"
 
-#: plugins/cocoaui/AppDelegate.m:331
+#: plugins/cocoaui/AppDelegate.m:332
 msgid "Show All"
 msgstr "全部显示"
 
-#: plugins/cocoaui/AppDelegate.m:333 plugins/cocoaui/AppDelegate.m:358
+#: plugins/cocoaui/AppDelegate.m:334 plugins/cocoaui/AppDelegate.m:359
 msgid "Quit DeaDBeeF"
 msgstr "退出 DeaDBeeF"
 
 #. Off Apple there is no application menu: its items are the last ones of the File, Edit and Help menus
 #. File menu
-#: plugins/cocoaui/AppDelegate.m:338 translation/plugins.c:80
+#: plugins/cocoaui/AppDelegate.m:339 translation/plugins.c:80
 #, no-c-format
 msgid "File"
 msgstr "文件"
 
-#: plugins/cocoaui/AppDelegate.m:339 translation/plugins.c:191
+#: plugins/cocoaui/AppDelegate.m:340 translation/plugins.c:191
 #, no-c-format
 msgid "Open File(s)"
 msgstr "打开文件"
 
-#: plugins/cocoaui/AppDelegate.m:341
+#: plugins/cocoaui/AppDelegate.m:342
 msgid "Close Window"
 msgstr "关闭窗口"
 
-#: plugins/cocoaui/AppDelegate.m:342
+#: plugins/cocoaui/AppDelegate.m:343
 msgid "Close Tab"
 msgstr "关闭标签页"
 
-#: plugins/cocoaui/AppDelegate.m:344 plugins/gtkui/deadbeef.glade:83
+#: plugins/cocoaui/AppDelegate.m:345 plugins/gtkui/deadbeef.glade:83
 #: plugins/gtkui/interface.c:158 translation/plugins.c:189
 #, no-c-format
 msgid "Add File(s)"
 msgstr "添加文件"
 
-#: plugins/cocoaui/AppDelegate.m:345 plugins/gtkui/deadbeef.glade:104
+#: plugins/cocoaui/AppDelegate.m:346 plugins/gtkui/deadbeef.glade:104
 #: plugins/gtkui/interface.c:166 translation/plugins.c:187
 #, no-c-format
 msgid "Add Folder(s)"
 msgstr "添加文件夹"
 
-#: plugins/cocoaui/AppDelegate.m:346 plugins/cocoaui/AppDelegate.m:565
-#: plugins/cocoaui/AppDelegate.m:1234 plugins/gtkui/deadbeef.glade:125
+#: plugins/cocoaui/AppDelegate.m:347 plugins/cocoaui/AppDelegate.m:566
+#: plugins/cocoaui/AppDelegate.m:1238 plugins/gtkui/deadbeef.glade:125
 #: plugins/gtkui/deadbeef.glade:8037 plugins/gtkui/fileman.c:215
 #: plugins/gtkui/interface.c:174 plugins/gtkui/interface.c:4097
 #: translation/plugins.c:185
@@ -114,37 +114,37 @@ msgstr "添加文件夹"
 msgid "Add Location"
 msgstr "添加位置"
 
-#: plugins/cocoaui/AppDelegate.m:348 plugins/cocoaui/AppDelegate.m:1266
+#: plugins/cocoaui/AppDelegate.m:349 plugins/cocoaui/AppDelegate.m:1270
 msgid "Add Apple Music Visualization Tap"
 msgstr "添加 Apple Music 可视化捕获"
 
-#: plugins/cocoaui/AppDelegate.m:351 plugins/cocoaui/AppDelegate.m:1168
+#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1172
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
 #: plugins/gtkui/interface.c:183 src/playlist.c:439 translation/plugins.c:249
 #, no-c-format
 msgid "New Playlist"
 msgstr "新建播放列表"
 
-#: plugins/cocoaui/AppDelegate.m:352 plugins/gtkui/actionhandlers.c:528
+#: plugins/cocoaui/AppDelegate.m:353 plugins/gtkui/actionhandlers.c:528
 #: plugins/gtkui/deadbeef.glade:149 plugins/gtkui/interface.c:187
 #: translation/plugins.c:245
 #, no-c-format
 msgid "Load Playlist"
 msgstr "加载播放列表"
 
-#: plugins/cocoaui/AppDelegate.m:353 plugins/cocoaui/AppDelegate.m:1619
+#: plugins/cocoaui/AppDelegate.m:354 plugins/cocoaui/AppDelegate.m:1624
 #: plugins/gtkui/deadbeef.glade:158 plugins/gtkui/interface.c:191
 #: translation/plugins.c:243
 #, no-c-format
 msgid "Save Playlist"
 msgstr "保存播放列表"
 
-#: plugins/cocoaui/AppDelegate.m:355 plugins/gtkui/relocatedlg.c:296
+#: plugins/cocoaui/AppDelegate.m:356 plugins/gtkui/relocatedlg.c:296
 msgid "Relocate…"
 msgstr "重新定位…"
 
 #. Edit menu
-#: plugins/cocoaui/AppDelegate.m:362
+#: plugins/cocoaui/AppDelegate.m:363
 #: plugins/cocoaui/ShellExecWindowController.m:107
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:233
 #: plugins/gtkui/deadbeef.glade:10831 plugins/gtkui/interface.c:5402
@@ -154,69 +154,68 @@ msgstr "重新定位…"
 msgid "Edit"
 msgstr "编辑"
 
-#: plugins/cocoaui/AppDelegate.m:363 plugins/gtkui/undointegration.c:74
+#: plugins/cocoaui/AppDelegate.m:364 plugins/gtkui/undointegration.c:74
 #: translation/plugins.c:269
 #, no-c-format
 msgid "Undo"
 msgstr "撤销"
 
-#: plugins/cocoaui/AppDelegate.m:364 plugins/gtkui/undointegration.c:81
+#: plugins/cocoaui/AppDelegate.m:365 plugins/gtkui/undointegration.c:81
 #: translation/plugins.c:271
 #, no-c-format
 msgid "Redo"
 msgstr "重做"
 
-#: plugins/cocoaui/AppDelegate.m:366
+#: plugins/cocoaui/AppDelegate.m:367
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:127
 #: plugins/gtkui/widgets.c:801
 msgid "Cut"
 msgstr "剪切"
 
-#: plugins/cocoaui/AppDelegate.m:367
+#: plugins/cocoaui/AppDelegate.m:368
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:133
 #: plugins/gtkui/selpropertieswidget.c:342 plugins/gtkui/widgets.c:806
 msgid "Copy"
 msgstr "复制"
 
-#: plugins/cocoaui/AppDelegate.m:368
+#: plugins/cocoaui/AppDelegate.m:369
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:139
 #: plugins/gtkui/widgets.c:812
 msgid "Paste"
 msgstr "粘贴"
 
-#: plugins/cocoaui/AppDelegate.m:370
+#: plugins/cocoaui/AppDelegate.m:371
 msgid "Paste and Match Style"
 msgstr "粘贴并匹配样式"
 
-#: plugins/cocoaui/AppDelegate.m:372
+#: plugins/cocoaui/AppDelegate.m:373
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:249
-#: plugins/cocoaui/Utility/TrackContextMenu.m:168
 #: plugins/cocoaui/Utility/TrackContextMenu.m:547
 #: plugins/gtkui/gtkui_deletefromdisk.c:68 plugins/gtkui/widgets.c:796
 #: plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
 msgstr "删除"
 
-#: plugins/cocoaui/AppDelegate.m:373 plugins/gtkui/deadbeef.glade:246
+#: plugins/cocoaui/AppDelegate.m:374 plugins/gtkui/deadbeef.glade:246
 #: plugins/gtkui/interface.c:231 translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
 msgstr "全选"
 
-#: plugins/cocoaui/AppDelegate.m:374 plugins/gtkui/deadbeef.glade:255
+#: plugins/cocoaui/AppDelegate.m:375 plugins/gtkui/deadbeef.glade:255
 #: plugins/gtkui/interface.c:235 translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
 msgstr "取消全选"
 
-#: plugins/cocoaui/AppDelegate.m:375 plugins/gtkui/deadbeef.glade:264
+#: plugins/cocoaui/AppDelegate.m:376 plugins/gtkui/deadbeef.glade:264
 #: plugins/gtkui/interface.c:239 translation/plugins.c:529
 #, no-c-format
 msgid "Invert Selection"
 msgstr "反选"
 
-#: plugins/cocoaui/AppDelegate.m:377
+#: plugins/cocoaui/AppDelegate.m:378
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:158
 #: plugins/cocoaui/Utility/TrackContextMenu.m:207
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
@@ -225,23 +224,23 @@ msgstr "反选"
 msgid "Track Properties"
 msgstr "音轨属性"
 
-#: plugins/cocoaui/AppDelegate.m:379
+#: plugins/cocoaui/AppDelegate.m:380
 msgid "Clear Current Playlist"
 msgstr "清空当前播放列表"
 
-#: plugins/cocoaui/AppDelegate.m:381
+#: plugins/cocoaui/AppDelegate.m:382
 msgid "Sort Current Playlist By"
 msgstr "当前播放列表排序依据"
 
-#: plugins/cocoaui/AppDelegate.m:382 plugins/gtkui/interface.c:4407
+#: plugins/cocoaui/AppDelegate.m:383 plugins/gtkui/interface.c:4407
 msgid "Descending"
 msgstr "降序"
 
-#: plugins/cocoaui/AppDelegate.m:384
+#: plugins/cocoaui/AppDelegate.m:385
 #: plugins/cocoaui/EditColumnWindowController.m:73
 #: plugins/cocoaui/ShellExecWindowController.m:90
-#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1183
-#: plugins/converter/convgui.c:1751 plugins/converter/interface.c:653
+#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1215
+#: plugins/converter/convgui.c:1783 plugins/converter/interface.c:653
 #: plugins/gtkui/deadbeef.glade:334 plugins/gtkui/interface.c:273
 #: plugins/gtkui/playlist/mainplaylist.c:263
 #: plugins/gtkui/playlist/plcommon.c:80
@@ -251,16 +250,16 @@ msgstr "降序"
 msgid "Title"
 msgstr "标题"
 
-#: plugins/cocoaui/AppDelegate.m:385
+#: plugins/cocoaui/AppDelegate.m:386
 #: plugins/cocoaui/EditColumnWindowController.m:75
 #: plugins/gtkui/deadbeef.glade:343 plugins/gtkui/interface.c:277
 #: plugins/gtkui/playlist/plcommon.c:83 translation/extra.c:12
 msgid "Track Number"
 msgstr "音轨号"
 
-#: plugins/cocoaui/AppDelegate.m:386
+#: plugins/cocoaui/AppDelegate.m:387
 #: plugins/cocoaui/EditColumnWindowController.m:72
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/deadbeef.glade:352 plugins/gtkui/interface.c:281
 #: plugins/gtkui/interface.c:2057 plugins/gtkui/playlist/plcommon.c:79
 #: translation/extra.c:7
@@ -268,7 +267,7 @@ msgid "Album"
 msgstr "专辑"
 
 #. Track properties dialog (shared/trkproperties_shared.c)
-#: plugins/cocoaui/AppDelegate.m:387
+#: plugins/cocoaui/AppDelegate.m:388
 #: plugins/cocoaui/EditColumnWindowController.m:71
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:658
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:650
@@ -278,17 +277,17 @@ msgstr "专辑"
 msgid "Artist"
 msgstr "艺人"
 
-#: plugins/cocoaui/AppDelegate.m:388 plugins/gtkui/deadbeef.glade:370
+#: plugins/cocoaui/AppDelegate.m:389 plugins/gtkui/deadbeef.glade:370
 #: plugins/gtkui/interface.c:289 translation/extra.c:11
 msgid "Date"
 msgstr "日期"
 
-#: plugins/cocoaui/AppDelegate.m:389 plugins/gtkui/deadbeef.glade:379
+#: plugins/cocoaui/AppDelegate.m:390 plugins/gtkui/deadbeef.glade:379
 #: plugins/gtkui/interface.c:293
 msgid "Random"
 msgstr "随机"
 
-#: plugins/cocoaui/AppDelegate.m:390
+#: plugins/cocoaui/AppDelegate.m:391
 #: plugins/cocoaui/EditColumnWindowController.m:77
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:659
 #: plugins/gtkui/deadbeef.glade:388 plugins/gtkui/interface.c:297
@@ -296,294 +295,296 @@ msgstr "随机"
 msgid "Custom"
 msgstr "自定义"
 
-#: plugins/cocoaui/AppDelegate.m:394
+#: plugins/cocoaui/AppDelegate.m:395
 #: plugins/cocoaui/Playlist/SearchWindowController.m:39
 #: translation/plugins.c:265
 #, no-c-format
 msgid "Find"
 msgstr "查找"
 
-#: plugins/cocoaui/AppDelegate.m:395
+#: plugins/cocoaui/AppDelegate.m:396
 msgid "Find…"
 msgstr "查找…"
 
-#: plugins/cocoaui/AppDelegate.m:396
+#: plugins/cocoaui/AppDelegate.m:397
 msgid "Find Next"
 msgstr "查找下一个"
 
-#: plugins/cocoaui/AppDelegate.m:397
+#: plugins/cocoaui/AppDelegate.m:398
 msgid "Find Previous"
 msgstr "查找上一个"
 
-#: plugins/cocoaui/AppDelegate.m:398
+#: plugins/cocoaui/AppDelegate.m:399
 msgid "Use Selection for Find"
 msgstr "用所选内容查找"
 
-#: plugins/cocoaui/AppDelegate.m:399
+#: plugins/cocoaui/AppDelegate.m:400
 msgid "Jump to Selection"
 msgstr "跳到所选内容"
 
 #. Spelling, substitutions, transformations and speech are services of macOS text views
-#: plugins/cocoaui/AppDelegate.m:411
+#: plugins/cocoaui/AppDelegate.m:412
 msgid "Spelling and Grammar"
 msgstr "拼写和语法"
 
-#: plugins/cocoaui/AppDelegate.m:412
+#: plugins/cocoaui/AppDelegate.m:413
 msgid "Spelling"
 msgstr "拼写"
 
-#: plugins/cocoaui/AppDelegate.m:413
+#: plugins/cocoaui/AppDelegate.m:414
 msgid "Show Spelling and Grammar"
 msgstr "显示拼写和语法"
 
-#: plugins/cocoaui/AppDelegate.m:414
+#: plugins/cocoaui/AppDelegate.m:415
 msgid "Check Document Now"
 msgstr "立即检查文稿"
 
-#: plugins/cocoaui/AppDelegate.m:416
+#: plugins/cocoaui/AppDelegate.m:417
 msgid "Check Spelling While Typing"
 msgstr "键入时检查拼写"
 
-#: plugins/cocoaui/AppDelegate.m:417
+#: plugins/cocoaui/AppDelegate.m:418
 msgid "Check Grammar with Spelling"
 msgstr "检查拼写和语法"
 
-#: plugins/cocoaui/AppDelegate.m:418
+#: plugins/cocoaui/AppDelegate.m:419
 msgid "Correct Spelling Automatically"
 msgstr "自动纠正拼写"
 
-#: plugins/cocoaui/AppDelegate.m:420
+#: plugins/cocoaui/AppDelegate.m:421
 msgid "Substitutions"
 msgstr "替换"
 
-#: plugins/cocoaui/AppDelegate.m:421
+#: plugins/cocoaui/AppDelegate.m:422
 msgid "Show Substitutions"
 msgstr "显示替换"
 
-#: plugins/cocoaui/AppDelegate.m:423
+#: plugins/cocoaui/AppDelegate.m:424
 msgid "Smart Copy/Paste"
 msgstr "智能复制/粘贴"
 
-#: plugins/cocoaui/AppDelegate.m:424
+#: plugins/cocoaui/AppDelegate.m:425
 msgid "Smart Quotes"
 msgstr "智能引号"
 
-#: plugins/cocoaui/AppDelegate.m:425
+#: plugins/cocoaui/AppDelegate.m:426
 msgid "Smart Dashes"
 msgstr "智能破折号"
 
-#: plugins/cocoaui/AppDelegate.m:426
+#: plugins/cocoaui/AppDelegate.m:427
 msgid "Smart Links"
 msgstr "智能链接"
 
-#: plugins/cocoaui/AppDelegate.m:427
+#: plugins/cocoaui/AppDelegate.m:428
 msgid "Data Detectors"
 msgstr "数据检测器"
 
-#: plugins/cocoaui/AppDelegate.m:428
+#: plugins/cocoaui/AppDelegate.m:429
 msgid "Text Replacement"
 msgstr "文本替换"
 
-#: plugins/cocoaui/AppDelegate.m:430
+#: plugins/cocoaui/AppDelegate.m:431
 msgid "Transformations"
 msgstr "转换"
 
-#: plugins/cocoaui/AppDelegate.m:431
+#: plugins/cocoaui/AppDelegate.m:432
 msgid "Make Upper Case"
 msgstr "变为大写"
 
-#: plugins/cocoaui/AppDelegate.m:432
+#: plugins/cocoaui/AppDelegate.m:433
 msgid "Make Lower Case"
 msgstr "变为小写"
 
-#: plugins/cocoaui/AppDelegate.m:433
+#: plugins/cocoaui/AppDelegate.m:434
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:258
 msgid "Capitalize"
 msgstr "首字母大写"
 
-#: plugins/cocoaui/AppDelegate.m:435
+#: plugins/cocoaui/AppDelegate.m:436
 msgid "Speech"
 msgstr "语音"
 
-#: plugins/cocoaui/AppDelegate.m:436
+#: plugins/cocoaui/AppDelegate.m:437
 msgid "Start Speaking"
 msgstr "开始朗读"
 
-#: plugins/cocoaui/AppDelegate.m:437
+#: plugins/cocoaui/AppDelegate.m:438
 msgid "Stop Speaking"
 msgstr "停止朗读"
 
 #. View menu
-#: plugins/cocoaui/AppDelegate.m:441 translation/plugins.c:223
+#: plugins/cocoaui/AppDelegate.m:442 translation/plugins.c:223
 #, no-c-format
 msgid "View"
 msgstr "查看"
 
-#: plugins/cocoaui/AppDelegate.m:442
+#: plugins/cocoaui/AppDelegate.m:443
 msgid "Show Toolbar"
 msgstr "显示工具栏"
 
-#: plugins/cocoaui/AppDelegate.m:444
+#: plugins/cocoaui/AppDelegate.m:445
 msgid "Show Sidebar"
 msgstr "显示边栏"
 
-#: plugins/cocoaui/AppDelegate.m:445
+#: plugins/cocoaui/AppDelegate.m:446
 msgid "Enter Full Screen"
 msgstr "进入全屏幕"
 
-#: plugins/cocoaui/AppDelegate.m:447 plugins/cocoaui/AppDelegate.m:1894
+#: plugins/cocoaui/AppDelegate.m:448 plugins/cocoaui/AppDelegate.m:1899
 #: plugins/gtkui/deadbeef.glade:449 plugins/gtkui/interface.c:325
 msgid "Design Mode"
 msgstr "设计模式"
 
 #. Playback menu
-#: plugins/cocoaui/AppDelegate.m:450
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:204
+#: plugins/cocoaui/AppDelegate.m:451
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:265
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:205
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:206
 #: plugins/gtkui/deadbeef.glade:3615 plugins/gtkui/interface.c:2200
 #: translation/plugins.c:199
 #, no-c-format
 msgid "Playback"
 msgstr "播放"
 
-#: plugins/cocoaui/AppDelegate.m:452 plugins/cocoaui/AppDelegate.m:525
+#: plugins/cocoaui/AppDelegate.m:453 plugins/cocoaui/AppDelegate.m:526
 #: plugins/gtkui/deadbeef.glade:937 plugins/gtkui/interface.c:850
 #: translation/plugins.c:553
 #, no-c-format
 msgid "Previous"
 msgstr "上一曲"
 
-#: plugins/cocoaui/AppDelegate.m:453 plugins/cocoaui/AppDelegate.m:526
+#: plugins/cocoaui/AppDelegate.m:454 plugins/cocoaui/AppDelegate.m:527
 #: plugins/gtkui/deadbeef.glade:895 plugins/gtkui/interface.c:834
 #: translation/plugins.c:549
 #, no-c-format
 msgid "Play"
 msgstr "播放"
 
-#: plugins/cocoaui/AppDelegate.m:454 plugins/cocoaui/AppDelegate.m:527
+#: plugins/cocoaui/AppDelegate.m:455 plugins/cocoaui/AppDelegate.m:528
 #: plugins/gtkui/deadbeef.glade:916 plugins/gtkui/interface.c:842
 msgid "Pause"
 msgstr "暂停"
 
-#: plugins/cocoaui/AppDelegate.m:455 plugins/cocoaui/AppDelegate.m:528
+#: plugins/cocoaui/AppDelegate.m:456 plugins/cocoaui/AppDelegate.m:529
 #: plugins/gtkui/deadbeef.glade:874 plugins/gtkui/interface.c:826
 #: translation/plugins.c:551
 #, no-c-format
 msgid "Stop"
 msgstr "停止"
 
-#: plugins/cocoaui/AppDelegate.m:456 plugins/cocoaui/AppDelegate.m:529
+#: plugins/cocoaui/AppDelegate.m:457 plugins/cocoaui/AppDelegate.m:530
 #: plugins/gtkui/deadbeef.glade:958 plugins/gtkui/interface.c:858
 #: translation/plugins.c:555
 #, no-c-format
 msgid "Next"
 msgstr "下一曲"
 
-#: plugins/cocoaui/AppDelegate.m:457
+#: plugins/cocoaui/AppDelegate.m:458
 msgid "Play Random Track"
 msgstr "播放随机音轨"
 
-#: plugins/cocoaui/AppDelegate.m:460 plugins/gtkui/deadbeef.glade:482
+#: plugins/cocoaui/AppDelegate.m:461 plugins/gtkui/deadbeef.glade:482
 #: plugins/gtkui/interface.c:340
 msgid "Shuffle"
 msgstr "打乱顺序"
 
-#: plugins/cocoaui/AppDelegate.m:461 plugins/cocoaui/AppDelegate.m:467
+#: plugins/cocoaui/AppDelegate.m:462 plugins/cocoaui/AppDelegate.m:468
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
 msgid "Off"
 msgstr "关"
 
-#: plugins/cocoaui/AppDelegate.m:462
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
+#: plugins/cocoaui/AppDelegate.m:463
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:267
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
 #: plugins/gtkui/deadbeef.glade:501 plugins/gtkui/interface.c:353
 #: translation/plugins.c:293
 #, no-c-format
 msgid "Tracks"
 msgstr "按音轨"
 
-#: plugins/cocoaui/AppDelegate.m:463 plugins/gtkui/deadbeef.glade:512
+#: plugins/cocoaui/AppDelegate.m:464 plugins/gtkui/deadbeef.glade:512
 #: plugins/gtkui/interface.c:359
 msgid "Albums"
 msgstr "按专辑"
 
-#: plugins/cocoaui/AppDelegate.m:464 plugins/gtkui/deadbeef.glade:523
+#: plugins/cocoaui/AppDelegate.m:465 plugins/gtkui/deadbeef.glade:523
 #: plugins/gtkui/interface.c:365
 msgid "Random Tracks"
 msgstr "随机音轨"
 
-#: plugins/cocoaui/AppDelegate.m:466 plugins/gtkui/deadbeef.glade:538
+#: plugins/cocoaui/AppDelegate.m:467 plugins/gtkui/deadbeef.glade:538
 #: plugins/gtkui/interface.c:371
 msgid "Repeat"
 msgstr "重复"
 
-#: plugins/cocoaui/AppDelegate.m:468 plugins/gtkui/deadbeef.glade:547
+#: plugins/cocoaui/AppDelegate.m:469 plugins/gtkui/deadbeef.glade:547
 #: plugins/gtkui/interface.c:378
 msgid "All Tracks"
 msgstr "所有音轨"
 
-#: plugins/cocoaui/AppDelegate.m:469 plugins/gtkui/deadbeef.glade:557
+#: plugins/cocoaui/AppDelegate.m:470 plugins/gtkui/deadbeef.glade:557
 #: plugins/gtkui/interface.c:384
 msgid "One Track"
 msgstr "单个音轨"
 
-#: plugins/cocoaui/AppDelegate.m:471 plugins/gtkui/deadbeef.glade:593
+#: plugins/cocoaui/AppDelegate.m:472 plugins/gtkui/deadbeef.glade:593
 #: plugins/gtkui/interface.c:401
 msgid "Cursor Follows Playback"
 msgstr "光标跟随播放的音轨"
 
-#: plugins/cocoaui/AppDelegate.m:472 plugins/gtkui/deadbeef.glade:583
+#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:583
 #: plugins/gtkui/interface.c:396
 msgid "Scroll Follows Playback"
 msgstr "随播放滚动列表"
 
-#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:603
+#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:603
 #: plugins/gtkui/interface.c:405
 msgid "Stop After Current Track"
 msgstr "当前音轨后停止"
 
-#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:613
+#: plugins/cocoaui/AppDelegate.m:475 plugins/gtkui/deadbeef.glade:613
 #: plugins/gtkui/interface.c:409
 msgid "Stop After Current Album"
 msgstr "当前专辑后停止"
 
-#: plugins/cocoaui/AppDelegate.m:475 plugins/gtkui/deadbeef.glade:623
+#: plugins/cocoaui/AppDelegate.m:476 plugins/gtkui/deadbeef.glade:623
 #: plugins/gtkui/interface.c:413
 msgid "Stop After Playback Queue"
 msgstr "播放队列结束后停止"
 
 #. Window menu
-#: plugins/cocoaui/AppDelegate.m:478
+#: plugins/cocoaui/AppDelegate.m:479
 msgid "Window"
 msgstr "窗口"
 
-#: plugins/cocoaui/AppDelegate.m:482
+#: plugins/cocoaui/AppDelegate.m:483
 msgid "Minimize"
 msgstr "最小化"
 
-#: plugins/cocoaui/AppDelegate.m:483
+#: plugins/cocoaui/AppDelegate.m:484
 msgid "Zoom"
 msgstr "缩放"
 
-#: plugins/cocoaui/AppDelegate.m:486
+#: plugins/cocoaui/AppDelegate.m:487
 msgid "Bring All to Front"
 msgstr "前置全部窗口"
 
-#: plugins/cocoaui/AppDelegate.m:489
+#: plugins/cocoaui/AppDelegate.m:490
 msgid "Main Window"
 msgstr "主窗口"
 
-#: plugins/cocoaui/AppDelegate.m:491
+#: plugins/cocoaui/AppDelegate.m:492
 msgid "Equalizer Window"
 msgstr "均衡器窗口"
 
-#: plugins/cocoaui/AppDelegate.m:492
+#: plugins/cocoaui/AppDelegate.m:493
 msgid "Log Window"
 msgstr "日志窗口"
 
 #. Help menu
-#: plugins/cocoaui/AppDelegate.m:495 plugins/cocoaui/HelpWindowController.m:32
-#: plugins/converter/convgui.c:1780 plugins/converter/convgui.c:1788
+#: plugins/cocoaui/AppDelegate.m:496 plugins/cocoaui/HelpWindowController.m:32
+#: plugins/converter/convgui.c:1812 plugins/converter/convgui.c:1820
 #: plugins/gtkui/actionhandlers.c:311 plugins/gtkui/callbacks.c:569
 #: plugins/gtkui/deadbeef.glade:1144 plugins/gtkui/interface.c:1008
 #: translation/plugins.c:195
@@ -591,49 +592,50 @@ msgstr "日志窗口"
 msgid "Help"
 msgstr "帮助"
 
-#: plugins/cocoaui/AppDelegate.m:497
+#: plugins/cocoaui/AppDelegate.m:498
 msgid "DeaDBeeF Help"
 msgstr "DeaDBeeF 帮助"
 
-#: plugins/cocoaui/AppDelegate.m:498
+#: plugins/cocoaui/AppDelegate.m:499
 msgid "ChangeLog"
 msgstr "更新日志"
 
-#: plugins/cocoaui/AppDelegate.m:500
+#: plugins/cocoaui/AppDelegate.m:501
 msgid "GPLv2"
 msgstr "GPLv2"
 
-#: plugins/cocoaui/AppDelegate.m:501
+#: plugins/cocoaui/AppDelegate.m:502
 msgid "LGPLv2.1"
 msgstr "LGPLv2.1"
 
-#: plugins/cocoaui/AppDelegate.m:517 plugins/gtkui/deadbeef.glade:1021
+#: plugins/cocoaui/AppDelegate.m:518 plugins/gtkui/deadbeef.glade:1021
 #: plugins/gtkui/interface.c:888 translation/plugins.c:181
 #, no-c-format
 msgid "Quit"
 msgstr "退出"
 
-#: plugins/cocoaui/AppDelegate.m:545 plugins/gtkui/hotkeys.c:325
+#: plugins/cocoaui/AppDelegate.m:546 plugins/gtkui/hotkeys.c:325
 #: plugins/gtkui/hotkeys.c:424
 msgid "Now playing"
 msgstr "正在播放"
 
-#: plugins/cocoaui/AppDelegate.m:572 plugins/gtkui/deadbeef.glade:1239
+#: plugins/cocoaui/AppDelegate.m:573 plugins/gtkui/deadbeef.glade:1239
 #: plugins/gtkui/interface.c:1099
 msgid "Location:"
 msgstr "位置："
 
-#: plugins/cocoaui/AppDelegate.m:578
+#: plugins/cocoaui/AppDelegate.m:579
 msgid "Type URL here"
 msgstr "在此输入 URL"
 
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#: plugins/cocoaui/AppDelegate.m:583 plugins/cocoaui/AppDelegate.m:631
-#: plugins/cocoaui/AppDelegate.m:679 plugins/cocoaui/AppDelegate.m:1713
+#: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
+#: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
 #: plugins/cocoaui/ConverterWindowController.m:896
 #: plugins/cocoaui/EditColumnWindowController.m:125
 #: plugins/cocoaui/GroupByCustomWindowController.m:58
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:106
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:111
 #: plugins/cocoaui/RelocateWindowController.m:108
 #: plugins/cocoaui/ReplayGainScannerController.m:156
@@ -655,9 +657,11 @@ msgstr "在此输入 URL"
 msgid "Cancel"
 msgstr "取消"
 
-#: plugins/cocoaui/AppDelegate.m:587
+#: plugins/cocoaui/AppDelegate.m:588
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:108
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:139
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:95
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:275
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:168
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:99
 #: plugins/cocoaui/ShellExecWindowController.m:105
 #: plugins/converter/converter.glade:1467 plugins/converter/interface.c:672
@@ -665,23 +669,23 @@ msgstr "取消"
 msgid "Add"
 msgstr "添加"
 
-#: plugins/cocoaui/AppDelegate.m:618 plugins/gtkui/progress.c:62
+#: plugins/cocoaui/AppDelegate.m:619 plugins/gtkui/progress.c:62
 msgid "Adding Files…"
 msgstr "正在添加文件…"
 
-#: plugins/cocoaui/AppDelegate.m:656
+#: plugins/cocoaui/AppDelegate.m:657
 msgid "Custom Sort"
 msgstr "自定义排序"
 
-#: plugins/cocoaui/AppDelegate.m:664
+#: plugins/cocoaui/AppDelegate.m:665
 msgid "Sort pattern:"
 msgstr "排序模式："
 
-#: plugins/cocoaui/AppDelegate.m:676
+#: plugins/cocoaui/AppDelegate.m:677
 msgid "Sort in descending order"
 msgstr "按降序排序"
 
-#: plugins/cocoaui/AppDelegate.m:683 plugins/cocoaui/AppDelegate.m:1671
+#: plugins/cocoaui/AppDelegate.m:684 plugins/cocoaui/AppDelegate.m:1676
 #: plugins/cocoaui/ConverterWindowController.m:780
 #: plugins/cocoaui/EditColumnWindowController.m:129
 #: plugins/cocoaui/GroupByCustomWindowController.m:63
@@ -699,41 +703,41 @@ msgstr "按降序排序"
 msgid "OK"
 msgstr "确定"
 
-#: plugins/cocoaui/AppDelegate.m:767 plugins/cocoaui/AppDelegate.m:771
+#: plugins/cocoaui/AppDelegate.m:771 plugins/cocoaui/AppDelegate.m:775
 #: plugins/gtkui/layoutmenu.c:304
 msgid "UI Layouts"
 msgstr "界面布局"
 
-#: plugins/cocoaui/AppDelegate.m:801 plugins/gtkui/layoutmenu.c:262
+#: plugins/cocoaui/AppDelegate.m:805 plugins/gtkui/layoutmenu.c:262
 msgid "No Layouts Found"
 msgstr "未找到布局"
 
-#: plugins/cocoaui/AppDelegate.m:804 plugins/gtkui/layoutmenu.c:265
+#: plugins/cocoaui/AppDelegate.m:808 plugins/gtkui/layoutmenu.c:265
 msgid "Built-in Layouts:"
 msgstr "内置布局："
 
-#: plugins/cocoaui/AppDelegate.m:811 plugins/gtkui/layoutmenu.c:271
+#: plugins/cocoaui/AppDelegate.m:815 plugins/gtkui/layoutmenu.c:271
 msgid "User Layouts:"
 msgstr "用户布局："
 
-#: plugins/cocoaui/AppDelegate.m:817 plugins/gtkui/layoutmenu.c:275
+#: plugins/cocoaui/AppDelegate.m:821 plugins/gtkui/layoutmenu.c:275
 msgid "Load from File…"
 msgstr "从文件加载…"
 
-#: plugins/cocoaui/AppDelegate.m:821 plugins/gtkui/layoutmenu.c:276
+#: plugins/cocoaui/AppDelegate.m:825 plugins/gtkui/layoutmenu.c:276
 msgid "Save to File…"
 msgstr "保存到文件…"
 
-#: plugins/cocoaui/AppDelegate.m:825
+#: plugins/cocoaui/AppDelegate.m:829
 #, objc-format
 msgid "Browse User Layouts in %@"
 msgstr "在 %@ 中浏览用户布局"
 
-#: plugins/cocoaui/AppDelegate.m:852
+#: plugins/cocoaui/AppDelegate.m:856
 msgid "Do you really want to quit now?"
 msgstr "您确定要现在退出吗？"
 
-#: plugins/cocoaui/AppDelegate.m:853 plugins/gtkui/gtkui.c:1786
+#: plugins/cocoaui/AppDelegate.m:857 plugins/gtkui/gtkui.c:1786
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
@@ -741,7 +745,7 @@ msgstr ""
 "播放器正在执行后台任务。如果您现在退出，任务会取消或中断；这可能造成数据丢"
 "失。"
 
-#: plugins/cocoaui/AppDelegate.m:854
+#: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/ShellExecWindowController.m:252
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1146
@@ -750,7 +754,7 @@ msgstr ""
 msgid "No"
 msgstr "否"
 
-#: plugins/cocoaui/AppDelegate.m:855
+#: plugins/cocoaui/AppDelegate.m:859
 #: plugins/cocoaui/ConverterWindowController.m:894
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
@@ -760,13 +764,13 @@ msgstr "否"
 msgid "Yes"
 msgstr "是"
 
-#: plugins/cocoaui/AppDelegate.m:872
+#: plugins/cocoaui/AppDelegate.m:876
 msgid ""
 "DeaDBeeF is currently running background tasks, which would be cancelled or "
 "interrupted."
 msgstr "DeaDBeeF 正在执行后台任务，这些任务将会被取消或中断。"
 
-#: plugins/cocoaui/AppDelegate.m:1108
+#: plugins/cocoaui/AppDelegate.m:1112
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:532
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:682
 #: plugins/gtkui/playlist/mainplaylist.c:118
@@ -774,30 +778,30 @@ msgstr "DeaDBeeF 正在执行后台任务，这些任务将会被取消或中断
 msgid "Add Files"
 msgstr "添加文件"
 
-#: plugins/cocoaui/AppDelegate.m:1197 plugins/gtkui/fileman.c:106
+#: plugins/cocoaui/AppDelegate.m:1201 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
 msgstr "添加文件夹"
 
-#: plugins/cocoaui/AppDelegate.m:1643
+#: plugins/cocoaui/AppDelegate.m:1648
 #, objc-format
 msgid "Supported file types: %@"
 msgstr "支持的文件类型：%@"
 
-#: plugins/cocoaui/AppDelegate.m:1666 plugins/gtkui/actionhandlers.c:551
+#: plugins/cocoaui/AppDelegate.m:1671 plugins/gtkui/actionhandlers.c:551
 msgid "Failed to save the playlist"
 msgstr "保存播放列表失败"
 
-#: plugins/cocoaui/AppDelegate.m:1669 plugins/gtkui/actionhandlers.c:552
+#: plugins/cocoaui/AppDelegate.m:1674 plugins/gtkui/actionhandlers.c:552
 #, c-format
 msgid "Couldn't write to %s"
 msgstr "无法写入 %s"
 
-#: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
+#: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
 msgstr "部分音轨无法保存到“%s”"
 
-#: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
+#: plugins/cocoaui/AppDelegate.m:1716 plugins/gtkui/actionhandlers.c:602
 #, c-format
 msgid ""
 "%d track in this playlist comes from a CUE sheet or a file with several "
@@ -808,65 +812,65 @@ msgid_plural ""
 "tracks. This playlist format can only store whole files, so the tracks will "
 "be left out. To keep them, save the playlist as .dbpl instead."
 msgstr[0] ""
-"此播放列表中有 %d 条音轨来自 CUE 表或包含多条音轨的文件。这种播放列表格式只能存储整个文件，因此这些音轨将被忽略。如需保留，请将播放列表保存为 "
-".dbpl。"
+"此播放列表中有 %d 条音轨来自 CUE 表或包含多条音轨的文件。这种播放列表格式只能"
+"存储整个文件，因此这些音轨将被忽略。如需保留，请将播放列表保存为 .dbpl。"
 
-#: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
+#: plugins/cocoaui/AppDelegate.m:1719 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
 msgstr "仍要保存"
 
-#: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
+#: plugins/cocoaui/AppDelegate.m:1758 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
 msgstr "未找到匹配的音轨"
 
-#: plugins/cocoaui/AppDelegate.m:1754 plugins/gtkui/relocatedlg.c:246
+#: plugins/cocoaui/AppDelegate.m:1759 plugins/gtkui/relocatedlg.c:246
 msgid "No playlist entries matched the specified source path."
 msgstr "没有与指定源路径匹配的播放列表条目。"
 
-#: plugins/cocoaui/AppDelegate.m:1757 plugins/gtkui/relocatedlg.c:255
+#: plugins/cocoaui/AppDelegate.m:1762 plugins/gtkui/relocatedlg.c:255
 msgid "Relocation Complete"
 msgstr "重新定位完成"
 
 #. Two sentences: a text can have the plural forms of one number only
-#: plugins/cocoaui/AppDelegate.m:1759 plugins/gtkui/relocatedlg.c:262
+#: plugins/cocoaui/AppDelegate.m:1764 plugins/gtkui/relocatedlg.c:262
 #, c-format
 msgid "%zu track was updated."
 msgid_plural "%zu tracks were updated."
 msgstr[0] "已更新 %zu 个音轨。"
 
-#: plugins/cocoaui/AppDelegate.m:1760 plugins/gtkui/relocatedlg.c:267
+#: plugins/cocoaui/AppDelegate.m:1765 plugins/gtkui/relocatedlg.c:267
 #, c-format
 msgid "%zu playlist was changed."
 msgid_plural "%zu playlists were changed."
 msgstr[0] "已更改 %zu 个播放列表。"
 
-#: plugins/cocoaui/AppDelegate.m:1895
+#: plugins/cocoaui/AppDelegate.m:1900
 msgid ""
 "Use the right click menu to customize UI elements. Use Splitter and Tabs "
 "elements to place multiple elements."
 msgstr "使用右键菜单自定义界面元素。使用“分隔条”和“标签页”元素可放置多个元素。"
 
-#: plugins/cocoaui/AppDelegate.m:1897
+#: plugins/cocoaui/AppDelegate.m:1902
 msgid "Do not show this message again"
 msgstr "不再显示此消息"
 
-#: plugins/cocoaui/AppDelegate.m:1926 plugins/gtkui/layoutmenu.c:90
+#: plugins/cocoaui/AppDelegate.m:1931 plugins/gtkui/layoutmenu.c:90
 msgid "Failed to load the layout"
 msgstr "加载布局失败"
 
-#: plugins/cocoaui/AppDelegate.m:1930 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1935 plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
 msgstr "该布局包含无效的部件。"
 
-#: plugins/cocoaui/AppDelegate.m:1931 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1936 plugins/gtkui/layoutmenu.c:98
 msgid "Failed to apply the layout"
 msgstr "应用布局失败"
 
-#: plugins/cocoaui/AppDelegate.m:1961
+#: plugins/cocoaui/AppDelegate.m:1966
 msgid "Layout"
 msgstr "布局"
 
-#: plugins/cocoaui/AppDelegate.m:1975 plugins/gtkui/layoutmenu.c:185
+#: plugins/cocoaui/AppDelegate.m:1980 plugins/gtkui/layoutmenu.c:185
 msgid "Failed to save the layout"
 msgstr "保存布局失败"
 
@@ -988,7 +992,7 @@ msgid "Convert"
 msgstr "转换"
 
 #: plugins/cocoaui/ConverterWindowController.m:374
-#: plugins/converter/convgui.c:339
+#: plugins/converter/convgui.c:366
 msgid "Converting…"
 msgstr "正在转换…"
 
@@ -1005,7 +1009,7 @@ msgid "Please select one of the encoders from the list."
 msgstr "请从列表中选择一个编码器。"
 
 #: plugins/cocoaui/ConverterWindowController.m:897
-#: plugins/converter/convgui.c:156
+#: plugins/converter/convgui.c:159
 msgid "The file already exists. Overwrite?"
 msgstr "文件已存在。覆盖吗？"
 
@@ -1044,7 +1048,7 @@ msgid "Placeholder"
 msgstr "占位符"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:78
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:367
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:193
 #: plugins/gtkui/deadbeef.glade:4411 plugins/gtkui/deadbeef.glade:5993
 #: plugins/gtkui/gtkui.c:1514 plugins/gtkui/hotkeys.c:423
 #: plugins/gtkui/interface.c:2380 plugins/gtkui/interface.c:2825
@@ -1487,6 +1491,60 @@ msgstr "保存 DeaDBeeF EQ 预设"
 msgid "Group By"
 msgstr "分组依据"
 
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:63
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:67
+msgid "Add Action"
+msgstr "添加操作"
+
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:71
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:75
+#: plugins/gtkui/deadbeef.glade:806 plugins/gtkui/interface.c:754
+#: plugins/gtkui/medialib/medialibwidget.c:1137
+msgid "Search"
+msgstr "搜索"
+
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:102
+msgid "Apply to"
+msgstr "应用于"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:266
+msgid "Playlists"
+msgstr "播放列表"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:268
+msgid "Shell Commands"
+msgstr "shell 命令"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:298
+#: plugins/gtkui/hotkeys.c:464
+msgid "Selected tracks"
+msgstr "选中的音轨"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:300
+#: plugins/gtkui/hotkeys.c:322
+msgid "Current playlist"
+msgstr "当前播放列表"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:302
+msgid "Playing track"
+msgstr "正在播放的音轨"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:318
+msgid "Shell command, selected tracks"
+msgstr "shell 命令，选中的音轨"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:320
+msgid "Shell command, current playlist"
+msgstr "shell 命令，当前播放列表"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:322
+msgid "Shell command, playing track"
+msgstr "shell 命令，正在播放的音轨"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:324
+msgid "Shell command"
+msgstr "shell 命令"
+
 #. a recorded Backspace, and the one of a menu item
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:55
 msgctxt "key"
@@ -1595,7 +1653,7 @@ msgctxt "key"
 msgid "Super"
 msgstr "Super"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:42
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:78
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:159
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:184
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:52
@@ -1609,14 +1667,39 @@ msgstr "Super"
 msgid "Reset to Defaults"
 msgstr "恢复默认值"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:212
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:140
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:96
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:169
+#: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
+#: plugins/cocoaui/ShellExecWindowController.m:106
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
+#: plugins/converter/converter.glade:1484 plugins/converter/interface.c:676
+#: plugins/gtkui/deadbeef.glade:10849 plugins/gtkui/interface.c:5410
+#: plugins/shellexecui/interface.c:66 plugins/shellexecui/shellexec.glade:91
+msgid "Remove"
+msgstr "移除"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:153
+msgid "Show"
+msgstr "显示"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:345
 #, objc-format
-msgid "%@ Menu"
-msgstr "%@菜单"
+msgid "%@ is also used by %@"
+msgstr "%@ 也被 %@ 使用"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m:44
 msgid "Keyboard Shortcut Editor"
 msgstr "快捷键编辑器"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutManager.m:306
+msgid "Other Actions"
+msgstr "其他操作"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutManager.m:321
+#, objc-format
+msgid "%@ Menu"
+msgstr "%@菜单"
 
 #: plugins/cocoaui/LogWindowController.m:55 plugins/gtkui/deadbeef.glade:459
 #: plugins/gtkui/interface.c:329
@@ -1725,7 +1808,7 @@ msgstr "正在保存…"
 
 #. the same name as that of the first playlist, see pl_load_all
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:462
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:330
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
 #: plugins/gtkui/medialib/medialibwidget.c:697
 #: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:599 src/playlist.c:563
 #: src/playlist.c:2936
@@ -1814,8 +1897,8 @@ msgid "Pin Groups When Scrolling"
 msgstr "滚动时固定组"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:656
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:72
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:79
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:236
 #: plugins/gtkui/interface.c:2072 plugins/gtkui/playlist/plcommon.c:933
 #: plugins/gtkui/widgets/w_button.c:303 plugins/gtkui/widgets/w_spectrum.c:634
@@ -1867,123 +1950,123 @@ msgstr "名称："
 msgid "Save as Preset"
 msgstr "另存为预设"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:82
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:72
 #: plugins/gtkui/deadbeef.glade:3790 plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
 msgstr "启用日文 SHIFT-JIS 编码检测和重新编码"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:86
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:73
 #: plugins/gtkui/deadbeef.glade:3810 plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
 msgstr "启用西里尔文  CP1251 检测和重新编码"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:90
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
 #: plugins/gtkui/deadbeef.glade:3830 plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
 msgstr "启用中文 CP936 编码检测和重新编码"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:94
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:75
 #: plugins/gtkui/deadbeef.glade:3850 plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
 msgstr "将 ID3v2 TPE2 帧视为专辑艺人而非乐队"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:98
-#: plugins/gtkui/deadbeef.glade:4004 plugins/gtkui/interface.c:2293
-msgid "Titlebar text while playing:"
-msgstr "播放时的标题栏文本："
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:77
+msgid "Titlebar text while playing"
+msgstr "播放时的标题栏文本"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:108
-#: plugins/gtkui/deadbeef.glade:4062 plugins/gtkui/interface.c:2307
-msgid "Titlebar text while stopped:"
-msgstr "停止时的标题栏文本："
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:78
+msgid "Titlebar text while stopped"
+msgstr "停止时的标题栏文本"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:118
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:80
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
 msgstr "在状态栏显示选中项的播放时长"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:122
-msgid "Show album art in media library:"
-msgstr "在媒体库中显示专辑封面："
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:82
+#: translation/plugins.c:289
+#, no-c-format
+msgid "Show album art in media library"
+msgstr "在媒体库中显示专辑封面"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
 #: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
 #, no-c-format
 msgid "Folders"
 msgstr "文件夹"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
 #: translation/plugins.c:295
 #, no-c-format
 msgid "Folders and tracks"
 msgstr "文件夹和音轨"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:197
-#: plugins/gtkui/deadbeef.glade:3895 plugins/gtkui/interface.c:2267
-msgid "Language:"
-msgstr "语言："
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:204
+#. The first item is the language of the system, the others are the entries of the languages array
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:89
 msgid "System Default"
 msgstr "系统默认"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:210
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:239
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:93
+msgid "Language"
+msgstr "语言"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:94
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:101
 msgid "Takes effect after restarting the player"
 msgstr "重启播放器后生效"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:230
-msgid "GUI plugin:"
-msgstr "图形界面插件："
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:100
+msgid "GUI plugin"
+msgstr "图形界面插件"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:257
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:105
 msgid "Show icon in the system tray"
 msgstr "在系统托盘中显示图标"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:261
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:106
 msgid "Close to the system tray"
 msgstr "关闭到系统托盘"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:263
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:107
 msgid "Closing the main window hides it, and playback goes on"
 msgstr "关闭主窗口时将其隐藏，并继续播放"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:284
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:110
 #: plugins/gtkui/deadbeef.glade:4192 plugins/gtkui/interface.c:2333
 msgid "Player"
 msgstr "播放器"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:291
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:117
 #: plugins/gtkui/deadbeef.glade:4223 plugins/gtkui/interface.c:2342
 msgid "Close playlist tabs with middle mouse button"
 msgstr "用鼠标中键关闭播放列表标签页"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:295
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:121
 #: plugins/gtkui/deadbeef.glade:4243 plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
 msgstr "隐藏“从磁盘删除”菜单项"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:299
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:125
 #: plugins/gtkui/deadbeef.glade:4283 plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
 msgstr "在添加单个文件夹时自动命名播放列表"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:307
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:133
 #: plugins/cocoaui/Utility/TrackContextMenu.m:181 plugins/gtkui/plmenu.c:622
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
 msgstr "从磁盘删除"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:315
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:141
 msgid "Display confirmation dialog"
 msgstr "显示确认对话框"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:319
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:145
 msgid "Skip the currently playing track if it's deleted"
 msgstr "当前播放的音轨被删除时跳过"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:376
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:202
 #: plugins/gtkui/deadbeef.glade:6143 plugins/gtkui/interface.c:2864
 msgid "Appearance"
 msgstr "外观"
@@ -1998,64 +2081,45 @@ msgstr "启用媒体库"
 msgid "Add / remove music folders"
 msgstr "添加/移除音乐文件夹"
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:96
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:276
-#: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
-#: plugins/cocoaui/ShellExecWindowController.m:106
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
-#: plugins/converter/converter.glade:1484 plugins/converter/interface.c:676
-#: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/deadbeef.glade:10849
-#: plugins/gtkui/interface.c:250 plugins/gtkui/interface.c:5410
-#: plugins/gtkui/plmenu.c:609 plugins/shellexecui/interface.c:66
-#: plugins/shellexecui/shellexec.glade:91
-msgid "Remove"
-msgstr "移除"
-
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:237
 #: plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select Music Folders to Add"
 msgstr "选择添加的音乐文件夹"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:73
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:68
 #: plugins/gtkui/deadbeef.glade:6375 plugins/gtkui/interface.c:2932
 msgid "Enable proxy server"
 msgstr "启用代理服务器"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:77
-#: plugins/gtkui/deadbeef.glade:6400 plugins/gtkui/interface.c:2940
-msgid "Proxy server address:"
-msgstr "代理服务器地址："
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:69
+msgid "Proxy server address"
+msgstr "代理服务器地址"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:87
-#: plugins/gtkui/deadbeef.glade:6458 plugins/gtkui/interface.c:2954
-msgid "Proxy server port:"
-msgstr "代理服务器端口："
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:71
+msgid "Proxy server port"
+msgstr "代理服务器端口"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:84
+msgid "Proxy type"
+msgstr "代理类型"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:88
+msgid "Proxy username"
+msgstr "代理用户名"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:100
+msgid "Proxy password"
+msgstr "代理密码"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:105
+msgid "HTTP user agent"
+msgstr "HTTP 用户代理"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
-#: plugins/gtkui/deadbeef.glade:6516 plugins/gtkui/interface.c:2968
-msgid "Proxy type:"
-msgstr "代理类型："
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:118
-#: plugins/gtkui/deadbeef.glade:6574 plugins/gtkui/interface.c:2987
-msgid "Proxy username:"
-msgstr "代理用户名："
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:128
-#: plugins/gtkui/deadbeef.glade:6632 plugins/gtkui/interface.c:3000
-msgid "Proxy password:"
-msgstr "代理密码："
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:149
-#: plugins/gtkui/deadbeef.glade:6701 plugins/gtkui/interface.c:3018
-msgid "HTTP user agent:"
-msgstr "HTTP 用户代理："
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:214
 msgid "General"
 msgstr "常规"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:221
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:114
 #: plugins/gtkui/deadbeef.glade:9813 plugins/gtkui/interface.c:4906
 msgid ""
 "This table defines the binding between network stream content types and "
@@ -2067,139 +2131,132 @@ msgstr ""
 "件的内容类型为“audio/x-mpeg”，需要 DeaDBeeF 自带的“stdmpg”插件或“ffmpeg”插件"
 "解码。"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:242
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:135
 #: plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
 msgstr "内容-类型"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:250
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:240
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:143
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:241
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:242
 #: plugins/gtkui/ctmapping.c:132 plugins/gtkui/deadbeef.glade:7745
 #: plugins/gtkui/interface.c:3315
 msgid "Plugins"
 msgstr "插件"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:278
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:52
 #: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
 #: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
 msgid "Reset"
 msgstr "重置"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:314
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:207
 msgid "Content Types"
 msgstr "内容类型"
 
-#. ReplayGain section
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:50
+#. ReplayGain
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:70
 #: plugins/cocoaui/Utility/TrackContextMenu.m:138
 #: plugins/cocoaui/Utility/TrackContextMenu.m:154 translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
 msgstr "ReplayGain"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:54
-#: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
-msgid "Source mode:"
-msgstr "源模式："
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:72
+msgid "Source mode"
+msgstr "源模式"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/interface.c:2055
 msgid "By playback order"
 msgstr "按播放顺序"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/interface.c:2056
 msgid "Track"
 msgstr "音轨"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:65
-#: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
-msgid "Processing:"
-msgstr "处理："
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
+msgid "Processing"
+msgstr "处理"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
 msgid "Apply gain"
 msgstr "应用增益"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:74
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:81
 #: plugins/gtkui/interface.c:2074
 msgid "Apply gain and prevent clipping according to peak"
 msgstr "应用增益并根据峰值阻止削波失真"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:75
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:82
 #: plugins/gtkui/interface.c:2075
 msgid "Only prevent clipping"
 msgstr "仅阻止削波失真"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:81
-#: plugins/gtkui/deadbeef.glade:3169 plugins/gtkui/interface.c:2102
-msgid "Preamp with RG info:"
-msgstr "有 ReplayGain 信息时的前置放大："
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:88
+msgid "Preamp with RG info"
+msgstr "有 ReplayGain 信息时的前置放大"
 
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:92
+msgid "Preamp without RG info"
+msgstr "无 ReplayGain 信息时的前置放大"
+
+#. Incoming files
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:98
-#: plugins/gtkui/deadbeef.glade:3197 plugins/gtkui/interface.c:2109
-msgid "Preamp without RG info:"
-msgstr "无 ReplayGain 信息时的前置放大："
+msgid "Incoming files playlist"
+msgstr "传入文件的播放列表"
 
-#. Incoming files section
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:120
-#: plugins/gtkui/deadbeef.glade:3357 plugins/gtkui/interface.c:2145
-msgid "Incoming files playlist:"
-msgstr "传入文件的播放列表："
-
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:127
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:100
 #: plugins/gtkui/interface.c:2152
 msgid "Default playlist specified below"
 msgstr "下方指定的默认播放列表"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:128
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:101
 #: plugins/gtkui/interface.c:2153
 msgid "Create new playlist each time"
 msgstr "每次创建新播放列表"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:134
-#: plugins/gtkui/deadbeef.glade:3412 plugins/gtkui/interface.c:2159
-msgid "Default playlist name:"
-msgstr "默认播放列表名称："
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:105
+msgid "Default playlist name"
+msgstr "默认播放列表名称"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:145
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:107
 #: plugins/gtkui/deadbeef.glade:3459 plugins/gtkui/interface.c:2168
 msgid "Enqueue incoming files by default"
 msgstr "默认将传入文件加入队列"
 
-#. Session & playback checkboxes
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:154
+#. Session & playback
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:112
 #: plugins/gtkui/deadbeef.glade:3490 plugins/gtkui/interface.c:2176
 msgid "Resume previous session on startup"
 msgstr "启动时恢复上一次会话"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:158
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:113
 #: plugins/gtkui/deadbeef.glade:3510 plugins/gtkui/interface.c:2180
 msgid "Always resume session in paused state"
 msgstr "总是以暂停状态恢复会话"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:162
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:114
 #: plugins/gtkui/deadbeef.glade:3530 plugins/gtkui/interface.c:2184
 msgid "Don't add from archives when adding folders"
 msgstr "在添加文件夹时排除归档"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:166
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:115
 #: plugins/gtkui/deadbeef.glade:3550 plugins/gtkui/interface.c:2188
 msgid "\"Stop After Current Track\" option will switch off after triggering"
 msgstr "“当前音轨后停止”选项在触发后将被关闭"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:170
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:116
 #: plugins/gtkui/deadbeef.glade:3590 plugins/gtkui/interface.c:2196
 msgid "\"Stop After Current Album\" option will switch off after triggering"
 msgstr "“当前专辑后停止”选项在触发后将被关闭"
 
-#. Visualization buffer
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:179
-msgid "Visualization buffer size:"
-msgstr "可视化缓冲区大小："
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:125
+msgid "Visualization buffer size"
+msgstr "可视化缓冲区大小"
 
 #. Right placeholder text
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:126
@@ -2239,7 +2296,7 @@ msgstr "复制报告"
 msgid "Only show plugins with configuration"
 msgstr "仅显示带有配置的插件"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:76
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:77
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:175
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:297
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:248
@@ -2255,38 +2312,38 @@ msgstr "仅显示带有配置的插件"
 msgid "Settings"
 msgstr "设置"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:198
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:199
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:200
 #: plugins/gtkui/deadbeef.glade:2909 plugins/gtkui/interface.c:2019
 msgid "Sound"
 msgstr "声音"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:210
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:211
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:212
 #: plugins/gtkui/deadbeef.glade:3668 plugins/gtkui/interface.c:2213
 msgid "DSP"
 msgstr "DSP"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:216
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:217
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:218
 #: plugins/gtkui/deadbeef.glade:4440 plugins/gtkui/interface.c:2384
 msgid "GUI/Misc"
 msgstr "用户界面/杂项"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:222
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:223
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:224
 #: plugins/gtkui/deadbeef.glade:6344 plugins/gtkui/interface.c:2923
 msgid "Media Library"
 msgstr "媒体库"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:228
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:229
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:230
 #: plugins/gtkui/deadbeef.glade:6787 plugins/gtkui/interface.c:3035
 msgid "Network"
 msgstr "网络"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:234
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:235
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:236
 #: plugins/gtkui/deadbeef.glade:7208 plugins/gtkui/interface.c:3154
 msgid "Hotkeys"
 msgstr "快捷键"
@@ -2993,7 +3050,7 @@ msgstr "[未选择任何项目]"
 msgid "Save changes?"
 msgstr "保存更改吗？"
 
-#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:691
+#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:720
 msgid "Select Folder…"
 msgstr "选择文件夹…"
 
@@ -3082,6 +3139,12 @@ msgstr "稍后播放"
 #, no-c-format
 msgid "Remove from Playback Queue"
 msgstr "从播放队列中移除"
+
+#: plugins/cocoaui/Utility/TrackContextMenu.m:168
+#: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/interface.c:250
+#: plugins/gtkui/plmenu.c:609
+msgid "Remove From Playlist"
+msgstr "从播放列表中移除"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:178
 #, objc-format
@@ -3593,66 +3656,66 @@ msgstr "未命名的 DSP 预设"
 msgid "Select DSP Plugin"
 msgstr "选择 DSP 插件"
 
-#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1487
+#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1519
 #: plugins/converter/interface.c:797 plugins/gtkui/deadbeef.glade:8932
 #: plugins/gtkui/interface.c:4482
 msgid "Plugin"
 msgstr "插件"
 
-#: plugins/converter/convgui.c:96 shared/scriptable/scriptable_localized.h:106
+#: plugins/converter/convgui.c:97 shared/scriptable/scriptable_localized.h:106
 #, c-format
 msgid "[Built-in] %s"
 msgstr "[内置] %s"
 
-#: plugins/converter/convgui.c:158
+#: plugins/converter/convgui.c:161
 msgid "Converter Warning"
 msgstr "转换器警告"
 
-#: plugins/converter/convgui.c:313
+#: plugins/converter/convgui.c:340
 msgid "Please select encoder"
 msgstr "请选择编码器"
 
-#: plugins/converter/convgui.c:315
+#: plugins/converter/convgui.c:342
 msgid "Converter Error"
 msgstr "转换器错误"
 
-#: plugins/converter/convgui.c:957
+#: plugins/converter/convgui.c:989
 msgid "Failed to save encoder preset"
 msgstr "保存编码器预设失败"
 
-#: plugins/converter/convgui.c:959 plugins/converter/convgui.c:1530
+#: plugins/converter/convgui.c:991 plugins/converter/convgui.c:1562
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
 msgstr "请检查预设文件夹权限，选择其他标题或清理出一些磁盘空间"
 
-#: plugins/converter/convgui.c:959 plugins/converter/convgui.c:1530
+#: plugins/converter/convgui.c:991 plugins/converter/convgui.c:1562
 msgid "Preset with the same name already exists. Try to pick another title."
 msgstr "同名的预设已经存在。请另选一个标题。"
 
-#: plugins/converter/convgui.c:960 plugins/converter/convgui.c:1531
+#: plugins/converter/convgui.c:992 plugins/converter/convgui.c:1563
 #: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/ctmapping.c:203
 #: plugins/gtkui/ctmapping.c:231 plugins/gtkui/ctmapping.c:263
 msgid "Error"
 msgstr "错误"
 
-#: plugins/converter/convgui.c:1014 plugins/converter/convgui.c:1158
+#: plugins/converter/convgui.c:1046 plugins/converter/convgui.c:1190
 msgid "Add New Encoder"
 msgstr "添加新编码器"
 
-#: plugins/converter/convgui.c:1044
+#: plugins/converter/convgui.c:1076
 msgid "Edit Encoder"
 msgstr "编辑编码器"
 
-#: plugins/converter/convgui.c:1076 plugins/converter/convgui.c:1672
+#: plugins/converter/convgui.c:1108 plugins/converter/convgui.c:1704
 msgid "Remove Preset"
 msgstr "移除预设"
 
-#: plugins/converter/convgui.c:1078 plugins/converter/convgui.c:1674
+#: plugins/converter/convgui.c:1110 plugins/converter/convgui.c:1706
 msgid "This action will delete the selected preset. Are you sure?"
 msgstr "此操作将删除所选的预设。您确定吗？"
 
-#: plugins/converter/convgui.c:1079 plugins/converter/convgui.c:1675
+#: plugins/converter/convgui.c:1111 plugins/converter/convgui.c:1707
 #: plugins/gtkui/actionhandlers.c:608 plugins/gtkui/gtkui.c:665
 #: plugins/gtkui/gtkui.c:1789 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
@@ -3660,27 +3723,27 @@ msgstr "此操作将删除所选的预设。您确定吗？"
 msgid "Warning"
 msgstr "警告"
 
-#: plugins/converter/convgui.c:1173
+#: plugins/converter/convgui.c:1205
 msgid "Encoders"
 msgstr "编码器"
 
-#: plugins/converter/convgui.c:1248
+#: plugins/converter/convgui.c:1280
 msgid "Add Plugin to DSP Chain"
 msgstr "向 DSP 链上添加插件"
 
-#: plugins/converter/convgui.c:1529
+#: plugins/converter/convgui.c:1561
 msgid "Failed to save DSP preset"
 msgstr "保存 DSP 预设失败"
 
-#: plugins/converter/convgui.c:1593 plugins/converter/convgui.c:1638
+#: plugins/converter/convgui.c:1625 plugins/converter/convgui.c:1670
 msgid "New DSP Preset"
 msgstr "新建 DSP 预设"
 
-#: plugins/converter/convgui.c:1722
+#: plugins/converter/convgui.c:1754
 msgid "Edit DSP Preset"
 msgstr "编辑 DSP 预设"
 
-#: plugins/converter/convgui.c:1742 shared/scriptable/scriptable_localized.h:80
+#: plugins/converter/convgui.c:1774 shared/scriptable/scriptable_localized.h:80
 msgid "DSP Presets"
 msgstr "DSP 预设"
 
@@ -3840,11 +3903,6 @@ msgstr "关于(_A)"
 msgid "_Translators"
 msgstr "翻译者(_T)"
 
-#: plugins/gtkui/deadbeef.glade:806 plugins/gtkui/interface.c:754
-#: plugins/gtkui/medialib/medialibwidget.c:1137
-msgid "Search"
-msgstr "搜索"
-
 #: plugins/gtkui/deadbeef.glade:979 plugins/gtkui/interface.c:866
 #: translation/plugins.c:567
 #, no-c-format
@@ -3921,6 +3979,10 @@ msgstr ""
 "32 位\n"
 "32 位浮点型"
 
+#: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
+msgid "Source mode:"
+msgstr "源模式："
+
 #: plugins/gtkui/deadbeef.glade:2996
 msgid ""
 "By playback order\n"
@@ -3930,6 +3992,10 @@ msgstr ""
 "按播放顺序\n"
 "音轨\n"
 "专辑"
+
+#: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
+msgid "Processing:"
+msgstr "处理："
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""
@@ -3953,9 +4019,21 @@ msgstr "-12 dB"
 msgid "+12 dB"
 msgstr "+12 dB"
 
+#: plugins/gtkui/deadbeef.glade:3169 plugins/gtkui/interface.c:2102
+msgid "Preamp with RG info:"
+msgstr "有 ReplayGain 信息时的前置放大："
+
+#: plugins/gtkui/deadbeef.glade:3197 plugins/gtkui/interface.c:2109
+msgid "Preamp without RG info:"
+msgstr "无 ReplayGain 信息时的前置放大："
+
 #: plugins/gtkui/deadbeef.glade:3321 plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
 msgstr "<b>ReplayGain</b>"
+
+#: plugins/gtkui/deadbeef.glade:3357 plugins/gtkui/interface.c:2145
+msgid "Incoming files playlist:"
+msgstr "传入文件的播放列表："
 
 #: plugins/gtkui/deadbeef.glade:3382
 msgid ""
@@ -3964,6 +4042,10 @@ msgid ""
 msgstr ""
 "下方指定的默认播放列表\n"
 "每次创建新播放列表"
+
+#: plugins/gtkui/deadbeef.glade:3412 plugins/gtkui/interface.c:2159
+msgid "Default playlist name:"
+msgstr "默认播放列表名称："
 
 #: plugins/gtkui/deadbeef.glade:3570 plugins/gtkui/interface.c:2192
 msgid "\"Stop After Playback Queue\" option will switch off after triggering"
@@ -3989,9 +4071,21 @@ msgstr "从磁盘删除时使用回收站"
 msgid "Override language"
 msgstr "覆盖语言"
 
+#: plugins/gtkui/deadbeef.glade:3895 plugins/gtkui/interface.c:2267
+msgid "Language:"
+msgstr "语言："
+
 #: plugins/gtkui/deadbeef.glade:3947 plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
 msgstr "界面刷新频率(每秒的次数)："
+
+#: plugins/gtkui/deadbeef.glade:4004 plugins/gtkui/interface.c:2293
+msgid "Titlebar text while playing:"
+msgstr "播放时的标题栏文本："
+
+#: plugins/gtkui/deadbeef.glade:4062 plugins/gtkui/interface.c:2307
+msgid "Titlebar text while stopped:"
+msgstr "停止时的标题栏文本："
 
 #: plugins/gtkui/deadbeef.glade:4120 plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
@@ -4126,6 +4220,30 @@ msgstr "覆盖(不同于 GTK 树状视图风格，但渲染更快)"
 #: plugins/gtkui/deadbeef.glade:6114 plugins/gtkui/interface.c:2860
 msgid "Visualizations"
 msgstr "可视化"
+
+#: plugins/gtkui/deadbeef.glade:6400 plugins/gtkui/interface.c:2940
+msgid "Proxy server address:"
+msgstr "代理服务器地址："
+
+#: plugins/gtkui/deadbeef.glade:6458 plugins/gtkui/interface.c:2954
+msgid "Proxy server port:"
+msgstr "代理服务器端口："
+
+#: plugins/gtkui/deadbeef.glade:6516 plugins/gtkui/interface.c:2968
+msgid "Proxy type:"
+msgstr "代理类型："
+
+#: plugins/gtkui/deadbeef.glade:6574 plugins/gtkui/interface.c:2987
+msgid "Proxy username:"
+msgstr "代理用户名："
+
+#: plugins/gtkui/deadbeef.glade:6632 plugins/gtkui/interface.c:3000
+msgid "Proxy password:"
+msgstr "代理密码："
+
+#: plugins/gtkui/deadbeef.glade:6701 plugins/gtkui/interface.c:3018
+msgid "HTTP user agent:"
+msgstr "HTTP 用户代理："
 
 #: plugins/gtkui/deadbeef.glade:6765 plugins/gtkui/deadbeef.glade:10022
 #: plugins/gtkui/interface.c:3031 plugins/gtkui/interface.c:5033
@@ -4435,10 +4553,6 @@ msgstr "主要"
 msgid "Selected track(s)"
 msgstr "选中的音轨"
 
-#: plugins/gtkui/hotkeys.c:322
-msgid "Current playlist"
-msgstr "当前播放列表"
-
 #. setup hotkeys list
 #: plugins/gtkui/hotkeys.c:430
 msgid "Key combination"
@@ -4447,10 +4561,6 @@ msgstr "按键组合"
 #: plugins/gtkui/hotkeys.c:434
 msgid "Context"
 msgstr "上下文"
-
-#: plugins/gtkui/hotkeys.c:464
-msgid "Selected tracks"
-msgstr "选中的音轨"
 
 #: plugins/gtkui/hotkeys.c:467
 msgid "Tracks in current playlist"
@@ -5762,11 +5872,6 @@ msgstr "使用 Unicode 字符而不是图像显示音轨播放状态"
 msgid "Disable seekbar overlay text"
 msgstr "禁用进度条上方文字"
 
-#: translation/plugins.c:289
-#, no-c-format
-msgid "Show album art in media library"
-msgstr "在媒体库中显示专辑封面"
-
 #. plugins/lastfm/lastfm.c
 #: translation/plugins.c:298
 #, no-c-format
@@ -6419,6 +6524,15 @@ msgstr "切换“队列结束后停止”"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "切换“当前专辑后停止”"
+
+#~ msgid "Show album art in media library:"
+#~ msgstr "在媒体库中显示专辑封面："
+
+#~ msgid "GUI plugin:"
+#~ msgstr "图形界面插件："
+
+#~ msgid "Visualization buffer size:"
+#~ msgstr "可视化缓冲区大小："
 
 #~ msgid "Hide Toolbar"
 #~ msgstr "隐藏工具栏"

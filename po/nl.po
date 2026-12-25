@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:15+0100\n"
+"POT-Creation-Date: 2026-12-25 21:10+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>, 2021-2026\n"
 "Language-Team: Dutch (http://app.transifex.com/deadbeef-player/deadbeef-"
@@ -23,84 +23,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: plugins/cocoaui/AppDelegate.m:317 plugins/cocoaui/AppDelegate.m:504
+#: plugins/cocoaui/AppDelegate.m:318 plugins/cocoaui/AppDelegate.m:505
 msgid "About DeaDBeeF"
 msgstr "Over DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:319 plugins/cocoaui/AppDelegate.m:403
+#: plugins/cocoaui/AppDelegate.m:320 plugins/cocoaui/AppDelegate.m:404
 msgid "Settings…"
 msgstr "Instellingen…"
 
-#: plugins/cocoaui/AppDelegate.m:320 plugins/cocoaui/AppDelegate.m:404
+#: plugins/cocoaui/AppDelegate.m:321 plugins/cocoaui/AppDelegate.m:405
 msgid "Media Library Settings…"
 msgstr "Mediaverzamelingsinstellingen…"
 
-#: plugins/cocoaui/AppDelegate.m:321 plugins/cocoaui/AppDelegate.m:405
+#: plugins/cocoaui/AppDelegate.m:322 plugins/cocoaui/AppDelegate.m:406
 msgid "Hotkey Settings…"
 msgstr "Sneltoetsinstellingen…"
 
-#: plugins/cocoaui/AppDelegate.m:322 plugins/cocoaui/AppDelegate.m:406
+#: plugins/cocoaui/AppDelegate.m:323 plugins/cocoaui/AppDelegate.m:407
 msgid "DSP Settings…"
 msgstr "DSP-instellingen…"
 
-#: plugins/cocoaui/AppDelegate.m:323 plugins/cocoaui/AppDelegate.m:407
+#: plugins/cocoaui/AppDelegate.m:324 plugins/cocoaui/AppDelegate.m:408
 msgid "Custom Shell Commands…"
 msgstr "Aangepaste shell-opdrachten…"
 
-#: plugins/cocoaui/AppDelegate.m:326
+#: plugins/cocoaui/AppDelegate.m:327
 msgid "Services"
 msgstr "Voorzieningen"
 
-#: plugins/cocoaui/AppDelegate.m:329
+#: plugins/cocoaui/AppDelegate.m:330
 msgid "Hide DeaDBeeF"
 msgstr "Verberg DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:330
+#: plugins/cocoaui/AppDelegate.m:331
 msgid "Hide Others"
 msgstr "Verberg andere"
 
-#: plugins/cocoaui/AppDelegate.m:331
+#: plugins/cocoaui/AppDelegate.m:332
 msgid "Show All"
 msgstr "Toon alles"
 
-#: plugins/cocoaui/AppDelegate.m:333 plugins/cocoaui/AppDelegate.m:358
+#: plugins/cocoaui/AppDelegate.m:334 plugins/cocoaui/AppDelegate.m:359
 msgid "Quit DeaDBeeF"
 msgstr "Sluit DeaDBeeF af"
 
 #. Off Apple there is no application menu: its items are the last ones of the File, Edit and Help menus
 #. File menu
-#: plugins/cocoaui/AppDelegate.m:338 translation/plugins.c:80
+#: plugins/cocoaui/AppDelegate.m:339 translation/plugins.c:80
 #, no-c-format
 msgid "File"
 msgstr "Bestand"
 
-#: plugins/cocoaui/AppDelegate.m:339 translation/plugins.c:191
+#: plugins/cocoaui/AppDelegate.m:340 translation/plugins.c:191
 #, no-c-format
 msgid "Open File(s)"
 msgstr "Bestand(en) openen"
 
-#: plugins/cocoaui/AppDelegate.m:341
+#: plugins/cocoaui/AppDelegate.m:342
 msgid "Close Window"
 msgstr "Sluit venster"
 
-#: plugins/cocoaui/AppDelegate.m:342
+#: plugins/cocoaui/AppDelegate.m:343
 msgid "Close Tab"
 msgstr "Sluit tabblad"
 
-#: plugins/cocoaui/AppDelegate.m:344 plugins/gtkui/deadbeef.glade:83
+#: plugins/cocoaui/AppDelegate.m:345 plugins/gtkui/deadbeef.glade:83
 #: plugins/gtkui/interface.c:158 translation/plugins.c:189
 #, no-c-format
 msgid "Add File(s)"
 msgstr "Bestand(en) toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:345 plugins/gtkui/deadbeef.glade:104
+#: plugins/cocoaui/AppDelegate.m:346 plugins/gtkui/deadbeef.glade:104
 #: plugins/gtkui/interface.c:166 translation/plugins.c:187
 #, no-c-format
 msgid "Add Folder(s)"
 msgstr "Map(pen) toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:346 plugins/cocoaui/AppDelegate.m:565
-#: plugins/cocoaui/AppDelegate.m:1234 plugins/gtkui/deadbeef.glade:125
+#: plugins/cocoaui/AppDelegate.m:347 plugins/cocoaui/AppDelegate.m:566
+#: plugins/cocoaui/AppDelegate.m:1238 plugins/gtkui/deadbeef.glade:125
 #: plugins/gtkui/deadbeef.glade:8037 plugins/gtkui/fileman.c:215
 #: plugins/gtkui/interface.c:174 plugins/gtkui/interface.c:4097
 #: translation/plugins.c:185
@@ -108,37 +108,37 @@ msgstr "Map(pen) toevoegen"
 msgid "Add Location"
 msgstr "Locatie toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:348 plugins/cocoaui/AppDelegate.m:1266
+#: plugins/cocoaui/AppDelegate.m:349 plugins/cocoaui/AppDelegate.m:1270
 msgid "Add Apple Music Visualization Tap"
 msgstr "Apple Music-aftakking voor visualisatie toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:351 plugins/cocoaui/AppDelegate.m:1168
+#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1172
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
 #: plugins/gtkui/interface.c:183 src/playlist.c:439 translation/plugins.c:249
 #, no-c-format
 msgid "New Playlist"
 msgstr "Nieuwe afspeellijst"
 
-#: plugins/cocoaui/AppDelegate.m:352 plugins/gtkui/actionhandlers.c:528
+#: plugins/cocoaui/AppDelegate.m:353 plugins/gtkui/actionhandlers.c:528
 #: plugins/gtkui/deadbeef.glade:149 plugins/gtkui/interface.c:187
 #: translation/plugins.c:245
 #, no-c-format
 msgid "Load Playlist"
 msgstr "Afspeellijst laden"
 
-#: plugins/cocoaui/AppDelegate.m:353 plugins/cocoaui/AppDelegate.m:1619
+#: plugins/cocoaui/AppDelegate.m:354 plugins/cocoaui/AppDelegate.m:1624
 #: plugins/gtkui/deadbeef.glade:158 plugins/gtkui/interface.c:191
 #: translation/plugins.c:243
 #, no-c-format
 msgid "Save Playlist"
 msgstr "Afspeellijst opslaan"
 
-#: plugins/cocoaui/AppDelegate.m:355 plugins/gtkui/relocatedlg.c:296
+#: plugins/cocoaui/AppDelegate.m:356 plugins/gtkui/relocatedlg.c:296
 msgid "Relocate…"
 msgstr "Paden vervangen…"
 
 #. Edit menu
-#: plugins/cocoaui/AppDelegate.m:362
+#: plugins/cocoaui/AppDelegate.m:363
 #: plugins/cocoaui/ShellExecWindowController.m:107
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:233
 #: plugins/gtkui/deadbeef.glade:10831 plugins/gtkui/interface.c:5402
@@ -148,69 +148,68 @@ msgstr "Paden vervangen…"
 msgid "Edit"
 msgstr "Bewerken"
 
-#: plugins/cocoaui/AppDelegate.m:363 plugins/gtkui/undointegration.c:74
+#: plugins/cocoaui/AppDelegate.m:364 plugins/gtkui/undointegration.c:74
 #: translation/plugins.c:269
 #, no-c-format
 msgid "Undo"
 msgstr "Ongedaan maken"
 
-#: plugins/cocoaui/AppDelegate.m:364 plugins/gtkui/undointegration.c:81
+#: plugins/cocoaui/AppDelegate.m:365 plugins/gtkui/undointegration.c:81
 #: translation/plugins.c:271
 #, no-c-format
 msgid "Redo"
 msgstr "Herhalen"
 
-#: plugins/cocoaui/AppDelegate.m:366
+#: plugins/cocoaui/AppDelegate.m:367
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:127
 #: plugins/gtkui/widgets.c:801
 msgid "Cut"
 msgstr "Knippen"
 
-#: plugins/cocoaui/AppDelegate.m:367
+#: plugins/cocoaui/AppDelegate.m:368
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:133
 #: plugins/gtkui/selpropertieswidget.c:342 plugins/gtkui/widgets.c:806
 msgid "Copy"
 msgstr "Kopiëren"
 
-#: plugins/cocoaui/AppDelegate.m:368
+#: plugins/cocoaui/AppDelegate.m:369
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:139
 #: plugins/gtkui/widgets.c:812
 msgid "Paste"
 msgstr "Plakken"
 
-#: plugins/cocoaui/AppDelegate.m:370
+#: plugins/cocoaui/AppDelegate.m:371
 msgid "Paste and Match Style"
 msgstr "Plak en pas stijl aan"
 
-#: plugins/cocoaui/AppDelegate.m:372
+#: plugins/cocoaui/AppDelegate.m:373
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:249
-#: plugins/cocoaui/Utility/TrackContextMenu.m:168
 #: plugins/cocoaui/Utility/TrackContextMenu.m:547
 #: plugins/gtkui/gtkui_deletefromdisk.c:68 plugins/gtkui/widgets.c:796
 #: plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: plugins/cocoaui/AppDelegate.m:373 plugins/gtkui/deadbeef.glade:246
+#: plugins/cocoaui/AppDelegate.m:374 plugins/gtkui/deadbeef.glade:246
 #: plugins/gtkui/interface.c:231 translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
 msgstr "Alles selecteren"
 
-#: plugins/cocoaui/AppDelegate.m:374 plugins/gtkui/deadbeef.glade:255
+#: plugins/cocoaui/AppDelegate.m:375 plugins/gtkui/deadbeef.glade:255
 #: plugins/gtkui/interface.c:235 translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
 msgstr "Selectie ongedaan maken"
 
-#: plugins/cocoaui/AppDelegate.m:375 plugins/gtkui/deadbeef.glade:264
+#: plugins/cocoaui/AppDelegate.m:376 plugins/gtkui/deadbeef.glade:264
 #: plugins/gtkui/interface.c:239 translation/plugins.c:529
 #, no-c-format
 msgid "Invert Selection"
 msgstr "Selectie omkeren"
 
-#: plugins/cocoaui/AppDelegate.m:377
+#: plugins/cocoaui/AppDelegate.m:378
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:158
 #: plugins/cocoaui/Utility/TrackContextMenu.m:207
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
@@ -219,23 +218,23 @@ msgstr "Selectie omkeren"
 msgid "Track Properties"
 msgstr "Nummereigenschappen"
 
-#: plugins/cocoaui/AppDelegate.m:379
+#: plugins/cocoaui/AppDelegate.m:380
 msgid "Clear Current Playlist"
 msgstr "Huidige afspeellijst wissen"
 
-#: plugins/cocoaui/AppDelegate.m:381
+#: plugins/cocoaui/AppDelegate.m:382
 msgid "Sort Current Playlist By"
 msgstr "Huidige afspeellijst sorteren op"
 
-#: plugins/cocoaui/AppDelegate.m:382 plugins/gtkui/interface.c:4407
+#: plugins/cocoaui/AppDelegate.m:383 plugins/gtkui/interface.c:4407
 msgid "Descending"
 msgstr "Aflopend"
 
-#: plugins/cocoaui/AppDelegate.m:384
+#: plugins/cocoaui/AppDelegate.m:385
 #: plugins/cocoaui/EditColumnWindowController.m:73
 #: plugins/cocoaui/ShellExecWindowController.m:90
-#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1183
-#: plugins/converter/convgui.c:1751 plugins/converter/interface.c:653
+#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1215
+#: plugins/converter/convgui.c:1783 plugins/converter/interface.c:653
 #: plugins/gtkui/deadbeef.glade:334 plugins/gtkui/interface.c:273
 #: plugins/gtkui/playlist/mainplaylist.c:263
 #: plugins/gtkui/playlist/plcommon.c:80
@@ -245,16 +244,16 @@ msgstr "Aflopend"
 msgid "Title"
 msgstr "Titel"
 
-#: plugins/cocoaui/AppDelegate.m:385
+#: plugins/cocoaui/AppDelegate.m:386
 #: plugins/cocoaui/EditColumnWindowController.m:75
 #: plugins/gtkui/deadbeef.glade:343 plugins/gtkui/interface.c:277
 #: plugins/gtkui/playlist/plcommon.c:83 translation/extra.c:12
 msgid "Track Number"
 msgstr "Volgnummer"
 
-#: plugins/cocoaui/AppDelegate.m:386
+#: plugins/cocoaui/AppDelegate.m:387
 #: plugins/cocoaui/EditColumnWindowController.m:72
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/deadbeef.glade:352 plugins/gtkui/interface.c:281
 #: plugins/gtkui/interface.c:2057 plugins/gtkui/playlist/plcommon.c:79
 #: translation/extra.c:7
@@ -262,7 +261,7 @@ msgid "Album"
 msgstr "Album"
 
 #. Track properties dialog (shared/trkproperties_shared.c)
-#: plugins/cocoaui/AppDelegate.m:387
+#: plugins/cocoaui/AppDelegate.m:388
 #: plugins/cocoaui/EditColumnWindowController.m:71
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:658
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:650
@@ -272,17 +271,17 @@ msgstr "Album"
 msgid "Artist"
 msgstr "Artiest"
 
-#: plugins/cocoaui/AppDelegate.m:388 plugins/gtkui/deadbeef.glade:370
+#: plugins/cocoaui/AppDelegate.m:389 plugins/gtkui/deadbeef.glade:370
 #: plugins/gtkui/interface.c:289 translation/extra.c:11
 msgid "Date"
 msgstr "Datum"
 
-#: plugins/cocoaui/AppDelegate.m:389 plugins/gtkui/deadbeef.glade:379
+#: plugins/cocoaui/AppDelegate.m:390 plugins/gtkui/deadbeef.glade:379
 #: plugins/gtkui/interface.c:293
 msgid "Random"
 msgstr "Willekeurig"
 
-#: plugins/cocoaui/AppDelegate.m:390
+#: plugins/cocoaui/AppDelegate.m:391
 #: plugins/cocoaui/EditColumnWindowController.m:77
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:659
 #: plugins/gtkui/deadbeef.glade:388 plugins/gtkui/interface.c:297
@@ -290,294 +289,296 @@ msgstr "Willekeurig"
 msgid "Custom"
 msgstr "Aangepast"
 
-#: plugins/cocoaui/AppDelegate.m:394
+#: plugins/cocoaui/AppDelegate.m:395
 #: plugins/cocoaui/Playlist/SearchWindowController.m:39
 #: translation/plugins.c:265
 #, no-c-format
 msgid "Find"
 msgstr "Zoeken"
 
-#: plugins/cocoaui/AppDelegate.m:395
+#: plugins/cocoaui/AppDelegate.m:396
 msgid "Find…"
 msgstr "Zoeken…"
 
-#: plugins/cocoaui/AppDelegate.m:396
+#: plugins/cocoaui/AppDelegate.m:397
 msgid "Find Next"
 msgstr "Zoek volgende"
 
-#: plugins/cocoaui/AppDelegate.m:397
+#: plugins/cocoaui/AppDelegate.m:398
 msgid "Find Previous"
 msgstr "Zoek vorige"
 
-#: plugins/cocoaui/AppDelegate.m:398
+#: plugins/cocoaui/AppDelegate.m:399
 msgid "Use Selection for Find"
 msgstr "Gebruik selectie voor zoekopdracht"
 
-#: plugins/cocoaui/AppDelegate.m:399
+#: plugins/cocoaui/AppDelegate.m:400
 msgid "Jump to Selection"
 msgstr "Ga naar selectie"
 
 #. Spelling, substitutions, transformations and speech are services of macOS text views
-#: plugins/cocoaui/AppDelegate.m:411
+#: plugins/cocoaui/AppDelegate.m:412
 msgid "Spelling and Grammar"
 msgstr "Spelling en grammatica"
 
-#: plugins/cocoaui/AppDelegate.m:412
+#: plugins/cocoaui/AppDelegate.m:413
 msgid "Spelling"
 msgstr "Spelling"
 
-#: plugins/cocoaui/AppDelegate.m:413
+#: plugins/cocoaui/AppDelegate.m:414
 msgid "Show Spelling and Grammar"
 msgstr "Toon spelling en grammatica"
 
-#: plugins/cocoaui/AppDelegate.m:414
+#: plugins/cocoaui/AppDelegate.m:415
 msgid "Check Document Now"
 msgstr "Controleer document nu"
 
-#: plugins/cocoaui/AppDelegate.m:416
+#: plugins/cocoaui/AppDelegate.m:417
 msgid "Check Spelling While Typing"
 msgstr "Controleer spelling tijdens typen"
 
-#: plugins/cocoaui/AppDelegate.m:417
+#: plugins/cocoaui/AppDelegate.m:418
 msgid "Check Grammar with Spelling"
 msgstr "Controleer grammatica tegelijk met spelling"
 
-#: plugins/cocoaui/AppDelegate.m:418
+#: plugins/cocoaui/AppDelegate.m:419
 msgid "Correct Spelling Automatically"
 msgstr "Corrigeer spelling automatisch"
 
-#: plugins/cocoaui/AppDelegate.m:420
+#: plugins/cocoaui/AppDelegate.m:421
 msgid "Substitutions"
 msgstr "Vervanging"
 
-#: plugins/cocoaui/AppDelegate.m:421
+#: plugins/cocoaui/AppDelegate.m:422
 msgid "Show Substitutions"
 msgstr "Toon vervangingen"
 
-#: plugins/cocoaui/AppDelegate.m:423
+#: plugins/cocoaui/AppDelegate.m:424
 msgid "Smart Copy/Paste"
 msgstr "Slim kopiëren/plakken"
 
-#: plugins/cocoaui/AppDelegate.m:424
+#: plugins/cocoaui/AppDelegate.m:425
 msgid "Smart Quotes"
 msgstr "Slimme aanhalingstekens"
 
-#: plugins/cocoaui/AppDelegate.m:425
+#: plugins/cocoaui/AppDelegate.m:426
 msgid "Smart Dashes"
 msgstr "Slimme streepjes"
 
-#: plugins/cocoaui/AppDelegate.m:426
+#: plugins/cocoaui/AppDelegate.m:427
 msgid "Smart Links"
 msgstr "Slimme links"
 
-#: plugins/cocoaui/AppDelegate.m:427
+#: plugins/cocoaui/AppDelegate.m:428
 msgid "Data Detectors"
 msgstr "Datadetectie"
 
-#: plugins/cocoaui/AppDelegate.m:428
+#: plugins/cocoaui/AppDelegate.m:429
 msgid "Text Replacement"
 msgstr "Tekstvervanging"
 
-#: plugins/cocoaui/AppDelegate.m:430
+#: plugins/cocoaui/AppDelegate.m:431
 msgid "Transformations"
 msgstr "Omzetting"
 
-#: plugins/cocoaui/AppDelegate.m:431
+#: plugins/cocoaui/AppDelegate.m:432
 msgid "Make Upper Case"
 msgstr "Zet om in hoofdletters"
 
-#: plugins/cocoaui/AppDelegate.m:432
+#: plugins/cocoaui/AppDelegate.m:433
 msgid "Make Lower Case"
 msgstr "Zet om in kleine letters"
 
-#: plugins/cocoaui/AppDelegate.m:433
+#: plugins/cocoaui/AppDelegate.m:434
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:258
 msgid "Capitalize"
 msgstr "Zet om in beginhoofdletters"
 
-#: plugins/cocoaui/AppDelegate.m:435
+#: plugins/cocoaui/AppDelegate.m:436
 msgid "Speech"
 msgstr "Spraak"
 
-#: plugins/cocoaui/AppDelegate.m:436
+#: plugins/cocoaui/AppDelegate.m:437
 msgid "Start Speaking"
 msgstr "Start spraakfunctie"
 
-#: plugins/cocoaui/AppDelegate.m:437
+#: plugins/cocoaui/AppDelegate.m:438
 msgid "Stop Speaking"
 msgstr "Stop spraakfunctie"
 
 #. View menu
-#: plugins/cocoaui/AppDelegate.m:441 translation/plugins.c:223
+#: plugins/cocoaui/AppDelegate.m:442 translation/plugins.c:223
 #, no-c-format
 msgid "View"
 msgstr "Beeld"
 
-#: plugins/cocoaui/AppDelegate.m:442
+#: plugins/cocoaui/AppDelegate.m:443
 msgid "Show Toolbar"
 msgstr "Toon knoppenbalk"
 
-#: plugins/cocoaui/AppDelegate.m:444
+#: plugins/cocoaui/AppDelegate.m:445
 msgid "Show Sidebar"
 msgstr "Toon navigatiekolom"
 
-#: plugins/cocoaui/AppDelegate.m:445
+#: plugins/cocoaui/AppDelegate.m:446
 msgid "Enter Full Screen"
 msgstr "Schakel schermvullende weergave in"
 
-#: plugins/cocoaui/AppDelegate.m:447 plugins/cocoaui/AppDelegate.m:1894
+#: plugins/cocoaui/AppDelegate.m:448 plugins/cocoaui/AppDelegate.m:1899
 #: plugins/gtkui/deadbeef.glade:449 plugins/gtkui/interface.c:325
 msgid "Design Mode"
 msgstr "Ontwerpmodus"
 
 #. Playback menu
-#: plugins/cocoaui/AppDelegate.m:450
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:204
+#: plugins/cocoaui/AppDelegate.m:451
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:265
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:205
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:206
 #: plugins/gtkui/deadbeef.glade:3615 plugins/gtkui/interface.c:2200
 #: translation/plugins.c:199
 #, no-c-format
 msgid "Playback"
 msgstr "Afspelen"
 
-#: plugins/cocoaui/AppDelegate.m:452 plugins/cocoaui/AppDelegate.m:525
+#: plugins/cocoaui/AppDelegate.m:453 plugins/cocoaui/AppDelegate.m:526
 #: plugins/gtkui/deadbeef.glade:937 plugins/gtkui/interface.c:850
 #: translation/plugins.c:553
 #, no-c-format
 msgid "Previous"
 msgstr "Vorige"
 
-#: plugins/cocoaui/AppDelegate.m:453 plugins/cocoaui/AppDelegate.m:526
+#: plugins/cocoaui/AppDelegate.m:454 plugins/cocoaui/AppDelegate.m:527
 #: plugins/gtkui/deadbeef.glade:895 plugins/gtkui/interface.c:834
 #: translation/plugins.c:549
 #, no-c-format
 msgid "Play"
 msgstr "Afspelen"
 
-#: plugins/cocoaui/AppDelegate.m:454 plugins/cocoaui/AppDelegate.m:527
+#: plugins/cocoaui/AppDelegate.m:455 plugins/cocoaui/AppDelegate.m:528
 #: plugins/gtkui/deadbeef.glade:916 plugins/gtkui/interface.c:842
 msgid "Pause"
 msgstr "Pauzeren"
 
-#: plugins/cocoaui/AppDelegate.m:455 plugins/cocoaui/AppDelegate.m:528
+#: plugins/cocoaui/AppDelegate.m:456 plugins/cocoaui/AppDelegate.m:529
 #: plugins/gtkui/deadbeef.glade:874 plugins/gtkui/interface.c:826
 #: translation/plugins.c:551
 #, no-c-format
 msgid "Stop"
 msgstr "Stoppen"
 
-#: plugins/cocoaui/AppDelegate.m:456 plugins/cocoaui/AppDelegate.m:529
+#: plugins/cocoaui/AppDelegate.m:457 plugins/cocoaui/AppDelegate.m:530
 #: plugins/gtkui/deadbeef.glade:958 plugins/gtkui/interface.c:858
 #: translation/plugins.c:555
 #, no-c-format
 msgid "Next"
 msgstr "Volgende"
 
-#: plugins/cocoaui/AppDelegate.m:457
+#: plugins/cocoaui/AppDelegate.m:458
 msgid "Play Random Track"
 msgstr "Willekeurig nummer afspelen"
 
-#: plugins/cocoaui/AppDelegate.m:460 plugins/gtkui/deadbeef.glade:482
+#: plugins/cocoaui/AppDelegate.m:461 plugins/gtkui/deadbeef.glade:482
 #: plugins/gtkui/interface.c:340
 msgid "Shuffle"
 msgstr "Shuffle"
 
-#: plugins/cocoaui/AppDelegate.m:461 plugins/cocoaui/AppDelegate.m:467
+#: plugins/cocoaui/AppDelegate.m:462 plugins/cocoaui/AppDelegate.m:468
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
 msgid "Off"
 msgstr "Uit"
 
-#: plugins/cocoaui/AppDelegate.m:462
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
+#: plugins/cocoaui/AppDelegate.m:463
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:267
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
 #: plugins/gtkui/deadbeef.glade:501 plugins/gtkui/interface.c:353
 #: translation/plugins.c:293
 #, no-c-format
 msgid "Tracks"
 msgstr "Nummers"
 
-#: plugins/cocoaui/AppDelegate.m:463 plugins/gtkui/deadbeef.glade:512
+#: plugins/cocoaui/AppDelegate.m:464 plugins/gtkui/deadbeef.glade:512
 #: plugins/gtkui/interface.c:359
 msgid "Albums"
 msgstr "Albums"
 
-#: plugins/cocoaui/AppDelegate.m:464 plugins/gtkui/deadbeef.glade:523
+#: plugins/cocoaui/AppDelegate.m:465 plugins/gtkui/deadbeef.glade:523
 #: plugins/gtkui/interface.c:365
 msgid "Random Tracks"
 msgstr "Willekeurige nummers"
 
-#: plugins/cocoaui/AppDelegate.m:466 plugins/gtkui/deadbeef.glade:538
+#: plugins/cocoaui/AppDelegate.m:467 plugins/gtkui/deadbeef.glade:538
 #: plugins/gtkui/interface.c:371
 msgid "Repeat"
 msgstr "Herhalen"
 
-#: plugins/cocoaui/AppDelegate.m:468 plugins/gtkui/deadbeef.glade:547
+#: plugins/cocoaui/AppDelegate.m:469 plugins/gtkui/deadbeef.glade:547
 #: plugins/gtkui/interface.c:378
 msgid "All Tracks"
 msgstr "Alle nummers"
 
-#: plugins/cocoaui/AppDelegate.m:469 plugins/gtkui/deadbeef.glade:557
+#: plugins/cocoaui/AppDelegate.m:470 plugins/gtkui/deadbeef.glade:557
 #: plugins/gtkui/interface.c:384
 msgid "One Track"
 msgstr "Eén nummer"
 
-#: plugins/cocoaui/AppDelegate.m:471 plugins/gtkui/deadbeef.glade:593
+#: plugins/cocoaui/AppDelegate.m:472 plugins/gtkui/deadbeef.glade:593
 #: plugins/gtkui/interface.c:401
 msgid "Cursor Follows Playback"
 msgstr "Aanwijzer volgt afspelen"
 
-#: plugins/cocoaui/AppDelegate.m:472 plugins/gtkui/deadbeef.glade:583
+#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:583
 #: plugins/gtkui/interface.c:396
 msgid "Scroll Follows Playback"
 msgstr "Schuiven volgt afspelen"
 
-#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:603
+#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:603
 #: plugins/gtkui/interface.c:405
 msgid "Stop After Current Track"
 msgstr "Stoppen na huidig nummer"
 
-#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:613
+#: plugins/cocoaui/AppDelegate.m:475 plugins/gtkui/deadbeef.glade:613
 #: plugins/gtkui/interface.c:409
 msgid "Stop After Current Album"
 msgstr "Stoppen na huidig album"
 
-#: plugins/cocoaui/AppDelegate.m:475 plugins/gtkui/deadbeef.glade:623
+#: plugins/cocoaui/AppDelegate.m:476 plugins/gtkui/deadbeef.glade:623
 #: plugins/gtkui/interface.c:413
 msgid "Stop After Playback Queue"
 msgstr "Stoppen na afspeelwachtrij"
 
 #. Window menu
-#: plugins/cocoaui/AppDelegate.m:478
+#: plugins/cocoaui/AppDelegate.m:479
 msgid "Window"
 msgstr "Venster"
 
-#: plugins/cocoaui/AppDelegate.m:482
+#: plugins/cocoaui/AppDelegate.m:483
 msgid "Minimize"
 msgstr "Minimaliseer"
 
-#: plugins/cocoaui/AppDelegate.m:483
+#: plugins/cocoaui/AppDelegate.m:484
 msgid "Zoom"
 msgstr "Vergroot/verklein"
 
-#: plugins/cocoaui/AppDelegate.m:486
+#: plugins/cocoaui/AppDelegate.m:487
 msgid "Bring All to Front"
 msgstr "Alles op voorgrond"
 
-#: plugins/cocoaui/AppDelegate.m:489
+#: plugins/cocoaui/AppDelegate.m:490
 msgid "Main Window"
 msgstr "Hoofdvenster"
 
-#: plugins/cocoaui/AppDelegate.m:491
+#: plugins/cocoaui/AppDelegate.m:492
 msgid "Equalizer Window"
 msgstr "Equalizervenster"
 
-#: plugins/cocoaui/AppDelegate.m:492
+#: plugins/cocoaui/AppDelegate.m:493
 msgid "Log Window"
 msgstr "Logboekvenster"
 
 #. Help menu
-#: plugins/cocoaui/AppDelegate.m:495 plugins/cocoaui/HelpWindowController.m:32
-#: plugins/converter/convgui.c:1780 plugins/converter/convgui.c:1788
+#: plugins/cocoaui/AppDelegate.m:496 plugins/cocoaui/HelpWindowController.m:32
+#: plugins/converter/convgui.c:1812 plugins/converter/convgui.c:1820
 #: plugins/gtkui/actionhandlers.c:311 plugins/gtkui/callbacks.c:569
 #: plugins/gtkui/deadbeef.glade:1144 plugins/gtkui/interface.c:1008
 #: translation/plugins.c:195
@@ -585,49 +586,50 @@ msgstr "Logboekvenster"
 msgid "Help"
 msgstr "Help"
 
-#: plugins/cocoaui/AppDelegate.m:497
+#: plugins/cocoaui/AppDelegate.m:498
 msgid "DeaDBeeF Help"
 msgstr "DeaDBeeF Help"
 
-#: plugins/cocoaui/AppDelegate.m:498
+#: plugins/cocoaui/AppDelegate.m:499
 msgid "ChangeLog"
 msgstr "Wijzigingslog"
 
-#: plugins/cocoaui/AppDelegate.m:500
+#: plugins/cocoaui/AppDelegate.m:501
 msgid "GPLv2"
 msgstr "GPLv2"
 
-#: plugins/cocoaui/AppDelegate.m:501
+#: plugins/cocoaui/AppDelegate.m:502
 msgid "LGPLv2.1"
 msgstr "LGPLv2.1"
 
-#: plugins/cocoaui/AppDelegate.m:517 plugins/gtkui/deadbeef.glade:1021
+#: plugins/cocoaui/AppDelegate.m:518 plugins/gtkui/deadbeef.glade:1021
 #: plugins/gtkui/interface.c:888 translation/plugins.c:181
 #, no-c-format
 msgid "Quit"
 msgstr "Afsluiten"
 
-#: plugins/cocoaui/AppDelegate.m:545 plugins/gtkui/hotkeys.c:325
+#: plugins/cocoaui/AppDelegate.m:546 plugins/gtkui/hotkeys.c:325
 #: plugins/gtkui/hotkeys.c:424
 msgid "Now playing"
 msgstr "Nu afspelend"
 
-#: plugins/cocoaui/AppDelegate.m:572 plugins/gtkui/deadbeef.glade:1239
+#: plugins/cocoaui/AppDelegate.m:573 plugins/gtkui/deadbeef.glade:1239
 #: plugins/gtkui/interface.c:1099
 msgid "Location:"
 msgstr "Locatie:"
 
-#: plugins/cocoaui/AppDelegate.m:578
+#: plugins/cocoaui/AppDelegate.m:579
 msgid "Type URL here"
 msgstr "Voer hier de URL in"
 
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#: plugins/cocoaui/AppDelegate.m:583 plugins/cocoaui/AppDelegate.m:631
-#: plugins/cocoaui/AppDelegate.m:679 plugins/cocoaui/AppDelegate.m:1713
+#: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
+#: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
 #: plugins/cocoaui/ConverterWindowController.m:896
 #: plugins/cocoaui/EditColumnWindowController.m:125
 #: plugins/cocoaui/GroupByCustomWindowController.m:58
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:106
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:111
 #: plugins/cocoaui/RelocateWindowController.m:108
 #: plugins/cocoaui/ReplayGainScannerController.m:156
@@ -649,9 +651,11 @@ msgstr "Voer hier de URL in"
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: plugins/cocoaui/AppDelegate.m:587
+#: plugins/cocoaui/AppDelegate.m:588
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:108
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:139
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:95
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:275
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:168
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:99
 #: plugins/cocoaui/ShellExecWindowController.m:105
 #: plugins/converter/converter.glade:1467 plugins/converter/interface.c:672
@@ -659,23 +663,23 @@ msgstr "Annuleren"
 msgid "Add"
 msgstr "Toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:618 plugins/gtkui/progress.c:62
+#: plugins/cocoaui/AppDelegate.m:619 plugins/gtkui/progress.c:62
 msgid "Adding Files…"
 msgstr "Bezig met toevoegen van bestanden…"
 
-#: plugins/cocoaui/AppDelegate.m:656
+#: plugins/cocoaui/AppDelegate.m:657
 msgid "Custom Sort"
 msgstr "Aangepaste sortering"
 
-#: plugins/cocoaui/AppDelegate.m:664
+#: plugins/cocoaui/AppDelegate.m:665
 msgid "Sort pattern:"
 msgstr "Sorteerpatroon:"
 
-#: plugins/cocoaui/AppDelegate.m:676
+#: plugins/cocoaui/AppDelegate.m:677
 msgid "Sort in descending order"
 msgstr "Aflopend sorteren"
 
-#: plugins/cocoaui/AppDelegate.m:683 plugins/cocoaui/AppDelegate.m:1671
+#: plugins/cocoaui/AppDelegate.m:684 plugins/cocoaui/AppDelegate.m:1676
 #: plugins/cocoaui/ConverterWindowController.m:780
 #: plugins/cocoaui/EditColumnWindowController.m:129
 #: plugins/cocoaui/GroupByCustomWindowController.m:63
@@ -693,41 +697,41 @@ msgstr "Aflopend sorteren"
 msgid "OK"
 msgstr "Oké"
 
-#: plugins/cocoaui/AppDelegate.m:767 plugins/cocoaui/AppDelegate.m:771
+#: plugins/cocoaui/AppDelegate.m:771 plugins/cocoaui/AppDelegate.m:775
 #: plugins/gtkui/layoutmenu.c:304
 msgid "UI Layouts"
 msgstr "Interface-indelingen"
 
-#: plugins/cocoaui/AppDelegate.m:801 plugins/gtkui/layoutmenu.c:262
+#: plugins/cocoaui/AppDelegate.m:805 plugins/gtkui/layoutmenu.c:262
 msgid "No Layouts Found"
 msgstr "Geen indelingen gevonden"
 
-#: plugins/cocoaui/AppDelegate.m:804 plugins/gtkui/layoutmenu.c:265
+#: plugins/cocoaui/AppDelegate.m:808 plugins/gtkui/layoutmenu.c:265
 msgid "Built-in Layouts:"
 msgstr "Meegeleverde indelingen:"
 
-#: plugins/cocoaui/AppDelegate.m:811 plugins/gtkui/layoutmenu.c:271
+#: plugins/cocoaui/AppDelegate.m:815 plugins/gtkui/layoutmenu.c:271
 msgid "User Layouts:"
 msgstr "Eigen indelingen:"
 
-#: plugins/cocoaui/AppDelegate.m:817 plugins/gtkui/layoutmenu.c:275
+#: plugins/cocoaui/AppDelegate.m:821 plugins/gtkui/layoutmenu.c:275
 msgid "Load from File…"
 msgstr "Laden uit bestand…"
 
-#: plugins/cocoaui/AppDelegate.m:821 plugins/gtkui/layoutmenu.c:276
+#: plugins/cocoaui/AppDelegate.m:825 plugins/gtkui/layoutmenu.c:276
 msgid "Save to File…"
 msgstr "Opslaan in bestand…"
 
-#: plugins/cocoaui/AppDelegate.m:825
+#: plugins/cocoaui/AppDelegate.m:829
 #, objc-format
 msgid "Browse User Layouts in %@"
 msgstr "Eigen indelingen tonen in %@"
 
-#: plugins/cocoaui/AppDelegate.m:852
+#: plugins/cocoaui/AppDelegate.m:856
 msgid "Do you really want to quit now?"
 msgstr "Weet je zeker dat je nu wilt afsluiten?"
 
-#: plugins/cocoaui/AppDelegate.m:853 plugins/gtkui/gtkui.c:1786
+#: plugins/cocoaui/AppDelegate.m:857 plugins/gtkui/gtkui.c:1786
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
@@ -735,7 +739,7 @@ msgstr ""
 "De speler is momenteel bezig met achtergrondtaken. Als je nu afsluit, dan "
 "worden de taken onder- of afgebroken. Dit kan leiden tot gegevensverlies."
 
-#: plugins/cocoaui/AppDelegate.m:854
+#: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/ShellExecWindowController.m:252
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1146
@@ -744,7 +748,7 @@ msgstr ""
 msgid "No"
 msgstr "Nee"
 
-#: plugins/cocoaui/AppDelegate.m:855
+#: plugins/cocoaui/AppDelegate.m:859
 #: plugins/cocoaui/ConverterWindowController.m:894
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
@@ -754,7 +758,7 @@ msgstr "Nee"
 msgid "Yes"
 msgstr "Ja"
 
-#: plugins/cocoaui/AppDelegate.m:872
+#: plugins/cocoaui/AppDelegate.m:876
 msgid ""
 "DeaDBeeF is currently running background tasks, which would be cancelled or "
 "interrupted."
@@ -762,7 +766,7 @@ msgstr ""
 "DeaDBeeF is momenteel bezig met achtergrondtaken, die zouden worden "
 "geannuleerd of onderbroken."
 
-#: plugins/cocoaui/AppDelegate.m:1108
+#: plugins/cocoaui/AppDelegate.m:1112
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:532
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:682
 #: plugins/gtkui/playlist/mainplaylist.c:118
@@ -770,30 +774,30 @@ msgstr ""
 msgid "Add Files"
 msgstr "Bestanden toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:1197 plugins/gtkui/fileman.c:106
+#: plugins/cocoaui/AppDelegate.m:1201 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
 msgstr "Mappen toevoegen"
 
-#: plugins/cocoaui/AppDelegate.m:1643
+#: plugins/cocoaui/AppDelegate.m:1648
 #, objc-format
 msgid "Supported file types: %@"
 msgstr "Ondersteunde bestandstypen: %@"
 
-#: plugins/cocoaui/AppDelegate.m:1666 plugins/gtkui/actionhandlers.c:551
+#: plugins/cocoaui/AppDelegate.m:1671 plugins/gtkui/actionhandlers.c:551
 msgid "Failed to save the playlist"
 msgstr "Kan afspeellijst niet opslaan"
 
-#: plugins/cocoaui/AppDelegate.m:1669 plugins/gtkui/actionhandlers.c:552
+#: plugins/cocoaui/AppDelegate.m:1674 plugins/gtkui/actionhandlers.c:552
 #, c-format
 msgid "Couldn't write to %s"
 msgstr "Kan niet wegschrijven naar %s"
 
-#: plugins/cocoaui/AppDelegate.m:1709 plugins/gtkui/actionhandlers.c:598
+#: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:598
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
 msgstr "Sommige nummers kunnen niet worden opgeslagen in ‘%s’"
 
-#: plugins/cocoaui/AppDelegate.m:1711 plugins/gtkui/actionhandlers.c:602
+#: plugins/cocoaui/AppDelegate.m:1716 plugins/gtkui/actionhandlers.c:602
 #, c-format
 msgid ""
 "%d track in this playlist comes from a CUE sheet or a file with several "
@@ -814,39 +818,39 @@ msgstr[1] ""
 "bevatten, dus de nummers worden weggelaten. Sla de afspeellijst op als .dbpl "
 "om ze te behouden."
 
-#: plugins/cocoaui/AppDelegate.m:1714 plugins/gtkui/actionhandlers.c:610
+#: plugins/cocoaui/AppDelegate.m:1719 plugins/gtkui/actionhandlers.c:610
 msgid "Save Anyway"
 msgstr "Toch opslaan"
 
-#: plugins/cocoaui/AppDelegate.m:1753 plugins/gtkui/relocatedlg.c:242
+#: plugins/cocoaui/AppDelegate.m:1758 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
 msgstr "Geen overeenkomende nummers gevonden"
 
-#: plugins/cocoaui/AppDelegate.m:1754 plugins/gtkui/relocatedlg.c:246
+#: plugins/cocoaui/AppDelegate.m:1759 plugins/gtkui/relocatedlg.c:246
 msgid "No playlist entries matched the specified source path."
 msgstr ""
 "Geen enkel item in de afspeellijsten komt overeen met het opgegeven bronpad."
 
-#: plugins/cocoaui/AppDelegate.m:1757 plugins/gtkui/relocatedlg.c:255
+#: plugins/cocoaui/AppDelegate.m:1762 plugins/gtkui/relocatedlg.c:255
 msgid "Relocation Complete"
 msgstr "De paden zijn vervangen"
 
 #. Two sentences: a text can have the plural forms of one number only
-#: plugins/cocoaui/AppDelegate.m:1759 plugins/gtkui/relocatedlg.c:262
+#: plugins/cocoaui/AppDelegate.m:1764 plugins/gtkui/relocatedlg.c:262
 #, c-format
 msgid "%zu track was updated."
 msgid_plural "%zu tracks were updated."
 msgstr[0] "%zu nummer is bijgewerkt."
 msgstr[1] "%zu nummers zijn bijgewerkt."
 
-#: plugins/cocoaui/AppDelegate.m:1760 plugins/gtkui/relocatedlg.c:267
+#: plugins/cocoaui/AppDelegate.m:1765 plugins/gtkui/relocatedlg.c:267
 #, c-format
 msgid "%zu playlist was changed."
 msgid_plural "%zu playlists were changed."
 msgstr[0] "%zu afspeellijst is gewijzigd."
 msgstr[1] "%zu afspeellijsten zijn gewijzigd."
 
-#: plugins/cocoaui/AppDelegate.m:1895
+#: plugins/cocoaui/AppDelegate.m:1900
 msgid ""
 "Use the right click menu to customize UI elements. Use Splitter and Tabs "
 "elements to place multiple elements."
@@ -855,27 +859,27 @@ msgstr ""
 "Gebruik de elementen ‘Splitsen’ en ‘Tabbladen’ om meerdere elementen te "
 "plaatsen."
 
-#: plugins/cocoaui/AppDelegate.m:1897
+#: plugins/cocoaui/AppDelegate.m:1902
 msgid "Do not show this message again"
 msgstr "Dit bericht niet meer tonen"
 
-#: plugins/cocoaui/AppDelegate.m:1926 plugins/gtkui/layoutmenu.c:90
+#: plugins/cocoaui/AppDelegate.m:1931 plugins/gtkui/layoutmenu.c:90
 msgid "Failed to load the layout"
 msgstr "Kan indeling niet laden"
 
-#: plugins/cocoaui/AppDelegate.m:1930 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1935 plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
 msgstr "De indeling bevat ongeldige widgets."
 
-#: plugins/cocoaui/AppDelegate.m:1931 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1936 plugins/gtkui/layoutmenu.c:98
 msgid "Failed to apply the layout"
 msgstr "Kan indeling niet toepassen"
 
-#: plugins/cocoaui/AppDelegate.m:1961
+#: plugins/cocoaui/AppDelegate.m:1966
 msgid "Layout"
 msgstr "Indeling"
 
-#: plugins/cocoaui/AppDelegate.m:1975 plugins/gtkui/layoutmenu.c:185
+#: plugins/cocoaui/AppDelegate.m:1980 plugins/gtkui/layoutmenu.c:185
 msgid "Failed to save the layout"
 msgstr "Kan indeling niet opslaan"
 
@@ -997,7 +1001,7 @@ msgid "Convert"
 msgstr "Converteren"
 
 #: plugins/cocoaui/ConverterWindowController.m:374
-#: plugins/converter/convgui.c:339
+#: plugins/converter/convgui.c:366
 msgid "Converting…"
 msgstr "Bezig met converteren…"
 
@@ -1014,7 +1018,7 @@ msgid "Please select one of the encoders from the list."
 msgstr "Kies een codeerder uit de lijst."
 
 #: plugins/cocoaui/ConverterWindowController.m:897
-#: plugins/converter/convgui.c:156
+#: plugins/converter/convgui.c:159
 msgid "The file already exists. Overwrite?"
 msgstr "Het bestand bestaat al. Wil je het overschrijven?"
 
@@ -1055,7 +1059,7 @@ msgid "Placeholder"
 msgstr "Tijdelijke aanduiding"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:78
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:367
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:193
 #: plugins/gtkui/deadbeef.glade:4411 plugins/gtkui/deadbeef.glade:5993
 #: plugins/gtkui/gtkui.c:1514 plugins/gtkui/hotkeys.c:423
 #: plugins/gtkui/interface.c:2380 plugins/gtkui/interface.c:2825
@@ -1498,6 +1502,60 @@ msgstr "DeaDBeef EQ-voorinstelling opslaan"
 msgid "Group By"
 msgstr "Groeperen op"
 
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:63
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:67
+msgid "Add Action"
+msgstr "Actie toevoegen"
+
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:71
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:75
+#: plugins/gtkui/deadbeef.glade:806 plugins/gtkui/interface.c:754
+#: plugins/gtkui/medialib/medialibwidget.c:1137
+msgid "Search"
+msgstr "Zoeken"
+
+#: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:102
+msgid "Apply to"
+msgstr "Toepassen op"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:266
+msgid "Playlists"
+msgstr "Afspeellijsten"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:268
+msgid "Shell Commands"
+msgstr "Shell-opdrachten"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:298
+#: plugins/gtkui/hotkeys.c:464
+msgid "Selected tracks"
+msgstr "Geselecteerde nummers"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:300
+#: plugins/gtkui/hotkeys.c:322
+msgid "Current playlist"
+msgstr "Huidige afspeellijst"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:302
+msgid "Playing track"
+msgstr "Nu afspelend nummer"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:318
+msgid "Shell command, selected tracks"
+msgstr "Shell-opdracht, geselecteerde nummers"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:320
+msgid "Shell command, current playlist"
+msgstr "Shell-opdracht, huidige afspeellijst"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:322
+msgid "Shell command, playing track"
+msgstr "Shell-opdracht, nu afspelend nummer"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:324
+msgid "Shell command"
+msgstr "Shell-opdracht"
+
 #. a recorded Backspace, and the one of a menu item
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:55
 msgctxt "key"
@@ -1606,7 +1664,7 @@ msgctxt "key"
 msgid "Super"
 msgstr "Super"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:42
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:78
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:159
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:184
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:52
@@ -1620,14 +1678,39 @@ msgstr "Super"
 msgid "Reset to Defaults"
 msgstr "Standaardwaarden herstellen"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:212
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:140
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:96
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:169
+#: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
+#: plugins/cocoaui/ShellExecWindowController.m:106
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
+#: plugins/converter/converter.glade:1484 plugins/converter/interface.c:676
+#: plugins/gtkui/deadbeef.glade:10849 plugins/gtkui/interface.c:5410
+#: plugins/shellexecui/interface.c:66 plugins/shellexecui/shellexec.glade:91
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:153
+msgid "Show"
+msgstr "Tonen"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:345
 #, objc-format
-msgid "%@ Menu"
-msgstr "Menu ‘%@’"
+msgid "%@ is also used by %@"
+msgstr "%@ wordt ook gebruikt door %@"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m:44
 msgid "Keyboard Shortcut Editor"
 msgstr "Sneltoetsen bewerken"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutManager.m:306
+msgid "Other Actions"
+msgstr "Andere acties"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutManager.m:321
+#, objc-format
+msgid "%@ Menu"
+msgstr "Menu ‘%@’"
 
 #: plugins/cocoaui/LogWindowController.m:55 plugins/gtkui/deadbeef.glade:459
 #: plugins/gtkui/interface.c:329
@@ -1737,7 +1820,7 @@ msgstr "Bezig met opslaan…"
 
 #. the same name as that of the first playlist, see pl_load_all
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:462
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:330
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
 #: plugins/gtkui/medialib/medialibwidget.c:697
 #: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:599 src/playlist.c:563
 #: src/playlist.c:2936
@@ -1827,8 +1910,8 @@ msgid "Pin Groups When Scrolling"
 msgstr "Groepen vastmaken tijdens scrollen"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:656
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:72
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:79
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:236
 #: plugins/gtkui/interface.c:2072 plugins/gtkui/playlist/plcommon.c:933
 #: plugins/gtkui/widgets/w_button.c:303 plugins/gtkui/widgets/w_spectrum.c:634
@@ -1882,126 +1965,126 @@ msgstr "Naam:"
 msgid "Save as Preset"
 msgstr "Opslaan als voorinstelling"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:82
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:72
 #: plugins/gtkui/deadbeef.glade:3790 plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
 msgstr "Japanse SHIFT-JIS-detectie en -hercodering inschakelen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:86
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:73
 #: plugins/gtkui/deadbeef.glade:3810 plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
 msgstr "Cyrillische CP1251-detectie en -hercodering inschakelen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:90
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
 #: plugins/gtkui/deadbeef.glade:3830 plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
 msgstr "Chinese CP936-detectie en -hercodering inschakelen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:94
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:75
 #: plugins/gtkui/deadbeef.glade:3850 plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
 msgstr "ID3v2-TPE2-frame behandelen als albumartiest in plaats van band"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:98
-#: plugins/gtkui/deadbeef.glade:4004 plugins/gtkui/interface.c:2293
-msgid "Titlebar text while playing:"
-msgstr "Titelbalktekst gedurende afspelen:"
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:77
+msgid "Titlebar text while playing"
+msgstr "Titelbalktekst gedurende afspelen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:108
-#: plugins/gtkui/deadbeef.glade:4062 plugins/gtkui/interface.c:2307
-msgid "Titlebar text while stopped:"
-msgstr "Titelbalktekst indien gestopt:"
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:78
+msgid "Titlebar text while stopped"
+msgstr "Titelbalktekst indien gestopt"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:118
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:80
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
 msgstr "Afspeeltijd van selectie tonen op statusbalk"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:122
-msgid "Show album art in media library:"
-msgstr "Albumhoezen tonen in mediaverzameling:"
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:82
+#: translation/plugins.c:289
+#, no-c-format
+msgid "Show album art in media library"
+msgstr "Albumhoezen tonen in mediaverzameling"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
 #: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
 #, no-c-format
 msgid "Folders"
 msgstr "Mappen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:128
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
 #: translation/plugins.c:295
 #, no-c-format
 msgid "Folders and tracks"
 msgstr "Mappen en nummers"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:197
-#: plugins/gtkui/deadbeef.glade:3895 plugins/gtkui/interface.c:2267
-msgid "Language:"
-msgstr "Taal:"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:204
+#. The first item is the language of the system, the others are the entries of the languages array
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:89
 msgid "System Default"
 msgstr "Systeemstandaard"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:210
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:239
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:93
+msgid "Language"
+msgstr "Taal"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:94
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:101
 msgid "Takes effect after restarting the player"
 msgstr "Wordt toegepast na het herstarten van de speler"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:230
-msgid "GUI plugin:"
-msgstr "GUI-plug-in:"
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:100
+msgid "GUI plugin"
+msgstr "GUI-plug-in"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:257
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:105
 msgid "Show icon in the system tray"
 msgstr "Pictogram in het systeemvak tonen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:261
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:106
 msgid "Close to the system tray"
 msgstr "Sluiten naar het systeemvak"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:263
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:107
 msgid "Closing the main window hides it, and playback goes on"
 msgstr ""
 "Als je het hoofdvenster sluit, wordt het verborgen en gaat het afspelen door"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:284
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:110
 #: plugins/gtkui/deadbeef.glade:4192 plugins/gtkui/interface.c:2333
 msgid "Player"
 msgstr "Speler"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:291
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:117
 #: plugins/gtkui/deadbeef.glade:4223 plugins/gtkui/interface.c:2342
 msgid "Close playlist tabs with middle mouse button"
 msgstr "Afspeellijsttabbladen sluiten met middelste muisknop"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:295
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:121
 #: plugins/gtkui/deadbeef.glade:4243 plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
 msgstr "Rechtermuisknopmenu-item ‘Verwijderen van schijf’ verbergen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:299
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:125
 #: plugins/gtkui/deadbeef.glade:4283 plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
 msgstr ""
 "Automatisch naam toekennen aan afspeellijsten bij het toevoegen van een "
 "enkele map"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:307
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:133
 #: plugins/cocoaui/Utility/TrackContextMenu.m:181 plugins/gtkui/plmenu.c:622
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
 msgstr "Verwijderen van schijf"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:315
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:141
 msgid "Display confirmation dialog"
 msgstr "Om bevestiging vragen"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:319
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:145
 msgid "Skip the currently playing track if it's deleted"
 msgstr "Nu afspelend nummer overslaan als het wordt verwijderd"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:376
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:202
 #: plugins/gtkui/deadbeef.glade:6143 plugins/gtkui/interface.c:2864
 msgid "Appearance"
 msgstr "Uiterlijk"
@@ -2016,64 +2099,45 @@ msgstr "Mediaverzameling gebruiken"
 msgid "Add / remove music folders"
 msgstr "Muziekmappen toevoegen/verwijderen"
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:96
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:276
-#: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
-#: plugins/cocoaui/ShellExecWindowController.m:106
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
-#: plugins/converter/converter.glade:1484 plugins/converter/interface.c:676
-#: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/deadbeef.glade:10849
-#: plugins/gtkui/interface.c:250 plugins/gtkui/interface.c:5410
-#: plugins/gtkui/plmenu.c:609 plugins/shellexecui/interface.c:66
-#: plugins/shellexecui/shellexec.glade:91
-msgid "Remove"
-msgstr "Verwijderen"
-
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:237
 #: plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select Music Folders to Add"
 msgstr "Selecteer toe te voegen mappen"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:73
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:68
 #: plugins/gtkui/deadbeef.glade:6375 plugins/gtkui/interface.c:2932
 msgid "Enable proxy server"
 msgstr "Proxyserver inschakelen"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:77
-#: plugins/gtkui/deadbeef.glade:6400 plugins/gtkui/interface.c:2940
-msgid "Proxy server address:"
-msgstr "Adres van proxyserver:"
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:69
+msgid "Proxy server address"
+msgstr "Adres van proxyserver"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:87
-#: plugins/gtkui/deadbeef.glade:6458 plugins/gtkui/interface.c:2954
-msgid "Proxy server port:"
-msgstr "Poort van proxyserver:"
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:71
+msgid "Proxy server port"
+msgstr "Poort van proxyserver"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:84
+msgid "Proxy type"
+msgstr "Soort proxy"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:88
+msgid "Proxy username"
+msgstr "Proxy-gebruikersnaam"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:100
+msgid "Proxy password"
+msgstr "Proxy-wachtwoord"
+
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:105
+msgid "HTTP user agent"
+msgstr "HTTP-gebruikersagent"
 
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
-#: plugins/gtkui/deadbeef.glade:6516 plugins/gtkui/interface.c:2968
-msgid "Proxy type:"
-msgstr "Soort proxy:"
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:118
-#: plugins/gtkui/deadbeef.glade:6574 plugins/gtkui/interface.c:2987
-msgid "Proxy username:"
-msgstr "Proxy-gebruikersnaam:"
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:128
-#: plugins/gtkui/deadbeef.glade:6632 plugins/gtkui/interface.c:3000
-msgid "Proxy password:"
-msgstr "Proxy-wachtwoord:"
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:149
-#: plugins/gtkui/deadbeef.glade:6701 plugins/gtkui/interface.c:3018
-msgid "HTTP user agent:"
-msgstr "HTTP-gebruikersagent:"
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:214
 msgid "General"
 msgstr "Algemeen"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:221
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:114
 #: plugins/gtkui/deadbeef.glade:9813 plugins/gtkui/interface.c:4906
 msgid ""
 "This table defines the binding between network stream content types and "
@@ -2086,139 +2150,132 @@ msgstr ""
 "‘audio/x-mpeg’ zijn en moeten door DeaDBeeF worden geconverteerd middels de "
 "‘stdmpg’-plug-in of ffmpeg."
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:242
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:135
 #: plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
 msgstr "Inhoudstype"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:250
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:240
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:143
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:241
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:242
 #: plugins/gtkui/ctmapping.c:132 plugins/gtkui/deadbeef.glade:7745
 #: plugins/gtkui/interface.c:3315
 msgid "Plugins"
 msgstr "Plug-ins"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:278
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:52
 #: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
 #: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
 msgid "Reset"
 msgstr "Standaardwaarden"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:314
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:207
 msgid "Content Types"
 msgstr "Inhoudstypen"
 
-#. ReplayGain section
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:50
+#. ReplayGain
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:70
 #: plugins/cocoaui/Utility/TrackContextMenu.m:138
 #: plugins/cocoaui/Utility/TrackContextMenu.m:154 translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
 msgstr "ReplayGain"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:54
-#: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
-msgid "Source mode:"
-msgstr "Bronmodus:"
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:72
+msgid "Source mode"
+msgstr "Bronmodus"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/interface.c:2055
 msgid "By playback order"
 msgstr "Op afspeelvolgorde"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:60
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/interface.c:2056
 msgid "Track"
 msgstr "Nummer"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:65
-#: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
-msgid "Processing:"
-msgstr "Bezig met verwerken:"
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
+msgid "Processing"
+msgstr "Bezig met verwerken"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
 msgid "Apply gain"
 msgstr "Gain toepassen"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:74
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:81
 #: plugins/gtkui/interface.c:2074
 msgid "Apply gain and prevent clipping according to peak"
 msgstr "Gain toepassen en clipping voorkomen op basis van piek"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:75
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:82
 #: plugins/gtkui/interface.c:2075
 msgid "Only prevent clipping"
 msgstr "Alleen clipping voorkomen"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:81
-#: plugins/gtkui/deadbeef.glade:3169 plugins/gtkui/interface.c:2102
-msgid "Preamp with RG info:"
-msgstr "Preamp met RG-informatie:"
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:88
+msgid "Preamp with RG info"
+msgstr "Preamp met RG-informatie"
 
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:92
+msgid "Preamp without RG info"
+msgstr "Preamp zonder RG-informatie"
+
+#. Incoming files
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:98
-#: plugins/gtkui/deadbeef.glade:3197 plugins/gtkui/interface.c:2109
-msgid "Preamp without RG info:"
-msgstr "Preamp zonder RG-informatie:"
+msgid "Incoming files playlist"
+msgstr "Afspeellijst voor binnenkomende bestanden"
 
-#. Incoming files section
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:120
-#: plugins/gtkui/deadbeef.glade:3357 plugins/gtkui/interface.c:2145
-msgid "Incoming files playlist:"
-msgstr "Afspeellijst voor binnenkomende bestanden:"
-
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:127
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:100
 #: plugins/gtkui/interface.c:2152
 msgid "Default playlist specified below"
 msgstr "Hieronder opgegeven standaardafspeellijst"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:128
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:101
 #: plugins/gtkui/interface.c:2153
 msgid "Create new playlist each time"
 msgstr "Telkens een nieuwe afspeellijst aanmaken"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:134
-#: plugins/gtkui/deadbeef.glade:3412 plugins/gtkui/interface.c:2159
-msgid "Default playlist name:"
-msgstr "Naam van standaardafspeellijst:"
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:105
+msgid "Default playlist name"
+msgstr "Naam van standaardafspeellijst"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:145
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:107
 #: plugins/gtkui/deadbeef.glade:3459 plugins/gtkui/interface.c:2168
 msgid "Enqueue incoming files by default"
 msgstr "Binnenkomende bestanden standaard in wachtrij plaatsen"
 
-#. Session & playback checkboxes
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:154
+#. Session & playback
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:112
 #: plugins/gtkui/deadbeef.glade:3490 plugins/gtkui/interface.c:2176
 msgid "Resume previous session on startup"
 msgstr "Vorige sessie hervatten bij opstarten"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:158
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:113
 #: plugins/gtkui/deadbeef.glade:3510 plugins/gtkui/interface.c:2180
 msgid "Always resume session in paused state"
 msgstr "Sessie altijd gepauzeerd herstellen"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:162
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:114
 #: plugins/gtkui/deadbeef.glade:3530 plugins/gtkui/interface.c:2184
 msgid "Don't add from archives when adding folders"
 msgstr "Niet toevoegen uit archieven bij het toevoegen van mappen"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:166
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:115
 #: plugins/gtkui/deadbeef.glade:3550 plugins/gtkui/interface.c:2188
 msgid "\"Stop After Current Track\" option will switch off after triggering"
 msgstr "‘Stoppen na huidig nummer’ wordt uitgeschakeld na triggeren"
 
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:170
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:116
 #: plugins/gtkui/deadbeef.glade:3590 plugins/gtkui/interface.c:2196
 msgid "\"Stop After Current Album\" option will switch off after triggering"
 msgstr "‘Stoppen na huidig album’ wordt uitgeschakeld na triggeren"
 
-#. Visualization buffer
-#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:179
-msgid "Visualization buffer size:"
-msgstr "Buffergrootte van visualisatie:"
+#: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:125
+msgid "Visualization buffer size"
+msgstr "Buffergrootte van visualisatie"
 
 #. Right placeholder text
 #: plugins/cocoaui/Preferences/PluginsPreferencesViewController.m:126
@@ -2258,7 +2315,7 @@ msgstr "Rapportage kopiëren"
 msgid "Only show plugins with configuration"
 msgstr "Alleen instelbare plug-ins tonen"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:76
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:77
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:175
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:297
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:248
@@ -2274,38 +2331,38 @@ msgstr "Alleen instelbare plug-ins tonen"
 msgid "Settings"
 msgstr "Instellingen"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:198
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:199
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:200
 #: plugins/gtkui/deadbeef.glade:2909 plugins/gtkui/interface.c:2019
 msgid "Sound"
 msgstr "Geluid"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:210
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:211
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:212
 #: plugins/gtkui/deadbeef.glade:3668 plugins/gtkui/interface.c:2213
 msgid "DSP"
 msgstr "DSP"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:216
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:217
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:218
 #: plugins/gtkui/deadbeef.glade:4440 plugins/gtkui/interface.c:2384
 msgid "GUI/Misc"
 msgstr "Uiterlijk/Overig"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:222
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:223
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:224
 #: plugins/gtkui/deadbeef.glade:6344 plugins/gtkui/interface.c:2923
 msgid "Media Library"
 msgstr "Mediaverzameling"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:228
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:229
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:230
 #: plugins/gtkui/deadbeef.glade:6787 plugins/gtkui/interface.c:3035
 msgid "Network"
 msgstr "Netwerk"
 
-#: plugins/cocoaui/Preferences/PreferencesWindowController.m:234
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:235
+#: plugins/cocoaui/Preferences/PreferencesWindowController.m:236
 #: plugins/gtkui/deadbeef.glade:7208 plugins/gtkui/interface.c:3154
 msgid "Hotkeys"
 msgstr "Sneltoetsen"
@@ -3023,7 +3080,7 @@ msgstr "[Niets geselecteerd]"
 msgid "Save changes?"
 msgstr "Wijzigingen opslaan?"
 
-#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:691
+#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:720
 msgid "Select Folder…"
 msgstr "Kies een map…"
 
@@ -3113,6 +3170,12 @@ msgstr "Later afspelen"
 #, no-c-format
 msgid "Remove from Playback Queue"
 msgstr "Verwijderen uit afspeelwachtrij"
+
+#: plugins/cocoaui/Utility/TrackContextMenu.m:168
+#: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/interface.c:250
+#: plugins/gtkui/plmenu.c:609
+msgid "Remove From Playlist"
+msgstr "Verwijderen uit afspeellijst"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:178
 #, objc-format
@@ -3631,34 +3694,34 @@ msgstr "Naamloze DSP-voorinstelling"
 msgid "Select DSP Plugin"
 msgstr "DSP-plug-in kiezen"
 
-#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1487
+#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1519
 #: plugins/converter/interface.c:797 plugins/gtkui/deadbeef.glade:8932
 #: plugins/gtkui/interface.c:4482
 msgid "Plugin"
 msgstr "Plug-in"
 
-#: plugins/converter/convgui.c:96 shared/scriptable/scriptable_localized.h:106
+#: plugins/converter/convgui.c:97 shared/scriptable/scriptable_localized.h:106
 #, c-format
 msgid "[Built-in] %s"
 msgstr "[Meegeleverd] %s"
 
-#: plugins/converter/convgui.c:158
+#: plugins/converter/convgui.c:161
 msgid "Converter Warning"
 msgstr "Converterwaarschuwing"
 
-#: plugins/converter/convgui.c:313
+#: plugins/converter/convgui.c:340
 msgid "Please select encoder"
 msgstr "Kies een codeerder"
 
-#: plugins/converter/convgui.c:315
+#: plugins/converter/convgui.c:342
 msgid "Converter Error"
 msgstr "Converterfout"
 
-#: plugins/converter/convgui.c:957
+#: plugins/converter/convgui.c:989
 msgid "Failed to save encoder preset"
 msgstr "Kan codeerder-voorinstelling niet opslaan"
 
-#: plugins/converter/convgui.c:959 plugins/converter/convgui.c:1530
+#: plugins/converter/convgui.c:991 plugins/converter/convgui.c:1562
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
@@ -3666,33 +3729,33 @@ msgstr ""
 "Controleer de maprechten van de voorinstellingsmap, kies een andere titel, "
 "of maak schijfruimte vrij"
 
-#: plugins/converter/convgui.c:959 plugins/converter/convgui.c:1530
+#: plugins/converter/convgui.c:991 plugins/converter/convgui.c:1562
 msgid "Preset with the same name already exists. Try to pick another title."
 msgstr "Er is al een voorinstelling met dezelfde naam. Kies een andere naam."
 
-#: plugins/converter/convgui.c:960 plugins/converter/convgui.c:1531
+#: plugins/converter/convgui.c:992 plugins/converter/convgui.c:1563
 #: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/ctmapping.c:203
 #: plugins/gtkui/ctmapping.c:231 plugins/gtkui/ctmapping.c:263
 msgid "Error"
 msgstr "Fout"
 
-#: plugins/converter/convgui.c:1014 plugins/converter/convgui.c:1158
+#: plugins/converter/convgui.c:1046 plugins/converter/convgui.c:1190
 msgid "Add New Encoder"
 msgstr "Nieuwe codeerder toevoegen"
 
-#: plugins/converter/convgui.c:1044
+#: plugins/converter/convgui.c:1076
 msgid "Edit Encoder"
 msgstr "Codeerder bewerken"
 
-#: plugins/converter/convgui.c:1076 plugins/converter/convgui.c:1672
+#: plugins/converter/convgui.c:1108 plugins/converter/convgui.c:1704
 msgid "Remove Preset"
 msgstr "Voorinstelling verwijderen"
 
-#: plugins/converter/convgui.c:1078 plugins/converter/convgui.c:1674
+#: plugins/converter/convgui.c:1110 plugins/converter/convgui.c:1706
 msgid "This action will delete the selected preset. Are you sure?"
 msgstr "Dit verwijdert de geselecteerde voorinstelling. Weet je het zeker?"
 
-#: plugins/converter/convgui.c:1079 plugins/converter/convgui.c:1675
+#: plugins/converter/convgui.c:1111 plugins/converter/convgui.c:1707
 #: plugins/gtkui/actionhandlers.c:608 plugins/gtkui/gtkui.c:665
 #: plugins/gtkui/gtkui.c:1789 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
@@ -3700,27 +3763,27 @@ msgstr "Dit verwijdert de geselecteerde voorinstelling. Weet je het zeker?"
 msgid "Warning"
 msgstr "Waarschuwing"
 
-#: plugins/converter/convgui.c:1173
+#: plugins/converter/convgui.c:1205
 msgid "Encoders"
 msgstr "Codeerders"
 
-#: plugins/converter/convgui.c:1248
+#: plugins/converter/convgui.c:1280
 msgid "Add Plugin to DSP Chain"
 msgstr "Plug-in toevoegen aan DSP-keten"
 
-#: plugins/converter/convgui.c:1529
+#: plugins/converter/convgui.c:1561
 msgid "Failed to save DSP preset"
 msgstr "Kan DSP-voorinstelling niet opslaan"
 
-#: plugins/converter/convgui.c:1593 plugins/converter/convgui.c:1638
+#: plugins/converter/convgui.c:1625 plugins/converter/convgui.c:1670
 msgid "New DSP Preset"
 msgstr "Nieuwe DSP-voorinstelling"
 
-#: plugins/converter/convgui.c:1722
+#: plugins/converter/convgui.c:1754
 msgid "Edit DSP Preset"
 msgstr "DSP-voorinstelling bewerken"
 
-#: plugins/converter/convgui.c:1742 shared/scriptable/scriptable_localized.h:80
+#: plugins/converter/convgui.c:1774 shared/scriptable/scriptable_localized.h:80
 msgid "DSP Presets"
 msgstr "DSP-voorinstellingen"
 
@@ -3884,11 +3947,6 @@ msgstr "_Over"
 msgid "_Translators"
 msgstr "Ver_talers"
 
-#: plugins/gtkui/deadbeef.glade:806 plugins/gtkui/interface.c:754
-#: plugins/gtkui/medialib/medialibwidget.c:1137
-msgid "Search"
-msgstr "Zoeken"
-
 #: plugins/gtkui/deadbeef.glade:979 plugins/gtkui/interface.c:866
 #: translation/plugins.c:567
 #, no-c-format
@@ -3965,6 +4023,10 @@ msgstr ""
 "32-bit\n"
 "32 bit float"
 
+#: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
+msgid "Source mode:"
+msgstr "Bronmodus:"
+
 #: plugins/gtkui/deadbeef.glade:2996
 msgid ""
 "By playback order\n"
@@ -3974,6 +4036,10 @@ msgstr ""
 "Op afspeelvolgorde\n"
 "Nummer\n"
 "Album"
+
+#: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
+msgid "Processing:"
+msgstr "Bezig met verwerken:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""
@@ -3997,9 +4063,21 @@ msgstr "-12 dB"
 msgid "+12 dB"
 msgstr "+12 dB"
 
+#: plugins/gtkui/deadbeef.glade:3169 plugins/gtkui/interface.c:2102
+msgid "Preamp with RG info:"
+msgstr "Preamp met RG-informatie:"
+
+#: plugins/gtkui/deadbeef.glade:3197 plugins/gtkui/interface.c:2109
+msgid "Preamp without RG info:"
+msgstr "Preamp zonder RG-informatie:"
+
 #: plugins/gtkui/deadbeef.glade:3321 plugins/gtkui/interface.c:2136
 msgid "<b>ReplayGain</b>"
 msgstr "<b>ReplayGain</b>"
+
+#: plugins/gtkui/deadbeef.glade:3357 plugins/gtkui/interface.c:2145
+msgid "Incoming files playlist:"
+msgstr "Afspeellijst voor binnenkomende bestanden:"
 
 #: plugins/gtkui/deadbeef.glade:3382
 msgid ""
@@ -4008,6 +4086,10 @@ msgid ""
 msgstr ""
 "Hieronder opgegeven standaardafspeellijst\n"
 "Telkens een nieuwe afspeellijst aanmaken"
+
+#: plugins/gtkui/deadbeef.glade:3412 plugins/gtkui/interface.c:2159
+msgid "Default playlist name:"
+msgstr "Naam van standaardafspeellijst:"
 
 #: plugins/gtkui/deadbeef.glade:3570 plugins/gtkui/interface.c:2192
 msgid "\"Stop After Playback Queue\" option will switch off after triggering"
@@ -4033,9 +4115,21 @@ msgstr "Prullenbak gebruiken bij ‘Verwijderen van schijf’"
 msgid "Override language"
 msgstr "Taal afdwingen"
 
+#: plugins/gtkui/deadbeef.glade:3895 plugins/gtkui/interface.c:2267
+msgid "Language:"
+msgstr "Taal:"
+
 #: plugins/gtkui/deadbeef.glade:3947 plugins/gtkui/interface.c:2279
 msgid "Interface refresh rate (times per second):"
 msgstr "Ververssnelheid van toepassing (aantal keren per seconde):"
+
+#: plugins/gtkui/deadbeef.glade:4004 plugins/gtkui/interface.c:2293
+msgid "Titlebar text while playing:"
+msgstr "Titelbalktekst gedurende afspelen:"
+
+#: plugins/gtkui/deadbeef.glade:4062 plugins/gtkui/interface.c:2307
+msgid "Titlebar text while stopped:"
+msgstr "Titelbalktekst indien gestopt:"
 
 #: plugins/gtkui/deadbeef.glade:4120 plugins/gtkui/interface.c:2321
 msgid "GUI Plugin (changing requires restart):"
@@ -4174,6 +4268,30 @@ msgstr ""
 #: plugins/gtkui/deadbeef.glade:6114 plugins/gtkui/interface.c:2860
 msgid "Visualizations"
 msgstr "Visualisaties"
+
+#: plugins/gtkui/deadbeef.glade:6400 plugins/gtkui/interface.c:2940
+msgid "Proxy server address:"
+msgstr "Adres van proxyserver:"
+
+#: plugins/gtkui/deadbeef.glade:6458 plugins/gtkui/interface.c:2954
+msgid "Proxy server port:"
+msgstr "Poort van proxyserver:"
+
+#: plugins/gtkui/deadbeef.glade:6516 plugins/gtkui/interface.c:2968
+msgid "Proxy type:"
+msgstr "Soort proxy:"
+
+#: plugins/gtkui/deadbeef.glade:6574 plugins/gtkui/interface.c:2987
+msgid "Proxy username:"
+msgstr "Proxy-gebruikersnaam:"
+
+#: plugins/gtkui/deadbeef.glade:6632 plugins/gtkui/interface.c:3000
+msgid "Proxy password:"
+msgstr "Proxy-wachtwoord:"
+
+#: plugins/gtkui/deadbeef.glade:6701 plugins/gtkui/interface.c:3018
+msgid "HTTP user agent:"
+msgstr "HTTP-gebruikersagent:"
 
 #: plugins/gtkui/deadbeef.glade:6765 plugins/gtkui/deadbeef.glade:10022
 #: plugins/gtkui/interface.c:3031 plugins/gtkui/interface.c:5033
@@ -4490,10 +4608,6 @@ msgstr "Algemeen"
 msgid "Selected track(s)"
 msgstr "Geselecteerd(e) nummer(s)"
 
-#: plugins/gtkui/hotkeys.c:322
-msgid "Current playlist"
-msgstr "Huidige afspeellijst"
-
 #. setup hotkeys list
 #: plugins/gtkui/hotkeys.c:430
 msgid "Key combination"
@@ -4502,10 +4616,6 @@ msgstr "Toetsencombinatie"
 #: plugins/gtkui/hotkeys.c:434
 msgid "Context"
 msgstr "Context"
-
-#: plugins/gtkui/hotkeys.c:464
-msgid "Selected tracks"
-msgstr "Geselecteerde nummers"
 
 #: plugins/gtkui/hotkeys.c:467
 msgid "Tracks in current playlist"
@@ -5832,11 +5942,6 @@ msgstr "Unicode-tekens gebruiken voor status bijhouden i.p.v. afbeeldingen"
 msgid "Disable seekbar overlay text"
 msgstr "Tekstballon van spoelbalk uitschakelen"
 
-#: translation/plugins.c:289
-#, no-c-format
-msgid "Show album art in media library"
-msgstr "Albumhoezen tonen in mediaverzameling"
-
 #. plugins/lastfm/lastfm.c
 #: translation/plugins.c:298
 #, no-c-format
@@ -6490,6 +6595,15 @@ msgstr "Stoppen na afspeelwachtrij aan/uit"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "Stoppen na huidig album"
+
+#~ msgid "Show album art in media library:"
+#~ msgstr "Albumhoezen tonen in mediaverzameling:"
+
+#~ msgid "GUI plugin:"
+#~ msgstr "GUI-plug-in:"
+
+#~ msgid "Visualization buffer size:"
+#~ msgstr "Buffergrootte van visualisatie:"
 
 #~ msgid "Hide Toolbar"
 #~ msgstr "Verberg knoppenbalk"
