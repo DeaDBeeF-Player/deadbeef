@@ -1052,7 +1052,10 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
         deadbeef->plt_unref (ctx.plt);
     }
 
-    if (size.width < rect.size.width - 15) {
+    // the line continues the title in the colour of its last character; without a title there is no line
+    if (attrString.length > 0 && size.width < rect.size.width - 15) {
+        NSColor *lineColor = [attrString attribute:NSForegroundColorAttributeName atIndex:attrString.length - 1 effectiveRange:NULL];
+        [lineColor set];
         [NSBezierPath fillRect:NSMakeRect(size.width + 10, rect.origin.y + rect.size.height/2, rect.size.width - size.width - 15, 1)];
     }
 }
