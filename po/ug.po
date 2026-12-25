@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 21:10+0100\n"
+"POT-Creation-Date: 2026-12-25 23:31+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Uyghur\n"
@@ -426,7 +426,7 @@ msgstr ""
 
 #. Playback menu
 #: plugins/cocoaui/AppDelegate.m:451
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:265
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:266
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:205
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:206
 #: plugins/gtkui/deadbeef.glade:3615 plugins/gtkui/interface.c:2200
@@ -484,8 +484,8 @@ msgid "Off"
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:463
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:267
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:268
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/gtkui/deadbeef.glade:501 plugins/gtkui/interface.c:353
 #: translation/plugins.c:293
 #, no-c-format
@@ -618,13 +618,17 @@ msgid "Type URL here"
 msgstr ""
 
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
+#. It takes the place of Return, so that no key resets the hotkeys by accident.
+#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
-#: plugins/cocoaui/ConverterWindowController.m:896
+#: plugins/cocoaui/ConverterWindowController.m:895
 #: plugins/cocoaui/EditColumnWindowController.m:125
 #: plugins/cocoaui/GroupByCustomWindowController.m:58
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:106
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:429
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:111
 #: plugins/cocoaui/RelocateWindowController.m:108
 #: plugins/cocoaui/ReplayGainScannerController.m:156
@@ -649,8 +653,8 @@ msgstr "ئەمەلدىن قالدۇر"
 #: plugins/cocoaui/AppDelegate.m:588
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:108
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:139
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:95
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:168
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:101
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:170
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:99
 #: plugins/cocoaui/ShellExecWindowController.m:105
 #: plugins/converter/converter.glade:1467 plugins/converter/interface.c:672
@@ -733,7 +737,7 @@ msgid ""
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:858
-#: plugins/cocoaui/ConverterWindowController.m:893
+#: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1146
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
@@ -742,7 +746,7 @@ msgid "No"
 msgstr "ياق"
 
 #: plugins/cocoaui/AppDelegate.m:859
-#: plugins/cocoaui/ConverterWindowController.m:894
+#: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1145
@@ -758,7 +762,7 @@ msgid ""
 msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:1112
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:532
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:682
 #: plugins/gtkui/playlist/mainplaylist.c:118
 #: plugins/gtkui/playlist/mainplaylist.c:161
@@ -987,7 +991,7 @@ msgstr "ئايلاندۇرۇش"
 msgid "Converting…"
 msgstr "ئايلاندۇرۇۋاتىدۇ…"
 
-#: plugins/cocoaui/ConverterWindowController.m:704
+#: plugins/cocoaui/ConverterWindowController.m:705
 msgid "Choose Output Folder"
 msgstr ""
 
@@ -999,7 +1003,7 @@ msgstr ""
 msgid "Please select one of the encoders from the list."
 msgstr ""
 
-#: plugins/cocoaui/ConverterWindowController.m:897
+#: plugins/cocoaui/ConverterWindowController.m:896
 #: plugins/converter/convgui.c:159
 msgid "The file already exists. Overwrite?"
 msgstr "مەزكۇر ھۆججەت مەۋجۇت. قاپلامسىز؟"
@@ -1040,7 +1044,7 @@ msgid "Placeholder"
 msgstr ""
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:78
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:193
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:194
 #: plugins/gtkui/deadbeef.glade:4411 plugins/gtkui/deadbeef.glade:5993
 #: plugins/gtkui/gtkui.c:1514 plugins/gtkui/hotkeys.c:423
 #: plugins/gtkui/interface.c:2380 plugins/gtkui/interface.c:2825
@@ -1500,41 +1504,41 @@ msgstr "ئىزدە"
 msgid "Apply to"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:266
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:267
 msgid "Playlists"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:268
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:269
 msgid "Shell Commands"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:298
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:299
 #: plugins/gtkui/hotkeys.c:464
 msgid "Selected tracks"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:300
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:301
 #: plugins/gtkui/hotkeys.c:322
 msgid "Current playlist"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:302
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:303
 msgid "Playing track"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:318
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:319
 msgid "Shell command, selected tracks"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:320
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:321
 msgid "Shell command, current playlist"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:322
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:323
 msgid "Shell command, playing track"
 msgstr ""
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:324
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:325
 msgid "Shell command"
 msgstr ""
 
@@ -1661,8 +1665,8 @@ msgid "Reset to Defaults"
 msgstr ""
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:140
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:96
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:169
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:102
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
 #: plugins/cocoaui/ShellExecWindowController.m:106
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
@@ -1679,6 +1683,24 @@ msgstr ""
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:345
 #, objc-format
 msgid "%@ is also used by %@"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:425
+msgid "Reset all hotkeys to their defaults?"
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:426
+msgid ""
+"All hotkeys you changed will get their default values, and all actions you "
+"added will be removed. This is permanent and cannot be undone."
+msgstr ""
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:430
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:173
+#: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:52
+#: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
+#: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
+msgid "Reset"
 msgstr ""
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m:44
@@ -1769,39 +1791,40 @@ msgstr ""
 msgid "selection playtime"
 msgstr ""
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:383
+#. The number of the rows directly below: with a search, only those which were found
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:385
 #: plugins/gtkui/medialib/medialibwidget.c:175
 msgid "All Music"
 msgstr ""
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:383
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:388
 #: plugins/gtkui/medialib/medialibwidget.c:179
 msgid "Media library is disabled"
 msgstr ""
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:386
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:392
 #: plugins/gtkui/medialib/medialibwidget.c:183
 #: plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading…"
 msgstr ""
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:389
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:395
 #: plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning…"
 msgstr ""
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:392
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:398
 #: plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing…"
 msgstr ""
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:395
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:401
 #: plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving…"
 msgstr ""
 
 #. the same name as that of the first playlist, see pl_load_all
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:462
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:468
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
 #: plugins/gtkui/medialib/medialibwidget.c:697
 #: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:599 src/playlist.c:563
@@ -1809,7 +1832,7 @@ msgstr ""
 msgid "Default"
 msgstr "كۆڭۈلدىكى"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:668
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
 #, c-format
 msgid "+ %ld more item"
 msgid_plural "+ %ld more items"
@@ -1892,7 +1915,7 @@ msgid "Pin Groups When Scrolling"
 msgstr ""
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:656
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:79
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:236
 #: plugins/gtkui/interface.c:2072 plugins/gtkui/playlist/plcommon.c:933
@@ -1948,176 +1971,176 @@ msgstr "ئاتى:"
 msgid "Save as Preset"
 msgstr "ئالدىن تەڭشەشنى ساقلاش"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:72
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:70
 #: plugins/gtkui/deadbeef.glade:3790 plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:73
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:71
 #: plugins/gtkui/deadbeef.glade:3810 plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:72
 #: plugins/gtkui/deadbeef.glade:3830 plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:75
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:73
 #: plugins/gtkui/deadbeef.glade:3850 plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:77
-msgid "Titlebar text while playing"
-msgstr "قويۇۋاتقان چاغدىكى ماۋزۇ بالدىقى تېكىستى"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:78
-msgid "Titlebar text while stopped"
-msgstr "توختىغان چاغدىكى ماۋزۇ بالدىقى تېكىستى"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:80
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:82
-#: translation/plugins.c:289
-#, fuzzy, no-c-format
-msgid "Show album art in media library"
-msgstr "ئالبوم مۇقاۋىسىنى كۆرسىتىش"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
-#: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
-#, fuzzy, no-c-format
-msgid "Folders"
-msgstr "كودلىغۇچ"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
-#: translation/plugins.c:295
-#, no-c-format
-msgid "Folders and tracks"
-msgstr ""
-
-#. The first item is the language of the system, the others are the entries of the languages array
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:89
-msgid "System Default"
-msgstr ""
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:93
-msgid "Language"
-msgstr ""
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:94
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:101
-msgid "Takes effect after restarting the player"
-msgstr ""
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:100
-msgid "GUI plugin"
-msgstr ""
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:105
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:79
 msgid "Show icon in the system tray"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:106
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:80
 msgid "Close to the system tray"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:107
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:81
 msgid "Closing the main window hides it, and playback goes on"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:110
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:86
+msgid "Titlebar text while playing"
+msgstr "قويۇۋاتقان چاغدىكى ماۋزۇ بالدىقى تېكىستى"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:87
+msgid "Titlebar text while stopped"
+msgstr "توختىغان چاغدىكى ماۋزۇ بالدىقى تېكىستى"
+
+#. The first item is the language of the system, the others are the entries of the languages array
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:93
+msgid "System Default"
+msgstr ""
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:97
+msgid "Language"
+msgstr ""
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:98
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:108
+msgid "Takes effect after restarting the player"
+msgstr ""
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:107
+msgid "GUI plugin"
+msgstr ""
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:111
 #: plugins/gtkui/deadbeef.glade:4192 plugins/gtkui/interface.c:2333
 msgid "Player"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:117
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:118
 #: plugins/gtkui/deadbeef.glade:4223 plugins/gtkui/interface.c:2342
 msgid "Close playlist tabs with middle mouse button"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:121
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:122
 #: plugins/gtkui/deadbeef.glade:4243 plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:125
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:126
 #: plugins/gtkui/deadbeef.glade:4283 plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
 msgstr "يەككە مۇندەرىجە قوشۇلغاندا قويۇش تىزىمىنىڭ ئاتىنى ئاپتوماتىك بەلگىلە"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:133
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:134
 #: plugins/cocoaui/Utility/TrackContextMenu.m:181 plugins/gtkui/plmenu.c:622
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:141
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:142
 msgid "Display confirmation dialog"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:145
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:146
 msgid "Skip the currently playing track if it's deleted"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:202
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:203
 #: plugins/gtkui/deadbeef.glade:6143 plugins/gtkui/interface.c:2864
 msgid "Appearance"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:38
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:42
 #: plugins/gtkui/deadbeef.glade:6174 plugins/gtkui/interface.c:2873
 msgid "Enable media library"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:46
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:43
+#: translation/plugins.c:289
+#, fuzzy, no-c-format
+msgid "Show album art in media library"
+msgstr "ئالبوم مۇقاۋىسىنى كۆرسىتىش"
+
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
+#: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
+#, fuzzy, no-c-format
+msgid "Folders"
+msgstr "كودلىغۇچ"
+
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
+#: translation/plugins.c:295
+#, no-c-format
+msgid "Folders and tracks"
+msgstr ""
+
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:52
 #: plugins/gtkui/deadbeef.glade:6203 plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:237
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:246
 #: plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select Music Folders to Add"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:68
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:70
 #: plugins/gtkui/deadbeef.glade:6375 plugins/gtkui/interface.c:2932
 msgid "Enable proxy server"
 msgstr "ۋاكالەتچى مۇلازىمېتىرنى ئىناۋەتلىك قىلىش"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:69
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:71
 msgid "Proxy server address"
 msgstr "ۋاكالەتچى مۇلازىمېتىرنىڭ ئادرېسى"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:71
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:73
 msgid "Proxy server port"
 msgstr "ۋاكالەتچى مۇلازىمېتىرنىڭ ئېغىزى"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:84
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:86
 msgid "Proxy type"
 msgstr "ۋاكالەتچىنىڭ تىپى"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:88
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:90
 msgid "Proxy username"
 msgstr "ۋاكالەتچىنىڭ ئىشلەتكۈچى ئاتى"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:100
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:102
 msgid "Proxy password"
 msgstr "ۋاكالەتچى ئىمى"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:105
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
 msgid "HTTP user agent"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:109
 msgid "General"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:114
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:116
 #: plugins/gtkui/deadbeef.glade:9813 plugins/gtkui/interface.c:4906
 msgid ""
 "This table defines the binding between network stream content types and "
@@ -2126,12 +2149,12 @@ msgid ""
 "plugin, or \"ffmpeg\" plugin."
 msgstr ""
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:135
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:137
 #: plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:143
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:145
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:241
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:242
 #: plugins/gtkui/ctmapping.c:132 plugins/gtkui/deadbeef.glade:7745
@@ -2139,14 +2162,7 @@ msgstr ""
 msgid "Plugins"
 msgstr "قىستۇرما"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
-#: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:52
-#: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
-#: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
-msgid "Reset"
-msgstr ""
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:207
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:211
 msgid "Content Types"
 msgstr ""
 
@@ -2343,42 +2359,38 @@ msgstr "تور"
 msgid "Hotkeys"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:41
-#: plugins/gtkui/deadbeef.glade:2421 plugins/gtkui/interface.c:1878
-msgid "Output plugin:"
-msgstr "چىقىرىش قىستۇرمىسى:"
+#. The items are added in initializeAudioTab and initAudioDeviceList
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:44
+msgid "Output plugin"
+msgstr "چىقىرىش قىستۇرمىسى"
+
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:45
+msgid "Output device"
+msgstr "چىقىرىش ئۈسكۈنىسى"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:51
-#: plugins/gtkui/deadbeef.glade:2473 plugins/gtkui/interface.c:1892
-msgid "Output device:"
-msgstr "چىقىرىش ئۈسكۈنىسى:"
-
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:65
 #: plugins/gtkui/deadbeef.glade:2879 plugins/gtkui/interface.c:2015
 msgid "Override samplerate"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:71
-#: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
-msgid "Target samplerate:"
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:52
+msgid "Target samplerate"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:85
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:53
 #: plugins/gtkui/deadbeef.glade:2850 plugins/gtkui/interface.c:2011
 msgid "Based on input samplerate"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:89
-#: plugins/gtkui/deadbeef.glade:2733 plugins/gtkui/interface.c:1977
-msgid "For multiples of 48 kHz (96, 192, …):"
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:54
+msgid "For multiples of 48 kHz (96, 192, …)"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:103
-#: plugins/gtkui/deadbeef.glade:2792 plugins/gtkui/interface.c:1996
-msgid "For multiples of 44.1 kHz (88.2, 176.4, …):"
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:58
+msgid "For multiples of 44.1 kHz (88.2, 176.4, …)"
 msgstr ""
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:232
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:117
 #: plugins/gtkui/prefwin/prefwinsound.c:71
 msgid "Default Audio Device"
 msgstr "كۆڭۈلدىكى ئۇن ئۈسكۈنىسى"
@@ -3930,6 +3942,14 @@ msgid ""
 "Center"
 msgstr ""
 
+#: plugins/gtkui/deadbeef.glade:2421 plugins/gtkui/interface.c:1878
+msgid "Output plugin:"
+msgstr "چىقىرىش قىستۇرمىسى:"
+
+#: plugins/gtkui/deadbeef.glade:2473 plugins/gtkui/interface.c:1892
+msgid "Output device:"
+msgstr "چىقىرىش ئۈسكۈنىسى:"
+
 #: plugins/gtkui/deadbeef.glade:2519 plugins/gtkui/interface.c:1901
 msgid "Always convert 8 bit audio to 16 bit"
 msgstr "8 بىتلىق ئۈننى ھەمىشە 16 بىتلىق ئۈنگە ئايلاندۇرۇش"
@@ -3950,6 +3970,18 @@ msgid ""
 "24-bit\n"
 "32-bit\n"
 "32-bit float"
+msgstr ""
+
+#: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
+msgid "Target samplerate:"
+msgstr ""
+
+#: plugins/gtkui/deadbeef.glade:2733 plugins/gtkui/interface.c:1977
+msgid "For multiples of 48 kHz (96, 192, …):"
+msgstr ""
+
+#: plugins/gtkui/deadbeef.glade:2792 plugins/gtkui/interface.c:1996
+msgid "For multiples of 44.1 kHz (88.2, 176.4, …):"
 msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046

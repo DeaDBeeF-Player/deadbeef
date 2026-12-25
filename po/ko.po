@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 21:10+0100\n"
+"POT-Creation-Date: 2026-12-25 23:31+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: JungHee Lee <daemul72@gmail.com>, 2020-2023,2025\n"
 "Language-Team: Korean\n"
@@ -433,7 +433,7 @@ msgstr "디자인 모드"
 
 #. Playback menu
 #: plugins/cocoaui/AppDelegate.m:451
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:265
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:266
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:205
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:206
 #: plugins/gtkui/deadbeef.glade:3615 plugins/gtkui/interface.c:2200
@@ -491,8 +491,8 @@ msgid "Off"
 msgstr "끄기"
 
 #: plugins/cocoaui/AppDelegate.m:463
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:267
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:268
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/gtkui/deadbeef.glade:501 plugins/gtkui/interface.c:353
 #: translation/plugins.c:293
 #, no-c-format
@@ -625,13 +625,17 @@ msgid "Type URL here"
 msgstr "여기에 URL 입력"
 
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
+#. It takes the place of Return, so that no key resets the hotkeys by accident.
+#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
-#: plugins/cocoaui/ConverterWindowController.m:896
+#: plugins/cocoaui/ConverterWindowController.m:895
 #: plugins/cocoaui/EditColumnWindowController.m:125
 #: plugins/cocoaui/GroupByCustomWindowController.m:58
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:106
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:429
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:111
 #: plugins/cocoaui/RelocateWindowController.m:108
 #: plugins/cocoaui/ReplayGainScannerController.m:156
@@ -656,8 +660,8 @@ msgstr "취소"
 #: plugins/cocoaui/AppDelegate.m:588
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:108
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:139
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:95
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:168
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:101
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:170
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:99
 #: plugins/cocoaui/ShellExecWindowController.m:105
 #: plugins/converter/converter.glade:1467 plugins/converter/interface.c:672
@@ -742,7 +746,7 @@ msgstr ""
 "니다. 이로 인해 데이터가 손실될 수 있습니다."
 
 #: plugins/cocoaui/AppDelegate.m:858
-#: plugins/cocoaui/ConverterWindowController.m:893
+#: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1146
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
@@ -751,7 +755,7 @@ msgid "No"
 msgstr "아니오"
 
 #: plugins/cocoaui/AppDelegate.m:859
-#: plugins/cocoaui/ConverterWindowController.m:894
+#: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1145
@@ -769,7 +773,7 @@ msgstr ""
 "니다."
 
 #: plugins/cocoaui/AppDelegate.m:1112
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:532
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:682
 #: plugins/gtkui/playlist/mainplaylist.c:118
 #: plugins/gtkui/playlist/mainplaylist.c:161
@@ -997,7 +1001,7 @@ msgstr "변환"
 msgid "Converting…"
 msgstr "변환 중…"
 
-#: plugins/cocoaui/ConverterWindowController.m:704
+#: plugins/cocoaui/ConverterWindowController.m:705
 msgid "Choose Output Folder"
 msgstr "출력 폴더 선택"
 
@@ -1009,7 +1013,7 @@ msgstr "인코더를 선택하지 않았습니다."
 msgid "Please select one of the encoders from the list."
 msgstr "목록에서 인코더를 하나 선택하십시오."
 
-#: plugins/cocoaui/ConverterWindowController.m:897
+#: plugins/cocoaui/ConverterWindowController.m:896
 #: plugins/converter/convgui.c:159
 msgid "The file already exists. Overwrite?"
 msgstr "같은 파일이 이미 있습니다. 덮어쓰시겠습니까?"
@@ -1051,7 +1055,7 @@ msgid "Placeholder"
 msgstr "빈 자리"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:78
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:193
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:194
 #: plugins/gtkui/deadbeef.glade:4411 plugins/gtkui/deadbeef.glade:5993
 #: plugins/gtkui/gtkui.c:1514 plugins/gtkui/hotkeys.c:423
 #: plugins/gtkui/interface.c:2380 plugins/gtkui/interface.c:2825
@@ -1510,41 +1514,41 @@ msgstr "검색"
 msgid "Apply to"
 msgstr "적용 대상"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:266
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:267
 msgid "Playlists"
 msgstr "재생목록"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:268
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:269
 msgid "Shell Commands"
 msgstr "셸 명령"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:298
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:299
 #: plugins/gtkui/hotkeys.c:464
 msgid "Selected tracks"
 msgstr "선택한 곡"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:300
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:301
 #: plugins/gtkui/hotkeys.c:322
 msgid "Current playlist"
 msgstr "현재 재생목록"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:302
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:303
 msgid "Playing track"
 msgstr "재생 중인 곡"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:318
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:319
 msgid "Shell command, selected tracks"
 msgstr "셸 명령, 선택한 곡"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:320
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:321
 msgid "Shell command, current playlist"
 msgstr "셸 명령, 현재 재생목록"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:322
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:323
 msgid "Shell command, playing track"
 msgstr "셸 명령, 재생 중인 곡"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:324
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:325
 msgid "Shell command"
 msgstr "셸 명령"
 
@@ -1671,8 +1675,8 @@ msgid "Reset to Defaults"
 msgstr "기본값으로 되돌리기"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:140
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:96
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:169
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:102
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
 #: plugins/cocoaui/ShellExecWindowController.m:106
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
@@ -1690,6 +1694,24 @@ msgstr "표시"
 #, objc-format
 msgid "%@ is also used by %@"
 msgstr "%@ 단축키는 %@에서도 사용 중입니다"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:425
+msgid "Reset all hotkeys to their defaults?"
+msgstr "모든 단축키를 기본값으로 되돌리시겠습니까?"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:426
+msgid ""
+"All hotkeys you changed will get their default values, and all actions you "
+"added will be removed. This is permanent and cannot be undone."
+msgstr "변경한 단축키는 모두 기본값으로 돌아가고, 추가한 동작은 모두 제거됩니다. 이 작업은 영구적이며 실행 취소할 수 없습니다."
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:430
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:173
+#: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:52
+#: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
+#: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
+msgid "Reset"
+msgstr "재설정"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorWindowController.m:44
 msgid "Keyboard Shortcut Editor"
@@ -1778,39 +1800,40 @@ msgstr "비트"
 msgid "selection playtime"
 msgstr "선택 항목 재생 시간"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:383
+#. The number of the rows directly below: with a search, only those which were found
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:385
 #: plugins/gtkui/medialib/medialibwidget.c:175
 msgid "All Music"
 msgstr "모든 음악"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:383
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:388
 #: plugins/gtkui/medialib/medialibwidget.c:179
 msgid "Media library is disabled"
 msgstr "미디어 라이브러리가 비활성화되었습니다"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:386
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:392
 #: plugins/gtkui/medialib/medialibwidget.c:183
 #: plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading…"
 msgstr "불러오는 중…"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:389
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:395
 #: plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Scanning…"
 msgstr "스캔하는 중…"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:392
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:398
 #: plugins/gtkui/medialib/medialibwidget.c:189
 msgid "Indexing…"
 msgstr "인덱싱하는 중…"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:395
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:401
 #: plugins/gtkui/medialib/medialibwidget.c:192
 msgid "Saving…"
 msgstr "저장하는 중…"
 
 #. the same name as that of the first playlist, see pl_load_all
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:462
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:468
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
 #: plugins/gtkui/medialib/medialibwidget.c:697
 #: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:599 src/playlist.c:563
@@ -1818,7 +1841,7 @@ msgstr "저장하는 중…"
 msgid "Default"
 msgstr "기본"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:668
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
 #, c-format
 msgid "+ %ld more item"
 msgid_plural "+ %ld more items"
@@ -1900,7 +1923,7 @@ msgid "Pin Groups When Scrolling"
 msgstr "스크롤할 때 그룹 고정"
 
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:656
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:79
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:236
 #: plugins/gtkui/interface.c:2072 plugins/gtkui/playlist/plcommon.c:933
@@ -1954,176 +1977,176 @@ msgstr "이름:"
 msgid "Save as Preset"
 msgstr "프리셋으로 저장"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:72
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:70
 #: plugins/gtkui/deadbeef.glade:3790 plugins/gtkui/interface.c:2243
 msgid "Enable Japanese SHIFT-JIS detection and recoding"
 msgstr "일본어 SHIFT-JIS 감지 및 재인코딩 활성화"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:73
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:71
 #: plugins/gtkui/deadbeef.glade:3810 plugins/gtkui/interface.c:2247
 msgid "Enable cyrillic CP1251 detection and recoding"
 msgstr "키릴 문자 CP1251 감지 및 재인코딩 활성화"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:72
 #: plugins/gtkui/deadbeef.glade:3830 plugins/gtkui/interface.c:2251
 msgid "Enable Chinese CP936 detection and recoding"
 msgstr "중국어 CP936 감지 및 재인코딩 활성화"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:75
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:73
 #: plugins/gtkui/deadbeef.glade:3850 plugins/gtkui/interface.c:2255
 msgid "Treat ID3v2 TPE2 frame as album artist instead of band"
 msgstr "ID3v2 TPE2 프레임을 밴드 대신 앨범 아티스트로 처리"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:77
-msgid "Titlebar text while playing"
-msgstr "재생 중 제목 표시줄 텍스트"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:78
-msgid "Titlebar text while stopped"
-msgstr "중지 시 제목 표시줄 텍스트"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:80
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
 msgstr "상태 표시줄에 선택 항목 재생 시간 표시"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:82
-#: translation/plugins.c:289
-#, no-c-format
-msgid "Show album art in media library"
-msgstr "미디어 라이브러리에 앨범 아트 표시"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
-#: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
-#, no-c-format
-msgid "Folders"
-msgstr "폴더"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:83
-#: translation/plugins.c:295
-#, no-c-format
-msgid "Folders and tracks"
-msgstr "폴더 및 곡"
-
-#. The first item is the language of the system, the others are the entries of the languages array
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:89
-msgid "System Default"
-msgstr "시스템 기본값"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:93
-msgid "Language"
-msgstr "언어"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:94
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:101
-msgid "Takes effect after restarting the player"
-msgstr "재생기를 다시 시작하면 적용됩니다"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:100
-msgid "GUI plugin"
-msgstr "GUI 플러그인"
-
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:105
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:79
 msgid "Show icon in the system tray"
 msgstr "시스템 트레이에 아이콘 표시"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:106
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:80
 msgid "Close to the system tray"
 msgstr "시스템 트레이로 닫기"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:107
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:81
 msgid "Closing the main window hides it, and playback goes on"
 msgstr "주 창을 닫으면 창이 숨겨지고 재생은 계속됩니다"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:110
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:86
+msgid "Titlebar text while playing"
+msgstr "재생 중 제목 표시줄 텍스트"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:87
+msgid "Titlebar text while stopped"
+msgstr "중지 시 제목 표시줄 텍스트"
+
+#. The first item is the language of the system, the others are the entries of the languages array
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:93
+msgid "System Default"
+msgstr "시스템 기본값"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:97
+msgid "Language"
+msgstr "언어"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:98
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:108
+msgid "Takes effect after restarting the player"
+msgstr "재생기를 다시 시작하면 적용됩니다"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:107
+msgid "GUI plugin"
+msgstr "GUI 플러그인"
+
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:111
 #: plugins/gtkui/deadbeef.glade:4192 plugins/gtkui/interface.c:2333
 msgid "Player"
 msgstr "재생기"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:117
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:118
 #: plugins/gtkui/deadbeef.glade:4223 plugins/gtkui/interface.c:2342
 msgid "Close playlist tabs with middle mouse button"
 msgstr "가운데 단추로 재생목록 탭 닫기"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:121
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:122
 #: plugins/gtkui/deadbeef.glade:4243 plugins/gtkui/interface.c:2346
 msgid "Hide \"Delete from Disk\" context menu item"
 msgstr "\"디스크에서 삭제\" 컨텍스트 메뉴 항목 숨김"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:125
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:126
 #: plugins/gtkui/deadbeef.glade:4283 plugins/gtkui/interface.c:2354
 msgid "Auto-name playlists when adding a single folder"
 msgstr "추가된 폴더의 이름을 재생목록 이름으로 사용"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:133
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:134
 #: plugins/cocoaui/Utility/TrackContextMenu.m:181 plugins/gtkui/plmenu.c:622
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
 msgstr "디스크에서 삭제"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:141
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:142
 msgid "Display confirmation dialog"
 msgstr "확인 대화상자 표시"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:145
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:146
 msgid "Skip the currently playing track if it's deleted"
 msgstr "현재 재생 중인 곡이 삭제되면 건너뛰기"
 
-#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:202
+#: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:203
 #: plugins/gtkui/deadbeef.glade:6143 plugins/gtkui/interface.c:2864
 msgid "Appearance"
 msgstr "모양"
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:38
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:42
 #: plugins/gtkui/deadbeef.glade:6174 plugins/gtkui/interface.c:2873
 msgid "Enable media library"
 msgstr "미디어 라이브러리 활성화"
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:46
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:43
+#: translation/plugins.c:289
+#, no-c-format
+msgid "Show album art in media library"
+msgstr "미디어 라이브러리에 앨범 아트 표시"
+
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
+#: shared/scriptable/scriptable_localized.h:55 translation/plugins.c:291
+#, no-c-format
+msgid "Folders"
+msgstr "폴더"
+
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
+#: translation/plugins.c:295
+#, no-c-format
+msgid "Folders and tracks"
+msgstr "폴더 및 곡"
+
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:52
 #: plugins/gtkui/deadbeef.glade:6203 plugins/gtkui/interface.c:2881
 msgid "Add / remove music folders"
 msgstr "음악 폴더 추가 / 제거"
 
-#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:237
+#: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:246
 #: plugins/gtkui/prefwin/prefwinmedialib.c:70
 msgid "Select Music Folders to Add"
 msgstr "추가할 음악 폴더 선택"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:68
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:70
 #: plugins/gtkui/deadbeef.glade:6375 plugins/gtkui/interface.c:2932
 msgid "Enable proxy server"
 msgstr "프록시 서버 활성화"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:69
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:71
 msgid "Proxy server address"
 msgstr "프록시 서버 주소"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:71
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:73
 msgid "Proxy server port"
 msgstr "프록시 서버 포트"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:84
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:86
 msgid "Proxy type"
 msgstr "프록시 유형"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:88
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:90
 msgid "Proxy username"
 msgstr "프록시 사용자 이름"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:100
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:102
 msgid "Proxy password"
 msgstr "프록시 비밀번호"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:105
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
 msgid "HTTP user agent"
 msgstr "HTTP 사용자 에이전트"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:107
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:109
 msgid "General"
 msgstr "일반"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:114
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:116
 #: plugins/gtkui/deadbeef.glade:9813 plugins/gtkui/interface.c:4906
 msgid ""
 "This table defines the binding between network stream content types and "
@@ -2136,12 +2159,12 @@ msgstr ""
 "수 있으며 DeaDBeeF의 자체 \"stdmpg\" 플러그인 또는 \"ffmpeg\" 플러그인으로 디"
 "코딩해야 합니다."
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:135
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:137
 #: plugins/gtkui/ctmapping.c:130
 msgid "Content-Type"
 msgstr "콘텐츠 유형"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:143
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:145
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:241
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:242
 #: plugins/gtkui/ctmapping.c:132 plugins/gtkui/deadbeef.glade:7745
@@ -2149,14 +2172,7 @@ msgstr "콘텐츠 유형"
 msgid "Plugins"
 msgstr "플러그인"
 
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
-#: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:52
-#: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:103
-#: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:104
-msgid "Reset"
-msgstr "재설정"
-
-#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:207
+#: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:211
 msgid "Content Types"
 msgstr "콘텐츠 유형"
 
@@ -2353,42 +2369,38 @@ msgstr "네트워크"
 msgid "Hotkeys"
 msgstr "단축키"
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:41
-#: plugins/gtkui/deadbeef.glade:2421 plugins/gtkui/interface.c:1878
-msgid "Output plugin:"
-msgstr "출력 플러그인:"
+#. The items are added in initializeAudioTab and initAudioDeviceList
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:44
+msgid "Output plugin"
+msgstr "출력 플러그인"
+
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:45
+msgid "Output device"
+msgstr "출력 장치"
 
 #: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:51
-#: plugins/gtkui/deadbeef.glade:2473 plugins/gtkui/interface.c:1892
-msgid "Output device:"
-msgstr "출력 장치:"
-
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:65
 #: plugins/gtkui/deadbeef.glade:2879 plugins/gtkui/interface.c:2015
 msgid "Override samplerate"
 msgstr "샘플레이트 재정의"
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:71
-#: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
-msgid "Target samplerate:"
-msgstr "대상 샘플레이트:"
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:52
+msgid "Target samplerate"
+msgstr "대상 샘플레이트"
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:85
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:53
 #: plugins/gtkui/deadbeef.glade:2850 plugins/gtkui/interface.c:2011
 msgid "Based on input samplerate"
 msgstr "입력 샘플레이트에 기반함"
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:89
-#: plugins/gtkui/deadbeef.glade:2733 plugins/gtkui/interface.c:1977
-msgid "For multiples of 48 kHz (96, 192, …):"
-msgstr "48 kHz의 배수 (96, 192, …):"
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:54
+msgid "For multiples of 48 kHz (96, 192, …)"
+msgstr "48 kHz의 배수 (96, 192, …)"
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:103
-#: plugins/gtkui/deadbeef.glade:2792 plugins/gtkui/interface.c:1996
-msgid "For multiples of 44.1 kHz (88.2, 176.4, …):"
-msgstr "44.1 kHz의 배수 (88.2, 176.4, …):"
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:58
+msgid "For multiples of 44.1 kHz (88.2, 176.4, …)"
+msgstr "44.1 kHz의 배수 (88.2, 176.4, …)"
 
-#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:232
+#: plugins/cocoaui/Preferences/SoundPreferencesViewController.m:117
 #: plugins/gtkui/prefwin/prefwinsound.c:71
 msgid "Default Audio Device"
 msgstr "기본 오디오 장치"
@@ -3963,6 +3975,14 @@ msgstr ""
 "오른쪽\n"
 "가운데"
 
+#: plugins/gtkui/deadbeef.glade:2421 plugins/gtkui/interface.c:1878
+msgid "Output plugin:"
+msgstr "출력 플러그인:"
+
+#: plugins/gtkui/deadbeef.glade:2473 plugins/gtkui/interface.c:1892
+msgid "Output device:"
+msgstr "출력 장치:"
+
 #: plugins/gtkui/deadbeef.glade:2519 plugins/gtkui/interface.c:1901
 msgid "Always convert 8 bit audio to 16 bit"
 msgstr "항상 8비트 오디오를 16비트로 변환"
@@ -3990,6 +4010,18 @@ msgstr ""
 "24비트\n"
 "32비트\n"
 "32비트 부동소숫점"
+
+#: plugins/gtkui/deadbeef.glade:2647 plugins/gtkui/interface.c:1944
+msgid "Target samplerate:"
+msgstr "대상 샘플레이트:"
+
+#: plugins/gtkui/deadbeef.glade:2733 plugins/gtkui/interface.c:1977
+msgid "For multiples of 48 kHz (96, 192, …):"
+msgstr "48 kHz의 배수 (96, 192, …):"
+
+#: plugins/gtkui/deadbeef.glade:2792 plugins/gtkui/interface.c:1996
+msgid "For multiples of 44.1 kHz (88.2, 176.4, …):"
+msgstr "44.1 kHz의 배수 (88.2, 176.4, …):"
 
 #: plugins/gtkui/deadbeef.glade:2970 plugins/gtkui/interface.c:2046
 msgid "Source mode:"
