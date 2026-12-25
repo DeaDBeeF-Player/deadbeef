@@ -563,25 +563,62 @@ action_clear_playlist_handler (DB_plugin_action_t *act, ddb_action_context_t ctx
     return 0;
 }
 
-int
-action_toggle_in_playqueue_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
+// Calls the function for each track of the context, from the last to the first if backwards is not 0
+static void
+for_each_track_of_context (ddb_action_context_t ctx, int backwards, void (*func) (DB_playItem_t *it)) {
+    if (ctx == DDB_ACTION_CTX_NOWPLAYING) {
+        // it may belong to another playlist than the current one, or to none
+        DB_playItem_t *playing_track = deadbeef->streamer_get_playing_track_safe ();
+        if (playing_track != NULL) {
+            func (playing_track);
+            deadbeef->pl_item_unref (playing_track);
+        }
+        return;
+    }
+
     ddb_playlist_t *plt = deadbeef->action_get_playlist ();
 
-    DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    DB_playItem_t *it = backwards ? deadbeef->plt_get_last (plt, PL_MAIN) : deadbeef->plt_get_first (plt, PL_MAIN);
     while (it) {
         if (ctx == DDB_ACTION_CTX_PLAYLIST || (ctx == DDB_ACTION_CTX_SELECTION && deadbeef->pl_is_selected (it))) {
-            if(deadbeef->playqueue_test(it) != -1)
-                deadbeef->playqueue_remove (it);
-            else
-                deadbeef->playqueue_push (it);
-
+            func (it);
         }
-        DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        DB_playItem_t *next = backwards ? deadbeef->pl_get_prev (it, PL_MAIN) : deadbeef->pl_get_next (it, PL_MAIN);
         deadbeef->pl_item_unref (it);
         it = next;
     }
 
     deadbeef->plt_unref (plt);
+}
+
+static void
+toggle_in_playqueue (DB_playItem_t *it) {
+    if (deadbeef->playqueue_test (it) != -1) {
+        deadbeef->playqueue_remove (it);
+    }
+    else {
+        deadbeef->playqueue_push (it);
+    }
+}
+
+static void
+add_to_playqueue (DB_playItem_t *it) {
+    deadbeef->playqueue_push (it);
+}
+
+static void
+prepend_to_playqueue (DB_playItem_t *it) {
+    deadbeef->playqueue_insert_at (0, it);
+}
+
+static void
+remove_from_playqueue (DB_playItem_t *it) {
+    deadbeef->playqueue_remove (it);
+}
+
+int
+action_toggle_in_playqueue_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
+    for_each_track_of_context (ctx, 0, toggle_in_playqueue);
     return 0;
 }
 
@@ -708,56 +745,19 @@ action_move_tracks_down_handler (DB_plugin_action_t *act, ddb_action_context_t c
 
 int
 action_add_to_playqueue_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
-    ddb_playlist_t *plt = deadbeef->action_get_playlist ();
-
-    DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
-    while (it) {
-        if (ctx == DDB_ACTION_CTX_PLAYLIST || (ctx == DDB_ACTION_CTX_SELECTION && deadbeef->pl_is_selected (it))) {
-            deadbeef->playqueue_push (it);
-        }
-        DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
-        deadbeef->pl_item_unref (it);
-        it = next;
-    }
-
-    deadbeef->plt_unref (plt);
-
+    for_each_track_of_context (ctx, 0, add_to_playqueue);
     return 0;
 }
 
 int
 action_prepend_to_playqueue_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
-    ddb_playlist_t *plt = deadbeef->action_get_playlist ();
-
-    DB_playItem_t *it = deadbeef->plt_get_last (plt, PL_MAIN);
-    while (it) {
-        if (ctx == DDB_ACTION_CTX_PLAYLIST || (ctx == DDB_ACTION_CTX_SELECTION && deadbeef->pl_is_selected (it))) {
-            deadbeef->playqueue_insert_at (0, it);
-        }
-        DB_playItem_t *prev = deadbeef->pl_get_prev (it, PL_MAIN);
-        deadbeef->pl_item_unref (it);
-        it = prev;
-    }
-
-    deadbeef->plt_unref (plt);
+    for_each_track_of_context (ctx, 1, prepend_to_playqueue);
     return 0;
 }
 
 int
 action_remove_from_playqueue_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
-    ddb_playlist_t *plt = deadbeef->action_get_playlist ();
-
-    DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
-    while (it) {
-        if (ctx == DDB_ACTION_CTX_PLAYLIST || (ctx == DDB_ACTION_CTX_SELECTION && deadbeef->pl_is_selected (it))) {
-            deadbeef->playqueue_remove (it);
-        }
-        DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
-        deadbeef->pl_item_unref (it);
-        it = next;
-    }
-
-    deadbeef->plt_unref (plt);
+    for_each_track_of_context (ctx, 0, remove_from_playqueue);
     return 0;
 }
 
