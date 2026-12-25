@@ -1,4 +1,4 @@
-version 1.10.5
+version 1.11.0
 	Fixed: HVSC song length lookup in SID plugin
 	Fixed: macOS converter presets being overwritten, and AAC bitrate setting not applied in afconvert presets
 	Fixed: Plugin dialog content not expanding vertically in GTKUI

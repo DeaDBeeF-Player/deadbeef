@@ -74,7 +74,7 @@ extern "C" {
 // that there's a better replacement in the newer deadbeef versions.
 
 // API version history:
-// 1.21 -- deadbeef-1.10.5
+// 1.21 -- deadbeef-1.11.0
 // 1.20 -- deadbeef-1.10.4
 // 1.19 -- deadbeef-1.10.1
 // 1.18 -- deadbeef-1.10.0
