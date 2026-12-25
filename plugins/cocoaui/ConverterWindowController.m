@@ -81,6 +81,17 @@ _deleteOutputFile (const char *outpath) {
 #endif
 }
 
+static NSString *
+_homeFolder (void) {
+#ifdef _WIN32
+    char home[OUTPUT_PATH_MAX];
+    win_home_dir (home, sizeof (home));
+    return @(home);
+#else
+    return @(getenv ("HOME"));
+#endif
+}
+
 @interface ConverterWindowController () <ScriptableSelectDelegate,NSTextFieldDelegate,NSTableViewDataSource>
 
 @property (nonatomic) ddb_converter_t *converter_plugin;
@@ -547,19 +558,7 @@ static NSMutableArray *g_converterControllers;
 - (void)initializeWidgets {
     deadbeef->conf_lock ();
     const char *out_folder = deadbeef->conf_get_str_fast ("converter.output_folder", "");
-#ifdef _WIN32
-    char home[OUTPUT_PATH_MAX];
-    if (!out_folder[0]) {
-        win_home_dir (home, sizeof (home));
-        out_folder = home;
-    }
-#else
-    if (!out_folder[0]) {
-        out_folder = getenv("HOME");
-    }
-#endif
-
-    self.outputFolder.stringValue = @(out_folder);
+    self.outputFolder.stringValue = out_folder[0] ? @(out_folder) : _homeFolder ();
     self.outputFileName.stringValue = @(deadbeef->conf_get_str_fast ("converter.output_file", ""));
     self.preserveFolderStructure.state = deadbeef->conf_get_int ("converter.preserve_folder_structure", 0) ? NSControlStateValueOn : NSControlStateValueOff;
     self.bypassSameFormat.state = deadbeef->conf_get_int ("converter.bypass_same_format", 0);
@@ -578,12 +577,22 @@ static NSMutableArray *g_converterControllers;
     [_fileExistsAction selectItemAtIndex:deadbeef->conf_get_int ("converter.overwrite_action", 0)];
 }
 
+- (void)outputFolderDidChange {
+    [self updateFilenamesPreview];
+    deadbeef->conf_set_str ("converter.output_folder", _outputFolder.stringValue.UTF8String);
+    deadbeef->conf_save ();
+}
+
+// The folder in the text field, or the home folder when it's empty
+- (NSString *)selectedOutputFolder {
+    NSString *folder = _outputFolder.stringValue;
+    return folder.length > 0 ? folder : _homeFolder ();
+}
+
 - (void)controlTextDidChange:(NSNotification *)notification {
     NSTextField *textField = notification.object;
     if (textField == self.outputFolder) {
-        [self updateFilenamesPreview];
-        deadbeef->conf_set_str ("converter.output_folder", _outputFolder.stringValue.UTF8String);
-        deadbeef->conf_save ();
+        [self outputFolderDidChange];
     }
     else if (textField == self.outputFileName) {
         [self updateFilenamesPreview];
@@ -633,7 +642,7 @@ static NSMutableArray *g_converterControllers;
         if (it) {
             char outpath[OUTPUT_PATH_MAX];
 
-            self.converter_plugin->get_output_path2 (it, self.convert_playlist, _outputFolder.stringValue.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
+            self.converter_plugin->get_output_path2 (it, self.convert_playlist, self.selectedOutputFolder.UTF8String, outfile.UTF8String, encoder_preset, self.preserveFolderStructure.state == NSControlStateValueOn, "", self.writeToSourceFolder.state == NSControlStateValueOn, outpath, sizeof (outpath));
 
             [convert_items_preview addObject:@(outpath)];
         }
@@ -751,6 +760,7 @@ static NSMutableArray *g_converterControllers;
         if (result == NSModalResponseOK) {
             NSURL * url = panel.URL;
             self.outputFolder.stringValue =  url.path;
+            [self outputFolderDidChange];
         }
     }];
 }
@@ -770,7 +780,7 @@ static NSMutableArray *g_converterControllers;
 }
 
 - (IBAction)okAction:(id)sender {
-    self.outfolder = _outputFolder.stringValue;
+    self.outfolder = self.selectedOutputFolder;
 
     self.outfile = _outputFileName.stringValue;
 
