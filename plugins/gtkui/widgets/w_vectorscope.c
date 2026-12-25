@@ -849,7 +849,7 @@ _preferences_row (GtkWidget *first, GtkWidget *second, int spacing) {
 static gboolean
 _vectorscope_show_preferences (w_vectorscope_t *w) {
     GtkWidget *dlg = gtk_dialog_new_with_buttons (
-        _("Vectorscope Preferences"),
+        _("Vectorscope Settings"),
         GTK_WINDOW (mainwin),
         GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
         _("Reset to Defaults"),
@@ -1201,7 +1201,7 @@ w_vectorscope_create (void) {
     gtk_widget_show (separator_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (w->menu), separator_item);
 
-    w->preferences_item = gtk_menu_item_new_with_mnemonic (_("Preferences"));
+    w->preferences_item = gtk_menu_item_new_with_mnemonic (_("Settings"));
     gtk_widget_show (w->preferences_item);
     g_signal_connect ((gpointer)w->preferences_item, "activate", G_CALLBACK (_vectorscope_menu_activate), w);
     gtk_menu_shell_append (GTK_MENU_SHELL (w->menu), w->preferences_item);

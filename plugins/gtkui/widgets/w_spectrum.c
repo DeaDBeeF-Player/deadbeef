@@ -406,7 +406,7 @@ _spectrum_show_preferences (w_spectrum_t *s) {
         { _("Use custom bar color"), &s->use_custom_bar_color, &s->custom_bar_color_set, &s->custom_bar_color, base_color },
         { _("Use custom background color"), &s->use_custom_background_color, &s->custom_background_color_set, &s->custom_background_color, background_color },
     };
-    return w_vis_color_preferences_dialog (_("Spectrum Analyzer Preferences"), rows, sizeof (rows) / sizeof (rows[0]));
+    return w_vis_color_preferences_dialog (_("Spectrum Analyzer Settings"), rows, sizeof (rows) / sizeof (rows[0]));
 }
 
 static void
@@ -675,7 +675,7 @@ w_spectrum_create (void) {
     GtkWidget *separator_item = gtk_separator_menu_item_new ();
     gtk_widget_show (separator_item);
 
-    w->preferences_item = gtk_menu_item_new_with_mnemonic (_("Preferences"));
+    w->preferences_item = gtk_menu_item_new_with_mnemonic (_("Settings"));
     gtk_widget_show (w->preferences_item);
 
     gtk_menu_shell_insert (GTK_MENU_SHELL (w->menu), rendering_mode_item, 0);

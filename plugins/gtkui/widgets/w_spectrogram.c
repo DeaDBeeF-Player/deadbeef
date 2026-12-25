@@ -738,7 +738,7 @@ _preferences_range_row (GtkWidget *first, GtkWidget *second, const char *unit) {
 static gboolean
 _spectrogram_show_preferences (w_spectrogram_t *w) {
     GtkWidget *dlg = gtk_dialog_new_with_buttons (
-        _("Spectrogram Preferences"),
+        _("Spectrogram Settings"),
         GTK_WINDOW (mainwin),
         GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
         _("Reset to Defaults"),
@@ -1048,7 +1048,7 @@ w_spectrogram_create (void) {
     gtk_widget_show (separator_item);
     gtk_menu_shell_append (GTK_MENU_SHELL (w->menu), separator_item);
 
-    w->preferences_item = gtk_menu_item_new_with_mnemonic (_("Preferences"));
+    w->preferences_item = gtk_menu_item_new_with_mnemonic (_("Settings"));
     gtk_widget_show (w->preferences_item);
     g_signal_connect ((gpointer)w->preferences_item, "activate", G_CALLBACK (_spectrogram_menu_activate), w);
     gtk_menu_shell_append (GTK_MENU_SHELL (w->menu), w->preferences_item);

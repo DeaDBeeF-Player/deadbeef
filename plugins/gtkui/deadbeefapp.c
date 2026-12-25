@@ -98,7 +98,7 @@ deadbeef_app_activate (GApplication *application) {
 static void
 set_app_menu (GtkApplication *application) {
     GMenu *settings = g_menu_new ();
-    g_menu_append (settings, _("_Preferences"), "app.preferences");
+    g_menu_append (settings, _("Settings"), "app.preferences");
     g_menu_append (settings, _("_Show Log Window"), "app.log");
 
     GMenu *application_items = g_menu_new ();

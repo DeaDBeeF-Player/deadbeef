@@ -17,7 +17,7 @@ Help file for GTK version of Deadbeef Player (Linux/*BSD and friends)
 
 * CONFIGURATION
 
-    Most settings can be configured through the Edit->Preferences dialog.
+    Most settings can be configured through the Edit->Settings dialog.
 
     All configuration is stored in the $HOME/.config/deadbeef folder.
     Individual settings can be tweaked in the $HOME/.config/deadbeef/config text file.

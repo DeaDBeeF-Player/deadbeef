@@ -228,9 +228,9 @@ _("Show\\/Hide Status Bar");
 // xgettext:no-c-format
 _("Toggle Design Mode");
 // xgettext:no-c-format
-_("Preferences");
+_("Settings");
 // xgettext:no-c-format
-_("DSP Preferences");
+_("DSP Settings");
 // xgettext:no-c-format
 _("Sort Custom");
 // xgettext:no-c-format

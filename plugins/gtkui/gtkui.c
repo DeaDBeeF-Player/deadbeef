@@ -2133,13 +2133,13 @@ static DB_plugin_action_t action_toggle_designmode = { .title = "Edit/Toggle Des
                                                        .callback2 = action_toggle_designmode_handler,
                                                        .next = &action_toggle_statusbar };
 
-static DB_plugin_action_t action_preferences = { .title = "Edit/Preferences",
+static DB_plugin_action_t action_preferences = { .title = "Edit/Settings",
                                                  .name = "preferences",
                                                  .flags = DB_ACTION_COMMON,
                                                  .callback2 = action_preferences_handler,
                                                  .next = &action_toggle_designmode };
 
-static DB_plugin_action_t action_dsp_preferences = { .title = "Edit/DSP Preferences",
+static DB_plugin_action_t action_dsp_preferences = { .title = "Edit/DSP Settings",
                                                      .name = "dsp_preferences",
                                                      .flags = DB_ACTION_COMMON,
                                                      .callback2 = action_dsp_preferences_handler,

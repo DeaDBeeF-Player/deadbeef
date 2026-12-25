@@ -404,7 +404,7 @@
 		  <child>
 		    <widget class="GtkMenuItem" id="preferences">
 		      <property name="visible">True</property>
-		      <property name="label" translatable="yes">Preferences</property>
+		      <property name="label" translatable="yes">Settings</property>
 		      <property name="use_underline">True</property>
 		      <signal name="activate" handler="on_preferences_activate" last_modification_time="Sat, 10 Oct 2009 15:50:29 GMT"/>
 		    </widget>
@@ -2340,7 +2340,7 @@ Center</property>
 <widget class="GtkDialog" id="prefwin">
   <property name="border_width">6</property>
   <property name="visible">True</property>
-  <property name="title" translatable="yes">Preferences</property>
+  <property name="title" translatable="yes">Settings</property>
   <property name="type">GTK_WINDOW_TOPLEVEL</property>
   <property name="window_position">GTK_WIN_POS_CENTER</property>
   <property name="modal">False</property>

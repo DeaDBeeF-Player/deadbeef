@@ -303,7 +303,7 @@ create_mainwin (void)
   gtk_container_add (GTK_CONTAINER (Edit_menu), separator5);
   gtk_widget_set_sensitive (separator5, FALSE);
 
-  preferences = gtk_menu_item_new_with_mnemonic (_("Preferences"));
+  preferences = gtk_menu_item_new_with_mnemonic (_("Settings"));
   gtk_widget_show (preferences);
   gtk_container_add (GTK_CONTAINER (Edit_menu), preferences);
 
@@ -1853,7 +1853,7 @@ create_prefwin (void)
 
   prefwin = gtk_dialog_new ();
   gtk_container_set_border_width (GTK_CONTAINER (prefwin), 6);
-  gtk_window_set_title (GTK_WINDOW (prefwin), _("Preferences"));
+  gtk_window_set_title (GTK_WINDOW (prefwin), _("Settings"));
   gtk_window_set_position (GTK_WINDOW (prefwin), GTK_WIN_POS_CENTER);
   gtk_window_set_type_hint (GTK_WINDOW (prefwin), GDK_WINDOW_TYPE_HINT_DIALOG);
 
