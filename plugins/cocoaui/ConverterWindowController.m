@@ -31,25 +31,12 @@
 #import "scriptable_dsp.h"
 #import "scriptable_encoder.h"
 #include "../converter/converter.h"
+#include "commonfolder.h"
 #include "platformfile.h"
 #include <deadbeef/deadbeef.h>
 
 extern DB_functions_t *deadbeef;
 static NSString *default_format = @"[%tracknumber%. ][%artist% - ]%title%";
-
-// "/Music/Album/track" becomes "/Music/Album", then "/Music", then an empty string
-static void
-_cutLastPathComponent (char *path) {
-    char *sep = platform_last_separator (path);
-    *(sep ? sep : path) = 0;
-}
-
-// The folder has no separator at its end. "/Music/Album2/track" isn't in "/Music/Album".
-static BOOL
-_isPathInFolder (const char *path, const char *folder) {
-    size_t length = strlen (folder);
-    return !strncmp (path, folder, length) && platform_is_separator (path[length]);
-}
 
 static NSString *
 _homeFolder (void) {
@@ -704,24 +691,7 @@ static NSMutableArray *g_converterControllers;
 // Goes through all tracks: not to be called for each update of the preview
 - (void)updateCommonFolder {
     free (_commonFolder);
-    self.commonFolder = NULL;
-    if (self.convert_items_count < 1) {
-        return;
-    }
-
-    deadbeef->pl_lock ();
-    // start with the folder of the 1st track
-    char *folder = strdup (deadbeef->pl_find_meta (_convert_items[0], ":URI"));
-    _cutLastPathComponent (folder);
-    // go up to the folder which has all tracks
-    for (NSInteger n = 1; n < self.convert_items_count && folder[0]; n++) {
-        const char *path = deadbeef->pl_find_meta (_convert_items[n], ":URI");
-        while (folder[0] && !_isPathInFolder (path, folder)) {
-            _cutLastPathComponent (folder);
-        }
-    }
-    deadbeef->pl_unlock ();
-    self.commonFolder = folder;
+    self.commonFolder = tracks_get_common_folder (_convert_items, self.convert_items_count);
 }
 
 

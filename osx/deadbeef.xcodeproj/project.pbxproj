@@ -2796,6 +2796,9 @@
 		2DFF281430980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281530980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281630980001004C03E7 /* platformprocess.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280330980001004C03E7 /* platformprocess.c */; };
+		2DFF281730980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
+		2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
+		2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */; };
 		4D1B3E7E18379829003E6066 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		4D1B4A8F1837EC49003E6066 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F831837EC44003E6066 /* main.c */; };
@@ -7348,6 +7351,8 @@
 		2DFF280330980001004C03E7 /* platformprocess.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = platformprocess.c; sourceTree = "<group>"; };
 		2DFF280530980001004C03E7 /* platformfile.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = platformfile.c; sourceTree = "<group>"; };
 		2DFF280630980001004C03E7 /* platformprocess.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = platformprocess.c; sourceTree = "<group>"; };
+		2DFF2A0030990001004C03E7 /* commonfolder.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = commonfolder.c; sourceTree = "<group>"; };
+		2DFF2A0130990001004C03E7 /* commonfolder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = commonfolder.h; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -11110,6 +11115,8 @@
 				2D92D1FB29B92DF900218F1D /* README */,
 				2DAC71E03100000100A0B0C1 /* actiontitle.c */,
 				2DAC71E03100000100A0B0C2 /* actiontitle.h */,
+				2DFF2A0030990001004C03E7 /* commonfolder.c */,
+				2DFF2A0130990001004C03E7 /* commonfolder.h */,
 				2D92D21E29B92DF900218F1D /* ctmap.c */,
 				2D92D1F429B92DF900218F1D /* ctmap.h */,
 				2D92D1F029B92DF900218F1D /* deletefromdisk.c */,
@@ -17485,6 +17492,7 @@
 				2D01D7D71AB2219C00BCD3C4 /* handler.c in Sources */,
 				2DCA17A81B8F4F8400C0C6AE /* nullout.c in Sources */,
 				2DAC71E03100000100A0B0C4 /* actiontitle.c in Sources */,
+				2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */,
 				2D92D33329B931C600218F1D /* deletefromdisk.c in Sources */,
 				2D01D7CF1AB2219C00BCD3C4 /* ConvertUTF.c in Sources */,
 				2D01D7E41AB2219C00BCD3C4 /* utf8.c in Sources */,
@@ -18932,7 +18940,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				2DE7748C275E89DF00890350 /* callbacks.c in Sources */,
+				2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */,
 				2DE77486275E89DF00890350 /* convgui.c in Sources */,
+				2DFF281730980001004C03E7 /* platformfile.c in Sources */,
 				2DE7748A275E89DF00890350 /* support.c in Sources */,
 				2DE77488275E89DF00890350 /* interface.c in Sources */,
 			);

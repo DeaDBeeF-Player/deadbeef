@@ -35,6 +35,8 @@
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
 #include "../converter/converter.h"
+#include "../../shared/commonfolder.h"
+#include "../../shared/platformfile.h"
 #include "support.h"
 #include "interface.h"
 #include "../gtkui/gtkui_api.h"
@@ -55,6 +57,8 @@ typedef struct {
     ddb_playlist_t *convert_playlist;
 
     int convert_items_count;
+    // The folder which has all tracks, for preserving the folder structure
+    char *common_folder;
     char *outfolder;
     char *outfile;
     int preserve_folder_structure;
@@ -174,42 +178,6 @@ converter_worker (void *ctx) {
     deadbeef->background_job_increment ();
     converter_ctx_t *conv = ctx;
 
-    char root[2000] = "";
-    int rootlen = 0;
-    // prepare for preserving folder struct
-    if (conv->preserve_folder_structure && conv->convert_items_count >= 1) {
-        // start with the 1st track path
-        deadbeef->pl_get_meta (conv->convert_items[0], ":URI", root, sizeof (root));
-        char *sep = strrchr (root, '/');
-        if (sep) {
-            *sep = 0;
-        }
-        // reduce
-        rootlen = strlen (root);
-        for (int n = 1; n < conv->convert_items_count; n++) {
-            deadbeef->pl_lock ();
-            const char *path = deadbeef->pl_find_meta (conv->convert_items[n], ":URI");
-            if (strncmp (path, root, rootlen)) {
-                // find where path splits
-                char *r = root;
-                while (*path && *r) {
-                    if (*path != *r) {
-                        // find new separator
-                        while (r > root && *r != '/') {
-                            r--;
-                        }
-                        *r = 0;
-                        rootlen = r-root;
-                        break;
-                    }
-                    path++;
-                    r++;
-                }
-            }
-            deadbeef->pl_unlock ();
-        }
-    }
-
     ddb_converter_settings_t settings = {
         .output_bps = conv->output_bps,
         .output_is_float = conv->output_is_float,
@@ -228,8 +196,8 @@ converter_worker (void *ctx) {
         deadbeef->pl_unlock ();
         g_idle_add (update_progress_cb, info);
 
-        char outpath[2000];
-        converter_plugin->get_output_path2 (conv->convert_items[n], conv->convert_playlist, conv->outfolder, conv->outfile, conv->encoder_preset, conv->preserve_folder_structure, root, conv->write_to_source_folder, outpath, sizeof (outpath));
+        char outpath[PLATFORM_PATH_MAX];
+        converter_plugin->get_output_path2 (conv->convert_items[n], conv->convert_playlist, conv->outfolder, conv->outfile, conv->encoder_preset, conv->preserve_folder_structure, conv->common_folder, conv->write_to_source_folder, outpath, sizeof (outpath));
 
         int skip = 0;
         char *real_out = realpath(outpath, NULL);
@@ -268,6 +236,7 @@ converter_worker (void *ctx) {
     if (conv->convert_playlist) {
         deadbeef->plt_unref (conv->convert_playlist);
     }
+    free (conv->common_folder);
     if (conv->outfolder) {
         free (conv->outfolder);
     }
@@ -280,10 +249,26 @@ converter_worker (void *ctx) {
     deadbeef->background_job_decrement ();
 }
 
+// The folder in the text field, or the home folder when it's empty. The caller must free the result.
+static char *
+get_output_folder (converter_ctx_t *conv) {
+    const char *folder = gtk_entry_get_text (GTK_ENTRY (lookup_widget (conv->converter, "output_folder")));
+    char home[PLATFORM_PATH_MAX];
+    if (!folder[0]) {
+        platform_home_dir (home, sizeof (home));
+        folder = home;
+    }
+    return strdup (folder);
+}
+
 int
 converter_process (converter_ctx_t *conv)
 {
-    conv->outfolder = strdup (gtk_entry_get_text (GTK_ENTRY (lookup_widget (conv->converter, "output_folder"))));
+    // the files can have been moved while the window was open
+    free (conv->common_folder);
+    conv->common_folder = tracks_get_common_folder (conv->convert_items, conv->convert_items_count);
+
+    conv->outfolder = get_output_folder (conv);
     const char *outfile = gtk_entry_get_text (GTK_ENTRY (lookup_widget (conv->converter, "output_file")));
     if (outfile[0] == 0) {
         outfile = default_format;
@@ -412,6 +397,10 @@ preview_update (gpointer user_data)
         return FALSE;
     }
 
+    char *output_folder = get_output_folder (conv);
+    int preserve_folders = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (conv->converter, "preserve_folders")));
+    int write_to_source = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (conv->converter, "write_to_source_folder")));
+
     // detach model from treeview while adding lots of items to increase performance
     g_object_ref (store);
     gtk_tree_view_set_model (tree_view, NULL);
@@ -423,12 +412,8 @@ preview_update (gpointer user_data)
     for (int n = 0; n < num_items; n++) {
         DB_playItem_t *it = conv->convert_items[n];
         if (it) {
-            char outpath[PATH_MAX];
-            const char *output_folder = gtk_entry_get_text (GTK_ENTRY(lookup_widget (conv->converter, "output_folder")));
-
-            int preserve_folders = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (conv->converter, "preserve_folders")));
-            int write_to_source = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (conv->converter, "write_to_source_folder")));
-            converter_plugin->get_output_path2 (it, conv->convert_playlist, output_folder, format, p, preserve_folders, "", write_to_source, outpath, sizeof (outpath));
+            char outpath[PLATFORM_PATH_MAX];
+            converter_plugin->get_output_path2 (it, conv->convert_playlist, output_folder, format, p, preserve_folders, conv->common_folder, write_to_source, outpath, sizeof (outpath));
 
             GtkTreeIter iter;
             gtk_list_store_insert_with_values (store, &iter, -1, 0, outpath, -1);
@@ -437,6 +422,7 @@ preview_update (gpointer user_data)
     // reattach model to treeview
     gtk_tree_view_set_model (tree_view, GTK_TREE_MODEL (store));
     g_object_unref (store);
+    free (output_folder);
     deadbeef->tf_free (tf);
     return FALSE;
 }
@@ -555,6 +541,8 @@ converter_show_cb (void *data) {
         playing_track = NULL;
     }
 
+    conv->common_folder = tracks_get_common_folder (conv->convert_items, conv->convert_items_count);
+
     conv->converter = create_converterdlg ();
     GtkWidget *mainwin = gtkui_plugin->get_mainwin ();
     gtk_window_set_transient_for (GTK_WINDOW (conv->converter), GTK_WINDOW (mainwin));
@@ -647,6 +635,7 @@ converter_show_cb (void *data) {
                 }
                 free (conv->convert_items);
             }
+            free (conv->common_folder);
             free (conv);
         }
         current_ctx = NULL;
