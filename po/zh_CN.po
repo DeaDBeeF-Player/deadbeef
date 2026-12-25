@@ -3190,7 +3190,7 @@ msgstr "（可以在设置中关闭此对话框）"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "示波器设置"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -5290,7 +5290,7 @@ msgstr "标签类型"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "嵌入的 Cuesheet"
+msgstr "嵌入的 CUE 表"
 
 #: translation/extra.c:30
 msgid "File Type"

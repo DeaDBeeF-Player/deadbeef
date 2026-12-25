@@ -91,6 +91,7 @@ The older translations in `po/pl.po` are not consistent everywhere (for example 
 | playlist | playlista | not "lista odtwarzania" |
 | playlist tabs | karty playlist | |
 | file | plik | |
+| CUE sheet | arkusz CUE | |
 | folder | folder | not "katalog" |
 | location | lokalizacja | |
 | add | dodaj | |

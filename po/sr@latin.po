@@ -3213,7 +3213,7 @@ msgstr "(Ovaj prozor se može isključiti u podešavanjima)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Podešavanja osciloskopa"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34

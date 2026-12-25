@@ -91,6 +91,7 @@ The Simplified Chinese translation of the terms in [en.md](en.md). The sections 
 | playlist | 播放列表 | not "歌单", "播放清单" |
 | playlist tabs | 播放列表标签页 | |
 | file | 文件 | |
+| CUE sheet | CUE 表 | |
 | folder | 文件夹 | not "目录" |
 | location | 位置 | a URL is "URL" |
 | add | 添加 | |

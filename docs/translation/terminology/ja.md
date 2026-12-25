@@ -94,6 +94,7 @@ The Japanese translation of the terms in [en.md](en.md). The sections and the te
 | playlist | プレイリスト | |
 | playlist tabs | プレイリストのタブ | |
 | file | ファイル | |
+| CUE sheet | CUEシート | |
 | folder | フォルダ | not "ディレクトリ", "フォルダー" |
 | location | 場所 | a URL is "URL" |
 | add | 追加 | |

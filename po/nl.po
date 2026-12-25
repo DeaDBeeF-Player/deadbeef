@@ -2197,7 +2197,7 @@ msgstr "Nummer"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
 msgid "Processing"
-msgstr "Bezig met verwerken"
+msgstr "Verwerking"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
@@ -3228,7 +3228,7 @@ msgstr "(Dit venster kan worden uitgeschakeld in de instellingen)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Oscilloscoopinstellingen"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -4038,7 +4038,7 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "Bezig met verwerken:"
+msgstr "Verwerking:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""
@@ -5359,7 +5359,7 @@ msgstr "Tagtype(s)"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "Ingesloten informatietekst"
+msgstr "Ingesloten CUE-sheet"
 
 #: translation/extra.c:30
 msgid "File Type"

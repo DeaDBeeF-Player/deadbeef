@@ -87,6 +87,7 @@ The Norwegian Bokmål translation of the terms in [en.md](en.md). The sections a
 | playlist | spilleliste | definite "spillelista" |
 | playlist tabs | spillelistefaner | |
 | file | fil | definite "fila" |
+| CUE sheet | CUE-sheet | |
 | folder | mappe | definite "mappa" |
 | location | adresse | also a URL; "Relocate" - "Endre plassering" |
 | add | legg til | |

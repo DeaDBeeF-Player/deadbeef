@@ -326,7 +326,7 @@ _scope_show_preferences (w_scope_t *s) {
         { _("Use custom color"), &s->use_custom_color, &s->custom_color_set, &s->custom_color, base_color },
         { _("Use custom background color"), &s->use_custom_background_color, &s->custom_background_color_set, &s->custom_background_color, background_color },
     };
-    return w_vis_color_preferences_dialog (_("Scope Settings"), rows, sizeof (rows) / sizeof (rows[0]));
+    return w_vis_color_preferences_dialog (_("Oscilloscope Settings"), rows, sizeof (rows) / sizeof (rows[0]));
 }
 
 static void

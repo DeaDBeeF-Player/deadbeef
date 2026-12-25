@@ -3221,7 +3221,7 @@ msgstr "(Este diálogo pode desactivarse na Configuración)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Configuración do osciloscopio"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34

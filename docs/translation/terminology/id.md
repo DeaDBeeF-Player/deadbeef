@@ -88,6 +88,7 @@ notes say which variants to avoid.
 | playlist | daftar putar | |
 | playlist tabs | tab daftar putar | |
 | file | berkas | not "file" |
+| CUE sheet | cuesheet | "cuesheet (CUE)" in longer texts |
 | folder | folder | |
 | location | lokasi | a path is "jalur" |
 | add | tambah | |

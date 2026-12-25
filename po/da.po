@@ -3213,7 +3213,7 @@ msgstr "(Denne dialog kan slås fra i indstillingerne)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Indstillinger for oscilloskop"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -5340,7 +5340,7 @@ msgstr "Tagtyper"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "Indlejret stikordsliste (cuesheet)"
+msgstr "Indlejret CUE-sheet"
 
 #: translation/extra.c:30
 msgid "File Type"

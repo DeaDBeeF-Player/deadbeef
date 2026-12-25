@@ -90,6 +90,7 @@ The Danish translation of the terms in [en.md](en.md). The sections and the term
 | playlist | afspilningsliste | |
 | playlist tabs | faneblade med afspilningslister | |
 | file | fil | |
+| CUE sheet | CUE-sheet | not "stikordsliste" |
 | folder | mappe | |
 | location | placering | "Relocate" - "Flyt placering" |
 | add | tilføj | "føj til" with a target |

@@ -95,6 +95,7 @@ The Korean translation of the terms in [en.md](en.md). The sections and the term
 | playlist | 재생목록 | one word, no space; not "재생 목록", "플레이리스트" |
 | playlist tabs | 재생목록 탭 | |
 | file | 파일 | |
+| CUE sheet | CUE 시트 | not "큐시트" |
 | folder | 폴더 | |
 | location | 위치 | a URL is "URL" |
 | add | 추가 | |

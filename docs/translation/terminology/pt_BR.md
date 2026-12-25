@@ -89,6 +89,7 @@ The Brazilian Portuguese translation of the terms in [en.md](en.md). The section
 | playlist | lista de reprodução | not just "lista"; lowercase after the first word |
 | playlist tabs | abas da lista de reprodução | |
 | file | arquivo | |
+| CUE sheet | cuesheet | feminine; "cuesheet (CUE)" in longer texts |
 | folder | pasta | not "diretório" |
 | location | local | a URL is "URL" |
 | add | adicionar | |

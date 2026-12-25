@@ -3194,7 +3194,7 @@ msgstr "(ఈ డైలాగ్‌ను అమరికలలో ఆపివ�
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "స్కోప్ అమరికలు"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34

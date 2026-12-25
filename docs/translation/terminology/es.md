@@ -94,6 +94,7 @@ The variant is neutral international Spanish, close to the GNOME / KDE Spanish g
 | playlist | lista de reproducción | not just "lista" |
 | playlist tabs | pestañas de la lista de reproducción | |
 | file | archivo | not "fichero" |
+| CUE sheet | hoja CUE | |
 | folder | carpeta | not "directorio" |
 | location | ubicación | a URL is "URL" |
 | add | añadir | not "agregar" |

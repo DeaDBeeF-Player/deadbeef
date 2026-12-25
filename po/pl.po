@@ -3262,7 +3262,7 @@ msgstr "(To okno można wyłączyć w ustawieniach)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Ustawienia oscyloskopu"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -5388,7 +5388,7 @@ msgstr "Typy etykiet"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "Wewnętrzny Cuesheet"
+msgstr "Wbudowany arkusz CUE"
 
 #: translation/extra.c:30
 msgid "File Type"

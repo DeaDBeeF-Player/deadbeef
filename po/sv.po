@@ -2192,7 +2192,7 @@ msgstr "Spår"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
 msgid "Processing"
-msgstr "Bearbeta"
+msgstr "Bearbetning"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
@@ -3218,7 +3218,7 @@ msgstr "(Den här dialogrutan kan stängas av i Inställningar)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Oscilloskopinställningar"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -4027,7 +4027,7 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "Bearbeta:"
+msgstr "Bearbetning:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""
@@ -5342,7 +5342,7 @@ msgstr "Tagg-kategori(er)"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "Inbäddat körschema"
+msgstr "Inbäddad CUE-fil"
 
 #: translation/extra.c:30
 msgid "File Type"

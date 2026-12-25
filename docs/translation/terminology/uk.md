@@ -93,6 +93,7 @@ The Ukrainian translation of the terms in [en.md](en.md). The sections and the t
 | playlist | список відтворення | not "список програвання", not just "список" |
 | playlist tabs | вкладки списків відтворення | |
 | file | файл | genitive "файлу", plural "файли" |
+| CUE sheet | CUE-файл | genitive "CUE-файлу"; not just "список" |
 | folder | тека | genitive "теки", plural "теки"; not "папка", "каталог" |
 | location | розташування | a URL is "URL" |
 | add | додати | |

@@ -3180,7 +3180,7 @@ msgstr "(អាចបិទប្រអប់នេះបាននៅក្ន�
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
 #, fuzzy
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "ចំណង់ចំណូលចិត្ត"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34

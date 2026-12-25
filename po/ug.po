@@ -3191,7 +3191,7 @@ msgstr "(بۇ سۆزلەشكۈنى تەڭشەكلەردە تاقىۋەتكىلى
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
 #, fuzzy
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "مايىللىق"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34

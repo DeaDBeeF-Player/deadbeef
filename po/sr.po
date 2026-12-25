@@ -2204,7 +2204,7 @@ msgstr "Песма"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
 msgid "Processing"
-msgstr "Процесира се"
+msgstr "Обрада"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
@@ -3232,7 +3232,7 @@ msgstr "(Овај прозор се може искључити у подеша�
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Подешавања осцилоскопа"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -4029,7 +4029,7 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "Процесира се:"
+msgstr "Обрада:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""

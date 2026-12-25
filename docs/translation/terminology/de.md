@@ -100,6 +100,7 @@ The German translation of the terms in [en.md](en.md). The sections and the term
 | playlist | Wiedergabeliste | not "Abspielliste" |
 | playlist tabs | Reiter für Wiedergabelisten | |
 | file | Datei | plural "Dateien" |
+| CUE sheet | CUE-Sheet | plural "CUE-Sheets" |
 | folder | Ordner | not "Verzeichnis" |
 | location | Ort | a URL is "Web-Adresse" in "Add Location" ("Web-Adresse hinzufügen"); "Speicherort" is not used |
 | add | Hinzufügen | |

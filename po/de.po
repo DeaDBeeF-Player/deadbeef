@@ -3248,7 +3248,7 @@ msgstr "(Dieser Dialog kann in den Einstellungen deaktiviert werden)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Oszilloskop-Einstellungen"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -5379,7 +5379,7 @@ msgstr "Tag-Typ"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "Eingebettetes Cusheet"
+msgstr "Eingebettetes CUE-Sheet"
 
 #: translation/extra.c:30
 msgid "File Type"

@@ -2183,7 +2183,7 @@ msgstr "Trek"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
 msgid "Processing"
-msgstr "Memroses"
+msgstr "Pemrosesan"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
@@ -3204,7 +3204,7 @@ msgstr "(Dialog ini dapat dimatikan di Pengaturan)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Pengaturan Osiloskop"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -4011,7 +4011,7 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "Memroses:"
+msgstr "Pemrosesan:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""

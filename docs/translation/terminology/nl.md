@@ -98,6 +98,7 @@ The Dutch translation of the terms in [en.md](en.md). The sections and the terms
 | playlist | afspeellijst | |
 | playlist tabs | afspeellijsttabbladen | |
 | file | bestand | plural "bestanden" |
+| CUE sheet | CUE-sheet | not "informatietekst" |
 | folder | map | plural "mappen" |
 | location | locatie | a URL is "URL" |
 | add | toevoegen | |

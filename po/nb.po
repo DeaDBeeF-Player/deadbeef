@@ -3211,7 +3211,7 @@ msgstr "(Dette dialogvinduet kan slås av i innstillingene)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Innstillinger for oscilloskop"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -5330,7 +5330,7 @@ msgstr "Metadatatype(r)"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "Innebygd cuesheet"
+msgstr "Innebygd CUE-sheet"
 
 #: translation/extra.c:30
 msgid "File Type"

@@ -88,6 +88,7 @@ The Italian translation of the terms in [en.md](en.md). The sections and the ter
 | playlist | playlist | invariable, feminine |
 | playlist tabs | schede delle playlist | |
 | file | file | invariable, masculine; plural "file" |
+| CUE sheet | cuesheet | "cuesheet (CUE)" in longer texts |
 | folder | cartella | plural "cartelle"; not "directory" |
 | location | posizione | a URL is "URL"; not "locazione" |
 | add | aggiungi | |

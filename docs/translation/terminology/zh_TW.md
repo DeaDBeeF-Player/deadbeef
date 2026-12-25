@@ -95,6 +95,7 @@ same order as in `en.md`. Use these translations in every UI string.
 | playlist | 播放清單 | |
 | playlist tabs | 播放清單分頁 | |
 | file | 檔案 | |
+| CUE sheet | CUE 曲目表 | |
 | folder | 資料夾 | not "目錄" |
 | location | 位置 | a URL is "網址" |
 | add | 加入 | |

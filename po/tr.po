@@ -2205,7 +2205,7 @@ msgstr "Parça"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
 msgid "Processing"
-msgstr "İşlem yapılıyor"
+msgstr "İşleme"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
@@ -3228,7 +3228,7 @@ msgstr "(Bu iletişim kutusu Ayarlar'dan kapatılabilir)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "Osiloskop Ayarları"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -4023,7 +4023,7 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "İşlem yapılıyor:"
+msgstr "İşleme:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""

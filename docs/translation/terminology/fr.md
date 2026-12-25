@@ -92,6 +92,7 @@ The French translation of the terms in [en.md](en.md). The sections and the term
 | playlist | liste de lecture | not "playlist" |
 | playlist tabs | onglets des listes de lecture | |
 | file | fichier | |
+| CUE sheet | cuesheet | "cuesheet (CUE)" in longer texts |
 | folder | dossier | not "répertoire" |
 | location | emplacement | a URL is "URL" |
 | add | ajouter | |

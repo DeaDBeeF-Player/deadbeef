@@ -92,6 +92,7 @@ This section is about the source texts only; the language files have style rules
 | playlist | a list of tracks; also a tab in the UI |
 | playlist tabs | |
 | file | |
+| CUE sheet | a .cue file, or the same data inside of an audio file ("Embedded Cuesheet") |
 | folder | a directory in the file system |
 | location | URL or path of a track |
 | add | put items into a playlist or a list |

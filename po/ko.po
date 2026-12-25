@@ -2184,7 +2184,7 @@ msgstr "곡"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:77
 msgid "Processing"
-msgstr "처리 중"
+msgstr "처리"
 
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:80
 #: plugins/gtkui/interface.c:2073
@@ -3200,7 +3200,7 @@ msgstr "(이 대화상자는 설정에서 해제할 수 있습니다)"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:28
 #: plugins/gtkui/widgets/w_scope.c:329
-msgid "Scope Settings"
+msgid "Oscilloscope Settings"
 msgstr "오실로스코프 설정"
 
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesViewController.m:34
@@ -4007,7 +4007,7 @@ msgstr ""
 
 #: plugins/gtkui/deadbeef.glade:3026 plugins/gtkui/interface.c:2063
 msgid "Processing:"
-msgstr "처리 중:"
+msgstr "처리:"
 
 #: plugins/gtkui/deadbeef.glade:3052
 msgid ""
@@ -5316,7 +5316,7 @@ msgstr "태그 유형"
 
 #: translation/extra.c:28
 msgid "Embedded Cuesheet"
-msgstr "임베드된 큐시트"
+msgstr "임베드된 CUE 시트"
 
 #: translation/extra.c:30
 msgid "File Type"

@@ -87,6 +87,7 @@ The Finnish translation of the terms in [en.md](en.md). The sections and the ter
 | playlist | soittolista | |
 | playlist tabs | soittolistan välilehdet | |
 | file | tiedosto | |
+| CUE sheet | CUE-tiedosto | |
 | folder | kansio | |
 | location | sijainti | "Relocate" - "Vaihda sijainti" |
 | add | lisää | |

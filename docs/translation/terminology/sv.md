@@ -92,6 +92,7 @@ The Swedish translation of the terms in [en.md](en.md). The sections and the ter
 | playlist | spellista | plural "spellistor" |
 | playlist tabs | spellisteflikar | |
 | file | fil | the "File" menu is "Arkiv" |
+| CUE sheet | CUE-fil | not "körschema" |
 | folder | mapp | plural "mappar" |
 | location | plats | |
 | add | lägg till | |
