@@ -457,6 +457,37 @@ void
 on_write_to_source_folder_toggled      (GtkToggleButton *togglebutton,
                                         gpointer         user_data);
 
+// Takes over the reference to the playlist, which can be NULL. To be called with pl_lock.
+static void
+take_playlist_tracks (converter_ctx_t *conv, ddb_playlist_t *plt, int only_selected) {
+    conv->convert_playlist = plt;
+    if (!plt) {
+        return;
+    }
+
+    int count = only_selected ? deadbeef->plt_getselcount (plt) : deadbeef->plt_get_item_count (plt, PL_MAIN);
+    if (count <= 0) {
+        return;
+    }
+    conv->convert_items = malloc (sizeof (DB_playItem_t *) * count);
+    if (!conv->convert_items) {
+        return;
+    }
+
+    DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    while (it) {
+        DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
+        if (!only_selected || deadbeef->pl_is_selected (it)) {
+            assert (conv->convert_items_count < count);
+            conv->convert_items[conv->convert_items_count++] = it;
+        }
+        else {
+            deadbeef->pl_item_unref (it);
+        }
+        it = next;
+    }
+}
+
 static gboolean
 converter_show_cb (void *data) {
     int ctx = (intptr_t)data;
@@ -473,61 +504,19 @@ converter_show_cb (void *data) {
     switch (ctx) {
     case DDB_ACTION_CTX_MAIN:
     case DDB_ACTION_CTX_SELECTION:
-        {
-            // copy list
-            ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-            if (plt) {
-                conv->convert_playlist = plt;
-                conv->convert_items_count = deadbeef->plt_getselcount (plt);
-                if (0 < conv->convert_items_count) {
-                    conv->convert_items = malloc (sizeof (DB_playItem_t *) * conv->convert_items_count);
-                    if (conv->convert_items) {
-                        int n = 0;
-                        DB_playItem_t *it = deadbeef->pl_get_first (PL_MAIN);
-                        while (it) {
-                            if (deadbeef->pl_is_selected (it)) {
-                                assert (n < conv->convert_items_count);
-                                deadbeef->pl_item_ref (it);
-                                conv->convert_items[n++] = it;
-                            }
-                            DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
-                            deadbeef->pl_item_unref (it);
-                            it = next;
-                        }
-                    }
-                }
-            }
-            break;
-        }
+        take_playlist_tracks (conv, deadbeef->plt_get_curr (), 1);
+        break;
     case DDB_ACTION_CTX_PLAYLIST:
-        {
-            // copy list
-            ddb_playlist_t *plt = deadbeef->action_get_playlist ();
-            if (plt) {
-                conv->convert_playlist = plt;
-                conv->convert_items_count = deadbeef->plt_get_item_count (plt, PL_MAIN);
-                if (0 < conv->convert_items_count) {
-                    conv->convert_items = malloc (sizeof (DB_playItem_t *) * conv->convert_items_count);
-                    if (conv->convert_items) {
-                        int n = 0;
-                        DB_playItem_t *it = deadbeef->pl_get_first (PL_MAIN);
-                        while (it) {
-                            conv->convert_items[n++] = it;
-                            it = deadbeef->pl_get_next (it, PL_MAIN);
-                        }
-                    }
-                }
-            }
-            break;
-        }
+        take_playlist_tracks (conv, deadbeef->action_get_playlist (), 0);
+        break;
     case DDB_ACTION_CTX_NOWPLAYING:
         {
             if (playing_track) {
                 conv->convert_playlist = deadbeef->pl_get_playlist (playing_track);
-                conv->convert_items_count = 1;
-                conv->convert_items = malloc (sizeof (DB_playItem_t *) * conv->convert_items_count);
+                conv->convert_items = malloc (sizeof (DB_playItem_t *));
                 if (conv->convert_items) {
                     conv->convert_items[0] = playing_track;
+                    conv->convert_items_count = 1;
                     deadbeef->pl_item_ref(playing_track);
                 }
             }
@@ -627,13 +616,15 @@ converter_show_cb (void *data) {
             gtk_widget_destroy (conv->converter);
         }
         else {
-            // FIXME: clean up properly
             gtk_widget_destroy (conv->converter);
             if (conv->convert_items) {
                 for (int n = 0; n < conv->convert_items_count; n++) {
                     deadbeef->pl_item_unref (conv->convert_items[n]);
                 }
                 free (conv->convert_items);
+            }
+            if (conv->convert_playlist) {
+                deadbeef->plt_unref (conv->convert_playlist);
             }
             free (conv->common_folder);
             free (conv);
