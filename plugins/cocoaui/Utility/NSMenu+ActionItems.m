@@ -13,6 +13,7 @@
 #import "DdbShared.h"
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
+#import "PluginActionRunner.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -22,7 +23,13 @@ static NSString *const kPluginActionSeparatorMarker = @"PluginActionSeparator";
 @implementation NSMenu (ActionItems)
 
 - (void)pluginAction:(PluginActionMenuItem *)sender {
-    sender.pluginAction->callback2 (sender.pluginAction, sender.pluginActionContext);
+    ddb_action_context_t context = sender.pluginActionContext;
+    // The menus for a playlist have set it as the playlist of the actions, it may be another one than the current
+    ddb_playlist_t *plt = context == DDB_ACTION_CTX_PLAYLIST ? deadbeef->action_get_playlist () : deadbeef->plt_get_curr ();
+    DdbRunPluginAction (sender.pluginAction, context, plt, NULL);
+    if (plt != NULL) {
+        deadbeef->plt_unref (plt);
+    }
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 

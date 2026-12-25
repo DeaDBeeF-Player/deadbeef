@@ -24,6 +24,7 @@
 #import "ActionDisplayName.h"
 #import "KeyboardShortcutActions.h"
 #import "Localization.h"
+#import "PluginActionRunner.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -333,32 +334,6 @@ _contexts_of_action (DB_plugin_action_t *action) {
     return [name hasPrefix:@"seek_"] || [name hasPrefix:@"volume_"];
 }
 
-/// The way of the plugins for the API before 1.5: the caller goes through the tracks
-static void
-_run_old_callback (DB_plugin_action_t *action, ddb_action_context_t context, ddb_playlist_t *plt, ddb_playItem_t *track) {
-    if (context == DDB_ACTION_CTX_MAIN || (action->flags & DB_ACTION_CAN_MULTIPLE_TRACKS)) {
-        action->callback (action, NULL);
-        return;
-    }
-    if (context == DDB_ACTION_CTX_NOWPLAYING) {
-        action->callback (action, track);
-        return;
-    }
-    if (context == DDB_ACTION_CTX_PLAYLIST && (action->flags & DB_ACTION_PLAYLIST)) {
-        action->callback (action, plt);
-        return;
-    }
-    ddb_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
-    while (it != NULL) {
-        if (context == DDB_ACTION_CTX_PLAYLIST || deadbeef->pl_is_selected (it)) {
-            action->callback (action, it);
-        }
-        ddb_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
-        deadbeef->pl_item_unref (it);
-        it = next;
-    }
-}
-
 - (BOOL)runActionWithName:(NSString *)name context:(ddb_action_context_t)context {
     ddb_playlist_t *plt = NULL;
     ddb_playItem_t *track = NULL;
@@ -401,12 +376,7 @@ _run_old_callback (DB_plugin_action_t *action, ddb_action_context_t context, ddb
         if (plt != NULL) {
             deadbeef->action_set_playlist (plt);
         }
-        if (action->callback2 != NULL) {
-            action->callback2 (action, context);
-        }
-        else {
-            _run_old_callback (action, context, plt, track);
-        }
+        DdbRunPluginAction (action, context, plt, track);
         if (plt != NULL) {
             deadbeef->action_set_playlist (NULL);
         }
