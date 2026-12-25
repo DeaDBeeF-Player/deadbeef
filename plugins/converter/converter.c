@@ -1050,52 +1050,56 @@ error:
 }
 
 static int
-_get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, int len, const char *escaped_out, const char *input_file_name) {
-    char path_buffer[PLATFORM_PATH_MAX];
-    const char *input_path = platform_native_path (input_file_name, path_buffer, sizeof (path_buffer));
-    if (!input_path) {
-        trace ("Input path is too long or invalid: %s\n", input_file_name);
+_escape_path (const char *path, char *out, size_t size) {
+    if (path[0] == '-' && path[1]) {
+        // The encoder would take this relative path for an option. A single "-" is its standard input.
+        size_t relative_size = strlen (path) + 3;
+        char relative[relative_size];
+        snprintf (relative, relative_size, "./%s", path);
+        return platform_escape_path_arg (relative, out, size);
+    }
+    return platform_escape_path_arg (path, out, size);
+}
+
+// When it fails, the command line is empty: a command which was cut must not run
+static int
+_get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, size_t size, const char *escaped_out, const char *input_file_name) {
+    *enc = 0;
+
+    char escaped_in[PLATFORM_ESCAPED_PATH_MAX];
+    if (_escape_path (input_file_name, escaped_in, sizeof (escaped_in)) < 0) {
+        trace_err ("Input path is too long or invalid: %s\n", input_file_name);
         return -1;
     }
 
     // formatting: %o = outfile, %i = infile
-    char *e = encoder_preset->encoder;
-    char *o = enc;
-    *o = 0;
+    const char *e = encoder_preset->encoder;
+    size_t n = 0;
 
     while (e && *e) {
-        if (len <= 0) {
-            trace ("Failed to assemble encoder command line - buffer is not big enough, try to shorten your parameters. max allowed length is %u characters\n", (unsigned)sizeof (enc));
-            return -1;
-        }
+        int l;
         if (e[0] == '%' && e[1]) {
             if (e[1] == 'o') {
-                int l = snprintf (o, len, "\"%s\"", escaped_out);
-                o += l;
-                len -= l;
+                l = snprintf (enc + n, size - n, "\"%s\"", escaped_out);
             }
             else if (e[1] == 'i') {
-                int l = snprintf (o, len, "\"%s\"", input_path);
-                o += l;
-                len -= l;
+                l = snprintf (enc + n, size - n, "\"%s\"", escaped_in);
             }
             else {
-                strncpy (o, e, 2);
-                o += 2;
-                len -= 2;
+                l = snprintf (enc + n, size - n, "%c%c", e[0], e[1]);
             }
             e += 2;
         }
         else {
-            *o++ = *e++;
-            *o = 0;
-            len--;
+            l = snprintf (enc + n, size - n, "%c", *e);
+            e++;
         }
-    }
-
-    if (len <= 0) {
-        trace ("Failed to assemble encoder command line - buffer is not big enough, try to shorten your parameters.\n");
-        return -1;
+        if (l < 0 || (size_t)l >= size - n) {
+            trace_err ("Failed to assemble encoder command line - buffer is not big enough, try to shorten your parameters. max allowed length is %u characters\n", (unsigned)(size - 1));
+            *enc = 0;
+            return -1;
+        }
+        n += l;
     }
 
     return 0;
@@ -1382,9 +1386,9 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
             goto error;
         }
     }
-    char escaped_out[PLATFORM_PATH_MAX];
-    if (platform_escape_path_arg (out, escaped_out, sizeof (escaped_out)) < 0) {
-        trace ("Output path is too long or invalid: %s\n", out);
+    char escaped_out[PLATFORM_ESCAPED_PATH_MAX];
+    if (_escape_path (out, escaped_out, sizeof (escaped_out)) < 0) {
+        trace_err ("Output path is too long or invalid: %s\n", out);
         goto error;
     }
 
@@ -1412,7 +1416,7 @@ convert2 (ddb_converter_settings_t *settings, DB_playItem_t *it, const char *out
                         if (encoder_preset->encoder[0]) {
                             temp_file = platform_open_temp ("ddbconv", ".wav", input_file_name, sizeof (input_file_name));
                             if (temp_file == -1) {
-                                trace ("Failed to open temp file %s\n", input_file_name);
+                                trace ("Failed to open temp file %s: %s\n", input_file_name, strerror (errno));
                                 goto error;
                             }
                         }

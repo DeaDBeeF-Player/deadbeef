@@ -24,6 +24,7 @@
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,13 +58,16 @@ platform_process_finish (platform_process_t *process) {
 
 int
 platform_escape_path_arg (const char *path, char *out, size_t size) {
-    // escape special chars
-    const char invalid[] = "$\"`\\";
+    // The characters which the shell interprets between double quotes
+    const char special[] = "$\"`\\";
     size_t n = 0;
     for (const char *p = path; *p; p++) {
-        size_t escape = strchr (invalid, *p) != NULL;
+        size_t escape = strchr (special, *p) != NULL;
         if (n + escape + 1 >= size) {
-            break;
+            if (size > 0) {
+                *out = 0;
+            }
+            return -1;
         }
         if (escape) {
             out[n++] = '\\';
@@ -74,16 +78,15 @@ platform_escape_path_arg (const char *path, char *out, size_t size) {
     return 0;
 }
 
-const char *
-platform_native_path (const char *path, char *buffer, size_t size) {
-    return path;
-}
-
 int
 platform_open_temp (const char *prefix, const char *suffix, char *path, size_t size) {
     const char *tmp = getenv ("TMPDIR");
     if (!tmp) {
         tmp = "/tmp";
+    }
+    if (strlen (tmp) + strlen (prefix) + strlen (suffix) + sizeof ("/XXXXXX") > size) {
+        errno = ENAMETOOLONG;
+        return -1;
     }
 #if PORTABLE || !HAVE_MKSTEMPS
     // This codepath should only be used when building with older LIBC

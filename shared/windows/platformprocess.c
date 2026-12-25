@@ -82,12 +82,6 @@ platform_escape_path_arg (const char *path, char *out, size_t size) {
     return -1;
 }
 
-const char *
-platform_native_path (const char *path, char *buffer, size_t size) {
-    // The name of a file has no quotes, and no separator at its end: only the separators change
-    return platform_escape_path_arg (path, buffer, size) == 0 ? buffer : NULL;
-}
-
 int
 platform_open_temp (const char *prefix, const char *suffix, char *path, size_t size) {
     static volatile LONG counter;

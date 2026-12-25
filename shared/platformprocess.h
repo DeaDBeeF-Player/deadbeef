@@ -30,12 +30,10 @@
 #include <stddef.h>
 #include "platformfile.h"
 
-#ifdef _WIN32
+// A path which platform_escape_path_arg has changed: each character can need another one before it
+#define PLATFORM_ESCAPED_PATH_MAX (PLATFORM_PATH_MAX * 2)
 // Two paths, and the options of the program
-#define PLATFORM_CMDLINE_MAX (2000 + PLATFORM_PATH_MAX * 2)
-#else
-#define PLATFORM_CMDLINE_MAX 2000
-#endif
+#define PLATFORM_CMDLINE_MAX (2000 + PLATFORM_ESCAPED_PATH_MAX * 2)
 
 typedef struct platform_process_s platform_process_t;
 
@@ -52,15 +50,11 @@ platform_process_stdin (platform_process_t *process);
 int
 platform_process_finish (platform_process_t *process);
 
-// Prepares a path to be put between quotes in a command line. Returns -1 if it doesn't fit, and on Windows also when it
-// has characters which can't be in the name of a file and are unsafe in a command line: quotes and control characters.
+// Prepares a path to be put between double quotes in a command line. On Windows it also gets the separators which command
+// line programs expect. Returns -1 if it doesn't fit, and on Windows also when it has characters which can't be in the name
+// of a file and are unsafe in a command line: quotes and control characters. The result is an empty string then.
 int
 platform_escape_path_arg (const char *path, char *out, size_t size);
-
-// The path with the separators which command line programs expect. Returns the path itself, the buffer with the result, or
-// NULL if it doesn't fit.
-const char *
-platform_native_path (const char *path, char *buffer, size_t size);
 
 // Creates a file in the temporary folder, and opens it for writing. The path receives its name. Returns the file
 // descriptor, or -1.
