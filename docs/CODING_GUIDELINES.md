@@ -82,6 +82,10 @@ Meson:
   action runs the unit tests (`Tests` scheme). Other schemes: `Integration Tests`, `ddbcore`, `googletest`,
   `DeaDBeeF GTK2/GTK3`. CI equivalent:
   `xcodebuild test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release`.
+- Known issue, macOS: the application of the `DeaDBeeF GTK3` scheme doesn't work outside of Xcode, so run it from Xcode.
+  Started in another way (Finder, `open`), it keeps running without a window, because the GTK plugin is not loaded. The
+  probable cause: the plugin needs `libjansson.dylib`, which the target doesn't copy into the application. The
+  `DeaDBeeF GTK2` target doesn't copy it either.
 - Builds are fast (incremental builds often take only a few seconds), because the project is almost entirely C and
   Objective-C, with no Swift and very little C++. A build that finishes in 1-2 seconds is normal, not a sign that it
   was skipped or is broken.
