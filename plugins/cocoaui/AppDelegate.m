@@ -101,10 +101,7 @@ extern DB_functions_t *deadbeef;
 - (IBAction)addFilesAction:(id)sender;
 - (IBAction)addFoldersAction:(id)sender;
 - (IBAction)addLocationAction:(id)sender;
-#ifdef __APPLE__
 - (IBAction)addAppleMusicTapAction:(id)sender;
-@property (weak) NSMenuItem *appleMusicTapMenuItem;
-#endif
 @property (nonatomic) NSPanel *addLocationPanel;
 - (IBAction)addLocationOKAction:(id)sender;
 - (IBAction)addLocationCancelAction:(id)sender;
@@ -313,6 +310,14 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     return submenu;
 }
 
+// The tap is provided by a decoder plugin, which only macOS has. It also loads where the system is too old for it to work.
+- (BOOL)appleMusicTapAvailable {
+    if (@available(macOS 14.2, *)) {
+        return deadbeef->plug_get_for_id ("applemusictap") != NULL;
+    }
+    return NO;
+}
+
 - (void)buildMainMenu {
     NSMenu *mainMenu = [[NSMenu alloc] initWithTitle:@"AMainMenu"];
 
@@ -355,10 +360,9 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     addMenuItem (fileMenu, _(@"Add File(s)"), @selector(addFilesAction:), self, @"", 0);
     addMenuItem (fileMenu, _(@"Add Folder(s)"), @selector(addFoldersAction:), self, @"", 0);
     addMenuItem (fileMenu, _(@"Add Location"), @selector(addLocationAction:), self, @"", 0);
-#ifdef __APPLE__
-    // Captures the sound of an application of macOS
-    self.appleMusicTapMenuItem = addMenuItem (fileMenu, _(@"Add Apple Music Visualization Tap"), @selector(addAppleMusicTapAction:), self, @"", 0);
-#endif
+    if ([self appleMusicTapAvailable]) {
+        addMenuItem (fileMenu, _(@"Add Apple Music Visualization Tap"), @selector(addAppleMusicTapAction:), self, @"", 0);
+    }
     [fileMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (fileMenu, _(@"New Playlist"), @selector(newPlaylistAction:), self, @"n", NSEventModifierFlagCommand);
     addMenuItem (fileMenu, _(@"Load Playlist"), @selector(loadPlaylistAction:), self, @"", 0);
@@ -969,18 +973,6 @@ main_cleanup_and_quit (void);
 
     _firstSelected = -1;
 
-#ifdef __APPLE__
-    // The tap is provided by a decoder plugin: show the item only where that plugin is loaded, and where the
-    // system is new enough for it to work (the plugin also loads on older macOS, but cannot capture there)
-    BOOL appleMusicTapAvailable = deadbeef->plug_get_for_id ("applemusictap") != NULL;
-    if (@available(macOS 14.2, *)) {
-    }
-    else {
-        appleMusicTapAvailable = NO;
-    }
-    _appleMusicTapMenuItem.hidden = !appleMusicTapAvailable;
-#endif
-
     self.statusItemController = DdbCreateStatusItemController (self.trayMenu, self.mainWindow.window);
     self.mainWindow.statusItemController = self.statusItemController;
 
@@ -1283,7 +1275,6 @@ main_cleanup_and_quit (void);
     }];
 }
 
-#ifdef __APPLE__
 - (IBAction)addAppleMusicTapAction:(id)sender {
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();
     if (!plt) {
@@ -1303,7 +1294,6 @@ main_cleanup_and_quit (void);
     deadbeef->pl_save_current ();
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
-#endif
 
 - (IBAction)addLocationOKAction:(id)sender {
     [_mainWindow.window endSheet:_addLocationPanel returnCode:NSModalResponseOK];
