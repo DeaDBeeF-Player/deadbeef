@@ -81,6 +81,43 @@ TEST(PlaylistTests, test_CopyItemsToNonCurrentPlaylist_AppendsToTargetPlaylist) 
     plt_unref (to);
 }
 
+TEST(PlaylistTests, test_CopyItems_PreservesFlags) {
+    playlist_t *from = plt_alloc("from");
+    playlist_t *to = plt_alloc("to");
+
+    playItem_t *it = pl_item_alloc();
+    const uint32_t flags = DDB_IS_SUBTRACK | DDB_IS_READONLY | DDB_TAG_CUESHEET;
+    pl_set_item_flags(it, flags);
+    plt_insert_item(from, NULL, it);
+
+    uint32_t indices[] = {0};
+    plt_copy_items(to, PL_MAIN, from, NULL, indices, 1);
+
+    ASSERT_TRUE(to->head[PL_MAIN] != NULL);
+    EXPECT_EQ(pl_get_item_flags(to->head[PL_MAIN]), flags);
+
+    pl_item_unref(it);
+    plt_unref (from);
+    plt_unref (to);
+}
+
+TEST(PlaylistTests, test_CopyItemWith64BitSamplePositions_PreservesPositions) {
+    playItem_t *it = pl_item_alloc();
+    const int64_t start = 0x80000000LL;
+    const int64_t end = 0x100000000LL;
+    pl_item_set_startsample(it, start);
+    pl_item_set_endsample(it, end);
+
+    playItem_t *copy = pl_item_alloc();
+    pl_item_copy(copy, it);
+
+    EXPECT_EQ(pl_item_get_startsample(copy), start);
+    EXPECT_EQ(pl_item_get_endsample(copy), end);
+
+    pl_item_unref(copy);
+    pl_item_unref(it);
+}
+
 TEST(PlaylistTests, test_PlaylistSort) {
     messagepump_init();
 

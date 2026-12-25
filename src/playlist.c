@@ -1926,8 +1926,11 @@ pl_item_copy (playItem_t *out, playItem_t *it) {
     out->endsample = it->endsample;
     out->startsample64 = it->startsample64;
     out->endsample64 = it->endsample64;
+    out->has_startsample64 = it->has_startsample64;
+    out->has_endsample64 = it->has_endsample64;
     out->shufflerating = it->shufflerating;
     out->_duration = it->_duration;
+    out->_flags = it->_flags;
 
     for (DB_metaInfo_t *meta = it->meta; meta; meta = meta->next) {
         pl_add_meta_copy (out, meta);
