@@ -52,6 +52,23 @@ _isPathSeparator (char c) {
 #endif
 }
 
+// "/Music/Album/track" becomes "/Music/Album", then "/Music", then an empty string
+static void
+_cutLastPathComponent (char *path) {
+    char *sep = path + strlen (path);
+    while (sep > path && !_isPathSeparator (*sep)) {
+        sep--;
+    }
+    *sep = 0;
+}
+
+// The folder has no separator at its end. "/Music/Album2/track" isn't in "/Music/Album".
+static BOOL
+_isPathInFolder (const char *path, const char *folder) {
+    size_t length = strlen (folder);
+    return !strncmp (path, folder, length) && _isPathSeparator (path[length]);
+}
+
 // Returns whether the file exists. The input path can be of the same file.
 static BOOL
 _outputFileExists (const char *outpath, const char *inpath, BOOL *isSameFile) {
@@ -865,39 +882,17 @@ static NSMutableArray *g_converterControllers;
     deadbeef->background_job_increment ();
 
     char root[2000] = "";
-    size_t rootlen = 0;
     // prepare for preserving folder struct
     if (self.preserve_folder_structure && self.convert_items_count >= 1) {
-        // start with the 1st track path
+        // start with the folder of the 1st track
         deadbeef->pl_get_meta (_convert_items[0], ":URI", root, sizeof (root));
-        char *sep = root + strlen (root);
-        while (sep > root && !_isPathSeparator (*sep)) {
-            sep--;
-        }
-        if (_isPathSeparator (*sep)) {
-            *sep = 0;
-        }
-        // reduce
-        rootlen = strlen (root);
+        _cutLastPathComponent (root);
+        // go up to the folder which has all tracks
         for (int n = 1; n < self.convert_items_count; n++) {
             deadbeef->pl_lock ();
             const char *path = deadbeef->pl_find_meta (_convert_items[n], ":URI");
-            if (strncmp (path, root, rootlen)) {
-                // find where path splits
-                char *r = root;
-                while (*path && *r) {
-                    if (*path != *r) {
-                        // find new separator
-                        while (r > root && !_isPathSeparator (*r)) {
-                            r--;
-                        }
-                        *r = 0;
-                        rootlen = r-root;
-                        break;
-                    }
-                    path++;
-                    r++;
-                }
+            while (root[0] && !_isPathInFolder (path, root)) {
+                _cutLastPathComponent (root);
             }
             deadbeef->pl_unlock ();
         }
