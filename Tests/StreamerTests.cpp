@@ -34,9 +34,13 @@
 #include "fakein.h"
 #include "fakeout.h"
 #include "playmodes.h"
+#include "dsp.h"
+#include "../shared/scriptable/scriptable.h"
+#include "../shared/scriptable/scriptable_dsp.h"
 #include <gtest/gtest.h>
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -889,5 +893,111 @@ TEST_F(StreamerTests, test_EndOfPlaylist_ReadsWithoutData_OutputIsStopped) {
     EXPECT_TRUE (end.stopped);
     EXPECT_LT (end.frames, fakein_track_frames * 2);
     EXPECT_LT (end.empty_seconds, 1);
+}
+
+// A DSP plugin with one parameter
+typedef struct {
+    ddb_dsp_context_t ctx;
+} used_dsp_t;
+
+static DB_dsp_t used_dsp;
+static std::atomic<int> used_dsp_closed;
+static float used_dsp_param;
+static std::function<void ()> used_dsp_hook; // called once, by set_param or get_param
+
+static ddb_dsp_context_t *
+used_dsp_open (void) {
+    used_dsp_t *dsp = (used_dsp_t *)malloc (sizeof (used_dsp_t));
+    DDB_INIT_DSP_CONTEXT (dsp, used_dsp_t, &used_dsp);
+    return &dsp->ctx;
+}
+
+static void
+used_dsp_close (ddb_dsp_context_t *ctx) {
+    used_dsp_closed++;
+    free (ctx);
+}
+
+static void
+used_dsp_call_hook (void) {
+    std::function<void ()> hook;
+    hook.swap (used_dsp_hook);
+    if (hook) {
+        hook ();
+    }
+}
+
+// The playing DSP chain is replaced on another thread while the UI uses it
+class StreamerDspChainTests: public StreamerTests {
+protected:
+    std::thread _streamer;
+    int _closed_while_used = -1;
+    scriptableItem_t *_list = NULL;
+
+    void SetUp() override {
+        StreamerTests::SetUp ();
+        used_dsp.plugin.type = DB_PLUGIN_DSP;
+        used_dsp.plugin.id = "used_dsp";
+        used_dsp.plugin.name = "Used DSP";
+        used_dsp.open = used_dsp_open;
+        used_dsp.close = used_dsp_close;
+        used_dsp.num_params = [] () { return 1; };
+        used_dsp.set_param = [] (ddb_dsp_context_t *ctx, int p, const char *val) {
+            used_dsp_param = atof (val);
+            used_dsp_call_hook ();
+        };
+        used_dsp.get_param = [] (ddb_dsp_context_t *ctx, int p, char *val, int sz) {
+            snprintf (val, sz, "%f", used_dsp_param);
+            used_dsp_call_hook ();
+        };
+        DB_dsp_t **dsps = deadbeef->plug_get_dsp_list ();
+        while (*dsps) {
+            dsps++;
+        }
+        dsps[0] = &used_dsp;
+        dsps[1] = NULL;
+
+        scriptableDspInit (deadbeef);
+        streamer_set_dsp_chain_real (used_dsp_open ());
+        _list = scriptableDspPresetFromDspChain (streamer_get_dsp_chain ());
+        used_dsp_closed = 0;
+        used_dsp_hook = [this] () {
+            _streamer = std::thread ([] () { streamer_set_dsp_chain_real (used_dsp_open ()); });
+            // long enough for the other thread, if nothing stops it
+            for (int i = 0; i < 200 && !used_dsp_closed; i++) {
+                usleep (1000);
+            }
+            _closed_while_used = used_dsp_closed;
+        };
+    }
+
+    void TearDown() override {
+        used_dsp_hook = nullptr;
+        streamer_set_dsp_chain_real (NULL);
+        scriptableItemFree (_list);
+        plug_remove_plugin (&used_dsp);
+        StreamerTests::TearDown ();
+    }
+};
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileParameterIsSet_FreesItAfterwards) {
+    scriptableItem_t *node = scriptableItemChildren (_list);
+    while (strcmp (scriptableItemPropertyValueForKey (node, "pluginId"), "used_dsp")) {
+        node = scriptableItemNext (node); // the equalizer of the streamer
+    }
+    scriptableItemSetPropertyValueForKey (node, "5", "0");
+    EXPECT_EQ (used_dsp_param, 5);
+    ASSERT_TRUE (_streamer.joinable ());
+    _streamer.join ();
+    EXPECT_EQ (_closed_while_used, 0);
+    EXPECT_EQ (used_dsp_closed, 1);
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileItIsSaved_FreesItAfterwards) {
+    deadbeef->streamer_dsp_chain_save ();
+    ASSERT_TRUE (_streamer.joinable ());
+    _streamer.join ();
+    EXPECT_EQ (_closed_while_used, 0);
+    EXPECT_EQ (used_dsp_closed, 1);
 }
 

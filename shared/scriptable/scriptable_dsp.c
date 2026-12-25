@@ -224,7 +224,7 @@ scriptableDspCreateItemOfType (scriptableItem_t *root, const char *type) {
     return item;
 }
 
-// Finds the plugin of the playing chain which belongs to the item of the list
+// Finds the plugin of the playing chain which belongs to the item of the list. Call it, and use the result, under pl_lock.
 static ddb_dsp_context_t *
 scriptableDspPlayingContextForNode (scriptableItem_t *list, scriptableItem_t *item) {
     ddb_dsp_context_t *ctx = deadbeef->streamer_get_dsp_chain ();
@@ -290,22 +290,25 @@ scriptableDspPresetNodePropertyValueDidChangeForKey (scriptableItem_t *item, con
 
     // Set as current dsp chain
 
+    // The streamer replaces the chain on its own thread: under this lock the current one is not freed
+    deadbeef->pl_lock ();
     ddb_dsp_context_t *ctx = scriptableDspPlayingContextForNode(parent, item);
-    if (!ctx) {
-        return;
-    }
-
-    if (isEnabledKey) {
+    if (ctx && isEnabledKey) {
         ctx->enabled = scriptableItemIsEnabled(item);
+    }
+    else if (ctx) {
+        const char *value = scriptableItemPropertyValueForKey(item, key);
+        if (value && ctx->plugin->set_param) {
+            ctx->plugin->set_param (ctx, atoi (key), value);
+        }
+    }
+    deadbeef->pl_unlock ();
+
+    // Not under the lock: saving takes the lock of the streamer
+    if (ctx && isEnabledKey) {
         // the streamer skips the whole chain when all plugins are switched off, and must look again
         deadbeef->streamer_dsp_refresh ();
         deadbeef->streamer_dsp_chain_save ();
-        return;
-    }
-
-    const char *value = scriptableItemPropertyValueForKey(item, key);
-    if (value && ctx->plugin->set_param) {
-        ctx->plugin->set_param (ctx, atoi (key), value);
     }
 }
 

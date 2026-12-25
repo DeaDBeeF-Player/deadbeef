@@ -30,6 +30,7 @@
 #include "dsp.h"
 #include "streamer.h"
 #include "messagepump.h"
+#include "playlist.h"
 #include "plugins.h"
 #include "conf.h"
 #include "premix.h"
@@ -137,11 +138,18 @@ dsp_clone (ddb_dsp_context_t *from) {
 void
 streamer_set_dsp_chain_real (ddb_dsp_context_t *chain) {
     streamer_lock ();
-    dsp_chain_free (_current_dsp_chain);
+
+    // Plugins have no access to the lock of the streamer: with pl_lock they keep the chain which streamer_get_dsp_chain
+    // returned from being freed. The streamer's lock must not be taken inside of pl_lock, so it's always the first one.
+    pl_lock ();
+    ddb_dsp_context_t *prev = _current_dsp_chain;
     _current_dsp_chain = chain;
     _eq = NULL;
-
     streamer_dsp_postinit ();
+    pl_unlock ();
+
+    dsp_chain_free (prev);
+
     streamer_dsp_chain_save();
 
     streamer_unlock ();
@@ -290,7 +298,11 @@ int
 streamer_dsp_chain_save (void) {
     char fname[PATH_MAX];
     snprintf (fname, sizeof (fname), "%s/dspconfig", plug_get_config_dir ());
-    return streamer_dsp_chain_save_internal (fname, _current_dsp_chain);
+    // called from the UI thread too, while the streamer can replace the chain, or save it to the same file
+    streamer_lock ();
+    int res = streamer_dsp_chain_save_internal (fname, _current_dsp_chain);
+    streamer_unlock ();
+    return res;
 }
 
 void

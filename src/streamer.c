@@ -2167,6 +2167,8 @@ streamer_free (void) {
     streamer_ctmap = NULL;
     ctmap_free_mutex ();
 
+    streamer_dsp_chain_save (); // uses the mutex
+
     mutex_free (mutex);
     mutex = 0;
     if (yield_mutex) {
@@ -2175,8 +2177,6 @@ streamer_free (void) {
     }
     viz_free ();
     fft_free ();
-
-    streamer_dsp_chain_save ();
 
     dsp_free ();
 
