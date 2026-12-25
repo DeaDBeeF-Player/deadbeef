@@ -104,22 +104,18 @@ win_wide_path (const char *path) {
 
 // path_short converts path to DOS path (8.3 naming, ASCII)
 int path_short(const char * path_in, char * path_out, int len) {
-    // ensure correct slashes
-    char in_c[strlen(path_in)+1];
-    strcpy (in_c, path_in);
-    {
-        char * slash = in_c;
-        while ((slash = strchr(slash, '/')))
-            *slash = '\\';
+    // convert to wchar_t, with correct slashes
+    wchar_t *in_w = win_wide_path (path_in);
+    if (!in_w) {
+        return 0;
     }
-    // convert to wchar_t
-    wchar_t in_w[strlen(in_c) * 2 + 1];
-    int iconv_ret = win_charset_conv (in_c, strlen(in_c) + 1, (char *) in_w, strlen(in_c) * 2 + 1, "UTF-8", "WCHAR_T");
-    // convert path to shortpath
-    wchar_t out_w[strlen(in_c)];
-    int win_ret = GetShortPathNameW (in_w, out_w, 256);
+    // convert path to shortpath; it stays long when it doesn't exist
+    wchar_t out_w[PATH_MAX];
+    DWORD win_ret = GetShortPathNameW (in_w, out_w, PATH_MAX);
+    const wchar_t *res_w = win_ret > 0 && win_ret < PATH_MAX ? out_w : in_w;
     // convert to UTF-8 :D
-    int iconv2_ret = win_charset_conv ((char *) out_w, wcslen(out_w)*2 + 2, (char *) path_out, len, "WCHAR_T", "UTF-8");
+    int iconv2_ret = win_charset_conv (res_w, wcslen(res_w) + 1, path_out, len, "WCHAR_T", "UTF-8");
+    free (in_w);
     return iconv2_ret;
 }
 
@@ -189,16 +185,11 @@ void startup_fixes() {
     // FIX 3: set path to certs for curl
     // curl can't find certs by default
     if (getenv("CURL_CA_BUNDLE") == NULL) {
-        char capath[PATH_MAX + strlen("CURL_CA_BUNDLE=\\share\\ssl\\certs\\ca-bundle.crt")];
+        // each character of the path can need 3 bytes in UTF-8
+        char capath[PATH_MAX * 3 + sizeof ("CURL_CA_BUNDLE=\\share\\ssl\\certs\\ca-bundle.crt")];
         strcpy (capath,"CURL_CA_BUNDLE=");
         // append deadbeef path location
-        {
-            size_t deadbeef_working_dir_byte_len = wcslen(deadbeef_working_dir)*2+1;
-            size_t ddb_path_utf_byte_len =  wcslen(deadbeef_working_dir)*4+1;
-            char deadbeef_filepath[ddb_path_utf_byte_len];
-            win_charset_conv(deadbeef_working_dir, deadbeef_working_dir_byte_len, deadbeef_filepath, ddb_path_utf_byte_len, "WCHAR_T", "UTF-8");
-            strcat(capath, deadbeef_filepath);
-        }
+        win_charset_conv(deadbeef_working_dir, wcslen(deadbeef_working_dir) + 1, capath + strlen(capath), PATH_MAX * 3, "WCHAR_T", "UTF-8");
         strcat (capath, "\\share\\ssl\\certs\\ca-bundle.crt");
         putenv (capath);
     }
@@ -280,7 +271,7 @@ char *realpath (const char *path, char *resolved_path) {
     if (first_call) {
         first_call = 0;
         // HACK for deadbeef.exe realpath: use short path for dlopen compatibility
-        path_short(out_p, out_p, strlen(out_p));
+        path_short(out_p, out_p, PATH_MAX);
     }
 
     // Always keep deadbeef path as working dir to allow lib*.dll files to be found

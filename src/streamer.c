@@ -49,6 +49,7 @@
 #include "premix.h"
 #include "handler.h"
 #include "shared/parser.h"
+#include "shared/platformfile.h"
 #include "resizable_buffer.h"
 #include "ringbuf.h"
 #include <deadbeef/strdupa.h>
@@ -1292,9 +1293,10 @@ stream_track (playItem_t *it, int startpaused) {
                 goto m3u_error;
             }
 #ifndef ANDROID
-            const char *tmpdir = getenv ("TMPDIR");
-            if (!tmpdir) {
-                tmpdir = "/tmp";
+            char tmpdir[PLATFORM_PATH_MAX];
+            if (platform_temp_dir (tmpdir, sizeof (tmpdir)) < 0) {
+                trace ("failed to find the folder for temp files\n");
+                goto m3u_error;
             }
 #else
             const char *tmpdir = dbconfdir;

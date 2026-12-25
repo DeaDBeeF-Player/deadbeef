@@ -46,6 +46,7 @@
 #include "../shared/windows/utils.h"
 #endif
 #include "../shared/default_plugins.h"
+#include "../shared/platformfile.h"
 #include "md5/md5.h"
 #include "messagepump.h"
 #include "threading.h"
@@ -1188,7 +1189,7 @@ plug_load_all (void) {
     const char *plugins_dirs[] = { dirname, !res ? libpath : NULL, NULL };
 #else
 #ifndef ANDROID
-    char *xdg_local_home = getenv (LOCALDIR);
+    char *xdg_local_home = platform_getenv_path (LOCALDIR);
     char xdg_plugin_dir[1024];
     char xdg_plugin_dir_explicit_arch[1024];
 
@@ -1197,7 +1198,7 @@ plug_load_all (void) {
         xdg_plugin_dir[sizeof(xdg_plugin_dir)-1] = 0;
         xdg_plugin_dir_explicit_arch[0] = 0;
     } else {
-        char *homedir = getenv (HOMEDIR);
+        char *homedir = platform_getenv_path (HOMEDIR);
 
         if (!homedir) {
             trace_err ("plug_load_all: warning: unable to find home directory\n");
@@ -1225,8 +1226,10 @@ plug_load_all (void) {
                 trace_err ("warning: XDG_LOCAL_HOME value is too long: %s. Ignoring.", xdg_local_home);
                 xdg_plugin_dir_explicit_arch[0] = 0;
             }
+            free (homedir);
         }
     }
+    free (xdg_local_home);
 
     // load from HOME 1st, than replace from installdir if needed
     const char *plugins_dirs[] = { xdg_plugin_dir_explicit_arch, xdg_plugin_dir, dirname, NULL };

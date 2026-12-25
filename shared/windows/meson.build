@@ -16,9 +16,9 @@ else
     add_project_link_arguments('-Wl,--gc-sections', language: ['c', 'cpp'])
 endif
 
-# mkstemp.c and mmap.c are not used
+# mmap.c is not used
 libwin = static_library('win',
-    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=mkstemp.c', '--exclude=mmap.c',
+    files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=mmap.c',
         check: true).stdout().split()),
     include_directories: include_directories('../../include'),
     dependencies: deps['dl'])

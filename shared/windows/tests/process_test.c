@@ -219,6 +219,37 @@ test_files (void) {
     CHECK (platform_home_dir (path, 2) == -1);
 }
 
+static void
+test_environment (void) {
+    // the last one is in no ANSI code page
+    static const struct {
+        const wchar_t *value;
+        const char *expected;
+    } paths[] = {
+        { L"C:\\Users\\John", "C:/Users/John" },
+        { L"C:\\Users\\Jos\u00e9", "C:/Users/Jos\xc3\xa9" },
+        { L"C:\\Users\\\u041e\u043b\u0435\u043a\u0441\u0456\u0439", "C:/Users/\xd0\x9e\xd0\xbb\xd0\xb5\xd0\xba\xd1\x81\xd1\x96\xd0\xb9" },
+        { L"C:\\\u65e5\\\U0001F3B5 \u00e9\u0457", "C:/\xe6\x97\xa5/\xf0\x9f\x8e\xb5 \xc3\xa9\xd1\x97" },
+    };
+    char dir[1000];
+    for (int i = 0; i < 4; i++) {
+        _wputenv_s (L"DDB_TEST_PATH", paths[i].value);
+        char *path = platform_getenv_path ("DDB_TEST_PATH");
+        CHECK (path && !strcmp (path, paths[i].expected));
+        free (path);
+
+        _wputenv_s (L"TMPDIR", paths[i].value);
+        CHECK (platform_temp_dir (dir, sizeof (dir)) == 0 && !strcmp (dir, paths[i].expected));
+    }
+    _wputenv_s (L"DDB_TEST_PATH", L"");
+    CHECK (platform_getenv_path ("DDB_TEST_PATH") == NULL);
+
+    _wputenv_s (L"TMPDIR", L"");
+    CHECK (platform_temp_dir (dir, sizeof (dir)) == 0 && platform_path_exists (dir));
+    CHECK (dir[0] && !strchr (dir, '\\') && dir[strlen (dir) - 1] != '/');
+    CHECK (platform_temp_dir (dir, 2) == -1 && !*dir);
+}
+
 int
 main (void) {
     int argc;
@@ -236,6 +267,7 @@ main (void) {
     test_paths ();
     test_local_paths ();
     test_files ();
+    test_environment ();
 
     const char *path = "C:/100% & \xc3\x9c\xd1\x97 \xe6\x97\xa5/a b.wav";
     CHECK (run_child (exe, path, "0") == 0);

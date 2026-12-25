@@ -36,7 +36,9 @@
 #include <unistd.h>
 #include <utime.h>
 #include <windows.h>
+#include "../dlopen.c"
 #include "../mkdir.c"
+#include "../mkstemp.c"
 #include "../opendir.c"
 #include "../rmdir.c"
 #include "../stat.c"
@@ -153,6 +155,78 @@ test_folder (const char *folder) {
     CHECK (unlink (path) == 0);
 }
 
+// The one of dlfcn-win32, which isn't linked here: it gets the ASCII paths, and those which can't be loaded
+static int dlopen_calls;
+
+#undef dlopen
+void *
+dlopen (const char *path, int mode) {
+    dlopen_calls++;
+    return NULL;
+}
+#define dlopen(X,Y) win_dlopen(X,Y)
+
+static void
+test_dlopen (const char *folder, int is_ascii) {
+    char path[1000];
+    wchar_t exe[MAX_PATH];
+    snprintf (path, sizeof (path), "%s/plugin.dll", folder);
+    wchar_t *wpath = win_wide_path (path);
+    GetModuleFileNameW (NULL, exe, MAX_PATH);
+    CHECK (CopyFileW (exe, wpath, TRUE));
+
+    dlopen_calls = 0;
+    void *handle = dlopen (path, 0);
+    CHECK (is_ascii ? !handle && dlopen_calls == 1 : handle && dlopen_calls == 0);
+    if (handle) {
+        CHECK (handle == (void *)GetModuleHandleW (wpath));
+        CHECK (FreeLibrary (handle));
+    }
+    free (wpath);
+    CHECK (unlink (path) == 0);
+    dlopen_calls = 0;
+    CHECK (dlopen (path, 0) == NULL && dlopen_calls == 1);
+}
+
+static void
+test_temp_file (const char *folder) {
+    char path1[1000];
+    char path2[1000];
+    struct stat st;
+    snprintf (path1, sizeof (path1), "%s/ddbXXXXXX", folder);
+    strcpy (path2, path1);
+    int fd1 = mkstemp (path1);
+    int fd2 = mkstemp (path2);
+    CHECK (fd1 != -1 && fd2 != -1 && strcmp (path1, path2));
+    CHECK (_write (fd1, "a\n", 2) == 2);
+    _close (fd1);
+    _close (fd2);
+    CHECK (stat (path1, &st) == 0 && st.st_size == 2);
+    CHECK (unlink (path1) == 0 && unlink (path2) == 0);
+
+    snprintf (path1, sizeof (path1), "%s/missing/ddbXXXXXX", folder);
+    CHECK (mkstemp (path1) == -1);
+    CHECK (mkstemp (path2) == -1 && errno == EINVAL);
+}
+
+// The short path is the same folder. Without short names on the disk it's the long one.
+static void
+test_short_path (const char *folder) {
+    char path[PATH_MAX];
+    struct stat st;
+    CHECK (path_short (folder, path, sizeof (path)) > 0);
+    CHECK (stat (path, &st) == 0 && S_ISDIR (st.st_mode));
+
+    char missing[1000];
+    char expected[1000];
+    snprintf (missing, sizeof (missing), "%s/missing", folder);
+    strcpy (expected, missing);
+    for (char *p = expected; *p; p++) {
+        *p = *p == '/' ? '\\' : *p;
+    }
+    CHECK (path_short (missing, missing, sizeof (missing)) > 0 && !strcmp (missing, expected));
+}
+
 int
 main (void) {
     wchar_t wtemp[MAX_PATH];
@@ -169,6 +243,9 @@ main (void) {
         snprintf (folder, sizeof (folder), "%s/%s", base, names[i]);
         CHECK (mkdir (folder, 0755) == 0);
         test_folder (folder);
+        test_dlopen (folder, i == 0);
+        test_temp_file (folder);
+        test_short_path (folder);
         for (int j = 0; j < 4; j++) {
             test_file (folder, names[j]);
         }

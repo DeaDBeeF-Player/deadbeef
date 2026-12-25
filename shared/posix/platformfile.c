@@ -87,6 +87,26 @@ platform_home_dir (char *out, size_t size) {
     return 0;
 }
 
+char *
+platform_getenv_path (const char *name) {
+    const char *value = getenv (name);
+    return value ? strdup (value) : NULL;
+}
+
+int
+platform_temp_dir (char *out, size_t size) {
+    const char *tmp = getenv ("TMPDIR");
+    if (!tmp) {
+        tmp = "/tmp";
+    }
+    if (strlen (tmp) >= size) {
+        *out = 0;
+        return -1;
+    }
+    strcpy (out, tmp);
+    return 0;
+}
+
 int
 platform_is_local_path (const char *path) {
     return path[0] == '/';

@@ -32,6 +32,7 @@
 // renames the declaration in the header, which also names the symbol to link with (stat64): then it depends on the order
 // of the libraries whether the calls reach our function or the one of the C runtime, which doesn't take UTF-8 paths.
 #include <io.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include <utime.h>
 // min and max are defined in windows.h, but source files define them too
@@ -154,6 +155,12 @@ int win_unlink (const char *path);
 DIR *win_opendir (const char *path);
 struct dirent *win_readdir (DIR *dir);
 int win_closedir (DIR *dir);
+
+#define mkstemp(X) win_mkstemp(X)
+int win_mkstemp (char *template_name);
+
+#define dlopen(X,Y) win_dlopen(X,Y)
+void *win_dlopen (const char *path, int mode);
 
 #ifdef __cplusplus
 }

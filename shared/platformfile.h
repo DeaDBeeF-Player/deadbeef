@@ -60,6 +60,14 @@ platform_make_dirs (char *path);
 int
 platform_home_dir (char *out, size_t size);
 
+// The value of an environment variable which holds a path. The caller frees it. NULL when it isn't set.
+char *
+platform_getenv_path (const char *name);
+
+// The folder for temporary files. Returns 0 on success, otherwise the result is an empty string.
+int
+platform_temp_dir (char *out, size_t size);
+
 // Whether the location of a track is the full path of a file: not a relative path, not a URL ("file://" neither), and not
 // a file inside an archive ("zip://"). On Windows it starts with a drive ("C:/"), or with a server ("//server/share").
 int

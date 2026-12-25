@@ -176,6 +176,43 @@ platform_home_dir (char *out, size_t size) {
     return _path_from_wide (home, out, size);
 }
 
+char *
+platform_getenv_path (const char *name) {
+    wchar_t wname[100];
+    if (MultiByteToWideChar (CP_UTF8, 0, name, -1, wname, sizeof (wname) / sizeof (wname[0])) <= 0) {
+        return NULL;
+    }
+    const wchar_t *value = _wgetenv (wname);
+    if (!value) {
+        return NULL;
+    }
+    size_t size = wcslen (value) * 3 + 1;
+    char *out = malloc (size);
+    if (out && _path_from_wide (value, out, size) != 0) {
+        free (out);
+        return NULL;
+    }
+    return out;
+}
+
+int
+platform_temp_dir (char *out, size_t size) {
+    wchar_t folder[MAX_PATH + 2];
+    const wchar_t *tmp = _wgetenv (L"TMPDIR");
+    if (!tmp) {
+        DWORD length = GetTempPathW (sizeof (folder) / sizeof (folder[0]), folder); // ends with a separator
+        if (length == 0 || length >= sizeof (folder) / sizeof (folder[0])) {
+            if (size > 0) {
+                *out = 0;
+            }
+            return -1;
+        }
+        folder[length - 1] = 0;
+        tmp = folder;
+    }
+    return _path_from_wide (tmp, out, size);
+}
+
 int
 platform_is_local_path (const char *path) {
     int is_letter = (path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z');
