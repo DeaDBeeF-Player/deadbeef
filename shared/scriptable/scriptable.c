@@ -458,6 +458,17 @@ scriptableItemSetPropertyValueForKey (scriptableItem_t *item, const char *value,
     scriptableItemUpdate(item);
 }
 
+int
+scriptableItemIsEnabled (scriptableItem_t *item) {
+    const char *enabled = scriptableItemPropertyValueForKey (item, "enabled");
+    return enabled ? atoi (enabled) != 0 : 1;
+}
+
+void
+scriptableItemSetEnabled (scriptableItem_t *item, int enabled) {
+    scriptableItemSetPropertyValueForKey (item, enabled ? "1" : "0", "enabled");
+}
+
 void
 scriptableItemSetUniqueNameUsingPrefixAndRoot (scriptableItem_t *item, const char *prefix, scriptableItem_t *root) {
     int i;

@@ -45,6 +45,8 @@ enum scriptableFlags_t {
     SCRIPTABLE_FLAG_CAN_RESET = 1 << 5,
     /// whether non-unique keys are allowed
     SCRIPTABLE_FLAG_ALLOW_NON_UNIQUE_KEYS = 1 << 6,
+    /// whether the items of the list can be switched on and off by the user, see @c scriptableItemIsEnabled
+    SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS = 1 << 7,
 };
 
 struct scriptableOverrides_t {
@@ -202,6 +204,14 @@ scriptableItemPropertyValueForKey (scriptableItem_t *item, const char *key);
 
 void
 scriptableItemSetPropertyValueForKey (scriptableItem_t *item, const char *value, const char *key);
+
+/// Whether the item is switched on, for the items of lists with @c SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS.
+/// The state is in the property "enabled"; an item without this property is switched on.
+int
+scriptableItemIsEnabled (scriptableItem_t *item);
+
+void
+scriptableItemSetEnabled (scriptableItem_t *item, int enabled);
 
 void
 scriptableItemSetUniqueNameUsingPrefixAndRoot (scriptableItem_t *item, const char *prefix, scriptableItem_t *root);

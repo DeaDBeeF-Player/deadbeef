@@ -23,6 +23,11 @@ scriptableDspNodeItemFromDspContext (ddb_dsp_context_t *context);
 scriptableItem_t *
 scriptableDspPresetFromDspChain (ddb_dsp_context_t *chain);
 
+/// Takes over the parameters and the on/off states of the chain, without telling anybody about the changes.
+/// Returns 0 on success, or -1, without any change, if the preset doesn't have the same plugins in the same order.
+int
+scriptableDspPresetUpdateFromDspChain (scriptableItem_t *preset, ddb_dsp_context_t *chain);
+
 ddb_dsp_context_t *
 scriptableDspConfigToDspChain (scriptableItem_t *item);
 

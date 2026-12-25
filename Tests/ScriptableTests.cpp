@@ -687,3 +687,159 @@ TEST_F(DspPresetStateTests, state_is_not_a_parameter) {
     EXPECT_EQ (coreReads ("First"), "test_dsp off 1 2;");
     EXPECT_EQ (scriptableReads ("First"), "test_dsp off 1 2;");
 }
+
+static ddb_dsp_context_t *playing_chain;
+static int playing_chain_refreshed;
+static int playing_chain_saved;
+static DB_dsp_t test_equalizer;
+
+// The list of the current DSP chain, and the chain which is playing (not the one of the streamer)
+class PlayingDspChainTests: public DspPresetStateTests {
+protected:
+    DB_functions_t _api;
+    scriptableItem_t *_list = NULL;
+
+    void SetUp() override {
+        DspPresetStateTests::SetUp ();
+
+        test_equalizer = test_dsp;
+        test_equalizer.plugin.id = "supereq";
+        test_equalizer.plugin.name = "Test equalizer";
+
+        playing_chain = NULL;
+        playing_chain_refreshed = 0;
+        playing_chain_saved = 0;
+        _api = *deadbeef;
+        _api.streamer_get_dsp_chain = [] () { return playing_chain; };
+        _api.streamer_dsp_refresh = [] () { playing_chain_refreshed++; };
+        _api.streamer_dsp_chain_save = [] () { playing_chain_saved++; return 0; };
+        scriptableDspInit (&_api);
+    }
+
+    void TearDown() override {
+        if (_list) {
+            scriptableItemFree (_list);
+        }
+        while (playing_chain) {
+            ddb_dsp_context_t *next = playing_chain->next;
+            test_dsp_close (playing_chain);
+            playing_chain = next;
+        }
+        scriptableDspInit (deadbeef);
+        DspPresetStateTests::TearDown ();
+    }
+
+    static ddb_dsp_context_t *play (DB_dsp_t *plugin, float a, float b) {
+        ddb_dsp_context_t *ctx = test_dsp_open_plugin (plugin);
+        ((test_dsp_t *)ctx)->params[0] = a;
+        ((test_dsp_t *)ctx)->params[1] = b;
+        ddb_dsp_context_t **tail = &playing_chain;
+        while (*tail) {
+            tail = &(*tail)->next;
+        }
+        *tail = ctx;
+        return ctx;
+    }
+
+    static float param (ddb_dsp_context_t *ctx, int index) {
+        return ((test_dsp_t *)ctx)->params[index];
+    }
+};
+
+TEST_F(PlayingDspChainTests, switching_off_reaches_the_plugin_and_no_parameter) {
+    play (&test_dsp, 1, 2);
+    ddb_dsp_context_t *second = play (&test_dsp, 3, 4);
+    _list = scriptableDspPresetFromDspChain (playing_chain);
+
+    scriptableItemSetEnabled (scriptableItemChildAtIndex (_list, 1), 0);
+
+    EXPECT_TRUE (playing_chain->enabled);
+    EXPECT_FALSE (second->enabled);
+    EXPECT_EQ (param (second, 0), 3);
+    EXPECT_EQ (param (second, 1), 4);
+    EXPECT_EQ (playing_chain_refreshed, 1);
+    EXPECT_EQ (playing_chain_saved, 1);
+
+    scriptableItemSetEnabled (scriptableItemChildAtIndex (_list, 1), 1);
+    EXPECT_TRUE (second->enabled);
+}
+
+TEST_F(PlayingDspChainTests, other_properties_are_not_parameters) {
+    play (&test_dsp, 1, 2);
+    _list = scriptableDspPresetFromDspChain (playing_chain);
+    scriptableItemSetPropertyValueForKey (scriptableItemChildren (_list), "7", "name");
+    EXPECT_EQ (param (playing_chain, 0), 1);
+}
+
+// The streamer adds an equalizer to the chain when the user has removed it from the list
+TEST_F(PlayingDspChainTests, equalizer_which_is_not_in_the_list_is_skipped) {
+    ddb_dsp_context_t *dsp = play (&test_dsp, 1, 2);
+    _list = scriptableDspPresetFromDspChain (playing_chain);
+    playing_chain = NULL;
+    ddb_dsp_context_t *equalizer = play (&test_equalizer, 5, 6);
+    equalizer->next = dsp;
+
+    scriptableItem_t *node = scriptableItemChildren (_list);
+    scriptableItemSetPropertyValueForKey (node, "8", "1");
+    scriptableItemSetEnabled (node, 0);
+
+    EXPECT_EQ (param (equalizer, 1), 6);
+    EXPECT_TRUE (equalizer->enabled);
+    EXPECT_EQ (param (dsp, 1), 8);
+    EXPECT_FALSE (dsp->enabled);
+}
+
+// The new chain is set later, on the thread of the streamer
+TEST_F(PlayingDspChainTests, another_playing_chain_is_not_changed) {
+    play (&test_dsp, 1, 2);
+    _list = scriptableDspPresetFromDspChain (playing_chain);
+    ddb_dsp_context_t *previous = playing_chain;
+    playing_chain = NULL;
+
+    scriptableItemSetPropertyValueForKey (scriptableItemChildren (_list), "8", "1"); // nothing is playing
+
+    play (&test_dsp_no_params, 5, 6);
+    scriptableItemSetPropertyValueForKey (scriptableItemChildren (_list), "9", "1");
+    scriptableItemSetEnabled (scriptableItemChildren (_list), 0);
+    EXPECT_TRUE (playing_chain->enabled);
+    EXPECT_EQ (playing_chain_saved, 0);
+    test_dsp_close (previous);
+}
+
+TEST_F(PlayingDspChainTests, reset_keeps_the_plugin_switched_off) {
+    play (&test_dsp, 1, 2);
+    _list = scriptableDspPresetFromDspChain (playing_chain);
+    scriptableItem_t *node = scriptableItemChildren (_list);
+    scriptableItemSetEnabled (node, 0);
+    scriptableItemReset (node);
+    EXPECT_FALSE (scriptableItemIsEnabled (node));
+    EXPECT_FALSE (playing_chain->enabled);
+}
+
+TEST_F(PlayingDspChainTests, list_takes_over_the_values_of_the_same_plugins) {
+    play (&test_dsp, 1, 2);
+    _list = scriptableDspPresetFromDspChain (playing_chain);
+    scriptableItem_t *node = scriptableItemChildren (_list);
+
+    ((test_dsp_t *)playing_chain)->params[1] = 7;
+    playing_chain->enabled = 0;
+    EXPECT_EQ (scriptableDspPresetUpdateFromDspChain (_list, playing_chain), 0);
+    EXPECT_EQ (scriptableItemChildren (_list), node);
+    EXPECT_EQ (atof (scriptableItemPropertyValueForKey (node, "1")), 7);
+    EXPECT_FALSE (scriptableItemIsEnabled (node));
+    EXPECT_EQ (playing_chain_saved, 0); // the list only follows
+    EXPECT_FALSE (scriptableItemFlags (node) & SCRIPTABLE_FLAG_IS_LOADING);
+
+    ((test_dsp_t *)playing_chain)->params[1] = 9;
+    play (&test_dsp_no_params, 0, 0);
+    EXPECT_EQ (scriptableDspPresetUpdateFromDspChain (_list, playing_chain), -1);
+    EXPECT_EQ (atof (scriptableItemPropertyValueForKey (node, "1")), 7);
+}
+
+TEST_F(PlayingDspChainTests, only_items_of_dsp_chains_can_be_switched_off) {
+    scriptableItem_t *preset = scriptableItemCreateItemOfType (dspRoot, "");
+    EXPECT_TRUE (scriptableItemFlags (preset) & SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS);
+    scriptableItemFree (preset);
+    EXPECT_FALSE (scriptableItemFlags (dspRoot) & SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS);
+    EXPECT_FALSE (scriptableItemFlags (encoderRoot) & SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS);
+}
