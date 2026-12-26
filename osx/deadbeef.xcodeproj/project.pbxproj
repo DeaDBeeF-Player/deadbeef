@@ -746,7 +746,10 @@
 		2D11E8B31AA0E3DD00A67A20 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D11E8B01AA0E3DD00A67A20 /* MainWindowController.m */; };
 		2D135EF0226E47AA00BAAE84 /* scriptable.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EE8226E38AF00BAAE84 /* scriptable.c */; };
 		2D5C7B103100000400A0B0C1 /* DdbPlayItemPasteboardSerializer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D1E215624F9826C00E2895D /* DdbPlayItemPasteboardSerializer.m */; };
+		2D5C7B103100000500A0B0C4 /* DdbPlatform.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */; };
 		2D5C7B103100000400A0B0C8 /* DdbShared.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D061F7919E9685000CE6C29 /* DdbShared.m */; };
+		2D5C7B103100000500A0B0C1 /* LogWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D49857E1D5CF13F00E4D985 /* LogWindowController.m */; };
+		2D5C7B103100000500A0B0C2 /* LogWindowTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000500A0B0C3 /* LogWindowTests.m */; };
 		2D5C7B103100000400A0B0C2 /* PinnedGroupTitleView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D3CD9362409A091005875A9 /* PinnedGroupTitleView.m */; };
 		2D5C7B103100000400A0B0C4 /* PlaylistContentView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDBA24C23E5E66D00051320 /* PlaylistContentView.m */; };
 		2D5C7B103100000400A0B0C5 /* PlaylistGroup.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA8912025FFEB9B0084860D /* PlaylistGroup.m */; };
@@ -5644,6 +5647,7 @@
 		2D77A1C32F0B4E1000C5D901 /* scriptable_localized.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_localized.h; sourceTree = "<group>"; };
 		2D135EE7226E38AF00BAAE84 /* scriptable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable.h; sourceTree = "<group>"; };
 		2D135EE8226E38AF00BAAE84 /* scriptable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable.c; sourceTree = "<group>"; };
+		2D5C7B103100000500A0B0C3 /* LogWindowTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LogWindowTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistSelectionTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableNodeEditorTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableSelectViewControllerTests.m; sourceTree = "<group>"; };
@@ -12042,6 +12046,7 @@
 				2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */,
 				2DFF2560309524A6004C03E7 /* LayoutManagerTests.m */,
 				2DD6A3F03100C4A2004C03E7 /* SplitterWidgetTests.m */,
+				2D5C7B103100000500A0B0C3 /* LogWindowTests.m */,
 				2DFF400131000001004C03E7 /* LongPath.h */,
 				2DFF400231000001004C03E7 /* LongPathTests.cpp */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
@@ -18812,7 +18817,10 @@
 				2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */,
 				2D0214082DA12CA900BAEA12 /* MetacacheTests.cpp in Sources */,
 				2D5C7B103100000400A0B0C1 /* DdbPlayItemPasteboardSerializer.m in Sources */,
+				2D5C7B103100000500A0B0C4 /* DdbPlatform.m in Sources */,
 				2D5C7B103100000400A0B0C8 /* DdbShared.m in Sources */,
+				2D5C7B103100000500A0B0C1 /* LogWindowController.m in Sources */,
+				2D5C7B103100000500A0B0C2 /* LogWindowTests.m in Sources */,
 				2D5C7B103100000400A0B0C2 /* PinnedGroupTitleView.m in Sources */,
 				2D5C7B103100000400A0B0C4 /* PlaylistContentView.m in Sources */,
 				2D5C7B103100000400A0B0C5 /* PlaylistGroup.m in Sources */,
