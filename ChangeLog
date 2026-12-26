@@ -1,5 +1,4 @@
 version 1.11.0
-	Added: CocoaUI supports Windows and Linux, and ships as the default UI on Windows instead of GTKUI
 	Fixed: HVSC song length lookup in SID plugin
 	Fixed: macOS converter presets being overwritten, and AAC bitrate setting not applied in afconvert presets
 	Fixed: Plugin dialog content not expanding vertically in GTKUI
@@ -53,6 +52,7 @@ version 1.11.0
 	Fixed: Embedded pictures lost when writing tags to Ogg Vorbis files
 	Fixed: Emoji in ID3v2.3 tags, and buffer overflow when converting text in tags
 	Fixed: Crash when changing the DSP chain while the preferences are open
+	Added: CocoaUI supports Windows and Linux, and ships as the default UI on Windows instead of GTKUI
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
 	Added: Pasting before the first selected item or at the end of the playlist
