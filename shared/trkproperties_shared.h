@@ -45,4 +45,17 @@ trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks);
 int
 trkproperties_get_field_value (char *out, int size, const char *key, DB_playItem_t **tracks, int numtracks);
 
+/// Tells whether tags written to these tracks also become the tags of other tracks, because a CUE sheet (a separate file
+/// or an embedded one) divides their audio file into several tracks.
+/// A track which has a file of its own in the CUE sheet doesn't count. A file of which only the first track is left in
+/// the playlist isn't recognized.
+/// All tracks have to be of the same playlist, or of the media library.
+int
+trkproperties_cue_tracks_share_file (DB_playItem_t **tracks, int numtracks);
+
+/// Tells whether a new metadata field can have this name (without spaces around it): it isn't empty or made of spaces,
+/// doesn't start like the names of the internal fields, and has no "=" or control characters.
+int
+trkproperties_field_name_allowed (const char *name);
+
 #endif /* defined(____trkproperties_shared__) */

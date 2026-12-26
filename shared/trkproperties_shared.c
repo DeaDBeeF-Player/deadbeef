@@ -333,3 +333,101 @@ trkproperties_get_field_value (char *out, int size, const char *key, DB_playItem
     free (prev);
     return multiple;
 }
+
+static int
+_compare_uris (const void *a, const void *b) {
+    return strcmp (*(const char *const *)a, *(const char *const *)b);
+}
+
+// Returns 1 if the track is of a CUE sheet, isn't the first one of its file, and the file is one of the sorted uris.
+static int
+_is_cue_subtrack_of_uris (DB_playItem_t *it, const char **uris, size_t count) {
+    const uint32_t mask = DDB_TAG_CUESHEET | DDB_IS_SUBTRACK;
+    if ((deadbeef->pl_get_item_flags (it) & mask) != mask) {
+        return 0;
+    }
+    const char *uri = deadbeef->pl_find_meta_raw (it, ":URI");
+    return uri != NULL && bsearch (&uri, uris, count, sizeof (const char *), _compare_uris) != NULL;
+}
+
+// Looks at the tracks after (or before) the given one in its playlist.
+static int
+_find_cue_subtrack_of_uris (DB_playItem_t *start, int forward, const char **uris, size_t count) {
+    int found = 0;
+    DB_playItem_t *it = start;
+    deadbeef->pl_item_ref (it);
+    while (it != NULL && !found) {
+        DB_playItem_t *next = forward ? deadbeef->pl_get_next (it, PL_MAIN) : deadbeef->pl_get_prev (it, PL_MAIN);
+        deadbeef->pl_item_unref (it);
+        it = next;
+        found = it != NULL && _is_cue_subtrack_of_uris (it, uris, count);
+    }
+    if (it != NULL) {
+        deadbeef->pl_item_unref (it);
+    }
+    return found;
+}
+
+int
+trkproperties_cue_tracks_share_file (DB_playItem_t **tracks, int numtracks) {
+    if (tracks == NULL || numtracks <= 0) {
+        return 0;
+    }
+
+    const char **uris = malloc (sizeof (const char *) * numtracks);
+    if (uris == NULL) {
+        return 0;
+    }
+
+    int shared = 0;
+    size_t count = 0;
+    DB_playItem_t *first = NULL;
+
+    deadbeef->pl_lock ();
+    for (int i = 0; i < numtracks && !shared; i++) {
+        uint32_t flags = deadbeef->pl_get_item_flags (tracks[i]);
+        if (!(flags & DDB_TAG_CUESHEET)) {
+            continue;
+        }
+        if (flags & DDB_IS_SUBTRACK) {
+            shared = 1;
+            continue;
+        }
+        // The first track of each file in a CUE sheet is not marked as a subtrack, so look for others with the same file
+        const char *uri = deadbeef->pl_find_meta_raw (tracks[i], ":URI");
+        if (uri != NULL) {
+            uris[count++] = uri;
+            if (first == NULL) {
+                first = tracks[i];
+            }
+        }
+    }
+
+    if (!shared && count > 0) {
+        qsort (uris, count, sizeof (const char *), _compare_uris);
+        shared = _find_cue_subtrack_of_uris (first, 1, uris, count) || _find_cue_subtrack_of_uris (first, 0, uris, count);
+    }
+    deadbeef->pl_unlock ();
+
+    free (uris);
+    return shared;
+}
+
+int
+trkproperties_field_name_allowed (const char *name) {
+    if (strchr (":_!", name[0]) != NULL) { // this includes the empty name
+        return 0;
+    }
+
+    int only_spaces = 1;
+    for (const char *p = name; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c < 0x20 || c == 0x7f || c == '=') {
+            return 0;
+        }
+        if (c != ' ') {
+            only_spaces = 0;
+        }
+    }
+    return !only_spaces;
+}
