@@ -66,6 +66,10 @@ Setup:
 - **After another screen scale the windows are at other places**: take a new picture before the next click.
 - **Playback goes on during the check**: the cursor follows the track, and the list looks as if a key had moved the selection.
   Stop the playback first, unless the check is about it.
+- **The null output runs at full speed** unless the settings have `nullout.realtime 1`: the player then uses more than two cores while
+  a track plays, and windows and typed text come seconds late. Always set it together with `output_plugin nullout`.
+- **A killed player isn't a clean start**: the next one reports "We had a crash" and opens the Log in front of the player. Quit it
+  from its menu, or close the Log first.
 
 Keys and clicks:
 - **The first key after a start can be lost**, because the window isn't active yet (its title is grey). Click into the list first.
