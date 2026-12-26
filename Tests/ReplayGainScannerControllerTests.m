@@ -45,6 +45,11 @@ _no_plugin (const char *id) {
     return NULL;
 }
 
+/// The log of the player doesn't exist any more when other tests have run before
+static void
+_no_log (const char *fmt, ...) {
+}
+
 /// Tests what is left behind when the plugin which scans is missing.
 @interface ReplayGainScannerControllerTests : XCTestCase
 
@@ -63,6 +68,7 @@ _no_plugin (const char *id) {
     _api.plug_get_for_id = _no_plugin;
     _api.background_job_increment = _background_job_increment;
     _api.background_job_decrement = _background_job_decrement;
+    _api.log = _no_log;
     deadbeef = &_api;
     _backgroundJobs = 0;
     self.track = pl_item_alloc_init ("/nonexistent-deadbeef-test/a.fake", "stdmpg");
