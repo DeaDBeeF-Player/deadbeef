@@ -23,6 +23,7 @@
 
 #include <dirent.h>
 #include <errno.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
@@ -31,7 +32,8 @@
 // The callers have a pointer to it as DIR *, and only give it to these functions
 typedef struct {
     _WDIR *dir;
-    struct dirent entry;
+    struct dirent *entry; // can be larger than the struct: d_name, the last field, has the space which the name needs
+    size_t entry_size;
 } win_dir_t;
 
 DIR *
@@ -56,21 +58,35 @@ win_opendir (const char *path) {
 struct dirent *
 win_readdir (DIR *dir) {
     win_dir_t *d = (win_dir_t *)dir;
-    struct _wdirent *entry;
-    while ((entry = _wreaddir (d->dir))) {
-        // A long name can need more bytes in UTF-8 than d_name has. Such a file is left out.
-        if (WideCharToMultiByte (CP_UTF8, 0, entry->d_name, -1, d->entry.d_name, sizeof (d->entry.d_name), NULL, NULL) > 0) {
-            d->entry.d_namlen = (unsigned short)strlen (d->entry.d_name);
-            return &d->entry;
-        }
+    struct _wdirent *entry = _wreaddir (d->dir);
+    if (!entry) {
+        return NULL;
     }
-    return NULL;
+    int name_size = WideCharToMultiByte (CP_UTF8, 0, entry->d_name, -1, NULL, 0, NULL, NULL); // with the final 0
+    size_t size = offsetof (struct dirent, d_name) + name_size;
+    if (size < sizeof (struct dirent)) {
+        size = sizeof (struct dirent);
+    }
+    if (size > d->entry_size) {
+        struct dirent *larger = realloc (d->entry, size);
+        if (!larger) {
+            errno = ENOMEM;
+            return NULL;
+        }
+        d->entry = larger;
+        d->entry_size = size;
+    }
+    memset (d->entry, 0, d->entry_size);
+    WideCharToMultiByte (CP_UTF8, 0, entry->d_name, -1, d->entry->d_name, name_size, NULL, NULL);
+    d->entry->d_namlen = (unsigned short)strlen (d->entry->d_name);
+    return d->entry;
 }
 
 int
 win_closedir (DIR *dir) {
     win_dir_t *d = (win_dir_t *)dir;
     int res = _wclosedir (d->dir);
+    free (d->entry);
     free (d);
     return res;
 }

@@ -2344,6 +2344,18 @@ typedef struct DB_vfs_s {
     void (*set_track) (DB_FILE *f, DB_playItem_t *it);
 
     // folder access, follows dirent API, and uses dirent data structures
+    //
+    // WARNING: never copy the returned `struct dirent` (by assignment, or by memcpy with sizeof (struct dirent)),
+    // and don't use sizeof (d_name) as the size of the name.
+    // The name can be longer than the declared d_name array: on Windows the array has 260 bytes, while a file name of
+    // up to 255 UTF-16 units can need up to 765 bytes in UTF-8. The memory of such an entry is allocated larger than
+    // sizeof (struct dirent), and d_name continues past the end of the struct.
+    // A copy of the struct would have a truncated name without the terminating zero, and reading it as a string would
+    // read past its end.
+    // Keep the pointer to the entry, or copy the name as a string, e.g. with strdup (entry->d_name).
+    //
+    // Plugins implementing this function must allocate each entry with at least
+    // offsetof (struct dirent, d_name) + strlen (name) + 1 bytes, and never less than sizeof (struct dirent).
     int (*scandir) (const char *dir, struct dirent ***namelist, int (*selector) (const struct dirent *), int (*cmp) (const struct dirent **, const struct dirent **));
 
 #if (DDB_API_LEVEL >= 6)

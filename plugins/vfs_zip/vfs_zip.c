@@ -23,6 +23,7 @@
 
 #include <string.h>
 #include <zip.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <deadbeef/deadbeef.h>
@@ -749,15 +750,23 @@ vfs_zip_scandir (const char *dir, struct dirent ***namelist, int (*selector) (co
     *namelist = malloc(sizeof(void *) * n);
     for (int i = 0; i < n; i++) {
         const char *nm = zip_get_name(z, i, 0);
-        struct dirent entry;
-        strncpy(entry.d_name, nm, sizeof(entry.d_name)-1);
-        entry.d_name[sizeof(entry.d_name)-1] = '\0';
-        if (!selector || selector(&entry)) {
-            (*namelist)[num_files] = calloc(1, sizeof(struct dirent));
-            strcpy((*namelist)[num_files]->d_name, entry.d_name);
-            num_files++;
-            trace("vfs_zip: %s\n", nm);
+        // the name is a path inside of the archive, it can be longer than d_name
+        const size_t nm_size = strlen(nm) + 1;
+        size_t entry_size = offsetof(struct dirent, d_name) + nm_size;
+        if (entry_size < sizeof(struct dirent)) {
+            entry_size = sizeof(struct dirent);
         }
+        struct dirent *entry = calloc(1, entry_size);
+        if (!entry) {
+            break;
+        }
+        memcpy(entry->d_name, nm, nm_size);
+        if (selector && !selector(entry)) {
+            free(entry);
+            continue;
+        }
+        (*namelist)[num_files++] = entry;
+        trace("vfs_zip: %s\n", nm);
     }
 
     zip_close (z);
