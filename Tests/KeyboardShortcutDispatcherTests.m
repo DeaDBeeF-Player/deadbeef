@@ -25,6 +25,10 @@
 #import "KeyboardShortcutDispatcher.h"
 #import "KeyboardShortcutTextField.h"
 
+@interface KeyboardShortcutTextField (Tests)
+- (nullable NSEvent *)handleKeyDownEvent:(nonnull NSEvent *)event;
+@end
+
 static int _runCount;
 
 static int
@@ -179,6 +183,34 @@ static DB_plugin_t *_plugins[] = { &_core, NULL };
     [self.window makeFirstResponder:nil];
     XCTAssertFalse(KeyboardShortcutTextField.isRecording);
     XCTAssertTrue([self press:@"k" modifiers:NSEventModifierFlagCommand]);
+}
+
+/// The question about the reset is another window, which gets its keys while the field still records
+- (void)test_recordingAShortcut_leavesTheKeysOfOtherWindows {
+    NSMutableArray<NSWindow *> *windows = [NSMutableArray new];
+    for (int i = 0; i < 2; i++) {
+        // (not shown; a deferred window has no number for the events)
+        NSWindow *window = [[NSWindow alloc] initWithContentRect:NSMakeRect (0, 0, 200, 100) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO];
+        window.releasedWhenClosed = NO;
+        [windows addObject:window];
+    }
+    KeyboardShortcutTextField *field = [[KeyboardShortcutTextField alloc] initWithFrame:NSMakeRect (0, 30, 100, 24)];
+    [windows[0].contentView addSubview:field];
+    [windows[0] makeFirstResponder:field];
+
+    NSEvent *(^tab) (NSWindow *) = ^(NSWindow *window) {
+        NSEvent *event = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:window.windowNumber context:nil characters:@"\t" charactersIgnoringModifiers:@"\t" isARepeat:NO keyCode:48];
+        XCTAssertEqual(event.window, window);
+        return event;
+    };
+    NSEvent *event = tab (windows[1]);
+    XCTAssertEqual([field handleKeyDownEvent:event], event);
+    XCTAssertNil(field.key);
+    XCTAssertTrue(KeyboardShortcutTextField.isRecording);
+
+    XCTAssertNil([field handleKeyDownEvent:tab (windows[0])]);
+    XCTAssertEqualObjects(field.key, @"\t");
+    XCTAssertFalse(KeyboardShortcutTextField.isRecording);
 }
 
 - (void)test_heldKey_repeatsSeekingOnly {
