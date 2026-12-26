@@ -214,15 +214,48 @@ mp4tagutil_find_udta (mp4p_atom_t *moov, mp4p_atom_t **pmeta, mp4p_atom_t **pils
     return NULL;
 }
 
+// Whether the atoms at the top follow each other without gaps up to the end of the file. Otherwise some of them were not
+// understood, for example because of a 64-bit size, and what is behind them would be cut off or overwritten.
+// Zeros at the end of the file are allowed, since nothing is lost with them.
 static int
-_mp4tagutil_file_editable (mp4p_atom_t *mp4file) {
+_atoms_fill_file (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file) {
+    uint64_t end = 0;
+    for (mp4p_atom_t *atom = mp4file; atom; atom = atom->next) {
+        if (atom->pos != end || atom->size < 8) {
+            return 0;
+        }
+        end += atom->size;
+    }
+
+    off_t file_size = file->seek (file, 0, SEEK_END);
+    if (file_size < 0 || end > (uint64_t)file_size || file->seek (file, (off_t)end, SEEK_SET) < 0) {
+        return 0;
+    }
+    uint8_t buffer[4096];
+    while (end < (uint64_t)file_size) {
+        ssize_t size = file->read (file, buffer, sizeof (buffer));
+        if (size <= 0) {
+            return 0;
+        }
+        for (ssize_t i = 0; i < size; i++) {
+            if (buffer[i]) {
+                return 0;
+            }
+        }
+        end += size;
+    }
+    return 1;
+}
+
+static int
+_mp4tagutil_file_editable (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file) {
     mp4p_atom_t *moov = mp4p_atom_find(mp4file, "moov");
     mp4p_atom_t *mdat = mp4p_atom_find(mp4file, "mdat");
     if (!moov || !mdat || mp4p_atom_type_compare(mp4file, "ftyp")) {
         return 0;
     }
 
-    return 1;
+    return _atoms_fill_file (mp4file, file);
 }
 
 // NOTE: This is unused, since we're not moving mdat. Useful for reference.
@@ -495,7 +528,7 @@ _place_moov (mp4p_atom_t *mp4file, mp4p_atom_t *moov) {
 // FIXME: much of this code should be moved to mp4parser lib when finalized
 mp4p_atom_t *
 mp4tagutil_modify_meta (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
-    if (!_mp4tagutil_file_editable (mp4file)) {
+    if (!_mp4tagutil_file_editable (mp4file, file)) {
         return NULL;
     }
 
@@ -641,6 +674,7 @@ mp4_write_metadata (DB_playItem_t *it) {
 
     mp4p_atom_t *mp4file_updated = mp4tagutil_modify_meta(mp4file, file, it);
     if (!mp4file_updated) {
+        mp4p_atom_free_list(mp4file);
         mp4p_file_close(file);
         return -1;
     }

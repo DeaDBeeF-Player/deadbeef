@@ -231,6 +231,25 @@ protected:
         }
     }
 
+    // Changes a part of the file, or appends the new data if the old one is empty
+    void replaceInFile (const std::string &from, const std::string &to) {
+        std::string content = fileContent ();
+        size_t pos = from.empty () ? content.size () : content.find (from);
+        ASSERT_NE (pos, std::string::npos);
+        content.replace (pos, from.size (), to);
+        std::ofstream file (_path, std::ios::binary | std::ios::trunc);
+        file << content;
+    }
+
+    void expectRefused () {
+        std::string before = fileContent ();
+        for (const char *title : { "T", "A longer title" }) {
+            pl_replace_meta (_it, "title", title);
+            EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), -1);
+            EXPECT_EQ (fileContent (), before);
+        }
+    }
+
     // A "data" atom of a picture; 13 is JPEG, 14 is PNG
     static std::string picture (int type, char fill, size_t size) {
         return atom ("data", int32 (type) + int32 (0) + (type == 13 ? "\xff\xd8" : "\x89PNG") + std::string (size, fill));
@@ -373,6 +392,43 @@ TEST_F (Mp4MultiValueTagTests, writeTags_tagsAfterAudioBeforeOtherAtom_fileIsVal
 
 TEST_F (Mp4MultiValueTagTests, writeTags_tagsWithPaddingAroundAfterAudio_fileIsValid) {
     EXPECT_WRITTEN (tagsBetweenPadding);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_audioWith64BitSize_failsAndKeepsFile) {
+    std::string mdat = int32 (1) + "mdat" + int32 (0) + int32 (32) + audio ();
+    for (Layout layout : { tagsFirst, tagsFirstWithPadding, tagsAfterOtherAtom }) {
+        writeFile (atom ("\xa9nam", text ("Title")), layout);
+        replaceInFile (atom ("mdat", audio ()), mdat);
+        expectRefused ();
+    }
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_audioIsIncomplete_failsAndKeepsFile) {
+    writeFile (atom ("\xa9nam", text ("Title")));
+    replaceInFile (audio (), audio ().substr (0, 10));
+    expectRefused ();
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_otherDataAtTheEnd_failsAndKeepsFile) {
+    for (const std::string &end : { "TAG" + std::string (125, ' '), std::string (5000, '\0') + "x", std::string ("x") }) {
+        for (Layout layout : { tagsFirst, tagsLast }) {
+            writeFile (atom ("\xa9nam", text ("Title")), layout);
+            replaceInFile ("", end);
+            expectRefused ();
+        }
+    }
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_zerosAtTheEnd_areRemoved) {
+    for (size_t size : { 1, 7, 8, 5000 }) {
+        writeFile (atom ("\xa9nam", text ("Title")));
+        replaceInFile ("", std::string (size, '\0'));
+        pl_replace_meta (_it, "title", "New");
+        EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+        EXPECT_EQ (readValues ("title"), List ({ "New" }));
+        EXPECT_EQ (audioInFile (), audio ());
+        EXPECT_EQ (topAtoms ().size (), 4); // ftyp, free, mdat, moov, and nothing else
+    }
 }
 
 TEST_F (Mp4MultiValueTagTests, readAtomWithDamagedSecondValue_firstValueIsRead) {
