@@ -333,9 +333,131 @@ test_save_preset_with_title (const char *folder) {
     free (preset.title);
 }
 
+// Makes folders of up to 60 characters inside of `folder`, and a file in the last one, so that the path has `units` UTF-16
+// units. The character has one unit. Returns the number of folders.
+static int
+make_deep_file (const char *folder, const char *character, int units, char *path, size_t size) {
+    int count = 0;
+    wchar_t *wfolder = win_wide_path (folder);
+    int left = units - (int)wcslen (wfolder);
+    free (wfolder);
+    snprintf (path, size, "%s", folder);
+    while (left > 0) {
+        int n = left - 1 > 60 ? 60 : left - 1;
+        if (left - 1 - n == 1) {
+            n--; // at least one character has to be left for the next name
+        }
+        strcat (path, "/");
+        for (int i = 0; i < n; i++) {
+            strcat (path, character);
+        }
+        left -= n + 1;
+        if (left > 0) {
+            CHECK (mkdir (path, 0755) == 0);
+            count++;
+        }
+    }
+    write_file (path, 5);
+    return count;
+}
+
+// Then `path` is the folder in which it was made
+static void
+remove_deep_file (char *path, int folders) {
+    CHECK (unlink (path) == 0);
+    for (int i = 0; i < folders; i++) {
+        *strrchr (path, '/') = 0;
+        CHECK (rmdir (path) == 0);
+    }
+    *strrchr (path, '/') = 0;
+}
+
+static void
+test_realpath (const char *folder) {
+    char path[1000];
+    char resolved[PATH_MAX];
+    // the path of the player is resolved first, that call gives the short path
+    CHECK (realpath (folder, resolved) != NULL);
+
+    static const int lengths[] = { 100, 120, 200, 259 };
+    for (int i = 0; i < sizeof (lengths) / sizeof (lengths[0]); i++) {
+        int folders = make_deep_file (folder, "a", lengths[i], path, sizeof (path));
+        char expected[1000];
+        strcpy (expected, path);
+        for (char *p = expected; *p; p++) {
+            *p = *p == '\\' ? '/' : *p;
+        }
+        CHECK (realpath (path, resolved) == resolved && !strcmp (resolved, expected));
+        char *allocated = realpath (path, NULL);
+        CHECK (allocated && !strcmp (allocated, expected));
+        free (allocated);
+        remove_deep_file (path, folders);
+        CHECK (realpath (path, resolved) != NULL);
+        strcat (path, "/missing");
+        CHECK (realpath (path, resolved) == NULL);
+    }
+
+    // longer than any buffer
+    static char endless[40000];
+    memset (endless, 'a', sizeof (endless) - 1);
+    CHECK (realpath (endless, resolved) == NULL);
+}
+
+// The program starts itself with these arguments, and compares what it gets
+#define LONG_CHARS 200
+static const char *const argument_chars[] = { "a", "\xd0\xb6", "\xe6\x97\xa5" };
+
+static int
+check_arguments (int argc, char **argv) {
+    windows_arg_fix (&argc, argv);
+    int result = argc != 6 || strcmp (argv[1], "arguments") || strcmp (argv[5], "\xf0\x9f\x8e\xb5 \xc3\xa9");
+    for (int i = 0; !result && i < 3; i++) {
+        const char *arg = argv[2 + i];
+        size_t n = strlen (argument_chars[i]);
+        result = strlen (arg) != LONG_CHARS * n;
+        for (int j = 0; !result && j < LONG_CHARS; j++) {
+            result = strncmp (arg + j * n, argument_chars[i], n);
+        }
+    }
+    return result ? 1 : 0;
+}
+
+static void
+test_arguments (void) {
+    wchar_t exe[MAX_PATH];
+    wchar_t command[2000];
+    GetModuleFileNameW (NULL, exe, MAX_PATH);
+    swprintf (command, 2000, L"\"%ls\" arguments", exe);
+    static const wchar_t chars[] = { L'a', 0x436, 0x65e5 };
+    for (int i = 0; i < 3; i++) {
+        wchar_t *p = command + wcslen (command);
+        *p++ = L' ';
+        for (int j = 0; j < LONG_CHARS; j++) {
+            *p++ = chars[i];
+        }
+        *p = 0;
+    }
+    wcscat (command, L" \"\xd83c\xdfb5 \xe9\"");
+    STARTUPINFOW si = { .cb = sizeof (si) };
+    PROCESS_INFORMATION pi;
+    DWORD code = 100;
+    if (CreateProcessW (NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+        WaitForSingleObject (pi.hProcess, 60000);
+        GetExitCodeProcess (pi.hProcess, &code);
+        CloseHandle (pi.hThread);
+        CloseHandle (pi.hProcess);
+    }
+    CHECK (code == 0);
+}
+
 int
-main (void) {
+main (int argc, char **argv) {
+    if (argc > 1 && !strcmp (argv[1], "arguments")) {
+        return check_arguments (argc, argv);
+    }
+
     test_file_names ();
+    test_arguments ();
 
     wchar_t wtemp[MAX_PATH];
     char base[MAX_PATH * 3];
@@ -346,6 +468,7 @@ main (void) {
     // "é" is in the ANSI code page of many systems, the others in none together with it
     static const char *const names[] = { "plain", "Jos\xc3\xa9", "\xd0\x9e\xd0\xbb\xd0\xb5\xd0\xba\xd1\x81\xd1\x96\xd0\xb9", "a \xe6\x97\xa5" };
     CHECK (mkdir (base, 0755) == 0);
+    test_realpath (base);
     for (int i = 0; i < 4; i++) {
         char folder[1000];
         snprintf (folder, sizeof (folder), "%s/%s", base, names[i]);
