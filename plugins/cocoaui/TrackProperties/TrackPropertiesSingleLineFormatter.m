@@ -31,12 +31,20 @@
 - (NSString *)stringForObjectValue:(id)anObject {
     if ([anObject isKindOfClass:[NSString class]]) {
         NSString *str = anObject;
-        NSRange range = [str rangeOfString:@"\n"];
-        if (str.length >= MAX_GUI_FIELD_LEN && (range.location == NSNotFound || range.location >= MAX_GUI_FIELD_LEN)) {
-            range.location = MAX_GUI_FIELD_LEN;
+        NSUInteger length = str.length;
+        NSUInteger end = NSNotFound;
+        for (NSUInteger i = 0; i < length && i <= MAX_GUI_FIELD_LEN; i++) {
+            if ([NSCharacterSet.newlineCharacterSet characterIsMember:[str characterAtIndex:i]]) {
+                end = i;
+                break;
+            }
         }
-        if (range.location != NSNotFound ) {
-            return [[str substringToIndex:range.location-1] stringByAppendingString:@" (…)"];
+        if (end == NSNotFound && length > MAX_GUI_FIELD_LEN) {
+            // the start of the character which would be cut (e.g. an emoji has several UTF-16 units)
+            end = [str rangeOfComposedCharacterSequenceAtIndex:MAX_GUI_FIELD_LEN].location;
+        }
+        if (end != NSNotFound) {
+            return [[str substringToIndex:end] stringByAppendingString:@" (…)"];
         }
         else {
             return str;

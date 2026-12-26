@@ -25,6 +25,7 @@
 #import "EditMultipleValuesWindowController.h"
 #import "TrackPropertiesListViewController.h"
 #import "TrackPropertiesMultipleFieldsTableData.h"
+#import "TrackPropertiesSingleLineFormatter.h"
 
 @interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource, EditMultipleValuesWindowControllerDelegate>
 
@@ -211,6 +212,35 @@
     XCTAssertEqualObjects (self.list.store[0].values, fields);
     XCTAssertTrue (self.list.isModified);
 }
+
+#pragma mark - Shown text
+
+- (NSString *)shownTextForValue:(NSString *)value {
+    return [[TrackPropertiesSingleLineFormatter new] stringForObjectValue:value];
+}
+
+- (void)test_shownText_startsWithLineBreak_isOnlyTheMark {
+    XCTAssertEqualObjects ([self shownTextForValue:@"\nSecond line"], @" (…)");
+}
+
+- (void)test_shownText_severalLines_isTheWholeFirstLine {
+    XCTAssertEqualObjects ([self shownTextForValue:@"line 1\nline 2"], @"line 1 (…)");
+    XCTAssertEqualObjects ([self shownTextForValue:@"line 1\r\nline 2"], @"line 1 (…)");
+}
+
+- (void)test_shownText_longValue_has500Characters {
+    NSString *text = [@"" stringByPaddingToLength:500 withString:@"0123456789" startingAtIndex:0];
+    XCTAssertEqualObjects ([self shownTextForValue:text], text);
+    XCTAssertEqualObjects ([self shownTextForValue:[text stringByAppendingString:@"0"]], [text stringByAppendingString:@" (…)"]);
+}
+
+- (void)test_shownText_longValue_isNotCutInsideOfComposedCharacter {
+    NSString *text = [@"" stringByPaddingToLength:498 withString:@"0123456789" startingAtIndex:0];
+    NSString *value = [text stringByAppendingString:@"👩‍🚀 and more"];
+    XCTAssertEqualObjects ([self shownTextForValue:value], [text stringByAppendingString:@" (…)"]);
+}
+
+#pragma mark -
 
 - (void)test_removeDifferingValues_isEmptyForAllTracks {
     [self.list.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
