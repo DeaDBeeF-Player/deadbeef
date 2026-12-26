@@ -129,6 +129,14 @@ _set_shuffle (ddb_shuffle_t mode) {
     [self addCall:@"rename" playlist:playlist];
 }
 
+- (void)setMainWindowVisible:(BOOL)visible {
+    [self addCall:visible ? @"show main window" : @"hide main window"];
+}
+
+- (void)setEqualizerVisible:(BOOL)visible {
+    [self addCall:visible ? @"show equalizer" : @"hide equalizer"];
+}
+
 @end
 
 /// Tests which tracks the actions of the plugin work on.
@@ -395,6 +403,15 @@ _set_shuffle (ddb_shuffle_t mode) {
     int refc = self.current->refc;
     [self runAction:@"remove_current_playlist" context:DDB_ACTION_CTX_MAIN];
     XCTAssertEqual(self.current->refc, refc);
+}
+
+#pragma mark - Windows
+
+- (void)test_windowActions_showAndHide {
+    for (NSString *name in @[@"show_player_window", @"hide_player_window", @"show_eq", @"hide_eq"]) {
+        [self runAction:name context:DDB_ACTION_CTX_MAIN];
+    }
+    XCTAssertEqualObjects(self.performer.calls, (@[@"show main window", @"hide main window", @"show equalizer", @"hide equalizer"]));
 }
 
 @end

@@ -113,4 +113,14 @@
                                          completion:nil];
 }
 
+#pragma mark - Windows
+
+- (void)setMainWindowVisible:(BOOL)visible {
+    [self.appDelegate setMainWindowVisible:visible];
+}
+
+- (void)setEqualizerVisible:(BOOL)visible {
+    [self.appDelegate setEqualizerWindowVisible:visible];
+}
+
 @end

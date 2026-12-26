@@ -37,6 +37,8 @@
 
 /// For the actions. Showing also brings the application to the front; a window with a sheet isn't hidden.
 - (void)setMainWindowVisible:(BOOL)visible;
+/// Like for the main window. Doesn't show it if there is no equalizer in the DSP chain.
+- (void)setEqualizerWindowVisible:(BOOL)visible;
 
 @property (nonatomic) MainWindowController *mainWindow;
 

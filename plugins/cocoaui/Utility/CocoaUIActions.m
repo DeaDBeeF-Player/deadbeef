@@ -241,6 +241,36 @@ _rename_current_playlist (DB_plugin_action_t *action, ddb_action_context_t conte
     });
 }
 
+#pragma mark - Windows
+
+static int
+_show_player_window (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform (^(id<CocoaUIActionPerformer> performer) {
+        [performer setMainWindowVisible:YES];
+    });
+}
+
+static int
+_hide_player_window (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform (^(id<CocoaUIActionPerformer> performer) {
+        [performer setMainWindowVisible:NO];
+    });
+}
+
+static int
+_show_equalizer (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform (^(id<CocoaUIActionPerformer> performer) {
+        [performer setEqualizerVisible:YES];
+    });
+}
+
+static int
+_hide_equalizer (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform (^(id<CocoaUIActionPerformer> performer) {
+        [performer setEqualizerVisible:NO];
+    });
+}
+
 #pragma mark - The list
 
 static DB_plugin_action_t _actions[] = {
@@ -321,6 +351,30 @@ static DB_plugin_action_t _actions[] = {
         .name = "rename_current_playlist",
         .flags = DB_ACTION_COMMON,
         .callback2 = _rename_current_playlist,
+    },
+    {
+        .title = "View/Show Equalizer",
+        .name = "show_eq",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _show_equalizer,
+    },
+    {
+        .title = "View/Hide Equalizer",
+        .name = "hide_eq",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _hide_equalizer,
+    },
+    {
+        .title = "View/Show Player Window",
+        .name = "show_player_window",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _show_player_window,
+    },
+    {
+        .title = "View/Hide Player Window",
+        .name = "hide_player_window",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _hide_player_window,
     },
 };
 

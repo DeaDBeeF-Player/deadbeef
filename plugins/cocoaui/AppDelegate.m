@@ -1046,6 +1046,12 @@ main_cleanup_and_quit (void);
     [self setWindow:_mainWindow.window visibleFromAction:visible];
 }
 
+- (void)setEqualizerWindowVisible:(BOOL)visible {
+    if (!visible || [self equalizerAvailable]) {
+        [self setWindow:_equalizerWindow.window visibleFromAction:visible];
+    }
+}
+
 // The window may be minimized, and another application may be active: a hotkey can be global
 - (void)setWindow:(NSWindow *)window visibleFromAction:(BOOL)visible {
     if (!visible && window.attachedSheet != nil) {

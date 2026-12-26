@@ -44,6 +44,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)removePlaylist:(ddb_playlist_t *)playlist;
 /// Asks for the name
 - (void)renamePlaylist:(ddb_playlist_t *)playlist;
+- (void)setMainWindowVisible:(BOOL)visible;
+- (void)setEqualizerVisible:(BOOL)visible;
 
 @end
 
