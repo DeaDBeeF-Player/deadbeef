@@ -2595,6 +2595,10 @@
 		2DA1C40931A0000000D1B0A5 /* TrackPropertiesSingleLineFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062C02EC115A3006F3223 /* TrackPropertiesSingleLineFormatter.m */; };
 		2DA1C40A31A0000000D1B0A5 /* trkproperties_shared.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D1F129B92DF900218F1D /* trkproperties_shared.c */; };
 		2DA1C50A31A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C50931A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp */; };
+		2DA1C50831A0000000D1B0A5 /* DdbPlatform.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */; };
+		2DA1C50231A0000000D1B0A5 /* DdbShared.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D061F7919E9685000CE6C29 /* DdbShared.m */; };
+		2DA1C50331A0000000D1B0A5 /* TrackPropertiesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAF2BE01A9232AF0052854F /* TrackPropertiesWindowController.m */; };
+		2DA1C50431A0000000D1B0A5 /* TrackPropertiesWindowTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */; };
 		2DD9F4E92A7A65FD00BC76DC /* TrackPropertiesManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */; };
 		2DD9F4EA2A7A65FD00BC76DC /* TrackPropertiesManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD9F4E82A7A65FD00BC76DC /* TrackPropertiesManager.m */; };
 		2DDBA24D23E5E66D00051320 /* PlaylistContentView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDBA24B23E5E66D00051320 /* PlaylistContentView.h */; };
@@ -7220,6 +7224,7 @@
 		2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutEditorTests.m; sourceTree = "<group>"; };
 		2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutManagerTests.m; sourceTree = "<group>"; };
 		2DA1C40031A0000000D1B0A5 /* TrackPropertiesListTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesListTests.m; sourceTree = "<group>"; };
+		2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesWindowTests.m; sourceTree = "<group>"; };
 		2DA1C50931A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TrkPropertiesSharedTests.cpp; sourceTree = "<group>"; };
 		2DD9EF0419A5089F00189344 /* cocoautil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cocoautil.h; sourceTree = "<group>"; };
 		2DD9EF0519A5089F00189344 /* cocoautil.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = cocoautil.m; sourceTree = "<group>"; };
@@ -12000,6 +12005,7 @@
 				2D0F90C11CCFF094003FA197 /* TaggingTests.mm */,
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
 				2DA1C40031A0000000D1B0A5 /* TrackPropertiesListTests.m */,
+				2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */,
 				2D0A6B0A2376E12200252E6D /* TrackSwitchingTests.cpp */,
 				2DA1C50931A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp */,
 				2D15721523785BD900985E47 /* VfsCurlTests.cpp */,
@@ -18751,6 +18757,8 @@
 				2DA1C30331A0000000D1B0A5 /* KeyboardShortcutEditorTests.m in Sources */,
 				2DA1C30431A0000000D1B0A5 /* KeyboardShortcutManagerTests.m in Sources */,
 				2DA1C40131A0000000D1B0A5 /* AddNewFieldWindowController.m in Sources */,
+				2DA1C50831A0000000D1B0A5 /* DdbPlatform.m in Sources */,
+				2DA1C50231A0000000D1B0A5 /* DdbShared.m in Sources */,
 				2DA1C40231A0000000D1B0A5 /* DdbTableViewRightClickActivate.m in Sources */,
 				2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */,
 				2DA1C40431A0000000D1B0A5 /* EditSingleValueWindowController.m in Sources */,
@@ -18759,6 +18767,8 @@
 				2DA1C40731A0000000D1B0A5 /* TrackPropertiesListViewController.m in Sources */,
 				2DA1C40831A0000000D1B0A5 /* TrackPropertiesMultipleFieldsTableData.m in Sources */,
 				2DA1C40931A0000000D1B0A5 /* TrackPropertiesSingleLineFormatter.m in Sources */,
+				2DA1C50331A0000000D1B0A5 /* TrackPropertiesWindowController.m in Sources */,
+				2DA1C50431A0000000D1B0A5 /* TrackPropertiesWindowTests.m in Sources */,
 				2DA1C50A31A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp in Sources */,
 				2DA1C40A31A0000000D1B0A5 /* trkproperties_shared.c in Sources */,
 				2DFF25623095260AA04C03E7 /* LayoutManager.m in Sources */,

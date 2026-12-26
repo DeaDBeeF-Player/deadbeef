@@ -1009,8 +1009,8 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
                    && [[NSCharacterSet whitespaceCharacterSet] characterIsMember:[val characterAtIndex:j]]) {
                 j++;
             }
-            // whitespace-only?
-            if (j > 0 && j == val.length-1) {
+            // empty or whitespace-only?
+            if (j == val.length) {
                 continue;
             }
             [transformedValues addObject: (j == 0 ? val : [val substringFromIndex:j])];
