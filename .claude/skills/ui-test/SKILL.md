@@ -46,6 +46,56 @@ system in `docs/plans/ready-to-test.md`.
    proves nothing, and that belongs in the report.
 8. **Stop the machine** when you're done, also after a failure: `$WC/uilab/vm.sh stop NAME`.
 
+## False alarms, and how to avoid them
+
+Each of these looked like a fault of the player and was a mistake of the test.
+
+Setup:
+- **Settings not read.** The Windows package is portable: its settings are in `deadbeef-x86_64\config\config`, not in
+  `%APPDATA%\deadbeef`. On the Mac they are in `~/Library/Preferences/deadbeef/config`, on Linux in
+  `$XDG_CONFIG_HOME/deadbeef/config`. Prove that yours were read before the first check: one hotkey and one other setting from
+  the file must work. If *nothing* works, suspect the setup, not the player.
+- **Quit the player before you change its settings**, it writes them when it quits.
+- **Keep your hotkeys off the default ones.** F9 shows the sidebar on Windows and F11 the full screen; a second action on F9 never
+  ran. Settings > Hotkeys marks conflicts with a triangle.
+- **Write media library folders with `/` on Windows.** With `\` a warning is logged, and the Log opens in front of the player.
+- **Dark mode on Linux doesn't reach a player with its own `XDG_CONFIG_HOME`**: GNOME's settings database is below that folder too, so
+  the player sees the default theme. Link it in: `ln -s ~/.config/dconf $XDG_CONFIG_HOME/dconf`.
+- **Changing a system setting while the player runs** may have no effect (keyboard navigation with `defaults write` on the Mac):
+  restart the player before you judge.
+- **After another screen scale the windows are at other places**: take a new picture before the next click.
+- **Playback goes on during the check**: the cursor follows the track, and the list looks as if a key had moved the selection.
+  Stop the playback first, unless the check is about it.
+
+Keys and clicks:
+- **The first key after a start can be lost**, because the window isn't active yet (its title is grey). Click into the list first.
+- **The Log can open by itself and take the keys** ("Auto-open this window on errors"). Look for it at the start and close it with
+  its close button; Escape doesn't close it.
+- **Escape doesn't close everything.** Settings and the Log stay open, and so does a question without a "Cancel" button ("Removing
+  Playlist": use Enter for "No"). The next keys then go to that window: F11 puts Settings into full screen, and three pictures of
+  "three" questions show the same one. Take a picture after closing.
+- **No hotkey works while all windows are hidden**, because there are no global hotkeys. Keep another window of the player in front,
+  such as the equalizer. To get the player back, start it again.
+- **A click into the empty part of the list clears the selection**, and then the commands for tracks rightly do nothing.
+- **Menus change their length** (macOS adds items for tabs after a while), so an item isn't always at the same place: open the
+  menu, take a picture, then click.
+- **Undo undoes the last thing that really happened.** After a "Crop" which didn't run, Ctrl+Z took back the adding of the files,
+  and the list was empty.
+- **A click beside the target goes to the window or desktop behind it**, and the next keys go there too. The coordinates of a joined
+  or scaled picture aren't those of the screen: take them from a single, full `shot`.
+
+Reading the pictures:
+- **Don't judge small things in a scaled-down picture.** A status bar was "there" in a joined picture and missing in the original.
+  Cut out the part in question and look at it at full size, for "it works" as well as for "it fails".
+- **Know the state before the first press.** A command which toggles needs a picture before and after. Joined pictures of different
+  window heights are easily mixed up.
+- **Two identical pictures can mean a slow player, not a dead one.** Take another after 5 seconds, and look at the time played and
+  the CPU load before you write "hangs".
+
+Before you call it a fault: read the full picture, repeat the exact steps once, then change one thing at a time (another window in
+front, playing or stopped, before and after the first menu). Run the same steps on the build before the change: only that tells
+whether the change caused it. If you were wrong, say so, and add the trap to this list.
+
 ## Recording the results
 
 Read `ready-to-test.md` again right before the edit; other agents write to it as well.
