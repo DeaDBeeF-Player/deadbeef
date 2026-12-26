@@ -62,17 +62,29 @@ extern DB_functions_t *deadbeef;
 - (IBAction)applyTrackPropertiesAction:(id)sender;
 - (IBAction)okTrackPropertiesAction:(id)sender;
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths;
+- (void)askToWriteCueTracks:(void (^)(BOOL write))completion;
 
 @end
 
-/// Keeps the reports instead of showing them
+/// Keeps the reports instead of showing them, and answers the question about the tracks of a CUE sheet
 @interface TestTrackPropertiesWindowController : TrackPropertiesWindowController
 
 @property (nonatomic) NSArray<NSString *> *notWritten;
+@property (nonatomic) BOOL writesCueTracks;
+@property (nonatomic, copy) void (^whileAsked) (void);
+@property (nonatomic) int questions;
 
 @end
 
 @implementation TestTrackPropertiesWindowController
+
+- (void)askToWriteCueTracks:(void (^)(BOOL write))completion {
+    self.questions += 1;
+    if (self.whileAsked) {
+        self.whileAsked ();
+    }
+    completion (self.writesCueTracks);
+}
 
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths {
     self.notWritten = paths;
@@ -552,6 +564,90 @@ _sendmessage (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     XCTAssertEqualObjects (_written, @[@"/nonexistent/image.fake"]);
     XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[]);
     XCTAssertEqualObjects ([self valuesOfTrack:1 key:"artist"], @[]);
+}
+
+#pragma mark - Tracks of a CUE sheet
+
+/// Shows two tracks of a CUE sheet with one file
+- (void)showCueTracks {
+    [self showTracksWithTitles:@[@"One", @"Two"]];
+    for (int i = 0; i < 2; i++) {
+        deadbeef->pl_replace_meta (self.list.tracks[i], ":URI", "/nonexistent/image.fake");
+        deadbeef->pl_set_item_flags (self.list.tracks[i], DDB_TAG_CUESHEET | (i > 0 ? DDB_IS_SUBTRACK : 0));
+    }
+}
+
+- (void)test_ok_cueTracksAndCancelled_writesNothingAndKeepsChanges {
+    [self showCueTracks];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller okTrackPropertiesAction:nil];
+    [self waitUntil:^{
+        return self.updated;
+    }];
+    XCTAssertEqual (self.controller.questions, 1);
+    XCTAssertEqual (_written.count, 0);
+    XCTAssertFalse (self.closed);
+    XCTAssertTrue (self.list.isModified);
+    XCTAssertTrue (self.controller.applyButton.enabled);
+    XCTAssertEqualObjects ([self itemForKey:@"artist"].values, (@[@"New", @"New"]));
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[]);
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:"artist"], @[]);
+}
+
+- (void)test_apply_cueTracksAfterOkWasCancelled_doesNotClose {
+    [self showCueTracks];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller okTrackPropertiesAction:nil];
+    self.controller.writesCueTracks = YES;
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqual (self.controller.questions, 2);
+    XCTAssertFalse (self.closed);
+}
+
+- (void)test_ok_cueTracksAndConfirmed_asksOnceAndWrites {
+    [self showCueTracks];
+    self.controller.writesCueTracks = YES;
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller okTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqual (self.controller.questions, 1);
+    XCTAssertGreaterThan (_written.count, 0);
+    XCTAssertTrue (self.closed);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[@"New"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:"artist"], @[@"New"]);
+}
+
+- (void)test_ok_otherTracksShownWhileAsked_writesNothing {
+    [self showCueTracks];
+    self.controller.writesCueTracks = YES;
+    self.controller.whileAsked = ^{
+        [self showTracksWithTitles:@[@"Three"]];
+    };
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller okTrackPropertiesAction:nil];
+    [self waitUntil:^{
+        return self.updated;
+    }];
+    XCTAssertEqual (self.controller.questions, 1);
+    XCTAssertEqual (_written.count, 0);
+    XCTAssertFalse (self.closed);
+}
+
+- (void)test_ok_cueTracksNothingChanged_closesWithoutQuestion {
+    [self showCueTracks];
+    [self.controller okTrackPropertiesAction:nil];
+    XCTAssertEqual (self.controller.questions, 0);
+    XCTAssertTrue (self.closed);
+}
+
+- (void)test_apply_ordinaryFiles_doesNotAsk {
+    [self showTracksWithTitles:@[@"One", @"Two"]];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqual (self.controller.questions, 0);
+    XCTAssertEqual (_written.count, 2);
 }
 
 @end

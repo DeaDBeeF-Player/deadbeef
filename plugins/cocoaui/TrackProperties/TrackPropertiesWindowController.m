@@ -1180,6 +1180,37 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         return;
     }
 
+    if (!trkproperties_cue_tracks_share_file (self.metadataListViewController.tracks, self.metadataListViewController.numtracks)) {
+        [self writeChanges];
+        return;
+    }
+    [self askToWriteCueTracks:^(BOOL write) {
+        // (other tracks could have been loaded meanwhile, without changes)
+        if (write && self.metadataListViewController.isModified) {
+            [self writeChanges];
+        }
+        else {
+            self.close_after_writing = NO;
+        }
+    }];
+}
+
+// Tracks of a CUE sheet can share their audio file, whose tags aren't those of a single track
+- (void)askToWriteCueTracks:(void (^)(BOOL write))completion {
+    NSAlert *alert = [NSAlert new];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = _(@"This changes the tags of the whole audio file");
+    alert.informativeText = _(@"The selected tracks are part of a CUE sheet. The tags are written to the audio file which these tracks share, and the CUE sheet isn't changed.");
+    // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
+    // It takes the place of Return, so that no key writes the tags by accident.
+    [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
+    [alert addButtonWithTitle:_(@"Write Tags")];
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {
+        completion (returnCode == NSAlertSecondButtonReturn);
+    }];
+}
+
+- (void)writeChanges {
     int numtracks = self.metadataListViewController.numtracks;
     DB_playItem_t **savedTracks = calloc (MAX (numtracks, 1), sizeof (DB_playItem_t *));
     if (savedTracks == NULL) {
