@@ -1,4 +1,5 @@
 version 1.11.0
+	Added: CocoaUI supports Windows and Linux, and ships as the default UI on Windows instead of GTKUI
 	Fixed: HVSC song length lookup in SID plugin
 	Fixed: macOS converter presets being overwritten, and AAC bitrate setting not applied in afconvert presets
 	Fixed: Plugin dialog content not expanding vertically in GTKUI
@@ -62,8 +63,6 @@ version 1.11.0
 	Added: Spectrogram widget
 	Added: Vectorscope widget
 	Added: SIMD-accelerated APE decoding on macOS and aarch64 Linux
-	Added: CocoaUI on Linux and Windows
-	Added: CocoaUI is the default user interface on Windows
 	Added: Relocate dialog for tracks whose files were moved
 	Added: Reset to Defaults in scope and spectrum analyzer settings
 	Added: GUI plugin selector in CocoaUI settings
