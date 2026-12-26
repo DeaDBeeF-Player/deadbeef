@@ -393,6 +393,28 @@ TEST_F(ScriptablePresetFilesTests, names_which_files_cant_have_are_not_allowed) 
     }
 }
 
+// The lists of the presets ask this too. The renamed item isn't in the way of its own new name.
+TEST_F(ScriptablePresetFilesTests, renamed_item_does_not_count_as_another_with_the_name) {
+    duplicate (dspRoot, "Test");
+    scriptableItem_t *test = scriptableItemSubItemForName (dspRoot, "Test");
+    EXPECT_FALSE (scriptableItemHasSiblingWithName (test, "Test"));
+    EXPECT_FALSE (scriptableItemHasSiblingWithName (test, "tEST"));
+    EXPECT_FALSE (scriptableItemHasSiblingWithName (test, "Other"));
+    EXPECT_TRUE (scriptableItemHasSiblingWithName (test, "Test (Copy)"));
+    EXPECT_TRUE (scriptableItemHasSiblingWithName (test, "test (cOPY)"));
+    EXPECT_FALSE (scriptableItemHasSiblingWithName (_scriptableRoot, "Test"));
+}
+
+TEST_F(ScriptablePresetFilesTests, rename_encoder_preset_changing_only_case_is_loaded_again) {
+    rename (encoderRoot, "Enc", "eNC");
+    EXPECT_EQ (files (_encoderFolder), strings ({ "eNC.txt" }));
+    scriptableItem_t *fresh = scriptableItemAlloc ();
+    scriptableEncoderLoadPresets (fresh);
+    EXPECT_NE (scriptableItemSubItemForName (scriptableEncoderRoot (fresh), "eNC"), nullptr);
+    EXPECT_EQ (scriptableItemSubItemForName (scriptableEncoderRoot (fresh), "Enc"), nullptr);
+    scriptableItemFree (fresh);
+}
+
 // The title in the file of an encoder preset can be any text
 TEST_F(ScriptablePresetFilesTests, encoder_preset_with_slash_in_title_is_loaded_and_creates_no_folder) {
     write (_encoderFolder + "/Flac.txt", "title FLAC 24/96\next foo\nencoder cp %i %o\n");

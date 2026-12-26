@@ -502,6 +502,20 @@ scriptableItemContainsSubItemWithName (scriptableItem_t *item, const char *name)
 }
 
 int
+scriptableItemHasSiblingWithName (scriptableItem_t *item, const char *name) {
+    if (item->parent == NULL) {
+        return 0;
+    }
+    for (scriptableItem_t *c = item->parent->children; c; c = c->next) {
+        const char *cname = scriptableItemPropertyValueForKey (c, "name");
+        if (c != item && cname && !strcasecmp (name, cname)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int
 scriptableItemIsSubItemNameAllowed (scriptableItem_t *item, const char *name) {
     if (item->overrides && item->overrides->isSubItemNameAllowed) {
         return item->overrides->isSubItemNameAllowed (item, name);
