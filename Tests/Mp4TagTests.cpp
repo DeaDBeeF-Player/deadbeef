@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
 extern "C" {
@@ -472,6 +473,15 @@ TEST_F (Mp4MultiValueTagTests, loadChapters_titlesOfSameLength_areReadAndKeptWhe
 TEST_F (Mp4MultiValueTagTests, loadChapters_moreChaptersThanFitInFile_noneAreRead) {
     writeFileWithChapters ({ "One", "Two", "Six" }, 0xffffffff);
     EXPECT_EQ (chapterTitles (), List ());
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_readOnlyFile_failsAndKeepsFile) {
+    writeFile (atom ("\xa9nam", text ("Title")));
+    ASSERT_EQ (chmod (_path, 0444), 0);
+    if (access (_path, W_OK) == 0) {
+        GTEST_SKIP () << "root can write to all files";
+    }
+    expectRefused ();
 }
 
 TEST_F (Mp4MultiValueTagTests, writeTags_audioIsIncomplete_failsAndKeepsFile) {

@@ -1081,18 +1081,35 @@ TEST_F(JunklibReplaceFileTests, test_rewriteTags_fileCantBeReplaced_failsWithout
     EXPECT_EQ(rmdir (_testFile), 0);
 }
 
-// Here the folder decides whether a file can be replaced
-TEST_F(JunklibReplaceFileTests, test_rewriteTags_readOnlyFile_isWrittenAndStaysReadOnly) {
+// The folder would allow to replace it
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_readOnlyFile_failsAndKeepsFile) {
     ASSERT_EQ(chmod (_testFile, 0444), 0);
-    pl_add_meta (it, "title", "Title");
-
-    EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V2, 3, NULL), 0);
+    if (access (_testFile, W_OK) == 0) {
+        GTEST_SKIP() << "root can write to all files";
+    }
+    expectFailure (JUNK_WRITE_ID3V2);
+    expectFailure (JUNK_WRITE_APEV2);
 
     struct stat st;
     ASSERT_EQ(stat (_testFile, &st), 0);
     EXPECT_EQ(st.st_mode & 0777, 0444);
-    EXPECT_EQ(frameValue ("TIT2"), "Title");
-    EXPECT_NE(access (_tempFile, F_OK), 0);
+}
+
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_linkToReadOnlyFile_failsAndKeepsLink) {
+    const std::string link = std::string (_testFile) + ".link.mp3";
+    ASSERT_EQ(symlink (_testFile, link.c_str ()), 0);
+    ASSERT_EQ(chmod (_testFile, 0444), 0);
+    if (access (_testFile, W_OK) == 0) {
+        unlink (link.c_str ());
+        GTEST_SKIP() << "root can write to all files";
+    }
+    pl_replace_meta (it, ":URI", link.c_str ());
+    expectFailure (JUNK_WRITE_ID3V2);
+
+    struct stat st;
+    EXPECT_EQ(lstat (link.c_str (), &st), 0);
+    EXPECT_TRUE(S_ISLNK (st.st_mode));
+    unlink (link.c_str ());
 }
 
 class JunklibRemoveTXXXTests: public JunklibUnicodeTests {

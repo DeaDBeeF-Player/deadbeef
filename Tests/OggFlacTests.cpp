@@ -30,8 +30,10 @@
 #include <cstring>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <iterator>
 #include <ogg/ogg.h>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
 #include "conf.h"
@@ -269,6 +271,31 @@ TEST_F(OggFlacTests, test_insert_cuesheet_tracksHaveLengths) {
         EXPECT_EQ(position, starts[i + 1]);
         plugin->free (info);
         pl_item_unref (it);
+    }
+}
+
+// The same for plain FLAC: a header without padding, so that a new file with the tags would replace the old one
+TEST_F(OggFlacTests, test_writeTags_readOnlyFile_failsAndKeepsFile) {
+    const std::string plain = std::string ("fLaC\x80\0\0\x22\x10\0\x10\0\0\0\0\0\0\0\x0a\xc4\x42\xf0", 22) + std::string (20, '\0');
+    for (const std::string &data : { plain, stream (1, 5000, 5000) }) {
+        std::ofstream (path, std::ios::binary | std::ios::trunc) << data;
+        playItem_t *it = pl_item_alloc_init (path.c_str (), "stdflac");
+        pl_add_meta (it, "title", "Title");
+        ASSERT_EQ(chmod (path.c_str (), 0444), 0);
+        const bool isRoot = access (path.c_str (), W_OK) == 0;
+        if (!isRoot) {
+            EXPECT_EQ(plugin->write_metadata ((DB_playItem_t *)it), -1);
+            std::ifstream file (path, std::ios::binary);
+            EXPECT_TRUE(std::string (std::istreambuf_iterator<char> (file), std::istreambuf_iterator<char> ()) == data);
+        }
+
+        // the only reason was the permission
+        ASSERT_EQ(chmod (path.c_str (), 0644), 0);
+        EXPECT_EQ(plugin->write_metadata ((DB_playItem_t *)it), 0);
+        pl_item_unref (it);
+        if (isRoot) {
+            GTEST_SKIP() << "root can write to all files";
+        }
     }
 }
 

@@ -3,7 +3,7 @@ if not build['flac']
 endif
 
 flac_args = []
-flac_deps = [plugin_export['flac'], deps['flac']]
+flac_deps = [plugin_export['flac'], shared_dep, deps['flac']]
 # tag editing of Ogg FLAC
 if build['liboggedit']
     flac_args += '-DUSE_OGGEDIT=1'

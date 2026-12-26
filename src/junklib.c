@@ -5042,6 +5042,10 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
         fprintf (stderr, "can't write the tags, the file name is too long: %s\n", fname);
         return -1;
     }
+    if (!platform_may_replace_file (fname)) {
+        trace ("can't write the tags, the file is read-only: %s\n", fname);
+        return -1;
+    }
     fp = deadbeef->fopen (fname);
     if (!fp) {
         trace ("file not found %s\n", fname);

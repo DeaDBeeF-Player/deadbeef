@@ -43,6 +43,7 @@
 #include <limits.h>
 #include <deadbeef/deadbeef.h>
 #include "../liboggedit/oggedit.h"
+#include "../../shared/platformfile.h"
 #include <deadbeef/strdupa.h>
 
 static ddb_decoder2_t plugin;
@@ -1253,6 +1254,15 @@ cflac_write_metadata (DB_playItem_t *it) {
     int err = -1;
     FLAC__Metadata_Chain *chain = NULL;
     FLAC__Metadata_Iterator *iter = NULL;
+
+    // without enough padding libFLAC replaces the file with a new one
+    deadbeef->pl_lock ();
+    int may_replace = platform_may_replace_file (deadbeef->pl_find_meta (it, ":URI"));
+    deadbeef->pl_unlock ();
+    if (!may_replace) {
+        trace ("cflac_write_metadata: the file is read-only or doesn't exist\n");
+        return -1;
+    }
 
     chain = FLAC__metadata_chain_new ();
     if (!chain) {

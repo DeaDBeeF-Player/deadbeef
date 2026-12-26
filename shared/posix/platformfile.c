@@ -138,6 +138,11 @@ platform_path_fits (const char *path) {
 }
 
 int
+platform_may_replace_file (const char *path) {
+    return access (path, W_OK) == 0;
+}
+
+int
 platform_temp_path_for (const char *path, const char *suffix, char *out, size_t size) {
     int length = snprintf (out, size, "%s%s", path, suffix);
     if (length < 0 || (size_t)length >= size) {

@@ -90,6 +90,11 @@ platform_is_file_name_allowed (const char *name);
 int
 platform_path_fits (const char *path);
 
+// Whether a new file may be renamed over this one: not when the user may not write to it. The system itself only looks at the
+// permissions of the folder; except on Windows, where the renaming fails, so the result is always true there.
+int
+platform_may_replace_file (const char *path);
+
 // The path of a temporary file, in the same folder as `path`, which is renamed to `path` when it's complete: `path` with the
 // suffix. On Windows, where a path with a suffix is too long much sooner, it's a short name which no file has when the suffix
 // doesn't fit. Returns 0 on success. Otherwise the result is an empty string: it's never a truncated name, which could be the

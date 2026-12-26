@@ -34,6 +34,7 @@
 #include <iterator>
 #include <string>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
 #include <vorbis/vorbisfile.h>
@@ -586,6 +587,21 @@ TEST_F(VorbisTagTests, test_writeOggTags_tagsInPlaceCantBeWritten_fails) {
         const std::string data = fileContent ();
         EXPECT_LT(writeTitleOnFullDisk (codec, "New"), OGGEDIT_OK);
         expectOnlyFile (data);
+    }
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_readOnlyFile_failsAndKeepsFile) {
+    for (Codec codec : allCodecs) {
+        SCOPED_TRACE(codec);
+        const std::string data = streamOfCodec (codec, 20000);
+        writeFile (data);
+        ASSERT_EQ(chmod (path.c_str (), 0444), 0);
+        if (access (path.c_str (), W_OK) == 0) {
+            GTEST_SKIP() << "root can write to all files";
+        }
+        EXPECT_LT(writeTitle (codec, "New", vfs_fopen (path.c_str ())), OGGEDIT_OK);
+        expectOnlyFile (data);
+        chmod (path.c_str (), 0644);
     }
 }
 
