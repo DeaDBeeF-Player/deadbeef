@@ -144,13 +144,31 @@ _lock (void) {
 }
 @end
 
-/// Tests which rows the mouse and the arrow keys select when Shift is held.
+/// Remembers which parts are to be drawn again
+@interface PlaylistRedrawTestView : PlaylistContentView
+@property (nonatomic) NSMutableArray<NSValue *> *invalidRects;
+@end
+
+@implementation PlaylistRedrawTestView
+- (void)setNeedsDisplayInRect:(NSRect)rect {
+    [self.invalidRects addObject:[NSValue valueWithRect:rect]];
+    [super setNeedsDisplayInRect:rect];
+}
+- (void)setNeedsDisplay:(BOOL)needsDisplay {
+    if (needsDisplay) {
+        [self.invalidRects addObject:[NSValue valueWithRect:self.bounds]];
+    }
+    [super setNeedsDisplay:needsDisplay];
+}
+@end
+
+/// Tests which rows the mouse and the arrow keys select when Shift is held, and which are drawn again.
 @interface PlaylistSelectionTests : XCTestCase
 
 @property (nonatomic) DB_functions_t *originalApi;
 @property (nonatomic) PlaylistSelectionTestModel *model;
 @property (nonatomic) PlaylistSelectionTestDelegate *delegate;
-@property (nonatomic) PlaylistContentView *view;
+@property (nonatomic) PlaylistRedrawTestView *view;
 @property (nonatomic) NSWindow *window;
 
 @end
@@ -165,7 +183,7 @@ _lock (void) {
     deadbeef = &api;
 
     self.delegate = [PlaylistSelectionTestDelegate new];
-    self.view = [[PlaylistContentView alloc] initWithFrame:NSMakeRect (0, 0, 300, 400)];
+    self.view = [[PlaylistRedrawTestView alloc] initWithFrame:NSMakeRect (0, 0, 300, 400)];
     self.view.delegate = (id<DdbListviewDelegate>)self.delegate;
 
     // never shown
@@ -417,6 +435,64 @@ _lock (void) {
     [self showPlaylist:first];
     [self shiftClick:10];
     ASSERT_SELECTED (9, 10, 10);
+}
+
+/// Which rows the action has drawn again
+- (NSIndexSet *)rowsDrawnBy:(void (^)(void))action {
+    self.view.invalidRects = [NSMutableArray new];
+    action ();
+    NSMutableIndexSet *rows = [NSMutableIndexSet new];
+    for (int row = 0; row < self.model.rowCount; row++) {
+        NSPoint middle = NSMakePoint (50, [self.view rowPosForIndex:row] + 5);
+        for (NSValue *rect in self.view.invalidRects) {
+            if (NSPointInRect (middle, rect.rectValue)) {
+                [rows addIndex:(NSUInteger)row];
+            }
+        }
+    }
+    self.view.invalidRects = nil;
+    return rows;
+}
+
+- (NSIndexSet *)rowsDrawnByShiftArrow:(unichar)arrow modifiers:(NSEventModifierFlags)modifiers {
+    return [self rowsDrawnBy:^{
+        [self pressArrow:arrow modifiers:NSEventModifierFlagShift | modifiers];
+    }];
+}
+
+// The frame of the cursor is a part of the row, also when the row stays selected
+- (void)test_shiftArrow_awayFromTheAnchor_drawsTheRowsOfBothCursors {
+    [self click:3];
+    NSIndexSet *rows = [self rowsDrawnByShiftArrow:NSDownArrowFunctionKey modifiers:0];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (3, 2)]);
+    rows = [self rowsDrawnByShiftArrow:NSDownArrowFunctionKey modifiers:0];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (4, 2)]);
+
+    [self click:8];
+    rows = [self rowsDrawnByShiftArrow:NSUpArrowFunctionKey modifiers:0];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (7, 2)]);
+}
+
+- (void)test_shiftArrow_backToTheAnchor_drawsTheRowsOfBothCursors {
+    [self click:3];
+    [self shiftClick:6];
+    NSIndexSet *rows = [self rowsDrawnByShiftArrow:NSUpArrowFunctionKey modifiers:0];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (5, 2)]);
+}
+
+- (void)test_shiftArrow_toTheEnds_drawsTheRowOfTheOldCursor {
+    [self click:3];
+    NSIndexSet *rows = [self rowsDrawnByShiftArrow:NSDownArrowFunctionKey modifiers:DdbCommandModifierFlag];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (3, 9)]);
+
+    [self click:3];
+    rows = [self rowsDrawnByShiftArrow:NSUpArrowFunctionKey modifiers:DdbCommandModifierFlag];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (0, 4)]);
+}
+
+- (void)test_shiftArrow_withoutCursor_drawsTheFirstRow {
+    NSIndexSet *rows = [self rowsDrawnByShiftArrow:NSDownArrowFunctionKey modifiers:0];
+    XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndex:0]);
 }
 
 @end

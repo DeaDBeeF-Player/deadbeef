@@ -1381,6 +1381,11 @@ static int grouptitleheight = 22;
                     [self.dataModel unrefRow:it];
                     it = next;
                 }
+                // the frame of the cursor has moved, also between rows which stay selected
+                if (prev != -1) {
+                    [self drawRow:prev];
+                }
+                [self drawRow:cursor];
                 if (nchanged > 0) {
                     // once, not for every row (the delegate posts an event for each call)
                     [self.delegate selectionChanged:(self.dataModel).invalidRow];
