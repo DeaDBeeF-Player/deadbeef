@@ -242,6 +242,24 @@
     XCTAssertTrue (self.list.isModified);
 }
 
+- (void)test_dialogForSameValue_unchanged_isNotModified {
+    NSArray *values = @[@"Same", @"Same", @"Same"];
+    [self endDialogForRow:1 tab:@"singleValue" text:@"Same" fields:values];
+    XCTAssertEqualObjects (self.list.store[1].values, values);
+    XCTAssertFalse (self.list.isModified);
+}
+
+- (void)test_dialogWithIndividualValues_unchanged_isNotModified {
+    [self endDialogForRow:0 tab:@"individualValues" text:@"" fields:@[@"First", @"Second", @"First"]];
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_dialog_unchanged_keepsEarlierModification {
+    self.list.isModified = YES;
+    [self endDialogForRow:0 tab:@"individualValues" text:@"" fields:@[@"First", @"Second", @"First"]];
+    XCTAssertTrue (self.list.isModified);
+}
+
 - (void)test_dialogWithIndividualValues_setsThem {
     NSArray *fields = @[@"First", @"", @"Third"];
     [self endDialogForRow:0 tab:@"individualValues" text:@"" fields:fields];

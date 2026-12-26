@@ -32,9 +32,13 @@ extern "C" {
 
 // Whether the text at the end of an edit is stored in the tag of all tracks, or their values are kept.
 // is_mult: the values of the tracks differ. The edit starts with an empty text then.
-// shown_value: the value which the table shows, NULL to store an unchanged value too.
+// shown_value: the value before the edit, NULL if there is none.
 int
 trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *new_text);
+
+// The value of a field of one track as text to edit: several values are joined with "; ". Allocated.
+char *
+trkproperties_track_value (DB_playItem_t *track, const char *key);
 
 // The name of a new field from what was typed: without the spaces around it, allocated. NULL if a field can't have it.
 char *

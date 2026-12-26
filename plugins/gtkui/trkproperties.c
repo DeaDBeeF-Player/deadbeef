@@ -832,7 +832,9 @@ on_trackproperties_window_state_event  (GtkWidget       *widget,
     return FALSE;
 }
 
-static void _update_single_value(GtkTextBuffer *buffer, GtkTreeIter *iter, const char *skey, const char *stitle) {
+// old_text: what the edit started with
+static void
+_update_single_value (GtkTextBuffer *buffer, GtkTreeIter *iter, const char *skey, const char *stitle, int is_mult, const char *old_text) {
     GtkTextIter begin, end;
 
     gtk_text_buffer_get_start_iter (buffer, &begin);
@@ -840,14 +842,12 @@ static void _update_single_value(GtkTextBuffer *buffer, GtkTreeIter *iter, const
 
     char *new_text = gtk_text_buffer_get_text (buffer, &begin, &end, TRUE);
 
-    for (int i = 0; i < numtracks; i++) {
-        _apply_field_to_track(tracks[i], skey, new_text);
+    if (trkproperties_is_edit_stored (is_mult, old_text, new_text)) {
+        _apply_field_to_all_tracks (skey, new_text);
+        _set_metadata_row_from_tracks (store, iter, skey, stitle, tracks, numtracks);
+        trkproperties_modified = 1;
     }
-    free (new_text);
-
-    _set_metadata_row_from_tracks (store, iter, skey, stitle, tracks, numtracks);
-
-    trkproperties_modified = 1;
+    g_free (new_text);
 }
 
 static void
@@ -900,12 +900,11 @@ _edit_field_single_track (void) {
     gtk_text_buffer_set_text (buffer, svalue, (gint)strlen (svalue));
     gtk_text_view_set_buffer (GTK_TEXT_VIEW (lookup_widget (dlg, "field_value")), buffer);
 
-    g_value_unset (&value);
-
     int response = _run_dialog (dlg);
     if (response == GTK_RESPONSE_OK) {
-        _update_single_value(buffer, &iter, skey, stitle);
+        _update_single_value (buffer, &iter, skey, stitle, 0, svalue);
     }
+    g_value_unset (&value);
     g_value_unset (&key);
     g_value_unset (&title);
     g_object_unref (buffer);
@@ -945,53 +944,6 @@ on_individual_field_edited (GtkCellRendererText *renderer, gchar *path, gchar *n
     G_IS_VALUE (&value) ? ((void)(g_value_unset (&value)), NULL) : NULL;
 }
 
-
-static char *
-_semicolon_separated_string_for_meta(DB_metaInfo_t *meta) {
-    if (meta == NULL) {
-        return strdup("");
-    }
-
-    char *field = NULL;
-    size_t valuelen = 0;
-    size_t len = 0;
-    const char *value = meta->value;
-    while (len < meta->valuesize) {
-        size_t metalen = strlen (value);
-        if (metalen == 0) {
-            break;
-        }
-
-        size_t newlen = valuelen + metalen;
-        int add_semicolon = 0;
-        if (field != NULL) {
-            newlen += 2;
-            add_semicolon = 1;
-        }
-
-        field = realloc (field, newlen+1);
-
-        if (add_semicolon) {
-            memcpy (field + valuelen, "; ", 2);
-            valuelen += 2;
-        }
-
-        memcpy (field + valuelen, value, metalen);
-        valuelen = newlen;
-
-        len += metalen + 1;
-        value += metalen + 1;
-    }
-
-    if (field != NULL) {
-        field[valuelen] = 0;
-    }
-    else {
-        field = strdup("");
-    }
-
-    return field;
-}
 
 static void
 _iterate_semicolon_separated_substrings(const char *svalue, void (^completion_block)(const char *item)) {
@@ -1075,14 +1027,14 @@ _edit_field_multiple_tracks (void) {
     gtk_tree_model_get_value (GTK_TREE_MODEL (store), &iter, 3, &mult);
     int imult = g_value_get_int (&mult);
 
+    GValue common_value = {};
+    const char *scommon_value = NULL;
     if (!imult) {
-        GValue value = {};
-        gtk_tree_model_get_value (GTK_TREE_MODEL (store), &iter, 4, &value);
-        const char *svalue = g_value_get_string (&value);
+        gtk_tree_model_get_value (GTK_TREE_MODEL (store), &iter, 4, &common_value);
+        scommon_value = g_value_get_string (&common_value);
 
         GtkTextBuffer *buffer = gtk_text_buffer_new (NULL);
-        gtk_text_buffer_set_text (buffer, svalue, (gint)strlen (svalue));
-        g_value_unset (&value);
+        gtk_text_buffer_set_text (buffer, scommon_value, (gint)strlen (scommon_value));
         gtk_text_view_set_buffer (GTK_TEXT_VIEW (lookup_widget (dlg, "textview_single_value")), buffer);
     }
 
@@ -1127,8 +1079,7 @@ _edit_field_multiple_tracks (void) {
 
         char idx[10];
         snprintf (idx, sizeof (idx), "%d", i+1);
-        DB_metaInfo_t *meta = deadbeef->pl_meta_for_key(tracks[i], skey);
-        char *field = _semicolon_separated_string_for_meta(meta);
+        char *field = trkproperties_track_value (tracks[i], skey);
 
         GtkTreeIter new_iter;
         gtk_list_store_append(list_store, &new_iter);
@@ -1148,15 +1099,10 @@ _edit_field_multiple_tracks (void) {
 
         if (tab == 0) {
             GtkTextBuffer *buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW(lookup_widget (dlg, "textview_single_value")));
-            GtkTextIter begin, end;
-            gtk_text_buffer_get_bounds (buffer, &begin, &end);
-            char *new_text = gtk_text_buffer_get_text (buffer, &begin, &end, TRUE);
-            if (trkproperties_is_edit_stored (imult, NULL, new_text)) {
-                _update_single_value(buffer, &iter, skey, stitle);
-            }
-            g_free (new_text);
+            _update_single_value (buffer, &iter, skey, stitle, imult, scommon_value);
         }
         else if (tab == 1) {
+            int changed = 0;
             GtkTreeIter curr_item_iter;
             gtk_tree_model_get_iter_first(GTK_TREE_MODEL(list_store), &curr_item_iter);
             for (int i = 0; i < numtracks; i++) {
@@ -1164,20 +1110,29 @@ _edit_field_multiple_tracks (void) {
                 gtk_tree_model_get_value(GTK_TREE_MODEL(list_store), &curr_item_iter, 2, &value);
                 const char *svalue = g_value_get_string (&value);
 
-                _apply_field_to_track(tracks[i], skey, svalue);
+                char *old_value = trkproperties_track_value (tracks[i], skey);
+                if (trkproperties_is_edit_stored (0, old_value, svalue)) {
+                    _apply_field_to_track(tracks[i], skey, svalue);
+                    changed = 1;
+                }
+                free (old_value);
 
                 g_value_unset (&value);
 
                 gtk_tree_model_iter_next(GTK_TREE_MODEL(list_store), &curr_item_iter);
             }
 
-            // create new text from tracks
-            _set_metadata_row_from_tracks (store, &iter, skey, stitle, tracks, numtracks);
-
-            trkproperties_modified = 1;
+            if (changed) {
+                // create new text from tracks
+                _set_metadata_row_from_tracks (store, &iter, skey, stitle, tracks, numtracks);
+                trkproperties_modified = 1;
+            }
         }
     }
 
+    if (!imult) {
+        g_value_unset (&common_value);
+    }
     g_value_unset (&title);
     g_value_unset (&key);
     gtk_widget_destroy (dlg);

@@ -60,7 +60,7 @@ TEST(GtkTrackPropertiesEditTests, table_same_value_changed_stores) {
     EXPECT_TRUE (trkproperties_is_edit_stored (0, "a", "b"));
 }
 
-// The dialog, which passes no shown value: OK stores a value which all tracks have, also when it is unchanged
+// The dialog, which starts empty for differing values, and passes no shown value then
 
 TEST(GtkTrackPropertiesEditTests, dialog_differing_values_empty_text_keeps) {
     EXPECT_FALSE (trkproperties_is_edit_stored (1, NULL, ""));
@@ -70,7 +70,7 @@ TEST(GtkTrackPropertiesEditTests, dialog_differing_values_typed_text_stores) {
     EXPECT_TRUE (trkproperties_is_edit_stored (1, NULL, "c"));
 }
 
-TEST(GtkTrackPropertiesEditTests, dialog_same_value_stores_any_text) {
+TEST(GtkTrackPropertiesEditTests, dialog_field_without_value_stores_any_text) {
     EXPECT_TRUE (trkproperties_is_edit_stored (0, NULL, "a"));
     EXPECT_TRUE (trkproperties_is_edit_stored (0, NULL, ""));
 }
@@ -194,6 +194,21 @@ TEST_F (GtkTrackPropertiesValueTests, short_differing_values_are_listed) {
     bool isMult = false;
     EXPECT_EQ (value (&isMult), "a; b; c");
     EXPECT_TRUE (isMult);
+}
+
+// The dialog compares the text for each track with this, so an unchanged one isn't stored
+TEST_F (GtkTrackPropertiesValueTests, value_of_one_track_is_what_all_tracks_show) {
+    for (const std::vector<std::string> &values : std::vector<std::vector<std::string>> { {}, { "a" }, { "a", "b", "c" } }) {
+        addTrack (values);
+        bool isMult = true;
+        std::string shown = value (&isMult);
+        EXPECT_FALSE (isMult);
+        char *text = trkproperties_track_value (_tracks[0], "comment");
+        EXPECT_EQ (shown, text);
+        free (text);
+        pl_item_unref ((playItem_t *)_tracks[0]);
+        _tracks.clear ();
+    }
 }
 
 TEST_F (GtkTrackPropertiesValueTests, missing_field_is_empty) {
