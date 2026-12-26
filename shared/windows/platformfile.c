@@ -287,6 +287,22 @@ _file_information (const char *path, BY_HANDLE_FILE_INFORMATION *info) {
 }
 
 int
+platform_path_fits (const char *path) {
+    wchar_t *w = _path_to_wide (path);
+    if (!w) {
+        return 0;
+    }
+    int fits = wcslen (w) < MAX_PATH; // MAX_PATH includes the final 0
+    int name_length = 0;
+    for (const wchar_t *p = w; *p && fits; p++) {
+        name_length = _is_separator (*p) ? 0 : name_length + 1;
+        fits = name_length <= 255;
+    }
+    free (w);
+    return fits;
+}
+
+int
 platform_same_file (const char *path1, const char *path2) {
     BY_HANDLE_FILE_INFORMATION info1;
     BY_HANDLE_FILE_INFORMATION info2;

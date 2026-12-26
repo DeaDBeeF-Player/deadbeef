@@ -131,3 +131,8 @@ int
 platform_is_file_name_allowed (const char *name) {
     return *name && strcmp (name, ".") && strcmp (name, "..") && !strchr (name, '/');
 }
+
+int
+platform_path_fits (const char *path) {
+    return 1;
+}

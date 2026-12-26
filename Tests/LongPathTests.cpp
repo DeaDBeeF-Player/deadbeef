@@ -24,9 +24,14 @@
 // Files with the longest path which the system can open. The name of the temporary file, with a suffix after the name of
 // the file, doesn't fit then: when it's cut, it's the name of the file itself.
 
+#include <algorithm>
+#include <fcntl.h>
+#include <fstream>
 #include <gtest/gtest.h>
 #include <stdio.h>
 #include <string>
+#include <unistd.h>
+#include <vector>
 #include "LongPath.h"
 #include "conf.h"
 #include "junklib.h"
@@ -105,6 +110,66 @@ TEST_F(LongPathTests, test_saveConfig_noSpaceForTemporaryName_fileStays) {
     memcpy (dbconfdir, savedConfDir, sizeof (dbconfdir));
     memcpy (dbstatedir, savedStateDir, sizeof (dbstatedir));
     EXPECT_EQ(file.read (), "the old config");
+}
+
+static int
+collectFilename (ddb_file_found_data_t *data, void *user_data) {
+    static_cast<std::vector<std::string> *> (user_data)->push_back (data->filename);
+    return 0;
+}
+
+TEST_F(LongPathTests, test_addFolder_pathOfFileTooLong_onlyThisFileIsSkipped) {
+    // the paths of the longer names are too long; when they are cut, they are the path of the first file
+    LongPath file ("a.xyz");
+    file.write ("data");
+    int folder = open (file.folder.c_str (), O_RDONLY | O_DIRECTORY);
+    ASSERT_GE (folder, 0);
+    const char *const others[] = { "a.xyz.cue", "a.xyzabc", "b.xyz" };
+    for (const char *name : others) {
+        int fd = openat (folder, name, O_WRONLY | O_CREAT, 0644);
+        EXPECT_GE (fd, 0) << name;
+        close (fd);
+    }
+
+    std::vector<std::string> names;
+    int filter = register_fileadd_filter (collectFilename, &names);
+    playlist_t *plt = plt_alloc ("test");
+    plt_insert_dir2 (0, plt, NULL, file.folder.c_str (), NULL, NULL, NULL);
+    plt_unref (plt);
+    unregister_fileadd_filter (filter);
+
+    for (const char *name : others) {
+        unlinkat (folder, name, 0);
+    }
+    close (folder);
+
+    EXPECT_EQ(names, (std::vector<std::string> { file.folder, file.path, file.folder + "/b.xyz" }));
+}
+
+TEST_F(LongPathTests, test_cueWithLongRelativePath_fileIsFound) {
+    // about as many bytes as the longest name on Windows needs in UTF-8
+    LongPath file ("file.xyz", 800);
+    file.write ("data");
+    const std::string base = file.path.substr (0, file.path.find ("/ddd"));
+    const std::string relative = file.path.substr (base.size () + 1);
+    ASSERT_GT (relative.size (), 700);
+
+    for (const char *quote : { "\"", "" }) {
+        const std::string cue = base + "/test.cue";
+        std::ofstream f (cue);
+        f << "FILE " << quote << relative << quote << "\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n";
+        f.close ();
+
+        std::vector<std::string> names;
+        int filter = register_fileadd_filter (collectFilename, &names);
+        playlist_t *plt = plt_alloc ("test");
+        plt_insert_file2 (0, plt, NULL, cue.c_str (), NULL, NULL, NULL);
+        plt_unref (plt);
+        unregister_fileadd_filter (filter);
+        unlink (cue.c_str ());
+
+        EXPECT_NE(std::find (names.begin (), names.end (), file.path), names.end ()) << cue;
+    }
 }
 
 // Returns what a function which copies a value writes into a buffer of 8 bytes, with the bytes after it
