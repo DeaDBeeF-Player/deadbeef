@@ -156,6 +156,7 @@
 #include <unistd.h>
 #ifdef _WIN32
 # include <windows.h>
+# include "../../../shared/platformfile.h"
 #endif
 #include "wildmidi_lib.h"
 
@@ -651,7 +652,8 @@ WM_BufferFile (const char *filename, unsigned long int *size) {
 		return NULL;
 	}
 #ifdef _WIN32
-	if ((buffer_fd = open(buffer_file,(O_RDONLY | O_BINARY))) == -1) {
+	/* open doesn't take UTF-8 paths */
+	if ((buffer_fd = platform_open(buffer_file,O_RDONLY,0)) == -1) {
 #else
 	if ((buffer_fd = open(buffer_file,O_RDONLY)) == -1) {
 #endif
