@@ -17,9 +17,24 @@ jobs:
         xcode-version: '27'
     - name: Install Metal Toolchain
       run: |
-        if ! xcrun -f metal >/dev/null 2>&1 || ! xcrun metal --version >/dev/null 2>&1; then
-          xcodebuild -downloadComponent MetalToolchain
-        fi
+        # The toolchain is a disk image, which the system may mount only some seconds after the download has finished.
+        # xcrun caches its lookups, so the cache is cleared before each check.
+        metal_works() {
+          xcrun --kill-cache
+          xcrun metal --version >/dev/null 2>&1
+        }
+        for attempt in 1 2 3; do
+          if metal_works; then
+            break
+          fi
+          xcodebuild -downloadComponent MetalToolchain || true
+          for i in {1..20}; do
+            if metal_works; then
+              break
+            fi
+            sleep 3
+          done
+        done
         xcrun metal --version
     - name: Build for macOS
       run: BUILD_OS_NAME=osx ci_scripts/build.sh
