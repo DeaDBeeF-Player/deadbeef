@@ -39,6 +39,8 @@ extern "C" {
 #include "mp4tagutil.h"
 }
 
+extern DB_functions_t *deadbeef;
+
 class Mp4TagTests : public ::testing::Test {
 protected:
     void SetUp () override {
@@ -241,6 +243,48 @@ protected:
         file << content;
     }
 
+    // The titles must have the same length. Returns the atom with the sizes of the chapters, which says that there are `count`.
+    std::string writeFileWithChapters (const std::vector<std::string> &titles, uint32_t count) {
+        std::string ftyp = atom ("ftyp", "M4A " + int32 (0));
+        std::string samples;
+        for (const std::string &title : titles) {
+            samples += std::string (1, '\0') + (char)title.size () + title;
+        }
+        std::string tkhd = int32 (0) + int32 (0) + int32 (0) + int32 (2) + std::string (68, '\0');
+        std::string mdhd = int32 (0) + int32 (0) + int32 (0) + int32 (1000) + int32 (3000) + int32 (0);
+        std::string stsd = int32 (0) + int32 (1) + atom ("text", std::string (51, '\0'));
+        std::string stts = int32 (0) + int32 (1) + int32 ((uint32_t)titles.size ()) + int32 (1000);
+        std::string stsc = int32 (0) + int32 (1) + int32 (1) + int32 ((uint32_t)titles.size ()) + int32 (1);
+        std::string stsz = atom ("stsz", int32 (0) + int32 ((uint32_t)titles[0].size () + 2) + int32 (count));
+        std::string stco = int32 (0) + int32 (1) + int32 ((uint32_t)ftyp.size () + 8);
+        std::string stbl = atom ("stbl", atom ("stsd", stsd) + atom ("stts", stts) + atom ("stsc", stsc) + stsz + atom ("stco", stco));
+        std::string audio_trak = atom ("trak", atom ("tref", atom ("chap", int32 (2))));
+        std::string text_trak = atom ("trak", atom ("tkhd", tkhd) + atom ("mdia", atom ("mdhd", mdhd) + atom ("minf", stbl)));
+
+        std::ofstream file (_path, std::ios::binary | std::ios::trunc);
+        file << ftyp << atom ("mdat", samples) << atom ("moov", audio_trak + text_trak);
+        return stsz;
+    }
+
+    std::vector<std::string> chapterTitles () {
+        std::vector<std::string> res;
+        DB_FILE *fp = deadbeef->fopen (_path);
+        mp4p_file_callbacks_t callbacks = {};
+        callbacks.ptrhandle = fp;
+        mp4_init_ddb_file_callbacks (&callbacks);
+        mp4p_atom_t *mp4file = mp4p_open (&callbacks);
+        int count = 0;
+        mp4_chapter_t *chapters = mp4_load_chapters (mp4file, mp4p_atom_find (mp4file, "moov/trak"), fp, 0, 44100, &count);
+        for (int i = 0; i < count; i++) {
+            res.push_back (chapters[i].title ? chapters[i].title : "");
+            EXPECT_EQ (chapters[i].startsample, i * 44100);
+        }
+        mp4_chapters_free (chapters, count);
+        mp4p_atom_free_list (mp4file);
+        deadbeef->fclose (fp);
+        return res;
+    }
+
     void expectRefused () {
         std::string before = fileContent ();
         for (const char *title : { "T", "A longer title" }) {
@@ -401,6 +445,33 @@ TEST_F (Mp4MultiValueTagTests, writeTags_audioWith64BitSize_failsAndKeepsFile) {
         replaceInFile (atom ("mdat", audio ()), mdat);
         expectRefused ();
     }
+}
+
+// The tags can't be moved behind such audio data, since they would become a part of it
+TEST_F (Mp4MultiValueTagTests, writeTags_audioReachesToEndOfFile_failsAndKeepsFile) {
+    for (Layout layout : { tagsFirst, tagsFirstWithPadding }) {
+        writeFile (atom ("\xa9nam", text ("Title")), layout);
+        replaceInFile (atom ("mdat", audio ()), int32 (0) + "mdat" + audio ());
+        EXPECT_EQ (readValues ("title"), List ({ "Title" }));
+        expectRefused ();
+    }
+}
+
+TEST_F (Mp4MultiValueTagTests, loadChapters_titlesOfSameLength_areReadAndKeptWhenWritingTags) {
+    const List titles = { "One", "Two", "Six" };
+    std::string stsz = writeFileWithChapters (titles, 3);
+    EXPECT_EQ (chapterTitles (), titles);
+
+    pl_replace_meta (_it, "title", "New");
+    EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+    EXPECT_EQ (readValues ("title"), List ({ "New" }));
+    EXPECT_EQ (atomsInFile ("stsz"), stsz);
+    EXPECT_EQ (chapterTitles (), titles);
+}
+
+TEST_F (Mp4MultiValueTagTests, loadChapters_moreChaptersThanFitInFile_noneAreRead) {
+    writeFileWithChapters ({ "One", "Two", "Six" }, 0xffffffff);
+    EXPECT_EQ (chapterTitles (), List ());
 }
 
 TEST_F (Mp4MultiValueTagTests, writeTags_audioIsIncomplete_failsAndKeepsFile) {

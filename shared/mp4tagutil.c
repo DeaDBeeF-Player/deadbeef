@@ -999,6 +999,12 @@ mp4_load_chapters (mp4p_atom_t *mp4file, mp4p_atom_t *trak, DB_FILE *fp, int jun
             return NULL;
         }
 
+        // When all chapters have one size, the file has no table which would limit their number
+        int64_t file_size = deadbeef->fgetlength (fp);
+        if (file_size >= 0 && (uint64_t)stsz->sample_size * stsz->number_of_entries > (uint64_t)file_size) {
+            return NULL;
+        }
+
         mp4_chapter_t *chapters = calloc (stsz->number_of_entries, sizeof (mp4_chapter_t));
         if (!chapters) {
             return NULL;
