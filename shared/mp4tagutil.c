@@ -771,6 +771,10 @@ mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
 int
 mp4_read_metadata_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb) {
     mp4p_atom_t *mp4file = mp4p_open (cb);
+    if (!mp4p_atom_find (mp4file, "moov")) {
+        mp4p_atom_free_list (mp4file);
+        return -1;
+    }
 
     deadbeef->pl_delete_all_meta (it);
 

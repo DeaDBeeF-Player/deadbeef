@@ -233,6 +233,97 @@ trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
     }
 }
 
+DB_decoder_t *
+trkproperties_decoder_of_track (DB_playItem_t *track) {
+    DB_decoder_t *decoder = NULL;
+    deadbeef->pl_lock ();
+    const char *id = deadbeef->pl_find_meta_raw (track, ":DECODER");
+    if (id) {
+        DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
+        for (int i = 0; decoders[i]; i++) {
+            if (!strcmp (decoders[i]->plugin.id, id)) {
+                decoder = decoders[i];
+                break;
+            }
+        }
+    }
+    deadbeef->pl_unlock ();
+    return decoder;
+}
+
+static int
+_is_local (DB_playItem_t *track) {
+    deadbeef->pl_lock ();
+    const char *uri = deadbeef->pl_find_meta_raw (track, ":URI");
+    int res = uri && deadbeef->is_local_file (uri);
+    deadbeef->pl_unlock ();
+    return res;
+}
+
+int
+trkproperties_write_track (DB_playItem_t *track) {
+    DB_decoder_t *decoder = trkproperties_decoder_of_track (track);
+    if (!decoder || !decoder->write_metadata) {
+        return 0;
+    }
+    int is_cue_track = (deadbeef->pl_get_item_flags (track) & DDB_TAG_CUESHEET) != 0;
+    int err = decoder->write_metadata (track);
+    if (!_is_local (track)) {
+        return 0; // the tags of a stream are only in the playlist
+    }
+    if (err) {
+        return -1;
+    }
+    if (is_cue_track || !decoder->read_metadata) {
+        return 0;
+    }
+
+    // Some plugins remove the tags of the track before they fail, so they get another copy
+    DB_playItem_t *file_track = deadbeef->pl_item_alloc ();
+    deadbeef->pl_item_copy (file_track, track);
+    deadbeef->pl_set_item_flags (file_track, deadbeef->pl_get_item_flags (file_track) & ~DDB_TAG_MASK);
+    if (decoder->read_metadata (file_track) == 0) {
+        trkproperties_copy_written_track (track, file_track);
+    }
+    deadbeef->pl_item_unref (file_track);
+    return 0;
+}
+
+void
+trkproperties_copy_written_track (DB_playItem_t *to, DB_playItem_t *from) {
+    static const char *replaygain_keys[] = {
+        ":REPLAYGAIN_ALBUMGAIN",
+        ":REPLAYGAIN_ALBUMPEAK",
+        ":REPLAYGAIN_TRACKGAIN",
+        ":REPLAYGAIN_TRACKPEAK",
+        NULL,
+    };
+
+    deadbeef->pl_lock ();
+    DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (to);
+    while (meta) {
+        DB_metaInfo_t *next = meta->next;
+        if (meta->key[0] != ':' && meta->key[0] != '!') {
+            deadbeef->pl_delete_metadata (to, meta);
+        }
+        meta = next;
+    }
+    // These internal fields come from the tags
+    for (int i = 0; replaygain_keys[i]; i++) {
+        if (!deadbeef->pl_meta_for_key (from, replaygain_keys[i])) {
+            deadbeef->pl_delete_meta (to, replaygain_keys[i]);
+        }
+    }
+    // pl_item_copy leaves fields alone which are still there
+    for (meta = deadbeef->pl_get_metadata_head (from); meta; meta = meta->next) {
+        if (meta->key[0] == ':') {
+            deadbeef->pl_replace_meta (to, meta->key, meta->value);
+        }
+    }
+    deadbeef->pl_item_copy (to, from);
+    deadbeef->pl_unlock ();
+}
+
 static int
 string_append_multivalue (char *out, int size, DB_metaInfo_t *meta, int *clipped) {
     int initsize = size;

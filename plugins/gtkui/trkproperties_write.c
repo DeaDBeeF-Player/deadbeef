@@ -28,33 +28,6 @@
 
 extern DB_functions_t *deadbeef;
 
-static DB_decoder_t *
-_decoder_of_track (DB_playItem_t *track) {
-    DB_decoder_t *decoder = NULL;
-    deadbeef->pl_lock ();
-    const char *id = deadbeef->pl_find_meta_raw (track, ":DECODER");
-    if (id) {
-        DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-        for (int i = 0; decoders[i]; i++) {
-            if (!strcmp (decoders[i]->plugin.id, id)) {
-                decoder = decoders[i];
-                break;
-            }
-        }
-    }
-    deadbeef->pl_unlock ();
-    return decoder;
-}
-
-static int
-_is_local (DB_playItem_t *track) {
-    deadbeef->pl_lock ();
-    const char *uri = deadbeef->pl_find_meta_raw (track, ":URI");
-    int res = uri && deadbeef->is_local_file (uri);
-    deadbeef->pl_unlock ();
-    return res;
-}
-
 // The paths of the files. Tracks with the same file have the same pointer, because equal metadata values are stored once.
 static const char **
 _uris_of_tracks (DB_playItem_t **tracks, int numtracks) {
@@ -119,16 +92,16 @@ trkproperties_write_tags (
             continue;
         }
         results[t] = TRKPROPERTIES_WRITTEN;
-        DB_decoder_t *decoder = _decoder_of_track (tracks[t]);
-        if (decoder && (deadbeef->pl_get_item_flags (tracks[t]) & DDB_IS_SUBTRACK)) {
+        int has_decoder = trkproperties_decoder_of_track (tracks[t]) != NULL;
+        if (has_decoder && (deadbeef->pl_get_item_flags (tracks[t]) & DDB_IS_SUBTRACK)) {
             continue;
         }
-        if (cancelled || (decoder && !will_write (tracks[t], user_data))) {
+        if (cancelled || (has_decoder && !will_write (tracks[t], user_data))) {
             cancelled = 1;
             results[t] = TRKPROPERTIES_LEFT_OUT;
             continue;
         }
-        if (decoder && decoder->write_metadata && decoder->write_metadata (tracks[t]) != 0 && _is_local (tracks[t])) {
+        if (trkproperties_write_track (tracks[t]) != 0) {
             results[t] = TRKPROPERTIES_FAILED;
             failed = 1;
         }
@@ -154,21 +127,6 @@ trkproperties_write_tags (
     free (uris);
 }
 
-// Replaces all tags of the track
-static void
-_copy_tags (DB_playItem_t *to, DB_playItem_t *from) {
-    // Remove all existing affected fields before adding the new ones
-    DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (to);
-    while (meta) {
-        DB_metaInfo_t *next = meta->next;
-        if (meta->key[0] != ':' && meta->key[0] != '!') {
-            deadbeef->pl_delete_metadata (to, meta);
-        }
-        meta = next;
-    }
-    deadbeef->pl_item_copy (to, from);
-}
-
 int
 trkproperties_update_written_tracks (
     DB_playItem_t **orig_tracks,
@@ -181,10 +139,10 @@ trkproperties_update_written_tracks (
 
     for (int i = 0; i < numtracks; i++) {
         if (results[i] == TRKPROPERTIES_WRITTEN) {
-            _copy_tags (orig_tracks[i], tracks[i]);
+            trkproperties_copy_written_track (orig_tracks[i], tracks[i]);
         }
         else if (results[i] == TRKPROPERTIES_SHARED_CUE_FILE) {
-            _copy_tags (tracks[i], orig_tracks[i]);
+            trkproperties_copy_written_track (tracks[i], orig_tracks[i]);
         }
         else {
             not_written++;
