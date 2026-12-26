@@ -10,6 +10,6 @@ shared_library('wildmidi',
     include_directories: [include_directories('include'), ddb_inc],
     c_args: ['-DWILDMIDI_VERSION="0.2.2"', '-DWILDMIDILIB_VERSION="0.2.2"',
         '-DTIMIDITY_CFG="/etc/timidity.conf"'],
-    dependencies: [plugin_export['wildmidi'], tinytext_dep, deps['m']],
+    dependencies: [plugin_export['wildmidi'], shared_dep, tinytext_dep, deps['m']],
     override_options: ['c_std=c99'],
     install_rpath: tinytext_plugin_rpath)
