@@ -2599,6 +2599,7 @@
 		2DA1C50231A0000000D1B0A5 /* DdbShared.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D061F7919E9685000CE6C29 /* DdbShared.m */; };
 		2DA1C50331A0000000D1B0A5 /* TrackPropertiesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAF2BE01A9232AF0052854F /* TrackPropertiesWindowController.m */; };
 		2DA1C50431A0000000D1B0A5 /* TrackPropertiesWindowTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */; };
+		2DA1C50531A0000000D1B0A5 /* FlacTagWritingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C50131A0000000D1B0A5 /* FlacTagWritingTests.m */; };
 		2DD9F4E92A7A65FD00BC76DC /* TrackPropertiesManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */; };
 		2DD9F4EA2A7A65FD00BC76DC /* TrackPropertiesManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD9F4E82A7A65FD00BC76DC /* TrackPropertiesManager.m */; };
 		2DDBA24D23E5E66D00051320 /* PlaylistContentView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDBA24B23E5E66D00051320 /* PlaylistContentView.h */; };
@@ -3348,6 +3349,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 2D7E5C023100000100C0FFEE;
 			remoteInfo = tinytext;
+		};
+		2DA1C50731A0000000D1B0A5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D32FA6119A646C0000FFDE0;
+			remoteInfo = flac;
 		};
 		07021F6A1C2736B700FC9AF9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -7226,6 +7234,7 @@
 		2DA1C40031A0000000D1B0A5 /* TrackPropertiesListTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesListTests.m; sourceTree = "<group>"; };
 		2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesWindowTests.m; sourceTree = "<group>"; };
 		2DA1C50931A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TrkPropertiesSharedTests.cpp; sourceTree = "<group>"; };
+		2DA1C50131A0000000D1B0A5 /* FlacTagWritingTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FlacTagWritingTests.m; sourceTree = "<group>"; };
 		2DD9EF0419A5089F00189344 /* cocoautil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cocoautil.h; sourceTree = "<group>"; };
 		2DD9EF0519A5089F00189344 /* cocoautil.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = cocoautil.m; sourceTree = "<group>"; };
 		2DD9F4E72A7A65FD00BC76DC /* TrackPropertiesManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackPropertiesManager.h; sourceTree = "<group>"; };
@@ -11968,6 +11977,7 @@
 				2DA66EC91EDF4F2C00E20989 /* fakeout.c */,
 				2DA66ECA1EDF4F2C00E20989 /* fakeout.h */,
 				C0FE5A7E0000000000000001 /* ConfTests.cpp */,
+				2DA1C50131A0000000D1B0A5 /* FlacTagWritingTests.m */,
 				4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */,
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
@@ -16324,6 +16334,7 @@
 				4D6CF19020EB82B200811034 /* PBXTargetDependency */,
 				2D01D7EC1AB2221E00BCD3C4 /* PBXTargetDependency */,
 				2D51DB263100000100A0B0C0 /* PBXTargetDependency */,
+				2DA1C50631A0000000D1B0A5 /* PBXTargetDependency */,
 			);
 			name = Tests;
 			productName = Tests;
@@ -18762,6 +18773,7 @@
 				2DA1C40231A0000000D1B0A5 /* DdbTableViewRightClickActivate.m in Sources */,
 				2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */,
 				2DA1C40431A0000000D1B0A5 /* EditSingleValueWindowController.m in Sources */,
+				2DA1C50531A0000000D1B0A5 /* FlacTagWritingTests.m in Sources */,
 				2DA1C40531A0000000D1B0A5 /* TrackPropertiesListItem.m in Sources */,
 				2DA1C40631A0000000D1B0A5 /* TrackPropertiesListTests.m in Sources */,
 				2DA1C40731A0000000D1B0A5 /* TrackPropertiesListViewController.m in Sources */,
@@ -20111,6 +20123,11 @@
 			isa = PBXTargetDependency;
 			name = libzip;
 			targetProxy = 2D51DB253100000100A0B0C0 /* PBXContainerItemProxy */;
+		};
+		2DA1C50631A0000000D1B0A5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D32FA6119A646C0000FFDE0 /* flac */;
+			targetProxy = 2DA1C50731A0000000D1B0A5 /* PBXContainerItemProxy */;
 		};
 		2D56570B2AED367C0014443E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

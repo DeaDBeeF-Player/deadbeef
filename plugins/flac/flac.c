@@ -1391,7 +1391,9 @@ cflac_write_metadata (DB_playItem_t *it) {
 
     err = 0;
 error:
-    FLAC__metadata_iterator_delete (iter);
+    if (iter) {
+        FLAC__metadata_iterator_delete (iter);
+    }
     if (chain) {
         FLAC__metadata_chain_delete (chain);
     }

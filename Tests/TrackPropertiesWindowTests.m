@@ -470,4 +470,88 @@ _sendmessage (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     XCTAssertEqualObjects ([self valuesOfTrack:0 key:":URI"], @[[self pathForTitle:@"One"]]);
 }
 
+#pragma mark - Files which can't be written
+
+- (void)test_ok_allFilesWritten_reportsNothingAndCloses {
+    [self showTracksWithTitles:@[@"One", @"Two"]];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller okTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects (_written, (@[[self pathForTitle:@"One"], [self pathForTitle:@"Two"]]));
+    XCTAssertNil (self.controller.notWritten);
+    XCTAssertFalse (self.list.isModified);
+    XCTAssertTrue (self.closed);
+}
+
+- (void)test_ok_fileNotWritten_isReportedAndWindowKeepsChanges {
+    [self showTracksWithTitles:@[@"One", @"Two", @"Three"]];
+    _failing = [NSSet setWithObject:[self pathForTitle:@"Two"]];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller okTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects (self.controller.notWritten, @[[self pathForTitle:@"Two"]]);
+    XCTAssertEqual (_written.count, 3);
+    XCTAssertTrue (self.list.isModified);
+    XCTAssertTrue (self.controller.applyButton.enabled);
+    XCTAssertFalse (self.closed);
+    XCTAssertEqualObjects ([self itemForKey:@"artist"].values, (@[@"New", @"New", @"New"]));
+}
+
+- (void)test_apply_fileNotWritten_trackGetsItsOldValues {
+    [self showTracksWithTitles:@[@"One", @"Two"]];
+    deadbeef->pl_append_meta (self.list.tracks[1], "artist", "First");
+    deadbeef->pl_append_meta (self.list.tracks[1], "artist", "Second");
+    deadbeef->pl_append_meta (self.list.tracks[1], "Custom", "Kept");
+    [self.list reloadData];
+    [self.list.store removeObject:[self itemForKey:@"custom"]];
+    [self.list.tableView reloadData];
+    _failing = [NSSet setWithObject:[self pathForTitle:@"Two"]];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self setValue:@"Added" forKeyInTable:@"album"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[@"New"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"album"], @[@"Added"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:"artist"], (@[@"First", @"Second"]));
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:"album"], @[]);
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:"custom"], @[@"Kept"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:":URI"], @[[self pathForTitle:@"Two"]]);
+}
+
+- (void)test_apply_againAfterFileCouldNotBeWritten_writesIt {
+    [self showTracksWithTitles:@[@"One"]];
+    _failing = [NSSet setWithObject:[self pathForTitle:@"One"]];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[]);
+    _failing = [NSSet new];
+    self.controller.notWritten = nil;
+    if (!self.list.isModified) {
+        XCTFail (@"the changes are gone");
+        return;
+    }
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertNil (self.controller.notWritten);
+    XCTAssertFalse (self.list.isModified);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[@"New"]);
+}
+
+- (void)test_apply_subtracksOfFileNotWritten_reportsFileOnceAndRestoresAll {
+    [self showTracksWithTitles:@[@"One", @"Two"]];
+    for (int i = 0; i < 2; i++) {
+        deadbeef->pl_replace_meta (self.list.tracks[i], ":URI", "/nonexistent/image.fake");
+        deadbeef->pl_set_item_flags (self.list.tracks[i], DDB_IS_SUBTRACK);
+    }
+    _failing = [NSSet setWithObject:@"/nonexistent/image.fake"];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects (self.controller.notWritten, @[@"/nonexistent/image.fake"]);
+    XCTAssertEqualObjects (_written, @[@"/nonexistent/image.fake"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[]);
+    XCTAssertEqualObjects ([self valuesOfTrack:1 key:"artist"], @[]);
+}
+
 @end

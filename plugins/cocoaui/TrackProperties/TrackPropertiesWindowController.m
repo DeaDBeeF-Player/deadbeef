@@ -43,6 +43,7 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic) BOOL progress_aborted;
 @property (nonatomic) BOOL close_after_writing;
+@property (nonatomic) BOOL isWriting;
 
 @property (nonatomic) TrackPropertiesListViewController *metadataListViewController;
 @property (nonatomic) TrackPropertiesListViewController *propertiesListViewController;
@@ -127,6 +128,9 @@ extern DB_functions_t *deadbeef;
 @implementation TrackPropertiesWindowController
 
 - (void)setPlaylist:(ddb_playlist_t *)plt context:(ddb_action_context_t)context{
+    if (self.isWriting) {
+        return; // the tracks are in use, and the window shows the progress
+    }
     if (_playlist) {
         deadbeef->plt_unref (_playlist);
     }
@@ -140,6 +144,9 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)setMediaLibraryItems:(NSArray<MediaLibraryItem *> *)mediaLibraryItems {
+    if (self.isWriting) {
+        return; // see setPlaylist:context:
+    }
     _mediaLibraryItems = mediaLibraryItems;
     [self reloadContent];
 }
@@ -954,7 +961,7 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
 
     if (self.metadataListViewController.numtracks == 1) {
         deadbeef->pl_lock ();
-        fname = @(deadbeef->pl_find_meta_raw (self.metadataListViewController.tracks[0], ":URI"));
+        fname = @(deadbeef->pl_find_meta_raw (self.metadataListViewController.tracks[0], ":URI") ?: "");
 
         deadbeef->pl_unlock ();
     }
@@ -1030,11 +1037,18 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     }
 }
 
-- (void)writeMetaWorker {
+// The number of files which are named in the message about tags which couldn't be written
+#define MAX_NAMED_FILES 5
+
+// The tracks have their new values already, and get those of savedTracks back if the file couldn't be written
+- (void)writeMetaWorker:(DB_playItem_t **)savedTracks {
     NSMutableSet *fileset = [NSMutableSet new];
+    NSMutableOrderedSet<NSString *> *failedFiles = [NSMutableOrderedSet new];
+    NSMutableIndexSet *notWritten = [NSMutableIndexSet new];
     for (int t = 0; t < self.metadataListViewController.numtracks; t++) {
         if (self.progress_aborted) {
-            break;
+            [notWritten addIndex:t];
+            continue;
         }
         DB_playItem_t *track = self.metadataListViewController.tracks[t];
         deadbeef->pl_lock ();
@@ -1043,13 +1057,17 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         if (dec) {
             strncpy (decoder_id, dec, sizeof (decoder_id));
         }
-        int match = track && dec;
-        NSString *uri = @(deadbeef->pl_find_meta (track, ":URI"));
+        const char *path = deadbeef->pl_find_meta (track, ":URI");
+        int match = path && dec;
+        NSString *uri = @(path ?: "");
         deadbeef->pl_unlock ();
         if (match) {
             int is_subtrack = deadbeef->pl_get_item_flags (track) & DDB_IS_SUBTRACK;
             if (is_subtrack) {
                 if ([fileset containsObject:uri]) {
+                    if ([failedFiles containsObject:uri]) {
+                        [notWritten addIndex:t];
+                    }
                     continue;
                 }
                 [fileset addObject:uri];
@@ -1065,8 +1083,10 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
             for (int i = 0; decoders[i]; i++) {
                 if (!strcmp (decoders[i]->plugin.id, decoder_id)) {
                     DB_decoder_t *d = decoders[i];
-                    if (d->write_metadata) {
-                        d->write_metadata (track);
+                    // (the tags of a stream are only in the playlist)
+                    if (d->write_metadata && d->write_metadata (track) != 0 && deadbeef->is_local_file (uri.UTF8String)) {
+                        [failedFiles addObject:uri];
+                        [notWritten addIndex:t];
                     }
                     break;
                 }
@@ -1074,19 +1094,79 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         }
     }
     dispatch_async(dispatch_get_main_queue(), ^{
-        [NSApp endSheet:self.progressPanel];
-        ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-        if (plt) {
-            deadbeef->plt_modified (plt);
-            deadbeef->plt_unref (plt);
-        }
-        self.metadataListViewController.isModified = NO;
-        if (self.close_after_writing) {
-            [self.window close];
-        }
-
-        [self.delegate trackPropertiesWindowControllerDidUpdateTracks:self];
+        [self didWriteMetaExceptTracks:notWritten files:failedFiles.array savedTracks:savedTracks];
     });
+}
+
+- (void)didWriteMetaExceptTracks:(NSIndexSet *)notWritten files:(NSArray<NSString *> *)failedFiles savedTracks:(DB_playItem_t **)savedTracks {
+    self.isWriting = NO;
+    [NSApp endSheet:self.progressPanel];
+
+    // The playlist must not show values which are not in the file
+    for (int i = 0; i < self.metadataListViewController.numtracks; i++) {
+        if ([notWritten containsIndex:i]) {
+            [self restoreMetadataOfTrack:self.metadataListViewController.tracks[i] from:savedTracks[i]];
+        }
+        deadbeef->pl_item_unref (savedTracks[i]);
+    }
+    free (savedTracks);
+    if (notWritten.count > 0) {
+        deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+    }
+
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (plt) {
+        deadbeef->plt_modified (plt);
+        deadbeef->plt_unref (plt);
+    }
+
+    // The list keeps the changes which are not written, so that they can be applied again
+    self.metadataListViewController.isModified = notWritten.count > 0;
+    if (self.close_after_writing && notWritten.count == 0) {
+        [self.window close];
+    }
+    self.close_after_writing = NO;
+
+    [self.delegate trackPropertiesWindowControllerDidUpdateTracks:self];
+
+    if (failedFiles.count > 0) {
+        [self reportFilesNotWritten:failedFiles];
+    }
+}
+
+- (void)restoreMetadataOfTrack:(DB_playItem_t *)track from:(DB_playItem_t *)savedTrack {
+    deadbeef->pl_lock ();
+    DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (track);
+    while (meta) {
+        DB_metaInfo_t *next = meta->next;
+        if (meta->key[0] != ':' && meta->key[0] != '!') {
+            deadbeef->pl_delete_metadata (track, meta);
+        }
+        meta = next;
+    }
+    // (doesn't change the fields which are still there)
+    deadbeef->pl_item_copy (track, savedTrack);
+    deadbeef->pl_unlock ();
+}
+
+- (void)reportFilesNotWritten:(NSArray<NSString *> *)paths {
+    NSInteger count = paths.count;
+    NSMutableArray<NSString *> *lines = [NSMutableArray new];
+    for (NSInteger i = 0; i < MIN (count, MAX_NAMED_FILES); i++) {
+        [lines addObject:paths[i].lastPathComponent];
+    }
+    NSInteger more = count - MAX_NAMED_FILES;
+    if (more > 0) {
+        [lines addObject:[NSString stringWithFormat:P_(@"+ %ld more item", @"+ %ld more items", more), (long)more]];
+    }
+
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = [NSString stringWithFormat:P_(@"The tags of %ld file couldn't be written.", @"The tags of %ld files couldn't be written.", count), (long)count];
+    alert.informativeText = [lines componentsJoinedByString:@"\n"];
+    alert.alertStyle = NSAlertStyleWarning;
+    [alert addButtonWithTitle:_(@"OK")];
+    [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {
+    }];
 }
 
 - (IBAction)applyTrackPropertiesAction:(id)sender {
@@ -1099,6 +1179,17 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         }
         return;
     }
+
+    int numtracks = self.metadataListViewController.numtracks;
+    DB_playItem_t **savedTracks = calloc (MAX (numtracks, 1), sizeof (DB_playItem_t *));
+    if (savedTracks == NULL) {
+        return;
+    }
+    for (int i = 0; i < numtracks; i++) {
+        savedTracks[i] = deadbeef->pl_item_alloc ();
+        deadbeef->pl_item_copy (savedTracks[i], self.metadataListViewController.tracks[i]);
+    }
+
     deadbeef->pl_lock ();
     NSMutableArray<TrackPropertiesListItem *> *store = self.metadataListViewController.store;
 
@@ -1133,13 +1224,14 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 
     self.progress_aborted = NO;
+    self.isWriting = YES;
 
     [self.window beginSheet:self.progressPanel completionHandler:^(NSModalResponse returnCode) {
     }];
 
     dispatch_queue_t aQueue = dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0);
     dispatch_async(aQueue, ^{
-        [self writeMetaWorker];
+        [self writeMetaWorker:savedTracks];
     });
 }
 
