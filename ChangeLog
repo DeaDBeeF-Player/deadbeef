@@ -52,6 +52,13 @@ version 1.11.0
 	Fixed: Embedded pictures lost when writing tags to Ogg Vorbis files
 	Fixed: Emoji in ID3v2.3 tags, and buffer overflow when converting text in tags
 	Fixed: Crash when changing the DSP chain while the preferences are open
+	Fixed: Files with long names, or names in other scripts, not loading or losing their covers on Windows
+	Fixed: Files destroyed when the name of their temporary file is too long
+	Fixed: ReplayGain commands scanning tracks again, or not removing the information, when ReplayGain is off in the playback settings
+	Fixed: ReplayGain commands skipping some of the selected tracks in CocoaUI
+	Fixed: ReplayGain commands doing nothing for the playing track in GTKUI
+	Fixed: Shift+click selecting from the wrong track in CocoaUI
+	Fixed: Renaming a preset by changing only upper and lower case
 	Added: CocoaUI supports Windows and Linux, and ships as the default UI on Windows instead of GTKUI
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
