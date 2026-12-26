@@ -141,6 +141,22 @@ _rg_remove_info (DB_plugin_action_t *action, ddb_action_context_t context) {
     });
 }
 
+#pragma mark - Files
+
+static int
+_convert (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform_with_tracks (context, ^(id<CocoaUIActionPerformer> performer, TrackList *tracks) {
+        [performer convertTracks:tracks];
+    });
+}
+
+static int
+_delete_from_disk (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform_with_tracks (context, ^(id<CocoaUIActionPerformer> performer, TrackList *tracks) {
+        [performer deleteFilesOfTracks:tracks];
+    });
+}
+
 #pragma mark - The list
 
 static DB_plugin_action_t _actions[] = {
@@ -173,6 +189,18 @@ static DB_plugin_action_t _actions[] = {
         .name = "rg_remove_info",
         .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS,
         .callback2 = _rg_remove_info,
+    },
+    {
+        .title = "Convert",
+        .name = "convert",
+        .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS,
+        .callback2 = _convert,
+    },
+    {
+        .title = "Delete from Disk",
+        .name = "delete_from_disk",
+        .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS,
+        .callback2 = _delete_from_disk,
     },
 };
 

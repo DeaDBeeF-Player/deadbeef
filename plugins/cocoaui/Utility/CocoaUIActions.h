@@ -34,6 +34,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)scanReplayGainOfTracks:(TrackList *)tracks mode:(ddb_rg_scan_mode_t)mode filter:(DdbReplayGainTrackFilter)filter;
 - (void)removeReplayGainOfTracks:(TrackList *)tracks;
+- (void)convertTracks:(TrackList *)tracks;
+/// Asks first
+- (void)deleteFilesOfTracks:(TrackList *)tracks;
 
 @end
 

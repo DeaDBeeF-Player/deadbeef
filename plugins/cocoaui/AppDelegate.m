@@ -1023,28 +1023,41 @@ main_cleanup_and_quit (void);
 }
 
 
-- (IBAction)showMainWinAction:(id)sender {
-    BOOL vis = !(_mainWindow.window).visible;
-    _mainWindow.window.isVisible = vis;
-    if (vis) {
-        [_mainWindow.window makeKeyWindow];
+- (void)setWindow:(NSWindow *)window visible:(BOOL)visible {
+    window.isVisible = visible;
+    if (visible) {
+        [window makeKeyWindow];
     }
+}
+
+- (IBAction)showMainWinAction:(id)sender {
+    [self setWindow:_mainWindow.window visible:!_mainWindow.window.visible];
 }
 
 - (IBAction)showLogWindowAction:(id)sender {
-    BOOL vis = !(_logWindow.window).visible;
-    _logWindow.window.isVisible = vis;
-    if (vis) {
-        [_logWindow.window makeKeyWindow];
-    }
+    [self setWindow:_logWindow.window visible:!_logWindow.window.visible];
 }
 
 - (IBAction)showEqualizerWindowAction:(id)sender {
-    BOOL vis = !(_equalizerWindow.window).visible;
-    _equalizerWindow.window.isVisible = vis;
-    if (vis) {
-        [_equalizerWindow.window makeKeyWindow];
+    [self setWindow:_equalizerWindow.window visible:!_equalizerWindow.window.visible];
+}
+
+- (void)setMainWindowVisible:(BOOL)visible {
+    [self setWindow:_mainWindow.window visibleFromAction:visible];
+}
+
+// The window may be minimized, and another application may be active: a hotkey can be global
+- (void)setWindow:(NSWindow *)window visibleFromAction:(BOOL)visible {
+    if (!visible && window.attachedSheet != nil) {
+        return; // the question would be gone with the window
     }
+    if (visible) {
+        if (window.miniaturized) {
+            [window deminiaturize:nil];
+        }
+        [NSApp activateIgnoringOtherApps:YES];
+    }
+    [self setWindow:window visible:visible];
 }
 
 // playlist delegate

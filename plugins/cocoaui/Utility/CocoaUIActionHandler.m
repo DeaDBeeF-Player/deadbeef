@@ -41,6 +41,16 @@
     return self;
 }
 
+/// The main window, shown and in front. Nil if another question is open: then the action does nothing.
+- (NSWindow *)windowForQuestion {
+    NSWindow *window = self.appDelegate.mainWindow.window;
+    if (NSApp.modalWindow != nil || window.attachedSheet != nil) {
+        return nil;
+    }
+    [self.appDelegate setMainWindowVisible:YES];
+    return window;
+}
+
 #pragma mark - Tracks
 
 - (void)scanReplayGainOfTracks:(TrackList *)tracks mode:(ddb_rg_scan_mode_t)mode filter:(DdbReplayGainTrackFilter)filter {
@@ -49,6 +59,19 @@
 
 - (void)removeReplayGainOfTracks:(TrackList *)tracks {
     [TrackCommands.sharedInstance removeReplayGainOfTracks:tracks];
+}
+
+- (void)convertTracks:(TrackList *)tracks {
+    if (NSApp.modalWindow == nil) {
+        [TrackCommands.sharedInstance convertTracks:tracks];
+    }
+}
+
+- (void)deleteFilesOfTracks:(TrackList *)tracks {
+    NSWindow *window = [self windowForQuestion];
+    if (window != nil) {
+        [TrackCommands.sharedInstance deleteFilesOfTracks:tracks window:window completion:nil];
+    }
 }
 
 @end

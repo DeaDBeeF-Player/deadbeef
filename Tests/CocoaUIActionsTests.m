@@ -73,6 +73,14 @@ _get_playing_track (void) {
     [self addCall:@"remove replaygain" tracks:tracks];
 }
 
+- (void)convertTracks:(TrackList *)tracks {
+    [self addCall:@"convert" tracks:tracks];
+}
+
+- (void)deleteFilesOfTracks:(TrackList *)tracks {
+    [self addCall:[NSString stringWithFormat:@"delete, context %d", (int)tracks.context] tracks:tracks];
+}
+
 @end
 
 /// Tests which tracks the actions of the plugin work on.
@@ -266,6 +274,30 @@ _get_playing_track (void) {
         [NSString stringWithFormat:@"scan mode %d filter %d", DDB_RG_SCAN_MODE_ALBUMS_FROM_TAGS, (int)DdbReplayGainTrackFilterAll],
     ];
     XCTAssertEqualObjects(self.performer.calls, calls);
+}
+
+#pragma mark - Files
+
+- (void)test_convert_getsTheTracks {
+    [self runAction:@"convert" context:DDB_ACTION_CTX_SELECTION];
+    XCTAssertEqualObjects(self.performer.calls, @[@"convert"]);
+    XCTAssertEqualObjects([self valuesOf:self.performer.trackLists.firstObject], [self firstTracks:2 of:self.current]);
+}
+
+- (void)test_deleteFromDisk_getsTheTracksAndTheContextForTheQuestion {
+    _playingTrack = self.current->tail[PL_MAIN];
+    [self runAction:@"delete_from_disk" context:DDB_ACTION_CTX_SELECTION];
+    [self runAction:@"delete_from_disk" context:DDB_ACTION_CTX_PLAYLIST];
+    [self runAction:@"delete_from_disk" context:DDB_ACTION_CTX_NOWPLAYING];
+    NSArray *calls = @[
+        [NSString stringWithFormat:@"delete, context %d", DDB_ACTION_CTX_SELECTION],
+        [NSString stringWithFormat:@"delete, context %d", DDB_ACTION_CTX_PLAYLIST],
+        [NSString stringWithFormat:@"delete, context %d", DDB_ACTION_CTX_NOWPLAYING],
+    ];
+    XCTAssertEqualObjects(self.performer.calls, calls);
+    XCTAssertEqualObjects([self valuesOf:self.performer.trackLists[0]], [self firstTracks:2 of:self.current]);
+    XCTAssertEqualObjects([self valuesOf:self.performer.trackLists[1]], [self firstTracks:3 of:self.current]);
+    XCTAssertEqualObjects([self valuesOf:self.performer.trackLists[2]], @[[NSValue valueWithPointer:_playingTrack]]);
 }
 
 @end
