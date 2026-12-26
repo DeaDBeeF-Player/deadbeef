@@ -5019,7 +5019,12 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
     // find the beginning and the end of audio data
     char fname[PATH_MAX];
     pl_get_meta (it, ":URI", fname, sizeof (fname));
-    snprintf (tmppath, sizeof (tmppath), "%s.temp", fname);
+    int tmppath_len = snprintf (tmppath, sizeof (tmppath), "%s.temp", fname);
+    if (tmppath_len < 0 || (size_t)tmppath_len >= sizeof (tmppath)) {
+        // a truncated name can be the name of the file itself
+        fprintf (stderr, "can't write the tags, the file name is too long: %s\n", fname);
+        return -1;
+    }
     fp = deadbeef->fopen (fname);
     if (!fp) {
         trace ("file not found %s\n", fname);

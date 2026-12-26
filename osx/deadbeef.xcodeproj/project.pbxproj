@@ -1938,6 +1938,7 @@
 		2DA37B0B2BC58B04007B2C3F /* support.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE3B87D2269F6B900AFF9AE /* support.c */; };
 		2DA37B0D2BC58B04007B2C3F /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2DA37B142BC58B51007B2C3F /* pltbrowser_gtk2.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DA37B112BC58B04007B2C3F /* pltbrowser_gtk2.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2DFF400331000001004C03E7 /* LongPathTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF400231000001004C03E7 /* LongPathTests.cpp */; };
 		2DA59D9125D00A8E00947C19 /* M3UTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA59D9025D00A8E00947C19 /* M3UTests.cpp */; };
 		2DA59DD125D00A9A00947C19 /* m3u.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DCB281919E86183008E9DF6 /* m3u.c */; };
 		2DA5A3CC25D01CB800947C19 /* ebur128.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D27AEEB1D9D873E00842D76 /* ebur128.c */; };
@@ -6796,6 +6797,8 @@
 		2DA66ECA1EDF4F2C00E20989 /* fakeout.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakeout.h; sourceTree = "<group>"; };
 		2DA66ECC1EDF501000E20989 /* fakein.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = fakein.c; sourceTree = "<group>"; };
 		2DA66ECD1EDF501000E20989 /* fakein.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakein.h; sourceTree = "<group>"; };
+		2DFF400131000001004C03E7 /* LongPath.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LongPath.h; sourceTree = "<group>"; };
+		2DFF400231000001004C03E7 /* LongPathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LongPathTests.cpp; sourceTree = "<group>"; };
 		2DFF300230F00001004C03E7 /* TemporaryConfigDir.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TemporaryConfigDir.h; sourceTree = "<group>"; };
 		2DA6F89B19A5332D002151EB /* escape.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = escape.c; sourceTree = "<group>"; };
 		2DA6F89F19A53334002151EB /* escape.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = escape.h; sourceTree = "<group>"; };
@@ -12021,6 +12024,8 @@
 				2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */,
 				2DFF2560309524A6004C03E7 /* LayoutManagerTests.m */,
 				2DD6A3F03100C4A2004C03E7 /* SplitterWidgetTests.m */,
+				2DFF400131000001004C03E7 /* LongPath.h */,
+				2DFF400231000001004C03E7 /* LongPathTests.cpp */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
 				2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */,
@@ -18730,6 +18735,7 @@
 				2DA59DD125D00A9A00947C19 /* m3u.c in Sources */,
 				2D78C55427568B0800F96F9D /* medialibdb.c in Sources */,
 				2DC6C621294DE70F00A63CEB /* GTMGoogleTestRunner.mm in Sources */,
+				2DFF400331000001004C03E7 /* LongPathTests.cpp in Sources */,
 				2DA59D9125D00A8E00947C19 /* M3UTests.cpp in Sources */,
 				2D78C55627568B0800F96F9D /* medialibcommon.c in Sources */,
 				2D0A6B0B2376E12200252E6D /* TrackSwitchingTests.cpp in Sources */,

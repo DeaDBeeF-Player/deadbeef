@@ -537,6 +537,15 @@ pl_delete_all_meta (playItem_t *it) {
     UNLOCK;
 }
 
+// The result always ends with 0: strncpy doesn't terminate a value which doesn't fit
+static void
+_copy_meta_value (char *val, const char *v, size_t size) {
+    strncpy (val, v, size);
+    if (size > 0) {
+        val[size - 1] = 0;
+    }
+}
+
 int
 pl_get_meta (playItem_t *it, const char *key, char *val, int size) {
     *val = 0;
@@ -546,7 +555,7 @@ pl_get_meta (playItem_t *it, const char *key, char *val, int size) {
         pl_unlock ();
         return 0;
     }
-    strncpy (val, v, size);
+    _copy_meta_value (val, v, size);
     pl_unlock ();
     return 1;
 }
@@ -560,7 +569,7 @@ pl_get_meta_with_override (playItem_t *it, const char *key, char *val, size_t si
         pl_unlock ();
         return 0;
     }
-    strncpy (val, meta->value, size);
+    _copy_meta_value (val, meta->value, size);
     pl_unlock ();
     return 1;
 }
@@ -574,7 +583,7 @@ pl_get_meta_raw (playItem_t *it, const char *key, char *val, int size) {
         pl_unlock ();
         return 0;
     }
-    strncpy (val, v, size);
+    _copy_meta_value (val, v, size);
     pl_unlock ();
     return 1;
 }

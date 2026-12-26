@@ -260,6 +260,9 @@ plt_get_meta (playlist_t *handle, const char *key, char *val, int size) {
         return 0;
     }
     strncpy (val, v, size);
+    if (size > 0) {
+        val[size - 1] = 0; // strncpy doesn't terminate a value which doesn't fit
+    }
     UNLOCK;
     return 1;
 }

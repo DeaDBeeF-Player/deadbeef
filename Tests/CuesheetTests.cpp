@@ -26,6 +26,8 @@
 #include "plmeta.h"
 #include <deadbeef/common.h>
 #include <gtest/gtest.h>
+#include <limits.h>
+#include <string>
 
 class CuesheetTests: public ::testing::Test {
 protected:
@@ -40,8 +42,68 @@ protected:
         conf_free();
         ddb_logger_free();
     }
+
+    // Loads a cue sheet embedded in a file with the name `uri`, with these lines before the first track, and returns
+    // the first track
+    playItem_t *firstTrack (playlist_t *plt, const std::string &uri, const std::string &lines) {
+        const std::string cue = lines +
+            "FILE \"file.wav\" WAVE\n"
+            "TRACK 01 AUDIO\n"
+            "INDEX 01 00:00:00\n"
+            "TRACK 02 AUDIO\n"
+            "INDEX 01 05:50:65\n";
+        playItem_t *it = pl_item_alloc_init (uri.c_str (), "stdflac");
+        pl_add_meta (it, "cuesheet", cue.c_str ());
+        plt_process_cue (plt, NULL, it, 60*10*44100, 44100);
+        pl_item_unref (it);
+        EXPECT_EQ(plt_get_item_count (plt, PL_MAIN), 2);
+        return plt_get_first (plt, PL_MAIN);
+    }
+
+    static std::string value (playItem_t *it, const char *key) {
+        const char *v = pl_find_meta (it, key);
+        return v ? v : "no value";
+    }
 };
 
+TEST_F(CuesheetTests, test_LongValueWithoutQuotes_IsCutAndOtherFieldsStay) {
+    playlist_t *plt = plt_alloc("test");
+    playItem_t *it = firstTrack (plt, "testfile.flac", "TITLE Album\nPERFORMER " + std::string (1000, 'a') + "\n");
+    ASSERT_NE(it, nullptr);
+    EXPECT_EQ(value (it, "artist"), std::string (254, 'a'));
+    EXPECT_EQ(value (it, "album"), "Album");
+    EXPECT_EQ(value (it, "composer"), "no value");
+    pl_item_unref (it);
+    plt_free (plt);
+}
+
+TEST_F(CuesheetTests, test_ValueWhichGrowsInUTF8_IsCutBetweenCharactersAndOtherFieldsStay) {
+    playlist_t *plt = plt_alloc("test");
+    std::string expected = "a";
+    for (int i = 0; i < 126; i++) {
+        expected += "й";
+    }
+    // the text is in the encoding cp1251
+    playItem_t *it = firstTrack (plt, "testfile.flac", "TITLE Album\nPERFORMER \"a" + std::string (250, '\xe9') + "\"\n");
+    ASSERT_NE(it, nullptr);
+    EXPECT_EQ(value (it, "artist"), expected);
+    EXPECT_EQ(value (it, "album"), "Album");
+    EXPECT_EQ(value (it, "composer"), "no value");
+    pl_item_unref (it);
+    plt_free (plt);
+}
+
+TEST_F(CuesheetTests, test_EmbeddedCueInFileWithLongPath_TracksHaveWholePath) {
+    playlist_t *plt = plt_alloc("test");
+    const std::string uri = "/" + std::string (PATH_MAX + 500, 'd') + "/testfile.flac";
+    playItem_t *it = firstTrack (plt, uri, "TITLE Album\n");
+    ASSERT_NE(it, nullptr);
+    EXPECT_TRUE(value (it, ":URI") == uri);
+    EXPECT_EQ(value (it, "album"), "Album");
+    EXPECT_EQ(value (it, "artist"), "no value");
+    pl_item_unref (it);
+    plt_free (plt);
+}
 
 TEST_F(CuesheetTests, testCueWithoutTitles) {
     const char cue[] =

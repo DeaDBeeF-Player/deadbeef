@@ -34,6 +34,7 @@
 #include <unistd.h>
 #include <vector>
 #include <vorbis/vorbisfile.h>
+#include "LongPath.h"
 #include "conf.h"
 #include "playlist.h"
 #include "plmeta.h"
@@ -437,6 +438,15 @@ TEST_F(VorbisTagTests, test_writeFlacTags_headersAndFrameLongerThanPage_otherPac
     char *tags[] = {(char *)"TITLE=New"};
     ASSERT_GT(oggedit_write_flac_metadata (vfs_fopen (path.c_str ()), path.c_str (), 0, 1, tags), 0);
     EXPECT_TRUE(readPacketsWithoutComments () == packets);
+}
+
+TEST_F(VorbisTagTests, test_writeTags_noSpaceForTemporaryName_fileStays) {
+    LongPath file ("test.ogg");
+    char *tags[] = {(char *)"TITLE=New"};
+    const std::string data = stream (1, {"TITLE=Old"});
+    file.write (data);
+    EXPECT_LT(oggedit_write_vorbis_metadata (vfs_fopen (file.path.c_str ()), file.path.c_str (), 0, 0, 1, tags), 0);
+    EXPECT_TRUE(file.read () == data);
 }
 
 TEST_F(VorbisTagTests, test_writeTags_chainedFile_eachStreamKeepsItsPictures) {

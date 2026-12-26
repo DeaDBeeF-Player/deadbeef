@@ -915,7 +915,7 @@ load_plugin (const char *plugdir, const char *d_name, int l) {
         return -1;
     }
 
-    char fullname[PATH_MAX];
+    char fullname[PATH_MAX + sizeof (".fallback.so")]; // the suffix can be added below
     snprintf (fullname, PATH_MAX, "%s/%s", plugdir, d_name);
 
     // check if the file exists, to avoid printing bogus errors
@@ -1092,7 +1092,7 @@ load_plugin_dir (const char *plugdir, int gui_scan) {
                 if (strcasecmp (namelist[i]->d_name + l - sizeof(PLUGINEXT) + 1, PLUGINEXT)) {
                     break;
                 }
-                char d_name[256];
+                char d_name[l + 1];
                 memcpy (d_name, namelist[i]->d_name, l+1);
 #ifndef ANDROID
                 // no blacklisted
