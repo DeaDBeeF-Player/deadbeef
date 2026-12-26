@@ -147,6 +147,31 @@ _remove_known_fields (mp4p_atom_t *ilst) {
     }
 }
 
+// Makes the fields which stay in the file be written as they are there: mp4p loads only the first "data" atom of a field,
+// and would write only that one, for example the first one of several pictures.
+// The atoms must be clones, which don't own their data.
+static int
+_keep_original_fields (mp4p_atom_t *ilst, mp4p_file_callbacks_t *file) {
+    for (mp4p_atom_t *atom = ilst->subatoms; atom; atom = atom->next) {
+        if (!atom->write) {
+            continue; // it has the original data already
+        }
+        uint32_t size = atom->size - 8;
+        uint8_t *buffer = malloc (size);
+        if (!buffer) {
+            return -1;
+        }
+        if (file->seek (file, atom->pos + 8, SEEK_SET) < 0 || file->read (file, buffer, size) != (ssize_t)size) {
+            free (buffer);
+            return -1;
+        }
+        atom->data = buffer;
+        atom->free = free;
+        atom->write = NULL;
+    }
+    return 0;
+}
+
 static mp4p_atom_t *
 mp4tagutil_find_udta (mp4p_atom_t *moov, mp4p_atom_t **pmeta, mp4p_atom_t **pilst) {
     mp4p_atom_t *hdlr = NULL;
@@ -403,7 +428,7 @@ _mp4tagutil_add_metadata_fields(mp4p_atom_t *ilst, DB_playItem_t *it, const _mp4
 
 // FIXME: much of this code should be moved to mp4parser lib when finalized
 mp4p_atom_t *
-mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it) {
+mp4tagutil_modify_meta (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
     if (!_mp4tagutil_file_editable (mp4file)) {
         return NULL;
     }
@@ -453,6 +478,11 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it) {
         // cleanup the pre-existing keyvalue list
         _mp4_field_names_collect (ilst, &existing_names);
         _remove_known_fields (ilst);
+        if (_keep_original_fields (ilst, file) != 0) {
+            _mp4_field_names_free (&existing_names);
+            mp4p_atom_free_list (mp4file);
+            return NULL;
+        }
     }
 
     _mp4tagutil_add_metadata_fields(ilst, it, &existing_names);
@@ -628,7 +658,7 @@ mp4_write_metadata (DB_playItem_t *it) {
         return -1;
     }
 
-    mp4p_atom_t *mp4file_updated = mp4tagutil_modify_meta(mp4file, it);
+    mp4p_atom_t *mp4file_updated = mp4tagutil_modify_meta(mp4file, file, it);
     if (!mp4file_updated) {
         mp4p_file_close(file);
         return -1;

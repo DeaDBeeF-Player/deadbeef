@@ -36,8 +36,9 @@ mp4_read_metadata_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb);
 int
 mp4_write_metadata (DB_playItem_t *it);
 
+/// @param file The file from which mp4file was loaded.
 mp4p_atom_t *
-mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it);
+mp4tagutil_modify_meta (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it);
 
 void
 mp4_init_ddb_file_callbacks (mp4p_file_callbacks_t *cb);

@@ -108,12 +108,86 @@ protected:
         return atom ("data", int32 (1) + int32 (0) + value);
     }
 
+    enum Layout {
+        tagsFirst,
+        tagsFirstWithPadding,
+        tagsLastWithPadding, // the padding is before the audio data
+        tagsLast,
+        tagsLastButOne, // another atom at the end
+    };
+
     // Replaces the test file with one which has the given fields
-    void writeFile (const std::string &fields) {
+    void writeFile (const std::string &fields, Layout layout = tagsFirst) {
         std::string hdlr = atom ("hdlr", int32 (0) + int32 (0) + "mdirappl" + int32 (0) + int32 (0) + std::string (1, '\0'));
-        std::string moov = atom ("moov", atom ("udta", atom ("meta", int32 (0) + hdlr + atom ("ilst", fields))));
+        std::string udta = atom ("udta", atom ("meta", int32 (0) + hdlr + atom ("ilst", fields)));
+        std::string ftyp = atom ("ftyp", "M4A " + int32 (0));
+        bool is_last = layout >= tagsLastWithPadding;
+        std::string padding = layout == tagsFirstWithPadding ? atom ("free", std::string (1000, '\0'))
+            : layout == tagsLastWithPadding ? atom ("free", "") : "";
+        std::string end = layout == tagsLastButOne ? atom ("uuid", "0123456789") : "";
+        std::string moov;
+        uint32_t audio_offset = 0;
+        for (int i = 0; i < 2; i++) { // the size is known after the first time
+            std::string stco = atom ("stco", int32 (0) + int32 (1) + int32 (audio_offset));
+            moov = atom ("moov", atom ("trak", atom ("mdia", atom ("minf", atom ("stbl", stco)))) + udta);
+            audio_offset = (uint32_t)(ftyp.size () + (is_last ? 0 : moov.size ()) + padding.size () + 8);
+        }
         std::ofstream file (_path, std::ios::binary | std::ios::trunc);
-        file << atom ("ftyp", "M4A " + int32 (0)) << moov << atom ("mdat", std::string (16, 'x'));
+        std::string mdat = atom ("mdat", audio ());
+        file << ftyp << (is_last ? padding + mdat + moov : moov + padding + mdat) << end;
+    }
+
+    static std::string audio () {
+        return "0123456789abcdef";
+    }
+
+    // The audio data at the place which the file names
+    std::string audioInFile () {
+        std::string content = fileContent ();
+        const uint8_t *p = (const uint8_t *)content.data () + content.rfind ("stco") + 12;
+        size_t offset = ((size_t)p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+        return offset < content.size () ? content.substr (offset, audio ().size ()) : "";
+    }
+
+    // All atoms of this type in the file, one after the other
+    std::string atomsInFile (const std::string &type) {
+        std::string content = fileContent ();
+        std::string res;
+        for (size_t pos = content.find (type); pos != std::string::npos; pos = content.find (type, pos + 4)) {
+            const uint8_t *p = (const uint8_t *)content.data () + pos - 4;
+            res += content.substr (pos - 4, ((size_t)p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]);
+        }
+        return res;
+    }
+
+    // Changes the title and checks that the given atoms are still the same in the file, for each layout of the file
+    void expectKeptAfterWriting (const std::string &type, const std::string &atoms,
+                                 const std::vector<Layout> &layouts = { tagsFirst, tagsFirstWithPadding, tagsLastWithPadding }) {
+        for (Layout layout : layouts) {
+            writeFile (atom ("\xa9nam", text ("Title")) + atoms + atom ("\xa9" "ART", text ("Artist")), layout);
+            EXPECT_EQ (atomsInFile (type), atoms);
+            EXPECT_EQ (audioInFile (), audio ());
+
+            EXPECT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
+            std::string first;
+            for (int i = 0; i < 2; i++) {
+                pl_replace_meta (_it, "title", "A longer title");
+                EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+                EXPECT_EQ (atomsInFile (type), atoms) << "layout " << layout;
+                EXPECT_EQ (audioInFile (), audio ()) << "layout " << layout;
+                EXPECT_EQ (readValues ("title"), List ({ "A longer title" }));
+                EXPECT_EQ (readValues ("artist"), List ({ "Artist" }));
+                if (i == 0) {
+                    first = fileContent ();
+                }
+            }
+            EXPECT_EQ (fileContent (), first) << "layout " << layout;
+        }
+    }
+
+    // A "data" atom of a picture; 13 is JPEG, 14 is PNG
+    static std::string picture (int type, char fill, size_t size) {
+        return atom ("data", int32 (type) + int32 (0) + (type == 13 ? "\xff\xd8" : "\x89PNG") + std::string (size, fill));
     }
 
     std::string fileContent () {
@@ -204,6 +278,24 @@ TEST_F (Mp4MultiValueTagTests, readAtomsWithSeveralValues_allAreReadAndKept) {
         EXPECT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
         EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
     }
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_severalPictures_allAreKept) {
+    expectKeptAfterWriting ("covr", atom ("covr", picture (13, 'a', 300) + picture (14, 'b', 501)));
+    expectKeptAfterWriting ("covr", atom ("covr", picture (14, 'a', 300) + picture (13, 'b', 2000) + picture (13, 'c', 7)));
+    expectKeptAfterWriting ("covr", atom ("covr", picture (13, 'a', 300)) + atom ("covr", picture (14, 'b', 40) + picture (13, 'c', 50)));
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_onePictureOrNone_isKept) {
+    expectKeptAfterWriting ("covr", atom ("covr", picture (13, 'a', 300)));
+    expectKeptAfterWriting ("covr", "");
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_unknownFieldsWithSeveralValues_allAreKept) {
+    expectKeptAfterWriting ("soar", atom ("soar", text ("One") + text ("Two")));
+    std::string name = atom ("mean", int32 (0) + "org.example") + atom ("name", int32 (0) + "DATA");
+    std::string binary = atom ("data", int32 (0) + int32 (0) + "1234") + atom ("data", int32 (0) + int32 (0) + "56");
+    expectKeptAfterWriting ("----", atom ("----", name + binary));
 }
 
 TEST_F (Mp4MultiValueTagTests, readAtomWithDamagedSecondValue_firstValueIsRead) {
