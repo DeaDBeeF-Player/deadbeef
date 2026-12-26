@@ -35,6 +35,7 @@
 #include <limits.h>
 #include <deadbeef/deadbeef.h>
 #include "artwork_internal.h"
+#include "../../shared/platformfile.h"
 
 extern DB_functions_t *deadbeef;
 extern ddb_artwork_plugin_t plugin;
@@ -183,8 +184,7 @@ copy_file (const char *in, const char *out) {
     }
 
     char tmp_out[PATH_MAX];
-    int tmp_out_len = snprintf (tmp_out, sizeof (tmp_out), "%s.part", out);
-    if (tmp_out_len < 0 || (size_t)tmp_out_len >= sizeof (tmp_out)) {
+    if (platform_temp_path_for (out, ".part", tmp_out, sizeof (tmp_out)) != 0) {
         trace ("artwork: the file name is too long: %s\n", out);
         return -1;
     }
@@ -245,8 +245,7 @@ write_file (const char *out, const char *data, const size_t data_length) {
     }
 
     char tmp_path[PATH_MAX];
-    int tmp_path_len = snprintf (tmp_path, sizeof (tmp_path), "%s.part", out);
-    if (tmp_path_len < 0 || (size_t)tmp_path_len >= sizeof (tmp_path)) {
+    if (platform_temp_path_for (out, ".part", tmp_path, sizeof (tmp_path)) != 0) {
         trace ("artwork: the file name is too long: %s\n", out);
         return -1;
     }

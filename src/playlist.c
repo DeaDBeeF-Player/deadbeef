@@ -2395,9 +2395,7 @@ plt_save(
     }
 
     char tempfile[PATH_MAX];
-    int tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s.tmp", fname);
-    if (tempfile_len < 0 || (size_t)tempfile_len >= sizeof (tempfile)) {
-        // a truncated name can be the name of the playlist itself
+    if (platform_temp_path_for (fname, ".tmp", tempfile, sizeof (tempfile)) != 0) {
         UNLOCK;
         trace_err ("Can't save the playlist, the file name is too long: %s\n", fname);
         return -1;

@@ -148,12 +148,8 @@ FILE *open_new_file(const char *outname)
 
 int open_temp_file(const char *fname, char *tempname, FILE **out)
 {
-    const int length = snprintf(tempname, PATH_MAX, "%s.temp", fname);
-    if (length < 0 || length >= PATH_MAX) {
-        /* A truncated name can be the name of the file itself */
-        *tempname = '\0';
+    if (platform_temp_path_for(fname, ".temp", tempname, PATH_MAX))
         return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
-    }
     platform_unlink(tempname);
     /* The same as freopen with "abx", which on Windows doesn't take UTF-8 paths */
     fclose(*out);

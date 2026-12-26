@@ -1123,8 +1123,7 @@ _copy_file (const char *in, const char *out) {
     }
 
     char tmp_out[PLATFORM_PATH_MAX];
-    int tmp_out_len = snprintf (tmp_out, sizeof (tmp_out), "%s.part", out);
-    if (tmp_out_len < 0 || (size_t)tmp_out_len >= sizeof (tmp_out)) {
+    if (platform_temp_path_for (out, ".part", tmp_out, sizeof (tmp_out)) != 0) {
         trace_err ("Failed to copy to %s: the file name is too long\n", out);
         return -1;
     }

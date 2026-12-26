@@ -90,4 +90,11 @@ platform_is_file_name_allowed (const char *name);
 int
 platform_path_fits (const char *path);
 
+// The path of a temporary file, in the same folder as `path`, which is renamed to `path` when it's complete: `path` with the
+// suffix. On Windows, where a path with a suffix is too long much sooner, it's a short name which no file has when the suffix
+// doesn't fit. Returns 0 on success. Otherwise the result is an empty string: it's never a truncated name, which could be the
+// one of the file itself.
+int
+platform_temp_path_for (const char *path, const char *suffix, char *out, size_t size);
+
 #endif /* platformfile_h */
