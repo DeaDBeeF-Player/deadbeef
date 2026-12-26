@@ -38,6 +38,29 @@ trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *
 }
 
 char *
+trkproperties_track_value (DB_playItem_t *track, const char *key) {
+    deadbeef->pl_lock ();
+    DB_metaInfo_t *meta = deadbeef->pl_meta_for_key (track, key);
+    size_t size = meta ? meta->valuesize : 0;
+    // "; " instead of the zero after each value
+    char *text = malloc (size * 2 + 1);
+    char *out = text;
+    for (size_t pos = 0; pos < size && meta->value[pos];) {
+        size_t len = strlen (meta->value + pos);
+        if (out > text) {
+            memcpy (out, "; ", 2);
+            out += 2;
+        }
+        memcpy (out, meta->value + pos, len);
+        out += len;
+        pos += len + 1;
+    }
+    *out = 0;
+    deadbeef->pl_unlock ();
+    return text;
+}
+
+char *
 trkproperties_new_field_name (const char *typed_name) {
     typed_name += strspn (typed_name, " \t");
     char *name = strdup (typed_name);

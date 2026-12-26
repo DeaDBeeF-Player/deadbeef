@@ -776,14 +776,14 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
         if ([(self.editMultipleValuesWindowController.multiValueTabView).selectedTabViewItem.identifier isEqualToString:@"singleValue"]) {
             // For differing values the text is empty at first, so an empty one means that nothing was typed
             BOOL isMult;
-            [self fieldValueForIndex:idx store:self.store isMult:&isMult];
+            NSString *oldValue = [self fieldValueForIndex:idx store:self.store isMult:&isMult];
             NSString *value = [(self.editMultipleValuesWindowController.multiValueSingle).string copy];
-            if (!isMult || value.length != 0) {
+            if (![value isEqualToString:isMult ? @"" : oldValue]) {
                 [self setSameValuesForIndex:idx value:value];
                 self.isModified = YES;
             }
         }
-        else {
+        else if (![self.store[idx].values isEqualToArray:self.multipleFieldsTableData.fields]) {
             self.store[idx].values = [[NSMutableArray alloc] initWithArray:self.multipleFieldsTableData.fields copyItems:NO];
             self.isModified = YES;
         }
