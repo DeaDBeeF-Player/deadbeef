@@ -97,6 +97,8 @@ the maintainer asks for a hands-on run; only the instance you started is quit. D
 
 ## UI test machines
 
+For the stabilization phase at the end of a batch. During development use Wine, which is much cheaper (above).
+
 `$WC/uilab` runs real desktops without a window: Windows 11 (`win11`) and Ubuntu with GNOME (`ubuntu`) in QEMU, macOS (`mac`)
 in Tart, with screenshots, mouse and keyboard for an agent. Run from inside a checkout of DeaDBeeF:
 
