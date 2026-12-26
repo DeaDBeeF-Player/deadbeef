@@ -24,6 +24,7 @@
 #include <gtk/gtk.h>
 #include <stdlib.h>
 #include "../../shared/deletefromdisk.h"
+#include "../../shared/trkproperties_shared.h"
 #include <deadbeef/strdupa.h>
 #include "actions.h"
 #include "actionhandlers.h"
@@ -47,6 +48,9 @@ static trkproperties_delegate_t _trkproperties_delegate;
 
 static void
 _run_menu (int show_paste);
+
+static void
+_set_playlist_delegate (void);
 
 static void
 _set_playlist (ddb_playlist_t *playlist) {
@@ -146,6 +150,7 @@ trk_context_menu_update_with_playlist (ddb_playlist_t *playlist, ddb_action_cont
     _menuPlaylistIsDynamic = 0;
     _menuActionContext = action_context;
     _capture_selected_track_list();
+    _set_playlist_delegate ();
 }
 
 static void
@@ -204,33 +209,9 @@ reload_metadata_activate (GtkMenuItem     *menuitem, gpointer         user_data)
     int count = ddbUtilTrackListGetTrackCount(_menuTrackList);
     ddb_playItem_t **tracks = ddbUtilTrackListGetTracks(_menuTrackList);
 
-    for (int i = 0; i < count; i++) {
-        ddb_playItem_t *it = tracks[i];
-        deadbeef->pl_lock ();
-        char decoder_id[100];
-        const char *dec = deadbeef->pl_find_meta (it, ":DECODER");
-        if (dec) {
-            strncpy (decoder_id, dec, sizeof (decoder_id));
-        }
-        int match = deadbeef->pl_is_selected (it) && deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
-        deadbeef->pl_unlock ();
-
-        if (match) {
-            uint32_t f = deadbeef->pl_get_item_flags (it);
-            if (!(f & DDB_IS_SUBTRACK)) {
-                f &= ~DDB_TAG_MASK;
-                deadbeef->pl_set_item_flags (it, f);
-                DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-                for (int i = 0; decoders[i]; i++) {
-                    if (!strcmp (decoders[i]->plugin.id, decoder_id)) {
-                        if (decoders[i]->read_metadata) {
-                            decoders[i]->read_metadata (it);
-                        }
-                        break;
-                    }
-                }
-            }
-        }
+    trkproperties_reload_tags (tracks, count);
+    if (_menuPlaylist != NULL) {
+        deadbeef->plt_modified (_menuPlaylist);
     }
 
     if (_trkproperties_delegate.trkproperties_did_reload_metadata != NULL) {
@@ -246,7 +227,8 @@ _trkproperties_did_update_tracks (void *user_data) {
 
 static void
 _trkproperties_did_reload_metadata (void *user_data) {
-    deadbeef->pl_save_current ();
+    // (the playlist of the menu may be another one than the current)
+    deadbeef->pl_save_all ();
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 
@@ -256,6 +238,14 @@ _trkproperties_did_delete_files (void *user_data, int cancelled) {
         deadbeef->pl_save_all ();
         deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
     }
+}
+
+static void
+_set_playlist_delegate (void) {
+    _trkproperties_delegate.trkproperties_did_update_tracks = _trkproperties_did_update_tracks;
+    _trkproperties_delegate.trkproperties_did_reload_metadata = _trkproperties_did_reload_metadata;
+    _trkproperties_delegate.trkproperties_did_delete_files = _trkproperties_did_delete_files;
+    _trkproperties_delegate.user_data = NULL;
 }
 
 static void
@@ -443,10 +433,7 @@ list_context_menu (ddb_playlist_t *playlist, int iter) {
     _menuPlaylistIsDynamic = 0;
     _capture_selected_track_list();
 
-    _trkproperties_delegate.trkproperties_did_update_tracks = _trkproperties_did_update_tracks;
-    _trkproperties_delegate.trkproperties_did_reload_metadata = _trkproperties_did_reload_metadata;
-    _trkproperties_delegate.trkproperties_did_delete_files = _trkproperties_did_delete_files;
-    _trkproperties_delegate.user_data = NULL;
+    _set_playlist_delegate ();
     _run_menu (iter != PL_SEARCH);
 }
 

@@ -211,7 +211,7 @@ trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
         if (dec) {
             strncpy (decoder_id, dec, sizeof (decoder_id));
         }
-        int match = deadbeef->pl_is_selected (it) && deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
+        int match = deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
         deadbeef->pl_unlock ();
 
         if (match) {

@@ -39,6 +39,7 @@ trkproperties_free_track_list (DB_playItem_t ***tracks, int *numtracks);
 void
 trkproperties_build_track_list_for_ctx (ddb_playlist_t *plt, int ctx, DB_playItem_t ***_tracks, int *_numtracks);
 
+/// Reads the tags of all the tracks from their files, whether they are selected or not. Streams and subtracks are left out.
 void
 trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks);
 

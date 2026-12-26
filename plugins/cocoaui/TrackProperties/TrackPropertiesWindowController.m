@@ -1314,7 +1314,11 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
 - (IBAction)reloadTrackPropertiesAction:(id)sender {
     trkproperties_reload_tags (self.metadataListViewController.tracks, self.metadataListViewController.numtracks);
 
-    deadbeef->pl_save_current();
+    // (the playlist of the window may be another one than the current)
+    if (self.playlist != NULL) {
+        deadbeef->plt_modified (self.playlist);
+    }
+    deadbeef->pl_save_all ();
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
     [self reloadContent];
 }

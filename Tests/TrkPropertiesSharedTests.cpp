@@ -28,11 +28,36 @@
 #include <deadbeef/common.h>
 #include <gtest/gtest.h>
 #include <initializer_list>
+#include <string.h>
 #include <string>
 #include <vector>
 extern "C" {
 #include "cueutil.h"
 #include "trkproperties_shared.h"
+}
+
+extern DB_functions_t *deadbeef;
+
+static std::vector<std::string> reloadedFiles;
+
+static int
+recordReadMetadata (DB_playItem_t *it) {
+    reloadedFiles.push_back (deadbeef->pl_find_meta_raw (it, ":URI"));
+    return 0;
+}
+
+static DB_decoder_t recordingDecoder;
+static DB_decoder_t *recordingDecoders[] = { &recordingDecoder, NULL };
+
+static DB_decoder_t **
+recordingDecoderList (void) {
+    return recordingDecoders;
+}
+
+// The real one asks the plugins for streams, which are not loaded here
+static int
+isPathWithoutScheme (const char *uri) {
+    return strstr (uri, "://") == NULL;
 }
 
 class TrkPropertiesSharedTests : public ::testing::Test {
@@ -93,6 +118,27 @@ protected:
         }
         EXPECT_EQ (count, 0);
         return res;
+    }
+
+    // The files which are read when the tags of a list for this context (DDB_ACTION_CTX_*) are reloaded
+    std::vector<std::string> reload (int ctx) {
+        memset (&recordingDecoder, 0, sizeof (recordingDecoder));
+        recordingDecoder.plugin.id = "stdflac";
+        recordingDecoder.read_metadata = recordReadMetadata;
+        reloadedFiles.clear ();
+
+        DB_functions_t *savedApi = deadbeef;
+        DB_functions_t api = *deadbeef;
+        api.plug_get_decoder_list = recordingDecoderList;
+        api.is_local_file = isPathWithoutScheme;
+        deadbeef = &api;
+        DB_playItem_t **tracks = NULL;
+        int count = 0;
+        trkproperties_build_track_list_for_ctx ((ddb_playlist_t *)_plt, ctx, &tracks, &count);
+        trkproperties_reload_tags (tracks, count);
+        trkproperties_free_track_list (&tracks, &count);
+        deadbeef = savedApi;
+        return reloadedFiles;
     }
 
     playlist_t *_plt;
@@ -203,6 +249,33 @@ TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_trackWithoutPlaylist_depen
     pl_set_item_flags (it, DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
     EXPECT_EQ (shared (tracks), "1");
     pl_item_unref (it);
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadTags_playlistWithoutSelection_readsAllFiles) {
+    addTrack ("/a.flac", 0);
+    addTrack ("/b.flac", 0);
+    EXPECT_EQ (reload (DDB_ACTION_CTX_PLAYLIST), (std::vector<std::string>{ "/a.flac", "/b.flac" }));
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadTags_playlistWithSelection_readsAllFiles) {
+    addTrack ("/a.flac", 0);
+    addTrack ("/b.flac", 0);
+    pl_set_selected_in_playlist (_plt, _plt->head[PL_MAIN], 1);
+    EXPECT_EQ (reload (DDB_ACTION_CTX_PLAYLIST), (std::vector<std::string>{ "/a.flac", "/b.flac" }));
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadTags_selection_readsOnlySelectedFiles) {
+    addTrack ("/a.flac", 0);
+    addTrack ("/b.flac", 0);
+    pl_set_selected_in_playlist (_plt, _plt->head[PL_MAIN], 1);
+    EXPECT_EQ (reload (DDB_ACTION_CTX_SELECTION), (std::vector<std::string>{ "/a.flac" }));
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadTags_streamAndSubtrack_areLeftOut) {
+    addTrack ("http://example.org/a", 0);
+    addTrack ("/b.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
+    addTrack ("/c.flac", 0);
+    EXPECT_EQ (reload (DDB_ACTION_CTX_PLAYLIST), (std::vector<std::string>{ "/c.flac" }));
 }
 
 TEST_F (TrkPropertiesSharedTests, fieldNameAllowed_ordinaryNames_true) {
