@@ -65,6 +65,8 @@
 #define OGGEDIT_FLUSH_FAILED -15
 /* Renaming temporary file failed (usually sticky bit or directory permissions) */
 #define OGGEDIT_RENAME_FAILED -16
+/* I/O error reading the input file, before its end */
+#define OGGEDIT_READ_ERROR -17
 /* Image file length not acceptable */
 #define OGGEDIT_BAD_FILE_LENGTH -100
 /* Cannot read data from image file */

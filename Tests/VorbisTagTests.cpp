@@ -26,11 +26,14 @@
 
 // (the headers of the player define macros "min" and "max", so they come last)
 #include <climits>
+#include <csignal>
 #include <cstring>
+#include <dirent.h>
 #include <fstream>
 #include <gtest/gtest.h>
 #include <iterator>
 #include <string>
+#include <sys/resource.h>
 #include <unistd.h>
 #include <vector>
 #include <vorbis/vorbisfile.h>
@@ -322,6 +325,102 @@ protected:
         ASSERT_EQ(writeTags (), 0);
     }
 
+    enum Codec { vorbis, opus, flac };
+    const Codec allCodecs[3] = { vorbis, opus, flac };
+
+    // Returns a stream with two data packets, of which the first one has the given size
+    static std::string streamOfCodec (Codec codec, size_t size) {
+        const std::string zero (4, '\0');
+        const Packets data = { std::string (size, '1'), "two" };
+        switch (codec) {
+        case vorbis:
+            return streamOfPackets ({ identificationHeader (), commentHeader ({ "TITLE=Old" }), setupHeader () }, data);
+        case opus:
+            return streamOfPackets ({ "OpusHead" + std::string (11, '\1'), "OpusTags" + zero + zero }, data);
+        case flac:
+            return streamOfPackets ({ "\177FLAC" + std::string (46, '\1'), "\x84" + zero.substr (1) + zero + zero }, data);
+        }
+        return "";
+    }
+
+    off_t writeTitle (Codec codec, const char *title, DB_FILE *in) {
+        std::string tag = std::string ("TITLE=") + title;
+        char *tags[] = { (char *)tag.c_str () };
+        switch (codec) {
+        case vorbis:
+            return oggedit_write_vorbis_metadata (in, path.c_str (), 0, 0, 1, tags);
+        case opus:
+            return oggedit_write_opus_metadata (in, path.c_str (), 0, 0, INT_MIN, 1, tags);
+        case flac:
+            return oggedit_write_flac_metadata (in, path.c_str (), 0, 1, tags);
+        }
+        return 0;
+    }
+
+    // Nothing can be written to files. What is still in the buffer fails when the file is closed.
+    off_t writeTitleOnFullDisk (Codec codec, const char *title) {
+        DB_FILE *in = vfs_fopen (path.c_str ());
+        struct rlimit old_limit;
+        getrlimit (RLIMIT_FSIZE, &old_limit);
+        struct rlimit limit = old_limit;
+        limit.rlim_cur = 0;
+        auto old_handler = signal (SIGXFSZ, SIG_IGN);
+        setrlimit (RLIMIT_FSIZE, &limit);
+        off_t res = writeTitle (codec, title, in);
+        setrlimit (RLIMIT_FSIZE, &old_limit);
+        signal (SIGXFSZ, old_handler);
+        return res;
+    }
+
+    static size_t readUntilDamage (void *ptr, size_t size, size_t nmemb, DB_FILE *stream) {
+        int64_t left = (_damagedPosition - stream->vfs->tell (stream)) / (int64_t)size;
+        nmemb = left <= 0 ? 0 : (size_t)left < nmemb ? (size_t)left : nmemb;
+        return nmemb ? _originalVfs->read (ptr, size, nmemb, stream) : 0;
+    }
+
+    static int64_t givenLength (DB_FILE *stream) {
+        return _givenLength;
+    }
+
+    // Opens the file, of which nothing can be read from this position on
+    DB_FILE *openWithDamage (int64_t position, int64_t length = 0) {
+        DB_FILE *in = vfs_fopen (path.c_str ());
+        _originalVfs = in->vfs;
+        _damagedPosition = position;
+        _damagedVfs = *in->vfs;
+        _damagedVfs.read = readUntilDamage;
+        if (length) {
+            _givenLength = length;
+            _damagedVfs.getlength = givenLength;
+        }
+        in->vfs = &_damagedVfs;
+        return in;
+    }
+
+    std::string fileContent () {
+        std::ifstream f (path, std::ios::binary);
+        return std::string (std::istreambuf_iterator<char> (f), std::istreambuf_iterator<char> ());
+    }
+
+    // The file is the only one in its folder, and has this content
+    void expectOnlyFile (const std::string &data) {
+        EXPECT_TRUE(fileContent () == data);
+        DIR *dir = opendir (folder);
+        while (struct dirent *entry = readdir (dir)) {
+            const std::string name = entry->d_name;
+            if (name != "." && name != ".." && name != "test.ogg") {
+                ADD_FAILURE() << name;
+                unlink ((std::string (folder) + "/" + name).c_str ());
+            }
+        }
+        closedir (dir);
+    }
+
+    static DB_vfs_t *_originalVfs;
+    static DB_vfs_t _damagedVfs;
+    static int64_t _damagedPosition;
+    static int64_t _givenLength;
+
     char folder[64] = "/tmp/ddb_vorbis_test.XXXXXX";
     std::string path;
     DB_decoder_t *plugin;
@@ -331,6 +430,11 @@ protected:
     const std::string front = "METADATA_BLOCK_PICTURE=" + std::string (200000, 'A') + "==";
     const std::string back = "metadata_block_picture=" + std::string (300, 'B');
 };
+
+DB_vfs_t *VorbisTagTests::_originalVfs;
+DB_vfs_t VorbisTagTests::_damagedVfs;
+int64_t VorbisTagTests::_damagedPosition;
+int64_t VorbisTagTests::_givenLength;
 
 TEST_F(VorbisTagTests, test_writeTags_fileWithPictures_keepsAllPictures) {
     writeFile (stream (1, {"ARTIST=Artist", front, "TITLE=Old", back}));
@@ -438,6 +542,77 @@ TEST_F(VorbisTagTests, test_writeFlacTags_headersAndFrameLongerThanPage_otherPac
     char *tags[] = {(char *)"TITLE=New"};
     ASSERT_GT(oggedit_write_flac_metadata (vfs_fopen (path.c_str ()), path.c_str (), 0, 1, tags), 0);
     EXPECT_TRUE(readPacketsWithoutComments () == packets);
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_readingFails_failsAndKeepsFile) {
+    for (Codec codec : allCodecs) {
+        SCOPED_TRACE(codec);
+        const std::string data = streamOfCodec (codec, 200000); // takes four pages
+        // in the first page, in the audio data, at the beginning of its last page, and just before the end
+        for (size_t end : { (size_t)20, (size_t)100000, data.rfind ("OggS"), data.size () - 1 }) {
+            writeFile (data);
+            EXPECT_LT(writeTitle (codec, "Longer", openWithDamage ((int64_t)end)), OGGEDIT_OK) << end;
+            expectOnlyFile (data);
+        }
+    }
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_temporaryFileCantBeFinished_failsAndKeepsFile) {
+    for (Codec codec : allCodecs) {
+        SCOPED_TRACE(codec);
+        const std::string data = streamOfCodec (codec, 100); // is written when closing the file
+        writeFile (data);
+        EXPECT_LT(writeTitleOnFullDisk (codec, "New"), OGGEDIT_OK);
+        expectOnlyFile (data);
+    }
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_writingToTemporaryFileFails_failsAndKeepsFile) {
+    for (Codec codec : allCodecs) {
+        SCOPED_TRACE(codec);
+        const std::string data = streamOfCodec (codec, 50000);
+        writeFile (data);
+        EXPECT_LT(writeTitleOnFullDisk (codec, "New"), OGGEDIT_OK);
+        expectOnlyFile (data);
+    }
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_tagsInPlaceCantBeWritten_fails) {
+    for (Codec codec : allCodecs) {
+        SCOPED_TRACE(codec);
+        // the first time adds the padding
+        writeFile (streamOfCodec (codec, 1200000));
+        ASSERT_GE(writeTitle (codec, "Longer", vfs_fopen (path.c_str ())), OGGEDIT_OK);
+        const std::string data = fileContent ();
+        EXPECT_LT(writeTitleOnFullDisk (codec, "New"), OGGEDIT_OK);
+        expectOnlyFile (data);
+    }
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_lengthOfFileIsUnknown_areWritten) {
+    for (Codec codec : allCodecs) {
+        SCOPED_TRACE(codec);
+        writeFile (streamOfCodec (codec, 20000));
+        const Packets packets = readPacketsWithoutComments ();
+        EXPECT_GE(writeTitle (codec, "New", openWithDamage (INT64_MAX, -1)), OGGEDIT_OK);
+        EXPECT_TRUE(readPacketsWithoutComments () == packets);
+        EXPECT_NE(fileContent ().find ("TITLE=New"), std::string::npos);
+    }
+}
+
+TEST_F(VorbisTagTests, test_writeOggTags_otherDataAtTheEnd_areWritten) {
+    for (Codec codec : allCodecs) {
+        const std::string data = streamOfCodec (codec, 20000);
+        const std::string incompletePage = data.substr (data.rfind ("OggS"), 1000);
+        for (const std::string &end : { std::string ("x"), "TAG" + std::string (125, ' '), std::string (5000, '\0'), incompletePage }) {
+            SCOPED_TRACE(codec);
+            writeFile (data);
+            const Packets packets = readPacketsWithoutComments ();
+            writeFile (data + end);
+            EXPECT_GE(writeTitle (codec, "New", vfs_fopen (path.c_str ())), OGGEDIT_OK);
+            EXPECT_TRUE(readPacketsWithoutComments () == packets);
+        }
+    }
 }
 
 TEST_F(VorbisTagTests, test_writeTags_noSpaceForTemporaryName_fileStays) {

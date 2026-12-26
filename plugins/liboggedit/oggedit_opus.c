@@ -49,6 +49,8 @@ int oggedit_write_opus_file(DB_FILE *in, const char *outname, const off_t offset
         res = (int)write_one_stream(in, out, &oy, offset, OPUSNAME);
     else
         res = (int)write_all_streams(in, out, &oy, offset);
+    if (!close_written_file(&out) && res > OGGEDIT_EOF)
+        res = OGGEDIT_WRITE_ERROR;
 
     cleanup(in, out, &oy, NULL);
 
@@ -181,8 +183,14 @@ off_t oggedit_write_opus_metadata(DB_FILE *in, const char *fname, const off_t of
             res = opus_serial;
             goto cleanup;
         }
-        fclose (out);
-        out = NULL;
+    }
+
+    if (!close_written_file(&out)) {
+        res = OGGEDIT_WRITE_ERROR;
+        goto cleanup;
+    }
+
+    if (*tempname) {
         /* Windows doesn't replace an open file */
         in->vfs->close(in);
         in = NULL;

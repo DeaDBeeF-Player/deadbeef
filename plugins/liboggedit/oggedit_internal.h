@@ -48,6 +48,7 @@ void _oggpackB_string(oggpack_buffer *opb, const char *s);
 int open_temp_file(const char *fname, char *tempname, FILE **out);
 FILE *open_new_file(const char *outname);
 off_t file_size(const char *fname);
+bool close_written_file(FILE **out);
 void cleanup(DB_FILE *in, FILE *out, ogg_sync_state *oy, void *buffer);
 int64_t copy_up_to_codec(DB_FILE *in, FILE *out, ogg_sync_state *oy, ogg_page *og, const off_t start_offset, const off_t link_offset, const char *codec);
 int64_t copy_up_to_header(DB_FILE *in, FILE *out, ogg_sync_state *oy, ogg_page *og, const int64_t codec_serial);

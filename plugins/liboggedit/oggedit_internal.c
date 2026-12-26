@@ -174,6 +174,14 @@ off_t file_size(const char *fname)
     return sb.st_size;
 }
 
+bool close_written_file(FILE **out)
+{
+    /* What is still in the buffer is written now, so this can fail like any other write */
+    FILE *file = *out;
+    *out = NULL;
+    return !fclose(file);
+}
+
 void cleanup(DB_FILE *in, FILE *out, ogg_sync_state *oy, void *buffer)
 {
     if (in)
@@ -197,8 +205,10 @@ static int64_t get_page(DB_FILE *in, ogg_sync_state *oy, ogg_page *og)
             return OGGEDIT_CANT_FIND_STREAM;
 
         const size_t bytes = in->vfs->read(buffer, 1, CHUNKSIZE, in);
-        if (!bytes)
-            return OGGEDIT_EOF;
+        if (!bytes) {
+            /* An unknown length isn't positive, and then every end is taken for the real one */
+            return in->vfs->tell(in) < in->vfs->getlength(in) ? OGGEDIT_READ_ERROR : OGGEDIT_EOF;
+        }
 
         ogg_sync_wrote(oy, bytes);
     }
