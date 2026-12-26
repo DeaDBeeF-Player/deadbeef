@@ -157,6 +157,51 @@ _delete_from_disk (DB_plugin_action_t *action, ddb_action_context_t context) {
     });
 }
 
+#pragma mark - Media library and playback
+
+static int
+_refresh_media_library (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform (^(id<CocoaUIActionPerformer> performer) {
+        [performer refreshMediaLibrary];
+    });
+}
+
+/// In the order of GTKUI, like the shuffle modes
+static int
+_cycle_repeat (DB_plugin_action_t *action, ddb_action_context_t context) {
+    switch (deadbeef->streamer_get_repeat ()) {
+    case DDB_REPEAT_ALL:
+        deadbeef->streamer_set_repeat (DDB_REPEAT_SINGLE);
+        break;
+    case DDB_REPEAT_SINGLE:
+        deadbeef->streamer_set_repeat (DDB_REPEAT_OFF);
+        break;
+    case DDB_REPEAT_OFF:
+        deadbeef->streamer_set_repeat (DDB_REPEAT_ALL);
+        break;
+    }
+    return 0;
+}
+
+static int
+_cycle_shuffle (DB_plugin_action_t *action, ddb_action_context_t context) {
+    switch (deadbeef->streamer_get_shuffle ()) {
+    case DDB_SHUFFLE_OFF:
+        deadbeef->streamer_set_shuffle (DDB_SHUFFLE_TRACKS);
+        break;
+    case DDB_SHUFFLE_TRACKS:
+        deadbeef->streamer_set_shuffle (DDB_SHUFFLE_ALBUMS);
+        break;
+    case DDB_SHUFFLE_ALBUMS:
+        deadbeef->streamer_set_shuffle (DDB_SHUFFLE_RANDOM);
+        break;
+    case DDB_SHUFFLE_RANDOM:
+        deadbeef->streamer_set_shuffle (DDB_SHUFFLE_OFF);
+        break;
+    }
+    return 0;
+}
+
 #pragma mark - The list
 
 static DB_plugin_action_t _actions[] = {
@@ -201,6 +246,24 @@ static DB_plugin_action_t _actions[] = {
         .name = "delete_from_disk",
         .flags = DB_ACTION_SINGLE_TRACK | DB_ACTION_MULTIPLE_TRACKS,
         .callback2 = _delete_from_disk,
+    },
+    {
+        .title = "Refresh Media Library",
+        .name = "medialib_refresh",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _refresh_media_library,
+    },
+    {
+        .title = "Playback/Cycle Repeat Mode",
+        .name = "loop_cycle",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _cycle_repeat,
+    },
+    {
+        .title = "Playback/Cycle Shuffle Mode",
+        .name = "order_cycle",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _cycle_shuffle,
     },
 };
 

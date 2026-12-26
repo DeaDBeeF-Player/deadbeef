@@ -74,4 +74,13 @@
     }
 }
 
+#pragma mark - Media library
+
+- (void)refreshMediaLibrary {
+    MediaLibraryManager *manager = self.appDelegate.mediaLibraryManager;
+    if (manager.medialibPlugin != NULL && manager.source != NULL) {
+        manager.medialibPlugin->refresh (manager.source);
+    }
+}
+
 @end

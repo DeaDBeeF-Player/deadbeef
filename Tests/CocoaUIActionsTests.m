@@ -40,6 +40,29 @@ _get_playing_track (void) {
     return (ddb_playItem_t *)_playingTrack;
 }
 
+static ddb_repeat_t _repeatMode;
+static ddb_shuffle_t _shuffleMode;
+
+static ddb_repeat_t
+_get_repeat (void) {
+    return _repeatMode;
+}
+
+static void
+_set_repeat (ddb_repeat_t mode) {
+    _repeatMode = mode;
+}
+
+static ddb_shuffle_t
+_get_shuffle (void) {
+    return _shuffleMode;
+}
+
+static void
+_set_shuffle (ddb_shuffle_t mode) {
+    _shuffleMode = mode;
+}
+
 /// Writes down what the actions ask for
 @interface TestActionPerformer : NSObject <CocoaUIActionPerformer>
 
@@ -81,6 +104,15 @@ _get_playing_track (void) {
     [self addCall:[NSString stringWithFormat:@"delete, context %d", (int)tracks.context] tracks:tracks];
 }
 
+- (void)addCall:(NSString *)call {
+    XCTAssertTrue(NSThread.isMainThread);
+    [self.calls addObject:call];
+}
+
+- (void)refreshMediaLibrary {
+    [self addCall:@"refresh"];
+}
+
 @end
 
 /// Tests which tracks the actions of the plugin work on.
@@ -104,6 +136,10 @@ _get_playing_track (void) {
     _savedApi = deadbeef;
     _api = *deadbeef;
     _api.streamer_get_playing_track_safe = _get_playing_track;
+    _api.streamer_get_repeat = _get_repeat;
+    _api.streamer_set_repeat = _set_repeat;
+    _api.streamer_get_shuffle = _get_shuffle;
+    _api.streamer_set_shuffle = _set_shuffle;
     deadbeef = &_api;
     self.current = [self playlistWithTracks:3 selected:2];
     self.other = [self playlistWithTracks:2 selected:0];
@@ -298,6 +334,33 @@ _get_playing_track (void) {
     XCTAssertEqualObjects([self valuesOf:self.performer.trackLists[0]], [self firstTracks:2 of:self.current]);
     XCTAssertEqualObjects([self valuesOf:self.performer.trackLists[1]], [self firstTracks:3 of:self.current]);
     XCTAssertEqualObjects([self valuesOf:self.performer.trackLists[2]], @[[NSValue valueWithPointer:_playingTrack]]);
+}
+
+#pragma mark - Media library and playback
+
+- (void)test_refreshMediaLibrary {
+    [self runAction:@"medialib_refresh" context:DDB_ACTION_CTX_MAIN];
+    XCTAssertEqualObjects(self.performer.calls, @[@"refresh"]);
+}
+
+- (void)test_cycleRepeatMode_goesThroughAllModes {
+    _repeatMode = DDB_REPEAT_ALL;
+    NSMutableArray<NSNumber *> *modes = [NSMutableArray new];
+    for (int i = 0; i < 3; i++) {
+        [self runAction:@"loop_cycle" context:DDB_ACTION_CTX_MAIN];
+        [modes addObject:@(_repeatMode)];
+    }
+    XCTAssertEqualObjects(modes, (@[@(DDB_REPEAT_SINGLE), @(DDB_REPEAT_OFF), @(DDB_REPEAT_ALL)]));
+}
+
+- (void)test_cycleShuffleMode_goesThroughAllModes {
+    _shuffleMode = DDB_SHUFFLE_OFF;
+    NSMutableArray<NSNumber *> *modes = [NSMutableArray new];
+    for (int i = 0; i < 4; i++) {
+        [self runAction:@"order_cycle" context:DDB_ACTION_CTX_MAIN];
+        [modes addObject:@(_shuffleMode)];
+    }
+    XCTAssertEqualObjects(modes, (@[@(DDB_SHUFFLE_TRACKS), @(DDB_SHUFFLE_ALBUMS), @(DDB_SHUFFLE_RANDOM), @(DDB_SHUFFLE_OFF)]));
 }
 
 @end

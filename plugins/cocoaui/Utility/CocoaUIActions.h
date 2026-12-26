@@ -37,6 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)convertTracks:(TrackList *)tracks;
 /// Asks first
 - (void)deleteFilesOfTracks:(TrackList *)tracks;
+- (void)refreshMediaLibrary;
 
 @end
 
