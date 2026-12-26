@@ -379,9 +379,13 @@ test_realpath (const char *folder) {
     // the path of the player is resolved first, that call gives the short path
     CHECK (realpath (folder, resolved) != NULL);
 
-    static const int lengths[] = { 100, 120, 200, 259 };
-    for (int i = 0; i < sizeof (lengths) / sizeof (lengths[0]); i++) {
-        int folders = make_deep_file (folder, "a", lengths[i], path, sizeof (path));
+    // the last two need more than 260 bytes in UTF-8
+    static const struct {
+        int units;
+        const char *character;
+    } paths[] = { { 100, "a" }, { 120, "a" }, { 200, "a" }, { 259, "a" }, { 250, "\xd0\xb6" }, { 250, "\xe6\x97\xa5" } };
+    for (int i = 0; i < sizeof (paths) / sizeof (paths[0]); i++) {
+        int folders = make_deep_file (folder, paths[i].character, paths[i].units, path, sizeof (path));
         char expected[1000];
         strcpy (expected, path);
         for (char *p = expected; *p; p++) {

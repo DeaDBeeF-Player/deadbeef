@@ -34,6 +34,8 @@
 #include <windows.h>
 #include "../platformfile.h"
 
+_Static_assert (PATH_MAX >= (MAX_PATH - 1) * 3 + 1, "PATH_MAX has to be the one of mingw32_layer.h, for UTF-8");
+
 // Converts an UTF-8 path to a newly allocated wide path with backslashes. Returns NULL on failure.
 static wchar_t *
 _path_to_wide (const char *path) {

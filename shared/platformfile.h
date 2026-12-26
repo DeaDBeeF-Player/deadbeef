@@ -30,12 +30,8 @@
 #include <limits.h>
 #include <stddef.h>
 
-#ifdef _WIN32
-// The limit of Windows is in UTF-16 units, and each of them can need 3 bytes in UTF-8
-#define PLATFORM_PATH_MAX (PATH_MAX * 3)
-#else
+// The size of a buffer for the longest path. (The PATH_MAX of Windows comes from mingw32_layer.h.)
 #define PLATFORM_PATH_MAX PATH_MAX
-#endif
 
 // open and unlink. Files are always opened in binary mode.
 int
