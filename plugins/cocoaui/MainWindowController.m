@@ -29,6 +29,7 @@
 #import "GuiPreferencesWindowController.h"
 #import "CustomToolbarItem.h"
 #import "Localization.h"
+#import "MainStatusBarController.h"
 #import "MainWindow.h"
 #import "MainWindowController.h"
 #import "DdbVolumeBar.h"
@@ -71,6 +72,7 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
 @property (nonatomic,weak) IBOutlet NSView *playlistWithTabsView;
 @property (nonatomic) IBOutlet SidebarSplitViewController *splitViewController;
 @property (nonatomic) NSSplitView *splitView;
+@property (nonatomic, readwrite) MainStatusBarController *statusBarController;
 @property (nonatomic) MainContentViewController *mainContentViewController;
 
 @property (weak) NSMenuItem *designModeMenuItem;
@@ -183,12 +185,8 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
         [splitView.topAnchor constraintEqualToAnchor:contentView.topAnchor],
         [splitView.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor],
         [splitView.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor],
-
-        [statusBar.topAnchor constraintEqualToAnchor:splitView.bottomAnchor constant:3],
-        [statusBar.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:8],
-        [statusBar.trailingAnchor constraintEqualToAnchor:contentView.trailingAnchor constant:-8],
-        [statusBar.bottomAnchor constraintEqualToAnchor:contentView.bottomAnchor constant:-3],
     ]];
+    self.statusBarController = [[MainStatusBarController alloc] initWithStatusBar:statusBar mainView:splitView];
 
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"DeaDBeeFMainToolbar"];
     toolbar.delegate = self;

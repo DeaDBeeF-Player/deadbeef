@@ -649,6 +649,10 @@
 		2D026DB81CAC5E8100E27961 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D026DB71CAC5E8100E27961 /* Security.framework */; };
 		2D046F3925E2B17700F68459 /* DesignModeEventHandler.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D046F3725E2B17700F68459 /* DesignModeEventHandler.h */; };
 		2D046F3A25E2B17700F68459 /* DesignModeEventHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D046F3825E2B17700F68459 /* DesignModeEventHandler.m */; };
+		2DA1C71131A0000000D1B0A5 /* MainStatusBarController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1C70131A0000000D1B0A5 /* MainStatusBarController.h */; };
+		2DA1C71231A0000000D1B0A5 /* MainStatusBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C70231A0000000D1B0A5 /* MainStatusBarController.m */; };
+		2DA1C72131A0000000D1B0A5 /* MainStatusBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C70231A0000000D1B0A5 /* MainStatusBarController.m */; };
+		2DA1C72231A0000000D1B0A5 /* MainStatusBarTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */; };
 		2D046F7D25E2B55200F68459 /* MainWindow.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D046F7B25E2B55200F68459 /* MainWindow.h */; };
 		2D046F7E25E2B55200F68459 /* MainWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D046F7C25E2B55200F68459 /* MainWindow.m */; };
 		2D04701525E2D97D00F68459 /* WidgetMenuBuilder.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D04701325E2D97D00F68459 /* WidgetMenuBuilder.h */; };
@@ -5584,6 +5588,9 @@
 		2D026DB71CAC5E8100E27961 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		2D046F3725E2B17700F68459 /* DesignModeEventHandler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DesignModeEventHandler.h; sourceTree = "<group>"; };
 		2D046F3825E2B17700F68459 /* DesignModeEventHandler.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DesignModeEventHandler.m; sourceTree = "<group>"; };
+		2DA1C70131A0000000D1B0A5 /* MainStatusBarController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MainStatusBarController.h; sourceTree = "<group>"; };
+		2DA1C70231A0000000D1B0A5 /* MainStatusBarController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainStatusBarController.m; sourceTree = "<group>"; };
+		2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainStatusBarTests.m; sourceTree = "<group>"; };
 		2D046F7B25E2B55200F68459 /* MainWindow.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MainWindow.h; sourceTree = "<group>"; };
 		2D046F7C25E2B55200F68459 /* MainWindow.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainWindow.m; sourceTree = "<group>"; };
 		2D04701325E2D97D00F68459 /* WidgetMenuBuilder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WidgetMenuBuilder.h; sourceTree = "<group>"; };
@@ -12065,6 +12072,7 @@
 				2DFF400231000001004C03E7 /* LongPathTests.cpp */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
+				2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
 				2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */,
 				2D0214072DA12CA300BAEA12 /* MetacacheTests.cpp */,
@@ -13839,6 +13847,8 @@
 				2D49857E1D5CF13F00E4D985 /* LogWindowController.m */,
 				2DBF3D4127086AA900023138 /* MainContentViewController.h */,
 				2DBF3D4227086AA900023138 /* MainContentViewController.m */,
+				2DA1C70131A0000000D1B0A5 /* MainStatusBarController.h */,
+				2DA1C70231A0000000D1B0A5 /* MainStatusBarController.m */,
 				2D046F7B25E2B55200F68459 /* MainWindow.h */,
 				2D046F7C25E2B55200F68459 /* MainWindow.m */,
 				2D11E8AF1AA0E3DD00A67A20 /* MainWindowController.h */,
@@ -15480,6 +15490,7 @@
 				2D29AE012B7288C9001648B0 /* BorderedTableRowView.h in Headers */,
 				2D8030CD24B261A400539F9F /* MediaLibraryItem.h in Headers */,
 				2DCF73B41A952F8900495740 /* PreferencesWindowController.h in Headers */,
+				2DA1C71131A0000000D1B0A5 /* MainStatusBarController.h in Headers */,
 				2D046F7D25E2B55200F68459 /* MainWindow.h in Headers */,
 				2DD062C52EC115EE006F3223 /* TrackPropertiesNullFormatter.h in Headers */,
 				2D98B67F272B272300E655AE /* ScopeShaderTypes.h in Headers */,
@@ -18910,6 +18921,8 @@
 				2D4A9468223EFC6700199551 /* CoreAudioTests.m in Sources */,
 				4D31BECE1E9FB194001D1B89 /* ResamplerTests.cpp in Sources */,
 				2DB521172AAC68C200B6250A /* scriptable.c in Sources */,
+				2DA1C72131A0000000D1B0A5 /* MainStatusBarController.m in Sources */,
+				2DA1C72231A0000000D1B0A5 /* MainStatusBarTests.m in Sources */,
 				2DEAA7CE2789A256005416CA /* MediaLibTests.m in Sources */,
 				2DBF3DC5270A101400023138 /* medialibstate.c in Sources */,
 				2D7F38031B2858AC00692A7B /* JunklibTests.cpp in Sources */,
@@ -19480,6 +19493,7 @@
 				2DD3776127414BF6007AD315 /* ScopePreferencesViewController.m in Sources */,
 				2D01D7EE1AB222BF00BCD3C4 /* plugins.c in Sources */,
 				2DDBA26123E5EA3800051320 /* PlaylistLocalDragDropHolder.m in Sources */,
+				2DA1C71231A0000000D1B0A5 /* MainStatusBarController.m in Sources */,
 				2D046F7E25E2B55200F68459 /* MainWindow.m in Sources */,
 				2D747E4124B6580A00BBB987 /* MainWindowSidebarViewController.m in Sources */,
 				2DC657CE2749544000583E14 /* PlaylistWithTabsWidget.m in Sources */,

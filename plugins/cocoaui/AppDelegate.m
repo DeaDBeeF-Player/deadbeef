@@ -51,6 +51,7 @@
 #import "LayoutManager.h"
 #import "Localization.h"
 #import "LogWindowController.h"
+#import "MainStatusBarController.h"
 #import "NowPlayable.h"
 #import "NSMenu+ActionItems.h"
 #import "RelocateWindowController.h"
@@ -444,6 +445,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     addMenuItem (viewMenu, _(@"Show Toolbar"), @selector(toggleToolbarShown:), nil, shortcuts.showToolbar.key, shortcuts.showToolbar.modifiers);
     [viewMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, shortcuts.showSidebar.key, shortcuts.showSidebar.modifiers);
+    addMenuItem (viewMenu, _(@"Show Status Bar"), @selector(toggleStatusBarAction:), self, @"", 0);
     addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, shortcuts.enterFullScreen.key, shortcuts.enterFullScreen.modifiers);
     [viewMenu addItem:NSMenuItem.separatorItem];
     self.designModeMenuItem = addMenuItem (viewMenu, _(@"Design Mode"), NSSelectorFromString (@"toggleDesignModeAction:"), nil, @"", 0);
@@ -1843,6 +1845,9 @@ countSkippedSubtracks (ddb_playlist_t *plt) {
     if (sel_isEqual (menuItem.action, @selector(openShellExecSettings:))) {
         return ShellExecWindowController.isAvailable;
     }
+    if (sel_isEqual (menuItem.action, @selector(toggleStatusBarAction:))) {
+        menuItem.title = self.mainWindow.statusBarController.visible ? _(@"Hide Status Bar") : _(@"Show Status Bar");
+    }
     return [self respondsToSelector:menuItem.action];
 }
 
@@ -1894,6 +1899,10 @@ countSkippedSubtracks (ddb_playlist_t *plt) {
     }
 }
 
+- (IBAction)toggleStatusBarAction:(id)sender {
+    MainStatusBarController *statusBarController = self.mainWindow.statusBarController;
+    statusBarController.visible = !statusBarController.visible;
+}
 
 - (IBAction)toggleDesignModeAction:(id)sender {
     if (!self.designModeState.enabled && !deadbeef->conf_get_int("cocoaui.suppress_designmode_help", 0)) {

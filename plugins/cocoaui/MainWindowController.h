@@ -29,12 +29,14 @@
 
 @protocol WidgetProtocol;
 
+@class MainStatusBarController;
 @class MediaLibraryManager;
 @class StatusItemController;
 
 @interface MainWindowController : NSWindowController
 
 @property (unsafe_unretained) IBOutlet NSTextField *statusBar;
+@property (nonatomic, readonly) MainStatusBarController *statusBarController;
 @property (unsafe_unretained) IBOutlet DdbSeekBar *seekBar;
 @property (unsafe_unretained) IBOutlet NSSlider *volumeBar;
 @property (strong) IBOutlet MainWindowSidebarViewController *sidebarOutlineViewController;
