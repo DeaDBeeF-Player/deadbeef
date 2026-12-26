@@ -624,6 +624,20 @@ test_temp_path (const char *folder) {
     CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == -1 && !*temp);
 }
 
+// The masks for the names of cover files
+static void
+test_fnmatch (void) {
+    CHECK (fnmatch ("*cover*.jpg", "The Cover.JPG", FNM_CASEFOLD) == 0);
+    CHECK (fnmatch ("*cover*.jpg", "The Cover.png", FNM_CASEFOLD) != 0);
+    // "Обложка", with small and with capital letters
+    static const char lower[] = "*\xd0\xbe\xd0\xb1\xd0\xbb\xd0\xbe\xd0\xb6\xd0\xba\xd0\xb0.jpg";
+    CHECK (fnmatch (lower, "1 \xd0\x9e\xd0\x91\xd0\x9b\xd0\x9e\xd0\x96\xd0\x9a\xd0\x90.JPG", FNM_CASEFOLD) == 0);
+    CHECK (fnmatch (lower, "1 \xd0\x9e\xd0\x91\xd0\x9b\xd0\x9e\xd0\x96\xd0\x9a\xd0\x98.JPG", FNM_CASEFOLD) != 0);
+    // each "?" is one character
+    CHECK (fnmatch ("??.jpg", "\xe6\x97\xa5\xd0\xb6.jpg", FNM_CASEFOLD) == 0);
+    CHECK (fnmatch ("??.jpg", "\xe6\x97\xa5.jpg", FNM_CASEFOLD) != 0);
+}
+
 // The names in the cover cache are made from tags, which can have any length
 static void
 test_cover_cache_path (void) {
@@ -711,6 +725,7 @@ main (int argc, char **argv) {
 
     test_file_names ();
     test_path_fits ();
+    test_fnmatch ();
     test_cover_cache_path ();
     test_arguments ();
 

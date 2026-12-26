@@ -267,6 +267,12 @@ char *realpath (const char *path, char *resolved_path) {
     return out_p;
 }
 
+// Always ignores the case. The strings are UTF-8, and PathMatchSpec without W would take them as text in the ANSI code page.
 int fnmatch(const char *pattern, const char *string, int flags) {
-    return !PathMatchSpec(string,pattern);
+    wchar_t *wpattern = win_wide_path (pattern);
+    wchar_t *wstring = win_wide_path (string);
+    int res = wpattern && wstring && PathMatchSpecW (wstring, wpattern) ? 0 : FNM_NOMATCH;
+    free (wpattern);
+    free (wstring);
+    return res;
 }
