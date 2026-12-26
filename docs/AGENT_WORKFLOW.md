@@ -105,12 +105,19 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 ## Safety rules (never relaxed)
 
-- **Wine only**: automated tests run under Wine with the dedicated automation prefix. No virtual machines. The prefix and its
+- **Wine for automated tests**: the test suites run under Wine with the dedicated automation prefix. The prefix and its
   home are sandboxed and have no links to the real documents, downloads, desktop or trash folders. Agents never use the
   maintainer's own prefix or music drive; only the main agent starts the maintainer's own Wine runs, on request, and quits
   only the instance it started.
+- **Test machines for UI checks**: what needs a real Windows, GNOME or macOS desktop is checked in the test machines of
+  `../ddb-windows-cross/uilab` (see [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md)), and in no other virtual machine. Only a
+  main agent uses them, not a worker, normally after a batch. Runs are throwaway (`vm.sh start`); `prepare`, which keeps the
+  changes, is only for setting a machine up. No shared folders, and only generated files go in. Never stop a machine that
+  another agent started. The maintainer's own virtual machines in UTM are never started, changed or used.
 - **Deleting / trashing files**: no automatic test ever executes the real delete or recycle-bin path. Such code is tested
-  with mocks only (assert that the correct API is called). Cleaning up a test's own temporary files is fine.
+  with mocks only (assert that the correct API is called). Cleaning up a test's own temporary files is fine. The one
+  exception: in a throwaway run of a test machine a UI check may really delete or trash files, and only files generated for
+  that check. It never applies under Wine, in the containers, on the Mac itself, or in a `prepare` run.
 - **Private data**: the maintainer's media library database and any real music are private. They are used only inside the
   container or a scratch folder, are never committed, never pasted whole into logs or screenshots, and the copies are deleted
   after each job. **No audio test files are added to the repository**, nothing like that is ever pushed; generate silent
@@ -141,4 +148,6 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - Say plainly what was done, what was verified and how, and what was not verified (real Windows, macOS). Do not claim a fix
   works without evidence. UI fixes are reported with a screenshot.
 - Anything the maintainer should test is listed per platform, with what to look at.
+- A check done by an agent in a test machine is reported as such (which machine, which build, the date, a screenshot) and is
+  never presented as the maintainer's own test. How it sounds, how smooth it is and matters of taste stay with the maintainer.
 - Performance claims come with before/after numbers measured the same way.

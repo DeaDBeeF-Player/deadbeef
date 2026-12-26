@@ -91,9 +91,24 @@ Run from inside a checkout or worktree of DeaDBeeF:
 "$WC/bin/wine-stop.sh" --pid PID                  # quit the instance this tool started
 ```
 
-Rules (never relaxed, also in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)): Wine only, no virtual machines; agents use only
+Rules (never relaxed, also in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)): the test suites run under Wine; agents use only
 the automation prefix; a prefix that maps real user folders or a music drive is refused for automation and used only when
 the maintainer asks for a hands-on run; only the instance you started is quit. Details: `$WC/docs/WINDOWS_CROSS.md`.
+
+## UI test machines
+
+`$WC/uilab` runs real desktops without a window: Windows 11 (`win11`) and Ubuntu with GNOME (`ubuntu`) in QEMU, macOS (`mac`)
+in Tart, with screenshots, mouse and keyboard for an agent. Run from inside a checkout of DeaDBeeF:
+
+```
+"$WC/uilab/vm.sh" start win11 && "$WC/uilab/vm.sh" wait win11      # throwaway; then put, desktop, spawn, get
+"$WC/uilab/ui.sh" win11 click 800 366 , key f2 , shot /abs/path/shot.png
+"$WC/uilab/vm.sh" stop win11                                       # every change in the machine is gone
+```
+
+Rules (also in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)): main agents only; only these machines, never the maintainer's own in
+UTM; only generated files; real deletes only here, in a throwaway run, on files generated for the check; don't stop a machine
+that another agent started. Commands, setup and known traps: `$WC/docs/UILAB.md`.
 
 ## Self-tests
 
