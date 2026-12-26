@@ -11,15 +11,13 @@
 #import "NSMenu+ActionItems.h"
 #import "PlaylistBrowserViewController.h"
 #import "PlaylistContextMenu.h"
-#import "RenamePlaylistViewController.h"
-#import "DeletePlaylistConfirmationController.h"
 #import "TableViewWithReturnAction.h"
 #import "TrackPropertiesWindowController.h"
 #import "Weakify.h"
 
 extern DB_functions_t *deadbeef;
 
-@interface PlaylistBrowserViewController () <NSTableViewDelegate, NSTableViewDataSource, NSMenuDelegate, RenamePlaylistViewControllerDelegate, DeletePlaylistConfirmationControllerDelegate, TrackContextMenuDelegate, TrackPropertiesWindowControllerDelegate>
+@interface PlaylistBrowserViewController () <NSTableViewDelegate, NSTableViewDataSource, NSMenuDelegate, TrackContextMenuDelegate, TrackPropertiesWindowControllerDelegate>
 
 @property (weak) IBOutlet NSTableView *tableView;
 
@@ -173,8 +171,6 @@ extern DB_functions_t *deadbeef;
 - (void)updateTableViewMenu {
     PlaylistContextMenu *menu = (PlaylistContextMenu *)self.tableView.menu;
     menu.parentView = self.tableView;
-    menu.renamePlaylistDelegate = self;
-    menu.deletePlaylistDelegate = self;
     NSPoint coord = [self.tableView.window convertPointFromScreen:NSEvent.mouseLocation];
     menu.clickPoint = [self.tableView convertPoint:coord fromView:nil];
     self.clickedRowIndex = self.tableView.clickedRow;
@@ -474,27 +470,6 @@ extern DB_functions_t *deadbeef;
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_POSITION, 0);
 
     return YES;
-}
-
-#pragma mark - RenamePlaylistViewControllerDelegate
-
-- (void)renamePlaylist:(RenamePlaylistViewController *)viewController doneWithName:(NSString *)name {
-    ddb_playlist_t *plt = deadbeef->plt_get_for_idx ((int)self.clickedRowIndex);
-    if (plt == NULL) {
-        return;
-    }
-    deadbeef->plt_set_title (plt, name.UTF8String);
-    deadbeef->plt_save_config (plt);
-    deadbeef->plt_unref (plt);
-}
-
-#pragma mark - DeletePlaylistConfirmationControllerDelegate
-
-- (void)deletePlaylistDone:(DeletePlaylistConfirmationController *)controller {
-    if (self.clickedRowIndex != -1) {
-        deadbeef->plt_remove ((int)self.clickedRowIndex);
-        self.clickedRowIndex = -1;
-    }
 }
 
 #pragma mark - TrackContextMenuDelegate

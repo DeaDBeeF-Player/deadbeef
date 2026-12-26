@@ -2187,6 +2187,11 @@
 		2DAC72A03100000100A0B014 /* TrackFileDeleter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B012 /* TrackFileDeleter.m */; };
 		2DAC72A03100000100A0B016 /* TrackFileDeleterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B015 /* TrackFileDeleterTests.m */; };
 		2DAC72A03100000100A0B023 /* TrackCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B022 /* TrackCommands.m */; };
+		2DAC72A03100000100A0B033 /* PlaylistCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B032 /* PlaylistCommands.m */; };
+		2DAC72A03100000100A0B034 /* PlaylistCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B032 /* PlaylistCommands.m */; };
+		2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */; };
+		2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */; };
+		2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F6274A7C4600583E14 /* RenamePlaylistViewController.m */; };
 		2DB86E51295D01880011014C /* compat_str.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DB86E50295D01880011014C /* compat_str.c */; };
 		2DB951B626B07E7B00602876 /* decodedblock.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DB951B426B07E7B00602876 /* decodedblock.h */; };
 		2DB951C726B0874200602876 /* decodedblock.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DB951B526B07E7B00602876 /* decodedblock.c */; };
@@ -7062,6 +7067,9 @@
 		2DAC72A03100000100A0B015 /* TrackFileDeleterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackFileDeleterTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B021 /* TrackCommands.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackCommands.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B022 /* TrackCommands.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackCommands.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B031 /* PlaylistCommands.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistCommands.h; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B032 /* PlaylistCommands.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistCommands.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistCommandsTests.m; sourceTree = "<group>"; };
 		2DB86E50295D01880011014C /* compat_str.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = compat_str.c; path = "deps/mpg123-1.33.6/src/compat/compat_str.c"; sourceTree = SOURCE_ROOT; };
 		2DB951B426B07E7B00602876 /* decodedblock.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = decodedblock.h; sourceTree = "<group>"; };
 		2DB951B526B07E7B00602876 /* decodedblock.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = decodedblock.c; sourceTree = "<group>"; };
@@ -10005,6 +10013,8 @@
 				2D20D12323F099F4008ACBE6 /* NSImage+Additions.m */,
 				2DDF87EB2402845C00CA8E91 /* NSMenu+ActionItems.h */,
 				2DDF87EC2402845C00CA8E91 /* NSMenu+ActionItems.m */,
+				2DAC72A03100000100A0B031 /* PlaylistCommands.h */,
+				2DAC72A03100000100A0B032 /* PlaylistCommands.m */,
 				2DC657EF274A7A6900583E14 /* PlaylistContextMenu.h */,
 				2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */,
 				2DDF87D724027DA500CA8E91 /* PluginActionMenuItem.h */,
@@ -12097,6 +12107,7 @@
 				2D0214072DA12CA300BAEA12 /* MetacacheTests.cpp */,
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
+				2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */,
 				2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */,
 				2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */,
 				4DC416FD2180919D0056133E /* PlaylistTests.cpp */,
@@ -18901,6 +18912,10 @@
 				2DA1C20B31A0000000D1B0A5 /* DdbPlatformKeys.m in Sources */,
 				2DDF87D83100000100A0B0C7 /* NSMenu+ActionItems.m in Sources */,
 				2DA1C20C31A0000000D1B0A5 /* PluginActionMenuItem.m in Sources */,
+				2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */,
+				2DAC72A03100000100A0B034 /* PlaylistCommands.m in Sources */,
+				2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */,
+				2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */,
 				2DE1A30A3110000100D0C0B3 /* PlaylistHeaderView.m in Sources */,
 				2DE1A30A3110000100D0C0B1 /* PlaylistHeaderViewTests.m in Sources */,
 				2DDF87D83100000100A0B0C6 /* PluginActionMenuTests.m in Sources */,
@@ -19450,6 +19465,7 @@
 				2DC65829274AB03800583E14 /* LyricsWidget.m in Sources */,
 				2DD062BA2EC10E4E006F3223 /* TrackPropertiesListViewController.m in Sources */,
 				2DD062B12EC0B94F006F3223 /* AlbumArtWidget.m in Sources */,
+				2DAC72A03100000100A0B033 /* PlaylistCommands.m in Sources */,
 				2DC657F3274A7A6900583E14 /* PlaylistContextMenu.m in Sources */,
 				2DD3775227412EDA007AD315 /* SpectrumAnalyzerPreferencesViewController.m in Sources */,
 				2DA30E7A2403292D001BAB8A /* PlaybackPreferencesViewController.m in Sources */,

@@ -10,21 +10,12 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class DeletePlaylistConfirmationController;
-
-@protocol DeletePlaylistConfirmationControllerDelegate
-
-- (void)deletePlaylistDone:(DeletePlaylistConfirmationController *)controller;
-
-@end
-
 @interface DeletePlaylistConfirmationController : NSObject
 
-@property (nonatomic,weak) id<DeletePlaylistConfirmationControllerDelegate> delegate;
 @property (nonatomic) NSString *title;
 @property (nonatomic,weak) NSWindow *window;
 
-- (void)run;
+- (void)runWithCompletion:(void (^)(BOOL confirmed))completion;
 
 @end
 

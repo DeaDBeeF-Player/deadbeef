@@ -23,7 +23,6 @@
 
 #include <deadbeef/deadbeef.h>
 #import "DdbShared.h"
-#import "DeletePlaylistConfirmationController.h"
 #import "DesignModeDeps.h"
 #import "DesignModeState.h"
 #import "GuiPreferencesWindowController.h"
@@ -34,6 +33,7 @@
 #import "MainWindowController.h"
 #import "DdbVolumeBar.h"
 #import "MediaLibraryManager.h"
+#import "PlaylistCommands.h"
 #import "PlaylistWidget.h"
 #import "PlaylistWithTabsWidget.h"
 #import "PreferencesWindowController.h"
@@ -53,7 +53,7 @@ static NSToolbarItemIdentifier const kToolbarButtonBarItemIdentifier = @"DeaDBee
 static NSToolbarItemIdentifier const kToolbarSeekBarItemIdentifier = @"DeaDBeeFSeekBar";
 static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBeeFVolumeBar";
 
-@interface MainWindowController () <NSWindowDelegate,NSMenuDelegate,NSToolbarDelegate,DeletePlaylistConfirmationControllerDelegate,ScriptableSelectDelegate> {
+@interface MainWindowController () <NSWindowDelegate,NSMenuDelegate,NSToolbarDelegate,ScriptableSelectDelegate> {
     NSTimer *_updateTimer;
     char *_titlebar_playing_script;
     char *_titlebar_playing_subtitle_script;
@@ -62,7 +62,6 @@ static NSToolbarItemIdentifier const kToolbarVolumeBarItemIdentifier = @"DeaDBee
     char *_statusbar_playing_script;
     char *_statusbar_stopped_script;
     int _prevSeekBarPos;
-    int _deletePlaylistIndex;
 }
 
 @property (nonatomic) ScriptableTableDataSource *mlQueriesDataSource;
@@ -637,13 +636,10 @@ static char sb_text[512];
 }
 
 - (IBAction)performCloseTabAction:(id)sender {
-    _deletePlaylistIndex = deadbeef->plt_get_curr_idx ();
-    if (_deletePlaylistIndex != -1) {
-        DeletePlaylistConfirmationController *controller = [DeletePlaylistConfirmationController new];
-        controller.window = self.window;
-        controller.title = plt_get_title_wrapper (_deletePlaylistIndex);
-        controller.delegate = self;
-        [controller run];
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (plt != NULL) {
+        [PlaylistCommands.sharedInstance removePlaylist:plt window:self.window completion:nil];
+        deadbeef->plt_unref (plt);
     }
 }
 
@@ -764,15 +760,6 @@ static char sb_text[512];
     }
     else if (_id == DB_EV_PLAYLISTCHANGED || _id == DB_EV_PLAYLISTSWITCHED) {
         [self performSelectorOnMainThread:@selector(updateSonginfo) withObject:nil waitUntilDone:NO];
-    }
-}
-
-#pragma mark - DeletePlaylistConfirmationControllerDelegate
-
-- (void)deletePlaylistDone:(DeletePlaylistConfirmationController *)controller {
-    if (_deletePlaylistIndex != -1) {
-        deadbeef->plt_remove (_deletePlaylistIndex);
-        _deletePlaylistIndex = -1;
     }
 }
 

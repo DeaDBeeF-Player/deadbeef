@@ -8,10 +8,9 @@
 
 #include <deadbeef/deadbeef.h>
 #import "DdbShared.h"
-#import "DeletePlaylistConfirmationController.h"
 #import "Localization.h"
 #import "NSMenu+ActionItems.h"
-#import "RenamePlaylistViewController.h"
+#import "PlaylistCommands.h"
 #import "PlaylistContextMenu.h"
 
 extern DB_functions_t *deadbeef;
@@ -19,7 +18,6 @@ extern DB_functions_t *deadbeef;
 @interface PlaylistContextMenu()
 
 @property (nonatomic) ddb_playlist_t *playlist;
-@property (nonatomic) NSPopover *renamePlaylistPopover;
 @property (nonatomic) NSMenuItem *autosortPlaylistItem;
 
 @end
@@ -83,40 +81,12 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)closePlaylist:(id)sender {
-    DeletePlaylistConfirmationController *controller = [DeletePlaylistConfirmationController new];
-    controller.window = self.parentView.window;
-
-    char buffer[1000];
-    deadbeef->plt_get_title (self.playlist, buffer, sizeof (buffer));
-    NSString *title = @(buffer);
-
-    controller.title = title;
-    controller.delegate = self.deletePlaylistDelegate;
-    [controller run];
+    [PlaylistCommands.sharedInstance removePlaylist:self.playlist window:self.parentView.window completion:self.playlistRemoved];
 }
 
 - (void)renamePlaylistAction:(NSMenuItem *)sender {
-    if (self.renamePlaylistPopover != nil) {
-        [self.renamePlaylistPopover close];
-        self.renamePlaylistPopover = nil;
-    }
-
-    self.renamePlaylistPopover = [NSPopover new];
-    self.renamePlaylistPopover.behavior = NSPopoverBehaviorTransient;
-
-    RenamePlaylistViewController *viewController = [RenamePlaylistViewController new];
-    int l = deadbeef->plt_get_title (self.playlist, NULL, 0);
-    char buf[l+1];
-    deadbeef->plt_get_title (self.playlist, buf, (int)sizeof buf);
-    viewController.name = @(buf);
-
-    viewController.popover = self.renamePlaylistPopover;
-    viewController.delegate = self.renamePlaylistDelegate;
-
-    self.renamePlaylistPopover.contentViewController = viewController;
-
     NSRect rect = NSMakeRect(self.clickPoint.x, self.clickPoint.y, 1, 1);
-    [self.renamePlaylistPopover showRelativeToRect:rect ofView:self.parentView preferredEdge:NSRectEdgeMaxY];
+    [PlaylistCommands.sharedInstance renamePlaylist:self.playlist relativeToRect:rect ofView:self.parentView preferredEdge:NSRectEdgeMaxY completion:self.playlistRenamed];
 }
 
 - (void)enableAutosortAction:(NSMenuItem *)sender {

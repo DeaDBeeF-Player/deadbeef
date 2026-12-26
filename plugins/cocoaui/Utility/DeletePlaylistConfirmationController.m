@@ -11,7 +11,7 @@
 
 @implementation DeletePlaylistConfirmationController
 
-- (void)run {
+- (void)runWithCompletion:(void (^)(BOOL confirmed))completion {
     NSAlert *alert = [NSAlert new];
 
     alert.messageText = _(@"Removing Playlist");
@@ -24,12 +24,8 @@
     }
 #endif
 
-//    self.playlistConfirmationAlertOpen = YES;
-
     [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {
-        if (returnCode == NSAlertSecondButtonReturn) {
-            [self.delegate deletePlaylistDone:self];
-        }
+        completion (returnCode == NSAlertSecondButtonReturn);
     }];
 }
 

@@ -25,10 +25,9 @@
 #import "DdbPlatformKeys.h"
 #import "DdbShared.h"
 #import "DdbTabStrip.h"
-#import "DeletePlaylistConfirmationController.h"
+#import "PlaylistCommands.h"
 #import "PlaylistContextMenu.h"
 #import "PlaylistDropHandler.h"
-#import "RenamePlaylistViewController.h"
 #import "TrackPropertiesWindowController.h"
 #import "Weakify.h"
 
@@ -49,7 +48,7 @@ static const int max_tab_size = 200;
 
 static const int tab_close_btn_size = 12;
 
-@interface DdbTabStrip () <RenamePlaylistViewControllerDelegate,DeletePlaylistConfirmationControllerDelegate,TrackContextMenuDelegate,TrackPropertiesWindowControllerDelegate> {
+@interface DdbTabStrip () <TrackContextMenuDelegate,TrackPropertiesWindowControllerDelegate> {
     int _dragging;
     int _prepare;
     int _movepos;
@@ -704,11 +703,21 @@ static const int tab_close_btn_size = 12;
 }
 
 - (void)closePlaylist:(id)sender {
-    DeletePlaylistConfirmationController *controller = [DeletePlaylistConfirmationController new];
-    controller.window = self.window;
-    controller.title = plt_get_title_wrapper (_clickedTabIndex);
-    controller.delegate = self;
-    [controller run];
+    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (_clickedTabIndex);
+    if (plt == NULL) {
+        return;
+    }
+    weakify(self);
+    [PlaylistCommands.sharedInstance removePlaylist:plt window:self.window completion:^{
+        strongify(self);
+        [self clickedPlaylistRemoved];
+    }];
+    deadbeef->plt_unref (plt);
+}
+
+- (void)clickedPlaylistRemoved {
+    self.clickedTabIndex = no_tab;
+    self.needsDisplay = YES; // NOTE: this was added to redraw after a context menu
 }
 
 - (NSMenu *)menuForEvent:(NSEvent *)theEvent {
@@ -721,8 +730,15 @@ static const int tab_close_btn_size = 12;
         menu.parentView = self;
         menu.clickPoint = coord;
         menu.delegate = self;
-        menu.renamePlaylistDelegate = self;
-        menu.deletePlaylistDelegate = self;
+        weakify(self);
+        menu.playlistRenamed = ^{
+            strongify(self);
+            [self scrollToTab:self.clickedTabIndex];
+        };
+        menu.playlistRemoved = ^{
+            strongify(self);
+            [self clickedPlaylistRemoved];
+        };
         menu.autoenablesItems = YES;
 
         ddb_playlist_t *plt = deadbeef->plt_get_for_idx ((int)_clickedTabIndex);
@@ -992,27 +1008,6 @@ static const int tab_close_btn_size = 12;
 
 - (int)clickedTab {
     return _clickedTabIndex;
-}
-
-#pragma mark - RenamePlaylistViewControllerDelegate
-
-- (void)renamePlaylist:(RenamePlaylistViewController *)viewController doneWithName:(NSString *)name {
-    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (_clickedTabIndex);
-    if (plt == NULL) {
-        return;
-    }
-    deadbeef->plt_set_title (plt, name.UTF8String);
-    deadbeef->plt_save_config (plt);
-    deadbeef->plt_unref (plt);
-    [self scrollToTab:_clickedTabIndex];
-}
-
-#pragma mark - DeletePlaylistConfirmationControllerDelegate
-
-- (void)deletePlaylistDone:(DeletePlaylistConfirmationController *)controller {
-    deadbeef->plt_remove (self.clickedTabIndex);
-    self.clickedTabIndex = no_tab;
-    self.needsDisplay = YES; // NOTE: this was added to redraw after a context menu
 }
 
 #pragma mark - TrackContextMenuDelegate

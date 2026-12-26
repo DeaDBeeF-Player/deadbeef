@@ -11,13 +11,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol RenamePlaylistViewControllerDelegate;
-@protocol DeletePlaylistConfirmationControllerDelegate;
-
 @interface PlaylistContextMenu : TrackContextMenu
 
-@property (nonatomic,weak) id<RenamePlaylistViewControllerDelegate> renamePlaylistDelegate;
-@property (nonatomic,weak) id<DeletePlaylistConfirmationControllerDelegate> deletePlaylistDelegate;
+@property (nonatomic,copy,nullable) void (^playlistRenamed)(void);
+@property (nonatomic,copy,nullable) void (^playlistRemoved)(void);
 @property (nonatomic,weak) NSView *parentView;
 @property (nonatomic) NSPoint clickPoint;
 
