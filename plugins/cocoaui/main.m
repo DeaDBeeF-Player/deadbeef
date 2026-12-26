@@ -23,6 +23,7 @@
 
 #import <Cocoa/Cocoa.h>
 #import "AppDelegate.h"
+#import "CocoaUIActions.h"
 #import "DdbCocoaUI.h"
 #include <deadbeef/deadbeef.h>
 #import "DdbUndoBuffer.h"
@@ -150,6 +151,7 @@ ddb_cocoaui_api_t plugin = {
     .gui.plugin.stop = cocoaui_stop,
     .gui.plugin.connect = cocoaui_connect,
     .gui.plugin.message = cocoaui_message,
+    .gui.plugin.get_actions = CocoaUIGetActions,
 #ifndef DISABLE_METAL
     .gui.plugin.configdialog = settings_dlg,
 #endif

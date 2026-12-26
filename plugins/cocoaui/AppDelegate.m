@@ -31,6 +31,7 @@
 #import <objc/runtime.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "AppDelegate.h"
+#import "CocoaUIActionHandler.h"
 #import "DdbTitleFormattingHelpButton.h"
 #import "conf.h"
 #import "CoverManager.h"
@@ -736,6 +737,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     KeyboardShortcutDispatcher.shared.mainWindow = self.mainWindow.window;
     [KeyboardShortcutDispatcher.shared start];
     [KeyViewLoop start];
+    CocoaUIActions.performer = [[CocoaUIActionHandler alloc] initWithAppDelegate:self];
 }
 
 - (void)initMainWindow {
@@ -901,6 +903,7 @@ main_cleanup_and_quit (void);
     }
 #endif
     @autoreleasepool {
+        CocoaUIActions.performer = nil;
         self.statusItemController = nil;
         [DdbUndoBufferRetainer cleanupShared];
         [ConverterWindowController cleanup];
