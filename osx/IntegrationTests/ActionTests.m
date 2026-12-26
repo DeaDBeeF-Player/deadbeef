@@ -38,7 +38,14 @@
 
 @implementation ActionTests
 
-- (void)setUp {
+- (BOOL)setUpWithError:(NSError **)error {
+    // The test removes all playlists and runs all actions, so it must not have the user's own home folder. The scheme sets
+    // another one.
+    if (![@(getenv ("HOME") ?: "") isEqualToString:@"/tmp/deadbeef-integration-tests"]) {
+        *error = [NSError errorWithDomain:@"ActionTests" code:1 userInfo:@{ NSLocalizedDescriptionKey: @"Use the scheme \"Integration Tests\"" }];
+        return NO;
+    }
+
     conf_enable_saving(0);
     conf_remove_items("");
 
@@ -50,6 +57,7 @@
 
     // refresh UI
     [NSRunLoop.mainRunLoop runUntilDate:[NSDate.date dateByAddingTimeInterval:0.1]];
+    return YES;
 }
 
 

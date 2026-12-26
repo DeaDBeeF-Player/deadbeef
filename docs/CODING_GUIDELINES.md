@@ -85,6 +85,9 @@ Meson:
   action runs the unit tests (`Tests` scheme). Other schemes: `Integration Tests`, `ddbcore`, `googletest`,
   `DeaDBeeF GTK2/GTK3`. CI equivalent:
   `xcodebuild test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release`.
+- macOS: tests which open windows belong to the target `IntegrationTests`. They run in the player itself and are not part
+  of the CI. Run them only with the scheme `Integration Tests`: it sets a home folder of its own
+  (`/tmp/deadbeef-integration-tests`), without which the player would start with the user's settings and playlists.
 - Known issue, macOS: the application of the `DeaDBeeF GTK3` scheme doesn't work outside of Xcode, so run it from Xcode.
   Started in another way (Finder, `open`), it keeps running without a window, because the GTK plugin is not loaded. The
   probable cause: the plugin needs `libjansson.dylib`, which the target doesn't copy into the application. The

@@ -74,8 +74,7 @@ case "$BUILD_OS_NAME" in
         echo "Build & run tests ..."
         mkdir -p osx/build/reports
         mkdir -p osx/build/Release
-        # TrackPropertiesWindowTests: opens windows and works in them, which disturbs the user of a local CI
-        xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" "REQUIRE_LOCALIZATION=YES" test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release -skip-testing:Tests/TrackPropertiesWindowTests | tee osx/build/Release/test.log | xcbeautify --report junit --report-path "osx/build/reports"  ; test ${PIPESTATUS[0]} -eq 0
+        xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" "REQUIRE_LOCALIZATION=YES" test -project osx/deadbeef.xcodeproj -scheme deadbeef -configuration Release | tee osx/build/Release/test.log | xcbeautify --report junit --report-path "osx/build/reports"  ; test ${PIPESTATUS[0]} -eq 0
         echo "Build DeaDBeeF.app ..."
         xcodebuild "MACOSX_DEPLOYMENT_TARGET=12.0" "REQUIRE_LOCALIZATION=YES" -project osx/deadbeef.xcodeproj -target DeaDBeeF -configuration Release | tee osx/build/Release/build.log | xcbeautify ; test ${PIPESTATUS[0]} -eq 0
         for lang in $(grep -v '^#' po/LINGUAS); do
