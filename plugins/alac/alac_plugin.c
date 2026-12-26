@@ -415,8 +415,6 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     int num_chapters = 0;
     mp4_chapter_t *chapters = mp4_load_chapters (info.mp4file, info.trak, fp, info.junk, samplerate, &num_chapters);
 
-    deadbeef->fclose (fp);
-
     char s[100];
     snprintf (s, sizeof (s), "%lld", (long long)fsize);
     deadbeef->pl_add_meta (it, ":FILE_SIZE", s);
@@ -431,11 +429,12 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
 
     // embedded chapters
     if (chapters && num_chapters > 0) {
-        mp4_load_tags (info.mp4file, it);
+        mp4_load_tags (info.mp4file, &info.mp4reader, it);
         DB_playItem_t *chapter_last = mp4_insert_with_chapters (plt, after, it, chapters, num_chapters, ftype, samplerate);
         mp4_chapters_free (chapters, num_chapters);
         chapters = NULL;
         if (chapter_last) {
+            deadbeef->fclose (fp);
             mp4p_atom_free_list (info.mp4file);
             deadbeef->pl_item_unref (it);
             deadbeef->pl_item_unref (chapter_last);
@@ -451,6 +450,7 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     if (cuesheet) {
         cue = deadbeef->plt_insert_cue_from_buffer (plt, after, it, (const uint8_t *)cuesheet, (int)strlen (cuesheet), (int)totalsamples, samplerate);
         if (cue) {
+            deadbeef->fclose (fp);
             mp4p_atom_free_list(info.mp4file);
             deadbeef->pl_item_unref (it);
             deadbeef->pl_item_unref (cue);
@@ -460,12 +460,14 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
 
     cue  = deadbeef->plt_insert_cue (plt, after, it, (int)totalsamples, samplerate);
     if (cue) {
+        deadbeef->fclose (fp);
         deadbeef->pl_item_unref (it);
         deadbeef->pl_item_unref (cue);
         return cue;
     }
 
-    mp4_load_tags (info.mp4file, it);
+    mp4_load_tags (info.mp4file, &info.mp4reader, it);
+    deadbeef->fclose (fp);
     after = deadbeef->plt_insert_item (plt, after, it);
     deadbeef->pl_item_unref (it);
 

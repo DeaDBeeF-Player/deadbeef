@@ -327,9 +327,14 @@ _mp4tagutil_add_metadata_fields(mp4p_atom_t *ilst, DB_playItem_t *it, const _mp4
         m = m->next;
     }
 
-    const char *genre = deadbeef->pl_find_meta (it, "genre");
+    DB_metaInfo_t *genre = deadbeef->pl_meta_for_key (it, "genre");
     if (genre) {
-        mp4p_atom_append(ilst, mp4p_ilst_create_genre (genre));
+        const char *end = genre->value + genre->valuesize;
+        int is_single = genre->value + strlen (genre->value) + 1 >= end;
+        for (const char *value = genre->value; value < end; value += strlen (value) + 1) {
+            // Several genres are all written as text: programs read either the number or the texts
+            mp4p_atom_append(ilst, is_single ? mp4p_ilst_create_genre (value) : mp4p_ilst_create_text (COPYRIGHT_SYM "gen", value));
+        }
     }
     const char *track = deadbeef->pl_find_meta (it, "track");
     const char *numtracks = deadbeef->pl_find_meta (it, "numtracks");
@@ -645,8 +650,56 @@ mp4_write_metadata (DB_playItem_t *it) {
     return 0;
 }
 
+static uint32_t
+_read_be32 (const uint8_t *p) {
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
+}
+
+// Adds the text of the field. Many programs write a "data" atom for each value into the atom of the field, and mp4p loads
+// only the first one, so the others are read from the file.
+static void
+_append_text_values (DB_playItem_t *it, const char *key, mp4p_atom_t *meta_atom, mp4p_file_callbacks_t *file) {
+    mp4p_ilst_meta_t *meta = meta_atom->data;
+    deadbeef->pl_append_meta (it, key, meta->text);
+
+    uint32_t size = meta_atom->size - 8;
+    if (size <= mp4p_ilst_meta_atomdata_write (meta, NULL, 0)) {
+        return;
+    }
+    uint8_t *buffer = malloc (size);
+    if (!buffer) {
+        return;
+    }
+    off_t pos = file->tell (file);
+    file->seek (file, meta_atom->pos + 8, SEEK_SET);
+    if (file->read (file, buffer, size) == (ssize_t)size) {
+        int is_first = 1;
+        // size, "data", type of the data, locale, text
+        for (uint32_t offs = 0; size - offs >= 16;) {
+            const uint8_t *atom = buffer + offs;
+            uint32_t atom_size = _read_be32 (atom);
+            if (atom_size < 8 || atom_size > size - offs) {
+                break;
+            }
+            if (atom_size >= 16 && !memcmp (atom + 4, "data", 4)) {
+                if (!is_first && (_read_be32 (atom + 8) & 0xff) == 1) {
+                    char *text = strndup ((const char *)atom + 16, atom_size - 16);
+                    if (text) {
+                        deadbeef->pl_append_meta (it, key, text);
+                        free (text);
+                    }
+                }
+                is_first = 0;
+            }
+            offs += atom_size;
+        }
+    }
+    file->seek (file, pos, SEEK_SET);
+    free (buffer);
+}
+
 void
-mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
+mp4_load_tags (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
     int got_itunes_tags = 0;
     mp4p_atom_t *moov = mp4p_atom_find(mp4file, "moov");
 
@@ -689,7 +742,7 @@ mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
             for (; _mp4_atom_map[i]; i += 2) {
                 if (!strcasecmp (name, _mp4_atom_map[i])) {
                     if (meta->text) {
-                        deadbeef->pl_append_meta (it, _mp4_atom_map[i+1], meta->text);
+                        _append_text_values (it, _mp4_atom_map[i+1], meta_atom, file);
                     }
                     else if (meta->blob
                              && (meta->data_version_flags & 0xff) == MP4P_ILST_DATA_TYPE_BE_SIGNED_INT
@@ -701,7 +754,7 @@ mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
                         }
                         char s[30];
                         snprintf (s, sizeof (s), "%lld", (long long)value);
-                        deadbeef->pl_replace_meta (it, _mp4_atom_map[i+1], s);
+                        deadbeef->pl_append_meta (it, _mp4_atom_map[i+1], s);
                     }
                     else if (meta->values) {
                         if (!memcmp (meta_atom->type, "trkn", 4)) {
@@ -738,7 +791,7 @@ mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
                             if (meta->values[0]) {
                                 const char *genre = mp4p_genre_name_for_index(meta->values[0]);
                                 if (genre) {
-                                    deadbeef->pl_replace_meta (it, _mp4_atom_map[i+1], genre);
+                                    deadbeef->pl_append_meta (it, _mp4_atom_map[i+1], genre);
                                 }
                             }
                         }
@@ -754,7 +807,7 @@ mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it) {
 
             if (!_mp4_atom_map[i] && meta->name && meta->text) {
                 // unknown field
-                deadbeef->pl_append_meta (it, meta->name, meta->text);
+                _append_text_values (it, meta->name, meta_atom, file);
             }
 
         }
@@ -779,7 +832,7 @@ mp4_read_metadata_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb) {
     deadbeef->pl_delete_all_meta (it);
 
     // convert
-    mp4_load_tags (mp4file, it);
+    mp4_load_tags (mp4file, cb, it);
     mp4p_atom_free_list (mp4file);
     return 0;
 }

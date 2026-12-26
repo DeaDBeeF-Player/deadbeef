@@ -42,8 +42,9 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, DB_playItem_t *it);
 void
 mp4_init_ddb_file_callbacks (mp4p_file_callbacks_t *cb);
 
+/// @param file The file from which mp4file was loaded; its position stays.
 void
-mp4_load_tags (mp4p_atom_t *mp4file, DB_playItem_t *it);
+mp4_load_tags (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it);
 
 mp4p_atom_t *
 mp4_get_cover_atom (mp4p_atom_t *mp4file);

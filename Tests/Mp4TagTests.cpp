@@ -26,8 +26,14 @@
 #include "playlist.h"
 #include "plmeta.h"
 #include <deadbeef/common.h>
+#include <fstream>
 #include <gtest/gtest.h>
+#include <iterator>
+#include <stdlib.h>
+#include <string.h>
 #include <string>
+#include <unistd.h>
+#include <vector>
 extern "C" {
 #include "mp4tagutil.h"
 }
@@ -64,4 +70,147 @@ TEST_F (Mp4TagTests, readTags_notAnMp4File_failsAndKeepsTags) {
 TEST_F (Mp4TagTests, readTags_mp4File_replacesTags) {
     EXPECT_EQ (readTags ("opus.mp4"), 0);
     EXPECT_EQ (pl_find_meta (it, "title"), nullptr);
+}
+
+// Fields with several values, in small files which are made here
+class Mp4MultiValueTagTests : public ::testing::Test {
+protected:
+    void SetUp () override {
+        ddb_logger_init ();
+        conf_init ();
+        conf_enable_saving (0);
+
+        snprintf (_path, sizeof (_path), "/tmp/ddb_mp4tag_test_XXXXXX.m4a");
+        int fd = mkstemps (_path, 4);
+        ASSERT_NE (fd, -1);
+        close (fd);
+        writeFile ("");
+        _it = pl_item_alloc_init (_path, "aac");
+    }
+
+    void TearDown () override {
+        pl_item_unref (_it);
+        unlink (_path);
+        conf_free ();
+        ddb_logger_free ();
+    }
+
+    static std::string int32 (uint32_t value) {
+        return { (char)(value >> 24), (char)(value >> 16), (char)(value >> 8), (char)value };
+    }
+
+    static std::string atom (const std::string &type, const std::string &data) {
+        return int32 ((uint32_t)data.size () + 8) + type + data;
+    }
+
+    // A "data" atom with a text
+    static std::string text (const std::string &value) {
+        return atom ("data", int32 (1) + int32 (0) + value);
+    }
+
+    // Replaces the test file with one which has the given fields
+    void writeFile (const std::string &fields) {
+        std::string hdlr = atom ("hdlr", int32 (0) + int32 (0) + "mdirappl" + int32 (0) + int32 (0) + std::string (1, '\0'));
+        std::string moov = atom ("moov", atom ("udta", atom ("meta", int32 (0) + hdlr + atom ("ilst", fields))));
+        std::ofstream file (_path, std::ios::binary | std::ios::trunc);
+        file << atom ("ftyp", "M4A " + int32 (0)) << moov << atom ("mdat", std::string (16, 'x'));
+    }
+
+    std::string fileContent () {
+        std::ifstream file (_path, std::ios::binary);
+        return std::string (std::istreambuf_iterator<char> (file), std::istreambuf_iterator<char> ());
+    }
+
+    static std::vector<std::string> values (playItem_t *it, const char *key) {
+        std::vector<std::string> res;
+        DB_metaInfo_t *meta = pl_meta_for_key (it, key);
+        if (meta) {
+            for (const char *p = meta->value; p < meta->value + meta->valuesize; p += strlen (p) + 1) {
+                res.push_back (p);
+            }
+        }
+        return res;
+    }
+
+    // Returns the values of the field in the file
+    std::vector<std::string> readValues (const char *key) {
+        playItem_t *it = pl_item_alloc_init (_path, "aac");
+        EXPECT_EQ (mp4_read_metadata ((DB_playItem_t *)it), 0);
+        std::vector<std::string> res = values (it, key);
+        pl_item_unref (it);
+        return res;
+    }
+
+    // Writes the values twice, as they are read from the file the second time, and returns those in the file
+    std::vector<std::string> writeAndReadValues (const char *key, const std::vector<std::string> &list) {
+        pl_delete_all_meta (_it);
+        for (const std::string &value : list) {
+            pl_append_meta (_it, key, value.c_str ());
+        }
+        for (int i = 0; i < 2; i++) {
+            EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+            EXPECT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
+        }
+        return readValues (key);
+    }
+
+    typedef std::vector<std::string> List;
+    char _path[64];
+    playItem_t *_it = nullptr;
+};
+
+TEST_F (Mp4MultiValueTagTests, writeText_severalValues_allAreRead) {
+    EXPECT_EQ (writeAndReadValues ("artist", { "One", "Two", "Three" }), List ({ "One", "Two", "Three" }));
+    EXPECT_EQ (writeAndReadValues ("composer", { "One", "Two" }), List ({ "One", "Two" }));
+}
+
+TEST_F (Mp4MultiValueTagTests, writeCustomField_severalValues_allAreRead) {
+    EXPECT_EQ (writeAndReadValues ("mood", { "One", "Two" }), List ({ "One", "Two" }));
+    EXPECT_EQ (writeAndReadValues ("musicbrainz_trackid", { "One", "Two" }), List ({ "One", "Two" }));
+}
+
+TEST_F (Mp4MultiValueTagTests, writeGenre_severalValues_allAreRead) {
+    EXPECT_EQ (writeAndReadValues ("genre", { "One", "Two" }), List ({ "One", "Two" }));
+    // with names from the list of genres, which have numbers
+    EXPECT_EQ (writeAndReadValues ("genre", { "Rock", "Two" }), List ({ "Rock", "Two" }));
+    EXPECT_EQ (writeAndReadValues ("genre", { "One", "Rock" }), List ({ "One", "Rock" }));
+    EXPECT_EQ (writeAndReadValues ("genre", { "Rock", "Pop" }), List ({ "Rock", "Pop" }));
+}
+
+TEST_F (Mp4MultiValueTagTests, writeGenre_oneValue_formatStays) {
+    EXPECT_EQ (writeAndReadValues ("genre", { "Rock" }), List ({ "Rock" }));
+    EXPECT_NE (fileContent ().find ("gnre"), std::string::npos);
+    EXPECT_EQ (writeAndReadValues ("genre", { "One" }), List ({ "One" }));
+    EXPECT_NE (fileContent ().find ("\xa9gen"), std::string::npos);
+    EXPECT_EQ (fileContent ().find ("gnre"), std::string::npos);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeNumber_severalValues_allAreRead) {
+    EXPECT_EQ (writeAndReadValues ("bpm", { "100", "120" }), List ({ "100", "120" }));
+}
+
+// Other programs write one atom for the field, with a "data" atom for each value
+TEST_F (Mp4MultiValueTagTests, readAtomsWithSeveralValues_allAreReadAndKept) {
+    std::string custom = atom ("mean", int32 (0) + "org.example") + atom ("name", int32 (0) + "MOOD") + text ("Calm") + text ("Dark");
+    writeFile (atom ("\xa9" "ART", text ("One") + text ("Two") + text ("Three")) + atom ("\xa9gen", text ("Rock") + text ("Other One"))
+        + atom ("----", custom) + atom ("\xa9nam", text ("Title")));
+
+    for (int i = 0; i < 2; i++) {
+        EXPECT_EQ (readValues ("artist"), List ({ "One", "Two", "Three" }));
+        EXPECT_EQ (readValues ("genre"), List ({ "Rock", "Other One" }));
+        EXPECT_EQ (readValues ("mood"), List ({ "Calm", "Dark" }));
+        EXPECT_EQ (readValues ("title"), List ({ "Title" }));
+
+        EXPECT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
+        EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+    }
+}
+
+TEST_F (Mp4MultiValueTagTests, readAtomWithDamagedSecondValue_firstValueIsRead) {
+    std::string second = text ("Two");
+    second[3] = 100; // longer than the field
+    writeFile (atom ("\xa9" "ART", text ("One") + second) + atom ("\xa9nam", text ("Title") + std::string (5, '\0')));
+
+    EXPECT_EQ (readValues ("artist"), List ({ "One" }));
+    EXPECT_EQ (readValues ("title"), List ({ "Title" }));
 }

@@ -984,7 +984,7 @@ _mp4_insert(DB_playItem_t **after, const char *fname, DB_FILE *fp, ddb_playlist_
         return 0;
     }
 
-    mp4_load_tags (info.mp4file, it);
+    mp4_load_tags (info.mp4file, &info.mp4reader, it);
 
     *after = deadbeef->plt_insert_item (plt, *after, it);
     deadbeef->pl_item_unref (it);
