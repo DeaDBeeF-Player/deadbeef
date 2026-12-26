@@ -26,6 +26,8 @@
 #include "../../shared/trkproperties_shared.h"
 #include "trkproperties_edit.h"
 
+extern DB_functions_t *deadbeef;
+
 int
 trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *new_text) {
     // The edit of differing values starts with an empty text, so an empty result means that nothing was typed
@@ -47,4 +49,23 @@ trkproperties_new_field_name (const char *typed_name) {
         return NULL;
     }
     return name;
+}
+
+char *
+trkproperties_field_value (const char *key, DB_playItem_t **tracks, int numtracks, int *is_mult) {
+    // Enough for the complete value of the first track: values are joined with "; " instead of the zero after each.
+    // The other tracks have the same value, or the text is only a list to show.
+    int size = 5000;
+    if (numtracks > 0) {
+        deadbeef->pl_lock ();
+        DB_metaInfo_t *meta = deadbeef->pl_meta_for_key (tracks[0], key);
+        if (meta && meta->valuesize > size / 2) {
+            size = meta->valuesize * 2;
+        }
+        deadbeef->pl_unlock ();
+    }
+    size += 10;
+    char *value = malloc (size);
+    *is_mult = trkproperties_get_field_value (value, size, key, tracks, numtracks);
+    return value;
 }

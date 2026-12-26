@@ -24,6 +24,11 @@
 #include <gtest/gtest.h>
 #include <stdlib.h>
 #include <string>
+#include <vector>
+#include "conf.h"
+#include "logger.h"
+#include "playlist.h"
+#include "plmeta.h"
 #include "../plugins/gtkui/trkproperties_edit.h"
 
 static const char kShownDifferingValues[] = "[Multiple Values] a; b";
@@ -105,4 +110,95 @@ TEST(GtkTrackPropertiesEditTests, new_field_name_of_internal_field_refused) {
 TEST(GtkTrackPropertiesEditTests, new_field_name_which_tags_cannot_have_refused) {
     EXPECT_EQ (new_field_name ("A=B"), "(refused)");
     EXPECT_EQ (new_field_name ("a\tb"), "(refused)");
+}
+
+// The value to show and edit. An edit stores it again, so a value which all tracks have must be complete
+
+class GtkTrackPropertiesValueTests : public ::testing::Test {
+protected:
+    void SetUp () override {
+        ddb_logger_init ();
+        conf_init ();
+        conf_enable_saving (0);
+    }
+
+    void TearDown () override {
+        for (DB_playItem_t *it : _tracks) {
+            pl_item_unref ((playItem_t *)it);
+        }
+        conf_free ();
+        ddb_logger_free ();
+    }
+
+    void addTrack (const std::vector<std::string> &values) {
+        playItem_t *it = pl_item_alloc_init ("/music/a.mp3", "stdmpg");
+        for (const std::string &value : values) {
+            pl_append_meta (it, "comment", value.c_str ());
+        }
+        _tracks.push_back ((DB_playItem_t *)it);
+    }
+
+    std::string value (bool *isMult) {
+        int mult = -1;
+        char *text = trkproperties_field_value ("comment", _tracks.data (), (int)_tracks.size (), &mult);
+        std::string result = text;
+        free (text);
+        *isMult = mult != 0;
+        return result;
+    }
+
+    std::vector<DB_playItem_t *> _tracks;
+};
+
+TEST_F (GtkTrackPropertiesValueTests, long_value_is_complete) {
+    std::string text (20000, 'x');
+    addTrack ({ text });
+    bool isMult = true;
+    EXPECT_TRUE (value (&isMult) == text);
+    EXPECT_FALSE (isMult);
+}
+
+TEST_F (GtkTrackPropertiesValueTests, long_value_of_all_tracks_is_complete) {
+    std::string text = std::string (6000, 'x') + "\n" + std::string (6000, 'y');
+    addTrack ({ text });
+    addTrack ({ text });
+    bool isMult = true;
+    EXPECT_TRUE (value (&isMult) == text);
+    EXPECT_FALSE (isMult);
+}
+
+TEST_F (GtkTrackPropertiesValueTests, many_short_values_are_complete) {
+    std::vector<std::string> values;
+    std::string text;
+    for (int i = 0; i < 4000; i++) {
+        values.push_back (std::string (1, 'a' + i % 26) + std::to_string (i));
+        text += (i > 0 ? "; " : "") + values.back ();
+    }
+    addTrack (values);
+    bool isMult = true;
+    EXPECT_TRUE (value (&isMult) == text);
+    EXPECT_FALSE (isMult);
+}
+
+TEST_F (GtkTrackPropertiesValueTests, long_value_and_other_value_differ) {
+    addTrack ({ std::string (6000, 'x') });
+    addTrack ({ "short" });
+    bool isMult = false;
+    value (&isMult);
+    EXPECT_TRUE (isMult);
+}
+
+TEST_F (GtkTrackPropertiesValueTests, short_differing_values_are_listed) {
+    addTrack ({ "a", "b" });
+    addTrack ({ "c" });
+    bool isMult = false;
+    EXPECT_EQ (value (&isMult), "a; b; c");
+    EXPECT_TRUE (isMult);
+}
+
+TEST_F (GtkTrackPropertiesValueTests, missing_field_is_empty) {
+    addTrack ({});
+    bool isMult = true;
+    EXPECT_EQ (value (&isMult), "");
+    EXPECT_FALSE (isMult);
 }

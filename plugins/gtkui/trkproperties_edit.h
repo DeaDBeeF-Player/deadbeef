@@ -24,6 +24,8 @@
 #ifndef trkproperties_edit_h
 #define trkproperties_edit_h
 
+#include <deadbeef/deadbeef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -37,6 +39,11 @@ trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *
 // The name of a new field from what was typed: without the spaces around it, allocated. NULL if a field can't have it.
 char *
 trkproperties_new_field_name (const char *typed_name);
+
+// The value of a field as text to show and edit, allocated. A value which all tracks have is complete, so that an edit can
+// store it again; a list of differing values can be shortened. is_mult: gets whether the values of the tracks differ.
+char *
+trkproperties_field_value (const char *key, DB_playItem_t **tracks, int numtracks, int *is_mult);
 
 #ifdef __cplusplus
 }

@@ -320,32 +320,34 @@ _set_metadata_row(GtkListStore *store, GtkTreeIter *iter, const char *key, int i
     free (clipped_val);
 }
 
+static void
+_set_metadata_row_from_tracks (GtkListStore *store, GtkTreeIter *iter, const char *key, const char *title, DB_playItem_t **tracks, int numtracks) {
+    int n = 0;
+    char *val = trkproperties_field_value (key, tracks, numtracks, &n);
+    if (n) {
+        char *mult_val = g_strconcat (_("[Multiple Values] "), val, NULL);
+        _set_metadata_row (store, iter, key, n, title, mult_val);
+        g_free (mult_val);
+    }
+    else {
+        _set_metadata_row (store, iter, key, n, title, val);
+    }
+    free (val);
+}
+
 void
 add_field (GtkListStore *store, const char *key, const char *title, int is_prop, DB_playItem_t **tracks, int numtracks) {
-    size_t val_len = 5000;
-    char *val = malloc(val_len);
-
-    // get value to edit
-    const char *mult = is_prop ? "" : _("[Multiple Values] ");
-    size_t ml = strlen (mult);
-    memcpy (val, mult, ml+1);
-    int n = trkproperties_get_field_value (val + ml, (int)(val_len - ml), key, tracks, numtracks);
-
     GtkTreeIter iter;
     gtk_list_store_append (store, &iter);
     if (!is_prop) {
-        char *v = val;
-        if (!n) {
-            v += ml;
-        }
-
-        _set_metadata_row(store, &iter, key, n, title, v);
+        _set_metadata_row_from_tracks (store, &iter, key, title, tracks, numtracks);
     }
     else {
-        gtk_list_store_set (store, &iter, META_COL_TITLE, title, META_COL_DISPLAY_VAL, n ? val : val + ml, META_COL_PANGO_WEIGHT, PANGO_WEIGHT_NORMAL, -1);
+        int n = 0;
+        char *val = trkproperties_field_value (key, tracks, numtracks, &n);
+        gtk_list_store_set (store, &iter, META_COL_TITLE, title, META_COL_DISPLAY_VAL, val, META_COL_PANGO_WEIGHT, PANGO_WEIGHT_NORMAL, -1);
+        free (val);
     }
-
-    free (val);
 }
 
 void
@@ -842,15 +844,7 @@ static void _update_single_value(GtkTextBuffer *buffer, GtkTreeIter *iter, const
     }
     free (new_text);
 
-    size_t val_len = 5000;
-    char *val = malloc(val_len);
-
-    // get value to edit
-    trkproperties_get_field_value (val, (int)val_len, skey, tracks, numtracks);
-
-    _set_metadata_row(store, iter, skey, 0, stitle, val);
-
-    free (val);
+    _set_metadata_row_from_tracks (store, iter, skey, stitle, tracks, numtracks);
 
     trkproperties_modified = 1;
 }
@@ -1177,23 +1171,7 @@ _edit_field_multiple_tracks (void) {
             }
 
             // create new text from tracks
-            size_t val_len = 5000;
-            char *val = malloc(val_len);
-
-            // get value to edit
-            const char *mult = _("[Multiple Values] ");
-            size_t ml = strlen (mult);
-            memcpy (val, mult, ml+1);
-            int n = trkproperties_get_field_value (val + ml, (int)(val_len - ml), skey, tracks, numtracks);
-
-            char *display_val = val;
-            if (!n) {
-                display_val += ml;
-            }
-
-            _set_metadata_row(store, &iter, skey, n, stitle, display_val);
-
-            free (val);
+            _set_metadata_row_from_tracks (store, &iter, skey, stitle, tracks, numtracks);
 
             trkproperties_modified = 1;
         }
