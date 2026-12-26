@@ -22,6 +22,8 @@
 */
 
 #include <gtest/gtest.h>
+#include <stdlib.h>
+#include <string>
 #include "../plugins/gtkui/trkproperties_edit.h"
 
 static const char kShownDifferingValues[] = "[Multiple Values] a; b";
@@ -66,4 +68,41 @@ TEST(GtkTrackPropertiesEditTests, dialog_differing_values_typed_text_stores) {
 TEST(GtkTrackPropertiesEditTests, dialog_same_value_stores_any_text) {
     EXPECT_TRUE (trkproperties_is_edit_stored (0, NULL, "a"));
     EXPECT_TRUE (trkproperties_is_edit_stored (0, NULL, ""));
+}
+
+// The name of a new field
+
+static std::string
+new_field_name (const char *typed_name) {
+    char *name = trkproperties_new_field_name (typed_name);
+    std::string res = name ? name : "(refused)";
+    free (name);
+    return res;
+}
+
+TEST(GtkTrackPropertiesEditTests, new_field_ordinary_name_accepted) {
+    EXPECT_EQ (new_field_name ("Mood"), "Mood");
+    EXPECT_EQ (new_field_name ("MY FIELD (2)"), "MY FIELD (2)");
+    EXPECT_EQ (new_field_name ("настроение"), "настроение");
+}
+
+TEST(GtkTrackPropertiesEditTests, new_field_spaces_around_name_removed) {
+    EXPECT_EQ (new_field_name ("  My Mood \t"), "My Mood");
+}
+
+TEST(GtkTrackPropertiesEditTests, new_field_empty_name_refused) {
+    EXPECT_EQ (new_field_name (""), "(refused)");
+    EXPECT_EQ (new_field_name ("  "), "(refused)");
+}
+
+TEST(GtkTrackPropertiesEditTests, new_field_name_of_internal_field_refused) {
+    EXPECT_EQ (new_field_name (":URI"), "(refused)");
+    EXPECT_EQ (new_field_name (" :URI"), "(refused)");
+    EXPECT_EQ (new_field_name ("_x"), "(refused)");
+    EXPECT_EQ (new_field_name ("!x"), "(refused)");
+}
+
+TEST(GtkTrackPropertiesEditTests, new_field_name_which_tags_cannot_have_refused) {
+    EXPECT_EQ (new_field_name ("A=B"), "(refused)");
+    EXPECT_EQ (new_field_name ("a\tb"), "(refused)");
 }

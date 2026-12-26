@@ -21,7 +21,9 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
+#include <stdlib.h>
 #include <string.h>
+#include "../../shared/trkproperties_shared.h"
 #include "trkproperties_edit.h"
 
 int
@@ -31,4 +33,18 @@ trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *
         return 0;
     }
     return !shown_value || strcmp (shown_value, new_text) != 0;
+}
+
+char *
+trkproperties_new_field_name (const char *typed_name) {
+    typed_name += strspn (typed_name, " \t");
+    char *name = strdup (typed_name);
+    for (size_t len = strlen (name); len > 0 && strchr (" \t", name[len - 1]); len--) {
+        name[len - 1] = 0;
+    }
+    if (!trkproperties_field_name_allowed (name)) {
+        free (name);
+        return NULL;
+    }
+    return name;
 }

@@ -318,7 +318,7 @@ add_field_section(GtkListStore *store, const char *title, const char *value) {
 static char *
 _formatted_title_for_unknown_key(const char *key) {
     size_t l = strlen (key);
-    char *title = malloc(l*4);
+    char *title = malloc(l*4 + sizeof ("<>"));
     title[0] = '<';
     char *t = title + 1;
     const char *p = key;
@@ -1255,13 +1255,12 @@ on_trkproperties_add_new_field_activate
         if (res == GTK_RESPONSE_OK) {
             e = lookup_widget (dlg, "title");
 
-            const char *text = gtk_entry_get_text (GTK_ENTRY(e));
+            char *text = trkproperties_new_field_name (gtk_entry_get_text (GTK_ENTRY(e)));
 
             GtkTreeIter iter;
 
-            // check for _ and :
-            if (text[0] == '_' || text[0] == ':' || text[0] == '!') {
-                GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Field names must not start with : or _"));
+            if (!text) {
+                GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("This name is not allowed."));
                 gtk_window_set_title (GTK_WINDOW (d), _("Cannot Add Field"));
 
                 gtk_dialog_run (GTK_DIALOG (d));
@@ -1301,8 +1300,10 @@ on_trkproperties_add_new_field_activate
                 gtk_tree_view_set_cursor (treeview, path, NULL, TRUE); // set cursor onto new field
                 gtk_tree_path_free(path);
                 trkproperties_modified = 1;
+                free (text);
             }
             else {
+                free (text);
                 GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Field with such name already exists, please try different name."));
                 gtk_window_set_title (GTK_WINDOW (d), _("Cannot Add Field"));
 

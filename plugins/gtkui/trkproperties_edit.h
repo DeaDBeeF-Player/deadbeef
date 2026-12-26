@@ -34,6 +34,10 @@ extern "C" {
 int
 trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *new_text);
 
+// The name of a new field from what was typed: without the spaces around it, allocated. NULL if a field can't have it.
+char *
+trkproperties_new_field_name (const char *typed_name);
+
 #ifdef __cplusplus
 }
 #endif
