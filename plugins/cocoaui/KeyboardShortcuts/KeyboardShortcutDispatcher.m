@@ -134,7 +134,26 @@ _latin_key_of_event (NSEvent *event) {
     return NO;
 }
 
-- (nullable ddb_keyboard_shortcut_t *)actionForKey:(NSString *)typedKey modifierFlags:(NSEventModifierFlags)modifierFlags window:(nullable NSWindow *)window {
+/// Whether the control is operated with the keyboard while it has the focus: Space, Return or the arrow keys
++ (BOOL)isOperatedWithKeys:(nullable NSResponder *)responder {
+    return [responder isKindOfClass:NSButton.class] || [responder isKindOfClass:NSPopUpButton.class]
+           || [responder isKindOfClass:NSSegmentedControl.class] || [responder isKindOfClass:NSSlider.class]
+           || [responder isKindOfClass:NSColorWell.class];
+}
+
++ (BOOL)canEditSelectedRowOfTable:(NSTableView *)table {
+    NSInteger row = table.selectedRow;
+    for (NSInteger column = 0; row >= 0 && column < table.numberOfColumns; column++) {
+        NSView *view = [table viewAtColumn:column row:row makeIfNecessary:YES];
+        NSTextField *textField = [view isKindOfClass:NSTableCellView.class] ? ((NSTableCellView *)view).textField : (NSTextField *)view;
+        if ([textField isKindOfClass:NSTextField.class] && textField.editable && textField.enabled) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+- (nullable ddb_keyboard_shortcut_t *)actionForKey:(NSString *)typedKey modifierFlags:(NSEventModifierFlags)modifierFlags responder:(nullable NSResponder *)responder isInMainWindow:(BOOL)isInMainWindow {
     NSString *key = [KeyboardShortcutConverter.shared keyEquivalentFromTypedKey:typedKey modifierMask:&modifierFlags];
     NSEventModifierFlags macModifiers = DdbMacModifiersFromPhysicalModifiers (modifierFlags);
     ddb_keyboard_shortcut_t *shortcut = [self.manager addedActionForKeyEquivalent:key modifierMask:macModifiers];
@@ -142,16 +161,24 @@ _latin_key_of_event (NSEvent *event) {
         return NULL;
     }
 
-    if ([KeyboardShortcutDispatcher key:key modifierFlags:modifierFlags editsTextOfResponder:window.firstResponder]) {
+    if ([KeyboardShortcutDispatcher key:key modifierFlags:modifierFlags editsTextOfResponder:responder]) {
         return NULL;
     }
 
     unichar uc = [key characterAtIndex:0];
     BOOL hasModifier = (modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption)) != 0;
-    if (!hasModifier && (uc == ' ' || _is_control_key (uc)) && window != self.mainWindow) {
+    if (!hasModifier && (uc == ' ' || _is_control_key (uc)) && (!isInMainWindow || [KeyboardShortcutDispatcher isOperatedWithKeys:responder])) {
+        return NULL;
+    }
+    if (!hasModifier && !(modifierFlags & NSEventModifierFlagShift) && uc == DdbTableEditKey && [responder isKindOfClass:NSTableView.class]
+        && [KeyboardShortcutDispatcher canEditSelectedRowOfTable:(NSTableView *)responder]) {
         return NULL;
     }
     return shortcut;
+}
+
+- (nullable ddb_keyboard_shortcut_t *)actionForKey:(NSString *)typedKey modifierFlags:(NSEventModifierFlags)modifierFlags window:(nullable NSWindow *)window {
+    return [self actionForKey:typedKey modifierFlags:modifierFlags responder:window.firstResponder isInMainWindow:window == self.mainWindow];
 }
 
 - (NSEvent *)handleKeyDownEvent:(NSEvent *)event window:(NSWindow *)window {
