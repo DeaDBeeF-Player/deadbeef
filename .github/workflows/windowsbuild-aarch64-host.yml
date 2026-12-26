@@ -3,7 +3,7 @@ name: Windows Release Build (aarch64 host)
 # but running on an aarch64 Linux host. ci_scripts/build.sh picks the aarch64 llvm-mingw toolchain from `uname -m`.
 # Only the zip packages are built: Inno Setup and the exe smoke test need x86 Windows binaries to run,
 # which wine on an aarch64 host cannot do without an x86 emulation layer.
-on: [ workflow_dispatch, push ]
+on: [ workflow_dispatch ]
 jobs:
   build_windows_aarch64_host:
     name: Windows Release Build (aarch64 host)
