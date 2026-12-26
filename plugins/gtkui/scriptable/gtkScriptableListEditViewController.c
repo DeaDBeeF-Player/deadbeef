@@ -768,7 +768,7 @@ _did_edit_name (GtkCellRendererText *renderer, gchar *path, gchar *new_text, gpo
     // and don't attempt to re-enter edit mode.
 
     if (!(scriptableItemFlags (scriptableItemParent (item)) & SCRIPTABLE_FLAG_ALLOW_NON_UNIQUE_KEYS) &&
-        scriptableItemContainsSubItemWithName (scriptableItemParent (item), new_text)) {
+        scriptableItemHasSiblingWithName (item, new_text)) {
         _display_alert (
             _ ("Can't Do That"),
             _ ("Preset with this name already exists."),

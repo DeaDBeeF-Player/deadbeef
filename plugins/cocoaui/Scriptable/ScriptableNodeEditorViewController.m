@@ -612,6 +612,14 @@
 
 #pragma mark Save edited text
 
+/// The list must not show a name which isn't saved. The name is put back before the alert: the alert takes the focus from
+/// the field, which can end the editing once more, and then nothing is changed any more.
+- (void)restoreNameOfItem:(scriptableItem_t *)item inTextField:(NSTextField *)textField {
+    char *name = scriptableItemLocalizedFormattedName (item);
+    textField.stringValue = @(name);
+    free (name);
+}
+
 - (IBAction)textEdited:(NSTextField *)textField {
     NSInteger row = [self.nodeList rowForView:textField];
     if (row != -1) {
@@ -623,11 +631,13 @@
         }
 
         if (!(scriptableItemFlags(scriptableItemParent(item)) & SCRIPTABLE_FLAG_ALLOW_NON_UNIQUE_KEYS)
-            && scriptableItemContainsSubItemWithName (scriptableItemParent(item), value)) {
+            && scriptableItemHasSiblingWithName (item, value)) {
+            [self restoreNameOfItem:item inTextField:textField];
             [self.errorViewer scriptableErrorViewer:self duplicateNameErrorForItem:item];
             [textField becomeFirstResponder];
         }
         else if (!scriptableItemIsSubItemNameAllowed (scriptableItemParent(item), value)) {
+            [self restoreNameOfItem:item inTextField:textField];
             [self.errorViewer scriptableErrorViewer:self invalidNameErrorForItem:item];
             [textField becomeFirstResponder];
         }

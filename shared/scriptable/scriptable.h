@@ -219,6 +219,11 @@ scriptableItemSetUniqueNameUsingPrefixAndRoot (scriptableItem_t *item, const cha
 int
 scriptableItemContainsSubItemWithName (scriptableItem_t *item, const char *name);
 
+/// Whether another item of the same list has the name, for renaming @c item. Upper and lower case count as the same,
+/// but the item itself doesn't count, so its name can be changed from "name" to "Name".
+int
+scriptableItemHasSiblingWithName (scriptableItem_t *item, const char *name);
+
 int
 scriptableItemIsSubItemNameAllowed (scriptableItem_t *item, const char *name);
 

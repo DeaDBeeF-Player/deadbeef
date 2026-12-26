@@ -745,6 +745,9 @@
 		2D11E8B21AA0E3DD00A67A20 /* MainWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D11E8AF1AA0E3DD00A67A20 /* MainWindowController.h */; };
 		2D11E8B31AA0E3DD00A67A20 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D11E8B01AA0E3DD00A67A20 /* MainWindowController.m */; };
 		2D135EF0226E47AA00BAAE84 /* scriptable.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EE8226E38AF00BAAE84 /* scriptable.c */; };
+		2D5C7B103100000300A0B0C2 /* ScriptableNodeEditorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */; };
+		2D5C7B103100000300A0B0C1 /* ScriptableNodeEditorViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C3E2270FCB9002C44DC /* ScriptableNodeEditorViewController.m */; };
+		2D5C7B103100000300A0B0C4 /* ScriptablePropertySheetDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C422270FF7E002C44DC /* ScriptablePropertySheetDataSource.m */; };
 		2D5C7B103100000200A0B0C1 /* ScriptableSelectViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C282270F415002C44DC /* ScriptableSelectViewController.m */; };
 		2D5C7B103100000200A0B0C2 /* ScriptableSelectViewControllerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */; };
 		2D5C7B103100000100A0B0C1 /* ScriptableTableDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D71C2691DC88E5C00247CEF /* ScriptableTableDataSource.m */; };
@@ -5634,6 +5637,7 @@
 		2D77A1C32F0B4E1000C5D901 /* scriptable_localized.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_localized.h; sourceTree = "<group>"; };
 		2D135EE7226E38AF00BAAE84 /* scriptable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable.h; sourceTree = "<group>"; };
 		2D135EE8226E38AF00BAAE84 /* scriptable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable.c; sourceTree = "<group>"; };
+		2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableNodeEditorTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableSelectViewControllerTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableTableDataSourceTests.m; sourceTree = "<group>"; };
 		2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ScriptableTests.cpp; sourceTree = "<group>"; };
@@ -12047,6 +12051,7 @@
 				4D31BECD1E9FB194001D1B89 /* ResamplerTests.cpp */,
 				2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */,
 				2DA21F4C298680990077BD4C /* RingBufTests.cpp */,
+				2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */,
 				2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */,
 				2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */,
 				2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */,
@@ -18797,6 +18802,9 @@
 				2DA66EC81EDF4EF800E20989 /* StreamerTests.cpp in Sources */,
 				2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */,
 				2D0214082DA12CA900BAEA12 /* MetacacheTests.cpp in Sources */,
+				2D5C7B103100000300A0B0C2 /* ScriptableNodeEditorTests.m in Sources */,
+				2D5C7B103100000300A0B0C1 /* ScriptableNodeEditorViewController.m in Sources */,
+				2D5C7B103100000300A0B0C4 /* ScriptablePropertySheetDataSource.m in Sources */,
 				2D5C7B103100000200A0B0C1 /* ScriptableSelectViewController.m in Sources */,
 				2D5C7B103100000200A0B0C2 /* ScriptableSelectViewControllerTests.m in Sources */,
 				2D5C7B103100000100A0B0C1 /* ScriptableTableDataSource.m in Sources */,
