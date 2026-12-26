@@ -35,7 +35,6 @@
 
 static wchar_t *default_working_dir = NULL;
 static wchar_t *deadbeef_working_dir = NULL;
-static unsigned char path_long_last_path_exists;
 static unsigned char first_call = 1;
 
 #ifdef WIN_CHARSET_CONV_WIN
@@ -119,45 +118,6 @@ int path_short(const char * path_in, char * path_out, int len) {
     return iconv2_ret;
 }
 
-// path_long expands given path
-int path_long(const char * path_in, char * path_out, int len) {
-    // ensure correct slashes
-    char in_c[strlen(path_in)+1];
-    strcpy (in_c, path_in);
-    {
-        char * slash = in_c;
-        while ((slash = strchr(slash, '/')))
-            *slash = '\\';
-    }
-    // convert to wchar_t
-    wchar_t in_w[strlen(in_c) * 2 + 1];
-    int iconv_ret = win_charset_conv (in_c, strlen(in_c) + 1, (char *) in_w, strlen(in_c) * 2 + 1, "UTF-8", "WCHAR_T");
-    // convert path to longpath
-    wchar_t out_w[PATH_MAX/*strlen(in_c)*/];
-    int win_ret = GetLongPathNameW (in_w, out_w, 256);
-
-    // GetLongPathNameW can fail if path is like "/c/dir/..."" (msys2 style)
-    // this is not checked and will later resolve to deadbeef.exe location
-
-
-    // convert to absolute path
-    wchar_t abs_path_w[PATH_MAX*2];
-    _wfullpath(abs_path_w, out_w, PATH_MAX*2);
-
-
-    // convert to UTF-8 :D
-    int iconv2_ret = win_charset_conv ((char *) abs_path_w, wcslen(abs_path_w)*2 + 2, (char *) path_out, len, "WCHAR_T", "UTF-8");
-
-    // check if file exists in reality
-    if (!PathFileExistsW(abs_path_w)) {
-        path_long_last_path_exists = 0;
-    }
-    else {
-        path_long_last_path_exists = 1;
-    }
-    return iconv2_ret;
-}
-
 static void set_deadbeef_working_dir() {
     wchar_t deadbeef_filepath[PATH_MAX];
     GetModuleFileNameW(NULL, deadbeef_filepath, PATH_MAX);
@@ -208,17 +168,26 @@ void windows_set_per_monitor_dpi_awareness (void) {
 }
 
 void windows_arg_fix(int *argc, char **argv) {
+    int count = 0;
     wchar_t *wcmd = GetCommandLineW();
-    wchar_t **wargv = CommandLineToArgvW(wcmd, argc);
+    wchar_t **wargv = CommandLineToArgvW(wcmd, &count);
+    if (!wargv) {
+        return;
+    }
+    // argv has the size which the C runtime counted: it can divide the command line in another way
+    if (count < *argc) {
+        *argc = count;
+    }
     for(int i = 0; i < *argc; i++) {
-        size_t warg_byte_len = wcslen(wargv[i])*2+2;
-        size_t arg_byte_len = wcslen(wargv[i])*4+1;
+        size_t warg_len = wcslen(wargv[i])+1;
+        size_t arg_byte_len = warg_len*3;
         char *arg_str = malloc(arg_byte_len);
         if (arg_str) {
-            win_charset_conv(wargv[i], warg_byte_len, arg_str, arg_byte_len, "WCHAR_T", "UTF-8");
+            win_charset_conv(wargv[i], warg_len, arg_str, arg_byte_len, "WCHAR_T", "UTF-8");
             argv[i] = arg_str;
         }
     }
+    LocalFree (wargv);
 }
 
 // realpath windows implementation
@@ -261,17 +230,19 @@ char *realpath (const char *path, char *resolved_path) {
 
     // convert path to WCHAR_T
     wchar_t wpath[strlen(path)+1];
-    win_charset_conv(path, strlen(path)+1, wpath, strlen(path)*2+2, "UTF-8", "WCHAR_T");
+    win_charset_conv(path, strlen(path)+1, wpath, strlen(path)+1, "UTF-8", "WCHAR_T");
     // find resolved path
     wchar_t wresolved_path[PATH_MAX];
-    GetFullPathNameW(wpath, PATH_MAX, wresolved_path, NULL);
-    // convert resolved path to UTF-8
-    ret = win_charset_conv(wresolved_path, wcslen(wresolved_path)*2+2, out_p, PATH_MAX, "WCHAR_T", "UTF-8");
+    DWORD wlen = GetFullPathNameW(wpath, PATH_MAX, wresolved_path, NULL);
+    // convert resolved path to UTF-8, with the final 0; a path which is too long doesn't exist for us
+    ret = wlen > 0 && wlen < PATH_MAX ? win_charset_conv(wresolved_path, wlen+1, out_p, PATH_MAX, "WCHAR_T", "UTF-8") : 0;
 
     if (first_call) {
         first_call = 0;
         // HACK for deadbeef.exe realpath: use short path for dlopen compatibility
-        path_short(out_p, out_p, PATH_MAX);
+        if (ret > 0) {
+            path_short(out_p, out_p, PATH_MAX);
+        }
     }
 
     // Always keep deadbeef path as working dir to allow lib*.dll files to be found
