@@ -1314,6 +1314,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
         }
         BOOL isSamePlaylist = plt == self.shownPlaylist;
         self.shownPlaylist = plt;
+        listview.contentView.playlistIdentity = (uintptr_t)plt;
         deadbeef->plt_unref (plt);
 
         if ([self playlistIter] != PL_MAIN) {

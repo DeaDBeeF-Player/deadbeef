@@ -345,4 +345,78 @@ _lock (void) {
     ASSERT_SELECTED (8, 9, 9);
 }
 
+// The menu takes the release of the right button, so the view only gets the press
+- (void)rightClick:(int)row {
+    NSEvent *event = [self mouseEvent:NSEventTypeRightMouseDown row:row modifiers:0];
+    [self.view mouseDown:event];
+}
+
+- (void)test_shiftClick_afterRightClickOnSelectedRow_selectsTheRange {
+    [self click:3];
+    [self rightClick:3];
+    [self shiftClick:6];
+    ASSERT_SELECTED (3, 6, 6);
+}
+
+- (void)test_shiftClick_inAnotherPlaylistAfterRightClick_selectsTheRange {
+    [self click:3];
+    [self rightClick:3];
+    [self showPlaylistWithRowCount:12 cursor:8];
+    [self shiftClick:10];
+    ASSERT_SELECTED (8, 10, 10);
+}
+
+- (void)showPlaylist:(PlaylistSelectionTestModel *)playlist {
+    self.model = playlist;
+    self.view.dataModel = playlist;
+    self.view.playlistIdentity = (uintptr_t)playlist;
+    [self.view reloadData];
+}
+
+- (void)test_shiftClick_backInThePlaylist_selectsFromTheClickMadeThere {
+    PlaylistSelectionTestModel *first = [[PlaylistSelectionTestModel alloc] initWithRowCount:12 cursor:-1];
+    PlaylistSelectionTestModel *second = [[PlaylistSelectionTestModel alloc] initWithRowCount:12 cursor:8];
+    [self showPlaylist:first];
+    [self click:3];
+    [self shiftClick:7];
+    [self showPlaylist:second];
+    [self shiftClick:10];
+    ASSERT_SELECTED (8, 10, 10);
+
+    [self showPlaylist:first];
+    [self shiftClick:7];
+    ASSERT_SELECTED (3, 7, 7);
+    [self shiftClick:5];
+    ASSERT_SELECTED (3, 5, 5);
+
+    [self showPlaylist:second];
+    [self shiftClick:9];
+    ASSERT_SELECTED (8, 9, 9);
+}
+
+- (void)test_shiftClick_afterReloadOfTheSamePlaylist_selectsFromTheClick {
+    [self click:3];
+    [self shiftClick:7];
+    [self.view reloadData];
+    [self shiftClick:5];
+    ASSERT_SELECTED (3, 5, 5);
+}
+
+- (void)test_shiftClick_backInThePlaylistWithAnotherSelection_selectsFromTheCursor {
+    PlaylistSelectionTestModel *first = [[PlaylistSelectionTestModel alloc] initWithRowCount:12 cursor:-1];
+    PlaylistSelectionTestModel *second = [[PlaylistSelectionTestModel alloc] initWithRowCount:12 cursor:8];
+    [self showPlaylist:first];
+    [self click:3];
+    [self shiftClick:7];
+    [self showPlaylist:second];
+    // the cursor followed the playback
+    [first deselectAll];
+    first.cursor = 9;
+    [first.selection addIndex:9];
+
+    [self showPlaylist:first];
+    [self shiftClick:10];
+    ASSERT_SELECTED (9, 10, 10);
+}
+
 @end

@@ -34,6 +34,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)reloadData;
 
+/// Tells the playlists apart, so that a playlist which is shown again still knows where its selected range started.
+/// Set it before the reload when another playlist is shown. It is only compared.
+@property (nonatomic) uintptr_t playlistIdentity;
+
 /// Reload, and scroll to the position as soon as the layout has given the view the height of its new content.
 /// Until then no scroll position is reported to the delegate, and scrollToRowWithIndex: waits.
 - (void)reloadDataWithVerticalPosition:(CGFloat)verticalPosition;

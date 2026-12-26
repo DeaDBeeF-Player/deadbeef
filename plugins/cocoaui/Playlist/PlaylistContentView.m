@@ -44,6 +44,8 @@ static int grouptitleheight = 22;
 // The row from which Shift selects a range, with the mouse and with the arrow keys: the row of the last click (or arrow
 // key) without Shift. -1: the row which has the cursor when Shift is used.
 @property (nonatomic) int shift_sel_anchor;
+// The same for the playlists which were shown before, by their identity
+@property (nonatomic) NSMutableDictionary<NSNumber *, NSNumber *> *anchorsOfOtherPlaylists;
 
 @property (nonatomic) NSMutableArray<PlaylistGroup *> *groups;
 @property (nonatomic,readwrite) int grouptitle_height;
@@ -79,6 +81,7 @@ static int grouptitleheight = 22;
 
     self.groups_build_idx = -1;
     self.shift_sel_anchor = -1;
+    self.anchorsOfOtherPlaylists = [NSMutableDictionary new];
 
     [self registerForDraggedTypes:@[ddbPlaylistItemsUTIType, ddbPlaylistDataUTIType, NSFilenamesPboardType]];
 
@@ -716,6 +719,11 @@ static int grouptitleheight = 22;
 - (void)mouseDown:(NSEvent *)event {
     [self.window makeFirstResponder:self];
 
+    // The press before may have had no release here: the context menu takes it. What it left would turn this click into
+    // one without Shift when the button is released.
+    _dragwait = NO;
+    _areaselect = NO;
+
     [self groupCheck];
 
     if (!(self.dataModel).rowCount) {
@@ -828,6 +836,46 @@ static int grouptitleheight = 22;
         _shift_sel_anchor = MAX (cursor, 0);
     }
     return _shift_sel_anchor;
+}
+
+- (void)setPlaylistIdentity:(uintptr_t)playlistIdentity {
+    if (_playlistIdentity == playlistIdentity) {
+        return;
+    }
+    self.anchorsOfOtherPlaylists[@(_playlistIdentity)] = @(self.shift_sel_anchor);
+    _playlistIdentity = playlistIdentity;
+    NSNumber *anchor = self.anchorsOfOtherPlaylists[@(playlistIdentity)];
+    self.shift_sel_anchor = anchor != nil ? anchor.intValue : -1;
+}
+
+/// The rows may be others after a reload, or the program selected something else meanwhile. The range still starts at the
+/// same row if everything from there to the cursor is selected, otherwise the next one starts at the cursor.
+- (void)validateRangeAnchor {
+    if (_shift_sel_anchor == -1) {
+        return;
+    }
+    int cursor = (self.dataModel).cursor;
+    int start = MIN (_shift_sel_anchor, cursor);
+    int end = MAX (_shift_sel_anchor, cursor);
+    BOOL isSelected = start >= 0 && end < (self.dataModel).rowCount;
+    if (isSelected) {
+        DdbListviewRow_t it = [self.dataModel rowForIndex:start];
+        for (int idx = start; idx <= end; idx++) {
+            if (it == (self.dataModel).invalidRow || ![self.dataModel rowSelected:it]) {
+                isSelected = NO;
+                break;
+            }
+            DdbListviewRow_t next = [self.dataModel nextRow:it];
+            [self.dataModel unrefRow:it];
+            it = next;
+        }
+        if (it != (self.dataModel).invalidRow) {
+            [self.dataModel unrefRow:it];
+        }
+    }
+    if (!isSelected) {
+        _shift_sel_anchor = -1;
+    }
 }
 
 - (void)mouseUp:(NSEvent *)event
@@ -1570,8 +1618,9 @@ static int grouptitleheight = 22;
 }
 
 - (void)reloadData {
-    // the rows are others now: another playlist, or sorted, added and removed tracks
-    self.shift_sel_anchor = -1;
+    deadbeef->pl_lock ();
+    [self validateRangeAnchor];
+    deadbeef->pl_unlock ();
     [self initGroups];
     self.needsDisplay = YES;
 }
