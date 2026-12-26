@@ -7,6 +7,7 @@ i18n_sources = files('../scripts/i18n_sources.py')
 run_target('deadbeef-sources', command: [python3, i18n_sources, 'update'])
 
 test('potfiles', python3, args: [i18n_sources, 'check'])
+test('i18n-sources', python3, args: files('../scripts/i18n_sources_test.py'))
 
 # The .mo files, and the deadbeef-pot and deadbeef-update-po targets (which write into the source folder)
 if nls

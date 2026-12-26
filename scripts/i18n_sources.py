@@ -55,10 +55,29 @@ def listed():
         return [line.strip() for line in f if line.strip() and not line.startswith('#')]
 
 
+def missing_submodules(root):
+    """The submodules which have texts in translation/plugins.c, but aren't checked out: an update would drop the texts."""
+    with open(os.path.join(root, '.gitmodules'), encoding='utf-8') as f:
+        submodules = re.findall(r'^\s*path\s*=\s*(.+?)\s*$', f.read(), re.MULTILINE)
+    with open(os.path.join(root, 'translation', 'plugins.c'), encoding='utf-8') as f:
+        sources = re.findall(r'^// (.+\.c)$', f.read(), re.MULTILINE)
+    result = []
+    for path in submodules:
+        folder = os.path.join(root, path)
+        if any(source.startswith(path + '/') for source in sources) \
+                and not (os.path.isdir(folder) and os.listdir(folder)):
+            result.append(path)
+    return result
+
+
 def update():
     perl = shutil.which('perl')
     if perl is None:
         sys.exit('i18n_sources.py: "perl" not found')
+    missing = missing_submodules(ROOT)
+    if missing:
+        sys.exit('i18n_sources.py: nothing is updated, because the texts of these submodules would be lost: '
+                 + ', '.join(missing) + '\nCheck them out first: git submodule update --init ' + ' '.join(missing))
     subprocess.run([perl, 'tools/localize/localize.pl', '--c-source', '--output', 'translation/plugins.c'],
                    cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
     with open(POTFILES, 'w', encoding='utf-8', newline='\n') as f:
