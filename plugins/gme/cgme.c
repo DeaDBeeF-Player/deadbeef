@@ -40,6 +40,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "gmewrap.h"
+#include "../../shared/platformfile.h"
+#include "../../shared/platformprocess.h"
 
 #define trace(...) { deadbeef->log_detailed (&plugin.plugin, 0, __VA_ARGS__); }
 
@@ -110,9 +112,12 @@ read_gzfile (const char *fname, char **buffer, int *size) {
             snprintf (tmpnm, sizeof (tmpnm), "%s/ddbgme%03d.vgz", tmp, idx);
             fd = open (tmpnm, O_RDWR|O_CREAT|O_TRUNC);
 #elif defined(__MINGW32__)
-            // no mkstemps; O_BINARY, or the data would be written as text
-            snprintf (tmpnm, sizeof (tmpnm), "%s/ddbgme%03d.vgz", tmp, idx);
-            fd = open (tmpnm, O_RDWR|O_CREAT|O_TRUNC|O_BINARY, 0600);
+            // it's opened only for writing, so it's opened again for reading
+            fd = platform_open_temp ("ddbgme", ".vgz", tmpnm, sizeof (tmpnm));
+            if (fd != -1) {
+                close (fd);
+                fd = platform_open (tmpnm, O_RDWR, 0);
+            }
 #else
             snprintf (tmpnm, sizeof (tmpnm), "%s/ddbgmeXXXXXX.vgz", tmp);
             fd = mkstemps (tmpnm, 4);
@@ -142,6 +147,12 @@ read_gzfile (const char *fname, char **buffer, int *size) {
         goto error;
     }
 
+#ifdef __MINGW32__
+    // gzopen doesn't take UTF-8 paths
+    if (fd == -1) {
+        fd = platform_open (fname, O_RDONLY, 0);
+    }
+#endif
     gzFile gz = fd == -1 ? gzopen (fname, "rb") : gzdopen (fd, "r");
     if (!gz) {
         trace ("failed to gzopen %s\n", fname);

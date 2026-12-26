@@ -27,5 +27,5 @@ shared_library('gme',
     c_args: gme_args,
     cpp_args: gme_args + ['-I' + meson.current_source_dir() / gme_path / 'gme',
         '-fno-exceptions', '-fno-rtti', '-fno-unwind-tables'],
-    dependencies: [plugin_export['gme'], plugin_cpp_dep, deps['zlib'], deps['m']],
+    dependencies: [plugin_export['gme'], plugin_cpp_dep, shared_dep, deps['zlib'], deps['m']],
     override_options: ['c_std=c99'])
