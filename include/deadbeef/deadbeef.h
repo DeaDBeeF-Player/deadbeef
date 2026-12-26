@@ -1858,6 +1858,15 @@ typedef struct {
     /// Returns index of new playlist.
     int (*plt_add2) (int before, const char *title);
 #endif
+
+#if (DDB_API_LEVEL >= 21)
+    /// Find out which ReplayGain values a track has.
+    /// The result doesn't depend on the player configuration, unlike has_album_gain and has_track_gain
+    /// after replaygain_init_settings: these tell which gains the playback would use.
+    /// @return a bit for each value: 1<<DDB_REPLAYGAIN_ALBUMGAIN, 1<<DDB_REPLAYGAIN_TRACKGAIN, and so on;
+    /// 0 if the track has none.
+    uint32_t (*pl_get_item_replaygain_flags) (ddb_playItem_t *it);
+#endif
 } DB_functions_t;
 
 // NOTE: an item placement must be selected like this

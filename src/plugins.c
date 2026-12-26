@@ -375,6 +375,7 @@ static DB_functions_t deadbeef_api = {
     .pl_items_copy_junk = (void (*)(DB_playItem_t *from, DB_playItem_t *first, DB_playItem_t *last))pl_items_copy_junk,
     .pl_set_item_replaygain = (void (*)(DB_playItem_t *it, int idx, float value))pl_set_item_replaygain,
     .pl_get_item_replaygain = (float (*)(DB_playItem_t *it, int idx))pl_get_item_replaygain,
+    .pl_get_item_replaygain_flags = (uint32_t (*)(ddb_playItem_t *it))pl_get_item_replaygain_flags,
     .plt_get_totaltime = (float (*) (ddb_playlist_t *plt))plt_get_totaltime,
     .plt_get_item_for_idx = (DB_playItem_t * (*) (ddb_playlist_t *playlist, int idx, int iter))plt_get_item_for_idx,
     .pl_get_totaltime = pl_get_totaltime,

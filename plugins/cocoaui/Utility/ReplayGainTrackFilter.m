@@ -25,19 +25,17 @@
 
 extern DB_functions_t *deadbeef;
 
-static BOOL
-_passes_filter (ddb_playItem_t *track, DdbReplayGainTrackFilter filter) {
-    ddb_replaygain_settings_t s = {0,};
-    s._size = sizeof (ddb_replaygain_settings_t);
-    deadbeef->replaygain_init_settings (&s, track);
+BOOL
+DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilter filter, ddb_playItem_t *track) {
+    const uint32_t flags = deadbeef->pl_get_item_replaygain_flags (track);
 
     switch (filter) {
     case DdbReplayGainTrackFilterAll:
         return YES;
     case DdbReplayGainTrackFilterWithGain:
-        return s.has_album_gain || s.has_track_gain;
+        return (flags & ((1 << DDB_REPLAYGAIN_ALBUMGAIN) | (1 << DDB_REPLAYGAIN_TRACKGAIN))) != 0;
     case DdbReplayGainTrackFilterWithoutTrackGain:
-        return !s.has_track_gain;
+        return (flags & (1 << DDB_REPLAYGAIN_TRACKGAIN)) == 0;
     }
     return NO;
 }
@@ -52,7 +50,7 @@ DdbCopyTracksForReplayGain (ddb_playItem_t **tracks, int count, DdbReplayGainTra
     ddb_playItem_t **result = calloc (count, sizeof (ddb_playItem_t *));
     int n = 0;
     for (int i = 0; i < count; i++) {
-        if (!_passes_filter (tracks[i], filter)) {
+        if (!DdbReplayGainFilterPassesTrack (filter, tracks[i])) {
             continue;
         }
         deadbeef->pl_item_ref (tracks[i]);

@@ -71,6 +71,15 @@ replaygain_set_current (ddb_replaygain_settings_t *settings) {
     memcpy (&current_settings, settings, sizeof (ddb_replaygain_settings_t));
 }
 
+// Returns idx if the track has this value, otherwise other_idx, or -1 if it has neither.
+static int
+_value_or_other (uint32_t flags, int idx, int other_idx) {
+    if (flags & (1 << idx)) {
+        return idx;
+    }
+    return (flags & (1 << other_idx)) ? other_idx : -1;
+}
+
 void
 replaygain_init_settings (ddb_replaygain_settings_t *settings, playItem_t *it) {
     memset (((char *)settings) + sizeof (settings->_size), 0, settings->_size - sizeof (settings->_size));
@@ -88,44 +97,31 @@ replaygain_init_settings (ddb_replaygain_settings_t *settings, playItem_t *it) {
     }
 
     pl_lock ();
-    const char *albumgain = pl_find_meta (it, ":REPLAYGAIN_ALBUMGAIN");
-    const char *trackgain = pl_find_meta (it, ":REPLAYGAIN_TRACKGAIN");
-    const char *albumpeak = pl_find_meta (it, ":REPLAYGAIN_ALBUMPEAK");
-    const char *trackpeak = pl_find_meta (it, ":REPLAYGAIN_TRACKPEAK");
+    const uint32_t flags = pl_get_item_replaygain_flags (it);
 
     if (settings->processing_flags & DDB_RG_PROCESSING_GAIN) {
-        if (albumgain) {
-            settings->albumgain = db_to_amp((float)atof (albumgain));
-            settings->has_album_gain = 1;
-        }
-        else if (trackgain) {
-            settings->albumgain = db_to_amp((float)atof (trackgain));
+        const int album = _value_or_other (flags, DDB_REPLAYGAIN_ALBUMGAIN, DDB_REPLAYGAIN_TRACKGAIN);
+        if (album != -1) {
+            settings->albumgain = db_to_amp (pl_get_item_replaygain (it, album));
             settings->has_album_gain = 1;
         }
 
-        if (trackgain) {
-            settings->trackgain = db_to_amp((float)atof (trackgain));
-            settings->has_track_gain = 1;
-        }
-        else if (albumgain) {
-            settings->trackgain = db_to_amp((float)atof (albumgain));
+        const int track = _value_or_other (flags, DDB_REPLAYGAIN_TRACKGAIN, DDB_REPLAYGAIN_ALBUMGAIN);
+        if (track != -1) {
+            settings->trackgain = db_to_amp (pl_get_item_replaygain (it, track));
             settings->has_track_gain = 1;
         }
     }
 
     if (settings->processing_flags & DDB_RG_PROCESSING_PREVENT_CLIPPING) {
-        if (albumpeak) {
-            settings->albumpeak = (float)atof (albumpeak);
-        }
-        else if (trackpeak) {
-            settings->albumpeak = (float)atof (trackpeak);
+        const int album = _value_or_other (flags, DDB_REPLAYGAIN_ALBUMPEAK, DDB_REPLAYGAIN_TRACKPEAK);
+        if (album != -1) {
+            settings->albumpeak = pl_get_item_replaygain (it, album);
         }
 
-        if (trackpeak) {
-            settings->trackpeak = (float)atof (trackpeak);
-        }
-        else if (albumpeak) {
-            settings->trackpeak = (float)atof (albumpeak);
+        const int track = _value_or_other (flags, DDB_REPLAYGAIN_TRACKPEAK, DDB_REPLAYGAIN_ALBUMPEAK);
+        if (track != -1) {
+            settings->trackpeak = pl_get_item_replaygain (it, track);
         }
     }
 

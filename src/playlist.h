@@ -345,6 +345,10 @@ pl_set_item_replaygain (playItem_t *it, int idx, float value);
 float
 pl_get_item_replaygain (playItem_t *it, int idx);
 
+// Which values the track has: 1<<DDB_REPLAYGAIN_ALBUMGAIN etc.
+uint32_t
+pl_get_item_replaygain_flags (playItem_t *it);
+
 uint32_t
 pl_get_item_flags (playItem_t *it);
 
