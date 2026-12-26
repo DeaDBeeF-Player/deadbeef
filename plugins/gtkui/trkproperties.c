@@ -67,6 +67,7 @@ static int progress_aborted;
 static int last_ctx;
 static ddb_playlist_t *last_plt;
 static trkproperties_delegate_t *_delegate;
+static int _busy; // See _run_dialog
 
 
 // Max length of a string displayed in the TableView
@@ -109,19 +110,56 @@ clip_multiline_value (const char *v) {
     return clipped_val;
 }
 
+int trkproperties_block_keyhandler = 0;
+
+// The focus stays in the table when the window is closed with its close button, or gets other tracks, so a value can still
+// be edited then. Ends the edit: the typed text is stored, or dropped if cancel is set.
+static void
+_end_table_edit (int cancel) {
+    if (!trackproperties) {
+        return;
+    }
+    GtkWidget *editor = gtk_window_get_focus (GTK_WINDOW (trackproperties));
+    if (!editor || !DDB_IS_CELL_EDITABLE_TEXT_VIEW (editor)) {
+        return;
+    }
+    g_object_ref (editor);
+    if (cancel) {
+        g_object_set (editor, "editing-canceled", TRUE, NULL);
+    }
+    gtk_cell_editable_editing_done (GTK_CELL_EDITABLE (editor));
+    gtk_cell_editable_remove_widget (GTK_CELL_EDITABLE (editor));
+    g_object_unref (editor);
+    trkproperties_block_keyhandler = 0;
+}
+
+// The window can't be closed or get other tracks while one of its dialogs is open: the dialog uses the table and the tracks
+static int
+_run_dialog (GtkWidget *dlg) {
+    _busy++;
+    int response = gtk_dialog_run (GTK_DIALOG (dlg));
+    _busy--;
+    return response;
+}
 
 gboolean
 on_trackproperties_delete_event        (GtkWidget       *widget,
                                         GdkEvent        *event,
                                         gpointer         user_data)
 {
+    if (_busy) {
+        return TRUE;
+    }
+
+    _end_table_edit (0);
+
     if (trkproperties_modified) {
         GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (trackproperties), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("You've modified data for this track."));
         gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (trackproperties));
         gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("Really close the window?"));
         gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
 
-        int response = gtk_dialog_run (GTK_DIALOG (dlg));
+        int response = _run_dialog (dlg);
         gtk_widget_destroy (dlg);
         if (response != GTK_RESPONSE_YES) {
             return TRUE;
@@ -135,8 +173,6 @@ on_trackproperties_delete_event        (GtkWidget       *widget,
 
     return TRUE;
 }
-
-int trkproperties_block_keyhandler = 0;
 
 gboolean
 on_trackproperties_key_press_event     (GtkWidget       *widget,
@@ -168,6 +204,9 @@ void
 trkproperties_destroy (void) {
     if (trackproperties) {
         on_trackproperties_delete_event (trackproperties, NULL, NULL);
+        if (trackproperties) {
+            return; // still open, and needs the playlist
+        }
     }
     if (last_plt) {
         deadbeef->plt_unref (last_plt);
@@ -451,6 +490,26 @@ trkproperties_fill_metadata (void) {
 }
 
 void
+trkproperties_playlist_content_changed (void) {
+    // The table shows copies of the tracks, with the edits: it stays as it is, also the text which is being typed
+    if (trackproperties) {
+        trkproperties_artwork_reload (tracks, numtracks);
+    }
+}
+
+// Returns 0 if the window can't get other tracks now
+static int
+_prepare_for_other_tracks (void) {
+    if (_busy) {
+        gtk_window_present (GTK_WINDOW (trackproperties));
+        return 0;
+    }
+    // A text which is being typed belongs to the old tracks
+    _end_table_edit (1);
+    return 1;
+}
+
+void
 show_track_properties_dlg_with_current_track_list (void) {
     GtkTreeView *tree;
     GtkTreeView *proptree;
@@ -526,6 +585,9 @@ _cleanup_track_list (void) {
 
 void
 show_track_properties_dlg_with_track_list (ddb_playItem_t **track_list, int count) {
+    if (!_prepare_for_other_tracks ()) {
+        return;
+    }
     _cleanup_track_list ();
 
     if (count == 0) {
@@ -547,6 +609,9 @@ show_track_properties_dlg_with_track_list (ddb_playItem_t **track_list, int coun
 
 void
 show_track_properties_dlg (int ctx, ddb_playlist_t *plt) {
+    if (!_prepare_for_other_tracks ()) {
+        return;
+    }
     _cleanup_track_list();
 
     last_ctx = ctx;
@@ -677,6 +742,8 @@ on_progress_abort                      (GtkButton       *button,
 void
 on_write_tags_clicked                  (GtkButton       *button,
                                         gpointer         user_data) {
+    _end_table_edit (0);
+
     if (numtracks > 25) {
         deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
     }
@@ -827,7 +894,7 @@ _edit_field_single_track (void) {
 
     g_value_unset (&value);
 
-    int response = gtk_dialog_run (GTK_DIALOG (dlg));
+    int response = _run_dialog (dlg);
     if (response == GTK_RESPONSE_OK) {
         _update_single_value(buffer, &iter, skey, stitle);
     }
@@ -1065,7 +1132,7 @@ _edit_field_multiple_tracks (void) {
 
     deadbeef->tf_free (item_tf);
 
-    gint response = gtk_dialog_run (GTK_DIALOG (dlg));
+    gint response = _run_dialog (dlg);
 
     if (response == GTK_RESPONSE_OK) {
         GtkWidget *tabs = lookup_widget(dlg, "notebook");
@@ -1251,7 +1318,7 @@ on_trkproperties_add_new_field_activate
     gtk_label_set_text (GTK_LABEL(e), _("Name:"));
     GtkTreeView *treeview = GTK_TREE_VIEW (lookup_widget (trackproperties, "metalist"));
     for (;;) {
-        int res = gtk_dialog_run (GTK_DIALOG (dlg));
+        int res = _run_dialog (dlg);
         if (res == GTK_RESPONSE_OK) {
             e = lookup_widget (dlg, "title");
 
@@ -1263,7 +1330,7 @@ on_trkproperties_add_new_field_activate
                 GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("This name is not allowed."));
                 gtk_window_set_title (GTK_WINDOW (d), _("Cannot Add Field"));
 
-                gtk_dialog_run (GTK_DIALOG (d));
+                _run_dialog (d);
                 gtk_widget_destroy (d);
                 continue;
             }
@@ -1307,7 +1374,7 @@ on_trkproperties_add_new_field_activate
                 GtkWidget *d = gtk_message_dialog_new (GTK_WINDOW (dlg), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Field with such name already exists, please try different name."));
                 gtk_window_set_title (GTK_WINDOW (d), _("Cannot Add Field"));
 
-                gtk_dialog_run (GTK_DIALOG (d));
+                _run_dialog (d);
                 gtk_widget_destroy (d);
                 continue;
             }

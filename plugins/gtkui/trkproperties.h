@@ -60,6 +60,10 @@ trkproperties_destroy (void);
 void
 trkproperties_fill_metadata (void);
 
+/// Call it when the content of a playlist has changed
+void
+trkproperties_playlist_content_changed (void);
+
 int
 build_key_list (const char ***pkeys, int props, DB_playItem_t **tracks, int numtracks);
 

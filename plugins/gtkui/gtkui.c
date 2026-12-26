@@ -524,7 +524,7 @@ trackinfochanged_cb (gpointer data) {
 
 static gboolean
 playlistcontentchanged_cb (gpointer none) {
-    trkproperties_fill_metadata ();
+    trkproperties_playlist_content_changed ();
     return FALSE;
 }
 
