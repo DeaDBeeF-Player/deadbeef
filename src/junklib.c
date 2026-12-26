@@ -369,7 +369,8 @@ cp1251_to_utf8(const uint8_t *in, int inlen, uint8_t *out, int outlen) {
 int
 junk_cp1252_to_utf8(const uint8_t *in, int inlen, uint8_t *out, int outlen) {
     int len = 0;
-    while (inlen > 0 && outlen-len > 2) {
+    // a character needs up to 3 bytes, and the final 0 one more
+    while (inlen > 0 && outlen-len > 3) {
         uint8_t c=*in;
 
         switch (c) {
@@ -444,19 +445,32 @@ junk_cp1252_to_utf8(const uint8_t *in, int inlen, uint8_t *out, int outlen) {
     return len;
 }
 
+// Returns the size of the first character, which is less than its lead byte says when the input ends inside of it
+static int
+_utf8_char_size (const uint8_t *in, int inlen) {
+    int size = 1;
+    while (size < inlen && size < 4 && (in[size] & 0xc0) == 0x80) {
+        size++;
+    }
+    return size;
+}
+
+// The output is cut when it doesn't fit in outlen, which includes the final 0
 int
 junk_utf8_to_cp1252(const uint8_t *in, int inlen, uint8_t *out, int outlen) {
+    if (outlen <= 0) {
+        return -1;
+    }
     uint8_t *outptr = out;
     const char *cp1252_charset[] = {"€", "", "‚", "ƒ", "„", "…", "†", "‡", "ˆ", "‰", "Š", "‹", "Œ", "", "Ž", "", "", "‘", "’", "“", "”", "•", "–", "—", "˜", "™", "š", "›", "œ", "", "ž", "Ÿ", " ", "¡", "¢", "£", "¤", "¥", "¦", "§", "¨", "©", "ª", "«", "¬", "­", "®", "¯", "°", "±", "²", "³", "´", "µ", "¶", "·", "¸", "¹", "º", "»", "¼", "½", "¾", "¿", "À", "Á", "Â", "Ã", "Ä", "Å", "Æ", "Ç", "È", "É", "Ê", "Ë", "Ì", "Í", "Î", "Ï", "Ð", "Ñ", "Ò", "Ó", "Ô", "Õ", "Ö", "×", "Ø", "Ù", "Ú", "Û", "Ü", "Ý", "Þ", "ß", "à", "á", "â", "ã", "ä", "å", "æ", "ç", "è", "é", "ê", "ë", "ì", "í", "î", "ï", "ð", "ñ", "ò", "ó", "ô", "õ", "ö", "÷", "ø", "ù", "ú", "û", "ü", "ý", "þ", "ÿ", NULL};
-    while (inlen && outlen > 0) {
+    while (inlen > 0 && outlen > 1) {
         if (*in < 0x80) {
             *out++ = *in++;
             outlen--;
             inlen--;
         }
         else {
-            int idx = 0;
-            u8_inc((char *)in, &idx);
+            int idx = _utf8_char_size (in, inlen);
             int i;
             for (i = 0; cp1252_charset[i]; i++) {
                 if (strlen (cp1252_charset[i]) == idx && !memcmp (in, cp1252_charset[i], idx)) {
@@ -476,18 +490,21 @@ junk_utf8_to_cp1252(const uint8_t *in, int inlen, uint8_t *out, int outlen) {
     return (int)(out-outptr);
 }
 
+// The output is cut when it doesn't fit in outlen, which includes the final 0
 int
 junk_utf8_to_ascii(const uint8_t *in, int inlen, uint8_t *out, int outlen) {
+    if (outlen <= 0) {
+        return -1;
+    }
     uint8_t *outptr = out;
-    while (inlen && outlen > 0) {
+    while (inlen > 0 && outlen > 1) {
         if (*in < 0x80) {
             *out++ = *in++;
             outlen--;
             inlen--;
         }
         else {
-            int idx = 0;
-            u8_inc((char *)in, &idx);
+            int idx = _utf8_char_size (in, inlen);
             in += idx;
             inlen -= idx;
         }
@@ -539,14 +556,25 @@ _get_aligned_copy (const char *in, size_t inlen) {
     return aligned;
 }
 
+// The callers use the length of UTF-16 text, and may have no space for the final 0
+static void
+_terminate_utf16 (char *out, int outlen, int len) {
+    if (outlen - len >= 2) {
+        out[len] = 0;
+        out[len+1] = 0;
+    }
+}
+
 int
 ddb_iconv (const char *cs_out, const char *cs_in, char *out, int outlen, const char *in, int inlen) {
     long len = -1;
+    if (outlen <= 0) {
+        return -1;
+    }
     *out = 0;
     if (inlen==0) {
         return 0;
     }
-
 
     if (!strcmp (cs_in, "UTF-16")) {
         if ((uint8_t)in[0] == 0xfe && (uint8_t)in[1] == 0xff) {
@@ -579,13 +607,14 @@ ddb_iconv (const char *cs_out, const char *cs_in, char *out, int outlen, const c
         }
         else if (!strcasecmp (cs_in, "UTF-16LE") || !strcasecmp (cs_in, "UCS-2LE")) {
             char *target = out;
+            inlen &= ~1; // only complete code units
 
             char *aligned_in = _get_aligned_copy (in, inlen);
             if (aligned_in != NULL) {
                 in = aligned_in;
             }
 
-            ConversionResult result = ConvertUTF16toUTF8 ((const UTF16**)&in, (const UTF16*)(in + inlen), (UTF8**)&target, (UTF8*)(out + outlen), strictConversion);
+            ConversionResult result = ConvertUTF16toUTF8 ((const UTF16**)&in, (const UTF16*)(in + inlen), (UTF8**)&target, (UTF8*)(out + outlen - 1), strictConversion);
 
             free (aligned_in);
 
@@ -596,6 +625,7 @@ ddb_iconv (const char *cs_out, const char *cs_in, char *out, int outlen, const c
         }
         else if (!strcasecmp (cs_in, "UTF-16BE") || !strcasecmp (cs_in, "UCS-2BE")) {
             // convert to big endian
+            inlen &= ~1; // only complete code units
             char *temp = malloc(inlen);
             for (int i = 0; i < inlen; i += 2) {
                 temp[i] = in[i+1];
@@ -603,7 +633,7 @@ ddb_iconv (const char *cs_out, const char *cs_in, char *out, int outlen, const c
             }
             in = temp;
             char *target = out;
-            ConversionResult result = ConvertUTF16toUTF8 ((const UTF16**)&in, (const UTF16*)(in + inlen), (UTF8**)&target, (UTF8*)(out + outlen), strictConversion);
+            ConversionResult result = ConvertUTF16toUTF8 ((const UTF16**)&in, (const UTF16*)(in + inlen), (UTF8**)&target, (UTF8*)(out + outlen - 1), strictConversion);
             free (temp);
             if (result == conversionOK) {
                 *target = 0;
@@ -667,20 +697,18 @@ ddb_iconv (const char *cs_out, const char *cs_in, char *out, int outlen, const c
     else if (!strcasecmp (cs_in, UTF8_STR)) {
         if (!strcasecmp (cs_out, "UTF-16LE") || !strcasecmp (cs_out, "UCS-2LE")) {
             char *target = out;
-            ConversionResult result = ConvertUTF8toUTF16 ((const UTF8**)&in, (const UTF8*)(in + inlen), (UTF16**)&target, (UTF16*)(out + outlen), strictConversion);
+            ConversionResult result = ConvertUTF8toUTF16 ((const UTF8**)&in, (const UTF8*)(in + inlen), (UTF16**)&target, (UTF16*)(out + (outlen & ~1)), strictConversion);
             if (result == conversionOK) {
-                *target = 0;
-                *(target+1) = 0;
                 len = target - out;
+                _terminate_utf16 (out, outlen, (int)len);
             }
         }
         else if (!strcasecmp (cs_out, "UTF-16BE") || !strcasecmp (cs_out, "UCS-2BE")) {
             char *target = out;
-            ConversionResult result = ConvertUTF8toUTF16BE ((const UTF8**)&in, (const UTF8*)(in + inlen), (UTF16**)&target, (UTF16*)(out + outlen), strictConversion);
+            ConversionResult result = ConvertUTF8toUTF16BE ((const UTF8**)&in, (const UTF8*)(in + inlen), (UTF16**)&target, (UTF16*)(out + (outlen & ~1)), strictConversion);
             if (result == conversionOK) {
-                *target = 0;
-                *(target+1) = 0;
                 len = target - out;
+                _terminate_utf16 (out, outlen, (int)len);
             }
         }
         else if (!strcasecmp (cs_out, "cp1252") || !strcasecmp (cs_out, "iso8859-1")) {
@@ -721,8 +749,15 @@ junk_iconv (const char *in, int inlen, char *out, int outlen, const char *cs_in,
     const char *pin = in;
 #endif
 
+    // The final 0 has to fit into outlen. The callers use the length of UTF-16 text, and may have no space for it there.
+    int is_utf16 = !strncasecmp (cs_out, "UTF-16", 6) || !strncasecmp (cs_out, "UCS-2", 5);
+    if (outlen <= 0) {
+        iconv_close (cd);
+        return -1;
+    }
+
     size_t inbytesleft = inlen;
-    size_t outbytesleft = outlen;
+    size_t outbytesleft = is_utf16 ? outlen : outlen - 1;
 
     char *pout = out;
 
@@ -734,7 +769,9 @@ junk_iconv (const char *in, int inlen, char *out, int outlen, const char *cs_in,
     if (res == -1) {
         return -1;
     }
-    out[pout-out] = 0;
+    if (pout - out < outlen) {
+        *pout = 0;
+    }
     //trace ("iconv out: %s (len=%d)\n", out, pout - out);
     return pout - out;
 #elif defined(HAVE_ICU)
@@ -1283,14 +1320,25 @@ id3v2_conv(playItem_t *it, const char *name, char store[], size_t store_len, con
     memset (store, 0x20, store_len);
     const char *meta = pl_find_meta (it, name);
     if (meta) {
-        char temp[1000];
-        int l = junk_iconv (meta, (int)strlen (meta), temp, (int)sizeof (temp), UTF8_STR, enc);
+        // all of the text is converted, since iconv fails when the output doesn't fit
+        size_t temp_size = strlen (meta) * 4 + 4;
+        char *temp = malloc (temp_size);
+        int l = temp ? junk_iconv (meta, (int)strlen (meta), temp, (int)temp_size, UTF8_STR, enc) : -1;
         if (l == -1) {
             memset (store, 0, store_len);
         }
         else {
+            if (l > store_len && !strcasecmp (enc, UTF8_STR)) {
+                // don't cut inside a character
+                size_t end = store_len;
+                while (end > 0 && (temp[end] & 0xc0) == 0x80) {
+                    end--;
+                }
+                temp[end] = 0;
+            }
             strncpy (store, temp, store_len);
         }
+        free (temp);
         for (char *cr = store; cr < store+store_len; cr++) {
             if (*cr == '\n') {
                 *cr = 0;

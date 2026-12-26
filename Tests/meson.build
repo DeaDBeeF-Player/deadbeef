@@ -79,14 +79,39 @@ if staticlink
     test_args += '-I' + static_deps / 'include'
 endif
 
+# plugin_cpp_dep: static builds link C++ with apgcc, which doesn't add the C++ library
+test_deps += [deps['dl'], deps['m'], deps['threads'], plugin_cpp_dep]
+test_options = ['c_std=c99', 'cpp_std=c++17', 'optimization=3', 'debug=true']
+
 runtests = executable('runtests', test_sources,
     include_directories: test_inc,
     c_args: test_args,
     cpp_args: test_args,
-    # plugin_cpp_dep: static builds link C++ with apgcc, which doesn't add the C++ library
-    dependencies: test_deps + [deps['dl'], deps['m'], deps['threads'], plugin_cpp_dep],
-    override_options: ['c_std=c99', 'cpp_std=c++17', 'optimization=3', 'debug=true'],
+    dependencies: test_deps,
+    override_options: test_options,
     build_by_default: false)
+
+# "runtests" converts text with the code for macOS (ConvertUTF); this one has the tests of junklib with iconv, which is
+# used on Linux and Windows. Everything else is the same, and not compiled again.
+have_iconv_tests = deps['iconv'].found()
+if have_iconv_tests
+    junklib_sources = files('../src/junklib.c', 'JunklibTests.cpp')
+    common_sources = []
+    foreach source : test_sources
+        name = fs.name(source)
+        if name != 'junklib.c' and (not name.endswith('Tests.cpp'))
+            common_sources += source
+        endif
+    endforeach
+    runtests_iconv = executable('runtests-iconv', junklib_sources,
+        objects: runtests.extract_objects(common_sources),
+        include_directories: test_inc,
+        c_args: test_args + '-DHAVE_ICONV=1',
+        cpp_args: test_args + '-DHAVE_ICONV=1',
+        dependencies: [test_deps, deps['iconv']],
+        override_options: test_options,
+        build_by_default: false)
+endif
 
 # A fresh copy of the test data for every run
 test_workdir = meson.current_build_dir() / 'run'
@@ -109,3 +134,13 @@ test('runtests', runtests,
     env: test_env,
     depends: test_data,
     timeout: 300)
+
+if have_iconv_tests
+    test('runtests-iconv', runtests_iconv,
+        protocol: 'gtest',
+        workdir: test_workdir,
+        env: test_env,
+        depends: test_data,
+        is_parallel: false, # uses the same files as "runtests"
+        timeout: 300)
+endif

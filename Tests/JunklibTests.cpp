@@ -29,6 +29,8 @@
 #include "vfs.h"
 #include <deadbeef/common.h>
 #include <fstream>
+#include <string>
+#include <vector>
 #include <unistd.h>
 #include <gtest/gtest.h>
 
@@ -46,6 +48,7 @@ extern "C" {
     junk_utf8_to_cp1252(const uint8_t *in, int inlen, uint8_t *out, int outlen);
 }
 
+#if !HAVE_ICONV // these functions are used instead of iconv
 TEST(JunklibTests, testConvertUTF16BEtoUTF8) {
     const char input[] = {0x04, 0x10, 0x04, 0x11, 0x04, 0x12, 0x04, 0x13, 0x04, 0x14, 0x00, 0x61, 0x00, 0x62, 0x00, 0x63, 0x00, 0x64};
     const char *pInput = input;
@@ -121,6 +124,57 @@ TEST(JunklibTests, testConvertUTF8toCP1252) {
 
     const unsigned char cp1252_reference[] = { 0x80, 0xf9, 0x89, 0x95, 0x61, 0x62, 0x63, 0x64 };
     EXPECT_TRUE(res == sizeof (cp1252_reference) && !memcmp (output, cp1252_reference, sizeof (cp1252_reference)));
+}
+#endif
+
+// Converts with every size of the output buffer, and checks that nothing is written after the buffer
+static void
+expectStaysInBuffer (const std::string &in, const char *cs_in, const char *cs_out) {
+    const int guard = 16;
+    const bool utf16 = !strncmp (cs_out, "UTF-16", 6);
+    for (int size = 1; size < 64; size++) {
+        std::vector<char> buffer (size + guard, 0x55);
+        int res = junk_iconv (in.data (), (int)in.size (), buffer.data (), size, cs_in, cs_out);
+        for (int i = size; i < size + guard; i++) {
+            ASSERT_EQ(buffer[i], 0x55) << cs_in << " to " << cs_out << ", size " << size << ", byte " << i;
+        }
+        ASSERT_LE(res, size) << cs_in << " to " << cs_out;
+        if (res >= 0 && !utf16) {
+            ASSERT_NE(memchr (buffer.data (), 0, size), nullptr) << cs_in << " to " << cs_out << ", size " << size;
+        }
+    }
+}
+
+TEST(JunklibTests, test_iconvToSingleByteCharset_anyOutputSize_staysInBuffer) {
+    expectStaysInBuffer ("abcdefghijklmnop", "utf-8", "cp1252");
+    expectStaysInBuffer ("€ù‰•abcd", "utf-8", "cp1252");
+    expectStaysInBuffer ("abcdefghijklmnop", "utf-8", "ascii");
+}
+
+TEST(JunklibTests, test_iconvToUTF8_anyOutputSize_staysInBuffer) {
+    expectStaysInBuffer ("abcdéЖ🌙efgh", "utf-8", "utf-8");
+    expectStaysInBuffer ("a\x80\x80\xe9" "bcd\x80", "cp1252", "utf-8");
+    expectStaysInBuffer ("abc\xc0\xc1\xc2\xc3", "cp1251", "utf-8");
+    expectStaysInBuffer (std::string ("a\0b\0\x16\x04\x3c\xd8\x19\xdf" "c\0", 12), "UTF-16LE", "utf-8");
+    expectStaysInBuffer (std::string ("\0a\0b\x04\x16\xd8\x3c\xdf\x19\0c", 12), "UTF-16BE", "utf-8");
+}
+
+TEST(JunklibTests, test_iconvToUTF16_anyOutputSize_staysInBuffer) {
+    expectStaysInBuffer ("abcdЖ🌙efgh", "utf-8", "UTF-16LE");
+    expectStaysInBuffer ("abcdЖ🌙efgh", "utf-8", "UTF-16BE");
+}
+
+TEST(JunklibTests, test_iconvToCP1252_inputEndsInsideCharacter_fails) {
+    // the rest of the character is in the buffer, but not in the input
+    char in[128] = "ab\xc3\xa9";
+    char out[64];
+    EXPECT_EQ(junk_iconv (in, 3, out, sizeof (out), "utf-8", "cp1252"), -1);
+}
+
+TEST(JunklibTests, test_iconvToASCII_inputEndsInsideCharacter_readsOnlyTheInput) {
+    char in[128] = "ab\xc3\xa9" "cdef";
+    char out[64];
+    EXPECT_LE(junk_iconv (in, 3, out, sizeof (out), "utf-8", "ascii"), 2);
 }
 
 TEST(JunklibTests, testSplitMultivalue_IgnoresUnspacedSlash) {
@@ -619,4 +673,41 @@ TEST_F(JunklibID3v2DateTests, test_rewrite23As24_TYERAndTDAT_writesFullTDRC) {
     EXPECT_EQ(frameValue ("TDRC"), "2026-11-13");
     EXPECT_EQ(frameValue ("TYER"), "");
     EXPECT_EQ(frameValue ("TDAT"), "");
+}
+
+class JunklibID3v1Tests: public JunklibTPE2Tests {
+protected:
+    // Writes the ID3v1 tag, and returns the 30 bytes of its title
+    std::string writtenTitle (const std::string &title, const char *charset) {
+        pl_add_meta (it, "title", title.c_str ());
+        pl_add_meta (it, "artist", "Artist");
+        EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V1, 3, charset), 0);
+        std::ifstream f (TPE2_TESTFILE, std::ios::binary);
+        std::string data ((std::istreambuf_iterator<char> (f)), std::istreambuf_iterator<char> ());
+        if (data.size () < 128 || data.compare (data.size () - 128, 3, "TAG")) {
+            return "no tag";
+        }
+        EXPECT_STREQ(data.substr (data.size () - 128 + 33, 30).c_str (), "Artist");
+        return data.substr (data.size () - 128 + 3, 30);
+    }
+};
+
+TEST_F(JunklibID3v1Tests, test_writeLongTitle_id3v1_writesTheBeginning) {
+    EXPECT_EQ(writtenTitle (std::string (2000, 'y'), "cp1252"), std::string (30, 'y'));
+}
+
+TEST_F(JunklibID3v1Tests, test_writeLongTitleWithNonASCII_id3v1_writesTheBeginning) {
+    std::string title;
+    for (int i = 0; i < 1000; i++) {
+        title += "é";
+    }
+    EXPECT_EQ(writtenTitle (title, "cp1252"), std::string (30, '\xe9'));
+}
+
+TEST_F(JunklibID3v1Tests, test_writeTitleOf30Characters_id3v1_writesAll) {
+    EXPECT_EQ(writtenTitle (std::string (30, 'y'), "cp1252"), std::string (30, 'y'));
+}
+
+TEST_F(JunklibID3v1Tests, test_writeUTF8Title_id3v1_isNotCutInsideCharacter) {
+    EXPECT_EQ(writtenTitle (std::string (29, 'y') + "é", "utf-8"), std::string (29, 'y') + '\0');
 }
