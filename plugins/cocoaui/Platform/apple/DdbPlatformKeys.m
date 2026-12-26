@@ -27,6 +27,7 @@ const NSEventModifierFlags DdbCommandModifierFlag = NSEventModifierFlagCommand;
 const BOOL DdbControlClickOpensContextMenu = YES;
 const NSEventModifierFlags DdbNoTextModifierFlags = NSEventModifierFlagCommand | NSEventModifierFlagControl;
 NSString *const DdbTextEditingControlKeys = @"abdefhklnoptvwy";
+const unichar DdbTableEditKey = 0;
 
 NSEventModifierFlags
 DdbPhysicalModifiersFromMacModifiers (NSEventModifierFlags modifiers) {

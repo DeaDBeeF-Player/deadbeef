@@ -46,6 +46,9 @@ extern const NSEventModifierFlags DdbNoTextModifierFlags;
 /// The letters which edit a text together with the Control key of the Mac ("Emacs" keys)
 extern NSString *const DdbTextEditingControlKeys;
 
+/// The key which starts to edit the selected row of a table, 0 where there is none
+extern const unichar DdbTableEditKey;
+
 /// Modifiers of the Mac -> those of a menu item or an event. Command and Control change places where Command is Ctrl.
 NSEventModifierFlags
 DdbPhysicalModifiersFromMacModifiers (NSEventModifierFlags modifiers);
