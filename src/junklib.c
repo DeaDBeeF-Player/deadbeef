@@ -2307,20 +2307,21 @@ junk_id3v2_remove_txxx_frame (DB_id3v2_tag_t *tag, const char *key) {
     DB_id3v2_frame_t *prev = NULL;
     for (DB_id3v2_frame_t *f = tag->frames; f; ) {
         DB_id3v2_frame_t *next = f->next;
+        int remove = 0;
         if (!strcmp (f->id, "TXXX")) {
             char *txx = convstr_id3v2 (NULL, tag->version[0], f->data[0], f->data+1, f->size-1, NULL);
-            if (txx && !strncasecmp (txx, key, strlen (key))) {
-                if (prev) {
-                    prev->next = f->next;
-                }
-                else {
-                    tag->frames = f->next;
-                }
-                free (f);
+            // the description is terminated by the first zero byte
+            remove = txx && !strcasecmp (txx, key);
+            free (txx);
+        }
+        if (remove) {
+            if (prev) {
+                prev->next = f->next;
             }
-            if (txx) {
-                free (txx);
+            else {
+                tag->frames = f->next;
             }
+            free (f);
         }
         else {
             prev = f;

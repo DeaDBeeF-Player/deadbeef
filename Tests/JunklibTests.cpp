@@ -49,6 +49,9 @@ extern "C" {
 
     int
     junk_utf8_to_cp1252(const uint8_t *in, int inlen, uint8_t *out, int outlen);
+
+    int
+    junk_id3v2_remove_txxx_frame (DB_id3v2_tag_t *tag, const char *key);
 }
 
 #if !HAVE_ICONV // these functions are used instead of iconv
@@ -894,4 +897,108 @@ TEST_F(JunklibUnicodeTests, test_writeValuesWhichCantBeConverted_id3v23_writesTh
     EXPECT_EQ(readValues ("mood"), "");
     EXPECT_EQ(readValues ("artist"), values ({"Тиша"}));
     EXPECT_EQ(readValues ("zone"), values ({"Тиша"}));
+}
+
+class JunklibRemoveTXXXTests: public JunklibUnicodeTests {
+protected:
+    typedef std::vector<std::string> List;
+
+    // The encodings of the texts in the frames
+    enum Encoding { latin1, utf16le, utf16be, utf16beWithoutMark, utf8 };
+
+    static std::string encoded (Encoding encoding, const std::string &text) {
+        std::string res;
+        for (char c : text) {
+            switch (encoding) {
+            case latin1:
+            case utf8:
+                res += c;
+                break;
+            case utf16le:
+                res += std::string ({ c, 0 });
+                break;
+            case utf16be:
+            case utf16beWithoutMark:
+                res += std::string ({ 0, c });
+                break;
+            }
+        }
+        return res;
+    }
+
+    static std::string frameText (Encoding encoding, const std::string &name) {
+        static const std::string starts[] = { std::string (1, '\0'), "\x01\xff\xfe", "\x01\xfe\xff", "\x02", "\x03" };
+        return starts[encoding] + encoded (encoding, name + '\0' + "value");
+    }
+
+    // Makes a tag with fields of these names, removes the ones with the given name, and returns the names of the others
+    static List namesAfterRemoving (int version, Encoding encoding, const List &names, const char *name) {
+        DB_id3v2_tag_t tag;
+        memset (&tag, 0, sizeof (tag));
+        tag.version[0] = (uint8_t)version;
+        DB_id3v2_frame_t **tail = &tag.frames;
+        for (const std::string &frame_name : names) {
+            std::string text = frameText (encoding, frame_name);
+            DB_id3v2_frame_t *f = (DB_id3v2_frame_t *)calloc (1, sizeof (DB_id3v2_frame_t) + text.size ());
+            strcpy (f->id, "TXXX");
+            f->size = (uint32_t)text.size ();
+            memcpy (f->data, text.data (), text.size ());
+            *tail = f;
+            tail = &f->next;
+        }
+
+        junk_id3v2_remove_txxx_frame (&tag, name);
+
+        List res;
+        for (DB_id3v2_frame_t *f = tag.frames; f; f = f->next) {
+            std::string text ((const char *)f->data, f->size);
+            for (const std::string &frame_name : names) {
+                if (text == frameText (encoding, frame_name)) {
+                    res.push_back (frame_name);
+                    break;
+                }
+            }
+        }
+        junk_id3v2_free (&tag);
+        return res;
+    }
+
+    static void expectNames (const List &names, const char *name, const List &expected) {
+        static const std::pair<int, Encoding> variants[] = {
+            { 3, latin1 }, { 3, utf16le }, { 3, utf16be }, { 4, latin1 }, { 4, utf16le }, { 4, utf16be }, { 4, utf16beWithoutMark }, { 4, utf8 },
+        };
+        for (const auto &variant : variants) {
+            EXPECT_EQ(namesAfterRemoving (variant.first, variant.second, names, name), expected)
+                << "version 2." << variant.first << ", encoding " << variant.second;
+        }
+    }
+};
+
+TEST_F(JunklibRemoveTXXXTests, test_removeTXXX_nameIsBeginningOfAnotherName_otherIsKept) {
+    expectNames ({"catalognumber", "catalog"}, "catalog", {"catalognumber"});
+    expectNames ({"catalog", "catalognumber"}, "catalog", {"catalognumber"});
+    expectNames ({"catalog", "catalognumber"}, "catalognumber", {"catalog"});
+    expectNames ({"catalognumber"}, "catalog", {"catalognumber"});
+}
+
+TEST_F(JunklibRemoveTXXXTests, test_removeTXXX_betweenOtherFields_othersAreKept) {
+    expectNames ({"mood", "catalog", "zone"}, "catalog", {"mood", "zone"});
+    expectNames ({"mood", "zone", "catalog"}, "catalog", {"mood", "zone"});
+}
+
+TEST_F(JunklibRemoveTXXXTests, test_removeTXXX_severalWithTheName_allAreRemoved) {
+    expectNames ({"catalog"}, "catalog", {});
+    expectNames ({"catalog", "Catalog", "mood", "CATALOG"}, "catalog", {"mood"});
+}
+
+TEST_F(JunklibRemoveTXXXTests, test_writeFieldsWithTheSameBeginning_allAreWritten) {
+    pl_add_meta (it, "catalognumber", "1");
+    pl_add_meta (it, "catalog", "2");
+    pl_add_meta (it, "catalogue", "3");
+    for (int version = 3; version <= 4; version++) {
+        writeTags (version);
+        EXPECT_EQ(readValues ("catalognumber"), values ({"1"}));
+        EXPECT_EQ(readValues ("catalog"), values ({"2"}));
+        EXPECT_EQ(readValues ("catalogue"), values ({"3"}));
+    }
 }
