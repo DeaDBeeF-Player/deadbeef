@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 03:25+0100\n"
+"POT-Creation-Date: 2026-12-26 10:25+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Uyghur\n"
@@ -621,9 +621,6 @@ msgstr ""
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
-#. It takes the place of Return, so that no key writes the tags by accident.
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
@@ -643,15 +640,13 @@ msgstr ""
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1206
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1281
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1285
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackContextMenu.m:546
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
 #: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:67
 #: plugins/gtkui/interface.c:5666 plugins/gtkui/interface.c:5730
 #: plugins/gtkui/relocatedlg.c:85 plugins/gtkui/relocatedlg.c:117
-#: plugins/gtkui/trkproperties.c:762
 msgid "Cancel"
 msgstr "ئەمەلدىن قالدۇر"
 
@@ -696,7 +691,7 @@ msgstr ""
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1167
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1181
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
@@ -745,7 +740,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1279
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1283
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
 #: src/playlist.c:4164
 msgid "No"
@@ -755,7 +750,7 @@ msgstr "ياق"
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1278
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
 #: src/playlist.c:4164
 msgid "Yes"
@@ -1839,7 +1834,7 @@ msgid "Default"
 msgstr "كۆڭۈلدىكى"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1160
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1174
 #: plugins/gtkui/trkproperties.c:657
 #, c-format
 msgid "+ %ld more item"
@@ -1969,7 +1964,7 @@ msgid "New Preset"
 msgstr ""
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:103
-#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1327
+#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1310
 msgid "Name:"
 msgstr "ئاتى:"
 
@@ -2563,7 +2558,7 @@ msgstr ""
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:35
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:145
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:889
-#: plugins/gtkui/trkproperties.c:1339
+#: plugins/gtkui/trkproperties.c:1322
 msgid "This name is not allowed."
 msgstr ""
 
@@ -2784,12 +2779,12 @@ msgid "Individual Values"
 msgstr ""
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:132
-#: plugins/gtkui/trkproperties.c:1120
+#: plugins/gtkui/trkproperties.c:1103
 msgid "Item"
 msgstr ""
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:140
-#: plugins/gtkui/trkproperties.c:1121
+#: plugins/gtkui/trkproperties.c:1104
 msgid "Field"
 msgstr ""
 
@@ -3066,7 +3061,7 @@ msgstr ""
 msgid "[Nothing Selected]"
 msgstr ""
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1164
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1178
 #: plugins/gtkui/trkproperties.c:653
 #, c-format
 msgid "The tags of %ld file couldn't be written."
@@ -3074,24 +3069,7 @@ msgid_plural "The tags of %ld files couldn't be written."
 msgstr[0] ""
 msgstr[1] ""
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1202
-#: plugins/gtkui/trkproperties.c:760
-msgid "This changes the tags of the whole audio file"
-msgstr ""
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1203
-#: plugins/gtkui/trkproperties.c:761
-msgid ""
-"The selected tracks are part of a CUE sheet. The tags are written to the "
-"audio file which these tracks share, and the CUE sheet isn't changed."
-msgstr ""
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1207
-#: plugins/gtkui/trkproperties.c:763
-msgid "Write Tags"
-msgstr ""
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1286
 msgid "Save changes?"
 msgstr ""
 
@@ -3756,7 +3734,6 @@ msgstr "بۇ مەشغۇلاتتا تاللانغان ئالدىن تەڭشەش �
 #: plugins/gtkui/gtkui.c:1793 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
 #: plugins/gtkui/trkproperties.c:161 plugins/gtkui/trkproperties.c:663
-#: plugins/gtkui/trkproperties.c:765
 msgid "Warning"
 msgstr "ئاگاھلاندۇرۇش"
 
@@ -4749,19 +4726,19 @@ msgstr "كۆزنەكنى راستلا ياپامسىز؟"
 msgid "Key"
 msgstr "ئاچقۇچ"
 
-#: plugins/gtkui/trkproperties.c:792
+#: plugins/gtkui/trkproperties.c:775
 msgid "Writing Tags…"
 msgstr "خەتكۈچلەرنى يېزىۋاتىدۇ…"
 
-#: plugins/gtkui/trkproperties.c:1324
+#: plugins/gtkui/trkproperties.c:1307
 msgid "Field Name"
 msgstr ""
 
-#: plugins/gtkui/trkproperties.c:1340 plugins/gtkui/trkproperties.c:1384
+#: plugins/gtkui/trkproperties.c:1323 plugins/gtkui/trkproperties.c:1367
 msgid "Cannot Add Field"
 msgstr "سوز بۆلىكى قوشقىلى بولمىدى"
 
-#: plugins/gtkui/trkproperties.c:1383
+#: plugins/gtkui/trkproperties.c:1366
 msgid "Field with such name already exists, please try different name."
 msgstr "بۇنداق ئاتى بار سوز بۆلىكى مەۋجۇت، باشقا ئاتنى سىناپ كۆرۈڭ."
 

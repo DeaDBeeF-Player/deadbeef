@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 03:25+0100\n"
+"POT-Creation-Date: 2026-12-26 10:25+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: pingplug <pingplug@foxmail.com>, 2016-2018,2021,2025\n"
 "Language-Team: Chinese (China)\n"
@@ -631,9 +631,6 @@ msgstr "在此输入 URL"
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
-#. It takes the place of Return, so that no key writes the tags by accident.
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
@@ -653,15 +650,13 @@ msgstr "在此输入 URL"
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1206
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1281
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1285
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackContextMenu.m:546
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
 #: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:67
 #: plugins/gtkui/interface.c:5666 plugins/gtkui/interface.c:5730
 #: plugins/gtkui/relocatedlg.c:85 plugins/gtkui/relocatedlg.c:117
-#: plugins/gtkui/trkproperties.c:762
 msgid "Cancel"
 msgstr "取消"
 
@@ -706,7 +701,7 @@ msgstr "按降序排序"
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1167
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1181
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
@@ -757,7 +752,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1279
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1283
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
 #: src/playlist.c:4164
 msgid "No"
@@ -767,7 +762,7 @@ msgstr "否"
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1278
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
 #: src/playlist.c:4164
 msgid "Yes"
@@ -1846,7 +1841,7 @@ msgid "Default"
 msgstr "默认"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1160
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1174
 #: plugins/gtkui/trkproperties.c:657
 #, c-format
 msgid "+ %ld more item"
@@ -1973,7 +1968,7 @@ msgid "New Preset"
 msgstr "新建预设"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:103
-#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1327
+#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1310
 msgid "Name:"
 msgstr "名称："
 
@@ -2568,7 +2563,7 @@ msgstr "请尝试换一个名称。"
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:35
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:145
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:889
-#: plugins/gtkui/trkproperties.c:1339
+#: plugins/gtkui/trkproperties.c:1322
 msgid "This name is not allowed."
 msgstr "不允许使用该名称。"
 
@@ -2793,12 +2788,12 @@ msgid "Individual Values"
 msgstr "单独值"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:132
-#: plugins/gtkui/trkproperties.c:1120
+#: plugins/gtkui/trkproperties.c:1103
 msgid "Item"
 msgstr "项目"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:140
-#: plugins/gtkui/trkproperties.c:1121
+#: plugins/gtkui/trkproperties.c:1104
 msgid "Field"
 msgstr "字段"
 
@@ -3070,31 +3065,14 @@ msgstr "[多个值]"
 msgid "[Nothing Selected]"
 msgstr "[未选择任何项目]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1164
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1178
 #: plugins/gtkui/trkproperties.c:653
 #, c-format
 msgid "The tags of %ld file couldn't be written."
 msgid_plural "The tags of %ld files couldn't be written."
 msgstr[0] "无法写入 %ld 个文件的标签。"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1202
-#: plugins/gtkui/trkproperties.c:760
-msgid "This changes the tags of the whole audio file"
-msgstr "这将更改整个音频文件的标签"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1203
-#: plugins/gtkui/trkproperties.c:761
-msgid ""
-"The selected tracks are part of a CUE sheet. The tags are written to the "
-"audio file which these tracks share, and the CUE sheet isn't changed."
-msgstr "选中的音轨属于 CUE 表。标签将写入这些音轨共用的音频文件，CUE 表不会更改。"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1207
-#: plugins/gtkui/trkproperties.c:763
-msgid "Write Tags"
-msgstr "写入标签"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1286
 msgid "Save changes?"
 msgstr "保存更改吗？"
 
@@ -3768,7 +3746,6 @@ msgstr "此操作将删除所选的预设。您确定吗？"
 #: plugins/gtkui/gtkui.c:1793 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
 #: plugins/gtkui/trkproperties.c:161 plugins/gtkui/trkproperties.c:663
-#: plugins/gtkui/trkproperties.c:765
 msgid "Warning"
 msgstr "警告"
 
@@ -4795,19 +4772,19 @@ msgstr "真的关闭该窗口吗？"
 msgid "Key"
 msgstr "项目"
 
-#: plugins/gtkui/trkproperties.c:792
+#: plugins/gtkui/trkproperties.c:775
 msgid "Writing Tags…"
 msgstr "正在写入标签…"
 
-#: plugins/gtkui/trkproperties.c:1324
+#: plugins/gtkui/trkproperties.c:1307
 msgid "Field Name"
 msgstr "字段名"
 
-#: plugins/gtkui/trkproperties.c:1340 plugins/gtkui/trkproperties.c:1384
+#: plugins/gtkui/trkproperties.c:1323 plugins/gtkui/trkproperties.c:1367
 msgid "Cannot Add Field"
 msgstr "无法添加字段"
 
-#: plugins/gtkui/trkproperties.c:1383
+#: plugins/gtkui/trkproperties.c:1366
 msgid "Field with such name already exists, please try different name."
 msgstr "同名的字段已经存在，请尝试其他名称。"
 
@@ -6589,6 +6566,18 @@ msgstr "切换“队列结束后停止”"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "切换“当前专辑后停止”"
+
+#~ msgid "This changes the tags of the whole audio file"
+#~ msgstr "这将更改整个音频文件的标签"
+
+#~ msgid ""
+#~ "The selected tracks are part of a CUE sheet. The tags are written to the "
+#~ "audio file which these tracks share, and the CUE sheet isn't changed."
+#~ msgstr ""
+#~ "选中的音轨属于 CUE 表。标签将写入这些音轨共用的音频文件，CUE 表不会更改。"
+
+#~ msgid "Write Tags"
+#~ msgstr "写入标签"
 
 #~ msgid "Field names must not start with : or _"
 #~ msgstr "字段名称不能以 : 或 _ 开头"

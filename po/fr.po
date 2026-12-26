@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 03:25+0100\n"
+"POT-Creation-Date: 2026-12-26 10:25+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Charles Monzat <c.monzat@laposte.net>, 2014,2017-2025\n"
 "Language-Team: French\n"
@@ -635,9 +635,6 @@ msgstr "Entrer l’URL ici"
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
-#. It takes the place of Return, so that no key writes the tags by accident.
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
@@ -657,15 +654,13 @@ msgstr "Entrer l’URL ici"
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1206
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1281
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1285
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackContextMenu.m:546
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
 #: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:67
 #: plugins/gtkui/interface.c:5666 plugins/gtkui/interface.c:5730
 #: plugins/gtkui/relocatedlg.c:85 plugins/gtkui/relocatedlg.c:117
-#: plugins/gtkui/trkproperties.c:762
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -710,7 +705,7 @@ msgstr "Trier par ordre descendant"
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1167
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1181
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
@@ -762,7 +757,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1279
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1283
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
 #: src/playlist.c:4164
 msgid "No"
@@ -772,7 +767,7 @@ msgstr "Non"
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1278
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
 #: src/playlist.c:4164
 msgid "Yes"
@@ -1878,7 +1873,7 @@ msgid "Default"
 msgstr "Par défaut"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1160
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1174
 #: plugins/gtkui/trkproperties.c:657
 #, c-format
 msgid "+ %ld more item"
@@ -2009,7 +2004,7 @@ msgid "New Preset"
 msgstr "Nouveau préréglage"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:103
-#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1327
+#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1310
 msgid "Name:"
 msgstr "Nom :"
 
@@ -2619,7 +2614,7 @@ msgstr "Essayez avec un nom différent."
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:35
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:145
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:889
-#: plugins/gtkui/trkproperties.c:1339
+#: plugins/gtkui/trkproperties.c:1322
 msgid "This name is not allowed."
 msgstr "Ce nom n’est pas autorisé."
 
@@ -2848,12 +2843,12 @@ msgid "Individual Values"
 msgstr "Valeurs individuelles"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:132
-#: plugins/gtkui/trkproperties.c:1120
+#: plugins/gtkui/trkproperties.c:1103
 msgid "Item"
 msgstr "Élément"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:140
-#: plugins/gtkui/trkproperties.c:1121
+#: plugins/gtkui/trkproperties.c:1104
 msgid "Field"
 msgstr "Champ"
 
@@ -3127,7 +3122,7 @@ msgstr "[Plusieurs valeurs]"
 msgid "[Nothing Selected]"
 msgstr "[Aucune sélection]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1164
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1178
 #: plugins/gtkui/trkproperties.c:653
 #, c-format
 msgid "The tags of %ld file couldn't be written."
@@ -3136,27 +3131,7 @@ msgstr[0] "Impossible d’écrire les balises de %ld fichier."
 msgstr[1] "Impossible d’écrire les balises de %ld de fichiers."
 msgstr[2] "Impossible d’écrire les balises de %ld fichiers."
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1202
-#: plugins/gtkui/trkproperties.c:760
-msgid "This changes the tags of the whole audio file"
-msgstr "Cette action modifie les balises du fichier audio entier"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1203
-#: plugins/gtkui/trkproperties.c:761
-msgid ""
-"The selected tracks are part of a CUE sheet. The tags are written to the "
-"audio file which these tracks share, and the CUE sheet isn't changed."
-msgstr ""
-"Les pistes sélectionnées font partie d’un cuesheet (CUE). Les balises sont "
-"écrites dans le fichier audio que ces pistes partagent, et le cuesheet n’est "
-"pas modifié."
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1207
-#: plugins/gtkui/trkproperties.c:763
-msgid "Write Tags"
-msgstr "Écrire les balises"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1286
 msgid "Save changes?"
 msgstr "Enregistrer les modifications ?"
 
@@ -3845,7 +3820,6 @@ msgstr "Cette action va supprimer le préréglage sélectionné. Continuer ?"
 #: plugins/gtkui/gtkui.c:1793 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
 #: plugins/gtkui/trkproperties.c:161 plugins/gtkui/trkproperties.c:663
-#: plugins/gtkui/trkproperties.c:765
 msgid "Warning"
 msgstr "Avertissement"
 
@@ -4888,19 +4862,19 @@ msgstr "Vraiment fermer la fenêtre ?"
 msgid "Key"
 msgstr "Clé"
 
-#: plugins/gtkui/trkproperties.c:792
+#: plugins/gtkui/trkproperties.c:775
 msgid "Writing Tags…"
 msgstr "Écriture des balises…"
 
-#: plugins/gtkui/trkproperties.c:1324
+#: plugins/gtkui/trkproperties.c:1307
 msgid "Field Name"
 msgstr "Nom du champ"
 
-#: plugins/gtkui/trkproperties.c:1340 plugins/gtkui/trkproperties.c:1384
+#: plugins/gtkui/trkproperties.c:1323 plugins/gtkui/trkproperties.c:1367
 msgid "Cannot Add Field"
 msgstr "Impossible d’ajouter le champ"
 
-#: plugins/gtkui/trkproperties.c:1383
+#: plugins/gtkui/trkproperties.c:1366
 msgid "Field with such name already exists, please try different name."
 msgstr ""
 "Un champ contenant le même nom existe déjà, merci d’utiliser un nom "
@@ -6709,6 +6683,20 @@ msgstr "Arrêter après la file d’attente"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "Arrêter après l’album actuel"
+
+#~ msgid "This changes the tags of the whole audio file"
+#~ msgstr "Cette action modifie les balises du fichier audio entier"
+
+#~ msgid ""
+#~ "The selected tracks are part of a CUE sheet. The tags are written to the "
+#~ "audio file which these tracks share, and the CUE sheet isn't changed."
+#~ msgstr ""
+#~ "Les pistes sélectionnées font partie d’un cuesheet (CUE). Les balises "
+#~ "sont écrites dans le fichier audio que ces pistes partagent, et le "
+#~ "cuesheet n’est pas modifié."
+
+#~ msgid "Write Tags"
+#~ msgstr "Écrire les balises"
 
 #~ msgid "Field names must not start with : or _"
 #~ msgstr "Les noms de champ ne doivent pas commencer par : ou _"

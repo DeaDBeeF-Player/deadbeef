@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 03:25+0100\n"
+"POT-Creation-Date: 2026-12-26 10:25+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: maku - <oottela@cs.helsinki.fi>, 2020\n"
 "Language-Team: Finnish\n"
@@ -625,9 +625,6 @@ msgstr "Kirjoita URL-osoite tähän"
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
-#. It takes the place of Return, so that no key writes the tags by accident.
-#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
@@ -647,15 +644,13 @@ msgstr "Kirjoita URL-osoite tähän"
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1206
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1281
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1285
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackContextMenu.m:546
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
 #: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:67
 #: plugins/gtkui/interface.c:5666 plugins/gtkui/interface.c:5730
 #: plugins/gtkui/relocatedlg.c:85 plugins/gtkui/relocatedlg.c:117
-#: plugins/gtkui/trkproperties.c:762
 msgid "Cancel"
 msgstr "Peruuta"
 
@@ -700,7 +695,7 @@ msgstr "Laskeva järjestys"
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1167
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1181
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
@@ -752,7 +747,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1279
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1283
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
 #: src/playlist.c:4164
 msgid "No"
@@ -762,7 +757,7 @@ msgstr "Ei"
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1278
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
 #: src/playlist.c:4164
 msgid "Yes"
@@ -1857,7 +1852,7 @@ msgid "Default"
 msgstr "Oletus"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1160
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1174
 #: plugins/gtkui/trkproperties.c:657
 #, c-format
 msgid "+ %ld more item"
@@ -1985,7 +1980,7 @@ msgid "New Preset"
 msgstr "Uusi esiasetus"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:103
-#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1327
+#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1310
 msgid "Name:"
 msgstr "Nimi:"
 
@@ -2587,7 +2582,7 @@ msgstr "Kokeile toista nimeä."
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:35
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:145
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:889
-#: plugins/gtkui/trkproperties.c:1339
+#: plugins/gtkui/trkproperties.c:1322
 msgid "This name is not allowed."
 msgstr "Tämä nimi ei ole sallittu."
 
@@ -2816,12 +2811,12 @@ msgid "Individual Values"
 msgstr "Yksittäiset arvot"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:132
-#: plugins/gtkui/trkproperties.c:1120
+#: plugins/gtkui/trkproperties.c:1103
 msgid "Item"
 msgstr "Kohde"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:140
-#: plugins/gtkui/trkproperties.c:1121
+#: plugins/gtkui/trkproperties.c:1104
 msgid "Field"
 msgstr "Kenttä"
 
@@ -3093,7 +3088,7 @@ msgstr "[Useita arvoja]"
 msgid "[Nothing Selected]"
 msgstr "[Ei valintaa]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1164
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1178
 #: plugins/gtkui/trkproperties.c:653
 #, c-format
 msgid "The tags of %ld file couldn't be written."
@@ -3101,26 +3096,7 @@ msgid_plural "The tags of %ld files couldn't be written."
 msgstr[0] "%ld tiedoston tageja ei voitu kirjoittaa."
 msgstr[1] "%ld tiedoston tageja ei voitu kirjoittaa."
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1202
-#: plugins/gtkui/trkproperties.c:760
-msgid "This changes the tags of the whole audio file"
-msgstr "Tämä muuttaa koko äänitiedoston tageja"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1203
-#: plugins/gtkui/trkproperties.c:761
-msgid ""
-"The selected tracks are part of a CUE sheet. The tags are written to the "
-"audio file which these tracks share, and the CUE sheet isn't changed."
-msgstr ""
-"Valitut kappaleet kuuluvat CUE-tiedostoon. Tagit kirjoitetaan näiden "
-"kappaleiden yhteiseen äänitiedostoon, eikä CUE-tiedostoa muuteta."
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1207
-#: plugins/gtkui/trkproperties.c:763
-msgid "Write Tags"
-msgstr "Kirjoita tagit"
-
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1286
 msgid "Save changes?"
 msgstr "Tallennetaanko muutokset?"
 
@@ -3802,7 +3778,6 @@ msgstr "Tämä toiminto poistaa valikoidun esiasetuksen. Oletko varma?"
 #: plugins/gtkui/gtkui.c:1793 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
 #: plugins/gtkui/trkproperties.c:161 plugins/gtkui/trkproperties.c:663
-#: plugins/gtkui/trkproperties.c:765
 msgid "Warning"
 msgstr "Varoitus"
 
@@ -4840,19 +4815,19 @@ msgstr "Haluatko varmasti sulkea tämän ikkunan?"
 msgid "Key"
 msgstr "Avain"
 
-#: plugins/gtkui/trkproperties.c:792
+#: plugins/gtkui/trkproperties.c:775
 msgid "Writing Tags…"
 msgstr "Kirjoitetaan tageja…"
 
-#: plugins/gtkui/trkproperties.c:1324
+#: plugins/gtkui/trkproperties.c:1307
 msgid "Field Name"
 msgstr "Kentän nimi"
 
-#: plugins/gtkui/trkproperties.c:1340 plugins/gtkui/trkproperties.c:1384
+#: plugins/gtkui/trkproperties.c:1323 plugins/gtkui/trkproperties.c:1367
 msgid "Cannot Add Field"
 msgstr "Kenttää ei voi lisätä"
 
-#: plugins/gtkui/trkproperties.c:1383
+#: plugins/gtkui/trkproperties.c:1366
 msgid "Field with such name already exists, please try different name."
 msgstr "Samanniminen kenttä on jo olemassa, yritä toista nimeä."
 
@@ -6649,6 +6624,19 @@ msgstr "Kytke Pysähtyminen Jonon Jälkeen Päälle\\/Pois"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "Kytke Pysähtyminen Nykyisen Albumin Jälkeen Päälle\\/Pois"
+
+#~ msgid "This changes the tags of the whole audio file"
+#~ msgstr "Tämä muuttaa koko äänitiedoston tageja"
+
+#~ msgid ""
+#~ "The selected tracks are part of a CUE sheet. The tags are written to the "
+#~ "audio file which these tracks share, and the CUE sheet isn't changed."
+#~ msgstr ""
+#~ "Valitut kappaleet kuuluvat CUE-tiedostoon. Tagit kirjoitetaan näiden "
+#~ "kappaleiden yhteiseen äänitiedostoon, eikä CUE-tiedostoa muuteta."
+
+#~ msgid "Write Tags"
+#~ msgstr "Kirjoita tagit"
 
 #~ msgid "Field names must not start with : or _"
 #~ msgstr "Kenttien nimet eivät voi alkaa merkeillä : tai _"
