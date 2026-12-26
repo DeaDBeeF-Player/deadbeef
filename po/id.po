@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:31+0100\n"
+"POT-Creation-Date: 2026-12-26 03:25+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Andika Triwidada <andika@gmail.com>, 2010,2014\n"
 "Language-Team: Indonesian\n"
@@ -136,7 +136,7 @@ msgstr "Relokasi…"
 #. Edit menu
 #: plugins/cocoaui/AppDelegate.m:363
 #: plugins/cocoaui/ShellExecWindowController.m:107
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:233
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:236
 #: plugins/gtkui/deadbeef.glade:10831 plugins/gtkui/interface.c:5402
 #: plugins/shellexecui/interface.c:70 plugins/shellexecui/shellexec.glade:108
 #: translation/plugins.c:175
@@ -158,19 +158,19 @@ msgstr "Jadi Lagi"
 
 #: plugins/cocoaui/AppDelegate.m:367
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:127
-#: plugins/gtkui/widgets.c:801
+#: plugins/gtkui/widgets.c:823
 msgid "Cut"
 msgstr "Potong"
 
 #: plugins/cocoaui/AppDelegate.m:368
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:133
-#: plugins/gtkui/selpropertieswidget.c:342 plugins/gtkui/widgets.c:806
+#: plugins/gtkui/selpropertieswidget.c:342 plugins/gtkui/widgets.c:828
 msgid "Copy"
 msgstr "Salin"
 
 #: plugins/cocoaui/AppDelegate.m:369
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:139
-#: plugins/gtkui/widgets.c:812
+#: plugins/gtkui/widgets.c:834
 msgid "Paste"
 msgstr "Tempel"
 
@@ -182,7 +182,7 @@ msgstr "Tempel dan Cocokkan Gaya"
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:249
 #: plugins/cocoaui/Utility/TrackContextMenu.m:547
-#: plugins/gtkui/gtkui_deletefromdisk.c:68 plugins/gtkui/widgets.c:796
+#: plugins/gtkui/gtkui_deletefromdisk.c:68 plugins/gtkui/widgets.c:818
 #: plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
 msgstr "Hapus"
@@ -206,7 +206,7 @@ msgid "Invert Selection"
 msgstr "Balikkan Pilihan"
 
 #: plugins/cocoaui/AppDelegate.m:378
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:158
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:165
 #: plugins/cocoaui/Utility/TrackContextMenu.m:207
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
 #: plugins/gtkui/plmenu.c:656 translation/plugins.c:193
@@ -229,7 +229,7 @@ msgstr "Turun"
 #: plugins/cocoaui/AppDelegate.m:385
 #: plugins/cocoaui/EditColumnWindowController.m:73
 #: plugins/cocoaui/ShellExecWindowController.m:90
-#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1215
+#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1217
 #: plugins/converter/convgui.c:1783 plugins/converter/interface.c:653
 #: plugins/gtkui/deadbeef.glade:334 plugins/gtkui/interface.c:273
 #: plugins/gtkui/playlist/mainplaylist.c:263
@@ -260,7 +260,7 @@ msgstr "Album"
 #: plugins/cocoaui/AppDelegate.m:388
 #: plugins/cocoaui/EditColumnWindowController.m:71
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:658
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:650
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:657
 #: plugins/gtkui/deadbeef.glade:361 plugins/gtkui/interface.c:285
 #: plugins/gtkui/playlist/plcommon.c:78 plugins/gtkui/playlist/plcommon.c:941
 #: plugins/gtkui/trkproperties_artwork.c:109 translation/extra.c:2
@@ -386,7 +386,7 @@ msgid "Make Lower Case"
 msgstr "Jadikan Huruf Kecil"
 
 #: plugins/cocoaui/AppDelegate.m:434
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:258
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:261
 msgid "Capitalize"
 msgstr "Kapitalkan"
 
@@ -622,6 +622,9 @@ msgstr "Ketik URL di sini"
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
+#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
+#. It takes the place of Return, so that no key writes the tags by accident.
+#. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
 #: plugins/cocoaui/AppDelegate.m:584 plugins/cocoaui/AppDelegate.m:632
 #: plugins/cocoaui/AppDelegate.m:680 plugins/cocoaui/AppDelegate.m:1718
 #: plugins/cocoaui/ConverterWindowController.m:254
@@ -636,18 +639,20 @@ msgstr "Ketik URL di sini"
 #: plugins/cocoaui/ReplayGainScannerController.m:257
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:123
 #: plugins/cocoaui/ShellExecWindowController.m:343
-#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:78
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:80
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:164
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:206
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:266
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1148
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1206
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1281
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackContextMenu.m:546
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
 #: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:67
 #: plugins/gtkui/interface.c:5666 plugins/gtkui/interface.c:5730
 #: plugins/gtkui/relocatedlg.c:85 plugins/gtkui/relocatedlg.c:117
+#: plugins/gtkui/trkproperties.c:762
 msgid "Cancel"
 msgstr "Batal"
 
@@ -688,10 +693,11 @@ msgstr "Urutkan secara menurun"
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:28
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:38
 #: plugins/cocoaui/ShellExecWindowController.m:346
-#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:83
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:85
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:210
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1167
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
@@ -731,7 +737,7 @@ msgstr "Telusuri Tata Letak Pengguna di %@"
 msgid "Do you really want to quit now?"
 msgstr "Anda yakin ingin keluar sekarang?"
 
-#: plugins/cocoaui/AppDelegate.m:857 plugins/gtkui/gtkui.c:1786
+#: plugins/cocoaui/AppDelegate.m:857 plugins/gtkui/gtkui.c:1790
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
@@ -743,7 +749,7 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:858
 #: plugins/cocoaui/ConverterWindowController.m:892
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1146
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1279
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
 #: src/playlist.c:4164
 msgid "No"
@@ -753,7 +759,7 @@ msgstr "Tidak"
 #: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1145
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1278
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
 #: src/playlist.c:4164
 msgid "Yes"
@@ -769,7 +775,7 @@ msgstr ""
 
 #: plugins/cocoaui/AppDelegate.m:1112
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
-#: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:682
+#: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:701
 #: plugins/gtkui/playlist/mainplaylist.c:118
 #: plugins/gtkui/playlist/mainplaylist.c:161
 msgid "Add Files"
@@ -898,7 +904,7 @@ msgstr "Enkoder:"
 #: plugins/cocoaui/ConverterWindowController.m:165
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:60
 #: plugins/converter/converter.glade:437 plugins/converter/interface.c:188
-#: plugins/gtkui/dspconfig.c:236
+#: plugins/gtkui/dspconfig.c:241
 msgid "DSP preset:"
 msgstr "Pratata DSP:"
 
@@ -994,7 +1000,7 @@ msgid "Convert"
 msgstr "Konversi"
 
 #: plugins/cocoaui/ConverterWindowController.m:374
-#: plugins/converter/convgui.c:366
+#: plugins/converter/convgui.c:367
 msgid "Converting…"
 msgstr "Mengonversi…"
 
@@ -1011,15 +1017,15 @@ msgid "Please select one of the encoders from the list."
 msgstr "Silakan pilih salah satu enkoder dari daftar."
 
 #: plugins/cocoaui/ConverterWindowController.m:896
-#: plugins/converter/convgui.c:159
+#: plugins/converter/convgui.c:160
 msgid "The file already exists. Overwrite?"
 msgstr "Berkas telah ada. Timpa?"
 
-#: plugins/cocoaui/DesignMode/DesignModeState.m:146 plugins/gtkui/widgets.c:548
+#: plugins/cocoaui/DesignMode/DesignModeState.m:146 plugins/gtkui/widgets.c:570
 msgid "Change Layout"
 msgstr "Ubah Tata Letak"
 
-#: plugins/cocoaui/DesignMode/DesignModeState.m:264 plugins/gtkui/widgets.c:594
+#: plugins/cocoaui/DesignMode/DesignModeState.m:264 plugins/gtkui/widgets.c:616
 msgid "Apply Layout"
 msgstr "Terapkan Tata Letak"
 
@@ -1054,21 +1060,21 @@ msgstr "Pengisi Tempat"
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:78
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:194
 #: plugins/gtkui/deadbeef.glade:4411 plugins/gtkui/deadbeef.glade:5993
-#: plugins/gtkui/gtkui.c:1514 plugins/gtkui/hotkeys.c:423
+#: plugins/gtkui/gtkui.c:1518 plugins/gtkui/hotkeys.c:423
 #: plugins/gtkui/interface.c:2380 plugins/gtkui/interface.c:2825
 msgid "Playlist"
 msgstr "Daftar putar"
 
 #. register widget types
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:81 plugins/gtkui/gtkui.c:1513
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:81 plugins/gtkui/gtkui.c:1517
 msgid "Playlist with Tabs"
 msgstr "Daftar putar dengan tab"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:84 plugins/gtkui/gtkui.c:1517
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:84 plugins/gtkui/gtkui.c:1521
 msgid "Splitter (Top and Bottom)"
 msgstr "Pembelah (atas dan bawah)"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:87 plugins/gtkui/gtkui.c:1518
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:87 plugins/gtkui/gtkui.c:1522
 msgid "Splitter (Left and Right)"
 msgstr "Pembelah (kiri dan kanan)"
 
@@ -1079,15 +1085,15 @@ msgstr "Penganalisis Spektrum"
 
 #: plugins/cocoaui/DesignMode/WidgetFactory.m:93
 #: plugins/cocoaui/Visualization/Scope/Preferences/ScopePreferencesWindowController.m:31
-#: plugins/gtkui/gtkui.c:1529
+#: plugins/gtkui/gtkui.c:1533
 msgid "Oscilloscope"
 msgstr "Osiloskop"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:96 plugins/gtkui/gtkui.c:1531
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:96 plugins/gtkui/gtkui.c:1535
 msgid "Spectrogram"
 msgstr "Spektrogram"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:99 plugins/gtkui/gtkui.c:1532
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:99 plugins/gtkui/gtkui.c:1536
 msgid "Vectorscope"
 msgstr "Vektorskop"
 
@@ -1097,7 +1103,7 @@ msgstr "Vektorskop"
 msgid "Album Art"
 msgstr "Gambar Sampul Album"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:105 plugins/gtkui/gtkui.c:1520
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:105 plugins/gtkui/gtkui.c:1524
 msgid "Tabs"
 msgstr "Tab"
 
@@ -1111,56 +1117,56 @@ msgstr "Peramban daftar putar"
 msgid "Lyrics"
 msgstr "Lirik"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:114 plugins/gtkui/gtkui.c:1539
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:114 plugins/gtkui/gtkui.c:1543
 msgid "Chiptune Voices"
 msgstr "Suara chiptune"
 
-#: plugins/cocoaui/DesignMode/WidgetFactory.m:117 plugins/gtkui/gtkui.c:1523
+#: plugins/cocoaui/DesignMode/WidgetFactory.m:117 plugins/gtkui/gtkui.c:1527
 msgid "Selection Properties"
 msgstr "Properti pilihan"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:88
-#: plugins/gtkui/widgets.c:772
+#: plugins/gtkui/widgets.c:794
 msgid "Replace With…"
 msgstr "Gantikan dengan…"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:91
-#: plugins/gtkui/widgets.c:777
+#: plugins/gtkui/widgets.c:799
 msgid "Insert…"
 msgstr "Sisip…"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:156
-#: plugins/gtkui/widgets.c:859
+#: plugins/gtkui/widgets.c:881
 msgid "Parent"
 msgstr "Induk"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:198
-#: plugins/gtkui/widgets.c:624
+#: plugins/gtkui/widgets.c:646
 msgid "Replace Widget"
 msgstr "Gantikan Widget"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:207
-#: plugins/gtkui/widgets.c:643
+#: plugins/gtkui/widgets.c:665
 msgid "Delete Widget"
 msgstr "Hapus Widget"
 
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:244
-#: plugins/gtkui/widgets.c:711
+#: plugins/gtkui/widgets.c:733
 msgid "Paste Widget"
 msgstr "Tempel Widget"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:232
-#: plugins/gtkui/covermanager/albumartwidget.c:388
+#: plugins/gtkui/covermanager/albumartwidget.c:414
 msgid "Playing Track"
 msgstr "Memutar Trek"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:237
-#: plugins/gtkui/covermanager/albumartwidget.c:392
+#: plugins/gtkui/covermanager/albumartwidget.c:418
 msgid "Selected Track"
 msgstr "Trek yang Dipilih"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:242
-#: plugins/gtkui/covermanager/albumartwidget.c:396
+#: plugins/gtkui/covermanager/albumartwidget.c:422
 msgid "Playing or Selected Track"
 msgstr "Trek yang Diputar atau Dipilih"
 
@@ -1170,7 +1176,7 @@ msgid "Voices:"
 msgstr "Suara:"
 
 #: plugins/cocoaui/DesignMode/Widgets/HolderWidget.m:45
-#: plugins/gtkui/widgets.c:224
+#: plugins/gtkui/widgets.c:246
 #, c-format
 msgid "Widget \"%s\" is not available"
 msgstr "Widget \"%s\" tidak tersedia"
@@ -1187,10 +1193,10 @@ msgstr "Lirik Tidak Tersedia"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:78
 #: plugins/cocoaui/ReplayGainScannerController.m:226
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:186
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:569
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:189
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:576
 #: plugins/gtkui/rg.c:309 plugins/gtkui/selpropertieswidget.c:330
-#: plugins/gtkui/trkproperties.c:466 plugins/gtkui/trkproperties_artwork.c:498
+#: plugins/gtkui/trkproperties.c:536 plugins/gtkui/trkproperties_artwork.c:498
 #: plugins/pltbrowser/pltbrowser.c:826 src/actionhelp.c:72
 msgid "Name"
 msgstr "Nama"
@@ -1294,7 +1300,7 @@ msgstr "Pindahkan Pembelah"
 #: plugins/cocoaui/Visualization/Spectrogram/Preferences/SpectrogramPreferencesViewController.m:117
 #: plugins/cocoaui/Visualization/SpectrumAnalyzer/Preferences/SpectrumAnalyzerPreferencesViewController.m:68
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:120
-#: plugins/gtkui/widgets.c:1070 plugins/gtkui/widgets/w_spectrogram.c:746
+#: plugins/gtkui/widgets.c:1097 plugins/gtkui/widgets/w_spectrogram.c:746
 #: plugins/gtkui/widgets/w_vectorscope.c:857
 msgid "Done"
 msgstr "Selesai"
@@ -1503,7 +1509,7 @@ msgstr "Tambah Aksi"
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:71
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:75
 #: plugins/gtkui/deadbeef.glade:806 plugins/gtkui/interface.c:754
-#: plugins/gtkui/medialib/medialibwidget.c:1137
+#: plugins/gtkui/medialib/medialibwidget.c:1164
 msgid "Search"
 msgstr "Cari"
 
@@ -1666,7 +1672,7 @@ msgstr "Super"
 #: plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m:122
 #: plugins/gtkui/deadbeef.glade:7463 plugins/gtkui/deadbeef.glade:9961
 #: plugins/gtkui/interface.c:3246 plugins/gtkui/interface.c:4954
-#: plugins/gtkui/widgets.c:1068 plugins/gtkui/widgets/w_spectrogram.c:744
+#: plugins/gtkui/widgets.c:1095 plugins/gtkui/widgets/w_spectrogram.c:744
 #: plugins/gtkui/widgets/w_vectorscope.c:855
 msgid "Reset to Defaults"
 msgstr "Reset ke nilai bawaan"
@@ -1676,7 +1682,7 @@ msgstr "Reset ke nilai bawaan"
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
 #: plugins/cocoaui/ShellExecWindowController.m:106
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:242
 #: plugins/converter/converter.glade:1484 plugins/converter/interface.c:676
 #: plugins/gtkui/deadbeef.glade:10849 plugins/gtkui/interface.c:5410
 #: plugins/shellexecui/interface.c:66 plugins/shellexecui/shellexec.glade:91
@@ -1802,46 +1808,48 @@ msgstr "waktu putar pilihan"
 
 #. The number of the rows directly below: with a search, only those which were found
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:385
-#: plugins/gtkui/medialib/medialibwidget.c:175
+#: plugins/gtkui/medialib/medialibwidget.c:182
 msgid "All Music"
 msgstr "Semua Musik"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:388
-#: plugins/gtkui/medialib/medialibwidget.c:179
+#: plugins/gtkui/medialib/medialibwidget.c:186
 msgid "Media library is disabled"
 msgstr "Pustaka media dinonaktifkan"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:392
-#: plugins/gtkui/medialib/medialibwidget.c:183
+#: plugins/gtkui/medialib/medialibwidget.c:190
 #: plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading…"
 msgstr "Memuat…"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:395
-#: plugins/gtkui/medialib/medialibwidget.c:186
+#: plugins/gtkui/medialib/medialibwidget.c:193
 msgid "Scanning…"
 msgstr "Memindai…"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:398
-#: plugins/gtkui/medialib/medialibwidget.c:189
+#: plugins/gtkui/medialib/medialibwidget.c:196
 msgid "Indexing…"
 msgstr "Mengindeks…"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:401
-#: plugins/gtkui/medialib/medialibwidget.c:192
+#: plugins/gtkui/medialib/medialibwidget.c:199
 msgid "Saving…"
 msgstr "Menyimpan…"
 
 #. the same name as that of the first playlist, see pl_load_all
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:468
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
-#: plugins/gtkui/medialib/medialibwidget.c:697
+#: plugins/gtkui/medialib/medialibwidget.c:716
 #: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:599 src/playlist.c:563
 #: src/playlist.c:2936
 msgid "Default"
 msgstr "Baku"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1160
+#: plugins/gtkui/trkproperties.c:657
 #, c-format
 msgid "+ %ld more item"
 msgid_plural "+ %ld more items"
@@ -1957,7 +1965,7 @@ msgid "Custom visualization background color"
 msgstr "Warna latar belakang visualisasi khusus"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
-#: plugins/gtkui/dspconfig.c:187
+#: plugins/gtkui/dspconfig.c:192
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr ""
 "Ini adalah rantai DSP yang aktif. Perubahan di sini langsung memengaruhi "
@@ -1969,12 +1977,12 @@ msgid "New Preset"
 msgstr "Pratata Baru"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:103
-#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1237
+#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1327
 msgid "Name:"
 msgstr "Nama:"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:207
-#: plugins/gtkui/dspconfig.c:101
+#: plugins/gtkui/dspconfig.c:106
 msgid "Save as Preset"
 msgstr "Simpan sebagai Pratata"
 
@@ -2111,7 +2119,7 @@ msgid "Add / remove music folders"
 msgstr "Tambah / hapus folder musik"
 
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:246
-#: plugins/gtkui/prefwin/prefwinmedialib.c:70
+#: plugins/gtkui/prefwin/prefwinmedialib.c:68
 msgid "Select Music Folders to Add"
 msgstr "Pilih folder musik yang akan ditambahkan"
 
@@ -2562,21 +2570,23 @@ msgstr "Pratata dengan nama ini sudah ada."
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:26
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:36
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:775
-#: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:782
+#: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:890
 msgid "Try a different name."
 msgstr "Coba nama lain."
 
 #: plugins/cocoaui/Scriptable/ScriptableErrorViewer.m:35
-#: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:781
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:145
+#: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:889
+#: plugins/gtkui/trkproperties.c:1339
 msgid "This name is not allowed."
 msgstr "Nama ini tidak diizinkan."
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:105
 #: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:29
 #: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:31
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:197
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:204
 #: plugins/converter/converter.glade:1501 plugins/converter/interface.c:680
-#: plugins/gtkui/medialib/medialibwidget.c:1127
+#: plugins/gtkui/medialib/medialibwidget.c:1154
 msgid "Configure"
 msgstr "Tata"
 
@@ -2585,8 +2595,8 @@ msgid "Duplicate"
 msgstr "Gandakan"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:154
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:331
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:191
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:373
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:198
 #: plugins/gtkui/deadbeef.glade:1736 plugins/gtkui/interface.c:1237
 #: plugins/gtkui/selpropertieswidget.c:94
 #: plugins/gtkui/selpropertieswidget.c:346
@@ -2596,7 +2606,7 @@ msgstr "Properti"
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:179
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:56
 #: plugins/cocoaui/ShellExecWindowController.m:108
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:364
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:371
 #: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:108
 #: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:109
 #: plugins/shellexecui/interface.c:88 plugins/shellexecui/shellexec.glade:41
@@ -2761,18 +2771,20 @@ msgstr "Perintah Shell harus tidak kosong.\n"
 msgid "Invalid Values"
 msgstr "Nilai Tak Valid"
 
-#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:50
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:51
 msgid "New Field"
 msgstr "Ruas Baru"
 
-#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:58
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:59
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:52
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:52
 #: plugins/gtkui/deadbeef.glade:10949 plugins/gtkui/interface.c:5480
 msgid "Field name:"
 msgstr "Nama ruas:"
 
-#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:71
+#. the text is set when a name is refused
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:73
+#: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:149
 msgid "The field already exists."
 msgstr "Ruas sudah ada."
 
@@ -2793,12 +2805,12 @@ msgid "Individual Values"
 msgstr "Nilai Individu"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:132
-#: plugins/gtkui/trkproperties.c:1020
+#: plugins/gtkui/trkproperties.c:1120
 msgid "Item"
 msgstr "Butir"
 
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:140
-#: plugins/gtkui/trkproperties.c:1021
+#: plugins/gtkui/trkproperties.c:1121
 msgid "Field"
 msgstr "Ruas"
 
@@ -2814,269 +2826,294 @@ msgstr "Gunakan karakter ; untuk memisahkan beberapa nilai."
 msgid "Field value:"
 msgstr "Nilai ruas:"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:194
-#: plugins/gtkui/selpropertieswidget.c:332 plugins/gtkui/trkproperties.c:467
-#: plugins/gtkui/trkproperties.c:480
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:197
+#: plugins/gtkui/selpropertieswidget.c:332 plugins/gtkui/trkproperties.c:537
+#: plugins/gtkui/trkproperties.c:550
 msgid "Value"
 msgstr "Nilai"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:236
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
 #: plugins/gtkui/deadbeef.glade:10840 plugins/gtkui/interface.c:5406
 msgid "Edit in Place"
 msgstr "Sunting (di tempat)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:242
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:245
 #: plugins/gtkui/deadbeef.glade:303 plugins/gtkui/deadbeef.glade:10858
 #: plugins/gtkui/interface.c:258 plugins/gtkui/interface.c:5414
 msgid "Crop"
 msgstr "Crop"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:268
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:271
 #: plugins/gtkui/deadbeef.glade:10867 plugins/gtkui/interface.c:5418
 msgid "Add New Field…"
 msgstr "Tambah ruas baru…"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:322
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:184
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:364
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:191
 #: plugins/gtkui/deadbeef.glade:1582 plugins/gtkui/interface.c:1191
 #: plugins/gtkui/selpropertieswidget.c:98
 #: plugins/gtkui/selpropertieswidget.c:348
 msgid "Metadata"
 msgstr "Metadata"
 
-#. get value to edit
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:406
-#: plugins/gtkui/trkproperties.c:282 plugins/gtkui/trkproperties.c:1090
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:448
+#: plugins/gtkui/trkproperties.c:328
 msgid "[Multiple Values] "
 msgstr "[Nilai berganda] "
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:200
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:207
 msgid "Reload"
 msgstr "Muat Ulang"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:203
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:210
 msgid "Apply"
 msgstr "Terapkan"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:254
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:261
 msgid "Writing Progress"
 msgstr "Kemajuan Penulisan"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:289
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:296
 #: plugins/gtkui/deadbeef.glade:8986 plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
 msgstr "Pengaturan Penulis Tag"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:302
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:309
 #: plugins/gtkui/deadbeef.glade:9076 plugins/gtkui/interface.c:4598
 msgid "Write ID3v2"
 msgstr "Tulis ID3v2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:304
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:359
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:311
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:366
 #: plugins/gtkui/deadbeef.glade:9096 plugins/gtkui/deadbeef.glade:9586
 #: plugins/gtkui/interface.c:4602 plugins/gtkui/interface.c:4729
 msgid "Write ID3v1"
 msgstr "Tulis ID3v1"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:306
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:346
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:355
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:313
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:353
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:362
 #: plugins/gtkui/deadbeef.glade:9116 plugins/gtkui/deadbeef.glade:9420
 #: plugins/gtkui/deadbeef.glade:9566 plugins/gtkui/interface.c:4606
 #: plugins/gtkui/interface.c:4685 plugins/gtkui/interface.c:4725
 msgid "Write APEv2"
 msgstr "Tulis APEv2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:309
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:344
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:316
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:351
 #: plugins/gtkui/deadbeef.glade:9149 plugins/gtkui/deadbeef.glade:9453
 #: plugins/gtkui/interface.c:4614 plugins/gtkui/interface.c:4693
 msgid "Strip ID3v2"
 msgstr "Hapus ID3v2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:311
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:361
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:318
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:368
 #: plugins/gtkui/deadbeef.glade:9169 plugins/gtkui/deadbeef.glade:9639
 #: plugins/gtkui/interface.c:4618 plugins/gtkui/interface.c:4741
 msgid "Strip ID3v1"
 msgstr "Hapus ID3v1"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:313
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:348
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:357
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:320
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:355
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:364
 #: plugins/gtkui/deadbeef.glade:9189 plugins/gtkui/deadbeef.glade:9473
 #: plugins/gtkui/deadbeef.glade:9619 plugins/gtkui/interface.c:4622
 #: plugins/gtkui/interface.c:4697 plugins/gtkui/interface.c:4737
 msgid "Strip APEv2"
 msgstr "Hapus APEv2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:316
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:323
 #: plugins/gtkui/deadbeef.glade:9221 plugins/gtkui/interface.c:4630
 #: translation/plugins.c:452
 #, no-c-format
 msgid "ID3v2 version"
 msgstr "Versi ID3v2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:322
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:329
 #: plugins/gtkui/interface.c:4637
 msgid "2.3 (Recommended)"
 msgstr "2.3 (Disarankan)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:326
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:333
 #: plugins/gtkui/deadbeef.glade:9275 plugins/gtkui/interface.c:4644
 msgid "ID3v1 character encoding (default is iso8859-1)"
 msgstr "Pengodean karakter ID3v1 (bawaan adalah iso8859-1)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:342
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:349
 #: plugins/gtkui/deadbeef.glade:9400 plugins/gtkui/interface.c:4681
 msgid "Write ID3v2.4"
 msgstr "Tulis ID3v2.4"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:575
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:582
 #: plugins/gtkui/trkproperties_artwork.c:507
 msgid "Picture"
 msgstr "Gambar"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:620
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:627
 #: plugins/gtkui/trkproperties_artwork.c:559
 msgid "Artwork"
 msgstr "Gambar Sampul"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:634
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:641
 #: plugins/gtkui/trkproperties_artwork.c:93
 msgid "Other"
 msgstr "Lainnya"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:636
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:643
 #: plugins/gtkui/trkproperties_artwork.c:95
 msgid "File Icon (32x32 PNG)"
 msgstr "Ikon Berkas (PNG 32x32)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:638
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:645
 #: plugins/gtkui/trkproperties_artwork.c:97
 msgid "Other File Icon"
 msgstr "Ikon Berkas Lain"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:640
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:647
 #: plugins/gtkui/trkproperties_artwork.c:99
 msgid "Front Cover"
 msgstr "Sampul Depan"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:642
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:649
 #: plugins/gtkui/trkproperties_artwork.c:101
 msgid "Back Cover"
 msgstr "Sampul Belakang"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:644
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:651
 #: plugins/gtkui/trkproperties_artwork.c:103
 msgid "Leaflet Page"
 msgstr "Halaman Buklet"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:646
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:653
 #: plugins/gtkui/trkproperties_artwork.c:105
 msgid "Media"
 msgstr "Media"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:648
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:655
 #: plugins/gtkui/trkproperties_artwork.c:107
 msgid "Lead Artist"
 msgstr "Artis Utama"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:652
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:659
 #: plugins/gtkui/trkproperties_artwork.c:111
 msgid "Conductor"
 msgstr "Konduktor"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:654
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:661
 #: plugins/gtkui/trkproperties_artwork.c:113
 msgid "Band / Orchestra"
 msgstr "Band / Orkestra"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:656
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:663
 #: plugins/gtkui/trkproperties_artwork.c:115 translation/extra.c:15
 msgid "Composer"
 msgstr "Komponis"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:658
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:665
 #: plugins/gtkui/trkproperties_artwork.c:117
 msgid "Lyricist"
 msgstr "Penulis Lirik"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:660
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:667
 #: plugins/gtkui/trkproperties_artwork.c:119
 msgid "Recording Location"
 msgstr "Lokasi Rekaman"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:662
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:669
 #: plugins/gtkui/trkproperties_artwork.c:121
 msgid "During Recording"
 msgstr "Saat Rekaman"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:664
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:671
 #: plugins/gtkui/trkproperties_artwork.c:123
 msgid "During Performance"
 msgstr "Saat Pertunjukan"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:666
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:673
 #: plugins/gtkui/trkproperties_artwork.c:125
 msgid "Video Screen Capture"
 msgstr "Tangkapan Layar Video"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:668
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:675
 #: plugins/gtkui/trkproperties_artwork.c:127
 msgid "A Bright Coloured Fish"
 msgstr "Ikan Berwarna Cerah"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:670
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:677
 #: plugins/gtkui/trkproperties_artwork.c:129
 msgid "Illustration"
 msgstr "Ilustrasi"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:672
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:679
 #: plugins/gtkui/trkproperties_artwork.c:131
 msgid "Band / Artist Logotype"
 msgstr "Logo Band / Artis"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:674
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:681
 #: plugins/gtkui/trkproperties_artwork.c:133
 msgid "Publisher / Studio Logotype"
 msgstr "Logo Penerbit / Studio"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:678
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:685
 #: plugins/gtkui/trkproperties_artwork.c:137
 msgid "Cover"
 msgstr "Sampul"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:733
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:740
 #: plugins/gtkui/trkproperties_artwork.c:425
 msgid "Artwork can't be shown for multiple tracks. Select a single track."
 msgstr ""
 "Gambar sampul tidak dapat ditampilkan untuk beberapa trek. Pilih satu trek."
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:739
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:786
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:819
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:746
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:793
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:826
 #: plugins/gtkui/trkproperties_artwork.c:284
 #: plugins/gtkui/trkproperties_artwork.c:370
 #: plugins/gtkui/trkproperties_artwork.c:431
 msgid "No artwork found."
 msgstr "Tidak ada gambar sampul yang ditemukan."
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:962
-#: plugins/gtkui/trkproperties.c:497
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:969
+#: plugins/gtkui/trkproperties.c:567
 msgid "[Multiple Values]"
 msgstr "[Nilai berganda]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:965
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:972
 msgid "[Nothing Selected]"
 msgstr "[Tak Ada yang Dipilih]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1149
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1164
+#: plugins/gtkui/trkproperties.c:653
+#, c-format
+msgid "The tags of %ld file couldn't be written."
+msgid_plural "The tags of %ld files couldn't be written."
+msgstr[0] "Tag dari %ld berkas tidak dapat ditulis."
+
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1202
+#: plugins/gtkui/trkproperties.c:760
+msgid "This changes the tags of the whole audio file"
+msgstr "Ini mengubah tag seluruh berkas audio"
+
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1203
+#: plugins/gtkui/trkproperties.c:761
+msgid ""
+"The selected tracks are part of a CUE sheet. The tags are written to the "
+"audio file which these tracks share, and the CUE sheet isn't changed."
+msgstr ""
+"Trek yang dipilih adalah bagian dari cuesheet (CUE). Tag ditulis ke berkas "
+"audio yang digunakan bersama oleh trek-trek ini, dan cuesheet tidak diubah."
+
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1207
+#: plugins/gtkui/trkproperties.c:763
+msgid "Write Tags"
+msgstr "Tulis Tag"
+
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
 msgid "Save changes?"
 msgstr "Simpan perubahan?"
 
-#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:720
+#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:721
 msgid "Select Folder…"
 msgstr "Pilih folder…"
 
@@ -3684,34 +3721,34 @@ msgstr "Preset DSP Tanpa Judul"
 msgid "Select DSP Plugin"
 msgstr "Pilih Plugin DSP"
 
-#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1519
+#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1526
 #: plugins/converter/interface.c:797 plugins/gtkui/deadbeef.glade:8932
 #: plugins/gtkui/interface.c:4482
 msgid "Plugin"
 msgstr "Plugin"
 
-#: plugins/converter/convgui.c:97 shared/scriptable/scriptable_localized.h:106
+#: plugins/converter/convgui.c:98 shared/scriptable/scriptable_localized.h:106
 #, c-format
 msgid "[Built-in] %s"
 msgstr "[Bawaan] %s"
 
-#: plugins/converter/convgui.c:161
+#: plugins/converter/convgui.c:162
 msgid "Converter Warning"
 msgstr "Peringatan pengonversi"
 
-#: plugins/converter/convgui.c:340
+#: plugins/converter/convgui.c:341
 msgid "Please select encoder"
 msgstr "Harap pilih enkoder"
 
-#: plugins/converter/convgui.c:342
+#: plugins/converter/convgui.c:343
 msgid "Converter Error"
 msgstr "Kesalahan pengonversi"
 
-#: plugins/converter/convgui.c:989
+#: plugins/converter/convgui.c:991
 msgid "Failed to save encoder preset"
 msgstr "Gagal menyimpan pratata enkoder"
 
-#: plugins/converter/convgui.c:991 plugins/converter/convgui.c:1562
+#: plugins/converter/convgui.c:993 plugins/converter/convgui.c:1562
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
@@ -3719,46 +3756,47 @@ msgstr ""
 "Periksa izin folder pratata, coba pilih judul yang berbeda, atau kosongkan "
 "sebagian ruang disk"
 
-#: plugins/converter/convgui.c:991 plugins/converter/convgui.c:1562
+#: plugins/converter/convgui.c:993 plugins/converter/convgui.c:1562
 msgid "Preset with the same name already exists. Try to pick another title."
 msgstr ""
 "Pratata dengan nama yang sama sudah ada. Cobalah untuk memilih judul lain."
 
-#: plugins/converter/convgui.c:992 plugins/converter/convgui.c:1563
+#: plugins/converter/convgui.c:994 plugins/converter/convgui.c:1563
 #: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/ctmapping.c:203
 #: plugins/gtkui/ctmapping.c:231 plugins/gtkui/ctmapping.c:263
 msgid "Error"
 msgstr "Kesalahan"
 
-#: plugins/converter/convgui.c:1046 plugins/converter/convgui.c:1190
+#: plugins/converter/convgui.c:1048 plugins/converter/convgui.c:1192
 msgid "Add New Encoder"
 msgstr "Tambahkan enkoder baru"
 
-#: plugins/converter/convgui.c:1076
+#: plugins/converter/convgui.c:1078
 msgid "Edit Encoder"
 msgstr "Sunting enkoder"
 
-#: plugins/converter/convgui.c:1108 plugins/converter/convgui.c:1704
+#: plugins/converter/convgui.c:1110 plugins/converter/convgui.c:1704
 msgid "Remove Preset"
 msgstr "Hapus pratata"
 
-#: plugins/converter/convgui.c:1110 plugins/converter/convgui.c:1706
+#: plugins/converter/convgui.c:1112 plugins/converter/convgui.c:1706
 msgid "This action will delete the selected preset. Are you sure?"
 msgstr "Tindakan ini akan menghapus pratata yang dipilih. Anda yakin?"
 
-#: plugins/converter/convgui.c:1111 plugins/converter/convgui.c:1707
+#: plugins/converter/convgui.c:1113 plugins/converter/convgui.c:1707
 #: plugins/gtkui/actionhandlers.c:608 plugins/gtkui/gtkui.c:665
-#: plugins/gtkui/gtkui.c:1789 plugins/gtkui/gtkui_deletefromdisk.c:71
+#: plugins/gtkui/gtkui.c:1793 plugins/gtkui/gtkui_deletefromdisk.c:71
 #: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
-#: plugins/gtkui/trkproperties.c:121
+#: plugins/gtkui/trkproperties.c:161 plugins/gtkui/trkproperties.c:663
+#: plugins/gtkui/trkproperties.c:765
 msgid "Warning"
 msgstr "Peringatan"
 
-#: plugins/converter/convgui.c:1205
+#: plugins/converter/convgui.c:1207
 msgid "Encoders"
 msgstr "Enkoder"
 
-#: plugins/converter/convgui.c:1280
+#: plugins/converter/convgui.c:1282
 msgid "Add Plugin to DSP Chain"
 msgstr "Tambahkan plugin ke rantai DSP"
 
@@ -4500,60 +4538,60 @@ msgstr "Ikuti symlink"
 msgid "Do you really want to remove the playlist '%s'?"
 msgstr "Anda yakin ingin menghapus daftar putar '%s'?"
 
-#: plugins/gtkui/gtkui.c:1521
+#: plugins/gtkui/gtkui.c:1525
 msgid "Playlist Tabs"
 msgstr "Tab daftar putar"
 
-#: plugins/gtkui/gtkui.c:1528
+#: plugins/gtkui/gtkui.c:1532
 msgid "Album Art Display"
 msgstr "Tampilan Gambar Sampul Album"
 
-#: plugins/gtkui/gtkui.c:1530
+#: plugins/gtkui/gtkui.c:1534
 msgid "Spectrum"
 msgstr "Spektrum"
 
-#: plugins/gtkui/gtkui.c:1533
+#: plugins/gtkui/gtkui.c:1537
 msgid "HBox"
 msgstr "HBox"
 
-#: plugins/gtkui/gtkui.c:1534
+#: plugins/gtkui/gtkui.c:1538
 msgid "VBox"
 msgstr "VBox"
 
-#: plugins/gtkui/gtkui.c:1535 plugins/gtkui/widgets/w_button.c:208
+#: plugins/gtkui/gtkui.c:1539 plugins/gtkui/widgets/w_button.c:208
 #: plugins/gtkui/widgets/w_button.c:295
 msgid "Button"
 msgstr "Tombol"
 
-#: plugins/gtkui/gtkui.c:1536
+#: plugins/gtkui/gtkui.c:1540
 msgid "Seekbar"
 msgstr "Bilah pencarian"
 
-#: plugins/gtkui/gtkui.c:1537
+#: plugins/gtkui/gtkui.c:1541
 msgid "Playback Controls"
 msgstr "Kendali pemutaran"
 
-#: plugins/gtkui/gtkui.c:1538
+#: plugins/gtkui/gtkui.c:1542
 msgid "Volume Bar"
 msgstr "Bilah volume"
 
-#: plugins/gtkui/gtkui.c:1540
+#: plugins/gtkui/gtkui.c:1544
 msgid "Log Viewer"
 msgstr "Penilik log"
 
-#: plugins/gtkui/gtkui.c:1541
+#: plugins/gtkui/gtkui.c:1545
 msgid "Media Library Viewer"
 msgstr "Penampil pustaka media"
 
-#: plugins/gtkui/gtkui.c:1751
+#: plugins/gtkui/gtkui.c:1755
 msgid "Failed while reading help file"
 msgstr "Gagal saat membaca berkas bantuan"
 
-#: plugins/gtkui/gtkui.c:1768
+#: plugins/gtkui/gtkui.c:1772
 msgid "Failed to load help file"
 msgstr "Gagal memuat berkas bantuan"
 
-#: plugins/gtkui/gtkui.c:1788
+#: plugins/gtkui/gtkui.c:1792
 msgid "Do you still want to quit?"
 msgstr "Anda masih ingin keluar?"
 
@@ -4700,7 +4738,7 @@ msgstr "Gagal membuka manajer berkas"
 msgid "Browse User Layouts in File Manager"
 msgstr "Telusuri Tata Letak Pengguna di Manajer Berkas"
 
-#: plugins/gtkui/medialib/medialibwidget.c:1100
+#: plugins/gtkui/medialib/medialibwidget.c:1127
 msgid "Media Library plugin is unavailable."
 msgstr "Plugin Pustaka Media tidak tersedia."
 
@@ -4760,7 +4798,7 @@ msgid "Select"
 msgstr "Pilih"
 
 #: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:773
-#: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:780
+#: plugins/gtkui/scriptable/gtkScriptableListEditViewController.c:888
 msgid "Can't Do That"
 msgstr "Tidak dapat melakukannya"
 
@@ -4773,35 +4811,31 @@ msgstr "Cari [(hasil %list_total%)]"
 msgid "Show Column Headers"
 msgstr "Tampilkan Kepala Kolom"
 
-#: plugins/gtkui/trkproperties.c:118
+#: plugins/gtkui/trkproperties.c:158
 msgid "You've modified data for this track."
 msgstr "Anda telah mengubah data bagi trek ini."
 
-#: plugins/gtkui/trkproperties.c:120
+#: plugins/gtkui/trkproperties.c:160
 msgid "Really close the window?"
 msgstr "Yakin akan menutup jendela?"
 
-#: plugins/gtkui/trkproperties.c:479
+#: plugins/gtkui/trkproperties.c:549
 msgid "Key"
 msgstr "Kunci"
 
-#: plugins/gtkui/trkproperties.c:686
+#: plugins/gtkui/trkproperties.c:792
 msgid "Writing Tags…"
 msgstr "Menulis tag…"
 
-#: plugins/gtkui/trkproperties.c:1234
+#: plugins/gtkui/trkproperties.c:1324
 msgid "Field Name"
 msgstr "Nama ruas"
 
-#: plugins/gtkui/trkproperties.c:1250
-msgid "Field names must not start with : or _"
-msgstr "Nama ruas tak boleh diawali dengan : atau _"
-
-#: plugins/gtkui/trkproperties.c:1251 plugins/gtkui/trkproperties.c:1293
+#: plugins/gtkui/trkproperties.c:1340 plugins/gtkui/trkproperties.c:1384
 msgid "Cannot Add Field"
 msgstr "Tak bisa menambah ruas"
 
-#: plugins/gtkui/trkproperties.c:1292
+#: plugins/gtkui/trkproperties.c:1383
 msgid "Field with such name already exists, please try different name."
 msgstr "Ruas dengan nama itu sudah ada, harap coba nama lain."
 
@@ -4815,11 +4849,11 @@ msgstr "Tak Jadi %s"
 msgid "Redo %s"
 msgstr "Jadi Lagi %s"
 
-#: plugins/gtkui/widgets.c:672
+#: plugins/gtkui/widgets.c:694
 msgid "Cut Widget"
 msgstr "Potong Widget"
 
-#: plugins/gtkui/widgets.c:976
+#: plugins/gtkui/widgets.c:998
 msgid "Multiple widgets of this type are not supported"
 msgstr "Beberapa widget jenis ini tidak didukung"
 
@@ -4979,21 +5013,21 @@ msgstr "1 px"
 msgid "2 px"
 msgstr "2 px"
 
-#: plugins/gtkui/widgets/w_volumebar.c:77
-#: plugins/gtkui/widgets/w_volumebar.c:87
-#: plugins/gtkui/widgets/w_volumebar.c:97
+#: plugins/gtkui/widgets/w_volumebar.c:84
+#: plugins/gtkui/widgets/w_volumebar.c:94
+#: plugins/gtkui/widgets/w_volumebar.c:104
 msgid "Change Volume Scale"
 msgstr "Ubah Skala Volume"
 
-#: plugins/gtkui/widgets/w_volumebar.c:107
+#: plugins/gtkui/widgets/w_volumebar.c:114
 msgid "_dB Scale"
 msgstr "Skala _dB"
 
-#: plugins/gtkui/widgets/w_volumebar.c:116
+#: plugins/gtkui/widgets/w_volumebar.c:123
 msgid "_Linear Scale"
 msgstr "Skala _Linier"
 
-#: plugins/gtkui/widgets/w_volumebar.c:125
+#: plugins/gtkui/widgets/w_volumebar.c:132
 msgid "_Cubic Scale"
 msgstr "Skala _Kubik"
 
@@ -6598,6 +6632,9 @@ msgstr "Jungkitkan Berhenti Setelah Antrean"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "Jungkitkan Berhenti Setelah Album Ini"
+
+#~ msgid "Field names must not start with : or _"
+#~ msgstr "Nama ruas tak boleh diawali dengan : atau _"
 
 #~ msgid "Show album art in media library:"
 #~ msgstr "Tampilkan gambar sampul album di pustaka media:"
