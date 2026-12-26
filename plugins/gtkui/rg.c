@@ -467,6 +467,12 @@ runScanner (int mode, DB_playItem_t ** tracks, int count) {
     g_rgControllers = ctl;
 }
 
+static int
+_has_gain (DB_playItem_t *it) {
+    const uint32_t gains = (1 << DDB_REPLAYGAIN_ALBUMGAIN) | (1 << DDB_REPLAYGAIN_TRACKGAIN);
+    return (deadbeef->pl_get_item_replaygain_flags (it) & gains) != 0;
+}
+
 static DB_playItem_t **
 _get_action_track_list (DB_plugin_action_t *action, int ctx, int *pcount, int onlyWithRgInfo) {
     int count = 0;
@@ -476,9 +482,6 @@ _get_action_track_list (DB_plugin_action_t *action, int ctx, int *pcount, int on
     if (!plt) {
         return NULL;
     }
-
-    ddb_replaygain_settings_t s;
-    s._size = sizeof (ddb_replaygain_settings_t);
 
     DB_playItem_t *playing_track = NULL;
     if (ctx == DDB_ACTION_CTX_NOWPLAYING) {
@@ -504,15 +507,7 @@ _get_action_track_list (DB_plugin_action_t *action, int ctx, int *pcount, int on
             const char *uri = deadbeef->pl_find_meta (it, ":URI");
 
             if (deadbeef->pl_is_selected (it) && deadbeef->is_local_file (uri)) {
-                int hasRgTags = 0;
-                if (onlyWithRgInfo) {
-                    deadbeef->replaygain_init_settings (&s, it);
-                    if (s.has_album_gain || s.has_track_gain) {
-                        hasRgTags = 1;
-                    }
-                }
-
-                if (!onlyWithRgInfo || hasRgTags) {
+                if (!onlyWithRgInfo || _has_gain (it)) {
                     tracks[count++] = it;
                     deadbeef->pl_item_ref (it);
                 }
@@ -539,15 +534,7 @@ _get_action_track_list (DB_plugin_action_t *action, int ctx, int *pcount, int on
         while (it) {
             const char *uri = deadbeef->pl_find_meta (it, ":URI");
             if (deadbeef->is_local_file (uri)) {
-                int hasRgTags = 0;
-                if (onlyWithRgInfo) {
-                    deadbeef->replaygain_init_settings (&s, it);
-                    if (s.has_album_gain || s.has_track_gain) {
-                        hasRgTags = 1;
-                    }
-                }
-
-                if (!onlyWithRgInfo || hasRgTags) {
+                if (!onlyWithRgInfo || _has_gain (it)) {
                     tracks[count++] = it;
                     deadbeef->pl_item_ref (it);
                 }
@@ -563,15 +550,7 @@ _get_action_track_list (DB_plugin_action_t *action, int ctx, int *pcount, int on
         if (playing_track) {
             const char *uri = deadbeef->pl_find_meta (playing_track, ":URI");
             if (deadbeef->is_local_file (uri)) {
-                int hasRgTags = 0;
-                if (onlyWithRgInfo) {
-                    deadbeef->replaygain_init_settings (&s, playing_track);
-                    if (s.has_album_gain || s.has_track_gain) {
-                        hasRgTags = 1;
-                    }
-                }
-
-                if (!onlyWithRgInfo || hasRgTags) {
+                if (!onlyWithRgInfo || _has_gain (playing_track)) {
                     count = 1;
                     tracks = calloc (1, sizeof (DB_playItem_t *));
                     tracks[0] = playing_track;
@@ -720,9 +699,6 @@ action_scan_all_tracks_without_rg_handler (struct DB_plugin_action_s *action, dd
         return 0;
     }
 
-    ddb_replaygain_settings_t s;
-    s._size = sizeof (ddb_replaygain_settings_t);
-
     deadbeef->pl_lock ();
 
     int tc = deadbeef->plt_get_item_count (plt, PL_MAIN);
@@ -738,8 +714,7 @@ action_scan_all_tracks_without_rg_handler (struct DB_plugin_action_s *action, dd
         const char *uri = deadbeef->pl_find_meta (it, ":URI");
 
         if (deadbeef->is_local_file (uri)) {
-            deadbeef->replaygain_init_settings (&s, it);
-            if (!s.has_track_gain) {
+            if (!(deadbeef->pl_get_item_replaygain_flags (it) & (1 << DDB_REPLAYGAIN_TRACKGAIN))) {
                 tracks[count++] = it;
                 deadbeef->pl_item_ref (it);
             }

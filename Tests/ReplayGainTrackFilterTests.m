@@ -113,4 +113,28 @@
     XCTAssertEqual ([self tracksWithFilter:DdbReplayGainTrackFilterWithGain startAt:1 count:1].count, 0);
 }
 
+#pragma mark - ReplayGain is off in the playback
+
+- (void)test_withoutTrackGain_processingIsOff_scannedAreLeftOut {
+    conf_set_int ("replaygain.processing_flags", 0);
+    XCTAssertEqualObjects ([self tracksWithFilter:DdbReplayGainTrackFilterWithoutTrackGain startAt:0 count:4],
+                           ([self values:self.notScanned1 :self.notScanned2]));
+}
+
+- (void)test_withGain_processingIsOff_scannedAreTaken {
+    conf_set_int ("replaygain.processing_flags", 0);
+    XCTAssertEqualObjects ([self tracksWithFilter:DdbReplayGainTrackFilterWithGain startAt:0 count:4],
+                           ([self values:self.scanned1 :self.scanned2]));
+}
+
+#pragma mark - Only an album gain
+
+- (void)test_onlyAlbumGain_hasGainButNoTrackGain {
+    pl_replace_meta (self.notScanned1, ":REPLAYGAIN_ALBUMGAIN", "-5.00 dB");
+    XCTAssertEqualObjects ([self tracksWithFilter:DdbReplayGainTrackFilterWithoutTrackGain startAt:0 count:4],
+                           ([self values:self.notScanned1 :self.notScanned2]));
+    XCTAssertEqualObjects ([self tracksWithFilter:DdbReplayGainTrackFilterWithGain startAt:1 count:1],
+                           (@[[NSValue valueWithPointer:self.notScanned1]]));
+}
+
 @end

@@ -3119,6 +3119,19 @@ pl_get_item_replaygain (playItem_t *it, int idx) {
     return 0;
 }
 
+uint32_t
+pl_get_item_replaygain_flags (playItem_t *it) {
+    uint32_t flags = 0;
+    LOCK;
+    for (int idx = 0; ddb_internal_rg_keys[idx]; idx++) {
+        if (pl_find_meta (it, ddb_internal_rg_keys[idx])) {
+            flags |= 1 << idx;
+        }
+    }
+    UNLOCK;
+    return flags;
+}
+
 int
 pl_format_item_queue (playItem_t *it, char *s, int size) {
     LOCK;

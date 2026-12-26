@@ -255,8 +255,6 @@ extern DB_functions_t *deadbeef;
 - (void)menuRGState:(BOOL *)canBeRGScanned hasRGInfo:(BOOL *)hasRGInfo {
     BOOL __block has_rg_info = NO;
     BOOL __block can_be_rg_scanned = NO;
-    ddb_replaygain_settings_t __block s;
-    s._size = sizeof (ddb_replaygain_settings_t);
 
     [self forEachTrack:^(DB_playItem_t *it){
         if (deadbeef->pl_is_selected (it)) {
@@ -264,8 +262,7 @@ extern DB_functions_t *deadbeef;
                 if (deadbeef->pl_get_item_duration (it) > 0) {
                     can_be_rg_scanned = YES;
                 }
-                deadbeef->replaygain_init_settings (&s, it);
-                if (s.has_album_gain || s.has_track_gain) {
+                if (DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilterWithGain, it)) {
                     has_rg_info = YES;
                     return NO;
                 }
