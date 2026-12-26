@@ -47,6 +47,7 @@
 #import "KeyboardShortcuts/KeyboardShortcutManager+ViewController.h"
 #import "KeyboardShortcuts/KeyboardShortcutEditorViewController.h"
 #import "KeyboardShortcuts/KeyboardShortcutEditorWindowController.h"
+#import "KeyViewLoop.h"
 #import "LayoutManager.h"
 #import "Localization.h"
 #import "LogWindowController.h"
@@ -732,6 +733,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 
     KeyboardShortcutDispatcher.shared.mainWindow = self.mainWindow.window;
     [KeyboardShortcutDispatcher.shared start];
+    [KeyViewLoop start];
 }
 
 - (void)initMainWindow {

@@ -2601,6 +2601,11 @@
 		2DA1C30231A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00A31A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m */; };
 		2DA1C30331A0000000D1B0A5 /* KeyboardShortcutEditorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */; };
 		2DA1C30431A0000000D1B0A5 /* KeyboardShortcutManagerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */; };
+		2DA1C61131A0000000D1B0A5 /* KeyViewLoop.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1C60131A0000000D1B0A5 /* KeyViewLoop.h */; };
+		2DA1C61231A0000000D1B0A5 /* KeyViewLoop.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C60231A0000000D1B0A5 /* KeyViewLoop.m */; };
+		2DA1C62131A0000000D1B0A5 /* KeyViewLoop.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C60231A0000000D1B0A5 /* KeyViewLoop.m */; };
+		2DA1C62231A0000000D1B0A5 /* KeyViewLoopTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C60331A0000000D1B0A5 /* KeyViewLoopTests.m */; };
+		2DA1C62331A0000000D1B0A5 /* RelocateWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF260430960001004C03E7 /* RelocateWindowController.m */; };
 		2DA1C40131A0000000D1B0A5 /* AddNewFieldWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062CD2EC13F61006F3223 /* AddNewFieldWindowController.m */; };
 		2DA1C40231A0000000D1B0A5 /* DdbTableViewRightClickActivate.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D6D81EE1CCF9E0B00028788 /* DdbTableViewRightClickActivate.m */; };
 		2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD062DD2EC14A1A006F3223 /* EditMultipleValuesWindowController.m */; };
@@ -7270,6 +7275,9 @@
 		2DA1C00A31A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutDispatcherTests.m; sourceTree = "<group>"; };
 		2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutEditorTests.m; sourceTree = "<group>"; };
 		2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyboardShortcutManagerTests.m; sourceTree = "<group>"; };
+		2DA1C60131A0000000D1B0A5 /* KeyViewLoop.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyViewLoop.h; sourceTree = "<group>"; };
+		2DA1C60231A0000000D1B0A5 /* KeyViewLoop.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyViewLoop.m; sourceTree = "<group>"; };
+		2DA1C60331A0000000D1B0A5 /* KeyViewLoopTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KeyViewLoopTests.m; sourceTree = "<group>"; };
 		2DA1C40031A0000000D1B0A5 /* TrackPropertiesListTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesListTests.m; sourceTree = "<group>"; };
 		2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPropertiesWindowTests.m; sourceTree = "<group>"; };
 		2DA1C50931A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TrkPropertiesSharedTests.cpp; sourceTree = "<group>"; };
@@ -12049,6 +12057,7 @@
 				2DA1C00A31A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m */,
 				2DA1C00B31A0000000D1B0A5 /* KeyboardShortcutEditorTests.m */,
 				2DA1C00C31A0000000D1B0A5 /* KeyboardShortcutManagerTests.m */,
+				2DA1C60331A0000000D1B0A5 /* KeyViewLoopTests.m */,
 				2DFF2560309524A6004C03E7 /* LayoutManagerTests.m */,
 				2DD6A3F03100C4A2004C03E7 /* SplitterWidgetTests.m */,
 				2D5C7B103100000500A0B0C3 /* LogWindowTests.m */,
@@ -13838,6 +13847,8 @@
 				2DA30B7E23F1C9A3003D22E3 /* PropertySheetContentView.m */,
 				2D98612F226C814000BAACB1 /* PropertySheetViewController.h */,
 				2D98613D226C814000BAACB1 /* PropertySheetViewController.m */,
+				2DA1C60131A0000000D1B0A5 /* KeyViewLoop.h */,
+				2DA1C60231A0000000D1B0A5 /* KeyViewLoop.m */,
 				2DFF260230960001004C03E7 /* RelocateWindowController.h */,
 				2DFF260430960001004C03E7 /* RelocateWindowController.m */,
 				2D1A56481D9FFB10005E5CDD /* ReplayGainScannerController.h */,
@@ -15406,6 +15417,7 @@
 				2DA1C10131A0000000D1B0A5 /* AddShortcutActionWindowController.h in Headers */,
 				2DA1C10331A0000000D1B0A5 /* KeyboardShortcutActions.h in Headers */,
 				2DA1C10531A0000000D1B0A5 /* KeyboardShortcutDispatcher.h in Headers */,
+				2DA1C61131A0000000D1B0A5 /* KeyViewLoop.h in Headers */,
 				2DA1C10731A0000000D1B0A5 /* ActionDisplayName.h in Headers */,
 				2D72F6FF277BA9D800868136 /* DdbVolumeBar.h in Headers */,
 				2DD6D0A519AE609F009308A5 /* DdbSeekBar.h in Headers */,
@@ -18869,6 +18881,9 @@
 				2DA1C30231A0000000D1B0A5 /* KeyboardShortcutDispatcherTests.m in Sources */,
 				2DA1C30331A0000000D1B0A5 /* KeyboardShortcutEditorTests.m in Sources */,
 				2DA1C30431A0000000D1B0A5 /* KeyboardShortcutManagerTests.m in Sources */,
+				2DA1C62131A0000000D1B0A5 /* KeyViewLoop.m in Sources */,
+				2DA1C62231A0000000D1B0A5 /* KeyViewLoopTests.m in Sources */,
+				2DA1C62331A0000000D1B0A5 /* RelocateWindowController.m in Sources */,
 				2DA1C40131A0000000D1B0A5 /* AddNewFieldWindowController.m in Sources */,
 				2DA1C40231A0000000D1B0A5 /* DdbTableViewRightClickActivate.m in Sources */,
 				2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */,
@@ -19370,6 +19385,7 @@
 				2D90EF9A2438A5A600AF6F4B /* ScriptableErrorViewer.m in Sources */,
 				2DDD781825E1578C00FA6FE5 /* SplitterWidget.m in Sources */,
 				2DD062CA2EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m in Sources */,
+				2DA1C61231A0000000D1B0A5 /* KeyViewLoop.m in Sources */,
 				2DFF260530960001004C03E7 /* RelocateWindowController.m in Sources */,
 				2D1A564B1D9FFB10005E5CDD /* ReplayGainScannerController.m in Sources */,
 				2DFF270430960001004C03E7 /* ShellExecWindowController.m in Sources */,
