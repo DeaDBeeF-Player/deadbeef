@@ -564,6 +564,65 @@ test_realpath (const char *folder) {
     CHECK (realpath (endless, resolved) == NULL);
 }
 
+static int
+path_units (const char *path) {
+    wchar_t *w = win_wide_path (path);
+    int units = (int)wcslen (w);
+    free (w);
+    return units;
+}
+
+// The temporary file is next to the file, and is renamed to it, also when there is no space for the suffix
+static void
+test_temp_path (const char *folder) {
+    static const char *const characters[] = { "a", "\xd0\xb6", "\xe6\x97\xa5" };
+    char path[1000];
+    char temp[PATH_MAX];
+    char second[PATH_MAX];
+    struct stat st;
+
+    snprintf (path, sizeof (path), "%s/name", folder);
+    CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == 0);
+    CHECK (!strncmp (temp, path, strlen (path)) && !strcmp (temp + strlen (path), ".temp"));
+    CHECK (platform_temp_path_for (path, ".temp", temp, strlen (path) + 5) == -1 && !*temp);
+
+    for (int i = 0; i < 3; i++) {
+        for (int units = 253; units < 260; units++) {
+            int folders = make_deep_file (folder, characters[i], units, path, sizeof (path));
+            CHECK (path_units (path) == units);
+            int has_suffix = units + 5 < 260;
+            // names of up to 12 characters can be as long as the temporary one
+            int fits = has_suffix || strlen (strrchr (path, '/') + 1) / strlen (characters[i]) >= 12;
+            CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == (fits ? 0 : -1));
+            if (fits) {
+                CHECK (strcmp (temp, path) && path_units (temp) < 260);
+                CHECK (!strncmp (temp, path, strrchr (path, '/') + 1 - path) && !strchr (temp + (strrchr (path, '/') + 1 - path), '/'));
+                CHECK ((strcmp (temp + strlen (temp) - 5, ".temp") == 0) == has_suffix);
+                write_file (temp, 7);
+                CHECK (stat (path, &st) == 0 && st.st_size == 5);
+                if (!has_suffix) {
+                    // a file which exists isn't used
+                    CHECK (platform_temp_path_for (path, ".temp", second, sizeof (second)) == 0 && strcmp (temp, second));
+                }
+                CHECK (rename (temp, path) == 0);
+                CHECK (stat (path, &st) == 0 && st.st_size == 7);
+            }
+            else {
+                CHECK (!*temp);
+            }
+            remove_deep_file (path, folders);
+        }
+    }
+
+    // a path which is too long itself
+    strcpy (path, "C:/");
+    memset (path + 3, 'a', 200);
+    path[203] = '/';
+    memset (path + 204, 'a', 100);
+    path[304] = 0;
+    CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == -1 && !*temp);
+}
+
 // The program starts itself with these arguments, and compares what it gets
 #define LONG_CHARS 200
 static const char *const argument_chars[] = { "a", "\xd0\xb6", "\xe6\x97\xa5" };
@@ -632,6 +691,7 @@ main (int argc, char **argv) {
     CHECK (mkdir (base, 0755) == 0);
     test_realpath (base);
     test_long_names (base);
+    test_temp_path (base);
     for (int i = 0; i < 4; i++) {
         char folder[1000];
         snprintf (folder, sizeof (folder), "%s/%s", base, names[i]);

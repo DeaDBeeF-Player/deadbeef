@@ -303,6 +303,31 @@ platform_path_fits (const char *path) {
 }
 
 int
+platform_temp_path_for (const char *path, const char *suffix, char *out, size_t size) {
+    int length = snprintf (out, size, "%s%s", path, suffix);
+    if (length >= 0 && (size_t)length < size && platform_path_fits (out)) {
+        return 0;
+    }
+
+    // the threads and processes which save files in the same folder start with different numbers
+    static volatile LONG counter;
+    const char *separator = platform_last_separator (path);
+    int folder_length = separator ? (int)(separator + 1 - path) : 0;
+    unsigned number = GetCurrentProcessId () * 251 + (unsigned)InterlockedIncrement (&counter);
+    for (int i = 0; i < 1000 && platform_path_fits (path); i++) {
+        length = snprintf (out, size, "%.*sddb%05x.tmp", folder_length, path, (number + i) & 0xfffff);
+        if (length < 0 || (size_t)length >= size || !platform_path_fits (out)) {
+            break;
+        }
+        if (!platform_path_exists (out)) {
+            return 0;
+        }
+    }
+    *out = 0;
+    return -1;
+}
+
+int
 platform_same_file (const char *path1, const char *path2) {
     BY_HANDLE_FILE_INFORMATION info1;
     BY_HANDLE_FILE_INFORMATION info2;

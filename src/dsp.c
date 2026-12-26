@@ -34,6 +34,7 @@
 #include "plugins.h"
 #include "conf.h"
 #include "premix.h"
+#include "shared/platformfile.h"
 
 static ddb_dsp_context_t *_current_dsp_chain;
 static DB_dsp_t *_eqplug;
@@ -248,9 +249,7 @@ error:
 int
 streamer_dsp_chain_save_internal (const char *fname, ddb_dsp_context_t *chain) {
     char tempfile[PATH_MAX];
-    int tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s.tmp", fname);
-    if (tempfile_len < 0 || (size_t)tempfile_len >= sizeof (tempfile)) {
-        // a truncated name can be the name of the file itself
+    if (platform_temp_path_for (fname, ".tmp", tempfile, sizeof (tempfile)) != 0) {
         fprintf (stderr, "can't save the DSP chain, the file name is too long: %s\n", fname);
         return -1;
     }
