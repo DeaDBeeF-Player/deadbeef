@@ -44,6 +44,10 @@ extern const BOOL DdbTrayIconSupported;
 StatusItemController *
 DdbCreateStatusItemController (NSMenu *menu, NSWindow *window);
 
+/// Whether the file manager opens a window for each file it is to show, as on Linux. Elsewhere it opens one for each
+/// folder, with all its files selected.
+extern const BOOL DdbFileManagerOpensWindowPerFile;
+
 // Texts of the UI, in English: _() translates them (needs Localization.h)
 
 /// The program which shows the files and folders: [NSString stringWithFormat:_(@"Show in %@"), _(DdbFileManagerName)]

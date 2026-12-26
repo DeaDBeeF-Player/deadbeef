@@ -7,7 +7,6 @@
 //
 
 #include <deadbeef/deadbeef.h>
-#include "fileuri.h"
 #include "artwork.h"
 #import "DdbShared.h"
 #import "Localization.h"
@@ -330,27 +329,8 @@ extern DB_functions_t *deadbeef;
     }];
 }
 
-- (NSArray<NSURL *> *)fileURLs {
-    NSMutableArray<NSURL *> *urls = [NSMutableArray arrayWithCapacity:self.selectedTracksList.count];
-    [self forEachTrack:^(DB_playItem_t *it) {
-        if (deadbeef->pl_is_selected (it)) {
-            const char *uri = deadbeef->pl_find_meta (it, ":URI");
-            const char *path = ddb_file_uri_path (uri);
-            NSURL *url = path ? [NSURL fileURLWithPath:@(path)] : nil;
-            if (url) {
-                [urls addObject:url];
-            }
-        }
-        return YES;
-    }];
-    return urls;
-}
-
 - (void)showInFinder {
-    NSArray<NSURL *> *urls = [self fileURLs];
-    if (urls.count > 0) {
-        [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:urls];
-    }
+    [TrackCommands.sharedInstance showFilesOfTracks:self.selectedTracksList window:self.view.window];
 }
 
 #pragma mark - Playback Queue

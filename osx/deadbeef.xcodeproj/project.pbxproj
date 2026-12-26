@@ -2188,6 +2188,9 @@
 		2DAC72A03100000100A0B071 /* PlaylistBrowserViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657E8274A605E00583E14 /* PlaylistBrowserViewController.m */; };
 		2DAC72A03100000100A0B072 /* TableViewWithReturnAction.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6580C274A994100583E14 /* TableViewWithReturnAction.m */; };
 		2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */; };
+		2DAC72A03100000100A0B083 /* FileManagerOpener.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B082 /* FileManagerOpener.m */; };
+		2DAC72A03100000100A0B084 /* FileManagerOpener.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B082 /* FileManagerOpener.m */; };
+		2DAC72A03100000100A0B086 /* FileManagerOpenerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B085 /* FileManagerOpenerTests.m */; };
 		2DAC72A03100000100A0B003 /* TrackList.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B002 /* TrackList.m */; };
 		2DAC72A03100000100A0B004 /* TrackList.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B002 /* TrackList.m */; };
 		2DAC72A03100000100A0B013 /* TrackFileDeleter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B012 /* TrackFileDeleter.m */; };
@@ -7071,6 +7074,9 @@
 		2DB522F82AACF09600B6250A /* gtkScriptableSelectViewController.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = gtkScriptableSelectViewController.c; sourceTree = "<group>"; };
 		2DB52F7A24CF7CF20046D516 /* TrackContextMenu.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackContextMenu.h; sourceTree = "<group>"; };
 		2DB52F7B24CF7CF20046D516 /* TrackContextMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackContextMenu.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B081 /* FileManagerOpener.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FileManagerOpener.h; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B082 /* FileManagerOpener.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FileManagerOpener.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B085 /* FileManagerOpenerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FileManagerOpenerTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B001 /* TrackList.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackList.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B002 /* TrackList.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackList.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B066 /* ReplayGainScannerControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ReplayGainScannerControllerTests.m; sourceTree = "<group>"; };
@@ -10028,6 +10034,8 @@
 				2D524C081B245AE00018C4FA /* DdbTitleFormattingHelpButton.m */,
 				2DC65805274A876300583E14 /* DeletePlaylistConfirmationController.h */,
 				2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */,
+				2DAC72A03100000100A0B081 /* FileManagerOpener.h */,
+				2DAC72A03100000100A0B082 /* FileManagerOpener.m */,
 				2D46221B226DBA57003997E9 /* FlippedClipView.h */,
 				2D46221C226DBA57003997E9 /* FlippedClipView.m */,
 				2D7E5C223100000100C0FFEE /* Localization.h */,
@@ -12104,6 +12112,7 @@
 				2DA66EC91EDF4F2C00E20989 /* fakeout.c */,
 				2DA66ECA1EDF4F2C00E20989 /* fakeout.h */,
 				C0FE5A7E0000000000000001 /* ConfTests.cpp */,
+				2DAC72A03100000100A0B085 /* FileManagerOpenerTests.m */,
 				2DA1C50131A0000000D1B0A5 /* FlacTagWritingTests.m */,
 				4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */,
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
@@ -18965,6 +18974,8 @@
 				2DA1C40231A0000000D1B0A5 /* DdbTableViewRightClickActivate.m in Sources */,
 				2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */,
 				2DA1C40431A0000000D1B0A5 /* EditSingleValueWindowController.m in Sources */,
+				2DAC72A03100000100A0B084 /* FileManagerOpener.m in Sources */,
+				2DAC72A03100000100A0B086 /* FileManagerOpenerTests.m in Sources */,
 				2DA1C50531A0000000D1B0A5 /* FlacTagWritingTests.m in Sources */,
 				2DAC72A03100000100A0B072 /* TableViewWithReturnAction.m in Sources */,
 				2DAC72A03100000100A0B061 /* TrackContextMenu.m in Sources */,
@@ -19438,6 +19449,7 @@
 				2D9E905224F453960037D323 /* MediaLibraryPreferencesViewController.m in Sources */,
 				2D887BE624B1C86D0078392F /* MediaLibraryItem.m in Sources */,
 				2D3CD9382409A091005875A9 /* PinnedGroupTitleView.m in Sources */,
+				2DAC72A03100000100A0B083 /* FileManagerOpener.m in Sources */,
 				2D46221E226DBA57003997E9 /* FlippedClipView.m in Sources */,
 				2D98B68D272D573700E655AE /* ScopeSettings.m in Sources */,
 				2DA273792406ED4100FB9BE1 /* GuiPreferencesWindowController.m in Sources */,

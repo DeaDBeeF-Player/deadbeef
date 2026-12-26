@@ -37,6 +37,8 @@ DdbCreateStatusItemController (NSMenu *menu, NSWindow *window) {
     return nil;
 }
 
+const BOOL DdbFileManagerOpensWindowPerFile = YES;
+
 NSString * const DdbFileManagerName = N_(@"File Manager");
 
 NSString * const DdbUseTrashTitle = N_(@"Use Trash");

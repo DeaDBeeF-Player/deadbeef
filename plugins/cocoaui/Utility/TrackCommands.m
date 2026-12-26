@@ -22,6 +22,7 @@
 */
 
 #import "ConverterWindowController.h"
+#import "FileManagerOpener.h"
 #import "ReplayGainScannerController.h"
 #import "TrackCommands.h"
 #import "TrackFileDeleter.h"
@@ -31,6 +32,7 @@ extern DB_functions_t *deadbeef;
 @interface TrackCommands ()
 
 @property (nonatomic) TrackFileDeleter *fileDeleter;
+@property (nonatomic) FileManagerOpener *fileManagerOpener;
 
 @end
 
@@ -49,6 +51,7 @@ extern DB_functions_t *deadbeef;
     self = [super init];
     if (self != nil) {
         _fileDeleter = [TrackFileDeleter new];
+        _fileManagerOpener = [FileManagerOpener new];
     }
     return self;
 }
@@ -105,6 +108,10 @@ extern DB_functions_t *deadbeef;
             completion (cancelled);
         }
     }];
+}
+
+- (void)showFilesOfTracks:(TrackList *)tracks window:(NSWindow *)window {
+    [self.fileManagerOpener showFilesOfTracks:tracks window:window];
 }
 
 @end

@@ -44,6 +44,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Asks in the window, unless this is turned off in the settings
 - (void)deleteFilesOfTracks:(TrackList *)tracks window:(nullable NSWindow *)window completion:(nullable void (^)(BOOL cancelled))completion;
 
+/// Shows the files in the file manager. Asks in the window first if that would open many windows of it.
+- (void)showFilesOfTracks:(TrackList *)tracks window:(nullable NSWindow *)window;
+
 @end
 
 NS_ASSUME_NONNULL_END

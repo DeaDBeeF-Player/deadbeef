@@ -43,7 +43,7 @@ _name_of_track (ddb_playItem_t *track) {
     return @(pl_find_meta ((playItem_t *)track, ":URI")).lastPathComponent;
 }
 
-/// Takes the place of the real class, which is not in the tests: nothing is scanned, converted or deleted.
+/// Takes the place of the real class, which is not in the tests: nothing is scanned, converted, deleted or shown.
 @implementation TrackCommands
 
 + (TrackCommands *)sharedInstance {
@@ -77,6 +77,10 @@ _name_of_track (ddb_playItem_t *track) {
 
 - (void)deleteFilesOfTracks:(TrackList *)tracks window:(NSWindow *)window completion:(void (^)(BOOL cancelled))completion {
     [self addCommand:@"delete" tracks:tracks];
+}
+
+- (void)showFilesOfTracks:(TrackList *)tracks window:(NSWindow *)window {
+    [self addCommand:@"show" tracks:tracks];
 }
 
 @end
@@ -144,12 +148,8 @@ _add_playlist (int before, const char *title) {
 - (void)menuNeedsUpdate:(NSMenu *)menu;
 @end
 
-@interface TrackContextMenu (Tests)
-- (NSArray<NSURL *> *)fileURLs;
-@end
-
-/// Tests which tracks the commands of the context menus work on: those of a playlist take all its tracks (except for
-/// showing them in the file manager), those of tracks take the selected ones.
+/// Tests which tracks the commands of the context menus work on: those of a playlist take all its tracks, those of tracks
+/// take the selected ones.
 @interface TrackContextMenuTests : XCTestCase
 
 @property (nonatomic) playlist_t *current;
@@ -262,11 +262,10 @@ _add_playlist (int before, const char *title) {
     XCTAssertEqualObjects(_reloaded, (@[@"current0", @"current1", @"current2"]));
 }
 
-// Not all files: the file manager may open a window for each of their folders
-- (void)test_playlist_showInFileManager_getsOnlyTheSelectedFiles {
-    NSArray<NSURL *> *urls = [[self menuOfPlaylist:self.current] fileURLs];
-    XCTAssertEqualObjects([urls valueForKey:@"lastPathComponent"], @[@"current0"]);
-    XCTAssertEqual([[self menuOfPlaylist:self.other] fileURLs].count, 0);
+- (void)test_playlist_showInFileManager_getsAllTracks {
+    [self choose:@"showInFinderItem" in:[self menuOfPlaylist:self.current]];
+    [self choose:@"showInFinderItem" in:[self menuOfPlaylist:self.other]];
+    XCTAssertEqualObjects(_commands, (@[@"show: current0 current1 current2", @"show: other0 other1 other2"]));
 }
 
 - (void)test_playlist_convertAndDelete_getAllTracks {
@@ -331,10 +330,10 @@ _add_playlist (int before, const char *title) {
     [self choose:@"rgScanPerFileItem" in:menu];
     [self choose:@"convertItem" in:menu];
     [self choose:@"deleteFromDiskItem" in:menu];
+    [self choose:@"showInFinderItem" in:menu];
     [self choose:@"reloadMetadataItem" in:menu];
-    XCTAssertEqualObjects(_commands, (@[@"scan: current0", @"convert: current0", @"delete: current0"]));
+    XCTAssertEqualObjects(_commands, (@[@"scan: current0", @"convert: current0", @"delete: current0", @"show: current0"]));
     XCTAssertEqualObjects(_reloaded, @[@"current0"]);
-    XCTAssertEqualObjects([[menu fileURLs] valueForKey:@"lastPathComponent"], @[@"current0"]);
 }
 
 - (void)test_tracks_gainOnlyInTrackWhichIsNotSelected_removeIsDisabled {

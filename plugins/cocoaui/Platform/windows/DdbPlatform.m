@@ -38,6 +38,8 @@ DdbCreateStatusItemController (NSMenu *menu, NSWindow *window) {
     return [[StatusItemController alloc] initWithMenu:menu window:window];
 }
 
+const BOOL DdbFileManagerOpensWindowPerFile = NO;
+
 NSString * const DdbFileManagerName = N_(@"File Manager");
 
 NSString * const DdbUseTrashTitle = N_(@"Use Recycle Bin");
