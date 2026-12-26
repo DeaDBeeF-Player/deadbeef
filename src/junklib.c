@@ -4995,6 +4995,24 @@ junk_recode (const char *in, int inlen, char *out, int outlen, const char *cs) {
     return junk_iconv (in, inlen, out, outlen, cs, UTF8_STR);
 }
 
+// Whether this part of the file can be read. An old tag which can't be parsed is replaced, but when that is because of an
+// error while reading, its contents would be lost.
+static int
+_can_read_part (DB_FILE *fp, int64_t start, int64_t size) {
+    if (deadbeef->fseek (fp, start, SEEK_SET) == -1) {
+        return 0;
+    }
+    char buffer[8192];
+    while (size > 0) {
+        size_t rb = min ((int64_t)sizeof (buffer), size);
+        if (deadbeef->fread (buffer, 1, rb, fp) != rb) {
+            return 0;
+        }
+        size -= rb;
+    }
+    return 1;
+}
+
 int
 junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const char *id3v1_encoding) {
     if (id3v2_version != 3 && id3v2_version != 4) {
@@ -5115,6 +5133,10 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
     else if (write_id3v2) {
         trace ("writing id3v2\n");
         if (id3v2_size <= 0 || strip_id3v2 || deadbeef->junk_id3v2_read_full (NULL, &id3v2, fp) != 0) {
+            if (id3v2_size > 0 && !strip_id3v2 && !_can_read_part (fp, id3v2_start, id3v2_size)) {
+                trace ("cmp3_write_metadata: failed to read original id3v2 tag from %s\n", pl_find_meta (it, ":URI"));
+                goto error;
+            }
             deadbeef->junk_id3v2_free (&id3v2);
             memset (&id3v2, 0, sizeof (id3v2));
             id3v2.version[0] = (uint8_t)id3v2_version;
@@ -5388,7 +5410,10 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
 
     // now write audio data
     buffer = malloc (8192);
-    deadbeef->fseek (fp, header, SEEK_SET);
+    if (deadbeef->fseek (fp, header, SEEK_SET) == -1) {
+        fprintf (stderr, "junk_write_id3v2: error reading input data\n");
+        goto error;
+    }
     int64_t writesize = fsize;
     if (footer > 0) {
         writesize -= (fsize - footer);
@@ -5398,17 +5423,14 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
 
     while (writesize > 0) {
         size_t rb = min (8192, writesize);
-        rb = deadbeef->fread (buffer, 1, rb, fp);
-        if (rb < 0) {
+        // the end of the audio data is known, so less than that is an error
+        if (deadbeef->fread (buffer, 1, rb, fp) != rb) {
             fprintf (stderr, "junk_write_id3v2: error reading input data\n");
             goto error;
         }
         if (write (out, buffer, rb) != rb) {
             fprintf (stderr, "junk_write_id3v2: error writing output file\n");
             goto error;
-        }
-        if (rb == 0) {
-            break; // eof
         }
         writesize -= rb;
     }
@@ -5439,6 +5461,11 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
     else if (write_apev2) {
         trace ("writing new apev2 tag (strip=%d)\n", strip_apev2);
         if (strip_apev2 || junk_apev2_read_full (NULL, &apev2, fp) != 0) {
+            if (apev2_start > 0 && !strip_apev2 && !_can_read_part (fp, apev2_start, apev2_size)) {
+                trace ("cmp3_write_metadata: failed to read original apev2 tag from %s\n", pl_find_meta (it, ":URI"));
+                deadbeef->junk_apev2_free (&apev2);
+                goto error;
+            }
             deadbeef->junk_apev2_free (&apev2);
             memset (&apev2, 0, sizeof (apev2));
         }

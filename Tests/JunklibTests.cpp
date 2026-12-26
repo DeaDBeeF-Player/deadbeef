@@ -29,6 +29,7 @@
 #include "vfs.h"
 #include <deadbeef/common.h>
 #include <fstream>
+#include <iterator>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
@@ -927,6 +928,58 @@ protected:
         mkdir (_replacedFile, 0755);
     }
 
+    // Reads nothing from this part of the file, like from a damaged disk
+    static size_t readExceptDamagedPart (void *ptr, size_t size, size_t nmemb, DB_FILE *stream) {
+        int64_t begin = _savedApi->ftell (stream);
+        int64_t end = begin + (int64_t)(size * nmemb);
+        if (begin < _damagedEnd && end > _damagedBegin) {
+            nmemb = begin < _damagedBegin ? (size_t)(_damagedBegin - begin) / size : 0;
+        }
+        return nmemb ? _savedApi->fread (ptr, size, nmemb, stream) : 0;
+    }
+
+    static int seekExceptTo100 (DB_FILE *stream, int64_t offset, int whence) {
+        return whence == SEEK_SET && offset == 100 ? -1 : _savedApi->fseek (stream, offset, whence);
+    }
+
+    void writeFile (const std::string &content) {
+        std::ofstream file (_testFile, std::ios::binary | std::ios::trunc);
+        file << content;
+    }
+
+    std::string fileContent () {
+        std::ifstream file (_testFile, std::ios::binary);
+        return std::string (std::istreambuf_iterator<char> (file), std::istreambuf_iterator<char> ());
+    }
+
+    // An ID3v2.3 tag of this size, with a picture
+    static std::string id3v2WithPicture (size_t size) {
+        std::string res = "ID3\x03" + std::string (4, '\0') + (char)((size - 10) >> 7) + (char)((size - 10) & 0x7f);
+        size_t frame_size = size - 20;
+        return res + "APIC" + std::string (2, '\0') + (char)(frame_size >> 8) + (char)frame_size + std::string (2, '\0') + std::string (frame_size, 'p');
+    }
+
+    // An APEv2 tag with a picture, without a header
+    static std::string apev2WithPicture () {
+        std::string picture = "cover.jpg" + std::string (1, '\0') + std::string (50, 'p');
+        const std::string zeros (3, '\0');
+        std::string item = (char)picture.size () + zeros + "\x02" + zeros + "Cover Art (Front)" + std::string (1, '\0') + picture;
+        return item + "APETAGEX" + "\xd0\x07" + std::string (2, '\0') + (char)(item.size () + 32) + zeros + "\x01" + zeros + std::string (12, '\0');
+    }
+
+    // The tags can't be written, and nothing is changed
+    void expectFailure (uint32_t junk_flags) {
+        std::string before = fileContent ();
+        uint32_t flags = pl_get_item_flags (it);
+        pl_replace_meta (it, "title", "Title");
+        EXPECT_EQ(junk_rewrite_tags (it, junk_flags, 3, NULL), -1);
+        EXPECT_EQ(fileContent (), before);
+        EXPECT_NE(access (_tempFile, F_OK), 0);
+        EXPECT_EQ(pl_get_item_flags (it), flags);
+    }
+
+    static int64_t _damagedBegin;
+    static int64_t _damagedEnd;
     static DB_functions_t *_savedApi;
     static const char *_replacedFile;
     DB_functions_t _api;
@@ -935,6 +988,86 @@ protected:
 
 DB_functions_t *JunklibReplaceFileTests::_savedApi;
 const char *JunklibReplaceFileTests::_replacedFile;
+int64_t JunklibReplaceFileTests::_damagedBegin;
+int64_t JunklibReplaceFileTests::_damagedEnd;
+
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_audioCantBeRead_failsAndKeepsFile) {
+    _api.fread = readExceptDamagedPart;
+    writeFile (id3v2WithPicture (100) + std::string (20000, 'a'));
+    const int64_t parts[][2] = { { 100, 20100 }, { 8292, 20100 }, { 10000, 10001 }, { 20099, 20100 } };
+    for (const auto &part : parts) {
+        _damagedBegin = part[0];
+        _damagedEnd = part[1];
+        expectFailure (JUNK_WRITE_ID3V2);
+        expectFailure (JUNK_WRITE_APEV2);
+    }
+}
+
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_audioCantBeFound_failsAndKeepsFile) {
+    _api.fseek = seekExceptTo100;
+    writeFile (id3v2WithPicture (100) + std::string (20000, 'a'));
+    expectFailure (JUNK_WRITE_ID3V2);
+}
+
+// Otherwise the pictures in the tag would be lost
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_oldTagCantBeRead_failsAndKeepsFile) {
+    _api.fread = readExceptDamagedPart;
+    writeFile (id3v2WithPicture (100) + std::string (20000, 'a'));
+    _damagedBegin = 50;
+    _damagedEnd = 60;
+    expectFailure (JUNK_WRITE_ID3V2);
+
+    std::string apev2 = apev2WithPicture ();
+    writeFile (std::string (20000, 'a') + apev2);
+    _damagedBegin = 20050;
+    _damagedEnd = 20060;
+    expectFailure (JUNK_WRITE_APEV2);
+}
+
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_oldTagIsLongerThanFile_failsAndKeepsFile) {
+    writeFile (id3v2WithPicture (100).substr (0, 60));
+    expectFailure (JUNK_WRITE_ID3V2);
+}
+
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_audioOfAnySizeAndTagsAtTheEnd_areKept) {
+    pl_add_meta (it, "title", "Title");
+    std::string id3v1 = "TAG" + std::string (125, '1');
+    std::string apev2 = apev2WithPicture ();
+    for (size_t size : { 0, 1, 8191, 8192, 8193, 16384 }) {
+        std::string audio (size, 'a');
+        for (const std::string &end : { std::string (), id3v1, apev2, apev2 + id3v1 }) {
+            for (const std::string &begin : { std::string (), id3v2WithPicture (100) }) {
+                writeFile (begin + audio + end);
+                EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V2, 3, NULL), 0);
+                EXPECT_EQ(frameValue ("TIT2"), "Title");
+                std::string content = fileContent ();
+                ASSERT_GE(content.size (), 10);
+                size_t tag_size = 10 + ((size_t)content[8] << 7) + content[9];
+                EXPECT_EQ(content.substr (tag_size), audio + end) << size;
+                EXPECT_EQ(content.find ("APIC") != std::string::npos, !begin.empty ());
+
+                writeFile (begin + audio + end);
+                EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_APEV2, 3, NULL), 0);
+                content = fileContent ();
+                EXPECT_EQ(content.compare (0, begin.size () + audio.size (), begin + audio), 0) << size;
+                EXPECT_NE(content.find ("Title"), std::string::npos);
+                EXPECT_EQ(content.find ("Cover Art") != std::string::npos, end.find ("Cover Art") != std::string::npos);
+            }
+        }
+    }
+}
+
+// A tag with wrong frames can be read, and is replaced
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_oldTagIsInvalid_isReplaced) {
+    std::string tag = id3v2WithPicture (100);
+    tag[16] = 100; // the frame is longer than the tag
+    writeFile (tag + "audio");
+    pl_add_meta (it, "title", "Title");
+    EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V2, 3, NULL), 0);
+    EXPECT_EQ(frameValue ("TIT2"), "Title");
+    std::string content = fileContent ();
+    EXPECT_EQ(content.substr (content.size () - 5), "audio");
+}
 
 TEST_F(JunklibReplaceFileTests, test_rewriteTags_fileCantBeReplaced_failsWithoutTemporaryFile) {
     _api.fclose = closeAndPutFolder;
