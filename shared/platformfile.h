@@ -85,4 +85,9 @@ platform_path_as_subfolder (const char *path, char *out, size_t size);
 int
 platform_is_file_name_allowed (const char *name);
 
+// Whether the system can open a file with this path. Windows allows 259 UTF-16 units, and 255 for each name in the path;
+// elsewhere only PATH_MAX counts, and the result is always true.
+int
+platform_path_fits (const char *path);
+
 #endif /* platformfile_h */

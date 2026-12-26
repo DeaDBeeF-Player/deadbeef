@@ -370,6 +370,40 @@ test_file_names (void) {
     }
 }
 
+// The limits of Windows: 259 UTF-16 units for the path, 255 for each name in it
+static void
+test_path_fits (void) {
+    // the last one is a surrogate pair, and has 2 units
+    static const struct {
+        const char *character;
+        int units;
+    } chars[] = { { "a", 1 }, { "\xd0\xb6", 1 }, { "\xe6\x97\xa5", 1 }, { "\xf0\x9f\x8e\xb5", 2 } };
+    static const struct {
+        const char *folder; // with an even number of units left up to the limit, for the surrogate pairs
+        int units;
+        int fits;
+    } paths[] = {
+        { "C:/", 254, 1 }, { "C:/", 256, 0 }, { "C:/ab/", 252, 1 }, { "C:/abc/", 252, 1 }, { "C:/abcd/", 252, 0 },
+        { "C:\\abc\\", 252, 1 }, { "C:\\abcd\\", 252, 0 }, { "", 254, 1 }, { "", 256, 0 },
+    };
+    char path[1100];
+    for (int i = 0; i < sizeof (chars) / sizeof (chars[0]); i++) {
+        for (int j = 0; j < sizeof (paths) / sizeof (paths[0]); j++) {
+            strcpy (path, paths[j].folder);
+            for (int k = 0; k < paths[j].units; k += chars[i].units) {
+                strcat (path, chars[i].character);
+            }
+            CHECK (platform_path_fits (path) == paths[j].fits);
+        }
+        // 255 units
+        strcat (strcpy (path, "C:/"), "a");
+        for (int k = 0; k < 254; k += chars[i].units) {
+            strcat (path, chars[i].character);
+        }
+        CHECK (platform_path_fits (path));
+    }
+}
+
 static int
 folder_has (const char *folder, const char *name) {
     int found = 0;
@@ -584,6 +618,7 @@ main (int argc, char **argv) {
     }
 
     test_file_names ();
+    test_path_fits ();
     test_arguments ();
 
     wchar_t wtemp[MAX_PATH];

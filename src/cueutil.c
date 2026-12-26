@@ -95,6 +95,7 @@ typedef struct {
 
     // intermediate / output values
     char fullpath[PATH_MAX]; // current file name to be split
+    char file[PATH_MAX]; // the value of the last FILE; the other fields are shorter
 
     char cuefields[CUE_MAX_FIELDS][CUE_FIELD_LEN];
     char extra_tags[MAX_EXTRA_TAGS_FROM_CUE][CUE_FIELD_LEN];
@@ -341,8 +342,8 @@ pl_cue_reset_per_track_fields(char cuefields[CUE_MAX_FIELDS][255]) {
 static int
 pl_cue_get_field_value(cueparser_t *cue) {
     if (!strncasecmp (cue->p, "FILE ", 5)) {
-        pl_get_qvalue_from_cue (cue->p + 5, CUE_FIELD_LEN, cue->cuefields[CUE_FIELD_FILE], cue->charset);
-        const char *ext = strrchr (cue->cuefields[CUE_FIELD_FILE], '.');
+        pl_get_qvalue_from_cue (cue->p + 5, sizeof (cue->file), cue->file, cue->charset);
+        const char *ext = strrchr (cue->file, '.');
         if (ext && !strcasecmp(ext, ".cue")) {
             trace_err("Cuesheet %s refers to another cuesheet, which is not allowed\n", cue->fname);
             return -1;
@@ -529,27 +530,31 @@ error:
 
 static int
 _file_present_in_namelist (const char *fullpath, cueparser_t *cue) {
-    int i = 0;
-    for (i = 0; i < cue->n; i++) {
-        if (cue->namelist[i]->d_name[0]) {
-            char path[PATH_MAX];
-            snprintf (path, sizeof (path), "%s/%s", cue->dirname, cue->namelist[i]->d_name);
-            if (!strcmp (path, cue->fullpath)) {
-                // file present
-                break;
-            }
-            // poor's man vfs detection -- directory ends with ':'
-            snprintf (path, sizeof (path), "%s%s", cue->dirname, cue->namelist[i]->d_name);
-            if (!strcmp (path, cue->fullpath)) {
-                // file present
-                break;
-            }
-        }
-    }
-    if (i == cue->n) {
+    size_t dirlen = strlen (cue->dirname);
+    if (strncmp (cue->fullpath, cue->dirname, dirlen)) {
         return 0;
     }
-    return 1;
+    const char *name = cue->fullpath + dirlen;
+    for (int i = 0; i < cue->n; i++) {
+        const char *d_name = cue->namelist[i]->d_name;
+        // poor's man vfs detection -- directory ends with ':', and no slash follows
+        if (d_name[0] && ((name[0] == '/' && !strcmp (name + 1, d_name)) || !strcmp (name, d_name))) {
+            // file present
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Returns 0 on success, or -1 when the path is too long: then `fullpath` is empty
+static int
+_set_fullpath (cueparser_t *cue, const char *dir, const char *name) {
+    int len = snprintf (cue->fullpath, sizeof (cue->fullpath), "%s/%s", dir, name);
+    if (len < 0 || (size_t)len >= sizeof (cue->fullpath)) {
+        cue->fullpath[0] = 0;
+        return -1;
+    }
+    return 0;
 }
 
 
@@ -566,7 +571,7 @@ cue_addfile_filter (cueparser_t *cue) {
 static int
 _load_nextfile (cueparser_t *cue) {
     cue->origin = NULL;
-    char *audio_file = cue->cuefields[CUE_FIELD_FILE];
+    char *audio_file = cue->file;
     if (cue->embedded_origin) {
         // embedded cuesheet, all its tracks are in the file `fname`
         cue->origin = cue->embedded_origin;
@@ -579,9 +584,7 @@ _load_nextfile (cueparser_t *cue) {
     }
     else {
         // try relative path
-        snprintf(cue->fullpath, sizeof(cue->fullpath), "%s/%s", cue->cue_file_dir, audio_file);
-
-        if (!_file_exists (cue->fullpath)) {
+        if (_set_fullpath (cue, cue->cue_file_dir, audio_file) != 0 || !_file_exists (cue->fullpath)) {
             cue->fullpath[0] = 0;
             if (cue->namelist) {
                 // for image+cue, try guessing the audio filename from cuesheet filename
@@ -596,7 +599,9 @@ _load_nextfile (cueparser_t *cue) {
 
                         if (!strncasecmp (cue->cue_fname, cue->namelist[i]->d_name, l-4)) {
                             // have to try loading each of these files
-                            snprintf (cue->fullpath, sizeof (cue->fullpath), "%s/%s", cue->dirname, cue->namelist[i]->d_name);
+                            if (_set_fullpath (cue, cue->dirname, cue->namelist[i]->d_name) != 0) {
+                                continue;
+                            }
                             int res = cue_addfile_filter(cue);
                             if (res >= 0) {
                                 cue->origin = plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
@@ -624,7 +629,9 @@ _load_nextfile (cueparser_t *cue) {
                         if (!strncasecmp (audio_file, cue->namelist[i]->d_name, ext-audio_file)
                             && cue->namelist[i]->d_name[ext-audio_file] == '.') {
                             // have to try loading each of these files
-                            snprintf (cue->fullpath, sizeof (cue->fullpath), "%s/%s", cue->dirname, cue->namelist[i]->d_name);
+                            if (_set_fullpath (cue, cue->dirname, cue->namelist[i]->d_name) != 0) {
+                                continue;
+                            }
 
                             // adding to temp playlist will fail file add filters, so need to call this manually here
                             int res = cue_addfile_filter(cue);

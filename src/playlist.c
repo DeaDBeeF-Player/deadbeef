@@ -51,6 +51,7 @@
 #include "buffered_file_writer.h"
 #include "filereader/filereader.h"
 #include "shared/localization.h"
+#include "shared/platformfile.h"
 #include "playlist.h"
 #include "plmeta.h"
 #include "streamer.h"
@@ -1361,7 +1362,8 @@ dirent_alphasort (const struct dirent **a, const struct dirent **b) {
     return strcmp ((*a)->d_name, (*b)->d_name);
 }
 
-static void
+// Returns 0 on success, or -1 when the path is too long: then the results are truncated, and must not be used.
+static int
 _get_fullname_and_dir (
     char *fullname,
     int sz,
@@ -1371,6 +1373,9 @@ _get_fullname_and_dir (
     const char *dirname,
     const char *d_name
 ) {
+    const char *dirname_arg = dirname; // the resolved one is freed before the end
+    int fullname_len;
+    int dir_len = 0;
     char *resolved_dirname = calloc(PATH_MAX, 1);
     if (resolved_dirname != NULL) {
         char *res = realpath (dirname, resolved_dirname);
@@ -1392,10 +1397,9 @@ _get_fullname_and_dir (
         p++;
         *p = 0;
 
-        snprintf (fullname, sz, "%s/%s", stripped_dirname, d_name);
+        fullname_len = snprintf (fullname, sz, "%s/%s", stripped_dirname, d_name);
         if (dir) {
-            *dir = 0;
-            strncat (dir, stripped_dirname, dirsz - 1);
+            dir_len = snprintf (dir, dirsz, "%s", stripped_dirname);
         }
 
         free (stripped_dirname);
@@ -1406,17 +1410,15 @@ _get_fullname_and_dir (
             sch = vfs->get_scheme_for_name (dirname);
         }
         if (sch && strncmp (sch, d_name, strlen (sch))) {
-            snprintf (fullname, sz, "%s%s:%s", sch, dirname, d_name);
+            fullname_len = snprintf (fullname, sz, "%s%s:%s", sch, dirname, d_name);
             if (dir) {
-                snprintf (dir, dirsz, "%s%s:", sch, dirname);
+                dir_len = snprintf (dir, dirsz, "%s%s:", sch, dirname);
             }
         }
         else {
-            *fullname = 0;
-            strncat (fullname, d_name, sz - 1);
+            fullname_len = snprintf (fullname, sz, "%s", d_name);
             if (dir) {
-                *dir = 0;
-                strncat (dir, dirname, dirsz - 1);
+                dir_len = snprintf (dir, dirsz, "%s", dirname);
             }
         }
     }
@@ -1442,6 +1444,13 @@ _get_fullname_and_dir (
         trace ("_get_fullname_and_dir backslash(es) found, converted: %s\n", dir);
     }
 #endif
+
+    int is_too_long = fullname_len < 0 || fullname_len >= sz || dir_len < 0 || (dir && dir_len >= dirsz)
+        || (vfs == NULL && !platform_path_fits (fullname));
+    if (is_too_long) {
+        trace_err ("The path is too long, the file or folder is skipped: %s/%s\n", dirname_arg, d_name);
+    }
+    return is_too_long ? -1 : 0;
 }
 
 static playItem_t *
@@ -1553,7 +1562,7 @@ plt_insert_dir_int (
     // try loading cuesheets first
     for (int c = 0; c < ncuefiles; c++) {
         int i = cuefiles[c];
-        _get_fullname_and_dir (
+        int res = _get_fullname_and_dir (
             fullname,
             sizeof (fullname),
             fulldir,
@@ -1562,7 +1571,10 @@ plt_insert_dir_int (
             dirname,
             namelist[i]->d_name);
 
-        playItem_t *inserted = plt_load_cue_file (plt, after, fullname, fulldir, namelist, n);
+        playItem_t *inserted = NULL;
+        if (res == 0) {
+            inserted = plt_load_cue_file (plt, after, fullname, fulldir, namelist, n);
+        }
         namelist[i]->d_name[0] = 0;
 
         if (inserted) {
@@ -1580,7 +1592,9 @@ plt_insert_dir_int (
             if (!namelist[i]->d_name[0] || namelist[i]->d_name[0] == '.') {
                 continue;
             }
-            _get_fullname_and_dir (fullname, sizeof (fullname), NULL, 0, vfs, dirname, namelist[i]->d_name);
+            if (_get_fullname_and_dir (fullname, sizeof (fullname), NULL, 0, vfs, dirname, namelist[i]->d_name) != 0) {
+                continue;
+            }
             playItem_t *inserted = NULL;
             if (!vfs) {
                 inserted = plt_insert_dir_int (
