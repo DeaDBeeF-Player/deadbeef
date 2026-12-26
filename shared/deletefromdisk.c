@@ -54,6 +54,7 @@ ddbUtilTrackListInitWithPlaylist (ddbUtilTrackList_t trackList, ddb_playlist_t *
         DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
         while (it) {
             if (data->trackcount == selcount) {
+                deadbeef->pl_item_unref (it);
                 break;
             }
             DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
@@ -75,6 +76,7 @@ ddbUtilTrackListInitWithPlaylist (ddbUtilTrackList_t trackList, ddb_playlist_t *
         DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
         while (it) {
             if (data->trackcount == count) {
+                deadbeef->pl_item_unref (it);
                 break;
             }
             DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);

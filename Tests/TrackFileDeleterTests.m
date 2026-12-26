@@ -150,4 +150,20 @@ _file_exists (void *ctx, const char *path) {
     XCTAssertEqual(self.questions.count, 1);
 }
 
+- (void)test_trackList_released_leavesNoReferences {
+    int refc[3];
+    int i = 0;
+    for (playItem_t *it = self.playlist->head[PL_MAIN]; it != NULL; it = it->next[PL_MAIN]) {
+        refc[i++] = it->_refc;
+    }
+    @autoreleasepool {
+        XCTAssertEqual([self tracksWithContext:DDB_ACTION_CTX_SELECTION].count, 1);
+        XCTAssertEqual([self tracksWithContext:DDB_ACTION_CTX_PLAYLIST].count, 3);
+    }
+    i = 0;
+    for (playItem_t *it = self.playlist->head[PL_MAIN]; it != NULL; it = it->next[PL_MAIN]) {
+        XCTAssertEqual(it->_refc, refc[i++]);
+    }
+}
+
 @end
