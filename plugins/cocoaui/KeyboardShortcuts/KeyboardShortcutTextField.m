@@ -50,6 +50,10 @@ static __weak KeyboardShortcutTextField *recordingField;
 }
 
 - (nullable NSEvent *)handleKeyDownEvent:(nonnull NSEvent *)event {
+    // The field still records when a question or another window has the keys
+    if (event.window != self.window) {
+        return event;
+    }
     NSString *key = event.charactersIgnoringModifiers;
     NSEventModifierFlags modifierFlags = event.modifierFlags;
     if (key.length != 1) {
