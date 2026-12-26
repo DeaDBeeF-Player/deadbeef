@@ -136,7 +136,7 @@ if build['cocoaui-windows']
         dependencies: [apekitten_localization, deps['dispatch'], deps['zlib'], deps['threads']],
         link_args: [
             '-lwinhttp', '-lshell32', '-lole32', '-luuid', '-lgdiplus', '-lgdi32', '-ldwmapi', '-ladvapi32',
-            '-lcomctl32', '-lcomdlg32', '-lshcore', '-luser32',
+            '-lcomctl32', '-luxtheme', '-lcomdlg32', '-lshcore', '-luser32',
             '-Wl,--no-gc-sections',
             # every symbol is exported; the class of constant strings also has to be exported by name, as data
             '-Wl,--export-all-symbols',
