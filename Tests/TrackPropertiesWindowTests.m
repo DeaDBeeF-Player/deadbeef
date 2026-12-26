@@ -374,4 +374,35 @@ _sendmessage (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     XCTAssertEqualObjects ([self itemForKey:@"title"].values, (@[@"One", @"Typed"]));
 }
 
+#pragma mark - Values which are shown shortened
+
+- (NSString *)longText {
+    return [@"line 1\nline 2 " stringByPaddingToLength:700 withString:@"0123456789" startingAtIndex:0];
+}
+
+- (void)test_dialogWithIndividualValues_editWithoutTyping_keepsWholeValue {
+    NSString *text = self.longText;
+    [self showTracksWithTitles:@[@"One", @"Two"]];
+    [self itemForKey:@"title"].values[1] = text;
+    EditMultipleValuesWindowController *dialog = [self openDialogForKey:@"title"];
+    NSTextField *field = [self editFieldInRow:1 ofDialog:dialog];
+    XCTAssertEqualObjects (field.currentEditor.string, text);
+    [dialog.window makeFirstResponder:nil];
+    [dialog okEditMultipleValuesAction:nil];
+    XCTAssertEqualObjects ([self itemForKey:@"title"].values, (@[@"One", text]));
+}
+
+- (void)test_table_editWithoutTyping_keepsWholeValue {
+    NSString *text = self.longText;
+    [self showTracksWithTitles:@[@"One"]];
+    [self itemForKey:@"title"].values[0] = text;
+    [self.list.tableView reloadData];
+    [self selectKey:@"title"];
+    [self.list editInPlaceAction:nil];
+    XCTAssertEqualObjects (self.list.tableView.currentEditor.string, text);
+    [self.controller.window makeFirstResponder:self.list.tableView];
+    XCTAssertEqualObjects ([self itemForKey:@"title"].values, @[text]);
+    XCTAssertFalse (self.list.isModified);
+}
+
 @end

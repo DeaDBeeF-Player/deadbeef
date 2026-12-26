@@ -77,7 +77,11 @@
 }
 
 - (void)fieldEditedAction:(NSTextField *)sender {
-    NSString *value = sender.stringValue;
+    // stringValue would be the text of the formatter, which is shortened
+    id value = sender.cell.objectValue;
+    if (![value isKindOfClass:NSString.class]) {
+        value = sender.stringValue;
+    }
     int row = sender.identifier.intValue;
     self.fields[row] = value;
     // FIXME: add modified flag
