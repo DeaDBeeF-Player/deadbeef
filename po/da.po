@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:24+0100\n"
+"POT-Creation-Date: 2026-12-27 00:40+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Joe Hansen <joedalton2@yahoo.dk>, 2010\n"
 "Language-Team: Danish\n"
@@ -96,7 +96,7 @@ msgid "Add Folder(s)"
 msgstr "Tilføj mapper"
 
 #: plugins/cocoaui/AppDelegate.m:350 plugins/cocoaui/AppDelegate.m:570
-#: plugins/cocoaui/AppDelegate.m:1264 plugins/gtkui/deadbeef.glade:125
+#: plugins/cocoaui/AppDelegate.m:1261 plugins/gtkui/deadbeef.glade:125
 #: plugins/gtkui/deadbeef.glade:8037 plugins/gtkui/fileman.c:215
 #: plugins/gtkui/interface.c:174 plugins/gtkui/interface.c:4097
 #: translation/plugins.c:185
@@ -104,11 +104,11 @@ msgstr "Tilføj mapper"
 msgid "Add Location"
 msgstr "Tilføj placering"
 
-#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1296
+#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1293
 msgid "Add Apple Music Visualization Tap"
 msgstr "Tilføj visualisering af lyd fra Apple Music"
 
-#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:1198
+#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:1195
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
 #: plugins/gtkui/interface.c:183 src/playlist.c:440 translation/plugins.c:249
 #, no-c-format
@@ -209,7 +209,7 @@ msgstr "Inverter markering"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:165
 #: plugins/cocoaui/Utility/TrackContextMenu.m:180
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
-#: plugins/gtkui/plmenu.c:656 translation/plugins.c:193
+#: plugins/gtkui/plmenu.c:643 translation/plugins.c:193
 #, no-c-format
 msgid "Track Properties"
 msgstr "Nummeregenskaber"
@@ -636,8 +636,8 @@ msgstr "Indtast URL her"
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:429
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:111
 #: plugins/cocoaui/RelocateWindowController.m:108
-#: plugins/cocoaui/ReplayGainScannerController.m:156
-#: plugins/cocoaui/ReplayGainScannerController.m:257
+#: plugins/cocoaui/ReplayGainScannerController.m:176
+#: plugins/cocoaui/ReplayGainScannerController.m:277
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:123
 #: plugins/cocoaui/ShellExecWindowController.m:343
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:80
@@ -646,6 +646,7 @@ msgstr "Indtast URL her"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1248
+#: plugins/cocoaui/Utility/FileManagerOpener.m:108
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:192
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
@@ -771,7 +772,7 @@ msgstr ""
 "DeaDBeeF udfører i øjeblikket baggrundsopgaver, som ville blive annulleret "
 "eller afbrudt."
 
-#: plugins/cocoaui/AppDelegate.m:1138
+#: plugins/cocoaui/AppDelegate.m:1135
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:701
 #: plugins/gtkui/playlist/mainplaylist.c:118
@@ -779,7 +780,7 @@ msgstr ""
 msgid "Add Files"
 msgstr "Tilføj filer"
 
-#: plugins/cocoaui/AppDelegate.m:1227 plugins/gtkui/fileman.c:106
+#: plugins/cocoaui/AppDelegate.m:1224 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
 msgstr "Tilføj mapper"
 
@@ -1199,7 +1200,7 @@ msgid "Lyrics Not Available"
 msgstr "Sangtekst ikke tilgængelig"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:76
-#: plugins/cocoaui/ReplayGainScannerController.m:226
+#: plugins/cocoaui/ReplayGainScannerController.m:246
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:189
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:576
 #: plugins/gtkui/rg.c:309 plugins/gtkui/selpropertieswidget.c:330
@@ -1239,23 +1240,23 @@ msgstr "Kolonner:"
 msgid "Playing"
 msgstr "Spiller"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:384
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:385
 #: plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
 msgstr " (på pause)"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:387
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:388
 #: plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
 msgstr " (stoppet)"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:390
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:391
 #: plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
 msgstr " (afspiller)"
 
 #. NOTE: localizable because of the "d" suffix for days
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:416
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:417
 #: plugins/pltbrowser/pltbrowser.c:189
 #, c-format
 msgid "%dd %d:%02d:%02d"
@@ -1702,6 +1703,7 @@ msgid "Remove"
 msgstr "Fjern"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:153
+#: plugins/cocoaui/Utility/FileManagerOpener.m:109
 msgid "Show"
 msgstr "Vis"
 
@@ -1868,39 +1870,39 @@ msgid_plural "+ %ld more items"
 msgstr[0] "+ %ld element mere"
 msgstr[1] "+ %ld elementer mere"
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:39 translation/extra.c:44
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:41 translation/extra.c:44
 msgid "Finder"
 msgstr "Finder"
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:41
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:42
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:43
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:44
 msgid "Use Trash"
 msgstr "Brug papirkurven"
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:42
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:43
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:45
 msgid "The file will be moved to the Trash."
 msgstr "Filen bliver flyttet til papirkurven."
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:43
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:46
 msgid "The files will be moved to the Trash."
 msgstr "Filerne bliver flyttet til papirkurven."
 
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:40
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:41 translation/extra.c:45
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:42
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:43 translation/extra.c:45
 msgid "File Manager"
 msgstr "Filhåndtering"
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:43
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:45
 msgid "Use Recycle Bin"
 msgstr "Brug papirkurven"
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:46
 msgid "The file will be moved to the Recycle Bin."
 msgstr "Filen bliver flyttet til papirkurven."
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:47
 msgid "The files will be moved to the Recycle Bin."
 msgstr "Filerne bliver flyttet til papirkurven."
 
@@ -2082,7 +2084,7 @@ msgid "Auto-name playlists when adding a single folder"
 msgstr "Navngiv automatisk afspilningslister, når en enkelt mappe tilføjes"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:134
-#: plugins/cocoaui/Utility/TrackContextMenu.m:159 plugins/gtkui/plmenu.c:622
+#: plugins/cocoaui/Utility/TrackContextMenu.m:159 plugins/gtkui/plmenu.c:609
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
@@ -2495,78 +2497,78 @@ msgstr "Vælg kildemappe"
 msgid "Choose Destination Folder"
 msgstr "Vælg destinationsmappe"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:131
+#: plugins/cocoaui/ReplayGainScannerController.m:151
 #: plugins/gtkui/deadbeef.glade:11237 plugins/gtkui/interface.c:5641
 msgid "Current File:"
 msgstr "Aktuel fil:"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:202
+#: plugins/cocoaui/ReplayGainScannerController.m:222
 #: plugins/gtkui/deadbeef.glade:11361 plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
 msgstr "Resultater af ReplayGain-skanning"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:227
+#: plugins/cocoaui/ReplayGainScannerController.m:247
 #: plugins/gtkui/deadbeef.glade:11309 plugins/gtkui/deadbeef.glade:11421
 #: plugins/gtkui/interface.c:5659 plugins/gtkui/interface.c:5719
 #: plugins/gtkui/rg.c:310
 msgid "Status"
 msgstr "Status"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:228 plugins/gtkui/rg.c:311
+#: plugins/cocoaui/ReplayGainScannerController.m:248 plugins/gtkui/rg.c:311
 msgid "Album Gain"
 msgstr "Albumforstærkning"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:229 plugins/gtkui/rg.c:312
+#: plugins/cocoaui/ReplayGainScannerController.m:249 plugins/gtkui/rg.c:312
 msgid "Track Gain"
 msgstr "Nummerforstærkning"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:230 plugins/gtkui/rg.c:313
+#: plugins/cocoaui/ReplayGainScannerController.m:250 plugins/gtkui/rg.c:313
 msgid "Album Peak"
 msgstr "Albumspidsværdi"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:231 plugins/gtkui/rg.c:314
+#: plugins/cocoaui/ReplayGainScannerController.m:251 plugins/gtkui/rg.c:314
 msgid "Track Peak"
 msgstr "Nummerspidsværdi"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:254
+#: plugins/cocoaui/ReplayGainScannerController.m:274
 #: plugins/gtkui/deadbeef.glade:11447 plugins/gtkui/interface.c:5726
 msgid "Update File Tags"
 msgstr "Opdater filtags"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:288
+#: plugins/cocoaui/ReplayGainScannerController.m:308
 #: plugins/gtkui/deadbeef.glade:11207 plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
 msgstr "Status for ReplayGain-skanning"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:301 plugins/gtkui/rg.c:281
+#: plugins/cocoaui/ReplayGainScannerController.m:321 plugins/gtkui/rg.c:281
 msgid "Updating File Tags Progress"
 msgstr "Status for opdatering af filtags"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:484
+#: plugins/cocoaui/ReplayGainScannerController.m:496
 #, objc-format
 msgid "Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i file)"
 msgid_plural "Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i files)"
 msgstr[0] "Forløbet tid: %@, anslået: %@, hastighed: %0.2fx (%i af %i fil)"
 msgstr[1] "Forløbet tid: %@, anslået: %@, hastighed: %0.2fx (%i af %i filer)"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:499
+#: plugins/cocoaui/ReplayGainScannerController.m:511
 #, objc-format
 msgid "Calculated in: %@, speed: %0.2fx"
 msgstr "Beregnet på: %@, hastighed: %0.2fx"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:569 plugins/gtkui/rg.c:317
+#: plugins/cocoaui/ReplayGainScannerController.m:581 plugins/gtkui/rg.c:317
 msgid "Success"
 msgstr "Lykkedes"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:570 plugins/gtkui/rg.c:318
+#: plugins/cocoaui/ReplayGainScannerController.m:582 plugins/gtkui/rg.c:318
 msgid "File not found"
 msgstr "Filen blev ikke fundet"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:571 plugins/gtkui/rg.c:319
+#: plugins/cocoaui/ReplayGainScannerController.m:583 plugins/gtkui/rg.c:319
 msgid "Invalid file"
 msgstr "Ugyldig fil"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:587
+#: plugins/cocoaui/ReplayGainScannerController.m:599
 msgid "Unknown error"
 msgstr "Ukendt fejl"
 
@@ -3120,6 +3122,34 @@ msgstr "Fjernelse af afspilningsliste"
 msgid "Do you really want to remove the playlist '%@'?"
 msgstr "Er du sikker på, at du vil fjerne afspilningslisten '%@'?"
 
+#: plugins/cocoaui/Utility/FileManagerOpener.m:100
+#: plugins/cocoaui/Utility/TrackContextMenu.m:156
+#, objc-format
+msgid "Show in %@"
+msgstr "Vis i %@"
+
+#: plugins/cocoaui/Utility/FileManagerOpener.m:102
+#, c-format
+msgid ""
+"Do you really want to show %u file? Each file opens a window of its own."
+msgid_plural ""
+"Do you really want to show %u files? Each file opens a window of its own."
+msgstr[0] ""
+"Er du sikker på, at du vil vise %u fil? Hver fil åbner sit eget vindue."
+msgstr[1] ""
+"Er du sikker på, at du vil vise %u filer? Hver fil åbner sit eget vindue."
+
+#: plugins/cocoaui/Utility/FileManagerOpener.m:105
+#, c-format
+msgid ""
+"Do you really want to show %u folder? Each folder opens a window of its own."
+msgid_plural ""
+"Do you really want to show %u folders? Each folder opens a window of its own."
+msgstr[0] ""
+"Er du sikker på, at du vil vise %u mappe? Hver mappe åbner sit eget vindue."
+msgstr[1] ""
+"Er du sikker på, at du vil vise %u mapper? Hver mappe åbner sit eget vindue."
+
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
 msgid "Add New Playlist"
 msgstr "Tilføj ny afspilningsliste"
@@ -3149,7 +3179,7 @@ msgstr ""
 msgid "Rename playlist:"
 msgstr "Omdøb afspilningsliste:"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:113 plugins/gtkui/plmenu.c:534
+#: plugins/cocoaui/Utility/TrackContextMenu.m:113 plugins/gtkui/plmenu.c:521
 #: translation/plugins.c:471
 #, no-c-format
 msgid "Reload Metadata"
@@ -3180,15 +3210,15 @@ msgstr "Skan markering som flere album (efter tags)"
 msgid "Remove ReplayGain Information"
 msgstr "Fjern ReplayGain-information"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:137 plugins/gtkui/plmenu.c:492
+#: plugins/cocoaui/Utility/TrackContextMenu.m:137 plugins/gtkui/plmenu.c:479
 msgid "Play Next"
 msgstr "Afspil som næste"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:140 plugins/gtkui/plmenu.c:497
+#: plugins/cocoaui/Utility/TrackContextMenu.m:140 plugins/gtkui/plmenu.c:484
 msgid "Play Later"
 msgstr "Afspil senere"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:143 plugins/gtkui/plmenu.c:502
+#: plugins/cocoaui/Utility/TrackContextMenu.m:143 plugins/gtkui/plmenu.c:489
 #: translation/plugins.c:533
 #, no-c-format
 msgid "Remove from Playback Queue"
@@ -3196,14 +3226,9 @@ msgstr "Fjern fra afspilningskø"
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:146
 #: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/interface.c:250
-#: plugins/gtkui/plmenu.c:609
+#: plugins/gtkui/plmenu.c:596
 msgid "Remove From Playlist"
 msgstr "Fjern fra afspilningsliste"
-
-#: plugins/cocoaui/Utility/TrackContextMenu.m:156
-#, objc-format
-msgid "Show in %@"
-msgstr "Vis i %@"
 
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:162
 msgid "Do you really want to delete the selected file?"
@@ -4382,7 +4407,7 @@ msgstr "URL:"
 #: plugins/gtkui/deadbeef.glade:8295 plugins/gtkui/deadbeef.glade:10673
 #: plugins/gtkui/deadbeef.glade:10775 plugins/gtkui/interface.c:4126
 #: plugins/gtkui/interface.c:5324 plugins/gtkui/interface.c:5352
-#: plugins/gtkui/plmenu.c:643
+#: plugins/gtkui/plmenu.c:630
 msgid "Set Custom Title"
 msgstr "Angiv tilpasset titel"
 
@@ -4754,15 +4779,15 @@ msgstr "Codec"
 msgid "Bitrate"
 msgstr "Bithastighed"
 
-#: plugins/gtkui/plmenu.c:548
+#: plugins/gtkui/plmenu.c:535
 msgid "Cu_t"
 msgstr "K_lip"
 
-#: plugins/gtkui/plmenu.c:564
+#: plugins/gtkui/plmenu.c:551
 msgid "_Copy"
 msgstr "_Kopier"
 
-#: plugins/gtkui/plmenu.c:581
+#: plugins/gtkui/plmenu.c:568
 msgid "_Paste"
 msgstr "_Indsæt"
 

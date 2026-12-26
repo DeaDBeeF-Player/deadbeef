@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:24+0100\n"
+"POT-Creation-Date: 2026-12-27 00:40+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Numan Demirdöğen <if.gnu.linux@gmail.com>, 2016\n"
 "Language-Team: Turkish\n"
@@ -105,7 +105,7 @@ msgid "Add Folder(s)"
 msgstr "Klasör(ler) Ekle"
 
 #: plugins/cocoaui/AppDelegate.m:350 plugins/cocoaui/AppDelegate.m:570
-#: plugins/cocoaui/AppDelegate.m:1264 plugins/gtkui/deadbeef.glade:125
+#: plugins/cocoaui/AppDelegate.m:1261 plugins/gtkui/deadbeef.glade:125
 #: plugins/gtkui/deadbeef.glade:8037 plugins/gtkui/fileman.c:215
 #: plugins/gtkui/interface.c:174 plugins/gtkui/interface.c:4097
 #: translation/plugins.c:185
@@ -113,11 +113,11 @@ msgstr "Klasör(ler) Ekle"
 msgid "Add Location"
 msgstr "Konum ekle"
 
-#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1296
+#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1293
 msgid "Add Apple Music Visualization Tap"
 msgstr ""
 
-#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:1198
+#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:1195
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
 #: plugins/gtkui/interface.c:183 src/playlist.c:440 translation/plugins.c:249
 #, no-c-format
@@ -218,7 +218,7 @@ msgstr "Seçimi Ters Çevir"
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:165
 #: plugins/cocoaui/Utility/TrackContextMenu.m:180
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
-#: plugins/gtkui/plmenu.c:656 translation/plugins.c:193
+#: plugins/gtkui/plmenu.c:643 translation/plugins.c:193
 #, no-c-format
 msgid "Track Properties"
 msgstr "Parça Özellikleri"
@@ -645,8 +645,8 @@ msgstr ""
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:429
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:111
 #: plugins/cocoaui/RelocateWindowController.m:108
-#: plugins/cocoaui/ReplayGainScannerController.m:156
-#: plugins/cocoaui/ReplayGainScannerController.m:257
+#: plugins/cocoaui/ReplayGainScannerController.m:176
+#: plugins/cocoaui/ReplayGainScannerController.m:277
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:123
 #: plugins/cocoaui/ShellExecWindowController.m:343
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:80
@@ -655,6 +655,7 @@ msgstr ""
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1248
+#: plugins/cocoaui/Utility/FileManagerOpener.m:108
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:192
 #: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
@@ -780,7 +781,7 @@ msgid ""
 "interrupted."
 msgstr ""
 
-#: plugins/cocoaui/AppDelegate.m:1138
+#: plugins/cocoaui/AppDelegate.m:1135
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:701
 #: plugins/gtkui/playlist/mainplaylist.c:118
@@ -788,7 +789,7 @@ msgstr ""
 msgid "Add Files"
 msgstr ""
 
-#: plugins/cocoaui/AppDelegate.m:1227 plugins/gtkui/fileman.c:106
+#: plugins/cocoaui/AppDelegate.m:1224 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
 msgstr ""
 
@@ -1212,7 +1213,7 @@ msgid "Lyrics Not Available"
 msgstr ""
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:76
-#: plugins/cocoaui/ReplayGainScannerController.m:226
+#: plugins/cocoaui/ReplayGainScannerController.m:246
 #: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:189
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:576
 #: plugins/gtkui/rg.c:309 plugins/gtkui/selpropertieswidget.c:330
@@ -1252,23 +1253,23 @@ msgstr "Sütunlar:"
 msgid "Playing"
 msgstr "Çalıyor"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:384
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:385
 #: plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
 msgstr " (duraklatıldı)"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:387
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:388
 #: plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
 msgstr " (durdu)"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:390
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:391
 #: plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
 msgstr " (çalıyor)"
 
 #. NOTE: localizable because of the "d" suffix for days
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:416
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:417
 #: plugins/pltbrowser/pltbrowser.c:189
 #, c-format
 msgid "%dd %d:%02d:%02d"
@@ -1718,6 +1719,7 @@ msgid "Remove"
 msgstr "Kaldır"
 
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:153
+#: plugins/cocoaui/Utility/FileManagerOpener.m:109
 msgid "Show"
 msgstr ""
 
@@ -1882,39 +1884,39 @@ msgid_plural "+ %ld more items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:39 translation/extra.c:44
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:41 translation/extra.c:44
 msgid "Finder"
-msgstr ""
-
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:41
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:42
-msgid "Use Trash"
-msgstr ""
-
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:42
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:43
-msgid "The file will be moved to the Trash."
 msgstr ""
 
 #: plugins/cocoaui/Platform/apple/DdbPlatform.m:43
 #: plugins/cocoaui/Platform/linux/DdbPlatform.m:44
+msgid "Use Trash"
+msgstr ""
+
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:45
+msgid "The file will be moved to the Trash."
+msgstr ""
+
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:46
 msgid "The files will be moved to the Trash."
 msgstr ""
 
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:40
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:41 translation/extra.c:45
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:42
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:43 translation/extra.c:45
 msgid "File Manager"
 msgstr ""
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:43
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:45
 msgid "Use Recycle Bin"
 msgstr ""
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:46
 msgid "The file will be moved to the Recycle Bin."
 msgstr ""
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:47
 msgid "The files will be moved to the Recycle Bin."
 msgstr ""
 
@@ -2098,7 +2100,7 @@ msgid "Auto-name playlists when adding a single folder"
 msgstr "Bir dizin eklendiğinde şarkı listesini otomatik isimlendir"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:134
-#: plugins/cocoaui/Utility/TrackContextMenu.m:159 plugins/gtkui/plmenu.c:622
+#: plugins/cocoaui/Utility/TrackContextMenu.m:159 plugins/gtkui/plmenu.c:609
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
@@ -2508,78 +2510,78 @@ msgstr ""
 msgid "Choose Destination Folder"
 msgstr ""
 
-#: plugins/cocoaui/ReplayGainScannerController.m:131
+#: plugins/cocoaui/ReplayGainScannerController.m:151
 #: plugins/gtkui/deadbeef.glade:11237 plugins/gtkui/interface.c:5641
 msgid "Current File:"
 msgstr "Şuanki Dosya:"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:202
+#: plugins/cocoaui/ReplayGainScannerController.m:222
 #: plugins/gtkui/deadbeef.glade:11361 plugins/gtkui/interface.c:5698
 msgid "ReplayGain Scan Results"
 msgstr "Yeniden Oynatma Kazanç Tarama Sonuçları"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:227
+#: plugins/cocoaui/ReplayGainScannerController.m:247
 #: plugins/gtkui/deadbeef.glade:11309 plugins/gtkui/deadbeef.glade:11421
 #: plugins/gtkui/interface.c:5659 plugins/gtkui/interface.c:5719
 #: plugins/gtkui/rg.c:310
 msgid "Status"
 msgstr "Durum"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:228 plugins/gtkui/rg.c:311
+#: plugins/cocoaui/ReplayGainScannerController.m:248 plugins/gtkui/rg.c:311
 msgid "Album Gain"
 msgstr "Albüm Kazancı"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:229 plugins/gtkui/rg.c:312
+#: plugins/cocoaui/ReplayGainScannerController.m:249 plugins/gtkui/rg.c:312
 msgid "Track Gain"
 msgstr "Parça Kazancı"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:230 plugins/gtkui/rg.c:313
+#: plugins/cocoaui/ReplayGainScannerController.m:250 plugins/gtkui/rg.c:313
 msgid "Album Peak"
 msgstr ""
 
-#: plugins/cocoaui/ReplayGainScannerController.m:231 plugins/gtkui/rg.c:314
+#: plugins/cocoaui/ReplayGainScannerController.m:251 plugins/gtkui/rg.c:314
 msgid "Track Peak"
 msgstr ""
 
-#: plugins/cocoaui/ReplayGainScannerController.m:254
+#: plugins/cocoaui/ReplayGainScannerController.m:274
 #: plugins/gtkui/deadbeef.glade:11447 plugins/gtkui/interface.c:5726
 msgid "Update File Tags"
 msgstr "Dosya Etiketlerini Güncelle"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:288
+#: plugins/cocoaui/ReplayGainScannerController.m:308
 #: plugins/gtkui/deadbeef.glade:11207 plugins/gtkui/interface.c:5630
 msgid "ReplayGain Scan Progress"
 msgstr "Yeniden Oynatma Kazanç Taraması Sürüyor"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:301 plugins/gtkui/rg.c:281
+#: plugins/cocoaui/ReplayGainScannerController.m:321 plugins/gtkui/rg.c:281
 msgid "Updating File Tags Progress"
 msgstr "Dosya Etiketleri Güncelleme İlerlemesi"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:484
+#: plugins/cocoaui/ReplayGainScannerController.m:496
 #, objc-format
 msgid "Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i file)"
 msgid_plural "Time elapsed: %@, estimated: %@, speed: %0.2fx (%i of %i files)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: plugins/cocoaui/ReplayGainScannerController.m:499
+#: plugins/cocoaui/ReplayGainScannerController.m:511
 #, objc-format
 msgid "Calculated in: %@, speed: %0.2fx"
 msgstr ""
 
-#: plugins/cocoaui/ReplayGainScannerController.m:569 plugins/gtkui/rg.c:317
+#: plugins/cocoaui/ReplayGainScannerController.m:581 plugins/gtkui/rg.c:317
 msgid "Success"
 msgstr "Sonuçlandı"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:570 plugins/gtkui/rg.c:318
+#: plugins/cocoaui/ReplayGainScannerController.m:582 plugins/gtkui/rg.c:318
 msgid "File not found"
 msgstr "Dosya bulunamadı"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:571 plugins/gtkui/rg.c:319
+#: plugins/cocoaui/ReplayGainScannerController.m:583 plugins/gtkui/rg.c:319
 msgid "Invalid file"
 msgstr "Geçersiz dosya"
 
-#: plugins/cocoaui/ReplayGainScannerController.m:587
+#: plugins/cocoaui/ReplayGainScannerController.m:599
 msgid "Unknown error"
 msgstr ""
 
@@ -3138,6 +3140,30 @@ msgstr "Oynatma listesini kaldır"
 msgid "Do you really want to remove the playlist '%@'?"
 msgstr "Oynatma listesini gerçekten kaldırmak istiyor musunuz '%@'?"
 
+#: plugins/cocoaui/Utility/FileManagerOpener.m:100
+#: plugins/cocoaui/Utility/TrackContextMenu.m:156
+#, objc-format
+msgid "Show in %@"
+msgstr ""
+
+#: plugins/cocoaui/Utility/FileManagerOpener.m:102
+#, c-format
+msgid ""
+"Do you really want to show %u file? Each file opens a window of its own."
+msgid_plural ""
+"Do you really want to show %u files? Each file opens a window of its own."
+msgstr[0] ""
+msgstr[1] ""
+
+#: plugins/cocoaui/Utility/FileManagerOpener.m:105
+#, c-format
+msgid ""
+"Do you really want to show %u folder? Each folder opens a window of its own."
+msgid_plural ""
+"Do you really want to show %u folders? Each folder opens a window of its own."
+msgstr[0] ""
+msgstr[1] ""
+
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
 msgid "Add New Playlist"
 msgstr "Yeni Çalma Listesi Ekle"
@@ -3165,7 +3191,7 @@ msgstr ""
 msgid "Rename playlist:"
 msgstr ""
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:113 plugins/gtkui/plmenu.c:534
+#: plugins/cocoaui/Utility/TrackContextMenu.m:113 plugins/gtkui/plmenu.c:521
 #: translation/plugins.c:471
 #, no-c-format
 msgid "Reload Metadata"
@@ -3196,15 +3222,15 @@ msgstr "Seçimi Albüm Olarak Tara (Etikete Göre)"
 msgid "Remove ReplayGain Information"
 msgstr "Yeniden Oynatma Kazanç Blgilerini Kaldır"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:137 plugins/gtkui/plmenu.c:492
+#: plugins/cocoaui/Utility/TrackContextMenu.m:137 plugins/gtkui/plmenu.c:479
 msgid "Play Next"
 msgstr ""
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:140 plugins/gtkui/plmenu.c:497
+#: plugins/cocoaui/Utility/TrackContextMenu.m:140 plugins/gtkui/plmenu.c:484
 msgid "Play Later"
 msgstr ""
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:143 plugins/gtkui/plmenu.c:502
+#: plugins/cocoaui/Utility/TrackContextMenu.m:143 plugins/gtkui/plmenu.c:489
 #: translation/plugins.c:533
 #, no-c-format
 msgid "Remove from Playback Queue"
@@ -3212,14 +3238,9 @@ msgstr ""
 
 #: plugins/cocoaui/Utility/TrackContextMenu.m:146
 #: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/interface.c:250
-#: plugins/gtkui/plmenu.c:609
+#: plugins/gtkui/plmenu.c:596
 msgid "Remove From Playlist"
 msgstr "Çalma Listesinden Kaldır"
-
-#: plugins/cocoaui/Utility/TrackContextMenu.m:156
-#, objc-format
-msgid "Show in %@"
-msgstr ""
 
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:162
 msgid "Do you really want to delete the selected file?"
@@ -4381,7 +4402,7 @@ msgstr "URL:"
 #: plugins/gtkui/deadbeef.glade:8295 plugins/gtkui/deadbeef.glade:10673
 #: plugins/gtkui/deadbeef.glade:10775 plugins/gtkui/interface.c:4126
 #: plugins/gtkui/interface.c:5324 plugins/gtkui/interface.c:5352
-#: plugins/gtkui/plmenu.c:643
+#: plugins/gtkui/plmenu.c:630
 msgid "Set Custom Title"
 msgstr "Kişisel Başlık Ayarlayın"
 
@@ -4748,15 +4769,15 @@ msgstr "Çözücü"
 msgid "Bitrate"
 msgstr "Bit hızı"
 
-#: plugins/gtkui/plmenu.c:548
+#: plugins/gtkui/plmenu.c:535
 msgid "Cu_t"
 msgstr ""
 
-#: plugins/gtkui/plmenu.c:564
+#: plugins/gtkui/plmenu.c:551
 msgid "_Copy"
 msgstr ""
 
-#: plugins/gtkui/plmenu.c:581
+#: plugins/gtkui/plmenu.c:568
 msgid "_Paste"
 msgstr ""
 
