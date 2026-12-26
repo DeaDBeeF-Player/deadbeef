@@ -26,6 +26,7 @@
 #include "playlist.h"
 #include "plmeta.h"
 #include <deadbeef/common.h>
+#include <algorithm> // after common.h, whose macro min breaks the standard library otherwise
 #include <fstream>
 #include <gtest/gtest.h>
 #include <iterator>
@@ -114,27 +115,35 @@ protected:
         tagsLastWithPadding, // the padding is before the audio data
         tagsLast,
         tagsLastButOne, // another atom at the end
+        tagsBetweenPadding, // before and after the tags, behind the audio data, and another atom at the end
+        tagsAfterOtherAtom, // both before the audio data
     };
+
+    // The atoms at the top of the file, without the audio data
+    static std::vector<std::string> otherAtoms () {
+        return { atom ("ftyp", "M4A " + int32 (0)), atom ("uuid", "0123456789") };
+    }
 
     // Replaces the test file with one which has the given fields
     void writeFile (const std::string &fields, Layout layout = tagsFirst) {
         std::string hdlr = atom ("hdlr", int32 (0) + int32 (0) + "mdirappl" + int32 (0) + int32 (0) + std::string (1, '\0'));
         std::string udta = atom ("udta", atom ("meta", int32 (0) + hdlr + atom ("ilst", fields)));
-        std::string ftyp = atom ("ftyp", "M4A " + int32 (0));
-        bool is_last = layout >= tagsLastWithPadding;
+        std::string begin = otherAtoms ()[0] + (layout == tagsAfterOtherAtom ? otherAtoms ()[1] : "");
+        bool is_last = layout >= tagsLastWithPadding && layout != tagsAfterOtherAtom;
         std::string padding = layout == tagsFirstWithPadding ? atom ("free", std::string (1000, '\0'))
             : layout == tagsLastWithPadding ? atom ("free", "") : "";
-        std::string end = layout == tagsLastButOne ? atom ("uuid", "0123456789") : "";
+        std::string space = layout == tagsBetweenPadding ? atom ("free", std::string (30, '\0')) : "";
+        std::string end = layout == tagsLastButOne || layout == tagsBetweenPadding ? otherAtoms ()[1] : "";
         std::string moov;
         uint32_t audio_offset = 0;
         for (int i = 0; i < 2; i++) { // the size is known after the first time
             std::string stco = atom ("stco", int32 (0) + int32 (1) + int32 (audio_offset));
             moov = atom ("moov", atom ("trak", atom ("mdia", atom ("minf", atom ("stbl", stco)))) + udta);
-            audio_offset = (uint32_t)(ftyp.size () + (is_last ? 0 : moov.size ()) + padding.size () + 8);
+            audio_offset = (uint32_t)(begin.size () + (is_last ? 0 : moov.size ()) + padding.size () + 8);
         }
         std::ofstream file (_path, std::ios::binary | std::ios::trunc);
         std::string mdat = atom ("mdat", audio ());
-        file << ftyp << (is_last ? padding + mdat + moov : moov + padding + mdat) << end;
+        file << begin << (is_last ? padding + mdat + space + moov + space : moov + padding + mdat) << end;
     }
 
     static std::string audio () {
@@ -182,6 +191,43 @@ protected:
                 }
             }
             EXPECT_EQ (fileContent (), first) << "layout " << layout;
+        }
+    }
+
+    // The atoms at the top of the file. They must follow each other without gaps up to the end.
+    std::vector<std::string> topAtoms () {
+        std::string content = fileContent ();
+        std::vector<std::string> res;
+        for (size_t pos = 0; pos < content.size (); pos += res.back ().size ()) {
+            const uint8_t *p = (const uint8_t *)content.data () + pos;
+            size_t size = pos + 8 <= content.size () ? ((size_t)p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3] : 0;
+            if (size < 8 || pos + size > content.size ()) {
+                ADD_FAILURE () << "no atom at " << pos;
+                break;
+            }
+            res.push_back (content.substr (pos, size));
+        }
+        return res;
+    }
+
+    // Writes a title of this length twice, and checks the whole file
+    void expectWritten (Layout layout, size_t title_size) {
+        SCOPED_TRACE ("layout " + std::to_string (layout) + ", title " + std::to_string (title_size));
+        writeFile (atom ("\xa9nam", text (std::string (100, 'o'))), layout);
+        bool has_other = fileContent ().find ("uuid") != std::string::npos;
+
+        for (size_t size : { title_size, title_size, title_size + 1 }) {
+            pl_replace_meta (_it, "title", std::string (size, 'n').c_str ());
+            ASSERT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+
+            std::vector<std::string> atoms = topAtoms ();
+            auto count = [&] (const std::string &atom) { return std::count (atoms.begin (), atoms.end (), atom); };
+            EXPECT_EQ (count (otherAtoms ()[0]), 1);
+            EXPECT_EQ (count (otherAtoms ()[1]), has_other ? 1 : 0);
+            EXPECT_EQ (count (atom ("mdat", audio ())), 1);
+            EXPECT_EQ (std::count_if (atoms.begin (), atoms.end (), [] (const std::string &a) { return a.compare (4, 4, "moov") == 0; }), 1);
+            EXPECT_EQ (audioInFile (), audio ());
+            EXPECT_EQ (readValues ("title"), List ({ std::string (size, 'n') }));
         }
     }
 
@@ -296,6 +342,37 @@ TEST_F (Mp4MultiValueTagTests, writeTags_unknownFieldsWithSeveralValues_allAreKe
     std::string name = atom ("mean", int32 (0) + "org.example") + atom ("name", int32 (0) + "DATA");
     std::string binary = atom ("data", int32 (0) + int32 (0) + "1234") + atom ("data", int32 (0) + int32 (0) + "56");
     expectKeptAfterWriting ("----", atom ("----", name + binary));
+}
+
+// Longer than the old tags, shorter, a little shorter (no place for padding), and as long as them
+#define EXPECT_WRITTEN(layout)                          \
+    for (size_t size : { 3000, 150, 1, 97, 100 }) {     \
+        expectWritten (layout, size);                   \
+    }
+
+TEST_F (Mp4MultiValueTagTests, writeTags_tagsBeforeAudio_fileIsValid) {
+    EXPECT_WRITTEN (tagsFirst);
+    EXPECT_WRITTEN (tagsFirstWithPadding);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_tagsAfterOtherAtomBeforeAudio_fileIsValid) {
+    EXPECT_WRITTEN (tagsAfterOtherAtom);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_paddingBeforeAudioAndTagsAfterIt_fileIsValid) {
+    EXPECT_WRITTEN (tagsLastWithPadding);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_tagsAfterAudio_fileIsValid) {
+    EXPECT_WRITTEN (tagsLast);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_tagsAfterAudioBeforeOtherAtom_fileIsValid) {
+    EXPECT_WRITTEN (tagsLastButOne);
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_tagsWithPaddingAroundAfterAudio_fileIsValid) {
+    EXPECT_WRITTEN (tagsBetweenPadding);
 }
 
 TEST_F (Mp4MultiValueTagTests, readAtomWithDamagedSecondValue_firstValueIsRead) {

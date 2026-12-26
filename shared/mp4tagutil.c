@@ -426,6 +426,72 @@ _mp4tagutil_add_metadata_fields(mp4p_atom_t *ilst, DB_playItem_t *it, const _mp4
     deadbeef->pl_unlock ();
 }
 
+// Calculates the size of the changed moov, and finds the place for it: that of the old one, together with the padding
+// directly before and after it, or the end of the file when it doesn't fit there. No other atom is moved.
+// The first atom of the file must be another one.
+static void
+_place_moov (mp4p_atom_t *mp4file, mp4p_atom_t *moov) {
+    mp4p_atom_t *begin = NULL;
+    for (mp4p_atom_t *curr = mp4file; curr != moov; curr = curr->next) {
+        if (mp4p_atom_type_compare (curr, "free")) {
+            begin = NULL;
+        }
+        else if (!begin) {
+            begin = curr;
+        }
+    }
+    uint64_t pos = begin ? begin->pos : moov->pos;
+
+    mp4p_atom_t *end = moov->next; // the first atom which must stay where it is
+    while (end && !mp4p_atom_type_compare (end, "free")) {
+        end = end->next;
+    }
+
+    // Take moov out of the list, and all padding before the end of the place, since mp4p writes only the first "free" atom
+    mp4p_atom_t *before = mp4file;
+    while (before->next != end) {
+        mp4p_atom_t *next = before->next;
+        if (next == moov) {
+            before->next = moov->next;
+        }
+        else if (!mp4p_atom_type_compare (next, "free")) {
+            before->next = next->next;
+            mp4p_atom_free (next);
+        }
+        else {
+            before = next;
+        }
+    }
+
+    mp4p_atom_update_size (moov);
+
+    // What is left of the place must be filled with padding, which has at least 8 bytes
+    int fits = !end || pos + moov->size == end->pos || pos + moov->size + 8 <= end->pos;
+    if (fits) {
+        moov->pos = pos;
+        moov->next = end;
+        before->next = moov;
+        before = moov;
+        pos += moov->size;
+    }
+    if (end && pos < end->pos) {
+        mp4p_atom_t *padding = mp4p_atom_new ("free");
+        padding->pos = pos;
+        padding->size = (uint32_t)(end->pos - pos);
+        padding->next = end;
+        before->next = padding;
+    }
+    if (!fits) {
+        mp4p_atom_t *tail = end;
+        while (tail->next) {
+            tail = tail->next;
+        }
+        moov->pos = tail->pos + tail->size;
+        moov->next = NULL;
+        tail->next = moov;
+    }
+}
+
 // FIXME: much of this code should be moved to mp4parser lib when finalized
 mp4p_atom_t *
 mp4tagutil_modify_meta (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
@@ -443,7 +509,6 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_pl
     memset (&existing_names, 0, sizeof (existing_names));
 
     mp4p_atom_t *moov = mp4p_atom_find(mp4file, "moov");
-    mp4p_atom_t *mdat = mp4p_atom_find(mp4file, "mdat");
 
     mp4p_atom_t *udta = mp4tagutil_find_udta (moov, &meta, &ilst);
 
@@ -488,91 +553,7 @@ mp4tagutil_modify_meta (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_pl
     _mp4tagutil_add_metadata_fields(ilst, it, &existing_names);
     _mp4_field_names_free (&existing_names);
 
-    // find first padding, if present
-    mp4p_atom_t *padding = mp4p_atom_find(mp4file, "free");
-    if (padding && padding->pos > mdat->pos) {
-        padding = NULL;
-    }
-
-    // desired atom to insert moov after
-    mp4p_atom_t *before_moov_begin = NULL;
-    for (mp4p_atom_t *curr = mp4file; curr->next; curr = curr->next) {
-        if (mp4p_atom_type_compare(curr->next, "moov")
-            || mp4p_atom_type_compare(curr->next, "free")
-            || mp4p_atom_type_compare(curr->next, "mdat")) {
-            before_moov_begin = curr;
-            break;
-        }
-    }
-    if (!before_moov_begin) {
-        mp4p_atom_free(mp4file);
-        return NULL;
-    }
-
-    // calculate padding size, and find the end of padding (eop)
-    mp4p_atom_t *eop = moov->next;
-    for (mp4p_atom_t *curr = padding; curr && !mp4p_atom_type_compare(curr, "free"); curr = curr->next) {
-        eop = curr->next;
-    }
-
-    // calculate final size of moov
-    mp4p_atom_update_size (moov);
-
-    // remove old padding, only if moov is in the beginning
-    mp4p_atom_t *next = NULL;
-    while (padding && !mp4p_atom_type_compare(padding, "free")) {
-        next = padding->next;
-        if (padding->pos < mdat->pos) {
-            mp4p_atom_remove_sibling(mp4file, padding, 1);
-        }
-        padding = next;
-    }
-    padding = NULL;
-
-    // does moov + free fit before eop?
-    if (before_moov_begin->pos + before_moov_begin->size + moov->size == eop->pos
-        || before_moov_begin->pos + before_moov_begin->size + moov->size < eop->pos - 8) {
-        // moov fits: put to the beginning
-        mp4p_atom_remove_sibling(mp4file, moov, 0);
-        moov->pos = before_moov_begin->pos + before_moov_begin->size;
-        moov->next = before_moov_begin->next;
-        before_moov_begin->next = moov;
-
-        // add new padding
-        if (moov->pos + moov->size < eop->pos - 8) {
-            padding = mp4p_atom_new ("free");
-            padding->pos = moov->pos + moov->size;
-            padding->size = (uint32_t)(eop->pos - (moov->pos + moov->size));
-
-            padding->next = moov->next;
-            moov->next = padding;
-        }
-    }
-    // moov doesn't fit -- put to the end of file
-    else {
-        mp4p_atom_remove_sibling(mp4file, moov, 0);
-        mp4p_atom_t *tail = mp4file;
-        while (tail->next) {
-            tail = tail->next;
-        }
-        tail->next = moov;
-
-        // replace old moov with padding, only if moov is in the beginning
-        if (moov->pos < mdat->pos) {
-            padding = mp4p_atom_new ("free");
-            padding->pos = moov->pos;
-            padding->size = (uint32_t)(eop->pos - moov->pos);
-
-            for (mp4p_atom_t *before = mp4file; before; before = before->next) {
-                if (before->next == eop) {
-                    before->next = padding;
-                    padding->next = eop;
-                    break;
-                }
-            }
-        }
-        moov->pos = tail->pos + tail->size;
-    }
+    _place_moov (mp4file, moov);
 
 //    printf ("------------orig\n");
 //    mp4p_dbg_dump_atom(mp4file_orig);
