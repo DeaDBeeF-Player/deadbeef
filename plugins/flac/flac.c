@@ -79,6 +79,8 @@ typedef struct {
     FLAC__StreamMetadata *flac_cue_sheet;
 
     int got_vorbis_comments;
+    int64_t frame_start; // samples of the last decoded frame
+    int64_t frame_end;
 } flac_info_t;
 
 static void
@@ -676,7 +678,56 @@ cflac_init_write_callback (const FLAC__StreamDecoder *decoder, const FLAC__Frame
     if (frame->header.blocksize == 0 || info->init_stop_decoding) {
         return FLAC__STREAM_DECODER_WRITE_STATUS_ABORT;
     }
+    info->frame_start = (int64_t)frame->header.number.sample_number;
+    info->frame_end = info->frame_start + frame->header.blocksize;
     return FLAC__STREAM_DECODER_WRITE_STATUS_CONTINUE;
+}
+
+// Decodes the next frame. Returns 0 at the end of the stream, and if there was an error.
+static int
+_decode_frame (FLAC__StreamDecoder *decoder, flac_info_t *info) {
+    info->frame_end = 0;
+    return FLAC__stream_decoder_process_single (decoder) && !info->init_stop_decoding && info->frame_end > 0;
+}
+
+// The header has no sample count if the encoder couldn't go back to write it. Returns the end of the last frame, for
+// which only the end of the file is decoded, or 0 if it's unknown. The metadata must have been read already.
+static int64_t
+_find_total_samples (FLAC__StreamDecoder *decoder, flac_info_t *info) {
+    const int64_t file_size = deadbeef->fgetlength (info->file);
+    // The frames of a stream which was cut out of a longer one don't begin with sample 0
+    if (file_size <= 0 || !_decode_frame (decoder, info) || info->frame_start != 0) {
+        return 0;
+    }
+    int64_t end = info->frame_end;
+
+    // An Ogg page has up to 64 KB, and the last ones can belong to other streams
+    const int64_t data_pos = deadbeef->ftell (info->file);
+    for (int64_t size = 128 * 1024; size <= 1024 * 1024; size *= 8) {
+        const int64_t pos = file_size - size;
+        const int is_whole_file = pos <= data_pos;
+        if (!is_whole_file || size > 128 * 1024) {
+            if (deadbeef->fseek (info->file, is_whole_file ? data_pos : pos, SEEK_SET)
+                || !FLAC__stream_decoder_flush (decoder)) {
+                return 0;
+            }
+        }
+        int found = 0;
+        while (_decode_frame (decoder, info)) {
+            if (info->frame_start < end) {
+                return 0; // damaged
+            }
+            end = info->frame_end;
+            found = 1;
+        }
+        if (info->init_stop_decoding) {
+            return 0;
+        }
+        if (found || is_whole_file) {
+            return end;
+        }
+    }
+    return 0;
 }
 
 static const char *metainfo[] = {
@@ -984,6 +1035,13 @@ cflac_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     }
     int64_t fsize = deadbeef->fgetlength (info.file);
     int is_streaming = info.file->vfs->is_streaming ();
+
+    if (is_ogg && !is_streaming && info.totalsamples == 0) {
+        info.totalsamples = _find_total_samples (decoder, &info);
+        if (info.totalsamples > 0) {
+            deadbeef->plt_set_item_duration (plt, it, info.totalsamples / (float)info.info.fmt.samplerate);
+        }
+    }
 
     _update_stream_info(it, &info, is_ogg);
 

@@ -43,11 +43,19 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--exclude=../shared/scope/', # no test uses it
     '--exclude=../shared/windows/',
     '--exclude=../src/main.c',
-    '--exclude=VorbisTagTests.cpp', # below
+    '--exclude=OggFlacTests.cpp', # below
+    '--exclude=VorbisTagTests.cpp',
     check: true).stdout().split())
 
-# The tests of the vorbis plugin are left out without libogg and libvorbis
+# The tests of the vorbis and flac plugins are left out without their libraries
 test_libs = []
+flac_test_args = []
+if build['liboggedit'] and build['flac']
+    test_sources += files('OggFlacTests.cpp', '../plugins/flac/flac.c')
+    test_deps += [deps['flac'], deps['ogg']]
+    test_libs += liboggedit_lib
+    flac_test_args += '-DUSE_OGGEDIT=1'
+endif
 if build['liboggedit'] and deps['vorbis'].found()
     test_sources += files('VorbisTagTests.cpp', '../plugins/vorbis/vorbis.c')
     test_deps += [deps['vorbis'], deps['ogg']]
@@ -85,7 +93,7 @@ test_args = [
     '-DUSE_LIBMPG123',
     '-DXCTEST',
     '-DGOOGLETEST_STATIC',
-]
+] + flac_test_args
 if staticlink
     test_args += '-I' + static_deps / 'include'
 endif
