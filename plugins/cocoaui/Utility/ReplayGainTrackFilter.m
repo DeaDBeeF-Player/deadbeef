@@ -40,6 +40,11 @@ DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilter filter, ddb_playItem_t 
     return NO;
 }
 
+BOOL
+DdbReplayGainCanScanTrack (ddb_playItem_t *track) {
+    return deadbeef->is_local_file (deadbeef->pl_find_meta (track, ":URI")) && deadbeef->pl_get_item_duration (track) > 0;
+}
+
 ddb_playItem_t **
 DdbCopyTracksForReplayGain (ddb_playItem_t **tracks, int count, DdbReplayGainTrackFilter filter, int *resultCount) {
     *resultCount = 0;

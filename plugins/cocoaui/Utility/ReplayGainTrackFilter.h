@@ -38,6 +38,10 @@ typedef NS_ENUM(NSInteger, DdbReplayGainTrackFilter) {
 BOOL
 DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilter filter, ddb_playItem_t *track);
 
+/// Whether the track is a local file with a known duration.
+BOOL
+DdbReplayGainCanScanTrack (ddb_playItem_t *track);
+
 /// The tracks which pass the filter, in the same order, each with a reference. The array is allocated.
 /// Returns NULL if there are none.
 ddb_playItem_t *_Nonnull *_Nullable

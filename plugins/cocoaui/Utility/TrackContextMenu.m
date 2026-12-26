@@ -6,19 +6,14 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
-#include <sys/stat.h>
 #include <deadbeef/deadbeef.h>
-#include "deletefromdisk.h"
 #include "fileuri.h"
-#include "rg_scanner.h"
 #include "artwork.h"
-#import "ConverterWindowController.h"
 #import "DdbShared.h"
 #import "Localization.h"
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
-#import "ReplayGainScannerController.h"
-#import "ReplayGainTrackFilter.h"
+#import "TrackCommands.h"
 #import "TrackContextMenu.h"
 
 extern DB_functions_t *deadbeef;
@@ -50,8 +45,7 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic) NSMenuItem *trackPropertiesItem;
 
-@property (nonatomic) ddbUtilTrackList_t selectedTracksList;
-@property (nonatomic) ddbDeleteFromDiskController_t deleteFromDiskController;
+@property (nonatomic) TrackList *selectedTracksList;
 
 @end
 
@@ -89,15 +83,7 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)cleanup {
-    if (_deleteFromDiskController) {
-        ddbDeleteFromDiskControllerFree(_deleteFromDiskController);
-        _deleteFromDiskController = NULL;
-    }
-
-    if (_selectedTracksList) {
-        ddbUtilTrackListFree(_selectedTracksList);
-        _selectedTracksList = NULL;
-    }
+    _selectedTracksList = nil;
 
     if (_playlist) {
         deadbeef->plt_unref (_playlist);
@@ -107,13 +93,6 @@ extern DB_functions_t *deadbeef;
 
 - (void)updateMenuItems {
     self.deleteFromDiskItem.hidden = deadbeef->conf_get_int("cocoaui.hide_remove_from_disk", 0);
-}
-
-- (void)setSelectedTracksList:(ddbUtilTrackList_t)selectedTracksList {
-    if (_selectedTracksList != NULL) {
-        ddbUtilTrackListFree(_selectedTracksList);
-    }
-    _selectedTracksList = selectedTracksList;
 }
 
 - (void)update:(ddb_playlist_t *)playlist actionContext:(ddb_action_context_t)actionContext {
@@ -128,9 +107,7 @@ extern DB_functions_t *deadbeef;
     }
 
     if (actionContext == DDB_ACTION_CTX_PLAYLIST) {
-        ddbUtilTrackList_t *trackList = ddbUtilTrackListAlloc();
-        ddbUtilTrackListInitWithPlaylist(trackList, playlist, actionContext);
-        self.selectedTracksList = trackList;
+        self.selectedTracksList = [[TrackList alloc] initWithPlaylist:playlist context:actionContext];
     }
 
     self.reloadMetadataItem = [self insertItemWithTitle:_(@"Reload Metadata") action:@selector(reloadMetadata) keyEquivalent:@"" atIndex:0];
@@ -184,13 +161,8 @@ extern DB_functions_t *deadbeef;
 
     [self addItem:NSMenuItem.separatorItem];
 
-    int selected_count = 0;
-    ddb_playItem_t **tracks = NULL;
-
-    if (self.selectedTracksList != NULL) {
-        selected_count = ddbUtilTrackListGetTrackCount (self.selectedTracksList);
-        tracks = ddbUtilTrackListGetTracks (self.selectedTracksList);
-    }
+    int selected_count = self.selectedTracksList.count;
+    ddb_playItem_t **tracks = self.selectedTracksList.tracks;
 
     DB_playItem_t *selected = NULL;
 
@@ -245,10 +217,9 @@ extern DB_functions_t *deadbeef;
 
 - (void)updateWithTrackList:(ddb_playItem_t **)tracks count:(NSUInteger)count playlist:(ddb_playlist_t *)plt currentTrack:(ddb_playItem_t *)currentTrack currentTrackIdx:(int)currentTrackIdx {
     [self updateMenuItems];
-    self.selectedTracksList = NULL;
-    self.deleteFromDiskController = NULL;
+    self.selectedTracksList = nil;
     if (tracks != NULL) {
-        self.selectedTracksList = ddbUtilTrackListInitWithWithTracks( ddbUtilTrackListAlloc(), plt, DDB_ACTION_CTX_SELECTION, tracks, (unsigned)count, currentTrack, currentTrackIdx);
+        self.selectedTracksList = [[TrackList alloc] initWithTracks:tracks count:(int)count playlist:plt context:DDB_ACTION_CTX_SELECTION currentTrack:currentTrack currentTrackIdx:currentTrackIdx];
     }
 }
 
@@ -259,7 +230,7 @@ extern DB_functions_t *deadbeef;
     [self forEachTrack:^(DB_playItem_t *it){
         if (deadbeef->pl_is_selected (it)) {
             if (deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI"))) {
-                if (deadbeef->pl_get_item_duration (it) > 0) {
+                if (DdbReplayGainCanScanTrack (it)) {
                     can_be_rg_scanned = YES;
                 }
                 if (DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilterWithGain, it)) {
@@ -309,25 +280,15 @@ extern DB_functions_t *deadbeef;
 #pragma mark -
 
 - (void)rgRemove:(id)sender {
-    int count;
-    DB_playItem_t **tracks = [self getSelectedTracksForRg:&count filter:DdbReplayGainTrackFilterWithGain];
-    if (!tracks) {
-        return;
-    }
-    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (plt) {
-        deadbeef->plt_modified (plt);
-        deadbeef->plt_unref (plt);
-    }
-    [ReplayGainScannerController removeRgTagsFromTracks:tracks count:count];
+    [TrackCommands.sharedInstance removeReplayGainOfTracks:self.selectedTracksList];
 }
 
 - (void)rgScanAlbum:(id)sender {
-    [self rgScan:DDB_RG_SCAN_MODE_SINGLE_ALBUM];
+    [self rgScan:DDB_RG_SCAN_MODE_SINGLE_ALBUM filter:DdbReplayGainTrackFilterAll];
 }
 
 - (void)rgScanAlbumsAuto:(id)sender {
-    [self rgScan:DDB_RG_SCAN_MODE_ALBUMS_FROM_TAGS];
+    [self rgScan:DDB_RG_SCAN_MODE_ALBUMS_FROM_TAGS filter:DdbReplayGainTrackFilterAll];
 }
 
 - (void)rgScanTracksIfNotScanned:(id)sender {
@@ -335,12 +296,16 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)rgScanTracks:(id)sender {
-    [self rgScan:DDB_RG_SCAN_MODE_TRACK];
+    [self rgScan:DDB_RG_SCAN_MODE_TRACK filter:DdbReplayGainTrackFilterAll];
+}
+
+- (void)rgScan:(ddb_rg_scan_mode_t)mode filter:(DdbReplayGainTrackFilter)filter {
+    [TrackCommands.sharedInstance scanReplayGainOfTracks:self.selectedTracksList mode:mode filter:filter];
 }
 
 - (void)forEachTrack:(BOOL (^)(DB_playItem_t *it))block {
-    ddb_playItem_t **tracks = ddbUtilTrackListGetTracks (self.selectedTracksList);
-    int count = ddbUtilTrackListGetTrackCount(self.selectedTracksList);
+    ddb_playItem_t **tracks = self.selectedTracksList.tracks;
+    int count = self.selectedTracksList.count;
 
     for (int i = 0; i < count; i++) {
         BOOL res = block (tracks[i]);
@@ -350,202 +315,20 @@ extern DB_functions_t *deadbeef;
     }
 }
 
-- (DB_playItem_t **)getSelectedTracksForRg:(int *)pcount filter:(DdbReplayGainTrackFilter)filter {
-    ddb_playItem_t **tracks = ddbUtilTrackListGetTracks (self.selectedTracksList);
-    int count = ddbUtilTrackListGetTrackCount (self.selectedTracksList);
-    return DdbCopyTracksForReplayGain (tracks, count, filter, pcount);
-}
-
-- (void)rgScan:(int)mode filter:(DdbReplayGainTrackFilter)filter {
-    int count;
-    DB_playItem_t **tracks = [self getSelectedTracksForRg:&count filter:filter];
-    if (!tracks) {
-        return;
-    }
-    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (plt) {
-        deadbeef->plt_modified (plt);
-        deadbeef->plt_unref (plt);
-    }
-    [ReplayGainScannerController runScanner:mode forTracks:tracks count:count];
-}
-
-- (void)rgScan:(ddb_rg_scan_mode_t)mode {
-    [self rgScan:mode filter:DdbReplayGainTrackFilterAll];
-}
-
 #pragma mark -
 
 - (void)convertSelection {
-    ddb_playItem_t **tracks = ddbUtilTrackListGetTracks(self.selectedTracksList);
-    unsigned count = ddbUtilTrackListGetTrackCount(self.selectedTracksList);
-    [ConverterWindowController runConverterWithTracks:tracks count:count playlist:self.playlist];
-}
-
-#pragma mark - Delete from Disk
-
-static void _warningMessageForCtx (ddbDeleteFromDiskController_t ctl, ddb_action_context_t ctx, unsigned trackcount, ddbDeleteFromDiskControllerWarningCallback_t callback) {
-    void *userData = ddbDeleteFromDiskControllerGetUserData(ctl);
-    TrackContextMenu *menu = (__bridge TrackContextMenu *)userData;
-    [menu deleteFromDiskWarningMessage:ctl ctx:ctx trackCount:trackcount callback:callback];
-}
-
-// Moves the file to the trash and waits for the result of the move. The move is started on a global queue, because the
-// completion handler is delivered on the main queue when recycleURLs: is called from the main thread, which waits here.
-static int
-_moveToTrash (void *ctx, const char *path) {
-    NSURL *url = [NSURL fileURLWithPath:@(path)];
-    __block BOOL ok = NO;
-    dispatch_semaphore_t done = dispatch_semaphore_create (0);
-    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        [NSWorkspace.sharedWorkspace recycleURLs:@[url] completionHandler:^(NSDictionary<NSURL *, NSURL *> *newURLs, NSError *error) {
-            ok = (error == nil && newURLs[url] != nil);
-            dispatch_semaphore_signal (done);
-        }];
-    });
-    dispatch_semaphore_wait (done, DISPATCH_TIME_FOREVER);
-    return ok ? 1 : 0;
-}
-
-static int
-_unlinkFile (void *ctx, const char *path) {
-    return unlink (path);
-}
-
-static int
-_fileExists (void *ctx, const char *path) {
-    struct stat buf;
-    memset (&buf, 0, sizeof (buf));
-    return stat (path, &buf) == 0;
-}
-
-static int
-_deleteFile (ddbDeleteFromDiskController_t ctl, const char *uri) {
-    // 1: the file is gone, the track may leave the playlists; 0: it must stay
-    ddb_file_ops_t ops = {
-        .ctx = NULL,
-        .move_to_trash = _moveToTrash,
-        .unlink_file = _unlinkFile,
-        .file_exists = _fileExists,
-    };
-    return ddb_delete_file_uri (uri, deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1), &ops);
-}
-
-static void
-_deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
-    void *userData = ddbDeleteFromDiskControllerGetUserData(ctl);
-    TrackContextMenu *menu = (TrackContextMenu *)CFBridgingRelease(userData);
-
-    [menu deleteCompleted:ctl cancelled:cancelled ? YES : NO];
-}
-
-- (void)deleteFromDiskWarningMessage:(ddbDeleteFromDiskController_t)ctl ctx:(ddb_action_context_t)ctx trackCount:(unsigned)trackcount callback:(ddbDeleteFromDiskControllerWarningCallback_t)callback {
-    if (self.view == nil) {
-        return;
-    }
-    if (deadbeef->conf_get_int ("cocoaui.delete_files_confirm", 1)) {
-        NSString *question;
-        if (ctx == DDB_ACTION_CTX_SELECTION) {
-            if (trackcount == 1) {
-                question = _(@"Do you really want to delete the selected file?");
-            } else {
-                question = [NSString stringWithFormat:P_(@"Do you really want to delete %u selected file?", @"Do you really want to delete all %u selected files?", trackcount), trackcount];
-            }
-        }
-        else if (ctx == DDB_ACTION_CTX_PLAYLIST) {
-            question = [NSString stringWithFormat:P_(@"Do you really want to delete %u file from the current playlist?", @"Do you really want to delete all %u files from the current playlist?", trackcount), trackcount];
-        }
-        else if (ctx == DDB_ACTION_CTX_NOWPLAYING) {
-            question = _(@"Do you really want to delete the currently playing file?");
-        }
-
-        // Not P_(): without the number in the text, its form for 1 would be wrong for 21 in some languages
-        BOOL single = trackcount == 1 || ctx == DDB_ACTION_CTX_NOWPLAYING;
-        NSString *consequence;
-        if (!deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1)) {
-            consequence = single ? _(@"The file will be deleted permanently.") : _(@"The files will be deleted permanently.");
-        }
-        else {
-            consequence = single ? _(DdbFileMovedToTrashText) : _(DdbFilesMovedToTrashText);
-        }
-
-        NSAlert *alert = [NSAlert new];
-        alert.alertStyle = NSAlertStyleWarning;
-        alert.messageText = _(@"Delete Files from Disk");
-        if (question != nil) {
-            alert.informativeText = [NSString stringWithFormat:@"%@ %@\n\n%@", question, consequence, _(@"(This dialog can be turned off in the Settings)")];
-        }
-        // Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-        [alert addButtonWithTitle:_(@"Cancel")].keyEquivalent = @"\033";
-        [alert addButtonWithTitle:_(@"Delete")];
-#if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 101600
-        if (@available(macOS 10.16, *)) {
-            alert.buttons[1].hasDestructiveAction = YES;
-        }
-#endif
-
-        [alert beginSheetModalForWindow:self.view.window completionHandler:^(NSModalResponse returnCode) {
-            BOOL shouldCancel = returnCode != NSAlertSecondButtonReturn;
-            // Defer the execution to next tick,
-            // to ensure that the alert is dismissed before proceeding.
-            dispatch_async(dispatch_get_main_queue(), ^{
-                callback(ctl, shouldCancel);
-            });
-        }];
-    }
-    else {
-        callback(ctl, 0);
-    }
-}
-
-- (void)deleteCompleted:(ddbDeleteFromDiskController_t)ctl cancelled:(BOOL)cancelled {
-    ddbDeleteFromDiskControllerFree(ctl);
-    _deleteFromDiskController = NULL;
-    [((id<TrackContextMenuDelegate>)self.delegate) trackContextMenuDidDeleteFiles:self cancelled:cancelled];
-}
-
-- (void)setDeleteFromDiskController:(ddbDeleteFromDiskController_t)deleteFromDiskController {
-    if (_deleteFromDiskController) {
-        ddbDeleteFromDiskControllerFree(_deleteFromDiskController);
-    }
-    _deleteFromDiskController = deleteFromDiskController;
+    [TrackCommands.sharedInstance convertTracks:self.selectedTracksList];
 }
 
 - (void)deleteFromDisk {
-    if (self.deleteFromDiskController) {
-        return;
-    }
-
-    ddbDeleteFromDiskControllerDelegate_t delegate = {
-        .warningMessageForCtx = _warningMessageForCtx,
-        .deleteFile = _deleteFile,
-        .completed = _deleteCompleted,
-    };
-
-    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (!plt) {
-        return;
-    }
-
-    ddb_action_context_t ctx = DDB_ACTION_CTX_SELECTION;
-
-    if (self.selectedTracksList) {
-        self.deleteFromDiskController = ddbDeleteFromDiskControllerInitWithTrackList(ddbDeleteFromDiskControllerAlloc(), self.selectedTracksList);
-    }
-    else {
-        self.deleteFromDiskController = ddbDeleteFromDiskControllerInitWithPlaylist(ddbDeleteFromDiskControllerAlloc(), plt, ctx);
-    }
-
-    ddbDeleteFromDiskControllerSetShouldSkipDeletedTracks(self.deleteFromDiskController, deadbeef->conf_get_int ("cocoaui.skip_deleted_tracks", 0));
-    ddbDeleteFromDiskControllerSetUserData(self.deleteFromDiskController, (void *)CFBridgingRetain(self));
-
-    ddbDeleteFromDiskControllerRunWithDelegate(self.deleteFromDiskController, delegate);
-
-    deadbeef->plt_unref (plt);
+    [TrackCommands.sharedInstance deleteFilesOfTracks:self.selectedTracksList window:self.view.window completion:^(BOOL cancelled) {
+        [((id<TrackContextMenuDelegate>)self.delegate) trackContextMenuDidDeleteFiles:self cancelled:cancelled];
+    }];
 }
 
 - (void)showInFinder {
-    NSMutableArray *urls = [NSMutableArray arrayWithCapacity:ddbUtilTrackListGetTrackCount(self.selectedTracksList)];
+    NSMutableArray *urls = [NSMutableArray arrayWithCapacity:self.selectedTracksList.count];
     [self forEachTrack:^(DB_playItem_t *it) {
         if (deadbeef->pl_is_selected (it)) {
             const char *uri = deadbeef->pl_find_meta (it, ":URI");

@@ -1,0 +1,153 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+#import <XCTest/XCTest.h>
+#import "TrackFileDeleter.h"
+#include "conf.h"
+#include "messagepump.h"
+#include "playlist.h"
+#include "plmeta.h"
+
+static NSMutableArray<NSString *> *_calls;
+
+static int
+_move_to_trash (void *ctx, const char *path) {
+    [_calls addObject:[NSString stringWithFormat:@"trash %s", path]];
+    return 1;
+}
+
+static int
+_unlink_file (void *ctx, const char *path) {
+    [_calls addObject:[NSString stringWithFormat:@"unlink %s", path]];
+    return 0;
+}
+
+static int
+_file_exists (void *ctx, const char *path) {
+    return 0;
+}
+
+/// Tests the deletion of files with mocks: nothing is deleted. The paths don't exist either.
+@interface TrackFileDeleterTests : XCTestCase
+
+@property (nonatomic) playlist_t *playlist;
+@property (nonatomic) TrackFileDeleter *deleter;
+@property (nonatomic) NSMutableArray<NSString *> *questions;
+@property (nonatomic, copy) void (^answer) (NSModalResponse response);
+
+@end
+
+@implementation TrackFileDeleterTests
+
+- (void)setUp {
+    conf_init ();
+    conf_enable_saving (0);
+    messagepump_init ();
+    _calls = [NSMutableArray new];
+    self.questions = [NSMutableArray new];
+
+    self.playlist = plt_alloc ("Test");
+    for (int i = 0; i < 3; i++) {
+        char uri[100];
+        snprintf (uri, sizeof (uri), "/nonexistent-deadbeef-test/%d.fake", i);
+        playItem_t *it = pl_item_alloc_init (uri, "stdmpg");
+        plt_insert_item (self.playlist, self.playlist->tail[PL_MAIN], it);
+        pl_set_selected_in_playlist (self.playlist, it, i == 0);
+        pl_item_unref (it);
+    }
+
+    ddb_file_ops_t ops = { .move_to_trash = _move_to_trash, .unlink_file = _unlink_file, .file_exists = _file_exists };
+    __weak TrackFileDeleterTests *weakSelf = self;
+    self.deleter = [[TrackFileDeleter alloc] initWithFileOps:ops alertPresenter:^(NSAlert *alert, NSWindow *window, void (^completionHandler) (NSModalResponse)) {
+        [weakSelf.questions addObject:alert.informativeText];
+        weakSelf.answer = completionHandler;
+    }];
+}
+
+- (void)tearDown {
+    self.deleter = nil;
+    self.answer = nil;
+    plt_unref (self.playlist);
+    messagepump_free ();
+    conf_free ();
+}
+
+- (TrackList *)tracksWithContext:(ddb_action_context_t)context {
+    return [[TrackList alloc] initWithPlaylist:(ddb_playlist_t *)self.playlist context:context];
+}
+
+/// Starts the deletion, answers the question, and returns whether it was cancelled
+- (BOOL)deleteWithContext:(ddb_action_context_t)context response:(NSModalResponse)response {
+    XCTestExpectation *done = [self expectationWithDescription:@"done"];
+    __block BOOL result = NO;
+    [self.deleter deleteFilesOfTracks:[self tracksWithContext:context] window:nil completion:^(BOOL cancelled) {
+        result = cancelled;
+        [done fulfill];
+    }];
+    XCTAssertEqualObjects(_calls, @[], @"before the answer");
+    if (self.answer != nil) {
+        self.answer (response);
+    }
+    [self waitForExpectations:@[done] timeout:5];
+    return result;
+}
+
+- (void)test_delete_confirmed_movesTheSelectedFileToTheTrash {
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_SELECTION response:NSAlertSecondButtonReturn]);
+    XCTAssertEqual(self.questions.count, 1);
+    XCTAssertTrue([self.questions.firstObject hasPrefix:@"Do you really want to delete the selected file?"]);
+    XCTAssertEqualObjects(_calls, @[@"trash /nonexistent-deadbeef-test/0.fake"]);
+}
+
+- (void)test_delete_cancelled_deletesNothing {
+    XCTAssertTrue([self deleteWithContext:DDB_ACTION_CTX_SELECTION response:NSAlertFirstButtonReturn]);
+    XCTAssertEqual(self.questions.count, 1);
+    XCTAssertEqualObjects(_calls, @[]);
+}
+
+- (void)test_delete_withoutTrash_removesTheFiles {
+    conf_set_int ("cocoaui.delete_use_bin", 0);
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_PLAYLIST response:NSAlertSecondButtonReturn]);
+    XCTAssertEqual(_calls.count, 3);
+    XCTAssertEqualObjects(_calls.lastObject, @"unlink /nonexistent-deadbeef-test/2.fake");
+}
+
+- (void)test_delete_noTracks_asksNothing {
+    pl_set_selected_in_playlist (self.playlist, self.playlist->head[PL_MAIN], 0);
+    [self.deleter deleteFilesOfTracks:[self tracksWithContext:DDB_ACTION_CTX_SELECTION] window:nil completion:^(BOOL cancelled) {
+        XCTFail(@"nothing to delete");
+    }];
+    XCTAssertEqual(self.questions.count, 0);
+}
+
+- (void)test_delete_whileAsking_secondIsIgnored {
+    [self.deleter deleteFilesOfTracks:[self tracksWithContext:DDB_ACTION_CTX_PLAYLIST] window:nil completion:^(BOOL cancelled) {
+        XCTFail(@"never answered");
+    }];
+    [self.deleter deleteFilesOfTracks:[self tracksWithContext:DDB_ACTION_CTX_SELECTION] window:nil completion:^(BOOL cancelled) {
+        XCTFail(@"must not start");
+    }];
+    XCTAssertEqual(self.questions.count, 1);
+}
+
+@end
