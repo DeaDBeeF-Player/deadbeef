@@ -2647,6 +2647,8 @@
 		2DDF87DA24027DA500CA8E91 /* PluginActionMenuItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D824027DA500CA8E91 /* PluginActionMenuItem.m */; };
 		2DDF87D83100000100A0B0C3 /* PluginActionRunner.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D83100000100A0B0C2 /* PluginActionRunner.m */; };
 		2DDF87D83100000100A0B0C4 /* PluginActionRunner.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D83100000100A0B0C2 /* PluginActionRunner.m */; };
+		2DE1A30A3110000100D0C0B1 /* PlaylistHeaderViewTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */; };
+		2DE1A30A3110000100D0C0B3 /* PlaylistHeaderView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDBA26323E5F14A00051320 /* PlaylistHeaderView.m */; };
 		2DDF87D83100000100A0B0C6 /* PluginActionMenuTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D83100000100A0B0C5 /* PluginActionMenuTests.m */; };
 		2DDF87D83200000200A0B0C3 /* ReplayGainTrackFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D83200000200A0B0C2 /* ReplayGainTrackFilter.m */; };
 		2DDF87D83200000200A0B0C4 /* ReplayGainTrackFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDF87D83200000200A0B0C2 /* ReplayGainTrackFilter.m */; };
@@ -7301,6 +7303,7 @@
 		2DDF87D824027DA500CA8E91 /* PluginActionMenuItem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PluginActionMenuItem.m; sourceTree = "<group>"; };
 		2DDF87D83100000100A0B0C1 /* PluginActionRunner.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PluginActionRunner.h; sourceTree = "<group>"; };
 		2DDF87D83100000100A0B0C2 /* PluginActionRunner.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PluginActionRunner.m; sourceTree = "<group>"; };
+		2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistHeaderViewTests.m; sourceTree = "<group>"; };
 		2DDF87D83100000100A0B0C5 /* PluginActionMenuTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PluginActionMenuTests.m; sourceTree = "<group>"; };
 		2DDF87D83200000200A0B0C1 /* ReplayGainTrackFilter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ReplayGainTrackFilter.h; sourceTree = "<group>"; };
 		2DDF87D83200000200A0B0C2 /* ReplayGainTrackFilter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ReplayGainTrackFilter.m; sourceTree = "<group>"; };
@@ -12058,6 +12061,7 @@
 				2D0214072DA12CA300BAEA12 /* MetacacheTests.cpp */,
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
+				2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */,
 				2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */,
 				4DC416FD2180919D0056133E /* PlaylistTests.cpp */,
 				2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */,
@@ -18854,6 +18858,8 @@
 				2DA1C20B31A0000000D1B0A5 /* DdbPlatformKeys.m in Sources */,
 				2DDF87D83100000100A0B0C7 /* NSMenu+ActionItems.m in Sources */,
 				2DA1C20C31A0000000D1B0A5 /* PluginActionMenuItem.m in Sources */,
+				2DE1A30A3110000100D0C0B3 /* PlaylistHeaderView.m in Sources */,
+				2DE1A30A3110000100D0C0B1 /* PlaylistHeaderViewTests.m in Sources */,
 				2DDF87D83100000100A0B0C6 /* PluginActionMenuTests.m in Sources */,
 				2DDF87D83100000100A0B0C4 /* PluginActionRunner.m in Sources */,
 				2DDF87D83200000200A0B0C4 /* ReplayGainTrackFilter.m in Sources */,

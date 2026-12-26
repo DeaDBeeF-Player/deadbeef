@@ -23,11 +23,10 @@
 @property (nonatomic) NSPoint dragPt;
 @property (nonatomic) BOOL prepare;
 @property (nonatomic) DdbListviewCol_t sortColumn;
-@property (nonatomic) NSColor *separatorColor;
 
-@property (nonatomic) BOOL isKeyWindow;
+// Colors derived from the system ones don't follow the theme, so these are made again for each drawing
+@property (nonatomic,readonly) NSColor *separatorColor;
 @property (nonatomic,readonly) NSColor *headerTextColor;
-@property (nonatomic,nullable) NSDictionary *titleAttributesCurrent;
 @property (nonatomic,readonly) NSDictionary *titleAttributes;
 
 @property (nonatomic,readonly) id<DdbListviewDelegate> delegate;
@@ -52,46 +51,36 @@
     return self.listview.dataModel;
 }
 
+- (NSColor *)separatorColor {
+    return [NSColor.headerColor colorWithAlphaComponent:0.5];
+}
+
 - (NSColor *)headerTextColor {
     NSColor *textColor = NSColor.controlTextColor;
-    if (!self.isKeyWindow) {
+    if (!self.window.isKeyWindow) {
         textColor = [textColor colorWithAlphaComponent:0.7];
     }
     return textColor;
 }
 
-- (void)updateTextAttributes {
-    if (self.window.isKeyWindow == self.isKeyWindow && self.titleAttributesCurrent) {
-        return;
-    }
-
-    self.isKeyWindow = self.window.isKeyWindow;
-
+- (NSDictionary *)titleAttributes {
     NSMutableParagraphStyle *textStyle = [NSParagraphStyle.defaultParagraphStyle mutableCopy];
 
     textStyle.alignment = NSTextAlignmentLeft;
     textStyle.lineBreakMode = NSLineBreakByTruncatingTail;
 
-    self.titleAttributesCurrent = @{
+    return @{
         NSFontAttributeName:[NSFont controlContentFontOfSize:NSFont.smallSystemFontSize],
         NSBaselineOffsetAttributeName: @0,
         NSForegroundColorAttributeName: self.headerTextColor,
         NSParagraphStyleAttributeName: textStyle
     };
-
-}
-
-- (NSDictionary *)titleAttributes {
-    [self updateTextAttributes];
-
-    return self.titleAttributesCurrent;
 }
 
 - (PlaylistHeaderView *)initWithFrame:(NSRect)rect {
     self = [super initWithFrame:rect];
     self.dragging = -1;
     self.sizing = -1;
-    self.separatorColor = [NSColor.headerColor colorWithAlphaComponent:0.5];
     NSTrackingAreaOptions options = NSTrackingInVisibleRect | NSTrackingCursorUpdate | NSTrackingMouseMoved | NSTrackingActiveInActiveApp;
     NSTrackingArea *area = [[NSTrackingArea alloc] initWithRect:NSZeroRect options:options owner:self userInfo:nil];
     [self addTrackingArea:area];
