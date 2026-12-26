@@ -508,7 +508,7 @@ extern DB_functions_t *deadbeef;
 
 - (void)trackPropertiesListViewControllerDidChangeModified:(TrackPropertiesListViewController *)viewController {
     if (viewController == self.metadataListViewController) {
-        self.applyButton.enabled = viewController.isModified;
+        self.applyButton.enabled = viewController.isModified || viewController.hasTypedText;
     }
 }
 
@@ -1085,6 +1085,9 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
 }
 
 - (IBAction)applyTrackPropertiesAction:(id)sender {
+    // a button doesn't take the focus, so a value can still be edited
+    [self.metadataListViewController takeOverTypedText];
+
     if (!self.metadataListViewController.isModified) {
         if (self.close_after_writing) {
             [self close];
@@ -1140,6 +1143,8 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
 }
 
 - (BOOL)windowShouldClose:(id)sender {
+    [self.metadataListViewController takeOverTypedText];
+
     if (self.metadataListViewController.isModified) {
         NSAlert *alert = [NSAlert new];
         [alert addButtonWithTitle:_(@"Yes")];

@@ -219,6 +219,8 @@
 }
 
 - (IBAction)okEditMultipleValuesAction:(id)sender {
+    // the button doesn't take the focus, so a value in the table can still be edited
+    [self.window makeFirstResponder:nil];
     [self.delegate editMultipleValuedDidEndWithResponse:NSModalResponseOK];
 }
 

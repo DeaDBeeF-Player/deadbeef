@@ -47,6 +47,7 @@
 
 @protocol TrackPropertiesListViewControllerDelegate <NSObject>
 
+/// isModified or hasTypedText was set
 - (void)trackPropertiesListViewControllerDidChangeModified:(TrackPropertiesListViewController *)viewController;
 
 @end
@@ -64,6 +65,8 @@ typedef NS_ENUM(NSUInteger, TrackPropertiesListFlag) {
 @property (weak, nonatomic) id<TrackPropertiesListViewControllerDelegate> delegate;
 @property (nonatomic) NSMutableArray<TrackPropertiesListItem *> *store;
 @property (nonatomic) BOOL isModified;
+/// A text was typed in the table, and the edit hasn't ended yet, so the text isn't in the store
+@property (nonatomic,readonly) BOOL hasTypedText;
 @property (nonatomic,readonly) ddb_playItem_t **tracks;
 @property (nonatomic,readonly) int numtracks;
 
@@ -71,5 +74,8 @@ typedef NS_ENUM(NSUInteger, TrackPropertiesListFlag) {
 - (void)loadFromMediaLibraryItems:(NSArray<MediaLibraryItem *> *)mediaLibraryItems flags:(NSUInteger)flags;
 
 - (void)reloadData;
+
+/// Ends the edit in the table, if there is one, and puts the typed text in the store
+- (void)takeOverTypedText;
 
 @end

@@ -99,6 +99,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 @property (nonatomic) DB_playItem_t **tracks;
 @property (nonatomic) int numtracks;
 @property (nonatomic) NSUInteger flags;
+@property (nonatomic) BOOL hasTypedText;
 
 @property (nonatomic) NSTableView *tableView;
 
@@ -128,6 +129,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (void)loadFromPlaylist:(ddb_playlist_t *)playlist context:(ddb_action_context_t)context flags:(NSUInteger)flags {
+    [self dropEdits];
     self.flags = flags;
     [self freeTrackList];
 
@@ -139,6 +141,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (void)loadFromMediaLibraryItems:(NSArray<MediaLibraryItem *> *)mediaLibraryItems flags:(NSUInteger)flags {
+    [self dropEdits];
     self.flags = flags;
     [self freeTrackList];
 
@@ -303,6 +306,45 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     [self.delegate trackPropertiesListViewControllerDidChangeModified:self];
 }
 
+- (void)setHasTypedText:(BOOL)hasTypedText {
+    if (_hasTypedText == hasTypedText) {
+        return;
+    }
+    _hasTypedText = hasTypedText;
+    [self.delegate trackPropertiesListViewControllerDidChangeModified:self];
+}
+
+- (void)takeOverTypedText {
+    if (self.tableView.editedRow >= 0) {
+        [self.tableView.window makeFirstResponder:self.tableView];
+    }
+}
+
+- (void)abortTableEdit {
+    if (self.tableView.editedRow >= 0) {
+        [self.tableView abortEditing];
+        [self.tableView.window makeFirstResponder:self.tableView];
+    }
+    self.hasTypedText = NO;
+}
+
+// The edits belong to the current tracks, and must not get to the ones which are shown next
+- (void)dropEdits {
+    if (!(self.flags & TrackPropertiesListFlagEditable)) {
+        return;
+    }
+    [self abortTableEdit];
+    [self cancelDialog:self.addNewFieldWindowController];
+    [self cancelDialog:self.editSingleValueWindowController];
+    [self cancelDialog:self.editMultipleValuesWindowController];
+}
+
+- (void)cancelDialog:(NSWindowController *)dialog {
+    if (dialog != nil) {
+        [dialog.window.sheetParent endSheet:dialog.window returnCode:NSModalResponseCancel];
+    }
+}
+
 - (void)fillStore {
     if (self.store == nil) {
         self.store = [NSMutableArray new];
@@ -421,6 +463,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 #pragma mark - Menu item actions
 
 - (IBAction)editValueAction:(id)sender {
+    [self takeOverTypedText];
+
     NSIndexSet *ind = self.tableView.selectedRowIndexes;
     if (ind.count != 1) {
         return; // multiple fields can't be edited at the same time
@@ -513,6 +557,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (IBAction)delete:(id)sender {
+    [self takeOverTypedText];
+
     NSIndexSet *ind = self.tableView.selectedRowIndexes;
 
     [ind enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL *stop) {
@@ -526,6 +572,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (IBAction)editCropAction:(id)sender {
+    [self takeOverTypedText];
+
     NSIndexSet *ind = self.tableView.selectedRowIndexes;
 
     for (NSUInteger i = 0; i < self.store.count; i++) {
@@ -541,6 +589,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (IBAction)editCapitalizeAction:(id)sender {
+    [self takeOverTypedText];
+
     NSIndexSet *ind = self.tableView.selectedRowIndexes;
 
     for (NSUInteger i = 0; i < self.store.count; i++) {
@@ -559,6 +609,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 }
 
 - (IBAction)addNewField:(id)sender {
+    [self takeOverTypedText];
+
     self.addNewFieldWindowController = [AddNewFieldWindowController new];
     self.addNewFieldWindowController.delegate = self;
 
@@ -653,11 +705,19 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 - (BOOL)control:(NSControl *)control textView:(NSTextView *)textView doCommandBySelector:(SEL)commandSelector {
     // (sel_isEqual, not ==: selectors of different shared objects are not the same pointer with the GNUstep runtime)
     if (sel_isEqual(commandSelector, @selector(cancelOperation:)) && self.tableView.editedRow >= 0) {
-        [self.tableView abortEditing];
-        [self.tableView.window makeFirstResponder:self.tableView];
+        [self abortTableEdit];
         return YES;
     }
     return NO;
+}
+
+- (void)controlTextDidChange:(NSNotification *)notification {
+    self.hasTypedText = YES;
+}
+
+// (sent before tableView:setObjectValue:forTableColumn:row:)
+- (void)controlTextDidEndEditing:(NSNotification *)notification {
+    self.hasTypedText = NO;
 }
 
 #pragma mark - NSMenuDelegate
