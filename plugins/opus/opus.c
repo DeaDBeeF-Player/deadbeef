@@ -154,6 +154,13 @@ _is_replaygain_tag(DB_playItem_t *it, const char *tag)
     return 0;
 }
 
+static void
+set_header_gain (DB_playItem_t *it, int output_gain) {
+    char s[100];
+    snprintf (s, sizeof (s), "%0.2f dB", output_gain / 256.0f + 5.0f);
+    deadbeef->pl_replace_meta (it, ":OPUS_HEADER_GAIN", s);
+}
+
 static int
 update_vorbis_comments (DB_playItem_t *it, OggOpusFile *opusfile, const int tracknum) {
     const OpusTags *vc = op_tags (opusfile, tracknum);
@@ -208,10 +215,7 @@ update_vorbis_comments (DB_playItem_t *it, OggOpusFile *opusfile, const int trac
         deadbeef->pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, albumgain / 256.0f + 5.0f);
     }
 
-    char s[100];
-    int output_gain = op_head (opusfile, tracknum)->output_gain;
-    snprintf (s, sizeof (s), "%0.2f dB", output_gain / 256.0f + 5.0f);
-    deadbeef->pl_replace_meta (it, ":OPUS_HEADER_GAIN", s);
+    set_header_gain (it, op_head (opusfile, tracknum)->output_gain);
 
     deadbeef->pl_set_meta_int (it, ":SAMPLERATE_ORIGINAL", op_head (opusfile, tracknum)->input_sample_rate);
 
@@ -773,7 +777,7 @@ opusdec_write_metadata (DB_playItem_t *it) {
 
     if (!res) {
         set_meta_ll(it, ":FILE_SIZE", (int64_t)file_size);
-        res = opusdec_read_metadata(it);
+        set_header_gain (it, header_gain);
     }
     return res;
 }

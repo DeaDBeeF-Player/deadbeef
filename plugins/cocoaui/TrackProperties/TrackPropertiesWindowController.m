@@ -1057,16 +1057,10 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         }
         DB_playItem_t *track = editedTracks[t];
         deadbeef->pl_lock ();
-        const char *dec = deadbeef->pl_find_meta_raw (track, ":DECODER");
-        char decoder_id[100];
-        if (dec) {
-            strncpy (decoder_id, dec, sizeof (decoder_id));
-        }
         const char *path = deadbeef->pl_find_meta (track, ":URI");
-        int match = path && dec;
         NSString *uri = @(path ?: "");
         deadbeef->pl_unlock ();
-        if (match) {
+        if (uri.length > 0 && trkproperties_decoder_of_track (track) != NULL) {
             int is_subtrack = deadbeef->pl_get_item_flags (track) & DDB_IS_SUBTRACK;
             if (is_subtrack) {
                 if ([fileset containsObject:uri]) {
@@ -1083,18 +1077,9 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
                 self.currentTrackPath.stringValue = uri;
                 deadbeef->pl_item_unref (track);
             });
-            // find decoder
-            DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-            for (int i = 0; decoders[i]; i++) {
-                if (!strcmp (decoders[i]->plugin.id, decoder_id)) {
-                    DB_decoder_t *d = decoders[i];
-                    // (the tags of a stream are only in the playlist)
-                    if (d->write_metadata && d->write_metadata (track) != 0 && deadbeef->is_local_file (uri.UTF8String)) {
-                        [failedFiles addObject:uri];
-                        [notWritten addIndex:t];
-                    }
-                    break;
-                }
+            if (trkproperties_write_track (track) != 0) {
+                [failedFiles addObject:uri];
+                [notWritten addIndex:t];
             }
         }
     }
@@ -1110,7 +1095,7 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     // The playlist must not show values which are not in the file
     for (int i = 0; i < self.metadataListViewController.numtracks; i++) {
         if (![notWritten containsIndex:i] && ![sharedCueTracks containsIndex:i]) {
-            [self updateTrack:self.metadataListViewController.tracks[i] fromWrittenTrack:editedTracks[i]];
+            trkproperties_copy_written_track (self.metadataListViewController.tracks[i], editedTracks[i]);
         }
         deadbeef->pl_item_unref (editedTracks[i]);
     }
@@ -1126,10 +1111,8 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     // The list keeps the changes which are not written, so that they can be applied again
     self.metadataListViewController.isModified = notWritten.count > 0;
     if (notWritten.count == 0) {
-        if (sharedCueTracks.count > 0) {
-            // These changes can't be applied, so the list shows the values of the tracks again
-            [self.metadataListViewController reloadData];
-        }
+        // The list shows what is in the files now, and the old values of the tracks which can't be written
+        [self.metadataListViewController reloadData];
         if (self.close_after_writing) {
             [self.window close];
         }
@@ -1141,26 +1124,6 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     if (failedFiles.count > 0) {
         [self reportFilesNotWritten:failedFiles];
     }
-}
-
-- (void)updateTrack:(DB_playItem_t *)track fromWrittenTrack:(DB_playItem_t *)writtenTrack {
-    deadbeef->pl_lock ();
-    DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (track);
-    while (meta) {
-        DB_metaInfo_t *next = meta->next;
-        if (meta->key[0] != ':' && meta->key[0] != '!') {
-            deadbeef->pl_delete_metadata (track, meta);
-        }
-        meta = next;
-    }
-    // Writing can change internal fields too. pl_item_copy leaves fields alone which are still there.
-    for (meta = deadbeef->pl_get_metadata_head (writtenTrack); meta; meta = meta->next) {
-        if (meta->key[0] == ':') {
-            deadbeef->pl_replace_meta (track, meta->key, meta->value);
-        }
-    }
-    deadbeef->pl_item_copy (track, writtenTrack);
-    deadbeef->pl_unlock ();
 }
 
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths {

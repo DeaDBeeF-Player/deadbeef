@@ -107,6 +107,15 @@ _write_metadata (DB_playItem_t *it) {
     return [_failing containsObject:path] ? -1 : 0;
 }
 
+// A file which has other tags than those which were written
+static int
+_read_metadata (DB_playItem_t *it) {
+    deadbeef->pl_delete_all_meta (it);
+    deadbeef->pl_add_meta (it, "title", "Read");
+    deadbeef->pl_add_meta (it, "mood", "Read");
+    return 0;
+}
+
 static DB_decoder_t _decoder = {
     .plugin.id = "tagtest",
     .write_metadata = _write_metadata,
@@ -159,6 +168,7 @@ _log (const char *fmt, ...) {
     api.log = _log;
     _watchedTrack = NULL;
     _titleWhileWriting = nil;
+    _decoder.read_metadata = NULL;
     _logged = [NSMutableArray new];
     self.originalApi = deadbeef;
     deadbeef = &api;
@@ -600,6 +610,22 @@ _log (const char *fmt, ...) {
     [self waitUntilWritten];
     XCTAssertEqualObjects ([self valuesOfTrack:0 key:":TESTFIELD"], @[@"written"]);
     XCTAssertTrue (deadbeef->pl_get_item_flags (self.list.tracks[0]) & DDB_TAG_ID3V24);
+}
+
+- (void)test_apply_fileWritten_playlistAndListShowWhatIsInTheFile {
+    [self showTracksWithTitles:@[@"One"]];
+    _decoder.read_metadata = _read_metadata;
+    [self setValue:@"New" forKeyInTable:@"title"];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"title"], @[@"Read"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[]);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:":URI"], @[[self pathForTitle:@"One"]]);
+    XCTAssertEqualObjects ([self itemForKey:@"title"].values, @[@"Read"]);
+    XCTAssertEqualObjects ([self itemForKey:@"artist"].values, @[@""]);
+    XCTAssertEqualObjects ([self itemForKey:@"mood"].values, @[@"Read"]);
+    XCTAssertFalse (self.list.isModified);
 }
 
 #pragma mark - Tracks of a CUE sheet

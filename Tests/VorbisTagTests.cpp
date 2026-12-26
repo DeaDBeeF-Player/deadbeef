@@ -343,8 +343,21 @@ TEST_F(VorbisTagTests, test_writeTags_fileWithPictures_keepsAllPictures) {
 TEST_F(VorbisTagTests, test_writeTags_fileWithPictures_picturesAreNotInTheMetadata) {
     writeFile (stream (1, {front, "TITLE=Old", back}));
     editTitle ("New");
+    ASSERT_EQ(readTags (), 0);
     EXPECT_EQ(pl_find_meta (it, "metadata_block_picture"), nullptr);
     EXPECT_STREQ(pl_find_meta (it, "title"), "New");
+}
+
+TEST_F(VorbisTagTests, test_writeTags_doesNotReadThemBack) {
+    // the caller decides about that
+    writeFile (stream (1, {"TITLE=Old"}));
+    ASSERT_EQ(readTags (), 0);
+    pl_set_item_flags (it, 0); // reading sets the type of the tags
+    pl_replace_meta (it, ":REPLAYGAIN_TRACKGAIN", "-1.234567 dB");
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(pl_get_item_flags (it), 0u);
+    EXPECT_STREQ(pl_find_meta (it, ":REPLAYGAIN_TRACKGAIN"), "-1.234567 dB");
+    EXPECT_EQ(pl_find_meta_int (it, ":FILE_SIZE", 0), (int)fileSize ());
 }
 
 TEST_F(VorbisTagTests, test_writeTags_pictureInTheMetadata_isNotWrittenTwice) {

@@ -46,6 +46,24 @@ fakeWriteMetadata (DB_playItem_t *it) {
     return uri.find ("bad") == std::string::npos ? 0 : -1;
 }
 
+// Reads the title "read" from each file. For the files with "unreadable" in their names it fails after it has removed the
+// tags, as some plugins do.
+static std::vector<std::string> readFiles;
+
+static int
+fakeReadMetadata (DB_playItem_t *it) {
+    std::string uri = deadbeef->pl_find_meta_raw (it, ":URI");
+    readFiles.push_back (uri);
+    deadbeef->pl_delete_all_meta (it);
+    if (uri.find ("unreadable") != std::string::npos) {
+        return -1;
+    }
+    deadbeef->pl_add_meta (it, "title", "read");
+    deadbeef->pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, -3);
+    deadbeef->pl_set_item_flags (it, deadbeef->pl_get_item_flags (it) | DDB_TAG_APEV2);
+    return 0;
+}
+
 static DB_decoder_t fakeDecoder;
 static DB_decoder_t *fakeDecoders[] = { &fakeDecoder, NULL };
 
@@ -73,6 +91,7 @@ protected:
         conf_init ();
         conf_enable_saving (0);
         writtenFiles.clear ();
+        readFiles.clear ();
         memset (&fakeDecoder, 0, sizeof (fakeDecoder));
         fakeDecoder.plugin.id = "fakedecoder";
         fakeDecoder.write_metadata = fakeWriteMetadata;
@@ -235,6 +254,95 @@ TEST_F (GtkTrackPropertiesWriteTests, failed_names_limited_all_counted) {
     int count = -1;
     EXPECT_EQ (failedNames (2, &count), "bad1.mp3\nbad2.mp3");
     EXPECT_EQ (count, 4);
+}
+
+// The tags are read from the file after they were written
+
+class GtkTrackPropertiesReadBackTests : public GtkTrackPropertiesWriteTests {
+protected:
+    void SetUp () override {
+        GtkTrackPropertiesWriteTests::SetUp ();
+        fakeDecoder.read_metadata = fakeReadMetadata;
+    }
+
+    const char *playlistValue (const char *key) {
+        return deadbeef->pl_find_meta_raw (_origTracks[0], key);
+    }
+
+    uint32_t playlistFlags () {
+        return deadbeef->pl_get_item_flags (_origTracks[0]);
+    }
+};
+
+TEST_F (GtkTrackPropertiesReadBackTests, playlist_shows_what_is_in_the_file) {
+    addTrack ("/music/a.mp3", DDB_TAG_ID3V1);
+    deadbeef->pl_add_meta (_tracks[0], "notwritten", "x");
+    write ();
+    EXPECT_EQ (playlistTitle (0), "old"); // it changes only once
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (readFiles.size (), 1u);
+    EXPECT_EQ (playlistTitle (0), "read");
+    EXPECT_EQ (playlistValue ("notwritten"), nullptr);
+    EXPECT_STREQ (playlistValue (":URI"), "/music/a.mp3");
+    EXPECT_STREQ (playlistValue (":DECODER"), "fakedecoder");
+    EXPECT_EQ (playlistFlags () & DDB_TAG_MASK, (uint32_t)DDB_TAG_APEV2);
+}
+
+TEST_F (GtkTrackPropertiesReadBackTests, playlist_gets_replaygain_of_the_file) {
+    addTrack ("/music/a.mp3");
+    for (DB_playItem_t *it : { _origTracks[0], _tracks[0] }) {
+        deadbeef->pl_add_meta (it, ":REPLAYGAIN_TRACKGAIN", "-1.00 dB");
+        deadbeef->pl_add_meta (it, ":REPLAYGAIN_TRACKPEAK", "0.500000");
+        deadbeef->pl_add_meta (it, ":OTHER", "kept");
+    }
+    write ();
+    EXPECT_EQ (update (), 0);
+    EXPECT_STREQ (playlistValue (":REPLAYGAIN_TRACKGAIN"), "-3.00 dB");
+    EXPECT_EQ (playlistValue (":REPLAYGAIN_TRACKPEAK"), nullptr);
+    EXPECT_STREQ (playlistValue (":OTHER"), "kept");
+}
+
+TEST_F (GtkTrackPropertiesReadBackTests, unreadable_file_playlist_gets_written_values) {
+    addTrack ("/music/unreadable.mp3", DDB_TAG_ID3V1);
+    deadbeef->pl_add_meta (_tracks[0], ":REPLAYGAIN_TRACKGAIN", "-1.00 dB");
+    write ();
+    EXPECT_EQ (readFiles.size (), 1u);
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_STREQ (playlistValue (":REPLAYGAIN_TRACKGAIN"), "-1.00 dB");
+    EXPECT_EQ (playlistFlags (), (uint32_t)DDB_TAG_ID3V1);
+}
+
+TEST_F (GtkTrackPropertiesReadBackTests, track_of_cue_sheet_is_not_read) {
+    addTrack ("/music/a.flac", DDB_TAG_CUESHEET);
+    write ();
+    EXPECT_EQ (writtenFiles.size (), 1u);
+    EXPECT_EQ (readFiles.size (), 0u);
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistFlags (), (uint32_t)DDB_TAG_CUESHEET);
+}
+
+TEST_F (GtkTrackPropertiesReadBackTests, stream_or_failed_file_is_not_read) {
+    addTrack ("http://example.com/good");
+    addTrack ("http://example.com/bad");
+    addTrack ("/music/bad.mp3");
+    write ();
+    EXPECT_EQ (writtenFiles.size (), 3u);
+    EXPECT_EQ (readFiles.size (), 0u);
+    EXPECT_EQ (update (), 1);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistTitle (1), "new");
+    EXPECT_EQ (playlistTitle (2), "old");
+}
+
+TEST_F (GtkTrackPropertiesReadBackTests, format_without_writer_is_not_read) {
+    fakeDecoder.write_metadata = NULL;
+    addTrack ("/music/a.mod");
+    write ();
+    EXPECT_EQ (readFiles.size (), 0u);
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (playlistTitle (0), "new");
 }
 
 // Files which the tracks of a CUE sheet share are not written

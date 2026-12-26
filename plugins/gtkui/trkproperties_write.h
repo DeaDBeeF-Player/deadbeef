@@ -47,7 +47,8 @@ trkproperties_leave_out_shared_cue_files (
     int numtracks,
     trkproperties_write_result_t *results);
 
-// Writes the tags of the tracks to their files. Doesn't use the user interface: for a thread.
+// Writes the tags of the tracks to their files, and gives the tracks the tags which are in the files then (see
+// trkproperties_write_track). Doesn't use the user interface: for a thread.
 // results: gets one result for each track. Has to be prepared by trkproperties_leave_out_shared_cue_files.
 // will_write: is called before each file, and returns 0 to cancel the writing.
 void

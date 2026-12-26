@@ -42,6 +42,22 @@ trkproperties_build_track_list_for_ctx (ddb_playlist_t *plt, int ctx, DB_playIte
 void
 trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks);
 
+/// The plugin which plays the track, or NULL.
+DB_decoder_t *
+trkproperties_decoder_of_track (DB_playItem_t *track);
+
+/// Writes the tags of the track to its file, then reads them from the file, so that the track has what is really there.
+/// The tags aren't read for a stream and for a track of a CUE sheet, whose tags aren't those of the file. If they can't
+/// be read, the track keeps the written values.
+/// track: an edited copy of the track in the playlist, which gets the result by trkproperties_copy_written_track.
+/// Returns 0, or -1 if the tags of a local file couldn't be written.
+int
+trkproperties_write_track (DB_playItem_t *track);
+
+/// Replaces the tags of a track with those of its copy, and its internal fields with those which the copy has.
+void
+trkproperties_copy_written_track (DB_playItem_t *to, DB_playItem_t *from);
+
 int
 trkproperties_get_field_value (char *out, int size, const char *key, DB_playItem_t **tracks, int numtracks);
 

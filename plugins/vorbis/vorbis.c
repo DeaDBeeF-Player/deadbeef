@@ -848,7 +848,6 @@ cvorbis_write_metadata (DB_playItem_t *it) {
 
     if (!res) {
         set_meta_ll(it, ":FILE_SIZE", (int64_t)file_size);
-        res = cvorbis_read_metadata(it);
     }
 
     return res;
