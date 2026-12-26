@@ -2863,6 +2863,9 @@
 		2DFF2D1130C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
 		2DFF2D1230C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
 		2DFF2D1330C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */; };
+		2DFF2E1030D00001004C03E7 /* CommandLineFiles.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */; };
+		2DFF2E1130D00001004C03E7 /* CommandLineFiles.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */; };
+		2DFF2E1230D00001004C03E7 /* CommandLineFilesTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */; };
 		4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */; };
 		4D1B3E7E18379829003E6066 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		4D1B4A8F1837EC49003E6066 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F831837EC44003E6066 /* main.c */; };
@@ -7458,6 +7461,9 @@
 		2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = trkproperties_edit.c; sourceTree = "<group>"; };
 		2DFF2D0130C00001004C03E7 /* trkproperties_edit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = trkproperties_edit.h; sourceTree = "<group>"; };
 		2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GtkTrackPropertiesEditTests.cpp; sourceTree = "<group>"; };
+		2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CommandLineFiles.m; sourceTree = "<group>"; };
+		2DFF2E0130D00001004C03E7 /* CommandLineFiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CommandLineFiles.h; sourceTree = "<group>"; };
+		2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CommandLineFilesTests.m; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -9896,6 +9902,8 @@
 		2D7A3C1430F1A00100D1B0A5 /* apple */ = {
 			isa = PBXGroup;
 			children = (
+				2DFF2E0130D00001004C03E7 /* CommandLineFiles.h */,
+				2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */,
 				2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */,
 				2D7A3C2130F1A00200D1B0A5 /* DdbPlatformKeys.m */,
 			);
@@ -11976,6 +11984,7 @@
 				2D7492861CCFFE7700D3A59E /* TestData */,
 				2DAC71E03100000100A0B0C3 /* ActionTitleTests.cpp */,
 				2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */,
+				2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */,
 				2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */,
 				2D4A9467223EFC6700199551 /* CoreAudioTests.m */,
 				2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */,
@@ -18723,6 +18732,8 @@
 				4D90AAFF20EA5CA500D13537 /* DDBTestInitializer.m in Sources */,
 				2D04C3D12433B3B9003C2AAC /* GrowableBufferTests.cpp in Sources */,
 				C0FE5A7E0000000000000002 /* ConfTests.cpp in Sources */,
+				2DFF2E1130D00001004C03E7 /* CommandLineFiles.m in Sources */,
+				2DFF2E1230D00001004C03E7 /* CommandLineFilesTests.m in Sources */,
 				2DFF2C1230B00001004C03E7 /* ConverterPresetFilesTests.cpp in Sources */,
 				2DFF2C1130B00001004C03E7 /* presetfiles.c in Sources */,
 				2DC5A3072B0A169000CBDA66 /* scriptable_model.c in Sources */,
@@ -19380,6 +19391,7 @@
 				2DC657CE2749544000583E14 /* PlaylistWithTabsWidget.m in Sources */,
 				2DF55C442270FF7E002C44DC /* ScriptablePropertySheetDataSource.m in Sources */,
 				2DE0072E1B30B5FE0016DA68 /* ConverterWindowController.m in Sources */,
+				2DFF2E1030D00001004C03E7 /* CommandLineFiles.m in Sources */,
 				2D7A3C1230F1A00100D1B0A5 /* DdbPlatform.m in Sources */,
 				2D061F7A19E9685000CE6C29 /* DdbShared.m in Sources */,
 				2D29AE022B7288C9001648B0 /* BorderedTableRowView.m in Sources */,
