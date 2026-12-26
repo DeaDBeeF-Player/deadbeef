@@ -26,6 +26,8 @@
 #include "playlist.h"
 #include "plmeta.h"
 #include <gtest/gtest.h>
+#include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <string>
@@ -106,7 +108,7 @@ protected:
     }
 
     void write (int maxFiles = 1000) {
-        _results.resize (_tracks.size ());
+        _results.resize (_tracks.size (), TRKPROPERTIES_WRITTEN);
         trkproperties_write_tags (_tracks.data (), (int)_tracks.size (), _results.data (), willWrite, &maxFiles);
     }
 
@@ -156,6 +158,17 @@ TEST_F (GtkTrackPropertiesWriteTests, removed_field_removed_from_playlist) {
     write ();
     EXPECT_EQ (update (), 0);
     EXPECT_EQ (deadbeef->pl_find_meta_raw (_origTracks[0], "title"), nullptr);
+}
+
+// (the name of the field isn't in use anywhere after it is removed from the first track with it)
+TEST_F (GtkTrackPropertiesWriteTests, removed_field_of_one_of_several_tracks_removed_from_playlist) {
+    addTrack ("/music/a.mp3");
+    addTrack ("/music/b.mp3");
+    deadbeef->pl_add_meta (_origTracks[0], "onlyhere", "old");
+    write ();
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (deadbeef->pl_find_meta_raw (_origTracks[0], "onlyhere"), nullptr);
+    EXPECT_EQ (playlistTitle (1), "new");
 }
 
 TEST_F (GtkTrackPropertiesWriteTests, failed_file_playlist_keeps_old_values) {
@@ -224,13 +237,27 @@ TEST_F (GtkTrackPropertiesWriteTests, failed_names_limited_all_counted) {
     EXPECT_EQ (count, 4);
 }
 
-// The question before the tags of a file are changed which the tracks of a CUE sheet share
+// Files which the tracks of a CUE sheet share are not written
+
+static std::vector<std::string> loggedLines;
+
+static void
+fakeLog (const char *fmt, ...) {
+    char text[1000];
+    va_list args;
+    va_start (args, fmt);
+    vsnprintf (text, sizeof (text), fmt, args);
+    va_end (args);
+    loggedLines.push_back (text);
+}
 
 class GtkTrackPropertiesCueTests : public GtkTrackPropertiesWriteTests {
 protected:
     void SetUp () override {
         GtkTrackPropertiesWriteTests::SetUp ();
         _plt = plt_alloc ("test");
+        _api.log = fakeLog;
+        loggedLines.clear ();
     }
 
     void TearDown () override {
@@ -239,59 +266,90 @@ protected:
     }
 
     // Adds the track to the playlist, and to the window if it is selected
-    void addToPlaylist (const char *uri, uint32_t flags, bool isSelected, const char *decoder = "fakedecoder") {
-        playItem_t *it = pl_item_alloc_init (uri, decoder);
-        pl_set_item_flags (it, flags);
-        plt_insert_item (_plt, _plt->tail[PL_MAIN], it);
+    void addToPlaylist (const char *uri, uint32_t flags, bool isSelected) {
         if (isSelected) {
-            _origTracks.push_back ((DB_playItem_t *)it);
+            addTrack (uri, flags);
+            plt_insert_item (_plt, _plt->tail[PL_MAIN], (playItem_t *)_origTracks.back ());
         }
         else {
+            playItem_t *it = pl_item_alloc_init (uri, "fakedecoder");
+            pl_set_item_flags (it, flags);
+            plt_insert_item (_plt, _plt->tail[PL_MAIN], it);
             pl_item_unref (it);
         }
     }
 
-    bool isQuestionNeeded () {
-        return trkproperties_writes_shared_cue_file (_origTracks.data (), (int)_origTracks.size ()) != 0;
+    // Returns the number of tracks which could be written another time
+    int apply (int maxFiles = 1000) {
+        _results.resize (_tracks.size ());
+        trkproperties_leave_out_shared_cue_files (_origTracks.data (), (int)_origTracks.size (), _results.data ());
+        write (maxFiles);
+        return update ();
+    }
+
+    std::string windowTitle (int i) {
+        return deadbeef->pl_find_meta_raw (_tracks[i], "title");
     }
 
     playlist_t *_plt;
 };
 
-TEST_F (GtkTrackPropertiesCueTests, first_track_of_shared_file_needs_question) {
+TEST_F (GtkTrackPropertiesCueTests, all_tracks_of_shared_file_not_written_and_logged_once) {
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, true);
+    deadbeef->pl_add_meta (_tracks[0], "added", "new");
+    EXPECT_EQ (apply (), 0);
+    EXPECT_EQ (writtenFiles.size (), 0u);
+    ASSERT_EQ (loggedLines.size (), 1u);
+    EXPECT_NE (loggedLines[0].find ("/music/a.flac"), std::string::npos);
+    for (int i = 0; i < 2; i++) {
+        EXPECT_EQ (playlistTitle (i), "old");
+        EXPECT_EQ (windowTitle (i), "old");
+    }
+    EXPECT_EQ (deadbeef->pl_find_meta_raw (_tracks[0], "added"), nullptr);
+}
+
+TEST_F (GtkTrackPropertiesCueTests, only_first_track_of_shared_file_not_written) {
     addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
     addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, false);
-    EXPECT_TRUE (isQuestionNeeded ());
+    EXPECT_EQ (apply (), 0);
+    EXPECT_EQ (writtenFiles.size (), 0u);
+    EXPECT_EQ (playlistTitle (0), "old");
 }
 
-TEST_F (GtkTrackPropertiesCueTests, all_tracks_of_shared_file_need_question) {
-    addToPlaylist ("/music/ordinary.flac", 0, true);
-    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
-    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, true);
-    EXPECT_TRUE (isQuestionNeeded ());
-}
-
-// Nothing is written for them
-TEST_F (GtkTrackPropertiesCueTests, only_subtracks_need_no_question) {
+TEST_F (GtkTrackPropertiesCueTests, only_later_track_of_shared_file_playlist_keeps_old_values) {
     addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, false);
     addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, true);
+    EXPECT_EQ (apply (), 0);
+    EXPECT_EQ (writtenFiles.size (), 0u);
+    EXPECT_EQ (loggedLines.size (), 1u);
+    EXPECT_EQ (playlistTitle (0), "old");
+    EXPECT_EQ (windowTitle (0), "old");
+}
+
+TEST_F (GtkTrackPropertiesCueTests, other_files_are_written) {
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, true);
     addToPlaylist ("/music/ordinary.flac", 0, true);
-    EXPECT_FALSE (isQuestionNeeded ());
+    addToPlaylist ("/music/bad.flac", 0, true);
+    EXPECT_EQ (apply (), 1);
+    EXPECT_EQ (writtenFiles.size (), 2u);
+    EXPECT_EQ (playlistTitle (0), "old");
+    EXPECT_EQ (playlistTitle (1), "old");
+    EXPECT_EQ (playlistTitle (2), "new");
+    EXPECT_EQ (playlistTitle (3), "old");
+    EXPECT_EQ (windowTitle (3), "new"); // it can be tried again
+    int count = -1;
+    EXPECT_EQ (failedNames (5, &count), "bad.flac");
+    EXPECT_EQ (count, 1);
 }
 
-TEST_F (GtkTrackPropertiesCueTests, decoder_which_cannot_write_needs_no_question) {
-    addToPlaylist ("/music/a.xyz", DDB_TAG_CUESHEET, true, "nosuchdecoder");
-    addToPlaylist ("/music/a.xyz", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, false, "nosuchdecoder");
-    EXPECT_FALSE (isQuestionNeeded ());
-    fakeDecoder.write_metadata = NULL;
-    addToPlaylist ("/music/b.flac", DDB_TAG_CUESHEET, true);
-    addToPlaylist ("/music/b.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, false);
-    EXPECT_FALSE (isQuestionNeeded ());
-}
-
-TEST_F (GtkTrackPropertiesCueTests, one_track_per_file_and_ordinary_files_need_no_question) {
+TEST_F (GtkTrackPropertiesCueTests, one_track_per_file_all_written) {
     addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
     addToPlaylist ("/music/b.flac", DDB_TAG_CUESHEET, true);
-    addToPlaylist ("/music/c.flac", 0, true);
-    EXPECT_FALSE (isQuestionNeeded ());
+    EXPECT_EQ (apply (), 0);
+    EXPECT_EQ (writtenFiles.size (), 2u);
+    EXPECT_EQ (loggedLines.size (), 0u);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistTitle (1), "new");
 }

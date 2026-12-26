@@ -90,23 +90,19 @@ _file_name (const char *path) {
     return name;
 }
 
-int
-trkproperties_writes_shared_cue_file (DB_playItem_t **orig_tracks, int numtracks) {
-    DB_playItem_t **written = calloc (numtracks + 1, sizeof (DB_playItem_t *));
-    int count = 0;
-    for (int t = 0; t < numtracks; t++) {
-        // trkproperties_write_tags leaves out the subtracks
-        if (deadbeef->pl_get_item_flags (orig_tracks[t]) & DDB_IS_SUBTRACK) {
-            continue;
-        }
-        DB_decoder_t *decoder = _decoder_of_track (orig_tracks[t]);
-        if (decoder && decoder->write_metadata) {
-            written[count++] = orig_tracks[t];
-        }
+void
+trkproperties_leave_out_shared_cue_files (
+    DB_playItem_t **orig_tracks,
+    int numtracks,
+    trkproperties_write_result_t *results) {
+    char *shared = calloc (numtracks + 1, 1);
+    if (trkproperties_find_shared_cue_tracks (orig_tracks, numtracks, shared) > 0) {
+        trkproperties_log_shared_cue_files (orig_tracks, numtracks, shared);
     }
-    int res = trkproperties_cue_tracks_share_file (written, count);
-    free (written);
-    return res;
+    for (int t = 0; t < numtracks; t++) {
+        results[t] = shared[t] ? TRKPROPERTIES_SHARED_CUE_FILE : TRKPROPERTIES_WRITTEN;
+    }
+    free (shared);
 }
 
 void
@@ -119,6 +115,9 @@ trkproperties_write_tags (
     int cancelled = 0;
     int failed = 0;
     for (int t = 0; t < numtracks; t++) {
+        if (results[t] == TRKPROPERTIES_SHARED_CUE_FILE) {
+            continue;
+        }
         results[t] = TRKPROPERTIES_WRITTEN;
         DB_decoder_t *decoder = _decoder_of_track (tracks[t]);
         if (decoder && (deadbeef->pl_get_item_flags (tracks[t]) & DDB_IS_SUBTRACK)) {
@@ -142,17 +141,32 @@ trkproperties_write_tags (
     // The subtracks have the result of their file
     const char **uris = _uris_of_tracks (tracks, numtracks);
     for (int t = 0; t < numtracks; t++) {
-        if (!(deadbeef->pl_get_item_flags (tracks[t]) & DDB_IS_SUBTRACK)) {
+        if (results[t] != TRKPROPERTIES_WRITTEN || !(deadbeef->pl_get_item_flags (tracks[t]) & DDB_IS_SUBTRACK)) {
             continue;
         }
         for (int i = 0; i < numtracks; i++) {
-            if (results[i] != TRKPROPERTIES_WRITTEN && uris[i] == uris[t]) {
+            if ((results[i] == TRKPROPERTIES_FAILED || results[i] == TRKPROPERTIES_LEFT_OUT) && uris[i] == uris[t]) {
                 results[t] = results[i];
                 break;
             }
         }
     }
     free (uris);
+}
+
+// Replaces all tags of the track
+static void
+_copy_tags (DB_playItem_t *to, DB_playItem_t *from) {
+    // Remove all existing affected fields before adding the new ones
+    DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (to);
+    while (meta) {
+        DB_metaInfo_t *next = meta->next;
+        if (meta->key[0] != ':' && meta->key[0] != '!') {
+            deadbeef->pl_delete_metadata (to, meta);
+        }
+        meta = next;
+    }
+    deadbeef->pl_item_copy (to, from);
 }
 
 int
@@ -165,25 +179,17 @@ trkproperties_update_written_tracks (
 
     deadbeef->pl_lock ();
 
-    const char **keys = NULL;
-    int nkeys = trkproperties_build_key_list (&keys, 0, orig_tracks, numtracks);
-
     for (int i = 0; i < numtracks; i++) {
-        if (results[i] != TRKPROPERTIES_WRITTEN) {
+        if (results[i] == TRKPROPERTIES_WRITTEN) {
+            _copy_tags (orig_tracks[i], tracks[i]);
+        }
+        else if (results[i] == TRKPROPERTIES_SHARED_CUE_FILE) {
+            _copy_tags (tracks[i], orig_tracks[i]);
+        }
+        else {
             not_written++;
-            continue;
         }
-
-        // Remove all existing affected fields before adding the new ones
-        for (int j = 0; j < nkeys; j++) {
-            deadbeef->pl_delete_meta (orig_tracks[i], keys[j]);
-        }
-
-        // Update the original items
-        deadbeef->pl_item_copy (orig_tracks[i], tracks[i]);
     }
-
-    free (keys);
 
     deadbeef->pl_unlock ();
 

@@ -22,6 +22,7 @@
  */
 
 #include <assert.h>
+#include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
 #include "trkproperties_shared.h"
@@ -339,61 +340,65 @@ _compare_uris (const void *a, const void *b) {
     return strcmp (*(const char *const *)a, *(const char *const *)b);
 }
 
-// Returns 1 if the track is of a CUE sheet, isn't the first one of its file, and the file is one of the sorted uris.
 static int
-_is_cue_subtrack_of_uris (DB_playItem_t *it, const char **uris, size_t count) {
+_is_cue_subtrack (DB_playItem_t *it) {
     const uint32_t mask = DDB_TAG_CUESHEET | DDB_IS_SUBTRACK;
-    if ((deadbeef->pl_get_item_flags (it) & mask) != mask) {
-        return 0;
-    }
-    const char *uri = deadbeef->pl_find_meta_raw (it, ":URI");
-    return uri != NULL && bsearch (&uri, uris, count, sizeof (const char *), _compare_uris) != NULL;
+    return (deadbeef->pl_get_item_flags (it) & mask) == mask;
 }
 
-// Looks at the tracks after (or before) the given one in its playlist.
-static int
-_find_cue_subtrack_of_uris (DB_playItem_t *start, int forward, const char **uris, size_t count) {
-    int found = 0;
+// The index of the uri in the sorted array, or -1
+static ptrdiff_t
+_find_uri (const char *uri, const char **uris, size_t count) {
+    const char **found = uri != NULL ? bsearch (&uri, uris, count, sizeof (const char *), _compare_uris) : NULL;
+    return found != NULL ? found - uris : -1;
+}
+
+// Looks at the tracks after (or before) the given one in its playlist, and marks the files (sorted, each one once)
+// which have a track of a CUE sheet that isn't the first one of the file.
+static void
+_mark_uris_of_cue_subtracks (DB_playItem_t *start, int forward, const char **uris, char *marks, size_t count) {
     DB_playItem_t *it = start;
     deadbeef->pl_item_ref (it);
-    while (it != NULL && !found) {
+    while (it != NULL) {
+        if (_is_cue_subtrack (it)) {
+            ptrdiff_t index = _find_uri (deadbeef->pl_find_meta_raw (it, ":URI"), uris, count);
+            if (index >= 0) {
+                marks[index] = 1;
+            }
+        }
         DB_playItem_t *next = forward ? deadbeef->pl_get_next (it, PL_MAIN) : deadbeef->pl_get_prev (it, PL_MAIN);
         deadbeef->pl_item_unref (it);
         it = next;
-        found = it != NULL && _is_cue_subtrack_of_uris (it, uris, count);
     }
-    if (it != NULL) {
-        deadbeef->pl_item_unref (it);
-    }
-    return found;
 }
 
 int
-trkproperties_cue_tracks_share_file (DB_playItem_t **tracks, int numtracks) {
+trkproperties_find_shared_cue_tracks (DB_playItem_t **tracks, int numtracks, char *shared) {
     if (tracks == NULL || numtracks <= 0) {
         return 0;
     }
 
+    int num_shared = 0;
     const char **uris = malloc (sizeof (const char *) * numtracks);
-    if (uris == NULL) {
-        return 0;
+    char *marks = calloc (numtracks, 1);
+    if (uris == NULL || marks == NULL) {
+        // It isn't known which files can be written, so write none
+        free (uris);
+        free (marks);
+        memset (shared, 1, numtracks);
+        return numtracks;
     }
 
-    int shared = 0;
+    deadbeef->pl_lock ();
+
+    // The first track of each file in a CUE sheet is not marked as a subtrack, so look for others with the same file
     size_t count = 0;
     DB_playItem_t *first = NULL;
-
-    deadbeef->pl_lock ();
-    for (int i = 0; i < numtracks && !shared; i++) {
-        uint32_t flags = deadbeef->pl_get_item_flags (tracks[i]);
-        if (!(flags & DDB_TAG_CUESHEET)) {
+    for (int i = 0; i < numtracks; i++) {
+        shared[i] = _is_cue_subtrack (tracks[i]);
+        if (shared[i] || !(deadbeef->pl_get_item_flags (tracks[i]) & DDB_TAG_CUESHEET)) {
             continue;
         }
-        if (flags & DDB_IS_SUBTRACK) {
-            shared = 1;
-            continue;
-        }
-        // The first track of each file in a CUE sheet is not marked as a subtrack, so look for others with the same file
         const char *uri = deadbeef->pl_find_meta_raw (tracks[i], ":URI");
         if (uri != NULL) {
             uris[count++] = uri;
@@ -403,14 +408,61 @@ trkproperties_cue_tracks_share_file (DB_playItem_t **tracks, int numtracks) {
         }
     }
 
-    if (!shared && count > 0) {
+    if (count > 0) {
         qsort (uris, count, sizeof (const char *), _compare_uris);
-        shared = _find_cue_subtrack_of_uris (first, 1, uris, count) || _find_cue_subtrack_of_uris (first, 0, uris, count);
+        size_t unique = 1;
+        for (size_t i = 1; i < count; i++) {
+            if (strcmp (uris[i], uris[unique - 1])) {
+                uris[unique++] = uris[i];
+            }
+        }
+        count = unique;
+        _mark_uris_of_cue_subtracks (first, 1, uris, marks, count);
+        _mark_uris_of_cue_subtracks (first, 0, uris, marks, count);
+    }
+
+    for (int i = 0; i < numtracks; i++) {
+        if (!shared[i] && (deadbeef->pl_get_item_flags (tracks[i]) & DDB_TAG_CUESHEET)) {
+            ptrdiff_t index = _find_uri (deadbeef->pl_find_meta_raw (tracks[i], ":URI"), uris, count);
+            shared[i] = index >= 0 && marks[index];
+        }
+        num_shared += shared[i];
+    }
+
+    deadbeef->pl_unlock ();
+
+    free (marks);
+    free (uris);
+    return num_shared;
+}
+
+void
+trkproperties_log_shared_cue_files (DB_playItem_t **tracks, int numtracks, const char *shared) {
+    if (tracks == NULL || numtracks <= 0) {
+        return;
+    }
+    const char **uris = malloc (sizeof (const char *) * numtracks);
+    if (uris == NULL) {
+        return;
+    }
+
+    deadbeef->pl_lock ();
+    size_t count = 0;
+    for (int i = 0; i < numtracks; i++) {
+        const char *uri = shared[i] ? deadbeef->pl_find_meta_raw (tracks[i], ":URI") : NULL;
+        if (uri != NULL) {
+            uris[count++] = uri;
+        }
+    }
+    qsort (uris, count, sizeof (const char *), _compare_uris);
+    for (size_t i = 0; i < count; i++) {
+        if (i == 0 || strcmp (uris[i], uris[i - 1])) {
+            deadbeef->log ("Tags not written: the file is shared by several tracks of a CUE sheet: %s\n", uris[i]);
+        }
     }
     deadbeef->pl_unlock ();
 
     free (uris);
-    return shared;
 }
 
 int

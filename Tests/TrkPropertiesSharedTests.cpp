@@ -69,17 +69,29 @@ protected:
         return "FILE \"" + testFile (name) + "\" WAVE\n";
     }
 
-    // The answer for the tracks with these indexes
-    bool shared (std::initializer_list<int> indexes) {
+    // The answers for the tracks with these indexes, such as "011"
+    std::string shared (std::initializer_list<int> indexes) {
         std::vector<DB_playItem_t *> tracks;
         for (int index : indexes) {
             tracks.push_back ((DB_playItem_t *)plt_get_item_for_idx (_plt, index, PL_MAIN));
             EXPECT_NE (tracks.back (), nullptr);
         }
-        bool res = trkproperties_cue_tracks_share_file (tracks.data (), (int)tracks.size ()) != 0;
+        std::string res = shared (tracks);
         for (DB_playItem_t *track : tracks) {
             pl_item_unref ((playItem_t *)track);
         }
+        return res;
+    }
+
+    static std::string shared (std::vector<DB_playItem_t *> &tracks) {
+        std::vector<char> flags (tracks.size (), 2);
+        int count = trkproperties_find_shared_cue_tracks (tracks.data (), (int)tracks.size (), flags.data ());
+        std::string res;
+        for (char flag : flags) {
+            res += (char)('0' + flag);
+            count -= flag;
+        }
+        EXPECT_EQ (count, 0);
         return res;
     }
 
@@ -93,92 +105,103 @@ static const char threeTracks[] = "TRACK 01 AUDIO\n"
                                   "TRACK 03 AUDIO\n"
                                   "INDEX 01 00:00:40\n";
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_separateSheet_true) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_separateSheet_all) {
     loadCueSheet (fileEntry ("chirp-1sec.mp3") + threeTracks);
     ASSERT_EQ (plt_get_item_count (_plt, PL_MAIN), 3);
-    EXPECT_TRUE (shared ({ 0 })); // the first track isn't marked as a subtrack
-    EXPECT_TRUE (shared ({ 1 }));
-    EXPECT_TRUE (shared ({ 2 }));
-    EXPECT_TRUE (shared ({ 0, 1, 2 }));
+    EXPECT_EQ (shared ({ 0 }), "1"); // the first track isn't marked as a subtrack
+    EXPECT_EQ (shared ({ 1 }), "1");
+    EXPECT_EQ (shared ({ 2 }), "1");
+    EXPECT_EQ (shared ({ 0, 1, 2 }), "111");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_embeddedSheet_true) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_embeddedSheet_all) {
     playItem_t *origin = pl_item_alloc_init ("testfile.flac", "stdflac");
     pl_add_meta (origin, "cuesheet", (std::string ("FILE \"file.wav\" WAVE\n") + threeTracks).c_str ());
     plt_process_cue (_plt, NULL, origin, 60 * 10 * 44100, 44100);
     pl_item_unref (origin);
     ASSERT_EQ (plt_get_item_count (_plt, PL_MAIN), 3);
-    EXPECT_TRUE (shared ({ 0 }));
-    EXPECT_TRUE (shared ({ 1 }));
-    EXPECT_TRUE (shared ({ 0, 1, 2 }));
+    EXPECT_EQ (shared ({ 0 }), "1");
+    EXPECT_EQ (shared ({ 1 }), "1");
+    EXPECT_EQ (shared ({ 0, 1, 2 }), "111");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_embeddedSheetWithOneTrack_false) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_embeddedSheetWithOneTrack_none) {
     playItem_t *origin = pl_item_alloc_init ("testfile.flac", "stdflac");
     pl_add_meta (origin, "cuesheet", "FILE \"file.wav\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n");
     plt_process_cue (_plt, NULL, origin, 60 * 10 * 44100, 44100);
     pl_item_unref (origin);
     ASSERT_EQ (plt_get_item_count (_plt, PL_MAIN), 1);
     EXPECT_TRUE (pl_get_item_flags (_plt->head[PL_MAIN]) & DDB_TAG_CUESHEET);
-    EXPECT_FALSE (shared ({ 0 }));
+    EXPECT_EQ (shared ({ 0 }), "0");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_oneTrackPerFile_false) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_oneTrackPerFile_none) {
     loadCueSheet (fileEntry ("tone1sec_apev2.mp3") + "TRACK 01 AUDIO\nINDEX 01 00:00:00\n" + fileEntry ("tone1sec_id3v1.mp3") + "TRACK 02 AUDIO\nINDEX 01 00:00:00\n");
     ASSERT_EQ (plt_get_item_count (_plt, PL_MAIN), 2);
     EXPECT_TRUE (pl_get_item_flags (_plt->head[PL_MAIN]) & DDB_TAG_CUESHEET);
-    EXPECT_FALSE (shared ({ 0 }));
-    EXPECT_FALSE (shared ({ 1 }));
-    EXPECT_FALSE (shared ({ 0, 1 }));
+    EXPECT_EQ (shared ({ 0 }), "0");
+    EXPECT_EQ (shared ({ 1 }), "0");
+    EXPECT_EQ (shared ({ 0, 1 }), "00");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_severalFilesOneWithSeveralTracks_onlyForThatFile) {
-    addTrack ("/a.flac", DDB_TAG_CUESHEET);
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_severalFilesOneWithSeveralTracks_onlyThatFile) {
+    addTrack ("/c.flac", DDB_TAG_CUESHEET);
     addTrack ("/b.flac", DDB_TAG_CUESHEET);
     addTrack ("/b.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
-    EXPECT_FALSE (shared ({ 0 }));
-    EXPECT_TRUE (shared ({ 1 }));
-    EXPECT_TRUE (shared ({ 0, 1 }));
+    addTrack ("/a.flac", DDB_TAG_CUESHEET);
+    EXPECT_EQ (shared ({ 0 }), "0");
+    EXPECT_EQ (shared ({ 1 }), "1");
+    EXPECT_EQ (shared ({ 0, 1, 3 }), "010");
+    EXPECT_EQ (shared ({ 0, 1, 2, 3 }), "0110");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_firstTrackSortedAfterTheOthers_true) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_firstTrackSortedAfterTheOthers_found) {
     addTrack ("/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
     addTrack ("/other.flac", 0);
     addTrack ("/a.flac", DDB_TAG_CUESHEET);
-    EXPECT_TRUE (shared ({ 2 }));
+    EXPECT_EQ (shared ({ 2 }), "1");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_ordinaryFiles_false) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_sameSheetLoadedTwice_all) {
+    for (int i = 0; i < 2; i++) {
+        addTrack ("/a.flac", DDB_TAG_CUESHEET);
+        addTrack ("/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
+        addTrack ("/b.flac", DDB_TAG_CUESHEET);
+    }
+    EXPECT_EQ (shared ({ 0, 2, 3, 5 }), "1010");
+}
+
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_ordinaryFiles_none) {
     addTrack ("/a.flac", 0);
     addTrack ("/b.flac", DDB_TAG_VORBISCOMMENTS);
     addTrack ("/b.flac", DDB_TAG_VORBISCOMMENTS); // the same file added twice
-    EXPECT_FALSE (shared ({ 0 }));
-    EXPECT_FALSE (shared ({ 0, 1, 2 }));
-    EXPECT_FALSE (shared ({}));
+    EXPECT_EQ (shared ({ 0 }), "0");
+    EXPECT_EQ (shared ({ 0, 1, 2 }), "000");
+    EXPECT_EQ (shared (std::initializer_list<int>{}), "");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_subtracksWithoutSheet_false) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_subtracksWithoutSheet_none) {
     addTrack ("/a.sid", DDB_IS_SUBTRACK);
     addTrack ("/a.sid", DDB_IS_SUBTRACK);
-    EXPECT_FALSE (shared ({ 0, 1 }));
+    EXPECT_EQ (shared ({ 0, 1 }), "00");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_ordinaryFilesAndSheet_true) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_ordinaryFilesAndSheet_onlyTracksOfSheet) {
     addTrack ("/a.flac", 0);
     addTrack ("/b.flac", DDB_TAG_CUESHEET);
     addTrack ("/b.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
-    EXPECT_FALSE (shared ({ 0 }));
-    EXPECT_TRUE (shared ({ 0, 1 }));
-    EXPECT_TRUE (shared ({ 0, 2 }));
+    EXPECT_EQ (shared ({ 0 }), "0");
+    EXPECT_EQ (shared ({ 0, 1 }), "01");
+    EXPECT_EQ (shared ({ 0, 2 }), "01");
 }
 
-TEST_F (TrkPropertiesSharedTests, cueTracksShareFile_trackWithoutPlaylist_dependsOnItself) {
+TEST_F (TrkPropertiesSharedTests, findSharedCueTracks_trackWithoutPlaylist_dependsOnItself) {
     playItem_t *it = pl_item_alloc_init ("/a.flac", "stdflac");
-    DB_playItem_t *track = (DB_playItem_t *)it;
+    std::vector<DB_playItem_t *> tracks = { (DB_playItem_t *)it };
     pl_set_item_flags (it, DDB_TAG_CUESHEET);
-    EXPECT_FALSE (trkproperties_cue_tracks_share_file (&track, 1));
+    EXPECT_EQ (shared (tracks), "0");
     pl_set_item_flags (it, DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
-    EXPECT_TRUE (trkproperties_cue_tracks_share_file (&track, 1));
+    EXPECT_EQ (shared (tracks), "1");
     pl_item_unref (it);
 }
 

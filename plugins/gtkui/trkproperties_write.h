@@ -34,15 +34,21 @@ typedef enum {
     TRKPROPERTIES_WRITTEN = 0, // also a track whose tags are only in the playlist, such as a stream
     TRKPROPERTIES_FAILED,
     TRKPROPERTIES_LEFT_OUT, // the writing was cancelled before
+    TRKPROPERTIES_SHARED_CUE_FILE, // never written, because several tracks of a CUE sheet share the file
 } trkproperties_write_result_t;
 
-// Whether trkproperties_write_tags would change the tags of a file which other tracks of a CUE sheet share.
+// Prepares the results for trkproperties_write_tags: finds the tracks which can't be written because they share their
+// file through a CUE sheet, and writes the files to the log.
 // orig_tracks: the tracks in the playlist, because the others of the CUE sheet are looked up there.
-int
-trkproperties_writes_shared_cue_file (DB_playItem_t **orig_tracks, int numtracks);
+// results: gets TRKPROPERTIES_SHARED_CUE_FILE or TRKPROPERTIES_WRITTEN for each track.
+void
+trkproperties_leave_out_shared_cue_files (
+    DB_playItem_t **orig_tracks,
+    int numtracks,
+    trkproperties_write_result_t *results);
 
 // Writes the tags of the tracks to their files. Doesn't use the user interface: for a thread.
-// results: gets one result for each track.
+// results: gets one result for each track. Has to be prepared by trkproperties_leave_out_shared_cue_files.
 // will_write: is called before each file, and returns 0 to cancel the writing.
 void
 trkproperties_write_tags (
@@ -53,7 +59,8 @@ trkproperties_write_tags (
     void *user_data);
 
 // Gives the original tracks in the playlist the tags of the edited copies, if they were written.
-// Returns the number of tracks which were not written.
+// The copies of tracks which share their file through a CUE sheet get the tags of the originals back.
+// Returns the number of tracks which were not written, but can be written another time.
 int
 trkproperties_update_written_tracks (
     DB_playItem_t **orig_tracks,
