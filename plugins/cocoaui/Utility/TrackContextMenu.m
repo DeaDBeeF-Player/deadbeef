@@ -18,6 +18,7 @@
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
 #import "ReplayGainScannerController.h"
+#import "ReplayGainTrackFilter.h"
 #import "TrackContextMenu.h"
 
 extern DB_functions_t *deadbeef;
@@ -312,7 +313,7 @@ extern DB_functions_t *deadbeef;
 
 - (void)rgRemove:(id)sender {
     int count;
-    DB_playItem_t **tracks = [self getSelectedTracksForRg:&count filter:rgInfoFilterHasAny];
+    DB_playItem_t **tracks = [self getSelectedTracksForRg:&count filter:DdbReplayGainTrackFilterWithGain];
     if (!tracks) {
         return;
     }
@@ -333,7 +334,7 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)rgScanTracksIfNotScanned:(id)sender {
-    [self rgScan:DDB_RG_SCAN_MODE_TRACK filter:rgInfoFilterHasNoTrack];
+    [self rgScan:DDB_RG_SCAN_MODE_TRACK filter:DdbReplayGainTrackFilterWithoutTrackGain];
 }
 
 - (void)rgScanTracks:(id)sender {
@@ -352,78 +353,13 @@ extern DB_functions_t *deadbeef;
     }
 }
 
-typedef NS_ENUM(NSInteger,RgInfoFilter) {
-    rgInfoFilterPassAll,
-    rgInfoFilterHasNone,
-    rgInfoFilterHasAny,
-    rgInfoFilterHasTrack,
-    rgInfoFilterHasAlbum,
-    rgInfoFilterHasNoTrack,
-    rgInfoFilterHasNoAlbum,
-};
-
-- (DB_playItem_t **)getSelectedTracksForRg:(int *)pcount filter:(RgInfoFilter)filter {
-    int numtracks = ddbUtilTrackListGetTrackCount(self.selectedTracksList);
-    if (!numtracks) {
-        return NULL;
-    }
-
-    ddb_playItem_t __block **tracks = calloc (numtracks, sizeof (ddb_playItem_t *));
-    int __block n = 0;
-    [self forEachTrack:^(DB_playItem_t *it) {
-        assert (n < numtracks);
-        ddb_replaygain_settings_t s = {0,};
-        s._size = sizeof (ddb_replaygain_settings_t);
-        deadbeef->replaygain_init_settings (&s, it);
-
-        switch (filter) {
-        case rgInfoFilterPassAll:
-            break;
-        case rgInfoFilterHasNone:
-            if (s.has_album_gain || s.has_track_gain) {
-                return NO;
-            }
-            break;
-        case rgInfoFilterHasAny:
-            if (!s.has_album_gain && !s.has_track_gain) {
-                return NO;
-            }
-            break;
-        case rgInfoFilterHasTrack:
-            if (!s.has_track_gain) {
-                return NO;
-            }
-            break;
-        case rgInfoFilterHasAlbum:
-            if (!s.has_album_gain) {
-                return NO;
-            }
-            break;
-        case rgInfoFilterHasNoTrack:
-            if (s.has_track_gain) {
-                return NO;
-            }
-            break;
-        case rgInfoFilterHasNoAlbum:
-            if (s.has_album_gain) {
-                return NO;
-            }
-            break;
-        }
-        deadbeef->pl_item_ref (it);
-        tracks[n++] = it;
-        return YES;
-    }];
-
-    if (!n) {
-        free (tracks);
-        return NULL;
-    }
-    *pcount = n;
-    return tracks;
+- (DB_playItem_t **)getSelectedTracksForRg:(int *)pcount filter:(DdbReplayGainTrackFilter)filter {
+    ddb_playItem_t **tracks = ddbUtilTrackListGetTracks (self.selectedTracksList);
+    int count = ddbUtilTrackListGetTrackCount (self.selectedTracksList);
+    return DdbCopyTracksForReplayGain (tracks, count, filter, pcount);
 }
 
-- (void)rgScan:(int)mode filter:(RgInfoFilter)filter {
+- (void)rgScan:(int)mode filter:(DdbReplayGainTrackFilter)filter {
     int count;
     DB_playItem_t **tracks = [self getSelectedTracksForRg:&count filter:filter];
     if (!tracks) {
@@ -438,7 +374,7 @@ typedef NS_ENUM(NSInteger,RgInfoFilter) {
 }
 
 - (void)rgScan:(ddb_rg_scan_mode_t)mode {
-    [self rgScan:mode filter:rgInfoFilterPassAll];
+    [self rgScan:mode filter:DdbReplayGainTrackFilterAll];
 }
 
 #pragma mark -
