@@ -59,6 +59,7 @@
 #include "artwork.h"
 #include "artwork_internal.h"
 #include "cache.h"
+#include "cachepath.h"
 #include "coverinfo.h"
 #include "musicbrainz.h"
 #include "mp4tagutil.h"
@@ -168,21 +169,6 @@ static char *track_cache_filename_tf;
 static char *album_cache_filename_tf;
 static char *simplified_album_cache_filename_tf;
 
-// Replace illegal file path characters with "-"
-static char
-_fix_illegal_char (char c) {
-#ifdef _WIN32
-    static const char chars[] = "<>:\"/\\|?*";
-#else
-    static const char chars[] = ":/";
-#endif
-
-    if (strchr (chars, c)) {
-        return '-';
-    }
-    return c;
-}
-
 static int
 make_track_cache_filename (ddb_playItem_t *it, char *outpath, size_t outsize) {
     ddb_tf_context_t ctx = {
@@ -223,16 +209,7 @@ make_track_cache_path (ddb_playItem_t *it, char *outpath, size_t outsize) {
         return -1;
     }
 
-    snprintf (outpath, outsize, "%s/%s.jpg", root_path, cache_fname);
-
-    // sanitize
-    char *p = outpath + strlen (root_path) + 1;
-    while (*p) {
-        *p = _fix_illegal_char (*p);
-        p++;
-    }
-
-    return 0;
+    return make_cover_cache_path (root_path, cache_fname, ".jpg", outpath, outsize);
 }
 
 static int
@@ -249,16 +226,7 @@ make_album_cache_path (ddb_playItem_t *it, char *outpath, int outsize) {
         return -1;
     }
 
-    snprintf (outpath, outsize, "%s/%s.jpg", root_path, cache_fname);
-
-    // sanitize
-    char *p = outpath + strlen (root_path) + 1;
-    while (*p) {
-        *p = _fix_illegal_char (*p);
-        p++;
-    }
-
-    return 0;
+    return make_cover_cache_path (root_path, cache_fname, ".jpg", outpath, outsize);
 }
 
 static int
@@ -1283,20 +1251,21 @@ extract_embedded_art (ddb_cover_info_t *cover) {
 static int
 make_embedded_cache_path (ddb_cover_info_t *cover, char *outpath, size_t outsize) {
     const char *base = cover->priv->track_cache_path[0] ? cover->priv->track_cache_path : cover->priv->album_cache_path;
-    size_t len = strlen (base);
-    if (len == 0) {
+    char *folder = strdupa (base);
+    char *name = strrchr (folder, '/');
+    if (!name) {
         return -1;
     }
-    if (len > 4 && !strcmp (base + len - 4, ".jpg")) {
-        len -= 4;
+    *name++ = 0;
+    size_t len = strlen (name);
+    if (len > 4 && !strcmp (name + len - 4, ".jpg")) {
+        name[len - 4] = 0;
     }
-    if (!(cover->priv->query_flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX)) {
-        snprintf (outpath, outsize, "%.*s.embedded.jpg", (int)len, base);
+    char suffix[50] = ".embedded.jpg";
+    if (cover->priv->query_flags & DDB_ARTWORK_FLAG_USE_COVER_INDEX) {
+        snprintf (suffix, sizeof (suffix), ".embedded-%d.jpg", cover->priv->cover_index);
     }
-    else {
-        snprintf (outpath, outsize, "%.*s.embedded-%d.jpg", (int)len, base, cover->priv->cover_index);
-    }
-    return 0;
+    return make_cover_cache_path (folder, name, suffix, outpath, outsize);
 }
 
 // Handles queries which request a cover by index, or only the embedded cover.
