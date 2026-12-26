@@ -6,7 +6,7 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #import "PlaylistDataModel.h"
 
 NS_ASSUME_NONNULL_BEGIN

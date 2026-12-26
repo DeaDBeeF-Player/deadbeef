@@ -350,6 +350,8 @@ playlist_setup_cb (gpointer data) {
                 deadbeef->pl_item_unref (it);
             }
         }
+        // the row number of the last click belongs to the other playlist
+        ddb_listview_set_shift_sel_anchor (listview, cursor);
         deadbeef->plt_unref (plt);
 
         if (scroll < 0) {
