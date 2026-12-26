@@ -624,6 +624,35 @@ test_temp_path (const char *folder) {
     CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == -1 && !*temp);
 }
 
+// A read-only file isn't replaced, and the temporary file, which is made with the mode of the file, can be removed
+static void
+test_replace_read_only (const char *folder) {
+    char path[1000];
+    char temp[PATH_MAX];
+    struct stat st;
+
+    snprintf (path, sizeof (path), "%s/\xd0\x9e\xd0\xbb\xd1\x8f", folder);
+    write_file (path, 5);
+    wchar_t *wpath = win_wide_path (path);
+    CHECK (SetFileAttributesW (wpath, FILE_ATTRIBUTE_READONLY));
+    CHECK (stat (path, &st) == 0 && !(st.st_mode & S_IWUSR));
+    CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == 0);
+
+    int fd = platform_open (temp, O_CREAT | O_WRONLY, st.st_mode);
+    CHECK (fd != -1);
+    CHECK (write (fd, "1234567", 7) == 7);
+    CHECK (close (fd) == 0);
+    errno = 0;
+    CHECK (rename (temp, path) == -1 && errno == EACCES);
+    CHECK (platform_unlink (temp) == 0);
+    CHECK (!platform_path_exists (temp));
+    CHECK (stat (path, &st) == 0 && st.st_size == 5 && !(st.st_mode & S_IWUSR));
+
+    CHECK (SetFileAttributesW (wpath, FILE_ATTRIBUTE_NORMAL));
+    free (wpath);
+    CHECK (platform_unlink (path) == 0);
+}
+
 // The masks for the names of cover files
 static void
 test_fnmatch (void) {
@@ -741,6 +770,7 @@ main (int argc, char **argv) {
     test_realpath (base);
     test_long_names (base);
     test_temp_path (base);
+    test_replace_read_only (base);
     for (int i = 0; i < 4; i++) {
         char folder[1000];
         snprintf (folder, sizeof (folder), "%s/%s", base, names[i]);

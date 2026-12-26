@@ -94,7 +94,8 @@ platform_open (const char *path, int flags, int mode) {
         errno = EINVAL;
         return -1;
     }
-    int fd = _wopen (w, flags | _O_BINARY, mode & (_S_IREAD | _S_IWRITE));
+    // A new file is never made read-only: unlike on other systems, it couldn't be renamed over or deleted then
+    int fd = _wopen (w, flags | _O_BINARY, _S_IREAD | _S_IWRITE);
     free (w);
     return fd;
 }

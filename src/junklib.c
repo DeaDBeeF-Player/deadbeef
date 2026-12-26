@@ -5594,24 +5594,28 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
         item_flags |= DDB_TAG_APEV2;
     }
 
-    pl_set_item_flags (it, item_flags);
     err = 0;
 error:
     if (fp) {
         deadbeef->fclose (fp);
     }
-    if (out) {
-        close (out);
-        out = -1;
+    if (out >= 0 && close (out) != 0) {
+        trace ("cmp3_write_metadata: failed to finish writing %s\n", tmppath);
+        err = -1;
     }
     if (buffer) {
         free (buffer);
     }
-    if (!err) {
-        rename (tmppath, fname);
+    // on Windows this fails when the file is read-only
+    if (!err && rename (tmppath, fname) != 0) {
+        trace ("cmp3_write_metadata: failed to replace %s\n", fname);
+        err = -1;
+    }
+    if (err) {
+        platform_unlink (tmppath);
     }
     else {
-        platform_unlink (tmppath);
+        pl_set_item_flags (it, item_flags);
     }
     return err;
 }

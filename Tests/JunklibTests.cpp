@@ -32,12 +32,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+#include <sys/stat.h>
 #include <utility>
 #include <vector>
 #include <unistd.h>
 #include <gtest/gtest.h>
 
+extern DB_functions_t *deadbeef;
+
 extern "C" {
+#include "platformfile.h"
+
     ConversionResult
     ConvertUTF16BEtoUTF8 (const UTF16** sourceStart, const UTF16* sourceEnd, UTF8** targetStart, UTF8* targetEnd, ConversionFlags flags);
 
@@ -897,6 +902,64 @@ TEST_F(JunklibUnicodeTests, test_writeValuesWhichCantBeConverted_id3v23_writesTh
     EXPECT_EQ(readValues ("mood"), "");
     EXPECT_EQ(readValues ("artist"), values ({"Тиша"}));
     EXPECT_EQ(readValues ("zone"), values ({"Тиша"}));
+}
+
+class JunklibReplaceFileTests: public JunklibTPE2Tests {
+protected:
+    void SetUp() override {
+        JunklibTPE2Tests::SetUp ();
+        ASSERT_EQ(platform_temp_path_for (_testFile, ".temp", _tempFile, sizeof (_tempFile)), 0);
+        _savedApi = deadbeef;
+        _api = *deadbeef;
+        deadbeef = &_api;
+        _replacedFile = _testFile;
+    }
+
+    void TearDown() override {
+        deadbeef = _savedApi;
+        JunklibTPE2Tests::TearDown ();
+    }
+
+    // The source is closed just before the new file gets its name. A folder can't be replaced with a file.
+    static void closeAndPutFolder (DB_FILE *fp) {
+        _savedApi->fclose (fp);
+        unlink (_replacedFile);
+        mkdir (_replacedFile, 0755);
+    }
+
+    static DB_functions_t *_savedApi;
+    static const char *_replacedFile;
+    DB_functions_t _api;
+    char _tempFile[PATH_MAX];
+};
+
+DB_functions_t *JunklibReplaceFileTests::_savedApi;
+const char *JunklibReplaceFileTests::_replacedFile;
+
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_fileCantBeReplaced_failsWithoutTemporaryFile) {
+    _api.fclose = closeAndPutFolder;
+    pl_add_meta (it, "title", "Title");
+    uint32_t flags = pl_get_item_flags (it);
+
+    EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V2 | JUNK_WRITE_APEV2, 3, NULL), -1);
+
+    EXPECT_NE(access (_tempFile, F_OK), 0);
+    EXPECT_EQ(pl_get_item_flags (it), flags);
+    EXPECT_EQ(rmdir (_testFile), 0);
+}
+
+// Here the folder decides whether a file can be replaced
+TEST_F(JunklibReplaceFileTests, test_rewriteTags_readOnlyFile_isWrittenAndStaysReadOnly) {
+    ASSERT_EQ(chmod (_testFile, 0444), 0);
+    pl_add_meta (it, "title", "Title");
+
+    EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V2, 3, NULL), 0);
+
+    struct stat st;
+    ASSERT_EQ(stat (_testFile, &st), 0);
+    EXPECT_EQ(st.st_mode & 0777, 0444);
+    EXPECT_EQ(frameValue ("TIT2"), "Title");
+    EXPECT_NE(access (_tempFile, F_OK), 0);
 }
 
 class JunklibRemoveTXXXTests: public JunklibUnicodeTests {
