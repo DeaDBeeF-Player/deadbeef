@@ -69,6 +69,9 @@ draw_line (drawctx_t *const ctx, float x1, float y1, float x2, float y2);
 void
 draw_rect (drawctx_t *const ctx, float x, float y, float w, float h, int fill);
 
+double
+gtkui_get_screen_dpi (void);
+
 float
 draw_get_font_size (drawctx_t *const ctx);
 

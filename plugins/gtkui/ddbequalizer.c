@@ -207,7 +207,7 @@ static gboolean ddb_equalizer_real_draw (GtkWidget *widget, cairo_t *cr) {
     pango_layout_set_width (l, self->priv->eq_margin_left-1);
     pango_layout_set_alignment (l, PANGO_ALIGN_RIGHT);
 
-    int fontsize = (int)(pango_units_to_double (pango_font_description_get_size (fd)) * gdk_screen_get_resolution (gdk_screen_get_default ()) / 72);
+    int fontsize = (int)(pango_units_to_double (pango_font_description_get_size (fd)) * gtkui_get_screen_dpi () / 72);
 
     char tmp[100];
 

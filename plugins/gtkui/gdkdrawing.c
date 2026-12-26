@@ -187,6 +187,12 @@ draw_init_font_normal (drawctx_t *const ctx) {
     }
 }
 
+double
+gtkui_get_screen_dpi (void) {
+    double dpi = gdk_screen_get_resolution (gdk_screen_get_default ());
+    return dpi > 0 ? dpi : 96; // it's -1 when not set; GTK uses 96 then
+}
+
 float
 draw_get_font_size (drawctx_t *const ctx) {
     draw_init_font (ctx, 0, 0);
@@ -194,8 +200,7 @@ draw_get_font_size (drawctx_t *const ctx) {
     if (!desc) {
         return 0;
     }
-    GdkScreen *screen = gdk_screen_get_default ();
-    float dpi = gdk_screen_get_resolution (screen);
+    float dpi = gtkui_get_screen_dpi ();
     return (float)(pango_font_description_get_size (desc) / PANGO_SCALE * dpi / 72);
 }
 
@@ -434,8 +439,7 @@ gtkui_init_theme_colors (void) {
 
     {
         PangoFontDescription *desc = pango_font_description_from_string (font_name);
-        GdkScreen *screen = gdk_screen_get_default ();
-        float dpi = gdk_screen_get_resolution (screen);
+        float dpi = gtkui_get_screen_dpi ();
         pango_font_description_set_size (desc, 20 * PANGO_SCALE / dpi * 72);
         char *desc_string = pango_font_description_to_string (desc);
 
