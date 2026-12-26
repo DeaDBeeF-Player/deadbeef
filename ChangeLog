@@ -19,6 +19,39 @@ version 1.11.0
 	Fixed: Data race when invalidating the artwork cache
 	Fixed: Embedded pictures of Opus files stored in the playlist
 	Fixed: MPRIS crash when a cover loads while the track changes, and invalid art and file URLs for paths with spaces or non-UTF-8 names
+	Fixed: Wrong track lengths when loading PLS playlists (Peng)
+	Fixed: Missing error message when saving a playlist fails in GTKUI (Willie Maddox)
+	Fixed: Hang on quit, corrupted audio and failures with unsupported formats in WaveOut plugin
+	Fixed: Settings lost when the config file can't be replaced
+	Fixed: MPRIS showing the cover of the previous track, and next/previous buttons not updating when the playlist changes
+	Fixed: Status bar not updating when switching playlists in CocoaUI
+	Fixed: Deadlock and lost playback when stopping in ALSA and PulseAudio plugins
+	Fixed: Slow reaction to stop, pause and track change in PulseAudio plugin
+	Fixed: End of a track cut off before a change of the sample rate in PulseAudio plugin, and at the end of the last track
+	Fixed: Writing ID3v2 TPE2 as band by default again (Avinash Peteti)
+	Fixed: Memory overflows in AM and AMFF readers in DUMB plugin
+	Fixed: Album art and lyrics not following playlist changes in CocoaUI
+	Fixed: DSP and encoder presets lost or deleted when duplicating or renaming them
+	Fixed: GTK setting for the direction of sort arrows ignored in playlist headers in GTKUI (Avinash Peteti)
+	Fixed: Sorting by track numbers with letters, like 01a and 01b (DaniilPak)
+	Fixed: Sorting by track numbers with a total, like 1/12
+	Fixed: Editing the list of DSP presets replacing the active DSP chain in GTKUI
+	Fixed: Converter not working on Windows
+	Fixed: Writing tags on Windows to files with non-ASCII names, and to MP4, Ogg and Opus files
+	Fixed: Settings folder with non-ASCII characters on Windows
+	Fixed: Special characters in source paths passed to encoders in the converter
+	Fixed: Converting the wrong playlist, and a crash after closing the converter in GTKUI
+	Fixed: Encoder method "Source File" saved as "Pipe" in GTKUI
+	Fixed: Menu items of plugins which use the old action callback doing nothing in CocoaUI
+	Fixed: Tags of several tracks lost when editing differing values in track properties
+	Fixed: Tags lost when a value was still being typed in track properties
+	Fixed: Long values shortened when editing tags in GTKUI
+	Fixed: Crash on values which start with a line break in track properties in CocoaUI
+	Fixed: Tags of a file shared by tracks of a CUE sheet being overwritten
+	Fixed: Missing error message when tags can't be written
+	Fixed: Embedded pictures lost when writing tags to Ogg Vorbis files
+	Fixed: Emoji in ID3v2.3 tags, and buffer overflow when converting text in tags
+	Fixed: Crash when changing the DSP chain while the preferences are open
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
 	Added: Pasting before the first selected item or at the end of the playlist
@@ -29,6 +62,25 @@ version 1.11.0
 	Added: Spectrogram widget
 	Added: Vectorscope widget
 	Added: SIMD-accelerated APE decoding on macOS and aarch64 Linux
+	Added: CocoaUI on Linux and Windows
+	Added: CocoaUI is the default user interface on Windows
+	Added: Relocate dialog for tracks whose files were moved
+	Added: Reset to Defaults in scope and spectrum analyzer settings
+	Added: GUI plugin selector in CocoaUI settings
+	Added: Suggesting the playlist name when saving a playlist in GTKUI (Willie Maddox)
+	Added: Option to draw visualizations without Metal in CocoaUI
+	Added: Selecting multiple items in the media library in CocoaUI
+	Added: Configuration window for custom shell commands in CocoaUI
+	Added: Translations and language setting in CocoaUI
+	Added: Icon in the system tray on Windows
+	Added: Complete Danish translation, and updated Traditional Chinese translation (Alan Chan)
+	Added: Warning when saving a playlist to M3U or PLS would leave out tracks (Willie Maddox)
+	Added: Checkboxes to switch the plugins of DSP chains and presets on and off
+	Added: Converter presets to copy and move files on Windows
+	Added: Hotkeys for actions which are not in the menus, and display of conflicting hotkeys in CocoaUI
+	Added: Number of items in the media library in CocoaUI
+	Added: Libretro resampler in the default DSP chain
+	Changed: "Preferences" is called "Settings", and "Remove" from a playlist is called "Remove From Playlist"
 	Removed: Last.fm artwork support
 
 version 1.10.4
