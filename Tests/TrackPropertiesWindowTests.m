@@ -405,4 +405,69 @@ _sendmessage (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     XCTAssertFalse (self.list.isModified);
 }
 
+#pragma mark - Names of new fields
+
+/// Adds a field with the dialog, returns NO if the dialog refused the name
+- (BOOL)addFieldWithName:(NSString *)name {
+    __block BOOL ended = NO;
+    id observer = [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidEndSheetNotification object:self.controller.window queue:nil usingBlock:^(NSNotification *note) {
+        ended = YES;
+    }];
+    [self.list addNewField:nil];
+    AddNewFieldWindowController *dialog = self.list.addNewFieldWindowController;
+    XCTAssertEqual (self.controller.window.attachedSheet, dialog.window);
+    dialog.addFieldName.stringValue = name;
+    [dialog okAddFieldPanelAction:nil];
+
+    NSUInteger count = self.list.store.count;
+    NSDate *start = [NSDate date];
+    [self waitUntil:^{
+        return (BOOL)(ended || -start.timeIntervalSinceNow > 0.5);
+    }];
+    BOOL refused = !ended;
+    if (refused) {
+        XCTAssertEqual (self.list.store.count, count);
+        [self.controller.window endSheet:dialog.window returnCode:NSModalResponseCancel];
+        XCTAssertTrue ([self waitUntil:^{
+            return ended;
+        }]);
+    }
+    [NSNotificationCenter.defaultCenter removeObserver:observer];
+    return !refused;
+}
+
+- (void)test_addField_ordinaryName_isAddedWithoutSpacesAroundIt {
+    [self showTracksWithTitles:@[@"One"]];
+    XCTAssertTrue ([self addFieldWithName:@"  MOOD "]);
+    XCTAssertEqualObjects (self.list.store.lastObject.key, @"MOOD");
+    XCTAssertTrue (self.list.isModified);
+}
+
+- (void)test_addField_existingNameWithSpaces_isRefused {
+    [self showTracksWithTitles:@[@"One"]];
+    XCTAssertFalse ([self addFieldWithName:@" Title "]);
+    XCTAssertFalse (self.list.isModified);
+}
+
+- (void)test_addField_nameWhichCannotBeWritten_isRefused {
+    [self showTracksWithTitles:@[@"One"]];
+    for (NSString *name in @[@"", @"  ", @":URI", @" :URI", @"_x", @"!x", @"a=b", @"a\tb"]) {
+        XCTAssertFalse ([self addFieldWithName:name], @"\"%@\"", name);
+    }
+    XCTAssertFalse (self.list.isModified);
+}
+
+- (void)test_apply_internalNameInList_keepsInternalValue {
+    [self showTracksWithTitles:@[@"One"]];
+    TrackPropertiesListItem *item = [TrackPropertiesListItem new];
+    item.key = @":URI";
+    item.title = @"<:URI>";
+    item.values = [@[@""] mutableCopy];
+    [self.list.store addObject:item];
+    self.list.isModified = YES;
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:":URI"], @[[self pathForTitle:@"One"]]);
+}
+
 @end

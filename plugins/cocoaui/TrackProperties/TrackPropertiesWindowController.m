@@ -990,6 +990,11 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     const char *skey = key.UTF8String;
     NSMutableArray<NSString *> *values = dict.values;
 
+    // Internal fields (such as :URI, the location of the file) are not tags, and removing them would break the track
+    if (key.length == 0 || skey[0] == ':' || skey[0] == '!') {
+        return;
+    }
+
     for (int i = 0; i < self.metadataListViewController.numtracks; i++) {
         NSString *value = values[i];
         NSArray *components;

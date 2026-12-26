@@ -619,7 +619,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
             return;
         }
 
-        NSString *key = self.addNewFieldWindowController.addFieldName.stringValue;
+        NSString *key = self.addNewFieldWindowController.fieldName;
 
         char *title = _formatted_title_for_unknown_key(key.UTF8String);
         add_field (self.store, key.UTF8String, title, 0, self.tracks, self.numtracks);
@@ -730,9 +730,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 #pragma mark - AddNewFieldWindowControllerDelegate
 
 - (BOOL)addNewFieldAlreadyExists:(NSString *)newFieldName {
-    NSString *key = self.addNewFieldWindowController.addFieldName.stringValue;
     for (NSUInteger i = 0; i < self.store.count; i++) {
-        if (NSOrderedSame == [key caseInsensitiveCompare:self.store[i].key]) {
+        if (NSOrderedSame == [newFieldName caseInsensitiveCompare:self.store[i].key]) {
             return YES;
         }
     }

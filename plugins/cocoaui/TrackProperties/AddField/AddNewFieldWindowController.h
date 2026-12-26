@@ -35,4 +35,7 @@
 
 @property (weak,readonly) IBOutlet NSTextField *addFieldName;
 
+/// The typed name without the spaces around it
+@property (nonatomic,readonly) NSString *fieldName;
+
 @end

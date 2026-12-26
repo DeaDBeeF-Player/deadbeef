@@ -26,12 +26,13 @@
 
 #import "AddNewFieldWindowController.h"
 #import "Localization.h"
+#include "trkproperties_shared.h"
 
 @interface AddNewFieldWindowController ()
 
 // new field panel
 @property (weak) IBOutlet NSTextField *addFieldName;
-@property (weak) IBOutlet NSTextField *addFieldAlreadyExists;
+@property (weak) IBOutlet NSTextField *addFieldError;
 
 @end
 
@@ -68,12 +69,13 @@
     addFieldName.cell.sendsActionOnEndEditing = YES;
     [addFieldName setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSTextField *addFieldAlreadyExists = [NSTextField labelWithString:_(@"The field already exists.")];
-    addFieldAlreadyExists.translatesAutoresizingMaskIntoConstraints = NO;
-    addFieldAlreadyExists.font = [NSFont systemFontOfSize:11];
-    addFieldAlreadyExists.textColor = NSColor.redColor;
-    [addFieldAlreadyExists setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    [addFieldAlreadyExists setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+    // the text is set when a name is refused
+    NSTextField *addFieldError = [NSTextField labelWithString:_(@"The field already exists.")];
+    addFieldError.translatesAutoresizingMaskIntoConstraints = NO;
+    addFieldError.font = [NSFont systemFontOfSize:11];
+    addFieldError.textColor = NSColor.redColor;
+    [addFieldError setContentHuggingPriority:251 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [addFieldError setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
     NSButton *cancelButton = [NSButton buttonWithTitle:_(@"Cancel") target:self action:@selector(cancelAddFieldPanelAction:)];
     cancelButton.translatesAutoresizingMaskIntoConstraints = NO;
@@ -87,7 +89,7 @@
 
     [contentView addSubview:fieldNameLabel];
     [contentView addSubview:addFieldName];
-    [contentView addSubview:addFieldAlreadyExists];
+    [contentView addSubview:addFieldError];
     [contentView addSubview:cancelButton];
     [contentView addSubview:okButton];
 
@@ -107,13 +109,13 @@
         [cancelButton.trailingAnchor constraintEqualToAnchor:okButton.leadingAnchor constant:-12],
         [cancelButton.firstBaselineAnchor constraintEqualToAnchor:okButton.firstBaselineAnchor],
 
-        [addFieldAlreadyExists.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
-        [addFieldAlreadyExists.trailingAnchor constraintLessThanOrEqualToAnchor:cancelButton.leadingAnchor constant:-8],
-        [addFieldAlreadyExists.centerYAnchor constraintEqualToAnchor:okButton.centerYAnchor],
+        [addFieldError.leadingAnchor constraintEqualToAnchor:contentView.leadingAnchor constant:20],
+        [addFieldError.trailingAnchor constraintLessThanOrEqualToAnchor:cancelButton.leadingAnchor constant:-8],
+        [addFieldError.centerYAnchor constraintEqualToAnchor:okButton.centerYAnchor],
     ]];
 
     self.addFieldName = addFieldName;
-    self.addFieldAlreadyExists = addFieldAlreadyExists;
+    self.addFieldError = addFieldError;
     self.window = panel;
 }
 
@@ -121,16 +123,30 @@
     [super windowDidLoad];
     
     self.addFieldName.stringValue =  @"";
-    self.addFieldAlreadyExists.hidden =  YES;
+    self.addFieldError.hidden =  YES;
 }
 
 - (IBAction)cancelAddFieldPanelAction:(id)sender {
     [self.delegate addNewFieldDidEndWithResponse:NSModalResponseCancel];
 }
 
+- (NSString *)fieldName {
+    return [self.addFieldName.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+}
+
+- (void)showError:(NSString *)text {
+    self.addFieldError.stringValue = text;
+    self.addFieldError.hidden = NO;
+}
+
 - (IBAction)okAddFieldPanelAction:(id)sender {
-    if ([self.delegate addNewFieldAlreadyExists:self.addFieldName.stringValue]) {
-        self.addFieldAlreadyExists.hidden =  NO;
+    NSString *name = self.fieldName;
+    if (!trkproperties_field_name_allowed (name.UTF8String)) {
+        [self showError:_(@"This name is not allowed.")];
+        return;
+    }
+    if ([self.delegate addNewFieldAlreadyExists:name]) {
+        [self showError:_(@"The field already exists.")];
         return;
     }
 
