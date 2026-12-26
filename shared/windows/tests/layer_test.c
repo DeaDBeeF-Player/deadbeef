@@ -100,6 +100,7 @@ test_wreaddir (_WDIR *dir) {
 #include "../unlink.c"
 #include "../utils.c"
 #include "../utime.c"
+#include "../../../plugins/artwork/cachepath.c"
 #include "../../../plugins/converter/presetfiles.c"
 
 static int failures;
@@ -623,6 +624,38 @@ test_temp_path (const char *folder) {
     CHECK (platform_temp_path_for (path, ".temp", temp, sizeof (temp)) == -1 && !*temp);
 }
 
+// The names in the cover cache are made from tags, which can have any length
+static void
+test_cover_cache_path (void) {
+    static const char folder[] = "C:/cache/covers2"; // 16 units
+    char path[PATH_MAX];
+    char other[PATH_MAX];
+    char name[1000];
+
+    CHECK (make_cover_cache_path (folder, "a:b/c?", ".jpg", path, sizeof (path)) == 0);
+    CHECK (!strcmp (path, "C:/cache/covers2/a-b-c-.jpg"));
+
+    // the longest name which fits, and longer ones
+    for (int length = 238; length < 330; length++) {
+        *name = 0;
+        for (int i = 0; i < length; i++) {
+            strcat (name, "\xe6\x97\xa5");
+        }
+        CHECK (make_cover_cache_path (folder, name, ".jpg", path, sizeof (path)) == 0 && platform_path_fits (path));
+        int is_whole = !strncmp (path + 17, name, strlen (name)) && !strcmp (path + 17 + strlen (name), ".jpg");
+        CHECK (is_whole == (length == 238));
+        CHECK (strlen (path) > 4 && !strcmp (path + strlen (path) - 4, ".jpg"));
+        // always the same path for the same name, and another one for another name
+        CHECK (make_cover_cache_path (folder, name, ".jpg", other, sizeof (other)) == 0 && !strcmp (path, other));
+        name[0]++;
+        CHECK (make_cover_cache_path (folder, name, ".jpg", other, sizeof (other)) == 0 && strcmp (path, other));
+    }
+
+    memset (name, 'a', 300);
+    name[300] = 0;
+    CHECK (make_cover_cache_path (name, "name", ".jpg", path, sizeof (path)) == -1 && !*path);
+}
+
 // The program starts itself with these arguments, and compares what it gets
 #define LONG_CHARS 200
 static const char *const argument_chars[] = { "a", "\xd0\xb6", "\xe6\x97\xa5" };
@@ -678,6 +711,7 @@ main (int argc, char **argv) {
 
     test_file_names ();
     test_path_fits ();
+    test_cover_cache_path ();
     test_arguments ();
 
     wchar_t wtemp[MAX_PATH];
