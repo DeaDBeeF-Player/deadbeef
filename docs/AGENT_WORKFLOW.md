@@ -8,7 +8,7 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 ## Roles
 
-- **Main agent (conductor)**: talks to the maintainer, keeps the backlog and the plan files, decides the batches, merges and
+- **Main agent (conductor)**: talks to the maintainer, keeps the backlog and the plan files, plans the batches, merges and
   pushes the results of the workers, runs the shared test queue, and builds the macOS (Xcode) check for cocoaui changes.
 - **Workers (subagents)**: each implements one backlog item (or a few closely related ones) in its own temporary git
   worktrees and hands back a report. Workers use the most capable model the maintainer has named for subagents (currently
@@ -38,9 +38,18 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - Reordering and grouping of the backlog is allowed on request (for example: ApeKitten items together, build system and
   install items together).
 
-## Batches
+## Cycles and batches
 
-- Backlog items run in **batches of up to 5 parallel workers**, on disjoint areas where possible.
+- A **cycle** is the work on the whole list of approved items, from the maintainer's go to the final tests. Items which are
+  approved while it runs belong to it. A **batch** is one group of up to 5 parallel workers, on disjoint areas where
+  possible. A cycle has as many batches as its list needs.
+- **After each batch**: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine, GTK3 and
+  GTK4 suites: `--kind full` of the test queue, which runs the GTK suites in parallel), and post the table. If a regression
+  or a problem shows up, **bisect and fix it as one task**. Then start the next batch if approved items are left. The test
+  machines aren't used between batches.
+- **At the end of a cycle**, when every approved item is finished and merged and the full suite of the last batch has
+  passed, comes the **stabilization phase**: make release builds of that commit, write a test plan for the test machines
+  into `docs/plans/ready-to-test.md`, carry it out in the test machines, and report.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite. Scoped means tests chosen by
   name (`SUITE:part_of_a_test_name`) which show the fault or cover a function that was changed, about 30 seconds of tests per
   job. A whole suite does not count as scoped. The exception is a change of code which many views share (painting, layout,
@@ -49,17 +58,15 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   same test or application run to raise the odds of a failure, no long loops of actions, no load or endurance runs. One run
   without the fix and one with it are enough evidence. If a problem seems to need a stress test, say why and how long it
   would take, and run it only after the maintainer has agreed; a permission is for that one case.
-- After a batch: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine, GTK3 and GTK4
-  suites: `--kind full` of the test queue, which runs the GTK suites in parallel), and post the table. If a regression or a
-  problem shows up, **bisect and fix it as one task**, then resume.
 - **Cheap tests during development, expensive ones at the end.** While items are being worked on, use Wine (and the Linux
   containers) freely: it's the recommended way to try a change on Windows, with scoped tests and short runs of the
   application. The real Windows and Linux desktops in the test machines are expensive; they are used only in the
-  **stabilization phase** at the end of a batch, after the merge and the full test suite, for what Wine and the containers
-  can't show. A fault found there is fixed with the cheap tests again, and checked once more in the test machine.
+  stabilization phase at the end of a cycle, for what Wine and the containers can't show. A fault found there is fixed with
+  the cheap tests again, and checked once more in the test machine.
 - A regression caused by an already merged change is fixed as one task by one worker (reproduce, bisect by measurement, fix
   with a test that fails without the fix); the culprit is reported to the maintainer as soon as it is known.
-- Do not start new items after the current batch when the maintainer has said to stop; wait for the go.
+- A new cycle starts only at the maintainer's word. Do not start new items after the current batch when the maintainer has
+  said to stop; wait for the go.
 
 ## Workers
 
@@ -117,8 +124,8 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   only the instance it started.
 - **Test machines for UI checks**: what needs a real Windows, GNOME or macOS desktop is checked in the test machines of
   `../ddb-windows-cross/uilab` (see [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md)), and in no other virtual machine. Only a
-  main agent uses them, not a worker, and the Windows and Linux ones only in the stabilization phase of a batch (see
-  "Batches"). Runs are throwaway (`vm.sh start`); `prepare`, which keeps the
+  main agent uses them, not a worker, and the Windows and Linux ones only in the stabilization phase of a cycle (see
+  "Cycles and batches"). Runs are throwaway (`vm.sh start`); `prepare`, which keeps the
   changes, is only for setting a machine up. No shared folders, and only generated files go in. Never stop a machine that
   another agent started. The maintainer's own virtual machines in UTM are never started, changed or used.
 - **Deleting / trashing files**: no automatic test ever executes the real delete or recycle-bin path. Such code is tested

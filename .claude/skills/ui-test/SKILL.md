@@ -1,6 +1,6 @@
 ---
 name: ui-test
-description: Check DeaDBeeF by mouse and keyboard on a real Windows, Linux (GNOME) or macOS desktop in the throwaway test machines of ../ddb-windows-cross/uilab, and record the results in docs/plans/ready-to-test.md. Use in the stabilization phase at the end of a batch, when the user asks for UI tests, for the open points of the checklist, or to see how something looks or behaves on a real system. During development use Wine and the containers instead.
+description: Check DeaDBeeF by mouse and keyboard on a real Windows, Linux (GNOME) or macOS desktop in the throwaway test machines of ../ddb-windows-cross/uilab, and record the results in docs/plans/ready-to-test.md. Use in the stabilization phase at the end of a cycle (when all approved items are finished), when the user asks for UI tests, for the open points of the checklist, or to see how something looks or behaves on a real system. During development use Wine and the containers instead.
 ---
 
 # UI tests in the test machines
@@ -13,7 +13,7 @@ system in `docs/plans/ready-to-test.md`.
 - Read `../ddb-windows-cross/docs/UILAB.md` (commands, traps) and the safety rules in `docs/AGENT_WORKFLOW.md`. Both are
   binding. In short: main agent only, throwaway runs only (`start`, never `prepare`), only generated files, never the
   maintainer's virtual machines in UTM, real deletes only on files made for that check.
-- `win11` and `ubuntu` are for the end of a batch, after the merge and the full test suite. If that isn't where the work is,
+- `win11` and `ubuntu` are for the end of a cycle, after the merge and the full test suite. If that isn't where the work is,
   say so and use Wine or the containers, unless the user asked for the machine.
 - `vm.sh status`: if a QEMU machine runs and you didn't start it, another agent uses it. Ask that agent, don't stop it. Only
   one QEMU machine runs at a time; `mac` may run next to it.
