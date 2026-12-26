@@ -2859,6 +2859,10 @@
 		2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
 		2DFF2C1130B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
 		2DFF2C1230B00001004C03E7 /* ConverterPresetFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */; };
+		2DFF2D1030C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
+		2DFF2D1130C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
+		2DFF2D1230C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
+		2DFF2D1330C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */; };
 		4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */; };
 		4D1B3E7E18379829003E6066 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D1B3E7D18379829003E6066 /* Cocoa.framework */; };
 		4D1B4A8F1837EC49003E6066 /* main.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D1B3F831837EC44003E6066 /* main.c */; };
@@ -7451,6 +7455,9 @@
 		2DFF2C0030B00001004C03E7 /* presetfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = presetfiles.c; path = plugins/converter/presetfiles.c; sourceTree = "<group>"; };
 		2DFF2C0130B00001004C03E7 /* presetfiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = presetfiles.h; path = plugins/converter/presetfiles.h; sourceTree = "<group>"; };
 		2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConverterPresetFilesTests.cpp; sourceTree = "<group>"; };
+		2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = trkproperties_edit.c; sourceTree = "<group>"; };
+		2DFF2D0130C00001004C03E7 /* trkproperties_edit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = trkproperties_edit.h; sourceTree = "<group>"; };
+		2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GtkTrackPropertiesEditTests.cpp; sourceTree = "<group>"; };
 		4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FormatConversionTests.cpp; sourceTree = "<group>"; };
 		4D1B3E7A18379829003E6066 /* DeaDBeeF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeaDBeeF.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D1B3E7D18379829003E6066 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
@@ -11981,6 +11988,7 @@
 				4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */,
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
+				2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */,
 				2D7F38021B2858AC00692A7B /* JunklibTests.cpp */,
 				2DA1C00931A0000000D1B0A5 /* KeyboardShortcutActionsTests.m */,
 				2DD886A02B71056E000434FB /* KeyboardShortcutConverterTests.m */,
@@ -12789,6 +12797,8 @@
 				2DE3B5802269BB4300AFF9AE /* trkproperties.h */,
 				2D932A8130926E1C00933201 /* trkproperties_artwork.h */,
 				2D932A9330926E5800933201 /* trkproperties_artwork.c */,
+				2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */,
+				2DFF2D0130C00001004C03E7 /* trkproperties_edit.h */,
 				2DE3B6952269BB4300AFF9AE /* widgets.c */,
 				2DE3B5B72269BB4300AFF9AE /* widgets.h */,
 				2DE3B5C02269BB4300AFF9AE /* wingeom.c */,
@@ -18725,6 +18735,8 @@
 				2D78C5682756990B00F96F9D /* medialibfilesystem_stub.c in Sources */,
 				2DFF258630952A10004C03E7 /* layoutmanager.c in Sources */,
 				2DFF256D30952990004C03E7 /* GtkLayoutManagerTests.cpp in Sources */,
+				2DFF2D1330C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp in Sources */,
+				2DFF2D1230C00001004C03E7 /* trkproperties_edit.c in Sources */,
 				2DA66ECB1EDF4F2C00E20989 /* fakeout.c in Sources */,
 				2D0F90C21CCFF094003FA197 /* TaggingTests.mm in Sources */,
 				2DA66ECE1EDF501000E20989 /* fakein.c in Sources */,
@@ -18904,6 +18916,7 @@
 				2DC656C42744289C00583E14 /* search.c in Sources */,
 				2DC656C52744289C00583E14 /* ddbequalizer.c in Sources */,
 				2D932A9430926E5800933201 /* trkproperties_artwork.c in Sources */,
+				2DFF2D1030C00001004C03E7 /* trkproperties_edit.c in Sources */,
 				2DC656C62744289C00583E14 /* ddb_splitter_size_mode.c in Sources */,
 				2D60EB06277238E000C28A44 /* searchplaylist.c in Sources */,
 				2DC656C72744289C00583E14 /* ddbvolumebar.c in Sources */,
@@ -19051,6 +19064,7 @@
 				2DE3B7E42269BF3100AFF9AE /* search.c in Sources */,
 				2DE3B7EC2269BF3100AFF9AE /* ddbequalizer.c in Sources */,
 				2D932A9530926E5800933201 /* trkproperties_artwork.c in Sources */,
+				2DFF2D1130C00001004C03E7 /* trkproperties_edit.c in Sources */,
 				2DE3B7CE2269BF1700AFF9AE /* ddb_splitter_size_mode.c in Sources */,
 				2D60EB07277238E000C28A44 /* searchplaylist.c in Sources */,
 				2DE3B7FE2269BF3100AFF9AE /* ddbvolumebar.c in Sources */,

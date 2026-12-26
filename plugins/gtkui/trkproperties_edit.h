@@ -1,0 +1,41 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+#ifndef trkproperties_edit_h
+#define trkproperties_edit_h
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Whether the text at the end of an edit is stored in the tag of all tracks, or their values are kept.
+// is_mult: the values of the tracks differ. The edit starts with an empty text then.
+// shown_value: the value which the table shows, NULL to store an unchanged value too.
+int
+trkproperties_is_edit_stored (int is_mult, const char *shown_value, const char *new_text);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* trkproperties_edit_h */

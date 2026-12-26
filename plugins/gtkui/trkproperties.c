@@ -45,6 +45,7 @@
 #include "tagwritersettings.h"
 #include "trkproperties.h"
 #include "trkproperties_artwork.h"
+#include "trkproperties_edit.h"
 #include "wingeom.h"
 #include "../../src/utf8.h"
 
@@ -249,10 +250,8 @@ on_metadata_edited (GtkCellRendererText *renderer, gchar *path, gchar *new_text,
         svalue = "";
     }
 
-    // The edit of a field with multiple values starts with an empty text,
-    // so an empty result means that nothing was typed, and the values are kept
     int imult = g_value_get_int (&mult);
-    if (strcmp (svalue, new_text) && (!imult || *new_text)) {
+    if (trkproperties_is_edit_stored (imult, svalue, new_text)) {
         _apply_field_to_all_tracks (skey, new_text);
         _set_metadata_row(store, &iter, skey, 0, stitle, new_text);
         trkproperties_modified = 1;
@@ -1074,10 +1073,13 @@ _edit_field_multiple_tracks (void) {
 
         if (tab == 0) {
             GtkTextBuffer *buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW(lookup_widget (dlg, "textview_single_value")));
-            // For differing values the text is empty at first, so an empty one means that nothing was typed
-            if (!imult || gtk_text_buffer_get_char_count (buffer) != 0) {
+            GtkTextIter begin, end;
+            gtk_text_buffer_get_bounds (buffer, &begin, &end);
+            char *new_text = gtk_text_buffer_get_text (buffer, &begin, &end, TRUE);
+            if (trkproperties_is_edit_stored (imult, NULL, new_text)) {
                 _update_single_value(buffer, &iter, skey, stitle);
             }
+            g_free (new_text);
         }
         else if (tab == 1) {
             GtkTreeIter curr_item_iter;
