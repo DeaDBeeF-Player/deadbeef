@@ -145,4 +145,32 @@
     XCTAssertEqualObjects(self.titles, (@[@"command test 0", @"command test 1", @"command test 3"]));
 }
 
+#pragma mark - Crop
+
+- (playlist_t *)playlistWithTracks:(int)count selected:(int)selectedCount {
+    playlist_t *plt = plt_alloc ("crop");
+    for (int i = 0; i < count; i++) {
+        playItem_t *it = pl_item_alloc_init ("/nonexistent-deadbeef-test/a.fake", "stdmpg");
+        plt_insert_item (plt, plt->tail[PL_MAIN], it);
+        pl_set_selected_in_playlist (plt, it, i < selectedCount);
+        pl_item_unref (it);
+    }
+    return plt;
+}
+
+- (void)test_crop_keepsTheSelectedTracks {
+    playlist_t *plt = [self playlistWithTracks:4 selected:2];
+    [self.commands cropPlaylistToSelection:(ddb_playlist_t *)plt];
+    XCTAssertEqual(plt_get_item_count (plt, PL_MAIN), 2);
+    XCTAssertEqual(plt_getselcount (plt), 2);
+    plt_unref (plt);
+}
+
+- (void)test_crop_nothingSelected_keepsAllTracks {
+    playlist_t *plt = [self playlistWithTracks:4 selected:0];
+    [self.commands cropPlaylistToSelection:(ddb_playlist_t *)plt];
+    XCTAssertEqual(plt_get_item_count (plt, PL_MAIN), 4);
+    plt_unref (plt);
+}
+
 @end

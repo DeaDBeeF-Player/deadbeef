@@ -38,6 +38,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// Asks first
 - (void)deleteFilesOfTracks:(TrackList *)tracks;
 - (void)refreshMediaLibrary;
+/// Does nothing without a selection
+- (void)cropPlaylistToSelection:(ddb_playlist_t *)playlist;
+/// Asks first
+- (void)removePlaylist:(ddb_playlist_t *)playlist;
+/// Asks for the name
+- (void)renamePlaylist:(ddb_playlist_t *)playlist;
 
 @end
 

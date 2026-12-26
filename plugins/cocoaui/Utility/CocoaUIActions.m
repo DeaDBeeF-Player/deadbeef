@@ -202,6 +202,45 @@ _cycle_shuffle (DB_plugin_action_t *action, ddb_action_context_t context) {
     return 0;
 }
 
+#pragma mark - The current playlist
+
+/// The playlist which is the current one now, also if another one is when the block runs
+static int
+_perform_with_current_playlist (void (^block) (id<CocoaUIActionPerformer> performer, ddb_playlist_t *playlist)) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (plt == NULL) {
+        return 0;
+    }
+    dispatch_async (dispatch_get_main_queue (), ^{
+        if (_performer != nil) {
+            block (_performer, plt);
+        }
+        deadbeef->plt_unref (plt);
+    });
+    return 0;
+}
+
+static int
+_crop_selected (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform_with_current_playlist (^(id<CocoaUIActionPerformer> performer, ddb_playlist_t *playlist) {
+        [performer cropPlaylistToSelection:playlist];
+    });
+}
+
+static int
+_remove_current_playlist (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform_with_current_playlist (^(id<CocoaUIActionPerformer> performer, ddb_playlist_t *playlist) {
+        [performer removePlaylist:playlist];
+    });
+}
+
+static int
+_rename_current_playlist (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform_with_current_playlist (^(id<CocoaUIActionPerformer> performer, ddb_playlist_t *playlist) {
+        [performer renamePlaylist:playlist];
+    });
+}
+
 #pragma mark - The list
 
 static DB_plugin_action_t _actions[] = {
@@ -264,6 +303,24 @@ static DB_plugin_action_t _actions[] = {
         .name = "order_cycle",
         .flags = DB_ACTION_COMMON,
         .callback2 = _cycle_shuffle,
+    },
+    {
+        .title = "Edit/Crop Selected",
+        .name = "crop_selected",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _crop_selected,
+    },
+    {
+        .title = "File/Remove Current Playlist",
+        .name = "remove_current_playlist",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _remove_current_playlist,
+    },
+    {
+        .title = "File/Rename Current Playlist",
+        .name = "rename_current_playlist",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _rename_current_playlist,
     },
 };
 

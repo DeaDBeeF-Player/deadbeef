@@ -91,6 +91,17 @@ _title_of_playlist (ddb_playlist_t *playlist) {
     });
 }
 
+#pragma mark - Crop
+
+- (void)cropPlaylistToSelection:(ddb_playlist_t *)playlist {
+    if (deadbeef->plt_getselcount (playlist) == 0) {
+        return;
+    }
+    deadbeef->plt_crop_selected (playlist);
+    deadbeef->plt_save_config (playlist);
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+}
+
 #pragma mark - Rename
 
 - (void)setRenamedPlaylist:(ddb_playlist_t *)renamedPlaylist {

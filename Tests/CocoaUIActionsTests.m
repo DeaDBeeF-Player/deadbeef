@@ -113,6 +113,22 @@ _set_shuffle (ddb_shuffle_t mode) {
     [self addCall:@"refresh"];
 }
 
+- (void)addCall:(NSString *)call playlist:(ddb_playlist_t *)playlist {
+    [self addCall:[NSString stringWithFormat:@"%@ %s", call, ((playlist_t *)playlist)->title]];
+}
+
+- (void)cropPlaylistToSelection:(ddb_playlist_t *)playlist {
+    [self addCall:@"crop" playlist:playlist];
+}
+
+- (void)removePlaylist:(ddb_playlist_t *)playlist {
+    [self addCall:@"remove" playlist:playlist];
+}
+
+- (void)renamePlaylist:(ddb_playlist_t *)playlist {
+    [self addCall:@"rename" playlist:playlist];
+}
+
 @end
 
 /// Tests which tracks the actions of the plugin work on.
@@ -361,6 +377,24 @@ _set_shuffle (ddb_shuffle_t mode) {
         [modes addObject:@(_shuffleMode)];
     }
     XCTAssertEqualObjects(modes, (@[@(DDB_SHUFFLE_TRACKS), @(DDB_SHUFFLE_ALBUMS), @(DDB_SHUFFLE_RANDOM), @(DDB_SHUFFLE_OFF)]));
+}
+
+#pragma mark - The current playlist
+
+- (void)test_playlistActions_getTheCurrentPlaylist {
+    int refc = self.current->refc;
+    [self runAction:@"crop_selected" context:DDB_ACTION_CTX_MAIN];
+    [self runAction:@"remove_current_playlist" context:DDB_ACTION_CTX_MAIN];
+    [self runAction:@"rename_current_playlist" context:DDB_ACTION_CTX_MAIN];
+    XCTAssertEqualObjects(self.performer.calls, (@[@"crop Test", @"remove Test", @"rename Test"]));
+    XCTAssertEqual(self.current->refc, refc);
+}
+
+- (void)test_playlistActions_noPerformer_releaseThePlaylist {
+    CocoaUIActions.performer = nil;
+    int refc = self.current->refc;
+    [self runAction:@"remove_current_playlist" context:DDB_ACTION_CTX_MAIN];
+    XCTAssertEqual(self.current->refc, refc);
 }
 
 @end

@@ -37,6 +37,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Asks in the window, then removes the playlist. The completion is called only if it was removed.
 - (void)removePlaylist:(ddb_playlist_t *)playlist window:(nullable NSWindow *)window completion:(nullable void (^)(void))completion;
 
+/// Removes the tracks which are not selected. Does nothing without a selection: it would empty the playlist.
+- (void)cropPlaylistToSelection:(ddb_playlist_t *)playlist;
+
 /// Shows the popover with the name. The completion is called only if the playlist was renamed.
 - (void)renamePlaylist:(ddb_playlist_t *)playlist relativeToRect:(NSRect)rect ofView:(NSView *)view preferredEdge:(NSRectEdge)preferredEdge completion:(nullable void (^)(void))completion;
 

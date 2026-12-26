@@ -23,6 +23,7 @@
 
 #import "AppDelegate.h"
 #import "CocoaUIActionHandler.h"
+#import "PlaylistCommands.h"
 #import "TrackCommands.h"
 
 @interface CocoaUIActionHandler ()
@@ -81,6 +82,35 @@
     if (manager.medialibPlugin != NULL && manager.source != NULL) {
         manager.medialibPlugin->refresh (manager.source);
     }
+}
+
+#pragma mark - Playlists
+
+- (void)cropPlaylistToSelection:(ddb_playlist_t *)playlist {
+    [PlaylistCommands.sharedInstance cropPlaylistToSelection:playlist];
+}
+
+- (void)removePlaylist:(ddb_playlist_t *)playlist {
+    NSWindow *window = [self windowForQuestion];
+    if (window != nil) {
+        [PlaylistCommands.sharedInstance removePlaylist:playlist window:window completion:nil];
+    }
+}
+
+- (void)renamePlaylist:(ddb_playlist_t *)playlist {
+    NSWindow *window = [self windowForQuestion];
+    if (window == nil) {
+        return;
+    }
+    // There may be no tab to show the popover at: it is at the top of the window, below the toolbar
+    NSView *view = window.contentView;
+    NSRect rect = [view convertRect:window.contentLayoutRect fromView:nil];
+    CGFloat top = view.flipped ? NSMinY (rect) : NSMaxY (rect) - 1;
+    [PlaylistCommands.sharedInstance renamePlaylist:playlist
+                                     relativeToRect:NSMakeRect (NSMidX (rect), top, 1, 1)
+                                             ofView:view
+                                      preferredEdge:view.flipped ? NSRectEdgeMaxY : NSRectEdgeMinY
+                                         completion:nil];
 }
 
 @end
