@@ -133,7 +133,11 @@ messagepump_push (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
 
 void
 messagepump_wait (void) {
-    cond_wait (cond, mutex);
+    mutex_lock (mutex);
+    // the signal of a message which is in the queue already is gone
+    if (!mqueue) {
+        cond_wait_locked (cond, mutex);
+    }
     mutex_unlock (mutex);
 }
 

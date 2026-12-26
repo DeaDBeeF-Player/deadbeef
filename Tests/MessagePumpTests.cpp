@@ -25,6 +25,8 @@
 #include <deadbeef/deadbeef.h>
 #include "messagepump.h"
 #include "playlist.h"
+#include <chrono>
+#include <future>
 
 class MessagePumpTests : public ::testing::Test {
 protected:
@@ -84,6 +86,34 @@ TEST_F (MessagePumpTests, free_withQueuedEventsOfAllKinds_releasesAllTracks) {
 
     EXPECT_EQ (_track->_refc, 1);
     EXPECT_EQ (_other->_refc, 1);
+}
+
+TEST_F (MessagePumpTests, wait_messageIsInTheQueueAlready_returnsAtOnce) {
+    messagepump_push (DB_EV_PLAYLISTCHANGED, 0, 0, 0);
+
+    auto waiter = std::async (std::launch::async, messagepump_wait);
+    EXPECT_EQ (waiter.wait_for (std::chrono::seconds (2)), std::future_status::ready);
+
+    // ends the waiting if it's still going on
+    messagepump_push (DB_EV_PLAYLISTCHANGED, 0, 0, 0);
+    waiter.wait ();
+    messagepump_free ();
+}
+
+TEST_F (MessagePumpTests, wait_queueIsEmpty_returnsAfterTheNextMessage) {
+    uint32_t id, p1, p2;
+    uintptr_t ctx;
+    messagepump_push (DB_EV_PLAYLISTCHANGED, 0, 0, 0);
+    EXPECT_EQ (messagepump_pop (&id, &ctx, &p1, &p2), 0);
+
+    auto waiter = std::async (std::launch::async, messagepump_wait);
+    EXPECT_EQ (waiter.wait_for (std::chrono::milliseconds (100)), std::future_status::timeout);
+
+    messagepump_push (DB_EV_PAUSED, 0, 1, 0);
+    waiter.wait ();
+    EXPECT_EQ (messagepump_pop (&id, &ctx, &p1, &p2), 0);
+    EXPECT_EQ (id, (uint32_t)DB_EV_PAUSED);
+    messagepump_free ();
 }
 
 TEST_F (MessagePumpTests, push_afterFree_failsAndReleasesTheTrack) {

@@ -69,8 +69,14 @@ cond_create (void);
 void
 cond_free (uintptr_t cond);
 
+// Locks the mutex, and waits for the next signal. The mutex is still locked afterwards.
 int
 cond_wait (uintptr_t cond, uintptr_t mutex);
+
+// The same with a mutex which the caller has locked, exactly once: so it can check before whether there is something to
+// wait for.
+int
+cond_wait_locked (uintptr_t cond, uintptr_t mutex);
 
 int
 cond_signal (uintptr_t cond);
