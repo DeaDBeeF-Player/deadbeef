@@ -35,6 +35,11 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <utime.h>
+// The PATH_MAX of mingw is the limit of Windows, 260, in UTF-16 units. Our paths are UTF-8, where each unit can need
+// 3 bytes: a buffer with PATH_MAX bytes has to have space for the longest path. This is the value of macOS.
+#include <limits.h>
+#undef PATH_MAX
+#define PATH_MAX 1024
 // min and max are defined in windows.h, but source files define them too
 // undefine them to avoid redefinition warnings
 #undef max
