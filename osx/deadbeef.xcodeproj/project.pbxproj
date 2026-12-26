@@ -745,6 +745,13 @@
 		2D11E8B21AA0E3DD00A67A20 /* MainWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D11E8AF1AA0E3DD00A67A20 /* MainWindowController.h */; };
 		2D11E8B31AA0E3DD00A67A20 /* MainWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D11E8B01AA0E3DD00A67A20 /* MainWindowController.m */; };
 		2D135EF0226E47AA00BAAE84 /* scriptable.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EE8226E38AF00BAAE84 /* scriptable.c */; };
+		2D5C7B103100000400A0B0C1 /* DdbPlayItemPasteboardSerializer.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D1E215624F9826C00E2895D /* DdbPlayItemPasteboardSerializer.m */; };
+		2D5C7B103100000400A0B0C8 /* DdbShared.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D061F7919E9685000CE6C29 /* DdbShared.m */; };
+		2D5C7B103100000400A0B0C2 /* PinnedGroupTitleView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D3CD9362409A091005875A9 /* PinnedGroupTitleView.m */; };
+		2D5C7B103100000400A0B0C4 /* PlaylistContentView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDBA24C23E5E66D00051320 /* PlaylistContentView.m */; };
+		2D5C7B103100000400A0B0C5 /* PlaylistGroup.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA8912025FFEB9B0084860D /* PlaylistGroup.m */; };
+		2D5C7B103100000400A0B0C6 /* PlaylistLocalDragDropHolder.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDBA25F23E5EA3800051320 /* PlaylistLocalDragDropHolder.m */; };
+		2D5C7B103100000400A0B0C7 /* PlaylistSelectionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */; };
 		2D5C7B103100000300A0B0C2 /* ScriptableNodeEditorTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */; };
 		2D5C7B103100000300A0B0C1 /* ScriptableNodeEditorViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C3E2270FCB9002C44DC /* ScriptableNodeEditorViewController.m */; };
 		2D5C7B103100000300A0B0C4 /* ScriptablePropertySheetDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C422270FF7E002C44DC /* ScriptablePropertySheetDataSource.m */; };
@@ -5637,6 +5644,7 @@
 		2D77A1C32F0B4E1000C5D901 /* scriptable_localized.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable_localized.h; sourceTree = "<group>"; };
 		2D135EE7226E38AF00BAAE84 /* scriptable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = scriptable.h; sourceTree = "<group>"; };
 		2D135EE8226E38AF00BAAE84 /* scriptable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scriptable.c; sourceTree = "<group>"; };
+		2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistSelectionTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableNodeEditorTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableSelectViewControllerTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableTableDataSourceTests.m; sourceTree = "<group>"; };
@@ -12042,6 +12050,7 @@
 				2D0214072DA12CA300BAEA12 /* MetacacheTests.cpp */,
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
+				2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */,
 				4DC416FD2180919D0056133E /* PlaylistTests.cpp */,
 				2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */,
 				2DDF87D83100000100A0B0C5 /* PluginActionMenuTests.m */,
@@ -18802,6 +18811,13 @@
 				2DA66EC81EDF4EF800E20989 /* StreamerTests.cpp in Sources */,
 				2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */,
 				2D0214082DA12CA900BAEA12 /* MetacacheTests.cpp in Sources */,
+				2D5C7B103100000400A0B0C1 /* DdbPlayItemPasteboardSerializer.m in Sources */,
+				2D5C7B103100000400A0B0C8 /* DdbShared.m in Sources */,
+				2D5C7B103100000400A0B0C2 /* PinnedGroupTitleView.m in Sources */,
+				2D5C7B103100000400A0B0C4 /* PlaylistContentView.m in Sources */,
+				2D5C7B103100000400A0B0C5 /* PlaylistGroup.m in Sources */,
+				2D5C7B103100000400A0B0C6 /* PlaylistLocalDragDropHolder.m in Sources */,
+				2D5C7B103100000400A0B0C7 /* PlaylistSelectionTests.m in Sources */,
 				2D5C7B103100000300A0B0C2 /* ScriptableNodeEditorTests.m in Sources */,
 				2D5C7B103100000300A0B0C1 /* ScriptableNodeEditorViewController.m in Sources */,
 				2D5C7B103100000300A0B0C4 /* ScriptablePropertySheetDataSource.m in Sources */,

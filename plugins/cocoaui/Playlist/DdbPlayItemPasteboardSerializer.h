@@ -6,7 +6,7 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #include <deadbeef/deadbeef.h>
 
 /// Serialize/deserialize an array of playItems as playlist.

@@ -41,6 +41,8 @@ static int grouptitleheight = 22;
 @property (nonatomic) int area_selection_start;
 @property (nonatomic) int area_selection_end;
 
+// The row from which Shift selects a range, with the mouse and with the arrow keys: the row of the last click (or arrow
+// key) without Shift. -1: the row which has the cursor when Shift is used.
 @property (nonatomic) int shift_sel_anchor;
 
 @property (nonatomic) NSMutableArray<PlaylistGroup *> *groups;
@@ -76,6 +78,7 @@ static int grouptitleheight = 22;
     self.groups = [NSMutableArray new];
 
     self.groups_build_idx = -1;
+    self.shift_sel_anchor = -1;
 
     [self registerForDraggedTypes:@[ddbPlaylistItemsUTIType, ddbPlaylistDataUTIType, NSFilenamesPboardType]];
 
@@ -747,7 +750,9 @@ static int grouptitleheight = 22;
             [self drawRow:sel];
             [self.dataModel unrefRow:it];
         }
-        self.shift_sel_anchor = (self.dataModel).cursor;
+        if (event.buttonNumber != 0 || !(event.modifierFlags & NSEventModifierFlagShift)) {
+            self.shift_sel_anchor = sel;
+        }
     }
 
     // single selection
@@ -779,8 +784,9 @@ static int grouptitleheight = 22;
                 idx += group->num_items;
             }
         }
-        int start = MIN (prev, sel_cursor);
-        int end = MAX (prev, sel_cursor);
+        int anchor = [self rangeAnchorWithCursor:prev];
+        int start = MIN (anchor, sel_cursor);
+        int end = MAX (anchor, sel_cursor);
         int idx = 0;
         BOOL selectionDidChange = NO;
         for (DdbListviewRow_t it = (self.dataModel).firstRow; it != (self.dataModel).invalidRow; idx++) {
@@ -814,6 +820,14 @@ static int grouptitleheight = 22;
     if (prev != -1 && prev != cursor) {
         [self drawRow:prev];
     }
+}
+
+/// Where the range starts which is selected now; the next ranges start there too. Without a cursor it is the first row.
+- (int)rangeAnchorWithCursor:(int)cursor {
+    if (_shift_sel_anchor == -1) {
+        _shift_sel_anchor = MAX (cursor, 0);
+    }
+    return _shift_sel_anchor;
 }
 
 - (void)mouseUp:(NSEvent *)event
@@ -968,6 +982,7 @@ static int grouptitleheight = 22;
             }
         }
         int prev = (self.dataModel).cursor;
+        int anchor = [self rangeAnchorWithCursor:prev];
         if (sel != -1) {
             self.dataModel.cursor = sel;
         }
@@ -986,8 +1001,8 @@ static int grouptitleheight = 22;
                     idx += group->num_items;
                 }
             }
-            int start = MIN (y, _shift_sel_anchor);
-            int end = MAX (y, _shift_sel_anchor);
+            int start = MIN (y, anchor);
+            int end = MAX (y, anchor);
 
             int nchanged = 0;
 
@@ -1294,8 +1309,9 @@ static int grouptitleheight = 22;
                 self.dataModel.cursor = cursor;
                 self.scrollForPos = [self rowPosForIndex:cursor];
                 // select all between shift_sel_anchor and deadbeef->pl_get_cursor (ps->iterator)
-                int start = MIN (cursor, _shift_sel_anchor);
-                int end = MAX (cursor, _shift_sel_anchor);
+                int anchor = [self rangeAnchorWithCursor:prev];
+                int start = MIN (cursor, anchor);
+                int end = MAX (cursor, anchor);
 
                 int nchanged = 0;
                 int idx = 0;
@@ -1324,8 +1340,8 @@ static int grouptitleheight = 22;
             }
         }
         else if (prev != cursor) {
-            _shift_sel_anchor = cursor;
             [self setCursor:cursor noscroll:NO];
+            _shift_sel_anchor = cursor;
         }
     }
 }
@@ -1378,6 +1394,7 @@ static int grouptitleheight = 22;
     BOOL partialRedraw = [self canPartiallyRedrawWithPrevCursor:prevCursor newCursor:cursor];
 
     self.dataModel.cursor = cursor;
+    self.shift_sel_anchor = -1;
 
     DdbListviewRow_t row = [self.dataModel rowForIndex:cursor];
     if (row != (self.dataModel).invalidRow && ![self.dataModel rowSelected:row]) {
@@ -1553,6 +1570,8 @@ static int grouptitleheight = 22;
 }
 
 - (void)reloadData {
+    // the rows are others now: another playlist, or sorted, added and removed tracks
+    self.shift_sel_anchor = -1;
     [self initGroups];
     self.needsDisplay = YES;
 }

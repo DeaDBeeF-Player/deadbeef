@@ -6,7 +6,7 @@
 //  Copyright © 2020 Oleksiy Yakovenko. All rights reserved.
 //
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #include <deadbeef/deadbeef.h>
 
 NS_ASSUME_NONNULL_BEGIN
