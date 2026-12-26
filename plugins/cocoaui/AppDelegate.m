@@ -1510,9 +1510,12 @@ main_cleanup_and_quit (void);
         });
     }
     else if (_id == DB_EV_ACTIVATED) {
-        // Started a second time: the main window may be hidden in the system tray
+        // Started a second time: the main window may be hidden or minimized, and nothing else may be there to bring it back
         dispatch_async (dispatch_get_main_queue (), ^{
-            [self.statusItemController showWindow];
+            [NSApp activateIgnoringOtherApps:YES];
+            [self setMainWindowVisible:YES];
+            // On Linux an open question would be behind the window otherwise
+            [self.mainWindow.window.attachedSheet makeKeyAndOrderFront:nil];
         });
     }
     else if (_id == DB_EV_TERMINATE) {

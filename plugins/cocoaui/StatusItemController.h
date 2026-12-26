@@ -43,9 +43,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Returns NO if the window was not hidden.
 - (BOOL)hideWindowInsteadOfClosing;
 
-/// Brings the main window forward, also when it is hidden or minimized
-- (void)showWindow;
-
 @end
 
 NS_ASSUME_NONNULL_END
