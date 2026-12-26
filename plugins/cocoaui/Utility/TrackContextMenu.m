@@ -228,15 +228,13 @@ extern DB_functions_t *deadbeef;
     BOOL __block can_be_rg_scanned = NO;
 
     [self forEachTrack:^(DB_playItem_t *it){
-        if (deadbeef->pl_is_selected (it)) {
-            if (deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI"))) {
-                if (DdbReplayGainCanScanTrack (it)) {
-                    can_be_rg_scanned = YES;
-                }
-                if (DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilterWithGain, it)) {
-                    has_rg_info = YES;
-                    return NO;
-                }
+        if (deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI"))) {
+            if (DdbReplayGainCanScanTrack (it)) {
+                can_be_rg_scanned = YES;
+            }
+            if (DdbReplayGainFilterPassesTrack (DdbReplayGainTrackFilterWithGain, it)) {
+                has_rg_info = YES;
+                return NO;
             }
         }
         return YES;
@@ -253,7 +251,7 @@ extern DB_functions_t *deadbeef;
         if (dec) {
             strncpy (decoder_id, dec, sizeof (decoder_id));
         }
-        int match = deadbeef->pl_is_selected (it) && deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
+        int match = deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
 
         if (match) {
             uint32_t f = deadbeef->pl_get_item_flags (it);
@@ -273,6 +271,10 @@ extern DB_functions_t *deadbeef;
         }
         return YES;
     }];
+
+    if (self.selectedTracksList.playlist != NULL) {
+        deadbeef->plt_modified (self.selectedTracksList.playlist);
+    }
 
     [((id<TrackContextMenuDelegate>)self.delegate) trackContextMenuDidReloadMetadata:self];
 }
@@ -327,8 +329,8 @@ extern DB_functions_t *deadbeef;
     }];
 }
 
-- (void)showInFinder {
-    NSMutableArray *urls = [NSMutableArray arrayWithCapacity:self.selectedTracksList.count];
+- (NSArray<NSURL *> *)fileURLs {
+    NSMutableArray<NSURL *> *urls = [NSMutableArray arrayWithCapacity:self.selectedTracksList.count];
     [self forEachTrack:^(DB_playItem_t *it) {
         if (deadbeef->pl_is_selected (it)) {
             const char *uri = deadbeef->pl_find_meta (it, ":URI");
@@ -340,6 +342,11 @@ extern DB_functions_t *deadbeef;
         }
         return YES;
     }];
+    return urls;
+}
+
+- (void)showInFinder {
+    NSArray<NSURL *> *urls = [self fileURLs];
     if (urls.count > 0) {
         [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:urls];
     }

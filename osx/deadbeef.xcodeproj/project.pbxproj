@@ -2181,6 +2181,9 @@
 		2DB522FC2AACF14500B6250A /* gtkScriptableSelectViewController.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DB522F82AACF09600B6250A /* gtkScriptableSelectViewController.c */; };
 		2DB52F7C24CF7CF20046D516 /* TrackContextMenu.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DB52F7A24CF7CF20046D516 /* TrackContextMenu.h */; };
 		2DB52F7D24CF7CF20046D516 /* TrackContextMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DB52F7B24CF7CF20046D516 /* TrackContextMenu.m */; };
+		2DAC72A03100000100A0B061 /* TrackContextMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DB52F7B24CF7CF20046D516 /* TrackContextMenu.m */; };
+		2DAC72A03100000100A0B063 /* TrackContextMenuTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B062 /* TrackContextMenuTests.m */; };
+		2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */; };
 		2DAC72A03100000100A0B003 /* TrackList.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B002 /* TrackList.m */; };
 		2DAC72A03100000100A0B004 /* TrackList.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B002 /* TrackList.m */; };
 		2DAC72A03100000100A0B013 /* TrackFileDeleter.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B012 /* TrackFileDeleter.m */; };
@@ -7066,6 +7069,7 @@
 		2DB52F7B24CF7CF20046D516 /* TrackContextMenu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackContextMenu.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B001 /* TrackList.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackList.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B002 /* TrackList.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackList.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B062 /* TrackContextMenuTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackContextMenuTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B011 /* TrackFileDeleter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackFileDeleter.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B012 /* TrackFileDeleter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackFileDeleter.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B015 /* TrackFileDeleterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackFileDeleterTests.m; sourceTree = "<group>"; };
@@ -12146,6 +12150,7 @@
 				2D0F90C11CCFF094003FA197 /* TaggingTests.mm */,
 				2DFF300230F00001004C03E7 /* TemporaryConfigDir.h */,
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
+				2DAC72A03100000100A0B062 /* TrackContextMenuTests.m */,
 				2DAC72A03100000100A0B015 /* TrackFileDeleterTests.m */,
 				2DA1C40031A0000000D1B0A5 /* TrackPropertiesListTests.m */,
 				2D0A6B0A2376E12200252E6D /* TrackSwitchingTests.cpp */,
@@ -18931,6 +18936,7 @@
 				2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */,
 				2DAC72A03100000100A0B034 /* PlaylistCommands.m in Sources */,
 				2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */,
+				2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */,
 				2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */,
 				2DE1A30A3110000100D0C0B3 /* PlaylistHeaderView.m in Sources */,
 				2DE1A30A3110000100D0C0B1 /* PlaylistHeaderViewTests.m in Sources */,
@@ -18951,6 +18957,8 @@
 				2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */,
 				2DA1C40431A0000000D1B0A5 /* EditSingleValueWindowController.m in Sources */,
 				2DA1C50531A0000000D1B0A5 /* FlacTagWritingTests.m in Sources */,
+				2DAC72A03100000100A0B061 /* TrackContextMenu.m in Sources */,
+				2DAC72A03100000100A0B063 /* TrackContextMenuTests.m in Sources */,
 				2DAC72A03100000100A0B014 /* TrackFileDeleter.m in Sources */,
 				2DAC72A03100000100A0B016 /* TrackFileDeleterTests.m in Sources */,
 				2DAC72A03100000100A0B004 /* TrackList.m in Sources */,

@@ -479,6 +479,9 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)trackContextMenuDidReloadMetadata:(nonnull TrackContextMenu *)trackContextMenu {
+    // (the playlist of the menu may be another one than the current)
+    deadbeef->pl_save_all ();
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 
 - (void)trackContextMenuShowTrackProperties:(nonnull TrackContextMenu *)trackContextMenu {
