@@ -1316,7 +1316,10 @@ main (int argc, char *argv[]) {
 #endif
     if (!exe_path_found) {
         if (!realpath (argv[0], dbinstalldir)) {
-            strcpy (dbinstalldir, argv[0]);
+            int len = snprintf (dbinstalldir, sizeof (dbinstalldir), "%s", argv[0]);
+            if (len < 0 || (size_t)len >= sizeof (dbinstalldir)) {
+                dbinstalldir[0] = 0;
+            }
         }
         char *e = strrchr (dbinstalldir, '/');
         if (e) {

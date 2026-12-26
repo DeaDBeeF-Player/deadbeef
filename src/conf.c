@@ -185,12 +185,13 @@ _conf_save_with_secrets(int secrets) {
     FILE *fp = NULL;
     buffered_file_writer_t *writer = NULL;
 
+    int tempfile_len;
     if (!secrets) {
-        snprintf (tempfile, sizeof (tempfile), "%s/config.tmp", dbconfdir);
+        tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s/config.tmp", dbconfdir);
         snprintf (str, sizeof (str), "%s/config", dbconfdir);
     }
     else {
-        snprintf (tempfile, sizeof (tempfile), "%s/secrets.tmp", dbstatedir);
+        tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s/secrets.tmp", dbstatedir);
         snprintf (str, sizeof (str), "%s/secrets", dbstatedir);
     }
 
@@ -199,6 +200,13 @@ _conf_save_with_secrets(int secrets) {
     if (!changed) {
         conf_unlock ();
         return 0;
+    }
+
+    if (tempfile_len < 0 || (size_t)tempfile_len >= sizeof (tempfile)) {
+        // a truncated name can be the name of the config file itself
+        trace_err ("failed to save the config file, the name is too long: %s\n", str);
+        conf_unlock ();
+        return -1;
     }
 
     fp = fopen (tempfile, "w+b");

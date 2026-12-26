@@ -183,7 +183,11 @@ copy_file (const char *in, const char *out) {
     }
 
     char tmp_out[PATH_MAX];
-    snprintf (tmp_out, PATH_MAX, "%s.part", out);
+    int tmp_out_len = snprintf (tmp_out, sizeof (tmp_out), "%s.part", out);
+    if (tmp_out_len < 0 || (size_t)tmp_out_len >= sizeof (tmp_out)) {
+        trace ("artwork: the file name is too long: %s\n", out);
+        return -1;
+    }
 
     struct stat stat_struct;
     if (!stat (tmp_out, &stat_struct) && S_ISREG (stat_struct.st_mode) && stat_struct.st_size > 0) {
@@ -241,7 +245,11 @@ write_file (const char *out, const char *data, const size_t data_length) {
     }
 
     char tmp_path[PATH_MAX];
-    snprintf (tmp_path, sizeof (tmp_path), "%s.part", out);
+    int tmp_path_len = snprintf (tmp_path, sizeof (tmp_path), "%s.part", out);
+    if (tmp_path_len < 0 || (size_t)tmp_path_len >= sizeof (tmp_path)) {
+        trace ("artwork: the file name is too long: %s\n", out);
+        return -1;
+    }
     FILE *fp = fopen (tmp_path, "w+b");
     if (!fp) {
         trace ("artwork: failed to open %s for writing\n", tmp_path);

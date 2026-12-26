@@ -133,9 +133,13 @@ static bool ensure_directory(const char *path)
 
 FILE *open_new_file(const char *outname)
 {
-    char outpath[PATH_MAX];
-    strcpy(outpath, outname);
-    if (!ensure_directory(dirname(outpath)))
+    char *outpath = strdup(outname);
+    if (!outpath)
+        return NULL;
+
+    const bool is_dir = ensure_directory(dirname(outpath));
+    free(outpath);
+    if (!is_dir)
         return NULL;
 
     platform_unlink(outname);
@@ -144,7 +148,12 @@ FILE *open_new_file(const char *outname)
 
 int open_temp_file(const char *fname, char *tempname, FILE **out)
 {
-    snprintf(tempname, PATH_MAX, "%s.temp", fname);
+    const int length = snprintf(tempname, PATH_MAX, "%s.temp", fname);
+    if (length < 0 || length >= PATH_MAX) {
+        /* A truncated name can be the name of the file itself */
+        *tempname = '\0';
+        return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
+    }
     platform_unlink(tempname);
     /* The same as freopen with "abx", which on Windows doesn't take UTF-8 paths */
     fclose(*out);

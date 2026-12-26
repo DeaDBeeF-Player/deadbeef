@@ -140,6 +140,7 @@ pl_cue_skipspaces (const uint8_t *p) {
 static void
 pl_get_qvalue_from_cue (const uint8_t *p, int sz, char *out, const char *charset) {
     char *str = out;
+    const int str_size = sz;
     if (*p == 0) {
         *out = 0;
         return;
@@ -160,7 +161,7 @@ pl_get_qvalue_from_cue (const uint8_t *p, int sz, char *out, const char *charset
         *out = 0;
     }
     else {
-        while (*p && *p >= 0x20) {
+        while (*p && *p >= 0x20 && sz > 1) {
             sz--;
             *out++ = *p++;
         }
@@ -185,7 +186,16 @@ pl_get_qvalue_from_cue (const uint8_t *p, int sz, char *out, const char *charset
     char recbuf[l*10];
     int res = junk_recode (str, (int)l, recbuf, (int)(sizeof (recbuf)-1), charset);
     if (res >= 0) {
-        strcpy (str, recbuf);
+        // the text can grow: cut it, but not inside of a character
+        size_t len = strlen (recbuf);
+        if (len >= (size_t)str_size) {
+            len = str_size - 1;
+            while (len > 0 && (recbuf[len] & 0xc0) == 0x80) {
+                len--;
+            }
+        }
+        memcpy (str, recbuf, len);
+        str[len] = 0;
     }
     else
     {
@@ -558,8 +568,7 @@ _load_nextfile (cueparser_t *cue) {
     cue->origin = NULL;
     char *audio_file = cue->cuefields[CUE_FIELD_FILE];
     if (cue->embedded_origin) {
-        // embedded cuesheet
-        strcpy (cue->fullpath, cue->fname);
+        // embedded cuesheet, all its tracks are in the file `fname`
         cue->origin = cue->embedded_origin;
         cue->numsamples = cue->embedded_numsamples;
         cue->samplerate = cue->embedded_samplerate;
@@ -737,7 +746,7 @@ plt_process_cue_track (playlist_t *plt, cueparser_t *cue) {
         plt_set_item_duration (plt, cue->prev, (float)(cue->currsample - pl_item_get_startsample (cue->prev)) / cue->samplerate);
     }
 
-    playItem_t *it = pl_item_alloc_init (cue->fullpath, cue->dec);
+    playItem_t *it = pl_item_alloc_init (cue->embedded_origin ? cue->fname : cue->fullpath, cue->dec);
     pl_set_meta_int (it, ":TRACKNUM", atoi (cue->cuefields[CUE_FIELD_TRACK]));
     pl_item_set_startsample (it, cue->currsample + (int64_t)(f_pregap * cue->samplerate));
     pl_item_set_endsample (it, -1); // will be filled by next read, or by decoder

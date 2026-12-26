@@ -248,7 +248,12 @@ error:
 int
 streamer_dsp_chain_save_internal (const char *fname, ddb_dsp_context_t *chain) {
     char tempfile[PATH_MAX];
-    snprintf (tempfile, sizeof (tempfile), "%s.tmp", fname);
+    int tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s.tmp", fname);
+    if (tempfile_len < 0 || (size_t)tempfile_len >= sizeof (tempfile)) {
+        // a truncated name can be the name of the file itself
+        fprintf (stderr, "can't save the DSP chain, the file name is too long: %s\n", fname);
+        return -1;
+    }
     FILE *fp = fopen (tempfile, "w+t");
     if (!fp) {
         return -1;

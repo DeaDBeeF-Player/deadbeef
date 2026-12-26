@@ -267,6 +267,11 @@ ao_getlibpath (const char *path, const char *libname, char *libpath, int size) {
     if (!e) {
         e = strrchr (path, '/');
     }
+    size_t dirlen = e ? e + 1 - path : 0;
+    if (dirlen + strlen (libname) >= (size_t)size) {
+        *libpath = 0; // doesn't fit
+        return;
+    }
     if (e) {
         e++;
         memcpy (libpath, path, e-path);
