@@ -39,10 +39,12 @@
 @end
 
 /// Edits the cells of the table in place, the way the window does it, with values which are not of real tracks
-@interface TrackPropertiesListTests : XCTestCase
+@interface TrackPropertiesListTests : XCTestCase <TrackPropertiesListViewControllerDelegate>
 
 @property (nonatomic) NSWindow *window;
 @property (nonatomic) TrackPropertiesListViewController *list;
+/// Whether there was something to apply, each time the list told of a change
+@property (nonatomic) NSMutableArray<NSNumber *> *toldStates;
 
 @end
 
@@ -173,6 +175,40 @@
     XCTAssertEqualObjects (self.list.store[1].values, expected);
     XCTAssertTrue (self.list.isModified);
 }
+
+#pragma mark - What the window is told, for its Apply button
+
+- (void)trackPropertiesListViewControllerDidChangeModified:(TrackPropertiesListViewController *)viewController {
+    [self.toldStates addObject:@(viewController.isModified || viewController.hasTypedText)];
+}
+
+/// Types a text and ends the edit, as a click on the Apply button does on Windows
+- (void)typeTextAndLoseFocus:(NSString *)text {
+    [self editRow:1];
+    [self typeText:text];
+    self.toldStates = [NSMutableArray new];
+    self.list.delegate = self;
+    [self.window makeFirstResponder:self.list.tableView];
+}
+
+// A button which is disabled for a moment loses the click which has ended the edit
+- (void)test_typedText_editEnds_thereIsAlwaysSomethingToApply {
+    [self typeTextAndLoseFocus:@"Typed"];
+    XCTAssertGreaterThan (self.toldStates.count, 0);
+    XCTAssertFalse ([self.toldStates containsObject:@NO]);
+    XCTAssertTrue (self.list.isModified);
+}
+
+- (void)test_typedTextIsTheOldValue_editEnds_nothingToApplyAfterwards {
+    [self typeTextAndLoseFocus:@"Same"];
+    NSDate *end = [NSDate dateWithTimeIntervalSinceNow:5];
+    while (self.toldStates.count == 0 && end.timeIntervalSinceNow > 0) {
+        [NSRunLoop.currentRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    }
+    XCTAssertEqualObjects (self.toldStates.lastObject, @NO);
+}
+
+#pragma mark - The "Edit" dialog
 
 /// Ends the "Edit" dialog with OK. The dialog isn't opened with the menu action, because that needs real tracks.
 - (void)endDialogForRow:(NSInteger)row tab:(NSString *)tab text:(NSString *)text fields:(NSArray<NSString *> *)fields {

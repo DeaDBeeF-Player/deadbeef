@@ -351,7 +351,9 @@ _log (const char *fmt, ...) {
 - (void)test_applyButton_typedTextIsTheOldValue_isDisabledAfterEdit {
     [self showTracksWithTitles:@[@"One"]];
     [self setValue:@"One" forKeyInTable:@"title"];
-    XCTAssertFalse (self.controller.applyButton.enabled);
+    XCTAssertTrue ([self waitUntil:^{
+        return (BOOL)!self.controller.applyButton.enabled;
+    }]);
 }
 
 - (void)test_close_whileTyping_asks {

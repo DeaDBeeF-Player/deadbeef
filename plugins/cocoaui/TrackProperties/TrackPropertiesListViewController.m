@@ -717,7 +717,15 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
 // (sent before tableView:setObjectValue:forTableColumn:row:)
 - (void)controlTextDidEndEditing:(NSNotification *)notification {
-    self.hasTypedText = NO;
+    if (!self.hasTypedText) {
+        return;
+    }
+    _hasTypedText = NO;
+    // The delegate is told after the value was set. A click on its Apply button may have ended the edit (on Windows
+    // a pressed button takes the focus), and the button would lose the click if it was disabled in the meantime.
+    dispatch_async (dispatch_get_main_queue (), ^{
+        [self.delegate trackPropertiesListViewControllerDidChangeModified:self];
+    });
 }
 
 #pragma mark - NSMenuDelegate

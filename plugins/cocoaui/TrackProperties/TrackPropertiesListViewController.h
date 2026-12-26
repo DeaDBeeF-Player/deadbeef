@@ -47,7 +47,7 @@
 
 @protocol TrackPropertiesListViewControllerDelegate <NSObject>
 
-/// isModified or hasTypedText was set
+/// isModified or hasTypedText was changed. After the end of an edit in the table it comes a moment later.
 - (void)trackPropertiesListViewControllerDidChangeModified:(TrackPropertiesListViewController *)viewController;
 
 @end
