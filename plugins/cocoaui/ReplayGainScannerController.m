@@ -72,7 +72,23 @@ static NSMutableArray *g_rgControllers;
     return YES;
 }
 
+/// The tracks belong to the scanner, also when it can't run
++ (BOOL)initPluginOrFreeTracks:(DB_playItem_t **)tracks count:(int)count {
+    if ([self initPlugin]) {
+        return YES;
+    }
+    for (int i = 0; i < count; i++) {
+        deadbeef->pl_item_unref (tracks[i]);
+    }
+    free (tracks);
+    return NO;
+}
+
 + (ReplayGainScannerController *)runScanner:(int)mode forTracks:(DB_playItem_t **)tracks count:(int)count {
+    if (![self initPluginOrFreeTracks:tracks count:count]) {
+        return nil;
+    }
+
     deadbeef->background_job_increment ();
 
     ReplayGainScannerController *ctl = [ReplayGainScannerController new];
@@ -90,6 +106,10 @@ static NSMutableArray *g_rgControllers;
 }
 
 + (ReplayGainScannerController *)removeRgTagsFromTracks:(DB_playItem_t **)tracks count:(int)count {
+    if (![self initPluginOrFreeTracks:tracks count:count]) {
+        return nil;
+    }
+
     deadbeef->background_job_increment ();
 
     ReplayGainScannerController *ctl = [ReplayGainScannerController new];
@@ -345,10 +365,6 @@ static NSMutableArray *g_rgControllers;
 }
 
 - (void)runScanner:(int)mode forTracks:(DB_playItem_t **)tracks count:(int)count {
-    if (![ReplayGainScannerController initPlugin]) {
-        return;
-    }
-
     self.window.delegate = self;
     self.window.isVisible = YES;
     [self.window makeKeyWindow];
@@ -393,10 +409,6 @@ static NSMutableArray *g_rgControllers;
 }
 
 - (void)removeRgTagsFromTracks:(DB_playItem_t **)tracks count:(int)count {
-    if (![ReplayGainScannerController initPlugin]) {
-        return;
-    }
-
     memset (&_rg_settings, 0, sizeof (ddb_rg_scanner_settings_t));
     _rg_settings._size = sizeof (ddb_rg_scanner_settings_t);
     _rg_settings.tracks = tracks;
