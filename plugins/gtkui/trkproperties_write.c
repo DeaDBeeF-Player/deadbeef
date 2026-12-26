@@ -90,6 +90,25 @@ _file_name (const char *path) {
     return name;
 }
 
+int
+trkproperties_writes_shared_cue_file (DB_playItem_t **orig_tracks, int numtracks) {
+    DB_playItem_t **written = calloc (numtracks + 1, sizeof (DB_playItem_t *));
+    int count = 0;
+    for (int t = 0; t < numtracks; t++) {
+        // trkproperties_write_tags leaves out the subtracks
+        if (deadbeef->pl_get_item_flags (orig_tracks[t]) & DDB_IS_SUBTRACK) {
+            continue;
+        }
+        DB_decoder_t *decoder = _decoder_of_track (orig_tracks[t]);
+        if (decoder && decoder->write_metadata) {
+            written[count++] = orig_tracks[t];
+        }
+    }
+    int res = trkproperties_cue_tracks_share_file (written, count);
+    free (written);
+    return res;
+}
+
 void
 trkproperties_write_tags (
     DB_playItem_t **tracks,

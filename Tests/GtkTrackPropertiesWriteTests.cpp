@@ -223,3 +223,75 @@ TEST_F (GtkTrackPropertiesWriteTests, failed_names_limited_all_counted) {
     EXPECT_EQ (failedNames (2, &count), "bad1.mp3\nbad2.mp3");
     EXPECT_EQ (count, 4);
 }
+
+// The question before the tags of a file are changed which the tracks of a CUE sheet share
+
+class GtkTrackPropertiesCueTests : public GtkTrackPropertiesWriteTests {
+protected:
+    void SetUp () override {
+        GtkTrackPropertiesWriteTests::SetUp ();
+        _plt = plt_alloc ("test");
+    }
+
+    void TearDown () override {
+        plt_free (_plt);
+        GtkTrackPropertiesWriteTests::TearDown ();
+    }
+
+    // Adds the track to the playlist, and to the window if it is selected
+    void addToPlaylist (const char *uri, uint32_t flags, bool isSelected, const char *decoder = "fakedecoder") {
+        playItem_t *it = pl_item_alloc_init (uri, decoder);
+        pl_set_item_flags (it, flags);
+        plt_insert_item (_plt, _plt->tail[PL_MAIN], it);
+        if (isSelected) {
+            _origTracks.push_back ((DB_playItem_t *)it);
+        }
+        else {
+            pl_item_unref (it);
+        }
+    }
+
+    bool isQuestionNeeded () {
+        return trkproperties_writes_shared_cue_file (_origTracks.data (), (int)_origTracks.size ()) != 0;
+    }
+
+    playlist_t *_plt;
+};
+
+TEST_F (GtkTrackPropertiesCueTests, first_track_of_shared_file_needs_question) {
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, false);
+    EXPECT_TRUE (isQuestionNeeded ());
+}
+
+TEST_F (GtkTrackPropertiesCueTests, all_tracks_of_shared_file_need_question) {
+    addToPlaylist ("/music/ordinary.flac", 0, true);
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, true);
+    EXPECT_TRUE (isQuestionNeeded ());
+}
+
+// Nothing is written for them
+TEST_F (GtkTrackPropertiesCueTests, only_subtracks_need_no_question) {
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, false);
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, true);
+    addToPlaylist ("/music/ordinary.flac", 0, true);
+    EXPECT_FALSE (isQuestionNeeded ());
+}
+
+TEST_F (GtkTrackPropertiesCueTests, decoder_which_cannot_write_needs_no_question) {
+    addToPlaylist ("/music/a.xyz", DDB_TAG_CUESHEET, true, "nosuchdecoder");
+    addToPlaylist ("/music/a.xyz", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, false, "nosuchdecoder");
+    EXPECT_FALSE (isQuestionNeeded ());
+    fakeDecoder.write_metadata = NULL;
+    addToPlaylist ("/music/b.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/b.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK, false);
+    EXPECT_FALSE (isQuestionNeeded ());
+}
+
+TEST_F (GtkTrackPropertiesCueTests, one_track_per_file_and_ordinary_files_need_no_question) {
+    addToPlaylist ("/music/a.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/b.flac", DDB_TAG_CUESHEET, true);
+    addToPlaylist ("/music/c.flac", 0, true);
+    EXPECT_FALSE (isQuestionNeeded ());
+}

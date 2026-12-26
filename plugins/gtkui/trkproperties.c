@@ -754,6 +754,20 @@ on_progress_abort                      (GtkButton       *button,
     progress_aborted = 1;
 }
 
+// Tracks of a CUE sheet can share their audio file, whose tags aren't those of a single track
+static int
+_confirm_shared_cue_file (void) {
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (trackproperties), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_NONE, _("This changes the tags of the whole audio file"));
+    gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s", _("The selected tracks are part of a CUE sheet. The tags are written to the audio file which these tracks share, and the CUE sheet isn't changed."));
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Cancel"), GTK_RESPONSE_CANCEL);
+    gtk_dialog_add_button (GTK_DIALOG (dlg), _("Write Tags"), GTK_RESPONSE_OK);
+    gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_CANCEL);
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    int response = _run_dialog (dlg);
+    gtk_widget_destroy (dlg);
+    return response == GTK_RESPONSE_OK;
+}
+
 void
 on_write_tags_clicked                  (GtkButton       *button,
                                         gpointer         user_data) {
@@ -762,6 +776,10 @@ on_write_tags_clicked                  (GtkButton       *button,
     }
 
     _end_table_edit (0);
+
+    if (trkproperties_writes_shared_cue_file (orig_tracks, numtracks) && !_confirm_shared_cue_file ()) {
+        return;
+    }
 
     trkproperties_write_result_t *results = calloc (numtracks + 1, sizeof (trkproperties_write_result_t));
     if (!results) {

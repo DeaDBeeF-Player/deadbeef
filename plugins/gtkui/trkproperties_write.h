@@ -36,6 +36,11 @@ typedef enum {
     TRKPROPERTIES_LEFT_OUT, // the writing was cancelled before
 } trkproperties_write_result_t;
 
+// Whether trkproperties_write_tags would change the tags of a file which other tracks of a CUE sheet share.
+// orig_tracks: the tracks in the playlist, because the others of the CUE sheet are looked up there.
+int
+trkproperties_writes_shared_cue_file (DB_playItem_t **orig_tracks, int numtracks);
+
 // Writes the tags of the tracks to their files. Doesn't use the user interface: for a thread.
 // results: gets one result for each track.
 // will_write: is called before each file, and returns 0 to cancel the writing.
