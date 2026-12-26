@@ -30,6 +30,9 @@
 #include <dispatch/dispatch.h>
 #include <Block.h>
 #include <gtk/gtk.h>
+#if GTK_CHECK_VERSION(3, 0, 0) && defined(GDK_WINDOWING_X11)
+#    include <gdk/gdkx.h>
+#endif
 #include <jansson.h>
 #include <math.h>
 #include <stdlib.h>
@@ -544,6 +547,12 @@ gtkui_update_status_icon (gpointer unused) {
     if (hide_tray_icon && !trayicon) {
         return FALSE;
     }
+#if GTK_CHECK_VERSION(3, 0, 0) && defined(GDK_WINDOWING_X11)
+    // GtkStatusIcon has no widgets on other displays (Wayland): it never appears there, and setting its image is an error
+    if (!GDK_IS_X11_DISPLAY (gdk_display_get_default ())) {
+        return FALSE;
+    }
+#endif
     if (trayicon) {
         if (hide_tray_icon) {
             g_object_set (trayicon, "visible", FALSE, NULL);
