@@ -6796,6 +6796,7 @@
 		2DA66ECA1EDF4F2C00E20989 /* fakeout.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakeout.h; sourceTree = "<group>"; };
 		2DA66ECC1EDF501000E20989 /* fakein.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = fakein.c; sourceTree = "<group>"; };
 		2DA66ECD1EDF501000E20989 /* fakein.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakein.h; sourceTree = "<group>"; };
+		2DFF300230F00001004C03E7 /* TemporaryConfigDir.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TemporaryConfigDir.h; sourceTree = "<group>"; };
 		2DA6F89B19A5332D002151EB /* escape.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = escape.c; sourceTree = "<group>"; };
 		2DA6F89F19A53334002151EB /* escape.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = escape.h; sourceTree = "<group>"; };
 		2DA7C22D251002390080963D /* artwork_flac.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = artwork_flac.h; sourceTree = "<group>"; };
@@ -12038,6 +12039,7 @@
 				2DF15E000000000000000003 /* VisRenderTests.cpp */,
 				2DA66EC71EDF4EF800E20989 /* StreamerTests.cpp */,
 				2D0F90C11CCFF094003FA197 /* TaggingTests.mm */,
+				2DFF300230F00001004C03E7 /* TemporaryConfigDir.h */,
 				2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */,
 				2DA1C40031A0000000D1B0A5 /* TrackPropertiesListTests.m */,
 				2DA1C50031A0000000D1B0A5 /* TrackPropertiesWindowTests.m */,

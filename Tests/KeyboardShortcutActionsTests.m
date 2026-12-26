@@ -23,6 +23,7 @@
 
 #import <XCTest/XCTest.h>
 #import "KeyboardShortcutActions.h"
+#include "conf.h"
 #include "messagepump.h"
 #include "playlist.h"
 
@@ -101,6 +102,8 @@ static DB_plugin_t *_plugins[] = { &_none, &_other, &_shell, &_core, NULL };
     LINK_ACTIONS (_otherActions);
     self.actions = [[KeyboardShortcutActions alloc] initWithPlugins:_plugins];
     _runCount = 0;
+    conf_init (); // plt_set_curr uses the settings
+    conf_enable_saving (0);
     messagepump_init ();
 }
 
@@ -111,6 +114,7 @@ static DB_plugin_t *_plugins[] = { &_none, &_other, &_shell, &_core, NULL };
         self.playlist = NULL;
     }
     messagepump_free ();
+    conf_free ();
 }
 
 - (NSArray<KeyboardShortcutActionGroup *> *)groupsWithSelectors:(NSArray<NSString *> *)selectors pluginActions:(NSArray<NSString *> *)pluginActions added:(NSArray<NSString *> *)added {

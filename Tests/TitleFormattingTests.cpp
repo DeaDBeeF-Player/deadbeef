@@ -30,6 +30,7 @@
 #include "streamer.h"
 #include "tf.h"
 #include "tftintutil.h"
+#include "TemporaryConfigDir.h"
 #include <dispatch/dispatch.h>
 #include <gtest/gtest.h>
 
@@ -47,6 +48,8 @@ static DB_output_t fake_out = {
 
 class TitleFormattingTests: public ::testing::Test {
 protected:
+    TemporaryConfigDir _configDir; // for dspconfig
+
     void SetUp() override {
         ddb_logger_init ();
         conf_init ();

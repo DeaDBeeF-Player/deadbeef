@@ -29,6 +29,8 @@
 #include "vfs.h"
 #include <deadbeef/common.h>
 #include <fstream>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string>
 #include <utility>
 #include <vector>
@@ -351,27 +353,32 @@ TEST(JunklibTests, test_junkMakeTdrcString_bufferTooSmallForDate_outputEmpty) {
     EXPECT_TRUE(!strcmp(buffer, ""));
 }
 
-#define TPE2_TESTFILE "/tmp/ddb_tpe2_test.mp3"
-
 class JunklibTPE2Tests: public ::testing::Test {
 protected:
+    char _testFile[64]; // with a name which no other test and no other run of the tests uses
+
     void SetUp() override {
         conf_init ();
         conf_enable_saving (0);
 
+        snprintf (_testFile, sizeof (_testFile), "/tmp/ddb_junklib_test_XXXXXX.mp3");
+        int fd = mkstemps (_testFile, 4);
+        ASSERT_NE (fd, -1);
+        close (fd);
+
         char path[PATH_MAX];
         snprintf (path, sizeof (path), "%s/TestData/empty.mp3", dbplugindir);
         std::ifstream src (path, std::ios::binary);
-        std::ofstream dst (TPE2_TESTFILE, std::ios::binary | std::ios::trunc);
+        std::ofstream dst (_testFile, std::ios::binary | std::ios::trunc);
         dst << src.rdbuf ();
         dst.close ();
 
-        it = pl_item_alloc_init (TPE2_TESTFILE, "stdmpg");
+        it = pl_item_alloc_init (_testFile, "stdmpg");
     }
 
     void TearDown() override {
         pl_item_unref (it);
-        unlink (TPE2_TESTFILE);
+        unlink (_testFile);
         conf_remove_items ("junk.id3v2_tpe2_album_artist");
         junk_configchanged ();
         conf_free ();
@@ -388,8 +395,8 @@ protected:
 
     // Reads the test file into a new track, which must be unref'd by the caller
     playItem_t *readTags () {
-        playItem_t *res = pl_item_alloc_init (TPE2_TESTFILE, "stdmpg");
-        DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+        playItem_t *res = pl_item_alloc_init (_testFile, "stdmpg");
+        DB_FILE *fp = vfs_fopen (_testFile);
         junk_id3v2_read (res, fp);
         vfs_fclose (fp);
         return res;
@@ -400,7 +407,7 @@ protected:
         std::string res;
         DB_id3v2_tag_t id3v2;
         memset (&id3v2, 0, sizeof (id3v2));
-        DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+        DB_FILE *fp = vfs_fopen (_testFile);
         junk_id3v2_read_full (NULL, &id3v2, fp);
         vfs_fclose (fp);
         for (DB_id3v2_frame_t *f = id3v2.frames; f; f = f->next) {
@@ -557,7 +564,7 @@ class JunklibID3v2DateTests: public JunklibTPE2Tests {
 protected:
     // Replaces the first occurrence of the given bytes in the test file with other bytes of the same length
     void patchFile (const std::string &from, const std::string &to) {
-        std::fstream f (TPE2_TESTFILE, std::ios::binary | std::ios::in | std::ios::out);
+        std::fstream f (_testFile, std::ios::binary | std::ios::in | std::ios::out);
         std::string data ((std::istreambuf_iterator<char> (f)), std::istreambuf_iterator<char> ());
         size_t pos = data.find (from);
         ASSERT_NE(pos, std::string::npos);
@@ -634,7 +641,7 @@ TEST_F(JunklibID3v2DateTests, test_convert23To24_TYERAndTDAT_combinedIntoTDRC) {
     DB_id3v2_tag_t tag23, tag24;
     memset (&tag23, 0, sizeof (tag23));
     memset (&tag24, 0, sizeof (tag24));
-    DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+    DB_FILE *fp = vfs_fopen (_testFile);
     junk_id3v2_read_full (NULL, &tag23, fp);
     vfs_fclose (fp);
     junk_id3v2_convert_23_to_24 (&tag23, &tag24);
@@ -653,7 +660,7 @@ TEST_F(JunklibID3v2DateTests, test_convert24To23_TDRC_splitIntoTYERAndDDMMTDAT) 
     DB_id3v2_tag_t tag24, tag23;
     memset (&tag24, 0, sizeof (tag24));
     memset (&tag23, 0, sizeof (tag23));
-    DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+    DB_FILE *fp = vfs_fopen (_testFile);
     junk_id3v2_read_full (NULL, &tag24, fp);
     vfs_fclose (fp);
     junk_id3v2_convert_24_to_23 (&tag24, &tag23);
@@ -683,7 +690,7 @@ protected:
         pl_add_meta (it, "title", title.c_str ());
         pl_add_meta (it, "artist", "Artist");
         EXPECT_EQ(junk_rewrite_tags (it, JUNK_WRITE_ID3V1, 3, charset), 0);
-        std::ifstream f (TPE2_TESTFILE, std::ios::binary);
+        std::ifstream f (_testFile, std::ios::binary);
         std::string data ((std::istreambuf_iterator<char> (f)), std::istreambuf_iterator<char> ());
         if (data.size () < 128 || data.compare (data.size () - 128, 3, "TAG")) {
             return "no tag";
@@ -726,11 +733,11 @@ protected:
     }
 
     // Returns the data of the first frame with the given id and beginning, with the byte of the encoding
-    static std::string frameData (const char *frame_id, const std::string &beginning = "") {
+    std::string frameData (const char *frame_id, const std::string &beginning = "") {
         std::string res;
         DB_id3v2_tag_t id3v2;
         memset (&id3v2, 0, sizeof (id3v2));
-        DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+        DB_FILE *fp = vfs_fopen (_testFile);
         junk_id3v2_read_full (NULL, &id3v2, fp);
         vfs_fclose (fp);
         for (DB_id3v2_frame_t *f = id3v2.frames; f; f = f->next) {
@@ -745,10 +752,10 @@ protected:
     }
 
     // Replaces the test file with one which has the given ID3v2 frame only
-    static void writeFileWithFrame (int version, const std::string &frame_id, const std::string &data) {
+    void writeFileWithFrame (int version, const std::string &frame_id, const std::string &data) {
         std::string frame = frame_id + std::string (3, '\0') + (char)data.size () + std::string (2, '\0') + data;
         ASSERT_LT(frame.size (), 128); // the sizes are written as one byte
-        std::ofstream f (TPE2_TESTFILE, std::ios::binary | std::ios::trunc);
+        std::ofstream f (_testFile, std::ios::binary | std::ios::trunc);
         f << "ID3" << (char)version << std::string (5, '\0') << (char)frame.size () << frame << std::string (512, '\0');
     }
 
@@ -858,8 +865,8 @@ TEST_F(JunklibUnicodeTests, test_readMarksWrittenByOlderVersions_marksAreNotInTh
     pl_add_meta (it, "composer", "One");
     pl_append_meta (it, "composer", (bom8 + "Two").c_str ());
     junk_rewrite_tags (it, JUNK_STRIP_ID3V2 | JUNK_WRITE_APEV2, 3, NULL);
-    playItem_t *read = pl_item_alloc_init (TPE2_TESTFILE, "stdmpg");
-    DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+    playItem_t *read = pl_item_alloc_init (_testFile, "stdmpg");
+    DB_FILE *fp = vfs_fopen (_testFile);
     junk_apev2_read (read, fp);
     vfs_fclose (fp);
     DB_metaInfo_t *meta = pl_meta_for_key (read, "composer");

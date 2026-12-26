@@ -19,6 +19,7 @@
 #include "plugins.h"
 #include "streamer.h"
 #include "threading.h"
+#include "TemporaryConfigDir.h"
 #include <gtest/gtest.h>
 
 extern "C" DB_plugin_t * fakeout_load (DB_functions_t *api);
@@ -100,6 +101,8 @@ mainloop (void *ctx) {
 
 class TrackSwitchingTests: public ::testing::Test {
 protected:
+    TemporaryConfigDir _configDir; // for dspconfig
+
     void SetUp() override {
         ddb_logger_init ();
         conf_init ();

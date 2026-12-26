@@ -19,6 +19,7 @@
 #include "plugins.h"
 #include "streamer.h"
 #include "threading.h"
+#include "TemporaryConfigDir.h"
 #include <stdio.h>
 #include <gtest/gtest.h>
 
@@ -144,6 +145,8 @@ advance_to (playItem_t *it) {
 
 class AlbumNavigationTests : public ::testing::Test {
 protected:
+    TemporaryConfigDir _configDir; // for dspconfig
+
     void SetUp () override {
         ddb_logger_init ();
         conf_init ();

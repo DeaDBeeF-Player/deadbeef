@@ -37,6 +37,7 @@
 #include "dsp.h"
 #include "../shared/scriptable/scriptable.h"
 #include "../shared/scriptable/scriptable_dsp.h"
+#include "TemporaryConfigDir.h"
 #include <gtest/gtest.h>
 #include <atomic>
 #include <chrono>
@@ -55,6 +56,7 @@ extern "C" DB_plugin_t * nullout_load (DB_functions_t *api);
 
 class StreamerTests: public ::testing::Test {
 protected:
+    TemporaryConfigDir _configDir; // for dspconfig
 
     void SetUp() override {
         ddb_logger_init ();

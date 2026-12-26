@@ -29,10 +29,12 @@ class ScriptableTests: public ::testing::Test {
 protected:
 
     scriptableItem_t *root;
+    char _savedConfDir[PATH_MAX];
 
     void SetUp() override {
         scriptableDspInit(deadbeef);
         scriptableEncoderInit(deadbeef);
+        memcpy (_savedConfDir, dbconfdir, sizeof (_savedConfDir));
         snprintf(dbconfdir, sizeof (dbconfdir), "%s/PresetManagerData", dbplugindir);
         ddb_logger_init ();
         conf_init ();
@@ -44,6 +46,7 @@ protected:
         scriptableItemFree(root);
         conf_free();
         ddb_logger_free();
+        memcpy (dbconfdir, _savedConfDir, sizeof (dbconfdir));
     }
 };
 

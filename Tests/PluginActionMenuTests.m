@@ -24,6 +24,7 @@
 #import <XCTest/XCTest.h>
 #import "NSMenu+ActionItems.h"
 #import "PluginActionMenuItem.h"
+#include "conf.h"
 #include "messagepump.h"
 #include "playlist.h"
 #include "plugins.h"
@@ -60,6 +61,8 @@ _new_callback (DB_plugin_action_t *action, ddb_action_context_t context) {
 @implementation PluginActionMenuTests
 
 - (void)setUp {
+    conf_init (); // plt_set_curr uses the settings
+    conf_enable_saving (0);
     messagepump_init ();
     _oldCallbackArguments = [NSMutableArray new];
     _newCallbackCount = 0;
@@ -74,6 +77,7 @@ _new_callback (DB_plugin_action_t *action, ddb_action_context_t context) {
     plt_unref (self.current);
     plt_unref (self.other);
     messagepump_free ();
+    conf_free ();
 }
 
 - (playlist_t *)playlistWithTracks:(int)count selected:(int)selectedCount {
