@@ -247,6 +247,30 @@ _is_multivalue_field (const char *key) {
     return 0;
 }
 
+// The byte order mark (U+FEFF) in UTF-8
+static const char bom_utf8[] = "\xEF\xBB\xBF";
+#define BOM_UTF8_SIZE 3
+
+// Removes the byte order marks in front of the values, which are separated by zero bytes, and returns the new size.
+// With UTF-16 each value can have its own mark, and only the first one is taken away by the conversion.
+// The space at the end is filled with zeros.
+static int
+_remove_value_boms (char *text, int size) {
+    char *out = text;
+    const char *end = text + size;
+    int is_start = 1;
+    for (const char *p = text; p < end; ) {
+        if (is_start && end - p >= BOM_UTF8_SIZE && !memcmp (p, bom_utf8, BOM_UTF8_SIZE)) {
+            p += BOM_UTF8_SIZE;
+            continue;
+        }
+        is_start = *p == 0;
+        *out++ = *p++;
+    }
+    memset (out, 0, end - out);
+    return (int)(out - text);
+}
+
 void
 _split_multivalue (char *text, size_t text_size) {
     for (size_t i = 0; i < text_size; i++) {
@@ -265,6 +289,12 @@ _split_multivalue (char *text, size_t text_size) {
             while (p < text + text_size && *p == ' ') {
                 *p = 0;
                 p++;
+            }
+
+            // remove the byte order mark, which older versions have written in front of the value
+            if (text + text_size - p >= BOM_UTF8_SIZE && !memcmp (p, bom_utf8, BOM_UTF8_SIZE)) {
+                memset (p, 0, BOM_UTF8_SIZE);
+                p += BOM_UTF8_SIZE;
             }
             i = p - text - 1;
         }
@@ -1109,19 +1139,20 @@ convstr_id3v2 (const char *sb_charset, int version, uint8_t encoding, const uint
             return NULL;
         }
         if (version < 4) {
+            // The specification says UCS-2, but characters outside of it are written as surrogate pairs
             if (str[0] == 0xff && str[1] == 0xfe) {
-                enc = "UCS-2LE";
+                enc = "UTF-16LE";
                 str += 2;
                 sz -= 2;
             }
             else if (str[1] == 0xff && str[0] == 0xfe) {
-                enc = "UCS-2BE";
+                enc = "UTF-16BE";
                 str += 2;
                 sz -= 2;
             }
             else {
                 trace ("invalid ucs-2 signature %x %x\n", (int)str[0], (int)str[1]);
-                enc = "UCS-2LE";
+                enc = "UTF-16LE";
                 // NOTE: this is an assumption, might break in the future.
             }
         }
@@ -1140,6 +1171,8 @@ convstr_id3v2 (const char *sb_charset, int version, uint8_t encoding, const uint
         free (out);
         return NULL;
     }
+
+    converted_sz = _remove_value_boms (out, converted_sz);
 
     // trim trailing linebreaks
     while (converted_sz > 0 && (uint8_t)out[converted_sz-1] <= 32) {
@@ -1640,7 +1673,7 @@ junk_add_disc_meta (playItem_t *it, const char *disc) {
 }
 
 int
-junk_apev2_add_frame (playItem_t *it, DB_apev2_tag_t *tag_store, DB_apev2_frame_t **tail, uint32_t itemsize, uint32_t itemflags, const char *key, const uint8_t *value) {
+junk_apev2_add_frame (playItem_t *it, DB_apev2_tag_t *tag_store, DB_apev2_frame_t **tail, uint32_t itemsize, uint32_t itemflags, const char *key, uint8_t *value) {
     if (tag_store) {
         DB_apev2_frame_t *frm = malloc (sizeof (DB_apev2_frame_t) + itemsize);
         memset (frm, 0, sizeof (DB_apev2_tag_t));
@@ -1666,6 +1699,9 @@ junk_apev2_add_frame (playItem_t *it, DB_apev2_tag_t *tag_store, DB_apev2_frame_
                 trace ("junk_read_ape_full: bad encoding in text frame %s\n", key);
                 return -1;
             }
+
+            // older versions have copied the marks from ID3v2 tags
+            itemsize = _remove_value_boms ((char *)value, itemsize);
 
             int m;
             for (m = 0; frame_mapping[m]; m += FRAME_MAPPINGS) {
@@ -2142,14 +2178,15 @@ junk_id3v2_add_text_frame2 (DB_id3v2_tag_t *tag, const char *frame_id, const cha
         out = malloc (bufsize);
         outlen = junk_iconv (value, (int)inlen, out, (int)bufsize, UTF8_STR, "cp1252");
         if (outlen == -1) {
-            outlen = junk_iconv (value, (int)inlen, out+2, (int)(bufsize - 2), UTF8_STR, "UCS-2LE");
+            outlen = junk_iconv (value, (int)inlen, out+2, (int)(bufsize - 2), UTF8_STR, "UTF-16LE");
             if (outlen <= 0) {
+                free (out);
                 return NULL;
             }
             out[0] = 0xff;
             out[1] = 0xfe;
             outlen += 2;
-            trace ("successfully converted to ucs-2le (size=%d, bom: %x %x)\n", (int)outlen, out[0], out[1]);
+            trace ("successfully converted to utf-16le (size=%d, bom: %x %x)\n", (int)outlen, out[0], out[1]);
             encoding = 1;
         }
         else {
@@ -2232,9 +2269,9 @@ junk_id3v2_add_comment_frame (DB_id3v2_tag_t *tag, const char *frame_id, const c
     else {
         l = junk_iconv (input, (int)inputsize, buffer, (int)buffersize, UTF8_STR, "cp1252");
         if (l <= 0) {
-            l = junk_iconv (input, (int)inputsize, buffer+2, (int)buffersize - 2, UTF8_STR, "UCS-2LE");
+            l = junk_iconv (input, (int)inputsize, buffer+2, (int)buffersize - 2, UTF8_STR, "UTF-16LE");
             if (l <= 0) {
-                trace ("failed to encode to ucs2 or cp1252\n");
+                trace ("failed to encode to utf-16 or cp1252\n");
                 free (input);
                 free (buffer);
                 return NULL;
@@ -2393,7 +2430,7 @@ junk_id3v2_add_txxx_frame (DB_id3v2_tag_t *tag, const char *key, const char *val
     buffer[keylen] = 0;
     memcpy (buffer+keylen+1, value, valuelen);
 
-    size_t outsize = (keylen + valuelen) * 4 + 1;
+    size_t outsize = len * 4 + 2;
     uint8_t *out = malloc (outsize);
 
     uint8_t encoding = 0;
@@ -2410,14 +2447,15 @@ junk_id3v2_add_txxx_frame (DB_id3v2_tag_t *tag, const char *key, const char *val
     else { // version 3
         res = junk_iconv (buffer, (int)len, out, (int)outsize, UTF8_STR, "iso8859-1");
         if (res == -1) {
-            res = junk_iconv (buffer, (int)len, out+2, (int)(outsize - 2), UTF8_STR, "UCS-2LE");
+            res = junk_iconv (buffer, (int)len, out+2, (int)(outsize - 2), UTF8_STR, "UTF-16LE");
             if (res == -1) {
+                free (out);
                 return NULL;
             }
             out[0] = 0xff;
             out[1] = 0xfe;
             res += 2;
-            trace ("successfully converted to ucs-2le (size=%d, bom: %x %x)\n", res, out[0], out[1]);
+            trace ("successfully converted to utf-16le (size=%d, bom: %x %x)\n", res, out[0], out[1]);
             encoding = 1;
         }
         else {
@@ -5336,7 +5374,9 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
         }
 
         // write tag
-        if (junk_id3v2_write2 (out, &id3v2) != 0) {
+        int res = junk_id3v2_write2 (out, &id3v2);
+        junk_id3v2_free (&id3v2);
+        if (res != 0) {
             trace ("cmp3_write_metadata: failed to write id3v2 tag to %s\n", pl_find_meta (it, ":URI"))
             goto error;
         }

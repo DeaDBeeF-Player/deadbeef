@@ -30,6 +30,7 @@
 #include <deadbeef/common.h>
 #include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 #include <unistd.h>
 #include <gtest/gtest.h>
@@ -710,4 +711,180 @@ TEST_F(JunklibID3v1Tests, test_writeTitleOf30Characters_id3v1_writesAll) {
 
 TEST_F(JunklibID3v1Tests, test_writeUTF8Title_id3v1_isNotCutInsideCharacter) {
     EXPECT_EQ(writtenTitle (std::string (29, 'y') + "é", "utf-8"), std::string (29, 'y') + '\0');
+}
+
+class JunklibUnicodeTests: public JunklibTPE2Tests {
+protected:
+    // The text in UTF-16LE, without a byte order mark
+    static std::string utf16 (const std::u16string &text) {
+        std::string res;
+        for (char16_t c : text) {
+            res += (char)(c & 0xff);
+            res += (char)(c >> 8);
+        }
+        return res;
+    }
+
+    // Returns the data of the first frame with the given id and beginning, with the byte of the encoding
+    static std::string frameData (const char *frame_id, const std::string &beginning = "") {
+        std::string res;
+        DB_id3v2_tag_t id3v2;
+        memset (&id3v2, 0, sizeof (id3v2));
+        DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+        junk_id3v2_read_full (NULL, &id3v2, fp);
+        vfs_fclose (fp);
+        for (DB_id3v2_frame_t *f = id3v2.frames; f; f = f->next) {
+            std::string data ((const char *)f->data, f->size);
+            if (!strcmp (f->id, frame_id) && !data.compare (0, beginning.size (), beginning)) {
+                res = data;
+                break;
+            }
+        }
+        junk_id3v2_free (&id3v2);
+        return res;
+    }
+
+    // Replaces the test file with one which has the given ID3v2 frame only
+    static void writeFileWithFrame (int version, const std::string &frame_id, const std::string &data) {
+        std::string frame = frame_id + std::string (3, '\0') + (char)data.size () + std::string (2, '\0') + data;
+        ASSERT_LT(frame.size (), 128); // the sizes are written as one byte
+        std::ofstream f (TPE2_TESTFILE, std::ios::binary | std::ios::trunc);
+        f << "ID3" << (char)version << std::string (5, '\0') << (char)frame.size () << frame << std::string (512, '\0');
+    }
+
+    // Returns all values of the field, each with the zero byte after it
+    std::string readValues (const char *key) {
+        playItem_t *read = readTags ();
+        DB_metaInfo_t *meta = pl_meta_for_key (read, key);
+        std::string res = meta ? std::string (meta->value, meta->valuesize) : "";
+        pl_item_unref (read);
+        return res;
+    }
+
+    static std::string values (const std::vector<std::string> &list) {
+        std::string res;
+        for (const std::string &value : list) {
+            res += value + '\0';
+        }
+        return res;
+    }
+
+    const std::string zero = std::string (1, '\0');
+    const std::string bom8 = "\xEF\xBB\xBF";
+};
+
+TEST_F(JunklibUnicodeTests, test_writeEmoji_id3v23_writesSurrogatePairs) {
+    pl_add_meta (it, "title", "Moon 🌙");
+    pl_add_meta (it, "comment", "Comment 🌙");
+    pl_add_meta (it, "mood 🌙", "👩‍🚀");
+    writeTags (3);
+
+    EXPECT_EQ(frameData ("TIT2"), "\x01" + utf16 (u"\uFEFFMoon 🌙"));
+    EXPECT_EQ(frameData ("COMM"), "\x01" "eng" + utf16 (u"\uFEFF" + std::u16string (1, 0) + u"Comment 🌙"));
+    EXPECT_EQ(frameData ("TXXX", "\x01" + utf16 (u"\uFEFFmood")), "\x01" + utf16 (u"\uFEFFmood 🌙" + std::u16string (1, 0) + u"👩‍🚀"));
+}
+
+TEST_F(JunklibUnicodeTests, test_writeEmoji_id3v23_readsTheSame) {
+    pl_add_meta (it, "title", "Moon 🌙");
+    pl_add_meta (it, "comment", "Comment 🌙");
+    pl_add_meta (it, "mood 🌙", "👩‍🚀");
+    writeTags (3);
+
+    EXPECT_EQ(readValues ("title"), values ({"Moon 🌙"}));
+    EXPECT_EQ(readValues ("comment"), values ({"Comment 🌙"}));
+    EXPECT_EQ(readValues ("mood 🌙"), values ({"👩‍🚀"}));
+}
+
+TEST_F(JunklibUnicodeTests, test_readSurrogatePairs_id3v23_bothByteOrders) {
+    writeFileWithFrame (3, "TIT2", "\x01" + utf16 (u"\uFEFFMoon 🌙"));
+    EXPECT_EQ(readValues ("title"), values ({"Moon 🌙"}));
+
+    std::string data = utf16 (u"\uFEFFMoon 🌙");
+    for (size_t i = 0; i < data.size (); i += 2) {
+        std::swap (data[i], data[i + 1]);
+    }
+    writeFileWithFrame (3, "TIT2", "\x01" + data);
+    EXPECT_EQ(readValues ("title"), values ({"Moon 🌙"}));
+}
+
+TEST_F(JunklibUnicodeTests, test_writeTextWithoutEmoji_encodingAndBytesStay) {
+    pl_add_meta (it, "title", "Plain");
+    pl_add_meta (it, "artist", "é€");
+    pl_add_meta (it, "album", "Тиша");
+    pl_add_meta (it, "composer", "静か");
+    pl_append_meta (it, "composer", "B");
+    pl_add_meta (it, "comment", "Тиша");
+    pl_add_meta (it, "zone", "静か");
+    writeTags (3);
+
+    EXPECT_EQ(frameData ("TIT2"), zero + "Plain");
+    EXPECT_EQ(frameData ("TPE1"), zero + "\xe9\x80");
+    EXPECT_EQ(frameData ("TALB"), "\x01" + utf16 (u"\uFEFFТиша"));
+    EXPECT_EQ(frameData ("TCOM"), "\x01" + utf16 (u"\uFEFF静か / B"));
+    EXPECT_EQ(frameData ("COMM"), "\x01" "eng" + utf16 (u"\uFEFF" + std::u16string (1, 0) + u"Тиша"));
+    EXPECT_EQ(frameData ("TXXX", "\x01" + utf16 (u"\uFEFFzone")), "\x01" + utf16 (u"\uFEFFzone" + std::u16string (1, 0) + u"静か"));
+
+    writeTags (4);
+    EXPECT_EQ(frameData ("TIT2"), "\x03" + values ({"Plain"}));
+    EXPECT_EQ(frameData ("TPE1"), "\x03" + values ({"é€"}));
+    EXPECT_EQ(frameData ("TALB"), "\x03" + values ({"Тиша"}));
+    EXPECT_EQ(frameData ("TCOM"), "\x03" + values ({"静か", "B"}));
+    EXPECT_EQ(frameData ("COMM"), "\x03" "eng" + zero + "Тиша");
+}
+
+TEST_F(JunklibUnicodeTests, test_readValuesWithByteOrderMarks_marksAreNotInTheValues) {
+    const std::u16string sep (1, 0);
+    writeFileWithFrame (3, "TCOM", "\x01" + utf16 (u"\uFEFFOne" + sep + u"\uFEFFTwo" + sep + u"\uFEFFТри"));
+    EXPECT_EQ(readValues ("composer"), values ({"One", "Two", "Три"}));
+
+    writeFileWithFrame (4, "TIT2", "\x01" + utf16 (u"\uFEFFOne" + sep + u"\uFEFFTwo"));
+    EXPECT_EQ(readValues ("title"), values ({"One", "Two"}));
+
+    writeFileWithFrame (3, "TXXX", "\x01" + utf16 (u"\uFEFFmood" + sep + u"\uFEFFOne" + sep + u"\uFEFFTwo"));
+    EXPECT_EQ(readValues ("mood"), values ({"One", "Two"}));
+
+    writeFileWithFrame (3, "COMM", "\x01" "eng" + utf16 (u"\uFEFF" + sep + u"\uFEFFOne"));
+    EXPECT_EQ(readValues ("comment"), values ({"One"}));
+}
+
+TEST_F(JunklibUnicodeTests, test_readMarksWrittenByOlderVersions_marksAreNotInTheValues) {
+    // these versions have read the marks as a part of the second value, and then written them
+    writeFileWithFrame (3, "TCOM", "\x01" + utf16 (u"\uFEFFOne / \uFEFFTwo"));
+    EXPECT_EQ(readValues ("composer"), values ({"One", "Two"}));
+
+    writeFileWithFrame (4, "TCOM", "\x03" + values ({"One", bom8 + "Two"}));
+    EXPECT_EQ(readValues ("composer"), values ({"One", "Two"}));
+
+    pl_add_meta (it, "composer", "One");
+    pl_append_meta (it, "composer", (bom8 + "Two").c_str ());
+    junk_rewrite_tags (it, JUNK_STRIP_ID3V2 | JUNK_WRITE_APEV2, 3, NULL);
+    playItem_t *read = pl_item_alloc_init (TPE2_TESTFILE, "stdmpg");
+    DB_FILE *fp = vfs_fopen (TPE2_TESTFILE);
+    junk_apev2_read (read, fp);
+    vfs_fclose (fp);
+    DB_metaInfo_t *meta = pl_meta_for_key (read, "composer");
+    ASSERT_NE(meta, nullptr);
+    EXPECT_EQ(std::string (meta->value, meta->valuesize), values ({"One", "Two"}));
+    pl_item_unref (read);
+}
+
+TEST_F(JunklibUnicodeTests, test_readMarkInsideValue_isKept) {
+    writeFileWithFrame (3, "TIT2", "\x01" + utf16 (u"\uFEFFOne\uFEFFTwo"));
+    EXPECT_EQ(readValues ("title"), values ({"One" + bom8 + "Two"}));
+}
+
+// With a leak checker, this finds the buffers of the values which could not be converted
+TEST_F(JunklibUnicodeTests, test_writeValuesWhichCantBeConverted_id3v23_writesTheOtherFields) {
+    pl_add_meta (it, "title", "bad \xff\xfe");
+    pl_add_meta (it, "comment", "bad \xff\xfe");
+    pl_add_meta (it, "mood", "bad \xff\xfe");
+    pl_add_meta (it, "artist", "Тиша");
+    pl_add_meta (it, "zone", "Тиша");
+    writeTags (3);
+
+    EXPECT_EQ(readValues ("title"), "");
+    EXPECT_EQ(readValues ("comment"), "");
+    EXPECT_EQ(readValues ("mood"), "");
+    EXPECT_EQ(readValues ("artist"), values ({"Тиша"}));
+    EXPECT_EQ(readValues ("zone"), values ({"Тиша"}));
 }
