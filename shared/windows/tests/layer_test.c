@@ -40,7 +40,57 @@
 #include "../dlopen.c"
 #include "../mkdir.c"
 #include "../mkstemp.c"
+
+// Names which can't exist on the disk of every system on which the tests run are listed by stand-ins of the functions of
+// Windows: these, when they are set, or the ones on the disk.
+static const wchar_t *const *listed_names;
+
+static BOOL
+next_listed_name (wchar_t *name) {
+    if (!*listed_names) {
+        return FALSE;
+    }
+    wcscpy (name, *listed_names++);
+    return TRUE;
+}
+
+static HANDLE
+test_find_first (const wchar_t *path, WIN32_FIND_DATAW *data) {
+    if (listed_names) {
+        return next_listed_name (data->cFileName) ? (HANDLE)&listed_names : INVALID_HANDLE_VALUE;
+    }
+    return FindFirstFileW (path, data);
+}
+
+static BOOL
+test_find_next (HANDLE find, WIN32_FIND_DATAW *data) {
+    return find == (HANDLE)&listed_names ? next_listed_name (data->cFileName) : FindNextFileW (find, data);
+}
+
+static BOOL
+test_find_close (HANDLE find) {
+    return find == (HANDLE)&listed_names || FindClose (find);
+}
+
+static struct _wdirent *
+test_wreaddir (_WDIR *dir) {
+    static struct _wdirent entry;
+    if (listed_names) {
+        return next_listed_name (entry.d_name) ? &entry : NULL;
+    }
+    return _wreaddir (dir);
+}
+
+#define FindFirstFileW test_find_first
+#define FindNextFileW test_find_next
+#define FindClose test_find_close
+#define _wreaddir test_wreaddir
 #include "../opendir.c"
+#include "../scandir.c"
+#undef FindFirstFileW
+#undef FindNextFileW
+#undef FindClose
+#undef _wreaddir
 #include "../platformfile.c"
 #define _path_to_wide _path_to_wide_rename // both files have a static function with this name
 #include "../rename.c"
@@ -137,7 +187,7 @@ test_folder (const char *folder) {
     errno = 0;
     CHECK (opendir (path) == NULL && errno == ENOENT);
 
-    // a name which is too long for struct dirent in UTF-8 doesn't end the list (Wine can cut it, then it isn't too long)
+    // a name which is longer than d_name in UTF-8 doesn't end the list (Wine can cut it, then it isn't longer)
     snprintf (path, sizeof (path), "%s/", folder);
     for (int i = 0; i < 120; i++) {
         strcat (path, "\xe6\x97\xa5");
@@ -158,6 +208,79 @@ test_folder (const char *folder) {
     for (int i = 0; i < 120; i++) {
         strcat (path, "\xe6\x97\xa5");
     }
+    CHECK (unlink (path) == 0);
+}
+
+static int
+reverse_order (const struct dirent **a, const struct dirent **b) {
+    return strcmp ((*b)->d_name, (*a)->d_name);
+}
+
+static int
+is_not_short (const struct dirent *entry) {
+    return strcmp (entry->d_name, "short");
+}
+
+// The longest names which Windows can have, and one which can't be converted, with others around them
+static void
+test_long_names (const char *folder) {
+    static wchar_t cyrillic[256];
+    static wchar_t chinese[256];
+    char cyrillic_utf8[256 * 3] = "";
+    char chinese_utf8[256 * 3] = "";
+    for (int i = 0; i < 255; i++) {
+        cyrillic[i] = 0x436;
+        chinese[i] = 0x65e5;
+        strcat (cyrillic_utf8, "\xd0\xb6");
+        strcat (chinese_utf8, "\xe6\x97\xa5");
+    }
+    const wchar_t *const names[] = { L".", L"..", L"short", cyrillic, L"b\xd83c" L"b", chinese, L"last", NULL };
+    const char *const expected[] = { "short", cyrillic_utf8, "b\xef\xbf\xbd" "b", chinese_utf8, "last" };
+
+    listed_names = names;
+    struct dirent **namelist = NULL;
+    int count = scandir (folder, &namelist, NULL, NULL);
+    CHECK (count == 5);
+    for (int i = 0; i < count; i++) {
+        CHECK (i < 5 && !strcmp (namelist[i]->d_name, expected[i]));
+        free (namelist[i]);
+    }
+    free (namelist);
+
+    // the entries can be sorted and selected
+    listed_names = names;
+    namelist = NULL;
+    count = scandir (folder, &namelist, is_not_short, reverse_order);
+    CHECK (count == 4);
+    static const int order[] = { 3, 1, 4, 2 };
+    for (int i = 0; i < count; i++) {
+        CHECK (i < 4 && !strcmp (namelist[i]->d_name, expected[order[i]]));
+        free (namelist[i]);
+    }
+    free (namelist);
+
+    listed_names = names + 2;
+    DIR *dir = opendir (folder);
+    struct dirent *entry;
+    count = 0;
+    while (dir && (entry = readdir (dir))) {
+        CHECK (count < 5 && !strcmp (entry->d_name, expected[count]));
+        count++;
+    }
+    CHECK (count == 5);
+    CHECK (dir && closedir (dir) == 0);
+    listed_names = NULL;
+
+    // the same functions with a folder on the disk
+    char path[1000];
+    snprintf (path, sizeof (path), "%s/short", folder);
+    write_file (path, 1);
+    count = scandir (folder, &namelist, NULL, NULL);
+    CHECK (count == 1 && !strcmp (namelist[0]->d_name, "short"));
+    for (int i = 0; i < count; i++) {
+        free (namelist[i]);
+    }
+    free (namelist);
     CHECK (unlink (path) == 0);
 }
 
@@ -473,6 +596,7 @@ main (int argc, char **argv) {
     static const char *const names[] = { "plain", "Jos\xc3\xa9", "\xd0\x9e\xd0\xbb\xd0\xb5\xd0\xba\xd1\x81\xd1\x96\xd0\xb9", "a \xe6\x97\xa5" };
     CHECK (mkdir (base, 0755) == 0);
     test_realpath (base);
+    test_long_names (base);
     for (int i = 0; i < 4; i++) {
         char folder[1000];
         snprintf (folder, sizeof (folder), "%s/%s", base, names[i]);

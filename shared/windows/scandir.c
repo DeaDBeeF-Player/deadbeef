@@ -20,7 +20,9 @@
 
     3. This notice may not be removed or altered from any source distribution.
 */
+#include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #include <dirent.h>
 #include <errno.h>
 #include <windows.h>
@@ -43,6 +45,23 @@ static void free_namelist (struct dirent **names, int count) {
     free (names);
 }
 
+// The name can be longer than d_name: in UTF-8 a name can have up to 765 bytes. Then more memory is allocated, d_name is the
+// last field. In a name with invalid UTF-16 (half of a surrogate pair) the bad parts become U+FFFD: such a file can't be
+// opened, but it doesn't make the others disappear.
+static struct dirent *make_dirent (const wchar_t *name) {
+    int name_size = WideCharToMultiByte (CP_UTF8, 0, name, -1, NULL, 0, NULL, NULL); // with the final 0
+    size_t size = offsetof (struct dirent, d_name) + name_size;
+    if (size < sizeof (struct dirent)) {
+        size = sizeof (struct dirent);
+    }
+    struct dirent *entry = calloc (1, size);
+    if (entry != NULL) {
+        WideCharToMultiByte (CP_UTF8, 0, name, -1, entry->d_name, name_size, NULL, NULL);
+        entry->d_namlen = (unsigned short)strlen (entry->d_name);
+    }
+    return entry;
+}
+
 int scandir (const char      *dirname_o,
              struct dirent ***namelist_to,
              int            (*selector) (const struct dirent *),
@@ -61,9 +80,9 @@ int scandir (const char      *dirname_o,
         return -1;
     }
 
-    // Add 4 for enough room for '\*.*'
-    wchar_t dir_wide[utf16_points + 4];
-    memset (dir_wide, 0, sizeof(wchar_t) * (utf16_points + 4));
+    // Add 2 for enough room for '\*'
+    wchar_t dir_wide[utf16_points + 2];
+    memset (dir_wide, 0, sizeof(wchar_t) * (utf16_points + 2));
     int ret = MultiByteToWideChar (CP_UTF8, MB_ERR_INVALID_CHARS, dirname_o, -1, dir_wide, utf16_points);
     if (ret < 1) {
         // I don't see how this could fail if the first call succeeded, but check anyways.
@@ -78,11 +97,10 @@ int scandir (const char      *dirname_o,
         *slash = '\\';
     }
 
-    // Append `\*.*`, and for such a simple append let's just do it here.
+    // Append `\*`, and for such a simple append let's just do it here. (`\*.*` finds the same, but is longer, and the
+    // length counts for the limit of Windows.)
     dir_wide[utf16_points - 1] = '\\';
     dir_wide[utf16_points + 0] = '*';
-    dir_wide[utf16_points + 1] = '.';
-    dir_wide[utf16_points + 2] = '*';
 
     WIN32_FIND_DATAW fData = { 0 };
     HANDLE           hFind = FindFirstFileW (dir_wide, &fData);
@@ -106,30 +124,18 @@ int scandir (const char      *dirname_o,
         if (name[0] == '.' && (name[1] == 0 || (name[1] == '.' && name[2] == 0))) {
             continue;
         }
-        struct dirent tDir = { 0 };
-        // cchWideChar can be -1 for null terminated
-        int ret = WideCharToMultiByte (CP_UTF8, WC_ERR_INVALID_CHARS, name, -1, tDir.d_name, sizeof(tDir.d_name) - 1, NULL, NULL);
-        // Encoding conversion for the unicode string failed
-        if (ret < 1) {
-            free_namelist (names, count);
-            set_convert_errno ();
-            FindClose (hFind); // Don't forget to close
-            return -1;
-        }
-        if (selector && !selector (&tDir)) {
-            continue;
-        }
-        //MessageBox(0, tDir.d_name, "Variable", 0);
-
-        struct dirent* cDir = malloc (sizeof(struct dirent));
+        struct dirent* cDir = make_dirent (name);
         if (cDir == NULL) {
             // Free before setting errno since it can set errno
             free_namelist (names, count);
             _set_errno (ENOMEM);
-            FindClose (hFind);
+            FindClose (hFind); // Don't forget to close
             return -1;
         }
-        memcpy (cDir, &tDir, sizeof(struct dirent));
+        if (selector && !selector (cDir)) {
+            free (cDir);
+            continue;
+        }
 
         // Check we have room
         if (count == capacity) {

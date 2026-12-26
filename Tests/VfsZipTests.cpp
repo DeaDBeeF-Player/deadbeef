@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <dirent.h>
 #include <string>
 #include <unistd.h>
 #include <vector>
@@ -94,6 +95,42 @@ protected:
     std::vector<uint8_t> _deflated_data;
     std::vector<uint8_t> _small_deflated_data;
 };
+
+static int
+zip_entry_selector (const struct dirent *entry) {
+    return !strstr (entry->d_name, "deflated");
+}
+
+TEST_F (VfsZipTests, test_Scandir_NameLongerThanDirent_NameIsWholeAndFileOpens) {
+    // longer than d_name on all systems
+    std::string name = "folder";
+    for (int i = 0; i < 500; i++) {
+        name += "\xe6\x97\xa5";
+    }
+    name += ".bin";
+    zip_t *za = zip_open (_zip_path.c_str (), 0, nullptr);
+    ASSERT_NE (za, nullptr);
+    zip_source_t *source = zip_source_buffer (za, _small_deflated_data.data (), _small_deflated_data.size (), 0);
+    ASSERT_GE (zip_file_add (za, name.c_str (), source, ZIP_FL_ENC_UTF_8), 0);
+    ASSERT_EQ (zip_close (za), 0);
+
+    struct dirent **namelist = nullptr;
+    int n = _vfs->scandir (_zip_path.c_str (), &namelist, zip_entry_selector, nullptr);
+    ASSERT_EQ (n, 2);
+    EXPECT_STREQ (namelist[0]->d_name, "stored.bin");
+    EXPECT_STREQ (namelist[1]->d_name, name.c_str ());
+
+    const std::string uri = "zip://" + _zip_path + ":" + namelist[1]->d_name;
+    DB_FILE *fp = _vfs->open (uri.c_str ());
+    ASSERT_NE (fp, nullptr);
+    ExpectReadMatches (fp, _small_deflated_data, 0, kSmallPayloadSize);
+    _vfs->close (fp);
+
+    for (int i = 0; i < n; i++) {
+        free (namelist[i]);
+    }
+    free (namelist);
+}
 
 TEST_F (VfsZipTests, test_Seek_StoredForwardAndBackwardOutsideCache_ReadsExpectedData) {
     DB_FILE *fp = _vfs->open (_stored_uri.c_str ());
