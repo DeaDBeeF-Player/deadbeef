@@ -1052,16 +1052,13 @@ main_cleanup_and_quit (void);
     }
 }
 
-// The window may be minimized, and another application may be active: a hotkey can be global
+// The window may be minimized while a hotkey is pressed in another window of the application
 - (void)setWindow:(NSWindow *)window visibleFromAction:(BOOL)visible {
     if (!visible && window.attachedSheet != nil) {
         return; // the question would be gone with the window
     }
-    if (visible) {
-        if (window.miniaturized) {
-            [window deminiaturize:nil];
-        }
-        [NSApp activateIgnoringOtherApps:YES];
+    if (visible && window.miniaturized) {
+        [window deminiaturize:nil];
     }
     [self setWindow:window visible:visible];
 }

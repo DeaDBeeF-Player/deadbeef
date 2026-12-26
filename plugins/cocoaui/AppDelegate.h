@@ -35,7 +35,7 @@
 - (void)setupUI;
 - (int)ddb_message:(int)_id ctx:(uint64_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2;
 
-/// For the actions. Showing also brings the application to the front; a window with a sheet isn't hidden.
+/// For the actions. Showing also restores a minimized window; a window with a sheet isn't hidden.
 - (void)setMainWindowVisible:(BOOL)visible;
 /// Like for the main window. Doesn't show it if there is no equalizer in the DSP chain.
 - (void)setEqualizerWindowVisible:(BOOL)visible;
