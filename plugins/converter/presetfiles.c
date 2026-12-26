@@ -22,6 +22,7 @@
 */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include "../../shared/platformfile.h"
@@ -47,4 +48,26 @@ converter_remove_file_of_renamed_preset (const char *folder, const char *old_tit
         // The file system takes both names for the same: the file was saved, but it still has the old name
         (void)rename (old_path, new_path);
     }
+}
+
+int
+converter_save_preset_with_title (
+    const char *folder,
+    char **title,
+    const char *new_title,
+    int (*save) (void *preset),
+    void *preset) {
+    // The preset keeps the new title only if it was saved: the next attempt needs the old one again
+    char *old_title = *title;
+    *title = strdup (new_title);
+    int err = save (preset);
+    if (err) {
+        free (*title);
+        *title = old_title;
+        return err;
+    }
+
+    converter_remove_file_of_renamed_preset (folder, old_title, *title);
+    free (old_title);
+    return 0;
 }

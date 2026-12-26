@@ -126,3 +126,102 @@ TEST_F(ConverterPresetFilesTests, both_names_of_the_same_file_keep_it) {
     converter_remove_file_of_renamed_preset (_folder, "Old", "New");
     EXPECT_EQ (read ("New"), "new");
 }
+
+// A preset which is edited in the dialog: it is saved with converter_save_preset_with_title, as a file with the text "new"
+class ConverterSavePresetTests: public ConverterPresetFilesTests {
+protected:
+    char *_title = nullptr;
+    int _save_result = 0;
+    std::string _title_while_saving;
+
+    void TearDown() override {
+        free (_title);
+        ConverterPresetFilesTests::TearDown ();
+    }
+
+    static int save_callback (void *preset) {
+        ConverterSavePresetTests *test = static_cast<ConverterSavePresetTests *> (preset);
+        test->_title_while_saving = test->_title;
+        if (!test->_save_result) {
+            test->save (test->_title, "new");
+        }
+        return test->_save_result;
+    }
+
+    int rename_preset (const char *new_title) {
+        return converter_save_preset_with_title (_folder, &_title, new_title, save_callback, this);
+    }
+};
+
+TEST_F(ConverterSavePresetTests, failed_save_keeps_old_file_and_old_title) {
+    save ("Old", "old");
+    _title = strdup ("Old");
+    _save_result = -1;
+    EXPECT_EQ (rename_preset ("New"), -1);
+    EXPECT_EQ (_title_while_saving, "New");
+    EXPECT_STREQ (_title, "Old");
+    EXPECT_EQ (files (), strings ({ "Old.txt" }));
+    EXPECT_EQ (read ("Old"), "old");
+}
+
+TEST_F(ConverterSavePresetTests, attempt_after_failed_save_leaves_only_new_file) {
+    save ("Old", "old");
+    _title = strdup ("Old");
+    _save_result = -1;
+    EXPECT_EQ (rename_preset ("Bad"), -1);
+    _save_result = 0;
+    EXPECT_EQ (rename_preset ("New"), 0);
+    EXPECT_STREQ (_title, "New");
+    EXPECT_EQ (files (), strings ({ "New.txt" }));
+}
+
+TEST_F(ConverterSavePresetTests, renamed_preset_leaves_only_new_file) {
+    save ("Old", "old");
+    _title = strdup ("Old");
+    EXPECT_EQ (rename_preset ("New"), 0);
+    EXPECT_EQ (_title_while_saving, "New");
+    EXPECT_STREQ (_title, "New");
+    EXPECT_EQ (files (), strings ({ "New.txt" }));
+    EXPECT_EQ (read ("New"), "new");
+}
+
+TEST_F(ConverterSavePresetTests, same_title_overwrites_file) {
+    save ("Old", "old");
+    _title = strdup ("Old");
+    EXPECT_EQ (rename_preset ("Old"), 0);
+    EXPECT_STREQ (_title, "Old");
+    EXPECT_EQ (files (), strings ({ "Old.txt" }));
+    EXPECT_EQ (read ("Old"), "new");
+}
+
+TEST_F(ConverterSavePresetTests, failed_save_with_same_title_keeps_file) {
+    save ("Old", "old");
+    _title = strdup ("Old");
+    _save_result = -1;
+    EXPECT_EQ (rename_preset ("Old"), -1);
+    EXPECT_STREQ (_title, "Old");
+    EXPECT_EQ (read ("Old"), "old");
+}
+
+// Whether the file system tells upper and lower case apart or not
+TEST_F(ConverterSavePresetTests, title_changing_only_case_leaves_only_new_file) {
+    save ("Test", "old");
+    _title = strdup ("Test");
+    EXPECT_EQ (rename_preset ("tEST"), 0);
+    EXPECT_STREQ (_title, "tEST");
+    EXPECT_EQ (files (), strings ({ "tEST.txt" }));
+    EXPECT_EQ (read ("tEST"), "new");
+}
+
+TEST_F(ConverterSavePresetTests, new_preset_keeps_other_files) {
+    save ("Other", "other");
+    EXPECT_EQ (rename_preset ("New"), 0);
+    EXPECT_STREQ (_title, "New");
+    EXPECT_EQ (files (), strings ({ "New.txt", "Other.txt" }));
+}
+
+TEST_F(ConverterSavePresetTests, failed_save_of_new_preset_leaves_it_without_title) {
+    _save_result = -1;
+    EXPECT_EQ (rename_preset ("New"), -1);
+    EXPECT_EQ (_title, nullptr);
+}

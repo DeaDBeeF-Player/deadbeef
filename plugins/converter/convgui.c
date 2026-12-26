@@ -923,6 +923,11 @@ init_encoder_preset_from_dlg (GtkWidget *dlg, ddb_encoder_preset_t *p) {
     p->tag_mp4 = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "mp4")));
 }
 
+static int
+save_encoder_preset (void *preset) {
+    return converter_plugin->encoder_preset_save (preset, 1);
+}
+
 int
 edit_encoder_preset (const char *title, GtkWidget *toplevel) {
     GtkWidget *dlg = create_convpreset_editor ();
@@ -970,12 +975,11 @@ edit_encoder_preset (const char *title, GtkWidget *toplevel) {
                 }
 
                 if (!err) {
-                    err = converter_plugin->encoder_preset_save (p, 1);
-                }
-                if (!err) {
                     char folder[PATH_MAX];
                     snprintf (folder, sizeof (folder), "%s/presets/encoders", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
-                    converter_remove_file_of_renamed_preset (folder, old->title, p->title);
+                    err = converter_save_preset_with_title (folder, &old->title, p->title, save_encoder_preset, p);
+                }
+                if (!err) {
                     free (old->title);
                     free (old->ext);
                     free (old->encoder);
@@ -1495,6 +1499,11 @@ on_dsp_preset_plugin_down_clicked      (GtkButton       *button,
 }
 
 
+static int
+save_dsp_preset (void *preset) {
+    return converter_plugin->dsp_preset_save (preset, 1);
+}
+
 int
 edit_dsp_preset (const char *title, GtkWidget *toplevel, ddb_dsp_preset_t *orig) {
     int r = GTK_RESPONSE_CANCEL;
@@ -1542,21 +1551,10 @@ edit_dsp_preset (const char *title, GtkWidget *toplevel, ddb_dsp_preset_t *orig)
             }
 
             if (!err) {
-                // The preset has the new title only after it was saved: the next attempt needs the old one again
-                char *old_title = current_ctx->current_dsp_preset->title;
-                char *new_title = strdup (title);
-                current_ctx->current_dsp_preset->title = new_title;
-                err = converter_plugin->dsp_preset_save (current_ctx->current_dsp_preset, 1);
-                if (!err) {
-                    char folder[PATH_MAX];
-                    snprintf (folder, sizeof (folder), "%s/presets/dsp", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
-                    converter_remove_file_of_renamed_preset (folder, old_title, new_title);
-                    free (old_title);
-                }
-                else {
-                    current_ctx->current_dsp_preset->title = old_title;
-                    free (new_title);
-                }
+                ddb_dsp_preset_t *preset = current_ctx->current_dsp_preset;
+                char folder[PATH_MAX];
+                snprintf (folder, sizeof (folder), "%s/presets/dsp", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
+                err = converter_save_preset_with_title (folder, &preset->title, title, save_dsp_preset, preset);
             }
 
             if (err < 0) {

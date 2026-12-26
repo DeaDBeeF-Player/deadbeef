@@ -33,6 +33,18 @@ extern "C" {
 void
 converter_remove_file_of_renamed_preset (const char *folder, const char *old_title, const char *new_title);
 
+// Saves a preset with a new title: calls save (preset), which returns 0 if it succeeded, and then removes the file with
+// the old title. title: the allocated title of the edited preset, NULL inside for a new one. It is the new one while
+// saving, and stays so after a success. After a failure the old title and the old file are kept, for the next attempt.
+// Returns the result of save.
+int
+converter_save_preset_with_title (
+    const char *folder,
+    char **title,
+    const char *new_title,
+    int (*save) (void *preset),
+    void *preset);
+
 #ifdef __cplusplus
 }
 #endif

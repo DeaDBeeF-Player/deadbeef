@@ -288,6 +288,51 @@ test_renamed_preset (const char *folder) {
     CHECK (unlink (old_path) == 0);
 }
 
+typedef struct {
+    const char *folder;
+    char *title;
+    int result;
+} preset_t;
+
+static int
+save_preset (void *context) {
+    preset_t *preset = context;
+    if (!preset->result) {
+        char path[1000];
+        snprintf (path, sizeof (path), "%s/%s.txt", preset->folder, preset->title);
+        write_file (path, 5);
+    }
+    return preset->result;
+}
+
+// The same with the saving: a preset must never be lost
+static void
+test_save_preset_with_title (const char *folder) {
+    char path[1000];
+    struct stat st;
+    snprintf (path, sizeof (path), "%s/Old.txt", folder);
+    write_file (path, 1);
+    preset_t preset = { .folder = folder, .title = strdup ("Old"), .result = -1 };
+
+    CHECK (converter_save_preset_with_title (folder, &preset.title, "New", save_preset, &preset) == -1);
+    CHECK (!strcmp (preset.title, "Old"));
+    CHECK (stat (path, &st) == 0 && st.st_size == 1);
+
+    // upper and lower case: it's the same file
+    preset.result = 0;
+    CHECK (converter_save_preset_with_title (folder, &preset.title, "oLD", save_preset, &preset) == 0);
+    CHECK (!strcmp (preset.title, "oLD"));
+    CHECK (stat (path, &st) == 0 && st.st_size == 5);
+
+    CHECK (converter_save_preset_with_title (folder, &preset.title, "New", save_preset, &preset) == 0);
+    CHECK (!strcmp (preset.title, "New"));
+    CHECK (stat (path, &st) != 0);
+    snprintf (path, sizeof (path), "%s/New.txt", folder);
+    CHECK (stat (path, &st) == 0 && st.st_size == 5);
+    CHECK (unlink (path) == 0);
+    free (preset.title);
+}
+
 int
 main (void) {
     test_file_names ();
@@ -310,6 +355,7 @@ main (void) {
         test_temp_file (folder);
         test_short_path (folder);
         test_renamed_preset (folder);
+        test_save_preset_with_title (folder);
         for (int j = 0; j < 4; j++) {
             test_file (folder, names[j]);
         }
