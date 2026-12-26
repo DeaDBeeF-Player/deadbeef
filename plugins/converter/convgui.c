@@ -573,8 +573,10 @@ converter_show_cb (void *data) {
 
     deadbeef->conf_lock ();
     const char *out_folder = deadbeef->conf_get_str_fast ("converter.output_folder", "");
+    char home[PLATFORM_PATH_MAX];
     if (!out_folder[0]) {
-        out_folder = getenv("HOME");
+        platform_home_dir (home, sizeof (home));
+        out_folder = home;
     }
     gtk_entry_set_text (GTK_ENTRY (lookup_widget (conv->converter, "output_folder")), out_folder);
 
@@ -728,8 +730,10 @@ on_converter_output_browse_clicked     (GtkButton       *button,
     deadbeef->conf_get_str ("converter.lastdir", "", dir, sizeof (dir));
     if (!dir[0]) {
         const char *out_folder = deadbeef->conf_get_str_fast ("converter.output_folder", "");
+        char home[PLATFORM_PATH_MAX];
         if (!out_folder[0]) {
-            out_folder = getenv("HOME");
+            platform_home_dir (home, sizeof (home));
+            out_folder = home;
         }
         snprintf (dir, sizeof (dir), "file://%s", out_folder);
     }
