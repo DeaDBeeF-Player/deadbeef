@@ -174,10 +174,11 @@ extern DB_functions_t *deadbeef;
     NSPoint coord = [self.tableView.window convertPointFromScreen:NSEvent.mouseLocation];
     menu.clickPoint = [self.tableView convertPoint:coord fromView:nil];
     self.clickedRowIndex = self.tableView.clickedRow;
+    // (NULL in the empty area below the playlists: then nothing of the playlist clicked before may stay)
     ddb_playlist_t *plt = deadbeef->plt_get_for_idx ((int)self.clickedRowIndex);
+    deadbeef->action_set_playlist (plt);
+    [menu updateWithPlaylist:plt];
     if (plt) {
-        deadbeef->action_set_playlist (plt);
-        [menu updateWithPlaylist:plt];
         deadbeef->plt_unref (plt);
     }
 }

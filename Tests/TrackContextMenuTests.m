@@ -22,13 +22,16 @@
 */
 
 #import <XCTest/XCTest.h>
+#import "PlaylistBrowserViewController.h"
 #import "PlaylistContextMenu.h"
 #import "TrackCommands.h"
 #import "TrackContextMenu.h"
+#import "TrackPropertiesWindowController.h"
 #include "conf.h"
 #include "messagepump.h"
 #include "playlist.h"
 #include "plmeta.h"
+#include "plugins.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -96,6 +99,51 @@ _get_decoder_list (void) {
     return _decoders;
 }
 
+/// The real class needs all of the window
+@implementation TrackPropertiesWindowController
+
+- (void)setPlaylist:(ddb_playlist_t *)playlist context:(ddb_action_context_t)context {
+}
+
+- (void)setMediaLibraryItems:(NSArray<MediaLibraryItem *> *)mediaLibraryItems {
+}
+
+@end
+
+static ddb_playlist_t *_browserPlaylist;
+static int _addedPlaylists;
+
+static ddb_playlist_t *
+_get_playlist_for_idx (int idx) {
+    if (idx != 0) {
+        return NULL;
+    }
+    plt_ref ((playlist_t *)_browserPlaylist);
+    return _browserPlaylist;
+}
+
+static int
+_add_playlist (int before, const char *title) {
+    _addedPlaylists++;
+    return -1;
+}
+
+@interface ClickedTableView : NSTableView
+@property (nonatomic) NSInteger testClickedRow;
+@end
+
+@implementation ClickedTableView
+
+- (NSInteger)clickedRow {
+    return self.testClickedRow;
+}
+
+@end
+
+@interface PlaylistBrowserViewController (Tests)
+- (void)menuNeedsUpdate:(NSMenu *)menu;
+@end
+
 @interface TrackContextMenu (Tests)
 - (NSArray<NSURL *> *)fileURLs;
 @end
@@ -132,6 +180,7 @@ _get_decoder_list (void) {
 }
 
 - (void)tearDown {
+    action_set_playlist (NULL);
     plt_set_curr (NULL);
     plt_unref (self.current);
     plt_unref (self.other);
@@ -225,6 +274,54 @@ _get_decoder_list (void) {
     [self choose:@"convertItem" in:menu];
     [self choose:@"deleteFromDiskItem" in:menu];
     XCTAssertEqualObjects(_commands, (@[@"convert: other0 other1 other2", @"delete: other0 other1 other2"]));
+}
+
+#pragma mark - The menu without a playlist
+
+/// Only "Add New Playlist" is there, and nothing of the playlist which was clicked before
+- (void)checkMenuWithoutPlaylist:(PlaylistContextMenu *)menu {
+    XCTAssertEqual(menu.numberOfItems, 1);
+    XCTAssertEqualObjects(NSStringFromSelector (menu.itemArray.firstObject.action), @"addNewPlaylist:");
+    XCTAssertEqual(((TrackList *)[menu valueForKey:@"selectedTracksList"]).count, 0);
+}
+
+- (void)test_noPlaylist_afterAPlaylist_onlyAddNewPlaylistIsLeft {
+    int refc = self.other->refc;
+    @autoreleasepool {
+        PlaylistContextMenu *menu = [self menuOfPlaylist:self.other];
+        XCTAssertGreaterThan(menu.numberOfItems, 10);
+        [menu updateWithPlaylist:NULL];
+        [self checkMenuWithoutPlaylist:menu];
+    }
+    XCTAssertEqual(self.other->refc, refc);
+}
+
+- (void)test_playlistBrowser_clickInTheEmptyArea_onlyAddNewPlaylistIsLeft {
+    _browserPlaylist = (ddb_playlist_t *)self.other;
+    _addedPlaylists = 0;
+    _api.plt_get_for_idx = _get_playlist_for_idx;
+    _api.plt_add2 = _add_playlist;
+
+    PlaylistBrowserViewController *controller = [PlaylistBrowserViewController new];
+    ClickedTableView *tableView = [ClickedTableView new];
+    PlaylistContextMenu *menu = [[PlaylistContextMenu alloc] initWithView:self.view];
+    tableView.menu = menu;
+    [controller setValue:tableView forKey:@"tableView"];
+
+    tableView.testClickedRow = 0;
+    [controller menuNeedsUpdate:menu];
+    XCTAssertEqual(((TrackList *)[menu valueForKey:@"selectedTracksList"]).count, 3);
+
+    tableView.testClickedRow = -1;
+    [controller menuNeedsUpdate:menu];
+    [self checkMenuWithoutPlaylist:menu];
+    ddb_playlist_t *actionPlaylist = deadbeef->action_get_playlist ();
+    XCTAssertEqual(actionPlaylist, (ddb_playlist_t *)self.current, @"no playlist is set for the actions, so it is the current one");
+    deadbeef->plt_unref (actionPlaylist);
+
+    NSMenuItem *item = menu.itemArray.firstObject;
+    [NSApplication.sharedApplication sendAction:item.action to:item.target from:item];
+    XCTAssertEqual(_addedPlaylists, 1);
 }
 
 #pragma mark - The menu of tracks

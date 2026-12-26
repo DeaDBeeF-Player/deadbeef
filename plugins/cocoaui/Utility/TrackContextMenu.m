@@ -103,6 +103,7 @@ extern DB_functions_t *deadbeef;
     [self removeAllItems];
 
     if (actionContext == DDB_ACTION_CTX_PLAYLIST && playlist == NULL) {
+        [self cleanup]; // the menu may have been used for another playlist before
         return;
     }
 

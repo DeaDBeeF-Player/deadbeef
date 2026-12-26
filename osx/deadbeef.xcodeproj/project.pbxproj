@@ -2185,6 +2185,8 @@
 		2DAC72A03100000100A0B063 /* TrackContextMenuTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B062 /* TrackContextMenuTests.m */; };
 		2DAC72A03100000100A0B065 /* ReplayGainScannerController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D1A56491D9FFB10005E5CDD /* ReplayGainScannerController.m */; };
 		2DAC72A03100000100A0B067 /* ReplayGainScannerControllerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B066 /* ReplayGainScannerControllerTests.m */; };
+		2DAC72A03100000100A0B071 /* PlaylistBrowserViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657E8274A605E00583E14 /* PlaylistBrowserViewController.m */; };
+		2DAC72A03100000100A0B072 /* TableViewWithReturnAction.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6580C274A994100583E14 /* TableViewWithReturnAction.m */; };
 		2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F0274A7A6900583E14 /* PlaylistContextMenu.m */; };
 		2DAC72A03100000100A0B003 /* TrackList.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B002 /* TrackList.m */; };
 		2DAC72A03100000100A0B004 /* TrackList.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B002 /* TrackList.m */; };
@@ -18938,6 +18940,7 @@
 				2DAC72A03100000100A0B044 /* CocoaUIActions.m in Sources */,
 				2DAC72A03100000100A0B046 /* CocoaUIActionsTests.m in Sources */,
 				2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */,
+				2DAC72A03100000100A0B071 /* PlaylistBrowserViewController.m in Sources */,
 				2DAC72A03100000100A0B034 /* PlaylistCommands.m in Sources */,
 				2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */,
 				2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */,
@@ -18963,6 +18966,7 @@
 				2DA1C40331A0000000D1B0A5 /* EditMultipleValuesWindowController.m in Sources */,
 				2DA1C40431A0000000D1B0A5 /* EditSingleValueWindowController.m in Sources */,
 				2DA1C50531A0000000D1B0A5 /* FlacTagWritingTests.m in Sources */,
+				2DAC72A03100000100A0B072 /* TableViewWithReturnAction.m in Sources */,
 				2DAC72A03100000100A0B061 /* TrackContextMenu.m in Sources */,
 				2DAC72A03100000100A0B063 /* TrackContextMenuTests.m in Sources */,
 				2DAC72A03100000100A0B014 /* TrackFileDeleter.m in Sources */,
