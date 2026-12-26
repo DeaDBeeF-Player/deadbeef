@@ -1,0 +1,225 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+#include "conf.h"
+#include "logger.h"
+#include "playlist.h"
+#include "plmeta.h"
+#include <gtest/gtest.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <vector>
+#include "../plugins/gtkui/trkproperties_write.h"
+
+extern DB_functions_t *deadbeef;
+
+// A decoder which writes nothing, and fails for the files with "bad" in their names
+static std::vector<std::string> writtenFiles;
+
+static int
+fakeWriteMetadata (DB_playItem_t *it) {
+    std::string uri = deadbeef->pl_find_meta_raw (it, ":URI");
+    writtenFiles.push_back (uri);
+    return uri.find ("bad") == std::string::npos ? 0 : -1;
+}
+
+static DB_decoder_t fakeDecoder;
+static DB_decoder_t *fakeDecoders[] = { &fakeDecoder, NULL };
+
+static DB_decoder_t **
+fakeDecoderList (void) {
+    return fakeDecoders;
+}
+
+// The real one asks the plugins for streams, which are not loaded here
+static int
+fakeIsLocalFile (const char *uri) {
+    return strstr (uri, "://") == NULL;
+}
+
+static int
+willWrite (DB_playItem_t *track, void *user_data) {
+    int *left = (int *)user_data;
+    return (*left)-- > 0;
+}
+
+class GtkTrackPropertiesWriteTests : public ::testing::Test {
+protected:
+    void SetUp () override {
+        ddb_logger_init ();
+        conf_init ();
+        conf_enable_saving (0);
+        writtenFiles.clear ();
+        memset (&fakeDecoder, 0, sizeof (fakeDecoder));
+        fakeDecoder.plugin.id = "fakedecoder";
+        fakeDecoder.write_metadata = fakeWriteMetadata;
+        _savedApi = deadbeef;
+        _api = *deadbeef;
+        _api.plug_get_decoder_list = fakeDecoderList;
+        _api.is_local_file = fakeIsLocalFile;
+        deadbeef = &_api;
+    }
+
+    void TearDown () override {
+        deadbeef = _savedApi;
+        for (DB_playItem_t *it : _origTracks) {
+            pl_item_unref ((playItem_t *)it);
+        }
+        for (DB_playItem_t *it : _tracks) {
+            pl_item_unref ((playItem_t *)it);
+        }
+        conf_free ();
+        ddb_logger_free ();
+    }
+
+    // A track with the title "old" in the playlist, which was changed to "new" in the window
+    void addTrack (const char *uri, uint32_t flags = 0, const char *decoder = "fakedecoder") {
+        playItem_t *orig = pl_item_alloc_init (uri, decoder);
+        pl_set_item_flags (orig, flags);
+        pl_add_meta (orig, "title", "old");
+        playItem_t *copy = pl_item_alloc ();
+        pl_item_copy (copy, orig);
+        pl_replace_meta (copy, "title", "new");
+        _origTracks.push_back ((DB_playItem_t *)orig);
+        _tracks.push_back ((DB_playItem_t *)copy);
+    }
+
+    void write (int maxFiles = 1000) {
+        _results.resize (_tracks.size ());
+        trkproperties_write_tags (_tracks.data (), (int)_tracks.size (), _results.data (), willWrite, &maxFiles);
+    }
+
+    int update () {
+        return trkproperties_update_written_tracks (
+            _origTracks.data (),
+            _tracks.data (),
+            (int)_tracks.size (),
+            _results.data ());
+    }
+
+    std::string playlistTitle (int i) {
+        return deadbeef->pl_find_meta_raw (_origTracks[i], "title");
+    }
+
+    std::string failedNames (int maxNames, int *count) {
+        char *names =
+            trkproperties_failed_file_names (_tracks.data (), (int)_tracks.size (), _results.data (), maxNames, count);
+        std::string result = names;
+        free (names);
+        return result;
+    }
+
+    DB_functions_t _api;
+    DB_functions_t *_savedApi;
+    std::vector<DB_playItem_t *> _origTracks;
+    std::vector<DB_playItem_t *> _tracks;
+    std::vector<trkproperties_write_result_t> _results;
+};
+
+TEST_F (GtkTrackPropertiesWriteTests, all_written_playlist_shows_new_values) {
+    addTrack ("/music/a.mp3");
+    addTrack ("/music/b.mp3");
+    write ();
+    EXPECT_EQ (writtenFiles.size (), 2u);
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistTitle (1), "new");
+    int count = -1;
+    EXPECT_EQ (failedNames (5, &count), "");
+    EXPECT_EQ (count, 0);
+}
+
+TEST_F (GtkTrackPropertiesWriteTests, removed_field_removed_from_playlist) {
+    addTrack ("/music/a.mp3");
+    deadbeef->pl_delete_meta (_tracks[0], "title");
+    write ();
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (deadbeef->pl_find_meta_raw (_origTracks[0], "title"), nullptr);
+}
+
+TEST_F (GtkTrackPropertiesWriteTests, failed_file_playlist_keeps_old_values) {
+    addTrack ("/music/a.mp3");
+    addTrack ("/music/bad.mp3");
+    addTrack ("/music/c.mp3");
+    write ();
+    EXPECT_EQ (writtenFiles.size (), 3u);
+    EXPECT_EQ (update (), 1);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistTitle (1), "old");
+    EXPECT_EQ (playlistTitle (2), "new");
+}
+
+TEST_F (GtkTrackPropertiesWriteTests, cancelled_files_playlist_keeps_old_values) {
+    addTrack ("/music/a.mp3");
+    addTrack ("/music/b.mp3");
+    addTrack ("/music/c.mp3");
+    write (1);
+    EXPECT_EQ (writtenFiles.size (), 1u);
+    EXPECT_EQ (update (), 2);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistTitle (1), "old");
+    EXPECT_EQ (playlistTitle (2), "old");
+    int count = -1;
+    EXPECT_EQ (failedNames (5, &count), "");
+    EXPECT_EQ (count, 0);
+}
+
+TEST_F (GtkTrackPropertiesWriteTests, subtracks_have_result_of_their_file) {
+    addTrack ("/music/bad.flac");
+    addTrack ("/music/bad.flac", DDB_IS_SUBTRACK);
+    addTrack ("/music/good.flac");
+    addTrack ("/music/good.flac", DDB_IS_SUBTRACK);
+    write ();
+    EXPECT_EQ (writtenFiles.size (), 2u);
+    EXPECT_EQ (update (), 2);
+    EXPECT_EQ (playlistTitle (0), "old");
+    EXPECT_EQ (playlistTitle (1), "old");
+    EXPECT_EQ (playlistTitle (2), "new");
+    EXPECT_EQ (playlistTitle (3), "new");
+    int count = -1;
+    EXPECT_EQ (failedNames (5, &count), "bad.flac");
+    EXPECT_EQ (count, 1);
+}
+
+TEST_F (GtkTrackPropertiesWriteTests, stream_or_unknown_decoder_is_no_failure) {
+    addTrack ("http://example.com/bad");
+    addTrack ("/music/bad.xyz", 0, "nosuchdecoder");
+    write ();
+    EXPECT_EQ (update (), 0);
+    EXPECT_EQ (playlistTitle (0), "new");
+    EXPECT_EQ (playlistTitle (1), "new");
+}
+
+TEST_F (GtkTrackPropertiesWriteTests, failed_names_limited_all_counted) {
+    addTrack ("/music/bad1.mp3");
+    addTrack ("/music/good.mp3");
+    addTrack ("/other/bad2.mp3");
+    addTrack ("/music/bad1.mp3");
+    addTrack ("/music/bad3.mp3");
+    addTrack ("/other/bad3.mp3");
+    write ();
+    int count = -1;
+    EXPECT_EQ (failedNames (2, &count), "bad1.mp3\nbad2.mp3");
+    EXPECT_EQ (count, 4);
+}

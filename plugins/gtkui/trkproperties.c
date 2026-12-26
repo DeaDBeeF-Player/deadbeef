@@ -46,6 +46,7 @@
 #include "trkproperties.h"
 #include "trkproperties_artwork.h"
 #include "trkproperties_edit.h"
+#include "trkproperties_write.h"
 #include "wingeom.h"
 #include "../../src/utf8.h"
 
@@ -67,7 +68,7 @@ static int progress_aborted;
 static int last_ctx;
 static ddb_playlist_t *last_plt;
 static trkproperties_delegate_t *_delegate;
-static int _busy; // See _run_dialog
+static int _busy; // A dialog is open (see _run_dialog), or the tags are being written
 
 
 // Max length of a string displayed in the TableView
@@ -642,30 +643,51 @@ trkproperties_set_delegate (trkproperties_delegate_t *delegate) {
     _delegate = delegate;
 }
 
+// The number of files which are named in the message about tags which couldn't be written
+#define MAX_FAILED_FILE_NAMES 5
+
+static void
+_report_failed_files (const char *names, int count) {
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (trackproperties), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, P_("The tags of %ld file couldn't be written.", "The tags of %ld files couldn't be written.", count), (long)count);
+    int more = count - MAX_FAILED_FILE_NAMES;
+    if (more > 0) {
+        char text[200];
+        snprintf (text, sizeof (text), P_("+ %ld more item", "+ %ld more items", more), (long)more);
+        gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s\n%s", names, text);
+    }
+    else {
+        gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s", names);
+    }
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    _run_dialog (dlg);
+    gtk_widget_destroy (dlg);
+}
+
 static gboolean
 write_finished_cb (void *ctx) {
-    deadbeef->pl_lock ();
+    trkproperties_write_result_t *results = ctx;
 
-    const char **keys = NULL;
-    int nkeys = trkproperties_build_key_list (&keys, 0, orig_tracks, numtracks);
+    // The playlist must not show values which are not in the files
+    int not_written = trkproperties_update_written_tracks (orig_tracks, tracks, numtracks, results);
 
-    for (int i = 0 ; i < numtracks; i++) {
-        // Remove all existing affected fields before adding the new ones
-        for (int j = 0; j < nkeys; j++) {
-            deadbeef->pl_delete_meta(orig_tracks[i], keys[j]);
-        }
-
-        // Update the original items
-        deadbeef->pl_item_copy (orig_tracks[i], tracks[i]);
+    if (numtracks > 25) {
+        deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
     }
-
-    free (keys);
-
-    deadbeef->pl_unlock();
+    else {
+        for (int i = 0; i < numtracks; i++) {
+            if (results[i] != TRKPROPERTIES_WRITTEN) {
+                continue;
+            }
+            ddb_event_track_t *ev = (ddb_event_track_t *)deadbeef->event_alloc (DB_EV_TRACKINFOCHANGED);
+            ev->track = orig_tracks[i];
+            deadbeef->pl_item_ref (ev->track);
+            deadbeef->event_send ((ddb_event_t*)ev, 0, 0);
+        }
+    }
 
     gtk_widget_destroy (progressdlg);
     progressdlg = NULL;
-    trkproperties_modified = 0;
+    _busy--;
     if (last_plt) {
         deadbeef->plt_modified (last_plt);
     }
@@ -674,6 +696,17 @@ write_finished_cb (void *ctx) {
     }
 
     show_track_properties_dlg_with_current_track_list();
+
+    // The window keeps the changes which are not written, so that they can be applied again
+    trkproperties_modified = not_written > 0;
+
+    int num_failed = 0;
+    char *names = trkproperties_failed_file_names (tracks, numtracks, results, MAX_FAILED_FILE_NAMES, &num_failed);
+    free (results);
+    if (num_failed > 0) {
+        _report_failed_files (names, num_failed);
+    }
+    free (names);
 
     return FALSE;
 }
@@ -687,40 +720,19 @@ set_progress_cb (void *ctx) {
     return FALSE;
 }
 
+static int
+_will_write_track (DB_playItem_t *track, void *user_data) {
+    if (progress_aborted) {
+        return 0;
+    }
+    deadbeef->pl_item_ref (track);
+    g_idle_add (set_progress_cb, track);
+    return 1;
+}
+
 static void
 write_meta_worker (void *ctx) {
-    for (int t = 0; t < numtracks; t++) {
-        if (progress_aborted) {
-            break;
-        }
-        DB_playItem_t *track = tracks[t];
-        const char *dec = deadbeef->pl_find_meta_raw (track, ":DECODER");
-        char decoder_id[100];
-        if (dec) {
-            strncpy (decoder_id, dec, sizeof (decoder_id));
-        }
-        int match = track && dec;
-        if (match) {
-            int is_subtrack = deadbeef->pl_get_item_flags (track) & DDB_IS_SUBTRACK;
-            if (is_subtrack) {
-                continue;
-            }
-            deadbeef->pl_item_ref (track);
-            g_idle_add (set_progress_cb, track);
-            // find decoder
-            DB_decoder_t *dec = NULL;
-            DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-            for (int i = 0; decoders[i]; i++) {
-                if (!strcmp (decoders[i]->plugin.id, decoder_id)) {
-                    dec = decoders[i];
-                    if (dec->write_metadata) {
-                        dec->write_metadata (track);
-                    }
-                    break;
-                }
-            }
-        }
-    }
+    trkproperties_write_tags (tracks, numtracks, ctx, _will_write_track, NULL);
     g_idle_add (write_finished_cb, ctx);
 }
 
@@ -729,8 +741,9 @@ on_progress_delete_event            (GtkWidget       *widget,
                                         GdkEvent        *event,
                                         gpointer         user_data)
 {
+    // It stays open until the thread has finished with the current file and the tracks
     progress_aborted = 1;
-    return gtk_widget_hide_on_delete (widget);
+    return TRUE;
 }
 
 static void
@@ -742,20 +755,18 @@ on_progress_abort                      (GtkButton       *button,
 void
 on_write_tags_clicked                  (GtkButton       *button,
                                         gpointer         user_data) {
+    if (_busy) {
+        return;
+    }
+
     _end_table_edit (0);
 
-    if (numtracks > 25) {
-        deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-    }
-    else {
-        for (int i = 0; i < numtracks; i++) {
-            ddb_event_track_t *ev = (ddb_event_track_t *)deadbeef->event_alloc (DB_EV_TRACKINFOCHANGED);
-            ev->track = tracks[i];
-            deadbeef->pl_item_ref (ev->track);
-            deadbeef->event_send ((ddb_event_t*)ev, 0, 0);
-        }
+    trkproperties_write_result_t *results = calloc (numtracks + 1, sizeof (trkproperties_write_result_t));
+    if (!results) {
+        return;
     }
 
+    _busy++; // until write_finished_cb: the thread uses the tracks
     progress_aborted = 0;
     progressdlg = create_progressdlg ();
     gtk_window_set_title (GTK_WINDOW (progressdlg), _("Writing Tags…"));
@@ -768,12 +779,14 @@ on_write_tags_clicked                  (GtkButton       *button,
             G_CALLBACK (on_progress_abort),
             NULL);
 
+    // The values must not be edited while they are written
+    gtk_window_set_modal (GTK_WINDOW (progressdlg), TRUE);
     gtk_widget_show_all (progressdlg);
     gtk_window_present (GTK_WINDOW (progressdlg));
     gtk_window_set_transient_for (GTK_WINDOW (progressdlg), GTK_WINDOW (trackproperties));
 
     // start new thread for writing metadata
-    intptr_t tid = deadbeef->thread_start (write_meta_worker, NULL);
+    intptr_t tid = deadbeef->thread_start (write_meta_worker, results);
     deadbeef->thread_detach (tid);
 }
 
