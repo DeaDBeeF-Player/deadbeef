@@ -528,11 +528,12 @@ error:
     return after;
 }
 
+// Returns the index of the file `fullpath` in `namelist`, or -1 when it's not there
 static int
-_file_present_in_namelist (const char *fullpath, cueparser_t *cue) {
+_find_in_namelist (cueparser_t *cue) {
     size_t dirlen = strlen (cue->dirname);
     if (strncmp (cue->fullpath, cue->dirname, dirlen)) {
-        return 0;
+        return -1;
     }
     const char *name = cue->fullpath + dirlen;
     for (int i = 0; i < cue->n; i++) {
@@ -540,10 +541,10 @@ _file_present_in_namelist (const char *fullpath, cueparser_t *cue) {
         // poor's man vfs detection -- directory ends with ':', and no slash follows
         if (d_name[0] && ((name[0] == '/' && !strcmp (name + 1, d_name)) || !strcmp (name, d_name))) {
             // file present
-            return 1;
+            return i;
         }
     }
-    return 0;
+    return -1;
 }
 
 // Returns 0 on success, or -1 when the path is too long: then `fullpath` is empty
@@ -649,11 +650,12 @@ _load_nextfile (cueparser_t *cue) {
         }
     }
 
-    if (cue->fullpath[0] && !cue->origin) {
+    int name_index = -1;
+    if (cue->fullpath[0] && !cue->origin && cue->namelist) {
         // if we have namelist - means we're loading cue as part of the folder
         // need to check if the fullpath file is present in the list, to avoid double-loading
-
-        if (cue->namelist && !_file_present_in_namelist (cue->fullpath, cue)) {
+        name_index = _find_in_namelist (cue);
+        if (name_index < 0) {
             cue->fullpath[0] = 0;
         }
     }
@@ -664,45 +666,9 @@ _load_nextfile (cueparser_t *cue) {
         if (res >= 0) {
             cue->origin = plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
         }
-        if (cue->origin) {
+        if (cue->origin && name_index >= 0) {
             // mark the file as used
-            if (cue->namelist) {
-                const char *fn_vfs = NULL;
-                const char *fn_nonvfs = NULL;
-
-                const char *fn_slash = strrchr (cue->fullpath, '/');
-                const char *fn_col = strrchr (cue->fullpath, ':');
-                const char *fn_fslash = strchr (cue->fullpath, '/');
-
-                // this is for files inside of VFS containers, e.g. zip://file.zip:path/to/the/file
-                if (fn_col) {
-                    fn_vfs = fn_col + 1;
-                }
-                else if (fn_slash) {
-                    fn_vfs = fn_slash + 1;
-                }
-                else {
-                    fn_vfs = cue->fullpath;
-                }
-
-                // this is for local FS paths which contain colons, like gvfs mounts
-                if (fn_col && (!fn_fslash || fn_fslash > fn_col)) {
-                    fn_nonvfs = fn_col + 1;
-                }
-                else if (fn_slash) {
-                    fn_nonvfs = fn_slash + 1;
-                }
-                else {
-                    fn_nonvfs = cue->fullpath;
-                }
-
-                for (int i = 0; i < cue->n; i++) {
-                    if (!strcmp (fn_vfs, cue->namelist[i]->d_name) || !strcmp (fn_nonvfs, cue->namelist[i]->d_name)) {
-                        cue->namelist[i]->d_name[0] = 0;
-                        break;
-                    }
-                }
-            }
+            cue->namelist[name_index]->d_name[0] = 0;
         }
     }
 

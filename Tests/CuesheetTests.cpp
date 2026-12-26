@@ -24,10 +24,22 @@
 #include "conf.h"
 #include "logger.h"
 #include "plmeta.h"
+#include "plugins.h"
 #include <deadbeef/common.h>
+#include <dirent.h>
+#include <fstream>
 #include <gtest/gtest.h>
 #include <limits.h>
+#include <stdlib.h>
 #include <string>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <vector>
+#include <zip.h>
+
+extern "C" {
+#include "cueutil.h"
+}
 
 class CuesheetTests: public ::testing::Test {
 protected:
@@ -65,6 +77,173 @@ protected:
         return v ? v : "no value";
     }
 };
+
+/// A temporary folder with copies of a short audio file, and with cue sheets
+class CueFolder {
+public:
+    CueFolder () {
+        char base[] = "/tmp/ddb_cue_test_XXXXXX";
+        char resolved[PATH_MAX];
+        if (!mkdtemp (base) || !realpath (base, resolved)) {
+            ADD_FAILURE () << "no temporary folder";
+            return;
+        }
+        path = resolved;
+    }
+
+    ~CueFolder () {
+        for (const std::string &name : _names) {
+            unlink ((path + "/" + name).c_str ());
+        }
+        EXPECT_EQ(rmdir (path.c_str ()), 0) << path;
+    }
+
+    CueFolder (const CueFolder &) = delete;
+    CueFolder &operator= (const CueFolder &) = delete;
+
+    static std::string audioFile () {
+        return std::string (dbplugindir) + "/TestData/chirp-1sec.mp3";
+    }
+
+    void addAudio (const std::string &name) {
+        std::ifstream from (audioFile (), std::ios::binary);
+        std::ofstream to (path + "/" + name, std::ios::binary);
+        to << from.rdbuf ();
+        to.close ();
+        EXPECT_TRUE(to.good ()) << name;
+        _names.push_back (name);
+    }
+
+    /// Adds a cue sheet with two tracks in each of the files
+    void addCue (const std::string &name, const std::vector<std::string> &files) {
+        std::ofstream to (path + "/" + name, std::ios::binary);
+        to << cue (files);
+        to.close ();
+        EXPECT_TRUE(to.good ()) << name;
+        _names.push_back (name);
+    }
+
+    static std::string cue (const std::vector<std::string> &files) {
+        std::string text;
+        int track = 1;
+        for (const std::string &file : files) {
+            text += "FILE \"" + file + "\" WAVE\n";
+            for (const char *index : { "00:00:00", "00:00:30" }) {
+                char number[10];
+                snprintf (number, sizeof (number), "%02d", track++);
+                text += std::string ("TRACK ") + number + " AUDIO\nINDEX 01 " + index + "\n";
+            }
+        }
+        return text;
+    }
+
+    /// The names of the files of the tracks which are loaded from the folder, or from a file in it
+    std::vector<std::string> load (const std::string &name = "") const {
+        playlist_t *plt = plt_alloc ("test");
+        if (name.empty ()) {
+            plt_insert_dir2 (0, plt, NULL, path.c_str (), NULL, NULL, NULL);
+        }
+        else {
+            plt_insert_file2 (0, plt, NULL, (path + "/" + name).c_str (), NULL, NULL, NULL);
+        }
+        std::vector<std::string> result;
+        for (playItem_t *it = plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
+            const std::string uri = pl_find_meta (it, ":URI");
+            result.push_back (uri.substr (uri.rfind ('/') + 1));
+        }
+        plt_free (plt);
+        return result;
+    }
+
+    std::string path;
+
+private:
+    std::vector<std::string> _names;
+};
+
+typedef std::vector<std::string> Names;
+
+// On Windows all paths have a colon before the first slash: "C:/folder/file". Here it's the one of "file://".
+TEST_F(CuesheetTests, test_ColonBeforeFirstSlashOfPath_LoadedFileIsRemovedFromNames) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addAudio ("b.mp3");
+    const std::string dir = "file://" + folder.path;
+    const std::string cue = CueFolder::cue ({ "a.mp3" });
+
+    struct dirent **namelist = NULL;
+    int n = scandir (folder.path.c_str (), &namelist, NULL, alphasort);
+    ASSERT_EQ(n, 4);
+
+    playlist_t *plt = plt_alloc ("test");
+    plt_load_cuesheet_from_buffer (plt, NULL, (dir + "/test.cue").c_str (), NULL, 0, 0, (const uint8_t *)cue.c_str (), (int)cue.size (), dir.c_str (), namelist, n);
+    EXPECT_EQ(plt_get_item_count (plt, PL_MAIN), 2);
+    plt_free (plt);
+
+    Names names;
+    for (int i = 0; i < n; i++) {
+        names.push_back (namelist[i]->d_name);
+        free (namelist[i]);
+    }
+    free (namelist);
+    EXPECT_EQ(names, (Names { ".", "..", "", "b.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_FolderWithCue_FilesOfCueAreLoadedOnce) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addAudio ("b.mp3");
+    folder.addAudio ("other.mp3");
+    folder.addCue ("test.cue", { "a.mp3", "b.mp3" });
+    EXPECT_EQ(folder.load (), (Names { "a.mp3", "a.mp3", "b.mp3", "b.mp3", "other.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_FolderWithCueWithAbsolutePath_FileIsLoadedOnce) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addCue ("test.cue", { folder.path + "/a.mp3" });
+    EXPECT_EQ(folder.load (), (Names { "a.mp3", "a.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_FolderWithTwoCues_FilesAreLoadedOnce) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addAudio ("Имя: 日本.mp3");
+    folder.addCue ("1.cue", { "a.mp3" });
+    folder.addCue ("2.cue", { "Имя: 日本.mp3" });
+    EXPECT_EQ(folder.load (), (Names { "a.mp3", "a.mp3", "Имя: 日本.mp3", "Имя: 日本.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_CueWithoutFolder_OnlyItsTracksAreLoaded) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addAudio ("b.mp3");
+    folder.addCue ("test.cue", { "a.mp3" });
+    EXPECT_EQ(folder.load ("test.cue"), (Names { "a.mp3", "a.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_ArchiveWithCueInFolder_FileIsLoadedOnce) {
+    if (!plug_get_for_id ("vfs_zip")) {
+        GTEST_SKIP () << "the plugin for archives isn't loaded in this test program";
+    }
+    char base[] = "/tmp/ddb_cue_test_XXXXXX";
+    ASSERT_NE(mkdtemp (base), nullptr);
+    const std::string archive = std::string (base) + "/test.zip";
+    const std::string cue = CueFolder::cue ({ "a.mp3" });
+    zip_t *z = zip_open (archive.c_str (), ZIP_CREATE, NULL);
+    ASSERT_NE(z, nullptr);
+    zip_file_add (z, "disc/a.mp3", zip_source_file (z, CueFolder::audioFile ().c_str (), 0, 0), 0);
+    zip_file_add (z, "disc/test.cue", zip_source_buffer (z, cue.c_str (), cue.size (), 0), 0);
+    ASSERT_EQ(zip_close (z), 0);
+
+    conf_set_int ("ignore_archives", 0);
+    playlist_t *plt = plt_alloc ("test");
+    plt_insert_dir2 (0, plt, NULL, base, NULL, NULL, NULL);
+    EXPECT_EQ(plt_get_item_count (plt, PL_MAIN), 2);
+    plt_free (plt);
+    unlink (archive.c_str ());
+    rmdir (base);
+}
 
 TEST_F(CuesheetTests, test_LongValueWithoutQuotes_IsCutAndOtherFieldsStay) {
     playlist_t *plt = plt_alloc("test");
