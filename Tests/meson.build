@@ -41,7 +41,16 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--exclude=../shared/scope/', # no test uses it
     '--exclude=../shared/windows/',
     '--exclude=../src/main.c',
+    '--exclude=VorbisTagTests.cpp', # below
     check: true).stdout().split())
+
+# The tests of the vorbis plugin are left out without libogg and libvorbis
+test_libs = []
+if build['liboggedit'] and deps['vorbis'].found()
+    test_sources += files('VorbisTagTests.cpp', '../plugins/vorbis/vorbis.c')
+    test_deps += [deps['vorbis'], deps['ogg']]
+    test_libs += liboggedit_lib
+endif
 
 test_inc = include_directories(
     '../external/googletest/googletest',
@@ -87,6 +96,7 @@ runtests = executable('runtests', test_sources,
     include_directories: test_inc,
     c_args: test_args,
     cpp_args: test_args,
+    link_with: test_libs,
     dependencies: test_deps,
     override_options: test_options,
     build_by_default: false)
@@ -108,6 +118,7 @@ if have_iconv_tests
         include_directories: test_inc,
         c_args: test_args + '-DHAVE_ICONV=1',
         cpp_args: test_args + '-DHAVE_ICONV=1',
+        link_with: test_libs,
         dependencies: [test_deps, deps['iconv']],
         override_options: test_options,
         build_by_default: false)

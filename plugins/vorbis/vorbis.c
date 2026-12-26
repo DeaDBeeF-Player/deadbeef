@@ -119,6 +119,12 @@ replaygain_tag(DB_playItem_t *it, const int tag_enum, const char *tag, const cha
     return true;
 }
 
+// Pictures are not in the metadata of the track: they are loaded from the file by the artwork plugin when needed
+static bool
+is_picture_comment (const char *comment) {
+    return !strncasecmp (comment, ALBUM_ART_KEY "=", sizeof (ALBUM_ART_KEY));
+}
+
 static int
 update_vorbis_comments (DB_playItem_t *it, OggVorbis_File *vorbis_file, const int tracknum) {
     const vorbis_comment *vc = ov_comment(vorbis_file, tracknum);
@@ -129,8 +135,7 @@ update_vorbis_comments (DB_playItem_t *it, OggVorbis_File *vorbis_file, const in
 
     deadbeef->pl_delete_all_meta (it);
     for (int i = 0; i < vc->comments; i++) {
-        // pictures are loaded from the file by the artwork plugin when needed
-        if (!strncasecmp (vc->user_comments[i], ALBUM_ART_KEY "=", sizeof (ALBUM_ART_KEY))) {
+        if (is_picture_comment (vc->user_comments[i])) {
             continue;
         }
 
@@ -753,6 +758,9 @@ tags_list(DB_playItem_t *it, OggVorbis_File *vorbis_file)
         if (strchr (":!_", m->key[0])) {
             break;
         }
+        if (!strcasecmp (m->key, ALBUM_ART_KEY)) {
+            continue; // the pictures of the file are kept instead
+        }
         char *key = strdupa (m->key);
         split_tag (tags, oggedit_map_tag (key, "meta2tag"), m->value, m->valuesize);
     }
@@ -775,6 +783,15 @@ tags_list(DB_playItem_t *it, OggVorbis_File *vorbis_file)
                 break;
             }
             split_tag (tags, tag_rg_names[n], s, (int)strlen (s)+1);
+        }
+    }
+
+    // Keep the pictures which are in the file now. The tags are always written to the first link of a chained file,
+    // which is also the one that ov_test_callbacks has read.
+    const vorbis_comment *vc = ov_comment (vorbis_file, -1);
+    for (int i = 0; vc && i < vc->comments; i++) {
+        if (is_picture_comment (vc->user_comments[i])) {
+            vorbis_comment_add (tags, vc->user_comments[i]);
         }
     }
 

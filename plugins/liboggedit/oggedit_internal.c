@@ -464,14 +464,25 @@ size_t vc_size(const char *vendor, size_t num_tags, char **tags)
     return metadata_size;
 }
 
-int64_t copy_remaining_pages(DB_FILE *in, FILE *out, ogg_sync_state *oy, const int64_t codec_serial, uint32_t pageno)
+int64_t copy_remaining_pages(DB_FILE *in, FILE *out, ogg_sync_state *oy, const ogg_page *header, const int64_t codec_serial, const size_t num_headers, uint32_t pageno)
 {
-    /* Skip past the codec header packets */
-    ogg_page og;
-    int64_t serial;
+    /* Skip past the codec header packets, the first of which begins on the page that was read already.
+       They are counted, since a page has no position when no packet ends on it. */
+    ogg_page og = *header;
+    int64_t serial = codec_serial;
+    size_t packets = 0;
+    while ((packets += serial == codec_serial ? ogg_page_packets(&og) : 0) < num_headers) {
+        serial = get_page(in, oy, &og);
+        if (serial <= OGGEDIT_EOF)
+            return serial;
+        if (serial != codec_serial && !write_page(out, &og))
+            return OGGEDIT_WRITE_ERROR;
+    }
+
+    /* Also skip what earlier versions have left behind the headers: the end of longer header packets */
     do
         serial = get_page(in, oy, &og);
-    while (serial > OGGEDIT_EOF && serial == codec_serial && ogg_page_granulepos(&og) == 0);
+    while (serial == codec_serial && (ogg_page_continued(&og) || ogg_page_granulepos(&og) == 0));
     if (serial <= OGGEDIT_EOF)
         return serial;
 

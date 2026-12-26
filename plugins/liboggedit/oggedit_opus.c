@@ -176,7 +176,7 @@ off_t oggedit_write_opus_metadata(DB_FILE *in, const char *fname, const off_t of
 
     /* If we have tempfile, copy the remaining pages */
     if (*tempname) {
-        opus_serial = copy_remaining_pages(in, out, &oy, opus_serial, (uint32_t)pageno);
+        opus_serial = copy_remaining_pages(in, out, &oy, &og, opus_serial, 1, (uint32_t)pageno);
         if (opus_serial <= OGGEDIT_EOF) {
             res = opus_serial;
             goto cleanup;

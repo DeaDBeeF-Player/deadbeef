@@ -155,7 +155,7 @@ off_t oggedit_write_vorbis_metadata(DB_FILE *in, const char *fname, const off_t 
 
     /* If we have tempfile, copy the remaining pages */
     if (*tempname) {
-        vorbis_serial = copy_remaining_pages(in, out, &oy, vorbis_serial, (uint32_t)pageno);
+        vorbis_serial = copy_remaining_pages(in, out, &oy, &og, vorbis_serial, 2, (uint32_t)pageno);
         if (vorbis_serial <= OGGEDIT_EOF) {
             res = vorbis_serial;
             goto cleanup;

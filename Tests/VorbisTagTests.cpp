@@ -1,0 +1,435 @@
+/*
+    DeaDBeeF -- the music player
+    Copyright (C) 2009-2026 Oleksiy Yakovenko and other contributors
+
+    This software is provided 'as-is', without any express or implied
+    warranty.  In no event will the authors be held liable for any damages
+    arising from the use of this software.
+
+    Permission is granted to anyone to use this software for any purpose,
+    including commercial applications, and to alter it and redistribute it
+    freely, subject to the following restrictions:
+
+    1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+
+    2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+
+    3. This notice may not be removed or altered from any source distribution.
+*/
+
+// The tags of Ogg Vorbis files, and the library which writes them for all Ogg files. The files are made by the tests: a
+// stream with the smallest possible headers, and with a few packets of silence.
+
+// (the headers of the player define macros "min" and "max", so they come last)
+#include <climits>
+#include <cstring>
+#include <fstream>
+#include <gtest/gtest.h>
+#include <iterator>
+#include <string>
+#include <unistd.h>
+#include <vector>
+#include <vorbis/vorbisfile.h>
+#include "conf.h"
+#include "playlist.h"
+#include "plmeta.h"
+#include "plugins.h"
+#include "vfs.h"
+#include <deadbeef/common.h>
+extern "C" {
+#include "../plugins/liboggedit/oggedit.h"
+}
+
+extern "C" DB_plugin_t *
+vorbis_load (DB_functions_t *api);
+
+typedef std::vector<std::string> Comments;
+typedef std::vector<std::string> Packets;
+
+class VorbisTagTests: public ::testing::Test {
+protected:
+    void SetUp() override {
+        conf_init ();
+        conf_enable_saving (0);
+        plugin = (DB_decoder_t *)vorbis_load (plug_get_api ());
+        ASSERT_NE(mkdtemp (folder), nullptr);
+        path = std::string (folder) + "/test.ogg";
+        it = pl_item_alloc_init (path.c_str (), "stdogg");
+    }
+
+    void TearDown() override {
+        pl_item_unref (it);
+        unlink (path.c_str ());
+        rmdir (folder);
+        conf_free ();
+    }
+
+    static std::string packetData (oggpack_buffer *bits) {
+        std::string res ((const char *)oggpack_get_buffer (bits), oggpack_bytes (bits));
+        oggpack_writeclear (bits);
+        return res;
+    }
+
+    static void writeString (oggpack_buffer *bits, const std::string &s) {
+        for (char c : s) {
+            oggpack_write (bits, (unsigned char)c, 8);
+        }
+    }
+
+    static std::string identificationHeader () {
+        oggpack_buffer bits;
+        oggpack_writeinit (&bits);
+        writeString (&bits, "\x01vorbis");
+        oggpack_write (&bits, 0, 32); // version
+        oggpack_write (&bits, 1, 8); // channels
+        oggpack_write (&bits, 44100, 32);
+        for (int i = 0; i < 3; i++) {
+            oggpack_write (&bits, 0, 32); // bitrates
+        }
+        oggpack_write (&bits, 8, 4); // blocks of 256 and 2048 samples
+        oggpack_write (&bits, 11, 4);
+        oggpack_write (&bits, 1, 1);
+        return packetData (&bits);
+    }
+
+    static std::string commentHeader (const Comments &comments) {
+        const std::string vendor = "vendor";
+        oggpack_buffer bits;
+        oggpack_writeinit (&bits);
+        writeString (&bits, "\x03vorbis");
+        oggpack_write (&bits, vendor.size (), 32);
+        writeString (&bits, vendor);
+        oggpack_write (&bits, comments.size (), 32);
+        for (const std::string &comment : comments) {
+            oggpack_write (&bits, comment.size (), 32);
+            writeString (&bits, comment);
+        }
+        oggpack_write (&bits, 1, 1);
+        return packetData (&bits);
+    }
+
+    // One codebook, floor, residue, mapping and mode
+    static std::string setupHeader () {
+        oggpack_buffer bits;
+        oggpack_writeinit (&bits);
+        writeString (&bits, "\x05vorbis");
+        oggpack_write (&bits, 0, 8);
+        oggpack_write (&bits, 0x564342, 24); // codebook
+        oggpack_write (&bits, 1, 16); // dimensions
+        oggpack_write (&bits, 2, 24); // entries
+        oggpack_write (&bits, 0, 1);
+        oggpack_write (&bits, 0, 1);
+        oggpack_write (&bits, 0, 5); // the lengths of the two entries: 1
+        oggpack_write (&bits, 0, 5);
+        oggpack_write (&bits, 0, 4);
+        oggpack_write (&bits, 0, 6); // time
+        oggpack_write (&bits, 0, 16);
+        oggpack_write (&bits, 0, 6); // floor
+        oggpack_write (&bits, 1, 16); // type
+        oggpack_write (&bits, 0, 5); // partitions
+        oggpack_write (&bits, 0, 2);
+        oggpack_write (&bits, 4, 4);
+        oggpack_write (&bits, 0, 6); // residue
+        oggpack_write (&bits, 0, 16); // type
+        oggpack_write (&bits, 0, 24); // begin
+        oggpack_write (&bits, 0, 24); // end
+        oggpack_write (&bits, 0, 24);
+        oggpack_write (&bits, 0, 6);
+        oggpack_write (&bits, 0, 8);
+        oggpack_write (&bits, 0, 4);
+        oggpack_write (&bits, 0, 6); // mapping
+        oggpack_write (&bits, 0, 16);
+        oggpack_write (&bits, 0, 4);
+        oggpack_write (&bits, 0, 24);
+        oggpack_write (&bits, 0, 6); // mode
+        oggpack_write (&bits, 0, 1);
+        oggpack_write (&bits, 0, 32);
+        oggpack_write (&bits, 0, 8);
+        oggpack_write (&bits, 1, 1);
+        return packetData (&bits);
+    }
+
+    static void addPacket (ogg_stream_state *os, const std::string &data, int number, ogg_int64_t position, bool last) {
+        ogg_packet packet = {};
+        packet.packet = (unsigned char *)data.data ();
+        packet.bytes = (long)data.size ();
+        packet.b_o_s = number == 0;
+        packet.e_o_s = last;
+        packet.granulepos = position;
+        packet.packetno = number;
+        ogg_stream_packetin (os, &packet);
+    }
+
+    static std::string pages (ogg_stream_state *os) {
+        std::string res;
+        ogg_page page;
+        while (ogg_stream_flush (os, &page)) {
+            res.append ((const char *)page.header, page.header_len);
+            res.append ((const char *)page.body, page.body_len);
+        }
+        return res;
+    }
+
+    // Returns a complete stream. With a second stream, the first page of that one comes first, and its data at the end.
+    static std::string stream (int serial, const Comments &comments, bool multiplexed = false) {
+        std::string res;
+        ogg_stream_state other;
+        if (multiplexed) {
+            ogg_stream_init (&other, serial + 1000);
+            addPacket (&other, std::string ("fishead\0", 8) + std::string (72, '\0'), 0, 0, false);
+            res += pages (&other);
+        }
+
+        ogg_stream_state os;
+        ogg_stream_init (&os, serial);
+        addPacket (&os, identificationHeader (), 0, 0, false);
+        res += pages (&os);
+        addPacket (&os, commentHeader (comments), 1, 0, false);
+        addPacket (&os, setupHeader (), 2, 0, false);
+        res += pages (&os);
+        for (int i = 0; i < 4; i++) {
+            addPacket (&os, std::string (1, '\0'), 3 + i, i * 128, i == 3);
+        }
+        const std::string audio = pages (&os);
+        ogg_stream_clear (&os);
+
+        if (multiplexed) {
+            addPacket (&other, "other data", 1, 1, true);
+            res += pages (&other);
+            ogg_stream_clear (&other);
+        }
+        return res + audio;
+    }
+
+    // Returns a stream of any codec: each of the headers begins on a page of its own. After the headers, the pages of
+    // the remains follow, if given: without the first one, as older versions have left them in the file.
+    static std::string streamOfPackets (const Packets &headers, const Packets &data, const Packets &remains = {}) {
+        std::string res;
+        ogg_stream_state os;
+        ogg_stream_init (&os, 1);
+        int number = 0;
+        for (const std::string &packet : headers) {
+            addPacket (&os, packet, number++, 0, false);
+            res += pages (&os);
+        }
+        if (!remains.empty ()) {
+            ogg_stream_state old;
+            ogg_stream_init (&old, 1);
+            old.b_o_s = 1;
+            old.pageno = os.pageno - 1;
+            for (const std::string &packet : remains) {
+                addPacket (&old, packet, number++, 0, false);
+            }
+            ogg_page page;
+            ogg_stream_flush (&old, &page);
+            res += pages (&old);
+            os.pageno = old.pageno;
+            ogg_stream_clear (&old);
+        }
+        for (size_t i = 0; i < data.size (); i++) {
+            addPacket (&os, data[i], number++, (i + 1) * 128, i == data.size () - 1);
+        }
+        res += pages (&os);
+        ogg_stream_clear (&os);
+        return res;
+    }
+
+    // Returns all packets of the first stream in the file
+    Packets readPackets () {
+        std::ifstream f (path, std::ios::binary);
+        const std::string data ((std::istreambuf_iterator<char> (f)), std::istreambuf_iterator<char> ());
+        ogg_sync_state sync;
+        ogg_sync_init (&sync);
+        memcpy (ogg_sync_buffer (&sync, (long)data.size ()), data.data (), data.size ());
+        ogg_sync_wrote (&sync, (long)data.size ());
+
+        Packets res;
+        ogg_stream_state os;
+        ogg_page page;
+        bool started = false;
+        while (ogg_sync_pageout (&sync, &page) == 1) {
+            if (!started) {
+                ogg_stream_init (&os, ogg_page_serialno (&page));
+                started = true;
+            }
+            ogg_stream_pagein (&os, &page);
+            ogg_packet packet;
+            int status;
+            while ((status = ogg_stream_packetout (&os, &packet)) != 0) {
+                res.push_back (status == 1 ? std::string ((char *)packet.packet, packet.bytes) : "a page is missing");
+            }
+        }
+        if (started) {
+            ogg_stream_clear (&os);
+        }
+        ogg_sync_clear (&sync);
+        return res;
+    }
+
+    size_t fileSize () {
+        std::ifstream f (path, std::ios::binary | std::ios::ate);
+        return (size_t)f.tellg ();
+    }
+
+    // The packet with the comments is always the second one
+    Packets readPacketsWithoutComments () {
+        Packets res = readPackets ();
+        if (res.size () > 1) {
+            res.erase (res.begin () + 1);
+        }
+        return res;
+    }
+
+    void writeFile (const std::string &data) {
+        std::ofstream f (path, std::ios::binary | std::ios::trunc);
+        f << data;
+    }
+
+    // Returns the comments in the file, which has to be a valid one
+    Comments readComments (int link = 0) {
+        Comments res;
+        OggVorbis_File file;
+        if (ov_fopen (path.c_str (), &file)) {
+            ADD_FAILURE() << "not a Vorbis file";
+            return res;
+        }
+        EXPECT_GT(ov_pcm_total (&file, link), 0);
+        const vorbis_comment *vc = ov_comment (&file, link);
+        for (int i = 0; vc && i < vc->comments; i++) {
+            res.push_back (std::string (vc->user_comments[i], vc->comment_lengths[i]));
+        }
+        ov_clear (&file);
+        return res;
+    }
+
+    int readTags () {
+        return plugin->read_metadata ((DB_playItem_t *)it);
+    }
+
+    int writeTags () {
+        return plugin->write_metadata ((DB_playItem_t *)it);
+    }
+
+    // Reads the tags into the track, changes the title, and writes the tags
+    void editTitle (const char *title) {
+        ASSERT_EQ(readTags (), 0);
+        pl_replace_meta (it, "title", title);
+        ASSERT_EQ(writeTags (), 0);
+    }
+
+    char folder[64] = "/tmp/ddb_vorbis_test.XXXXXX";
+    std::string path;
+    DB_decoder_t *plugin;
+    playItem_t *it;
+
+    // takes four pages of an Ogg file, on two of which nothing begins or ends
+    const std::string front = "METADATA_BLOCK_PICTURE=" + std::string (200000, 'A') + "==";
+    const std::string back = "metadata_block_picture=" + std::string (300, 'B');
+};
+
+TEST_F(VorbisTagTests, test_writeTags_fileWithPictures_keepsAllPictures) {
+    writeFile (stream (1, {"ARTIST=Artist", front, "TITLE=Old", back}));
+    editTitle ("New");
+    EXPECT_EQ(readComments (), Comments ({"ARTIST=Artist", "TITLE=New", front, back}));
+
+    editTitle ("Newer");
+    EXPECT_EQ(readComments (), Comments ({"ARTIST=Artist", "TITLE=Newer", front, back}));
+}
+
+TEST_F(VorbisTagTests, test_writeTags_fileWithPictures_picturesAreNotInTheMetadata) {
+    writeFile (stream (1, {front, "TITLE=Old", back}));
+    editTitle ("New");
+    EXPECT_EQ(pl_find_meta (it, "metadata_block_picture"), nullptr);
+    EXPECT_STREQ(pl_find_meta (it, "title"), "New");
+}
+
+TEST_F(VorbisTagTests, test_writeTags_pictureInTheMetadata_isNotWrittenTwice) {
+    // playlists of older versions had the pictures
+    writeFile (stream (1, {"TITLE=Old", front}));
+    ASSERT_EQ(readTags (), 0);
+    pl_append_meta (it, "METADATA_BLOCK_PICTURE", std::string (100, 'C').c_str ());
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(readComments (), Comments ({"TITLE=Old", front}));
+}
+
+TEST_F(VorbisTagTests, test_writeTags_pictureWasReplacedOrRemovedInTheFile_oldPictureIsNotWritten) {
+    writeFile (stream (1, {"TITLE=Old", front}));
+    ASSERT_EQ(readTags (), 0);
+
+    writeFile (stream (1, {"TITLE=Old", back}));
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(readComments (), Comments ({"TITLE=Old", back}));
+
+    writeFile (stream (1, {"TITLE=Old"}));
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(readComments (), Comments ({"TITLE=Old"}));
+}
+
+TEST_F(VorbisTagTests, test_writeTags_fileWithCoverArt_keepsItOnce) {
+    const std::string cover = "COVERART=" + std::string (5000, 'D');
+    writeFile (stream (1, {"TITLE=Old", "COVERARTMIME=image/png", cover}));
+    editTitle ("New");
+    EXPECT_EQ(readComments (), Comments ({"TITLE=New", "COVERARTMIME=image/png", cover}));
+}
+
+TEST_F(VorbisTagTests, test_writeTags_multiplexedFile_keepsPictures) {
+    writeFile (stream (1, {"TITLE=Old", front}, true));
+    editTitle ("New");
+    EXPECT_EQ(readComments (), Comments ({"TITLE=New", front}));
+}
+
+TEST_F(VorbisTagTests, test_writeTags_pictureLongerThanPage_otherPacketsStay) {
+    writeFile (stream (1, {"TITLE=Old", front}));
+    const Packets packets = readPacketsWithoutComments ();
+    editTitle ("New");
+    EXPECT_TRUE(readPacketsWithoutComments () == packets);
+
+    editTitle ("Newer");
+    EXPECT_TRUE(readPacketsWithoutComments () == packets);
+}
+
+TEST_F(VorbisTagTests, test_writeTags_remainsOfPictureFromOlderVersion_areRemoved) {
+    const Packets headers = {identificationHeader (), commentHeader ({"TITLE=Old"}), setupHeader ()};
+    const Packets data (4, std::string (1, '\0'));
+    writeFile (streamOfPackets (headers, data));
+    const Packets packets = readPacketsWithoutComments ();
+
+    writeFile (streamOfPackets (headers, data, {commentHeader ({"TITLE=Old", front}), setupHeader ()}));
+    ASSERT_GT(readPacketsWithoutComments ().size (), packets.size ());
+    editTitle ("New");
+    EXPECT_TRUE(readPacketsWithoutComments () == packets);
+}
+
+TEST_F(VorbisTagTests, test_writeOpusTags_commentsLongerThanPage_otherPacketsStay) {
+    const std::string zero (4, '\0');
+    writeFile (streamOfPackets ({"OpusHead" + std::string (11, '\1'), "OpusTags" + zero + zero + front}, {"one", std::string (70000, '2'), "three"}));
+    const Packets packets = readPacketsWithoutComments ();
+    char *tags[] = {(char *)"TITLE=New", (char *)front.c_str ()};
+    const size_t size = fileSize ();
+    ASSERT_GT(oggedit_write_opus_metadata (vfs_fopen (path.c_str ()), path.c_str (), 0, 0, INT_MIN, 2, tags), 0);
+    EXPECT_TRUE(readPacketsWithoutComments () == packets);
+    EXPECT_LT(fileSize (), size + 1000); // libogg skips the remains of the old comments, so they are not in the packets
+}
+
+TEST_F(VorbisTagTests, test_writeFlacTags_headersAndFrameLongerThanPage_otherPacketsStay) {
+    // the block with the picture and the first frame begin on pages of their own, on which they don't end
+    const std::string zero (4, '\0');
+    const std::string picture = "\x86" + std::string (70000, 'P');
+    writeFile (streamOfPackets ({"\177FLAC" + std::string (46, '\1'), "\x04" + zero.substr (1) + zero + zero + front, picture}, {std::string (70000, '1'), "two"}));
+    const Packets packets = readPacketsWithoutComments ();
+    char *tags[] = {(char *)"TITLE=New"};
+    ASSERT_GT(oggedit_write_flac_metadata (vfs_fopen (path.c_str ()), path.c_str (), 0, 1, tags), 0);
+    EXPECT_TRUE(readPacketsWithoutComments () == packets);
+}
+
+TEST_F(VorbisTagTests, test_writeTags_chainedFile_eachStreamKeepsItsPictures) {
+    writeFile (stream (1, {"TITLE=First", front}) + stream (2, {"TITLE=Second", back}));
+    pl_set_meta_int (it, ":TRACKNUM", 0);
+    editTitle ("New");
+    EXPECT_EQ(readComments (0), Comments ({"TITLE=New", front}));
+    EXPECT_EQ(readComments (1), Comments ({"TITLE=Second", back}));
+}

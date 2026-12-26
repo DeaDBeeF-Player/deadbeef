@@ -165,6 +165,9 @@ off_t oggedit_write_flac_metadata(DB_FILE *in, const char *fname, const off_t of
     /* See if we can write the tags packet directly into the existing file ... */
     if (!(headers = metadata_block_packets(in, &oy, offset, &vendor, &res)))
         goto cleanup;
+    size_t num_headers = 0; // in the existing file, with the padding
+    while (headers[num_headers])
+        num_headers++;
     const off_t stream_size_k = in->vfs->getlength(in) / 1000; // use file size for now
     const size_t metadata_size = 4 + vc_size(vendor, num_tags, tags);
     ptrdiff_t padding = headers[0]->bytes - metadata_size;
@@ -209,7 +212,7 @@ off_t oggedit_write_flac_metadata(DB_FILE *in, const char *fname, const off_t of
 
     /* If we have tempfile, copy the remaining pages */
     if (*tempname) {
-        flac_serial = copy_remaining_pages(in, out, &oy, flac_serial, (uint32_t)pageno);
+        flac_serial = copy_remaining_pages(in, out, &oy, &og, flac_serial, num_headers, (uint32_t)pageno);
         if (flac_serial <= OGGEDIT_EOF) {
             res = flac_serial;
             goto cleanup;
