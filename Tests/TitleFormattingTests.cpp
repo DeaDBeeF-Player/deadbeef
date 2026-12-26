@@ -64,19 +64,20 @@ protected:
 
         messagepump_init();
         plug_set_output (&fake_out);
-        streamer_init();
-
-        streamer_set_playing_track (NULL);
 
         fake_out_state_value = DDB_PLAYBACK_STATE_STOPPED;
     }
 
     void TearDown() override {
-        streamer_set_playing_track (NULL);
+        if (_streamer_runs) {
+            streamer_set_playing_track (NULL);
+        }
         pl_item_unref (it);
         ctx.it = NULL;
         ctx.plt = NULL;
-        streamer_free();
+        if (_streamer_runs) {
+            streamer_free();
+        }
 
         // flush any remaining events
         uint32_t _id;
@@ -94,6 +95,15 @@ protected:
         ddb_logger_free();
     }
 
+    // Starts the streamer, which only the tests with a playing track need: its thread takes up to 50 ms to end.
+    // Without it nothing is playing.
+    void set_playing_track (playItem_t *track) {
+        streamer_init();
+        _streamer_runs = true;
+        streamer_set_playing_track (track);
+    }
+
+    bool _streamer_runs = false;
     playItem_t *it;
     ddb_tf_context_t ctx;
     char buffer[1000];
@@ -1142,7 +1152,7 @@ TEST_F(TitleFormattingTests, test_DoublingPercentDollarApostrophe_OutputsSingleP
 }
 
 TEST_F(TitleFormattingTests, test_PlaybackTime_OutputsPlaybackTime) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     char *bc = tf_compile("%playback_time%");
     tf_eval (&ctx, bc, buffer, 1000);
     tf_free (bc);
@@ -1150,7 +1160,7 @@ TEST_F(TitleFormattingTests, test_PlaybackTime_OutputsPlaybackTime) {
 }
 
 TEST_F(TitleFormattingTests, test_PlaybackTime_OutputsPlaybackTimeMs) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     char *bc = tf_compile("%playback_time_ms%");
     tf_eval (&ctx, bc, buffer, 1000);
     tf_free (bc);
@@ -1333,7 +1343,7 @@ TEST_F(TitleFormattingTests, test_NumNegativePadding_GivesZeroPadding) {
 }
 
 TEST_F(TitleFormattingTests, test_isPlaying_StatePlayingAndStreamerTrackNotSameAsCtxTrack_ReturnsNone) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     ctx.it = NULL;
     fake_out_state_value = DDB_PLAYBACK_STATE_PLAYING;
     char *bc = tf_compile("$if(%isplaying%,YES,NO) %isplaying%");
@@ -1343,7 +1353,7 @@ TEST_F(TitleFormattingTests, test_isPlaying_StatePlayingAndStreamerTrackNotSameA
 }
 
 TEST_F(TitleFormattingTests, test_isPlaying_StatePlayingAndStreamerTrackSameAsCtxTrack_Returns1) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     fake_out_state_value = DDB_PLAYBACK_STATE_PLAYING;
     char *bc = tf_compile("$if(%isplaying%,YES,NO) %isplaying%");
     tf_eval (&ctx, bc, buffer, 1000);
@@ -1360,7 +1370,7 @@ TEST_F(TitleFormattingTests, test_IsPlaying_StateStopped_ReturnsNone) {
 }
 
 TEST_F(TitleFormattingTests, test_isPaused_StatePlayingAndStreamerTrackNotSameAsCtxTrack_ReturnsNone) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     ctx.it = NULL;
     fake_out_state_value = DDB_PLAYBACK_STATE_PLAYING;
     char *bc = tf_compile("$if(%ispaused%,YES,NO) %ispaused%");
@@ -1370,7 +1380,7 @@ TEST_F(TitleFormattingTests, test_isPaused_StatePlayingAndStreamerTrackNotSameAs
 }
 
 TEST_F(TitleFormattingTests, test_isPaused_StatePlayingAndStreamerTrackSameAsCtxTrack_ReturnsNone) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     fake_out_state_value = DDB_PLAYBACK_STATE_PLAYING;
     char *bc = tf_compile("$if(%ispaused%,YES,NO) %ispaused%");
     tf_eval (&ctx, bc, buffer, 1000);
@@ -1379,7 +1389,7 @@ TEST_F(TitleFormattingTests, test_isPaused_StatePlayingAndStreamerTrackSameAsCtx
 }
 
 TEST_F(TitleFormattingTests, test_isPaused_StatePausedAndStreamerTrackNotSameAsCtxTrack_ReturnsNone) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     ctx.it = NULL;
     fake_out_state_value = DDB_PLAYBACK_STATE_PAUSED;
     char *bc = tf_compile("$if(%ispaused%,YES,NO) %ispaused%");
@@ -1389,7 +1399,7 @@ TEST_F(TitleFormattingTests, test_isPaused_StatePausedAndStreamerTrackNotSameAsC
 }
 
 TEST_F(TitleFormattingTests, test_isPaused_StatePausedAndStreamerTrackSameAsCtxTrack_Returns1) {
-    streamer_set_playing_track (it);
+    set_playing_track (it);
     fake_out_state_value = DDB_PLAYBACK_STATE_PAUSED;
     char *bc = tf_compile("$if(%ispaused%,YES,NO) %ispaused%");
     tf_eval (&ctx, bc, buffer, 1000);
