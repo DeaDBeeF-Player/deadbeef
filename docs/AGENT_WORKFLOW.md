@@ -19,9 +19,10 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 ## Backlog
 
-- The backlog files hold only the items which are not completed: new, approved, running and on hold. They are kept out of git
-  (`docs/plans/`).
-- **A completed item is moved from its backlog file to `docs/plans/task_history.md`**, right after its completion, with its
+- The backlog files hold only the items which are not completed: new, approved, running and on hold. They are kept
+  outside of this repository, in `../deadbeef-attachments/plans/`. Beside it are `screenshots/`, `designs/` (design documents of
+  finished work), `artwork/`, `reference/` and `tools/`. Working files of all kinds go there, never into this repository.
+- **A completed item is moved from its backlog file to `task_history.md` in the same folder**, right after its completion, with its
   completion status: for example `done`, `no-bug`, `dropped`, `wontfix`, `by-design`, `known-gtk4`, `duplicate`. "Completed"
   means that no more work is planned, whatever the reason. The history keeps the id, what it was about, the cause or the
   reason for the decision, and the evidence (commits, test jobs, what was not verified).
@@ -48,8 +49,9 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   or a problem shows up, **bisect and fix it as one task**. Then start the next batch if approved items are left. The test
   machines aren't used between batches.
 - **At the end of a cycle**, when every approved item is finished and merged and the full suite of the last batch has
-  passed, comes the **stabilization phase**: make release builds of that commit, write a test plan for the test machines
-  into `docs/plans/ready-to-test.md`, carry it out in the test machines, and report.
+  passed, comes the **stabilization phase**: make release builds of that commit, write a test plan for the test machines,
+  carry it out there, and report. The plan is a working file of the agent, not a checklist for the maintainer. The results go
+  to the items in `task_history.md`, with what wasn't tried.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite. Scoped means tests chosen by
   name (`SUITE:part_of_a_test_name`) which show the fault or cover a function that was changed, about 30 seconds of tests per
   job. A whole suite does not count as scoped. The exception is a change of code which many views share (painting, layout,
@@ -161,7 +163,8 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 - Say plainly what was done, what was verified and how, and what was not verified (real Windows, macOS). Do not claim a fix
   works without evidence. UI fixes are reported with a screenshot.
-- Anything the maintainer should test is listed per platform, with what to look at.
+- Agents do the testing, in the test machines too. The maintainer uses the player every day and reports what they notice; don't
+  keep lists of things for them to test. What no machine can show is named in the report, once.
 - A check done by an agent in a test machine is reported as such (which machine, which build, the date, a screenshot) and is
   never presented as the maintainer's own test. How it sounds, how smooth it is and matters of taste stay with the maintainer.
 - Performance claims come with before/after numbers measured the same way.
