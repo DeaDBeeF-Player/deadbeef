@@ -38,6 +38,13 @@
 #include <vector>
 extern "C" {
 #include "mp4tagutil.h"
+#include "trkproperties_shared.h"
+
+DB_plugin_t *
+aac_load (DB_functions_t *api);
+
+DB_plugin_t *
+alac_load (DB_functions_t *api);
 }
 
 extern DB_functions_t *deadbeef;
@@ -127,10 +134,15 @@ protected:
         return { atom ("ftyp", "M4A " + int32 (0)), atom ("uuid", "0123456789") };
     }
 
+    // The atom with these fields
+    static std::string tags (const std::string &fields) {
+        std::string hdlr = atom ("hdlr", int32 (0) + int32 (0) + "mdirappl" + int32 (0) + int32 (0) + std::string (1, '\0'));
+        return atom ("udta", atom ("meta", int32 (0) + hdlr + atom ("ilst", fields)));
+    }
+
     // Replaces the test file with one which has the given fields
     void writeFile (const std::string &fields, Layout layout = tagsFirst) {
-        std::string hdlr = atom ("hdlr", int32 (0) + int32 (0) + "mdirappl" + int32 (0) + int32 (0) + std::string (1, '\0'));
-        std::string udta = atom ("udta", atom ("meta", int32 (0) + hdlr + atom ("ilst", fields)));
+        std::string udta = tags (fields);
         std::string begin = otherAtoms ()[0] + (layout == tagsAfterOtherAtom ? otherAtoms ()[1] : "");
         bool is_last = layout >= tagsLastWithPadding && layout != tagsAfterOtherAtom;
         std::string padding = layout == tagsFirstWithPadding ? atom ("free", std::string (1000, '\0'))
@@ -245,7 +257,8 @@ protected:
     }
 
     // The titles must have the same length. Returns the atom with the sizes of the chapters, which says that there are `count`.
-    std::string writeFileWithChapters (const std::vector<std::string> &titles, uint32_t count) {
+    // The other arguments are added to the track of the audio and to the index.
+    std::string writeFileWithChapters (const std::vector<std::string> &titles, uint32_t count, const std::string &audio_mdia = "", const std::string &udta = "") {
         std::string ftyp = atom ("ftyp", "M4A " + int32 (0));
         std::string samples;
         for (const std::string &title : titles) {
@@ -259,11 +272,11 @@ protected:
         std::string stsz = atom ("stsz", int32 (0) + int32 ((uint32_t)titles[0].size () + 2) + int32 (count));
         std::string stco = int32 (0) + int32 (1) + int32 ((uint32_t)ftyp.size () + 8);
         std::string stbl = atom ("stbl", atom ("stsd", stsd) + atom ("stts", stts) + atom ("stsc", stsc) + stsz + atom ("stco", stco));
-        std::string audio_trak = atom ("trak", atom ("tref", atom ("chap", int32 (2))));
+        std::string audio_trak = atom ("trak", atom ("tref", atom ("chap", int32 (2))) + audio_mdia);
         std::string text_trak = atom ("trak", atom ("tkhd", tkhd) + atom ("mdia", atom ("mdhd", mdhd) + atom ("minf", stbl)));
 
         std::ofstream file (_path, std::ios::binary | std::ios::trunc);
-        file << ftyp << atom ("mdat", samples) << atom ("moov", audio_trak + text_trak);
+        file << ftyp << atom ("mdat", samples) << atom ("moov", audio_trak + text_trak + udta);
         return stsz;
     }
 
@@ -519,4 +532,128 @@ TEST_F (Mp4MultiValueTagTests, readAtomWithDamagedSecondValue_firstValueIsRead) 
 
     EXPECT_EQ (readValues ("artist"), List ({ "One" }));
     EXPECT_EQ (readValues ("title"), List ({ "Title" }));
+}
+
+// The tracks which the plugins make from the chapters of a file. The parameter is the format of the audio.
+class Mp4ChapterTests : public Mp4MultiValueTagTests, public ::testing::WithParamInterface<const char *> {
+protected:
+    void SetUp () override {
+        Mp4MultiValueTagTests::SetUp ();
+        _plt = plt_alloc ("test");
+    }
+
+    void TearDown () override {
+        plt_free (_plt);
+        Mp4MultiValueTagTests::TearDown ();
+    }
+
+    static std::string int16 (uint16_t value) {
+        return { (char)(value >> 8), (char)value };
+    }
+
+    // Three seconds of audio
+    static std::string audioMdia (bool is_aac) {
+        const std::string start = std::string (6, '\0') + int16 (1) + std::string (8, '\0');
+        // the number of the channels, the size of the samples, and the sample rate
+        std::string format = is_aac ? int16 (2) + int16 (16) + int16 (0) + int32 (44100) + int16 (0)
+            : int16 (2) + int16 (4096) + int16 (16) + int32 (44100) + std::string (14, '\0');
+        if (is_aac) {
+            std::string esds = int32 (0) + std::string (3, '\0') + std::string ("\x04\x11\x40\x15", 4) + std::string (11, '\0') + std::string ("\x05\x02\x12\x10", 4);
+            format += atom ("esds", esds);
+        }
+        std::string stbl = atom ("stsd", int32 (0) + int32 (1) + atom (is_aac ? "mp4a" : "alac", start + format))
+            + atom ("stts", int32 (0) + int32 (1) + int32 (3) + int32 (44100))
+            + atom ("stsc", int32 (0) + int32 (1) + int32 (1) + int32 (3) + int32 (1))
+            + atom ("stsz", int32 (0) + int32 (1) + int32 (3))
+            + atom ("stco", int32 (0) + int32 (1) + int32 (0));
+        std::string mdhd = int32 (0) + int32 (0) + int32 (0) + int32 (44100) + int32 (3 * 44100) + int32 (0);
+        return atom ("mdia", atom ("mdhd", mdhd) + atom ("minf", atom ("stbl", stbl)));
+    }
+
+    static std::string titleField () {
+        return atom ("\xa9nam", text ("Book"));
+    }
+
+    // The number of the track is 7 of 12
+    static std::string otherFields () {
+        return atom ("\xa9" "ART", text ("Artist")) + atom ("\xa9" "alb", text ("Album")) + atom ("\xa9gen", text ("Genre"))
+            + atom ("trkn", atom ("data", int32 (0) + int32 (0) + int16 (0) + int16 (7) + int16 (12) + int16 (0)));
+    }
+
+    // Makes the file, and adds it to the playlist with the plugin
+    void addFile (const std::string &fields) {
+        bool is_aac = !strcmp (GetParam (), "aac");
+        writeFileWithChapters ({ "One", "Two", "Six" }, 3, audioMdia (is_aac), tags (fields));
+        DB_decoder_t *decoder = (DB_decoder_t *)(is_aac ? aac_load (deadbeef) : alac_load (deadbeef));
+        decoder->insert ((ddb_playlist_t *)_plt, NULL, _path);
+        ASSERT_EQ (plt_get_item_count (_plt, PL_MAIN), 3);
+    }
+
+    playItem_t *firstTrack () {
+        return _plt->head[PL_MAIN];
+    }
+
+    playlist_t *_plt;
+};
+
+INSTANTIATE_TEST_SUITE_P (, Mp4ChapterTests, ::testing::Values ("aac", "alac"));
+
+TEST_P (Mp4ChapterTests, insertFile_tracksHaveTagsOfFileAndTitlesOfChapters) {
+    addFile (titleField () + otherFields ());
+    const char *titles[] = { "One", "Two", "Six" };
+    playItem_t *it = firstTrack ();
+    for (const char *title : titles) {
+        EXPECT_EQ (values (it, "title"), List ({ title }));
+        EXPECT_EQ (values (it, "artist"), List ({ "Artist" }));
+        EXPECT_EQ (values (it, "album"), List ({ "Album" }));
+        EXPECT_EQ (values (it, "genre"), List ({ "Genre" }));
+        it = it->next[PL_MAIN];
+    }
+}
+
+TEST_P (Mp4ChapterTests, writeTags_changedAlbum_otherTagsOfFileStay) {
+    addFile (titleField () + otherFields ());
+    pl_replace_meta (firstTrack (), "album", "New");
+    ASSERT_EQ (mp4_write_metadata ((DB_playItem_t *)firstTrack ()), 0);
+    EXPECT_EQ (readValues ("album"), List ({ "New" }));
+    EXPECT_EQ (readValues ("title"), List ({ "Book" }));
+    EXPECT_EQ (readValues ("artist"), List ({ "Artist" }));
+    EXPECT_EQ (readValues ("genre"), List ({ "Genre" }));
+    EXPECT_EQ (readValues ("track"), List ({ "7" }));
+    EXPECT_EQ (readValues ("numtracks"), List ({ "12" }));
+    EXPECT_EQ (chapterTitles (), List ({ "One", "Two", "Six" }));
+}
+
+TEST_P (Mp4ChapterTests, writeTags_fileWithoutTitle_getsNone) {
+    addFile (atom ("\xa9" "alb", text ("Album")));
+    pl_replace_meta (firstTrack (), "album", "New");
+    ASSERT_EQ (mp4_write_metadata ((DB_playItem_t *)firstTrack ()), 0);
+    EXPECT_EQ (readValues ("album"), List ({ "New" }));
+    EXPECT_EQ (readValues ("title"), List ());
+    EXPECT_EQ (readValues ("track"), List ());
+}
+
+// The title of a chapter isn't in the tags. It is changed in the playlist only.
+TEST_P (Mp4ChapterTests, writeTrack_changedTitleOfChapter_staysInPlaylistAndIsNotTheTitleOfFile) {
+    addFile (titleField () + otherFields ());
+    std::string track_number = pl_find_meta (firstTrack (), "track");
+    pl_replace_meta (firstTrack (), "title", "Renamed");
+    pl_replace_meta (firstTrack (), "album", "New");
+
+    DB_decoder_t *decoders[] = { (DB_decoder_t *)alac_load (deadbeef), (DB_decoder_t *)aac_load (deadbeef), NULL };
+    static DB_decoder_t **decoder_list;
+    decoder_list = decoders;
+    DB_functions_t *saved_api = deadbeef;
+    DB_functions_t api = *deadbeef;
+    api.plug_get_decoder_list = [] { return decoder_list; };
+    deadbeef = &api;
+    int res = trkproperties_write_track ((DB_playItem_t *)firstTrack ());
+    deadbeef = saved_api;
+
+    EXPECT_EQ (res, 0);
+    EXPECT_EQ (values (firstTrack (), "title"), List ({ "Renamed" }));
+    EXPECT_EQ (values (firstTrack (), "track"), List ({ track_number }));
+    EXPECT_EQ (values (firstTrack (), "album"), List ({ "New" }));
+    EXPECT_EQ (readValues ("title"), List ({ "Book" }));
+    EXPECT_EQ (readValues ("track"), List ({ "7" }));
 }
