@@ -54,8 +54,8 @@ mv $TEMPDIR/opt/deadbeef/share/icons $TEMPDIR/usr/share/
 # generate debian-binary
 echo "2.0" >$TEMPDIR/debian-binary
 
-# generate control
-echo "Version: ${VERSION}-${VERSION_SUFFIX}" >$TEMPDIR/control
+# generate control (with 1.11.0~alpha: 1.11.0-alpha would be newer than 1.11.0)
+echo "Version: ${PACKAGE_VERSION}-${VERSION_SUFFIX}" >$TEMPDIR/control
 echo "Installed-Size: `du -sb $TEMPDIR | awk '{print int($1/1024)}'`" >>$TEMPDIR/control
 echo "Architecture: ${PACKAGE_ARCH}" >>$TEMPDIR/control
 cat $PWD/tools/packages/deb_control >>$TEMPDIR/control
