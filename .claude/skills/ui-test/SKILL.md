@@ -51,10 +51,10 @@ system in `docs/plans/ready-to-test.md`.
 Each of these looked like a fault of the player and was a mistake of the test.
 
 Setup:
-- **Settings not read.** The Windows package is portable: its settings are in `deadbeef-x86_64\config\config`, not in
-  `%APPDATA%\deadbeef`. On the Mac they are in `~/Library/Preferences/deadbeef/config`, on Linux in
-  `$XDG_CONFIG_HOME/deadbeef/config`. Prove that yours were read before the first check: one hotkey and one other setting from
-  the file must work. If *nothing* works, suspect the setup, not the player.
+- **Settings not read.** On Windows they are in `%APPDATA%\deadbeef\config`, but in `deadbeef-x86_64\config\config` if the
+  package has a `config` folder (all zip packages before 1.11.0-RC1 have one). On the Mac they are in
+  `~/Library/Preferences/deadbeef/config`, on Linux in `$XDG_CONFIG_HOME/deadbeef/config`. Prove that yours were read before
+  the first check: one hotkey and one other setting from the file must work. If *nothing* works, suspect the setup, not the player.
 - **Quit the player before you change its settings**, it writes them when it quits.
 - **Keep your hotkeys off the default ones.** F9 shows the sidebar on Windows and F11 the full screen; a second action on F9 never
   ran. Settings > Hotkeys marks conflicts with a triangle.

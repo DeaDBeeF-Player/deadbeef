@@ -105,8 +105,8 @@ by Meson: the options `default_output_plugin` and `default_gui_plugin`, which ar
 the platform (`alsa`, and `cocoaui_GTK3` if it is built, otherwise `GTK3`; `portaudio` and `cocoaui_windows` on Windows;
 `coreaudio` on macOS). The Xcode project defines `DDB_DEFAULT_OUTPUT_PLUGIN` itself. `shared/default_plugins.h` has the
 fallbacks. If the GUI plugin is missing or can't be loaded, for example because the system has an older GTK than 3.24,
-the core tries GTK3, then GTK2, then any other. The Windows package has no default configuration file, only an empty
-`config/` folder, which makes the zip portable.
+the core tries GTK3, then GTK2, then any other. The Windows packages have no default configuration and keep the settings
+in `%APPDATA%\deadbeef`. A `config/` folder next to `deadbeef.exe` makes them portable: the settings are kept there.
 
 Release packages are static builds: `scripts/static_build_meson.sh [--debug]` (`ARCH=x86_64` cross-builds on aarch64)
 links against the prebuilt libraries in `static-deps/` with `external/apbuild`, and installs into `static/<arch>/`. It

@@ -47,6 +47,7 @@ version 1.11.0
 	Added: Libretro resampler in the default DSP chain
 	Added: More settings for visualizations, artwork logging, the GUI plugin and the status bar
 	Changed: CocoaUI is the default UI in the official builds for Windows and Linux, instead of GTKUI. The Linux builds still have GTKUI: choose GTK3 or GTK2 as "GUI plugin" in the settings, and restart the player
+	Changed: The zip packages for Windows keep the settings in %APPDATA%\deadbeef, like the installer. To keep them in the program folder, create a folder named "config" there, or copy yours from the old version
 	Changed: New application icon, and new default album art picture
 	Changed: "Preferences" is called "Settings", and "Remove" from a playlist is called "Remove From Playlist"
 	Removed: Last.fm artwork support

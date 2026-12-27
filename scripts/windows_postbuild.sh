@@ -23,9 +23,9 @@ fi
 mkdir -pv "$1/plugins"
 mkdir -pv "$1/pixmaps"
 mkdir -pv "$1/doc"
-# An empty config folder makes the package portable: the player keeps its configuration there, see src/main.c.
-# There is no default configuration: the default plugins are compiled in, see shared/default_plugins.h.
-mkdir -pv "$1/config"
+# No config folder: it would make the package portable, and the player would keep its configuration there instead of in
+# %APPDATA%\deadbeef, see src/main.c. There is no default configuration: the default plugins are compiled in, see
+# shared/default_plugins.h.
 mkdir -pv "$1/lib"
 
 # The GTK UI is optional (-Dgtk2, -Dgtk3 of Meson, off in ci_scripts/windows_build.sh): its files are only copied
