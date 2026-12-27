@@ -5013,6 +5013,95 @@ _can_read_part (DB_FILE *fp, int64_t start, int64_t size) {
     return 1;
 }
 
+static int
+_is_empty_field (DB_metaInfo_t *meta) {
+    return meta == NULL || meta->valuesize <= 1;
+}
+
+static int
+_is_same_field (DB_metaInfo_t *a, DB_metaInfo_t *b) {
+    if (_is_empty_field (a) || _is_empty_field (b)) {
+        return _is_empty_field (a) && _is_empty_field (b);
+    }
+    return a->valuesize == b->valuesize && !memcmp (a->value, b->value, a->valuesize);
+}
+
+// The lyrics of a track can be in two fields: "unsynced lyrics" is read from the USLT frame, and "lyrics" is the name in
+// other formats and in the user interface. The file gets those which are different from what it has, because the others
+// are the text before the edit.
+// Returns the name of the field for the USLT frame. *outdated is the name of the field which must not be written, or NULL.
+static const char *
+_find_lyrics_to_write (playItem_t *it, DB_FILE *fp, const char **outdated) {
+    static const char *names[] = { "lyrics", "unsynced lyrics" };
+
+    playItem_t *file_track = pl_item_alloc ();
+    junk_apev2_read (file_track, fp);
+    junk_id3v2_read (file_track, fp);
+
+    pl_lock ();
+    int written = -1;
+    int count = 0;
+    for (int i = 0; i < 2; i++) {
+        DB_metaInfo_t *meta = pl_meta_for_key (it, names[i]);
+        if (_is_empty_field (meta)) {
+            continue;
+        }
+        count++;
+        if (written == -1 && !_is_same_field (meta, pl_meta_for_key (file_track, names[i]))) {
+            written = i;
+        }
+    }
+    if (written == -1) {
+        // no new lyrics, two different ones are both kept
+        DB_metaInfo_t *lyrics = pl_meta_for_key (it, names[0]);
+        DB_metaInfo_t *unsynced_lyrics = pl_meta_for_key (it, names[1]);
+        written = _is_empty_field (unsynced_lyrics) ? 0 : 1;
+        *outdated = count == 2 && !_is_same_field (lyrics, unsynced_lyrics) ? NULL : names[1 - written];
+    }
+    else {
+        *outdated = names[1 - written];
+    }
+    pl_unlock ();
+
+    pl_item_unref (file_track);
+    return names[written];
+}
+
+// Writes each value of the field to a frame of its own. The frames need different descriptions.
+static void
+_id3v2_add_comment_frames_from_meta (DB_id3v2_tag_t *id3v2, const char *frame_id, DB_metaInfo_t *meta) {
+    if (_is_empty_field (meta)) {
+        return;
+    }
+    int count = 0;
+    for (const char *value = meta->value; value < meta->value + meta->valuesize; value += strlen (value) + 1) {
+        if (!*value) {
+            continue;
+        }
+        char description[20] = "";
+        if (++count > 1) {
+            snprintf (description, sizeof (description), "%d", count);
+        }
+        junk_id3v2_add_comment_frame (id3v2, frame_id, "eng", description, value);
+    }
+}
+
+// Whether the field is written to a frame of its own kind, and must not be in a TXXX frame too
+static int
+_has_own_id3v2_frame (playItem_t *it, const char *key, const char *lyrics_key) {
+    if (!strcasecmp (key, "comment") || !strcasecmp (key, lyrics_key)) {
+        return 1;
+    }
+    // the totals are written together with the numbers
+    if (!strcasecmp (key, "numtracks")) {
+        return pl_find_meta (it, "track") != NULL;
+    }
+    if (!strcasecmp (key, "numdiscs")) {
+        return pl_find_meta (it, "disc") != NULL;
+    }
+    return 0;
+}
+
 int
 junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const char *id3v1_encoding) {
     if (id3v2_version != 3 && id3v2_version != 4) {
@@ -5112,6 +5201,12 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
     memset (&id3v2, 0, sizeof (id3v2));
     memset (&apev2, 0, sizeof (apev2));
 
+    const char *lyrics_key = NULL;
+    const char *outdated_lyrics_key = NULL;
+    if (write_id3v2) {
+        lyrics_key = _find_lyrics_to_write (it, fp, &outdated_lyrics_key);
+    }
+
     if (!strip_id3v2 && !write_id3v2 && id3v2_size > 0) {
         if (deadbeef->fseek (fp, id3v2_start, SEEK_SET) == -1) {
             trace ("cmp3_write_metadata: failed to seek to original id3v2 tag position in %s\n", pl_find_meta (it, ":URI"));
@@ -5186,19 +5281,13 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
         {
             // COMM
             junk_id3v2_remove_frames (&id3v2, "COMM");
-            const char *val = pl_find_meta (it, "comment");
-            if (val && *val) {
-                junk_id3v2_add_comment_frame (&id3v2, "COMM", "eng", "", val);
-            }
+            _id3v2_add_comment_frames_from_meta (&id3v2, "COMM", pl_meta_for_key (it, "comment"));
             // USLT
             junk_id3v2_remove_frames (&id3v2, "USLT");
-            val = pl_find_meta (it, "unsynced lyrics");
-            if (val && *val) {
-                junk_id3v2_add_comment_frame (&id3v2, "USLT", "eng", "", val);
-            }
+            _id3v2_add_comment_frames_from_meta (&id3v2, "USLT", pl_meta_for_key (it, lyrics_key));
             // UFID
             junk_id3v2_remove_ufid_frames (&id3v2, "UFID", "http://musicbrainz.org");
-            val = pl_find_meta (it, "musicbrainz_trackid");
+            const char *val = pl_find_meta (it, "musicbrainz_trackid");
             if (val && *val) {
                 junk_id3v2_add_ufid_frame (&id3v2, "http://musicbrainz.org", val, (int)strlen (val));
             }
@@ -5279,24 +5368,9 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
                 }
             }
 
-            if (!noremap && mapidx >= 0) {
-                // frames which should not remap to TXXX
-                static const char *txxx_no_fallbacks[] = {
-                    "comment",
-                    "unsynced lyrics",
-                    "track"
-                    "numtracks"
-                    "disc"
-                    "numdiscs",
-                    NULL
-                };
-
-                for (int i = 0; txxx_no_fallbacks[i]; i++) {
-                    if (!strcasecmp (txxx_no_fallbacks[i], meta->key)) {
-                        noremap = 1;
-                        break;
-                    }
-                }
+            if (_has_own_id3v2_frame (it, meta->key, lyrics_key)
+                || (outdated_lyrics_key && !strcasecmp (meta->key, outdated_lyrics_key))) {
+                noremap = 1;
             }
 
             if (!noremap) {
@@ -5510,6 +5584,7 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
                     && strcasecmp (meta->key, "numtracks")
                     && strcasecmp (meta->key, "disc")
                     && strcasecmp (meta->key, "numdiscs")
+                    && (!outdated_lyrics_key || strcasecmp (meta->key, outdated_lyrics_key))
                ) {
                 if (key == NULL) {
                     key = junk_custom_field_name (&existing_apev2, meta);
