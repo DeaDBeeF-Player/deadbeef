@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 alsa=${1:-$repo/plugins/alsa/alsa.c}
 pulse=${2:-$repo/plugins/pulse/pulse.c}
-all_tests=${TESTS:-format early locked restart join buffer switch}
+all_tests=${TESTS:-format early locked restart join fallback buffer switch}
 
 work=$(mktemp -d) || exit 3
 trap 'rm -rf "$work"' EXIT
@@ -27,13 +27,14 @@ build() { # NAME SOURCE FLAGS...
         -o "$work/$name" "$here/output_format_test.c" ${LDFLAGS:-} "$@" -lpthread || exit 3
 }
 
-build alsa "$alsa" -lasound
+build alsa "$alsa" "$repo/plugins/alsa/alsaformat.c" -lasound
 build pulse "$pulse" -DTEST_PULSE -lpulse-simple -lpulse
 
 rc=0
 for name in alsa pulse; do
     tests=$all_tests
     [ $name = alsa ] && tests=${tests//buffer/} && tests=${tests//switch/}
+    [ $name = pulse ] && tests=${tests//fallback/}
     # at the same time: they wait nearly all the time
     for t in $tests; do
         { timeout 90 "$work/$name" "$t" > "$work/$name-$t.log" 2>&1; echo $? > "$work/$name-$t.rc"; } &

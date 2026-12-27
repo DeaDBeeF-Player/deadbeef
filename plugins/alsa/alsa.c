@@ -22,6 +22,7 @@
 #include <sys/prctl.h>
 #include <pthread.h>
 #include <deadbeef/deadbeef.h>
+#include "alsaformat.h"
 #ifdef HAVE_CONFIG_H
 #include "../../config.h"
 #endif
@@ -123,6 +124,29 @@ palsa_get_endianness (void);
 static void
 palsa_enum_soundcards (void (*callback)(const char *name, const char *desc, void*), void *userdata);
 
+static snd_pcm_format_t
+palsa_pcm_format (const alsa_sample_format_t *format) {
+    switch (format->bps) {
+#if WORDS_BIGENDIAN
+    case 16:
+        return SND_PCM_FORMAT_S16_BE;
+    case 24:
+        return SND_PCM_FORMAT_S24_3BE;
+    case 32:
+        return format->is_float ? SND_PCM_FORMAT_FLOAT_BE : SND_PCM_FORMAT_S32_BE;
+#else
+    case 16:
+        return SND_PCM_FORMAT_S16_LE;
+    case 24:
+        return SND_PCM_FORMAT_S24_3LE;
+    case 32:
+        return format->is_float ? SND_PCM_FORMAT_FLOAT_LE : SND_PCM_FORMAT_S32_LE;
+#endif
+    default:
+        return SND_PCM_FORMAT_S8;
+    }
+}
+
 static int
 palsa_set_hw_params (ddb_waveformat_t *fmt) {
     snd_pcm_hw_params_t *hw_params = NULL;
@@ -157,97 +181,22 @@ palsa_set_hw_params (ddb_waveformat_t *fmt) {
         goto error;
     }
 
-    snd_pcm_format_t sample_fmt;
-    switch (plugin.fmt.bps) {
-    case 8:
-        sample_fmt = SND_PCM_FORMAT_S8;
-        break;
-    case 16:
-#if WORDS_BIGENDIAN
-        sample_fmt = SND_PCM_FORMAT_S16_BE;
-#else
-        sample_fmt = SND_PCM_FORMAT_S16_LE;
-#endif
-        break;
-    case 24:
-#if WORDS_BIGENDIAN
-        sample_fmt = SND_PCM_FORMAT_S24_3BE;
-#else
-        sample_fmt = SND_PCM_FORMAT_S24_3LE;
-#endif
-        break;
-    case 32:
-        if (plugin.fmt.is_float) {
-#if WORDS_BIGENDIAN
-            sample_fmt = SND_PCM_FORMAT_FLOAT_BE;
-#else
-            sample_fmt = SND_PCM_FORMAT_FLOAT_LE;
-#endif
+    alsa_sample_format_t formats[ALSA_MAX_SAMPLE_FORMATS];
+    const int is_dop = (plugin.fmt.flags & DDB_WAVEFORMAT_FLAG_IS_DOP) != 0;
+    const int formats_count = alsa_sample_formats_to_try (plugin.fmt.bps, plugin.fmt.is_float, is_dop, formats);
+
+    snd_pcm_format_t sample_fmt = SND_PCM_FORMAT_UNKNOWN;
+    err = -EINVAL;
+    for (int i = 0; i < formats_count && err < 0; i++) {
+        sample_fmt = palsa_pcm_format (&formats[i]);
+        err = snd_pcm_hw_params_set_format (audio, hw_params, sample_fmt);
+        if (err < 0) {
+            trace ("cannot set sample format to %s (%s)\n", snd_pcm_format_name (sample_fmt), snd_strerror (err));
         }
-        else {
-#if WORDS_BIGENDIAN
-            sample_fmt = SND_PCM_FORMAT_S32_BE;
-#else
-            sample_fmt = SND_PCM_FORMAT_S32_LE;
-#endif
-        }
-        break;
     }
-
-    if ((err = snd_pcm_hw_params_set_format (audio, hw_params, sample_fmt)) < 0) {
-        fprintf (stderr, "cannot set sample format to %d bps (error: %s), trying all supported formats\n", plugin.fmt.bps, snd_strerror (err));
-
-        int fmt_cnt[] = { 16, 24, 32, 32, 8 };
-#if WORDS_BIGENDIAN
-        int fmt[] = { SND_PCM_FORMAT_S16_BE, SND_PCM_FORMAT_S24_3BE, SND_PCM_FORMAT_S32_BE, SND_PCM_FORMAT_FLOAT_BE, SND_PCM_FORMAT_S8, -1 };
-        int fmt_dop[] = { SND_PCM_FORMAT_S24_3BE, SND_PCM_FORMAT_S32_BE, -1 };
-#else
-        int fmt[] = { SND_PCM_FORMAT_S16_LE, SND_PCM_FORMAT_S24_3LE, SND_PCM_FORMAT_S32_LE, SND_PCM_FORMAT_FLOAT_LE, SND_PCM_FORMAT_S8, -1 };
-        int fmt_dop[] = { SND_PCM_FORMAT_S24_3LE, SND_PCM_FORMAT_S32_LE, -1 };
-#endif
-
-        // 1st try formats with higher bps
-        int i = 0;
-        if(plugin.fmt.flags & DDB_WAVEFORMAT_FLAG_IS_DOP) {
-            for (i = 0; fmt_dop[i] != -1; i++) {
-                if (fmt_dop[i] != sample_fmt) {
-                    if (snd_pcm_hw_params_set_format (audio, hw_params, fmt_dop[i]) >= 0) {
-                        fprintf (stderr, "Found DoP compatible format\n");
-                        sample_fmt = fmt_dop[i];
-                        break;
-                    }
-                }
-            }
-        }
-        else {
-            for (i = 0; fmt[i] != -1; i++) {
-                if (fmt[i] != sample_fmt && fmt_cnt[i] > plugin.fmt.bps) {
-                    if (snd_pcm_hw_params_set_format (audio, hw_params, fmt[i]) >= 0) {
-                        fprintf (stderr, "Found compatible format %d bps\n", fmt_cnt[i]);
-                        sample_fmt = fmt[i];
-                        break;
-                    }
-                }
-            }
-            if (fmt[i] == -1) {
-                // next try formats with lower bps
-                i = 0;
-                for (i = 0; fmt[i] != -1; i++) {
-                    if (fmt[i] != sample_fmt && fmt_cnt[i] < plugin.fmt.bps) {
-                        if (snd_pcm_hw_params_set_format (audio, hw_params, fmt[i]) >= 0) {
-                            fprintf (stderr, "Found compatible format %d bps\n", fmt_cnt[i]);
-                            sample_fmt = fmt[i];
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        if (fmt[i] == -1) {
-            fprintf (stderr, "Fallback format could not be found\n");
-            goto error;
-        }
+    if (err < 0) {
+        fprintf (stderr, "the device takes no sample format for %d bps%s (%s)\n", plugin.fmt.bps, is_dop ? " DoP" : "", snd_strerror (err));
+        goto error;
     }
 
     snd_pcm_hw_params_get_format (hw_params, &sample_fmt);

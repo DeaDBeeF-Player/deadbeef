@@ -32,6 +32,7 @@
         early     a stop before a refused format was tried, then a track with another format
         restart   stop and play at once, while the thread of the plugin is inside streamer_read
         join      the thread ends as soon as it can, before the stop gets to joining it
+        fallback  ALSA only: the format which is chosen when the device refuses the sample format of a track
         buffer    PulseAudio only: a stop and a pause drop the buffer of the stream at once, nothing is lost after a
                   pause, and the last track is played to its end
         switch    PulseAudio only: a track is played to its end before the stream gets the sample rate of the next
@@ -225,6 +226,21 @@ t_set_rate_near (snd_pcm_t *pcm, snd_pcm_hw_params_t *params, unsigned *rate, in
     return snd_pcm_hw_params_set_rate_near (pcm, params, rate, dir);
 }
 
+/* The formats which the device takes, for the test "fallback", ending with SND_PCM_FORMAT_UNKNOWN. NULL: all. */
+static const snd_pcm_format_t *device_formats;
+static snd_pcm_format_t opened_format;
+
+static int
+t_set_format (snd_pcm_t *pcm, snd_pcm_hw_params_t *params, snd_pcm_format_t format) {
+    for (const snd_pcm_format_t *f = device_formats; f && *f != format; f++) {
+        if (*f == SND_PCM_FORMAT_UNKNOWN) {
+            return -EINVAL;
+        }
+    }
+    opened_format = format;
+    return snd_pcm_hw_params_set_format (pcm, params, format);
+}
+
 static int
 t_close (snd_pcm_t *pcm) {
     opened_rate = 0;
@@ -245,6 +261,7 @@ t_avail_update (snd_pcm_t *pcm) {
     return avail > 1024 ? 1024 : avail;
 }
 
+#    define snd_pcm_hw_params_set_format t_set_format
 #    define snd_pcm_hw_params_set_rate_near t_set_rate_near
 #    define snd_pcm_close t_close
 #    define snd_pcm_writei t_writei
@@ -880,6 +897,63 @@ test_buffer (void) {
 }
 #endif
 
+#ifndef TEST_PULSE
+#    if WORDS_BIGENDIAN
+#        define NATIVE(name) SND_PCM_FORMAT_##name##BE
+#    else
+#        define NATIVE(name) SND_PCM_FORMAT_##name##LE
+#    endif
+
+/* The device refuses the sample format of the track: the plugin takes the best other one, and tells the core which. */
+static void
+test_fallback (void) {
+    static const struct {
+        int bps;
+        int is_float;
+        int is_dop;
+        snd_pcm_format_t device[5];
+        snd_pcm_format_t expected; /* SND_PCM_FORMAT_UNKNOWN: none, the device isn't opened */
+        int expected_bps;
+        int expected_float;
+    } cases[] = {
+        { 32, 1, 0, { NATIVE (S16_), NATIVE (S24_3), NATIVE (S32_), -1 }, NATIVE (S32_), 32, 0 },
+        { 32, 0, 0, { NATIVE (S16_), NATIVE (S24_3), NATIVE (FLOAT_), -1 }, NATIVE (FLOAT_), 32, 1 },
+        { 32, 1, 0, { SND_PCM_FORMAT_S8, NATIVE (S16_), NATIVE (S24_3), -1 }, NATIVE (S24_3), 24, 0 },
+        { 32, 0, 0, { SND_PCM_FORMAT_S8, NATIVE (S16_), -1 }, NATIVE (S16_), 16, 0 },
+        /* 24 bits in 4 bytes: the core can't write that */
+        { 32, 1, 0, { NATIVE (S16_), NATIVE (S24_), -1 }, NATIVE (S16_), 16, 0 },
+        { 24, 0, 0, { NATIVE (S16_), NATIVE (S24_), NATIVE (S32_), -1 }, NATIVE (S32_), 32, 0 },
+        { 24, 0, 0, { SND_PCM_FORMAT_S8, NATIVE (S16_), -1 }, NATIVE (S16_), 16, 0 },
+        { 16, 0, 0, { SND_PCM_FORMAT_S8, NATIVE (S32_), -1 }, NATIVE (S32_), 32, 0 },
+        { 16, 0, 0, { SND_PCM_FORMAT_S8, -1 }, SND_PCM_FORMAT_S8, 8, 0 },
+        { 8, 0, 0, { NATIVE (S16_), NATIVE (S32_), -1 }, NATIVE (S16_), 16, 0 },
+        { 24, 0, 1, { NATIVE (S16_), NATIVE (FLOAT_), NATIVE (S32_), -1 }, NATIVE (S32_), 32, 0 },
+        { 24, 0, 1, { NATIVE (S16_), NATIVE (FLOAT_), -1 }, SND_PCM_FORMAT_UNKNOWN, 0, 0 },
+    };
+    for (size_t i = 0; i < sizeof (cases) / sizeof (cases[0]); i++) {
+        ddb_waveformat_t fmt = {
+            .samplerate = 44100,
+            .channels = 2,
+            .bps = cases[i].bps,
+            .is_float = cases[i].is_float,
+            .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT,
+            .flags = cases[i].is_dop ? DDB_WAVEFORMAT_FLAG_IS_DOP : 0,
+        };
+        device_formats = cases[i].device;
+        opened_format = SND_PCM_FORMAT_UNKNOWN;
+        plugin.setformat (&fmt);
+        int res = plugin.init ();
+        CHECK ((res == 0) == (cases[i].expected != SND_PCM_FORMAT_UNKNOWN), "case %d: init returned %d", (int)i, res);
+        CHECK (opened_format == cases[i].expected, "case %d: the device has got %s, expected %s", (int)i,
+               snd_pcm_format_name (opened_format), snd_pcm_format_name (cases[i].expected));
+        CHECK (plugin.fmt.bps == cases[i].expected_bps && plugin.fmt.is_float == cases[i].expected_float,
+               "case %d: the core is told %d bit, float: %d", (int)i, plugin.fmt.bps, plugin.fmt.is_float);
+        plugin.free ();
+    }
+    device_formats = NULL;
+}
+#endif
+
 static void
 test_format (void);
 
@@ -935,6 +1009,10 @@ main (int argc, char **argv) {
     }
     else if (!strcmp (name, "switch")) {
         test_switch ();
+    }
+#else
+    else if (!strcmp (name, "fallback")) {
+        test_fallback ();
     }
 #endif
     else {

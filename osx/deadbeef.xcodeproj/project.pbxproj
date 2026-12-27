@@ -1040,6 +1040,8 @@
 		2D4985801D5CF13F00E4D985 /* LogWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D49857E1D5CF13F00E4D985 /* LogWindowController.m */; };
 		2D4A9468223EFC6700199551 /* CoreAudioTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D4A9467223EFC6700199551 /* CoreAudioTests.m */; };
 		2D5121C61B01DEFD009F6410 /* sort.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D642EAD1AE9152E00FC1F7B /* sort.c */; };
+		2DA15AF03120000100A0B0C4 /* alsaformat.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA15AF03120000100A0B0C1 /* alsaformat.c */; };
+		2DA15AF03120000100A0B0C5 /* AlsaFormatTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA15AF03120000100A0B0C3 /* AlsaFormatTests.cpp */; };
 		2D51DB1430F0000100A0B0C0 /* sldb.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB1230F0000100A0B0C0 /* sldb.c */; };
 		2D51DB1630F0000100A0B0C0 /* SidSongLengthsTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */; };
 		2D51DB213100000100A0B0C0 /* VfsZipTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D51DB203100000100A0B0C0 /* VfsZipTests.cpp */; };
@@ -5891,6 +5893,9 @@
 		2D49857E1D5CF13F00E4D985 /* LogWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LogWindowController.m; sourceTree = "<group>"; };
 		2D4A9467223EFC6700199551 /* CoreAudioTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CoreAudioTests.m; sourceTree = "<group>"; };
 		2D4BEAEB1CA49EEC007ADB0A /* libcurl.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libcurl.tbd; path = usr/lib/libcurl.tbd; sourceTree = SDKROOT; };
+		2DA15AF03120000100A0B0C1 /* alsaformat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = alsaformat.c; sourceTree = "<group>"; };
+		2DA15AF03120000100A0B0C2 /* alsaformat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = alsaformat.h; sourceTree = "<group>"; };
+		2DA15AF03120000100A0B0C3 /* AlsaFormatTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AlsaFormatTests.cpp; sourceTree = "<group>"; };
 		2D51DB1230F0000100A0B0C0 /* sldb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sldb.c; sourceTree = "<group>"; };
 		2D51DB1330F0000100A0B0C0 /* sldb.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = sldb.h; sourceTree = "<group>"; };
 		2D51DB1530F0000100A0B0C0 /* SidSongLengthsTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SidSongLengthsTests.cpp; sourceTree = "<group>"; };
@@ -10086,6 +10091,16 @@
 			path = Utility;
 			sourceTree = "<group>";
 		};
+		2DA15AF03120000100A0B0C0 /* alsa */ = {
+			isa = PBXGroup;
+			children = (
+				2DA15AF03120000100A0B0C1 /* alsaformat.c */,
+				2DA15AF03120000100A0B0C2 /* alsaformat.h */,
+			);
+			name = alsa;
+			path = plugins/alsa;
+			sourceTree = "<group>";
+		};
 		2D51DB1130F0000100A0B0C0 /* sid */ = {
 			isa = PBXGroup;
 			children = (
@@ -12110,6 +12125,7 @@
 				2D7492861CCFFE7700D3A59E /* TestData */,
 				2DAC71E03100000100A0B0C3 /* ActionTitleTests.cpp */,
 				2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */,
+				2DA15AF03120000100A0B0C3 /* AlsaFormatTests.cpp */,
 				2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */,
 				2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */,
 				2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */,
@@ -13350,6 +13366,7 @@
 				2D28F02F1C283B1F004A6E7B /* aac */,
 				2D652FDD1CE79ED400163808 /* adplug */,
 				2D91772E1A0E892F004BC222 /* alac */,
+				2DA15AF03120000100A0B0C0 /* alsa */,
 				AA17A9000000000000000003 /* applemusictap */,
 				2D621F941CD92CC000EB6D22 /* artwork */,
 				4DEE38461838E6450022D2B7 /* cocoaui */,
@@ -19015,6 +19032,8 @@
 				2DAA4C141AAF88FF00519559 /* TitleFormattingTests.cpp in Sources */,
 				2DAC71E03100000100A0B0C7 /* ActionTitleTests.cpp in Sources */,
 				2D5659C22AF7ACC10014443E /* AlbumNavigationTests.cpp in Sources */,
+				2DA15AF03120000100A0B0C4 /* alsaformat.c in Sources */,
+				2DA15AF03120000100A0B0C5 /* AlsaFormatTests.cpp in Sources */,
 				2DB521192AAC694700B6250A /* scriptable_tfquery.c in Sources */,
 				2D4A9468223EFC6700199551 /* CoreAudioTests.m in Sources */,
 				4D31BECE1E9FB194001D1B89 /* ResamplerTests.cpp in Sources */,
