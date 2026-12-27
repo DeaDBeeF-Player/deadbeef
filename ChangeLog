@@ -59,7 +59,18 @@ version 1.11.0
 	Fixed: ReplayGain commands doing nothing for the playing track in GTKUI
 	Fixed: Shift+click selecting from the wrong track in CocoaUI
 	Fixed: Renaming a preset by changing only upper and lower case
-	Added: CocoaUI supports Windows and Linux, and ships as the default UI on Windows instead of GTKUI
+	Fixed: Files of CUE sheets added a second time when adding folders on Windows
+	Fixed: Custom ID3v2 fields lost when writing a field whose name is the beginning of theirs
+	Fixed: Fields with several values, and all but one embedded picture, lost when writing tags to MP4 files
+	Fixed: Files cut off when they can't be read completely while writing tags
+	Fixed: MP4 files damaged by writing tags when the tags are behind the audio data, or when the file has unknown parts
+	Fixed: Missing chapters in MP4 files when their titles have the same length
+	Fixed: Missing duration of Ogg FLAC files made by ffmpeg
+	Fixed: Tags written to read-only files
+	Fixed: Commands in the menu of a playlist working only on its selected tracks
+	Fixed: Crash when writing tags from the track properties of a playlist in GTKUI
+	Fixed: Playback stopping at tracks with more channels than the output device has in PortAudio plugin
+	Added: CocoaUI supports Windows and Linux
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
 	Added: Pasting before the first selected item or at the end of the playlist
@@ -86,6 +97,9 @@ version 1.11.0
 	Added: Hotkeys for actions which are not in the menus, and display of conflicting hotkeys in CocoaUI
 	Added: Number of items in the media library in CocoaUI
 	Added: Libretro resampler in the default DSP chain
+	Added: Showing and hiding the status bar in CocoaUI
+	Changed: CocoaUI is the default UI in the official builds for Windows and Linux, instead of GTKUI. The Linux builds still have GTKUI: choose GTK3 or GTK2 as "GUI plugin" in the settings, and restart the player
+	Changed: New application icon, and new default album art picture
 	Changed: "Preferences" is called "Settings", and "Remove" from a playlist is called "Remove From Playlist"
 	Removed: Last.fm artwork support
 
