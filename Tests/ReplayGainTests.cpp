@@ -163,3 +163,14 @@ TEST_F (ReplayGainTests, initSettings_onlyClippingPreventionIsOn_gainsAreNotUsed
     EXPECT_FLOAT_EQ (s.trackgain, 1);
     EXPECT_FLOAT_EQ (s.trackpeak, 0.25f);
 }
+
+TEST_F (ReplayGainTests, apply_int32AboveFullScale_clips) {
+    pl_set_item_replaygain (_it, DDB_REPLAYGAIN_TRACKGAIN, 6);
+    ddb_replaygain_settings_t s = settings (DDB_RG_PROCESSING_GAIN);
+    ddb_waveformat_t fmt = {};
+    fmt.bps = 32;
+    int32_t samples[] = { 0x60000000, -0x60000000 };
+    deadbeef->replaygain_apply_with_settings (&s, &fmt, (char *)samples, sizeof (samples));
+    EXPECT_EQ (samples[0], INT32_MAX);
+    EXPECT_EQ (samples[1], INT32_MIN);
+}
