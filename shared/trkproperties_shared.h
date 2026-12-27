@@ -48,6 +48,13 @@ trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks);
 DB_decoder_t *
 trkproperties_decoder_of_track (DB_playItem_t *track);
 
+/// Adds the tags which the file has, and the track in the playlist hasn't, to an edited copy of the track. It must be done
+/// before the copy is written, otherwise they would be removed from the file. Only a chapter or another subtrack can
+/// lack them, because reloading the tags leaves it out. Other tracks, and those of a CUE sheet, aren't changed.
+/// original: the track before the edit
+void
+trkproperties_add_tags_of_file (DB_playItem_t *edited, DB_playItem_t *original);
+
 /// Writes the tags of the track to its file, then reads them from the file, so that the track has what is really there.
 /// The tags aren't read for a stream and for a track of a CUE sheet, whose tags aren't those of the file. If they can't
 /// be read, the track keeps the written values.

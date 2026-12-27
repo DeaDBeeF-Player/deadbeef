@@ -349,6 +349,58 @@ TEST_F (TrkPropertiesSharedTests, reloadMetadataAction_selection_readsOnlySelect
     EXPECT_EQ (reloadedFiles, (std::vector<std::string>{ "/a.flac" }));
 }
 
+TEST_F (TrkPropertiesSharedTests, addTagsOfFile_chapter_getsThemExceptForEditedFields) {
+    addTrack ("/a.m4b", DDB_IS_SUBTRACK);
+    pl_add_meta (_plt->tail[PL_MAIN], "artist", "Removed by the user");
+    static playItem_t *edited;
+    edited = pl_item_alloc ();
+    pl_item_copy (edited, _plt->tail[PL_MAIN]);
+    pl_delete_meta (edited, "artist");
+    pl_append_meta (edited, "album", "New 1");
+    pl_append_meta (edited, "album", "New 2");
+    withDecoder ([] {
+        trkproperties_add_tags_of_file ((DB_playItem_t *)edited, (DB_playItem_t *)_plt->tail[PL_MAIN]);
+    });
+    EXPECT_STREQ (pl_find_meta (edited, "title"), "Read");
+    EXPECT_EQ (pl_find_meta (edited, "artist"), nullptr);
+    DB_metaInfo_t *album = pl_meta_for_key (edited, "album");
+    ASSERT_NE (album, nullptr);
+    EXPECT_EQ (std::string (album->value, album->valuesize), std::string ("New 1\0New 2\0", 12));
+    EXPECT_STREQ (pl_find_meta (_plt->tail[PL_MAIN], "artist"), "Removed by the user");
+    pl_item_unref (edited);
+}
+
+TEST_F (TrkPropertiesSharedTests, addTagsOfFile_editedTitle_isKept) {
+    addTrack ("/a.m4b", DDB_IS_SUBTRACK);
+    static playItem_t *edited;
+    edited = pl_item_alloc ();
+    pl_item_copy (edited, _plt->tail[PL_MAIN]);
+    pl_add_meta (edited, "title", "New");
+    withDecoder ([] {
+        trkproperties_add_tags_of_file ((DB_playItem_t *)edited, (DB_playItem_t *)_plt->tail[PL_MAIN]);
+    });
+    EXPECT_STREQ (pl_find_meta (edited, "title"), "New");
+    pl_item_unref (edited);
+}
+
+TEST_F (TrkPropertiesSharedTests, addTagsOfFile_otherTracks_areNotChanged) {
+    addTrack ("/a.flac", 0);
+    addTrack ("/a.flac", DDB_IS_SUBTRACK | DDB_TAG_CUESHEET);
+    addTrack ("http://example.com/a", DDB_IS_SUBTRACK);
+    addTrack ("/unreadable.m4b", DDB_IS_SUBTRACK);
+    withDecoder ([] {
+        for (playItem_t *it = _plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
+            pl_add_meta (it, "title", "Old");
+            playItem_t *edited = pl_item_alloc ();
+            pl_item_copy (edited, it);
+            trkproperties_add_tags_of_file ((DB_playItem_t *)edited, (DB_playItem_t *)it);
+            EXPECT_STREQ (pl_find_meta (edited, "title"), "Old") << pl_find_meta (it, ":URI");
+            pl_item_unref (edited);
+        }
+    });
+    EXPECT_EQ (reloadedFiles, (std::vector<std::string>{ "/unreadable.m4b" }));
+}
+
 TEST_F (TrkPropertiesSharedTests, fieldNameAllowed_ordinaryNames_true) {
     for (const char *name : { "MOOD", "album artist", "a", "x_y:z!", "MY-FIELD (2)", "настроение" }) {
         EXPECT_TRUE (trkproperties_field_name_allowed (name)) << name;

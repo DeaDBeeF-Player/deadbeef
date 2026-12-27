@@ -241,6 +241,46 @@ _read_tags_of_file (DB_playItem_t *track, DB_decoder_t *decoder) {
     deadbeef->pl_item_unref (file_track);
 }
 
+static int
+_is_same_value (DB_metaInfo_t *a, DB_metaInfo_t *b) {
+    return a && b && a->valuesize == b->valuesize && !memcmp (a->value, b->value, a->valuesize);
+}
+
+void
+trkproperties_add_tags_of_file (DB_playItem_t *edited, DB_playItem_t *original) {
+    if ((deadbeef->pl_get_item_flags (original) & (DDB_IS_SUBTRACK | DDB_TAG_CUESHEET)) != DDB_IS_SUBTRACK || !_is_local (original)) {
+        return;
+    }
+    DB_decoder_t *decoder = trkproperties_decoder_of_track (original);
+    if (!decoder || !decoder->read_metadata) {
+        return;
+    }
+
+    DB_playItem_t *file_track = deadbeef->pl_item_alloc ();
+    deadbeef->pl_item_copy (file_track, original);
+    deadbeef->pl_set_item_flags (file_track, deadbeef->pl_get_item_flags (file_track) & ~DDB_TAG_MASK);
+    if (decoder->read_metadata (file_track) == 0) {
+        deadbeef->pl_lock ();
+        // the fields which were removed
+        for (DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (original); meta; meta = meta->next) {
+            if (meta->key[0] != ':' && meta->key[0] != '!' && !deadbeef->pl_meta_for_key (edited, meta->key)) {
+                deadbeef->pl_delete_meta (file_track, meta->key);
+            }
+        }
+        // the fields which were changed
+        for (DB_metaInfo_t *meta = deadbeef->pl_get_metadata_head (edited); meta; meta = meta->next) {
+            if (meta->key[0] != ':' && meta->key[0] != '!'
+                && !_is_same_value (meta, deadbeef->pl_meta_for_key (original, meta->key))) {
+                deadbeef->pl_delete_meta (file_track, meta->key);
+                deadbeef->pl_append_meta_full (file_track, meta->key, meta->value, meta->valuesize);
+            }
+        }
+        deadbeef->pl_unlock ();
+        trkproperties_copy_written_track (edited, file_track);
+    }
+    deadbeef->pl_item_unref (file_track);
+}
+
 void
 trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
     for (int i = 0; i < numtracks; i++) {
