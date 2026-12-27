@@ -201,38 +201,6 @@ trkproperties_build_track_list_for_ctx (ddb_playlist_t *plt, int ctx, DB_playIte
     }
 }
 
-void
-trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
-    for (int i = 0; i < numtracks; i++) {
-        DB_playItem_t *it = tracks[i];
-        deadbeef->pl_lock ();
-        char decoder_id[100];
-        const char *dec = deadbeef->pl_find_meta (it, ":DECODER");
-        if (dec) {
-            strncpy (decoder_id, dec, sizeof (decoder_id));
-        }
-        int match = deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
-        deadbeef->pl_unlock ();
-
-        if (match) {
-            uint32_t f = deadbeef->pl_get_item_flags (it);
-            if (!(f & DDB_IS_SUBTRACK)) {
-                f &= ~DDB_TAG_MASK;
-                deadbeef->pl_set_item_flags (it, f);
-                DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-                for (int j = 0; decoders[j]; j++) {
-                    if (!strcmp (decoders[j]->plugin.id, decoder_id)) {
-                        if (decoders[j]->read_metadata) {
-                            decoders[j]->read_metadata (it);
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-    }
-}
-
 DB_decoder_t *
 trkproperties_decoder_of_track (DB_playItem_t *track) {
     DB_decoder_t *decoder = NULL;
@@ -260,6 +228,32 @@ _is_local (DB_playItem_t *track) {
     return res;
 }
 
+// Replaces the tags of the track with those in its file. The track stays as it is if they can't be read.
+static void
+_read_tags_of_file (DB_playItem_t *track, DB_decoder_t *decoder) {
+    // Some plugins remove the tags of the track before they fail, so they get another copy
+    DB_playItem_t *file_track = deadbeef->pl_item_alloc ();
+    deadbeef->pl_item_copy (file_track, track);
+    deadbeef->pl_set_item_flags (file_track, deadbeef->pl_get_item_flags (file_track) & ~DDB_TAG_MASK);
+    if (decoder->read_metadata (file_track) == 0) {
+        trkproperties_copy_written_track (track, file_track);
+    }
+    deadbeef->pl_item_unref (file_track);
+}
+
+void
+trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
+    for (int i = 0; i < numtracks; i++) {
+        if (!_is_local (tracks[i]) || (deadbeef->pl_get_item_flags (tracks[i]) & DDB_IS_SUBTRACK)) {
+            continue;
+        }
+        DB_decoder_t *decoder = trkproperties_decoder_of_track (tracks[i]);
+        if (decoder && decoder->read_metadata) {
+            _read_tags_of_file (tracks[i], decoder);
+        }
+    }
+}
+
 int
 trkproperties_write_track (DB_playItem_t *track) {
     DB_decoder_t *decoder = trkproperties_decoder_of_track (track);
@@ -278,14 +272,7 @@ trkproperties_write_track (DB_playItem_t *track) {
         return 0;
     }
 
-    // Some plugins remove the tags of the track before they fail, so they get another copy
-    DB_playItem_t *file_track = deadbeef->pl_item_alloc ();
-    deadbeef->pl_item_copy (file_track, track);
-    deadbeef->pl_set_item_flags (file_track, deadbeef->pl_get_item_flags (file_track) & ~DDB_TAG_MASK);
-    if (decoder->read_metadata (file_track) == 0) {
-        trkproperties_copy_written_track (track, file_track);
-    }
-    deadbeef->pl_item_unref (file_track);
+    _read_tags_of_file (track, decoder);
     return 0;
 }
 

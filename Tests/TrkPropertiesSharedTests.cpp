@@ -32,6 +32,7 @@
 #include <string>
 #include <vector>
 extern "C" {
+#include "actionhandlers.h"
 #include "cueutil.h"
 #include "trkproperties_shared.h"
 }
@@ -40,9 +41,18 @@ extern DB_functions_t *deadbeef;
 
 static std::vector<std::string> reloadedFiles;
 
+// Reads the title "Read" from each file. For the files with "unreadable" in their names it fails after it has removed the
+// tags, as some plugins do.
 static int
 recordReadMetadata (DB_playItem_t *it) {
-    reloadedFiles.push_back (deadbeef->pl_find_meta_raw (it, ":URI"));
+    std::string uri = deadbeef->pl_find_meta_raw (it, ":URI");
+    reloadedFiles.push_back (uri);
+    deadbeef->pl_delete_all_meta (it);
+    if (uri.find ("unreadable") != std::string::npos) {
+        return -1;
+    }
+    deadbeef->pl_add_meta (it, "title", "Read");
+    deadbeef->pl_set_item_flags (it, deadbeef->pl_get_item_flags (it) | DDB_TAG_APEV2);
     return 0;
 }
 
@@ -120,8 +130,8 @@ protected:
         return res;
     }
 
-    // The files which are read when the tags of a list for this context (DDB_ACTION_CTX_*) are reloaded
-    std::vector<std::string> reload (int ctx) {
+    // Calls the function with a decoder which reads the files of the tracks
+    static void withDecoder (void (*func) (void)) {
         memset (&recordingDecoder, 0, sizeof (recordingDecoder));
         recordingDecoder.plugin.id = "stdflac";
         recordingDecoder.read_metadata = recordReadMetadata;
@@ -131,18 +141,57 @@ protected:
         DB_functions_t api = *deadbeef;
         api.plug_get_decoder_list = recordingDecoderList;
         api.is_local_file = isPathWithoutScheme;
+        // the action works on the current playlist
+        api.pl_get_first = [] (int iter) { return (DB_playItem_t *)plt_get_first (_plt, iter); };
+        api.sendmessage = [] (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) { return 0; };
         deadbeef = &api;
-        DB_playItem_t **tracks = NULL;
-        int count = 0;
-        trkproperties_build_track_list_for_ctx ((ddb_playlist_t *)_plt, ctx, &tracks, &count);
-        trkproperties_reload_tags (tracks, count);
-        trkproperties_free_track_list (&tracks, &count);
+        func ();
         deadbeef = savedApi;
+    }
+
+    // The files which are read when the tags of a list for this context (DDB_ACTION_CTX_*) are reloaded
+    std::vector<std::string> reload (int ctx) {
+        static int context;
+        context = ctx;
+        withDecoder ([] {
+            DB_playItem_t **tracks = NULL;
+            int count = 0;
+            trkproperties_build_track_list_for_ctx ((ddb_playlist_t *)_plt, context, &tracks, &count);
+            trkproperties_reload_tags (tracks, count);
+            trkproperties_free_track_list (&tracks, &count);
+        });
         return reloadedFiles;
     }
 
-    playlist_t *_plt;
+    // Adds a file which can't be read and another one, both with tags
+    void addTracksWithTags () {
+        for (const char *uri : { "/unreadable.flac", "/a.flac" }) {
+            addTrack (uri, DDB_TAG_VORBISCOMMENTS);
+            pl_add_meta (_plt->tail[PL_MAIN], "title", "Old");
+            pl_add_meta (_plt->tail[PL_MAIN], "artist", "Old");
+            pl_set_item_replaygain (_plt->tail[PL_MAIN], DDB_REPLAYGAIN_TRACKGAIN, -3);
+        }
+    }
+
+    void expectOnlyReadableFileWasUpdated () {
+        EXPECT_EQ (reloadedFiles, (std::vector<std::string>{ "/unreadable.flac", "/a.flac" }));
+        playItem_t *it = _plt->head[PL_MAIN];
+        EXPECT_STREQ (pl_find_meta (it, "title"), "Old");
+        EXPECT_STREQ (pl_find_meta (it, "artist"), "Old");
+        EXPECT_NE (pl_find_meta (it, ":REPLAYGAIN_TRACKGAIN"), nullptr);
+        EXPECT_EQ (pl_get_item_flags (it) & DDB_TAG_MASK, DDB_TAG_VORBISCOMMENTS);
+
+        it = _plt->tail[PL_MAIN];
+        EXPECT_STREQ (pl_find_meta (it, "title"), "Read");
+        EXPECT_EQ (pl_find_meta (it, "artist"), nullptr);
+        EXPECT_EQ (pl_get_item_flags (it) & DDB_TAG_MASK, DDB_TAG_APEV2);
+        EXPECT_STREQ (pl_find_meta (it, ":TAGS"), "APEv2");
+    }
+
+    static playlist_t *_plt;
 };
+
+playlist_t *TrkPropertiesSharedTests::_plt;
 
 static const char threeTracks[] = "TRACK 01 AUDIO\n"
                                   "INDEX 01 00:00:00\n"
@@ -276,6 +325,28 @@ TEST_F (TrkPropertiesSharedTests, reloadTags_streamAndSubtrack_areLeftOut) {
     addTrack ("/b.flac", DDB_TAG_CUESHEET | DDB_IS_SUBTRACK);
     addTrack ("/c.flac", 0);
     EXPECT_EQ (reload (DDB_ACTION_CTX_PLAYLIST), (std::vector<std::string>{ "/c.flac" }));
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadTags_fileCantBeRead_playlistKeepsItsTags) {
+    addTracksWithTags ();
+    reload (DDB_ACTION_CTX_PLAYLIST);
+    expectOnlyReadableFileWasUpdated ();
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadMetadataAction_fileCantBeRead_playlistKeepsItsTags) {
+    addTracksWithTags ();
+    withDecoder ([] { action_reload_metadata_handler (NULL, DDB_ACTION_CTX_PLAYLIST); });
+    expectOnlyReadableFileWasUpdated ();
+}
+
+TEST_F (TrkPropertiesSharedTests, reloadMetadataAction_selection_readsOnlySelectedFiles) {
+    addTrack ("/a.flac", 0);
+    addTrack ("/b.flac", 0);
+    addTrack ("/c.flac", DDB_IS_SUBTRACK);
+    pl_set_selected_in_playlist (_plt, _plt->head[PL_MAIN], 1);
+    pl_set_selected_in_playlist (_plt, _plt->tail[PL_MAIN], 1);
+    withDecoder ([] { action_reload_metadata_handler (NULL, DDB_ACTION_CTX_SELECTION); });
+    EXPECT_EQ (reloadedFiles, (std::vector<std::string>{ "/a.flac" }));
 }
 
 TEST_F (TrkPropertiesSharedTests, fieldNameAllowed_ordinaryNames_true) {

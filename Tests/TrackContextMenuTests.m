@@ -85,10 +85,14 @@ _name_of_track (ddb_playItem_t *track) {
 
 @end
 
+static BOOL _filesCanBeRead;
+
+/// Removes the tags, as the real plugins do, also when it fails after that
 static int
 _read_metadata (ddb_playItem_t *track) {
     [_reloaded addObject:_name_of_track (track)];
-    return 0;
+    deadbeef->pl_delete_all_meta (track);
+    return _filesCanBeRead ? 0 : -1;
 }
 
 static DB_decoder_t _decoder = {
@@ -173,6 +177,7 @@ _add_playlist (int before, const char *title) {
     deadbeef = &_api;
     _commands = [NSMutableArray new];
     _reloaded = [NSMutableArray new];
+    _filesCanBeRead = YES;
     self.current = [self playlistWithName:@"current" selected:1];
     self.other = [self playlistWithName:@"other" selected:0];
     plt_set_curr (self.current);
@@ -260,6 +265,19 @@ _add_playlist (int before, const char *title) {
 - (void)test_playlist_oneSelected_reloadMetadataReadsAllTracks {
     [self choose:@"reloadMetadataItem" in:[self menuOfPlaylist:self.current]];
     XCTAssertEqualObjects(_reloaded, (@[@"current0", @"current1", @"current2"]));
+}
+
+- (void)test_playlist_reloadMetadata_tagsAreKeptOnlyIfFileCantBeRead {
+    playItem_t *it = self.other->head[PL_MAIN];
+    pl_add_meta (it, "title", "Title");
+    _filesCanBeRead = NO;
+    [self choose:@"reloadMetadataItem" in:[self menuOfPlaylist:self.other]];
+    XCTAssertEqual(_reloaded.count, 3);
+    XCTAssertEqualObjects(@(pl_find_meta (it, "title") ?: ""), @"Title");
+
+    _filesCanBeRead = YES;
+    [self choose:@"reloadMetadataItem" in:[self menuOfPlaylist:self.other]];
+    XCTAssertTrue(pl_find_meta (it, "title") == NULL);
 }
 
 - (void)test_playlist_showInFileManager_getsAllTracks {

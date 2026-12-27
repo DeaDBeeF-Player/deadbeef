@@ -14,6 +14,7 @@
 #import "PluginActionMenuItem.h"
 #import "TrackCommands.h"
 #import "TrackContextMenu.h"
+#include "trkproperties_shared.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -245,32 +246,7 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)reloadMetadata {
-    [self forEachTrack:^BOOL(DB_playItem_t *it) {
-        char decoder_id[100];
-        const char *dec = deadbeef->pl_find_meta (it, ":DECODER");
-        if (dec) {
-            strncpy (decoder_id, dec, sizeof (decoder_id));
-        }
-        int match = deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
-
-        if (match) {
-            uint32_t f = deadbeef->pl_get_item_flags (it);
-            if (!(f & DDB_IS_SUBTRACK)) {
-                f &= ~DDB_TAG_MASK;
-                deadbeef->pl_set_item_flags (it, f);
-                DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-                for (int i = 0; decoders[i]; i++) {
-                    if (!strcmp (decoders[i]->plugin.id, decoder_id)) {
-                        if (decoders[i]->read_metadata) {
-                            decoders[i]->read_metadata (it);
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        return YES;
-    }];
+    trkproperties_reload_tags (self.selectedTracksList.tracks, self.selectedTracksList.count);
 
     if (self.selectedTracksList.playlist != NULL) {
         deadbeef->plt_modified (self.selectedTracksList.playlist);
