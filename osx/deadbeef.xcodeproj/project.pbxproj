@@ -17857,6 +17857,7 @@
 				2DA21F6029868F9C0077BD4C /* resizable_buffer.c in Sources */,
 				2D01D7D21AB2219C00BCD3C4 /* tf.c in Sources */,
 				2D01D7E11AB2219C00BCD3C4 /* ringbuf.c in Sources */,
+				2DA1C40A31A0000000D1B0A5 /* trkproperties_shared.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -19004,7 +19005,6 @@
 				2DA1C40831A0000000D1B0A5 /* TrackPropertiesMultipleFieldsTableData.m in Sources */,
 				2DA1C40931A0000000D1B0A5 /* TrackPropertiesSingleLineFormatter.m in Sources */,
 				2DA1C50A31A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp in Sources */,
-				2DA1C40A31A0000000D1B0A5 /* trkproperties_shared.c in Sources */,
 				2DFF25623095260AA04C03E7 /* LayoutManager.m in Sources */,
 				2DFF2561309524A6004C03E7 /* LayoutManagerTests.m in Sources */,
 				2DD6A3F03100C4A1004C03E7 /* SplitterWidgetTests.m in Sources */,

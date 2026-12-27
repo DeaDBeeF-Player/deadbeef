@@ -26,6 +26,7 @@
 
 #include <string.h>
 #include "shared/localization.h"
+#include "shared/trkproperties_shared.h"
 #include <deadbeef/deadbeef.h>
 
 #define RESTART_ON_PREV_INTERVAL 10.f
@@ -320,36 +321,8 @@ int
 action_reload_metadata_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
     DB_playItem_t *it = deadbeef->pl_get_first (PL_MAIN);
     while (it) {
-        deadbeef->pl_lock ();
-        char decoder_id[100];
-        const char *dec = deadbeef->pl_find_meta (it, ":DECODER");
-        if (dec) {
-            strncpy (decoder_id, dec, sizeof (decoder_id));
-        }
-        int match;
-        if (ctx == DDB_ACTION_CTX_PLAYLIST) {
-            match = deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
-        }
-        else {
-            match = deadbeef->pl_is_selected (it) && deadbeef->is_local_file (deadbeef->pl_find_meta (it, ":URI")) && dec;
-        }
-        deadbeef->pl_unlock ();
-
-        if (match) {
-            uint32_t f = deadbeef->pl_get_item_flags (it);
-            if (!(f & DDB_IS_SUBTRACK)) {
-                f &= ~DDB_TAG_MASK;
-                deadbeef->pl_set_item_flags (it, f);
-                DB_decoder_t **decoders = deadbeef->plug_get_decoder_list ();
-                for (int i = 0; decoders[i]; i++) {
-                    if (!strcmp (decoders[i]->plugin.id, decoder_id)) {
-                        if (decoders[i]->read_metadata) {
-                            decoders[i]->read_metadata (it);
-                        }
-                        break;
-                    }
-                }
-            }
+        if (ctx == DDB_ACTION_CTX_PLAYLIST || deadbeef->pl_is_selected (it)) {
+            trkproperties_reload_tags (&it, 1);
         }
         DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
         deadbeef->pl_item_unref (it);
