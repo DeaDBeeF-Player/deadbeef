@@ -2522,9 +2522,10 @@ _output_ringbuf_setup (const ddb_waveformat_t *fmt) {
 }
 
 // Decode enough blocks to fill the _output_buffer, and update avg_bitrate
+// min_size: how many bytes are needed now. That can be more than conf_playback_buffer_size at low sample rates.
 // Returns 1 if the last track has ended: there is nothing left to decode, but the _output_buffer may still have data.
 static int
-_streamer_fill_playback_buffer (void) {
+_streamer_fill_playback_buffer (size_t min_size) {
     streamer_lock ();
     streamblock_t *block = streamreader_get_curr_block ();
     if (!block) {
@@ -2559,7 +2560,8 @@ _streamer_fill_playback_buffer (void) {
     size_t latency = _output_ringbuf_setup (&plug_get_output ()->fmt);
 
     while (block != NULL && decoded_blocks_have_free () &&
-           decoded_blocks_playback_time_total () < conf_playback_buffer_size &&
+           (_output_ringbuf.remaining < min_size ||
+            decoded_blocks_playback_time_total () < conf_playback_buffer_size) &&
            (_output_ringbuf.size - _output_ringbuf.remaining - latency) >= block->size * MAX_DSP_RATIO &&
            !memcmp (&block->fmt, &last_block_fmt, sizeof (ddb_waveformat_t))) {
         int rb = process_output_block (block, _dsp_process_buffer.buffer, block->size * MAX_DSP_RATIO);
@@ -2653,7 +2655,7 @@ streamer_read (char *bytes, int size) {
     int max_bytes = output->fmt.samplerate * ss;
 
     // Read into the output buffer
-    int ended = _streamer_fill_playback_buffer ();
+    int ended = _streamer_fill_playback_buffer (size > 0 ? size : 0);
 
     // Process
 #ifndef ANDROID

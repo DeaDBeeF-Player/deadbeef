@@ -51,6 +51,7 @@
 extern "C" DB_plugin_t * fakein_load (DB_functions_t *api);
 extern "C" DB_plugin_t * fakeout_load (DB_functions_t *api);
 extern "C" DB_plugin_t * nullout_load (DB_functions_t *api);
+extern "C" int streamreader_num_blocks_ready (void);
 
 
 
@@ -895,6 +896,125 @@ TEST_F(StreamerTests, test_EndOfPlaylist_ReadsWithoutData_OutputIsStopped) {
     EXPECT_TRUE (end.stopped);
     EXPECT_LT (end.frames, fakein_track_frames * 2);
     EXPECT_LT (end.empty_seconds, 1);
+}
+
+typedef struct {
+    std::mutex mutex;
+    std::vector<std::vector<float>> data; // of every call
+} vis_data_t;
+
+static void
+vis_data_listener (void *ctx, const ddb_audio_data_t *data) {
+    vis_data_t *vis = (vis_data_t *)ctx;
+    std::lock_guard<std::mutex> lock (vis->mutex);
+    vis->data.emplace_back (data->data, data->data + data->nframes * data->fmt->channels);
+}
+
+// Plays the start of a track with the given format, and returns what each read got. There is always enough input, so a
+// short read is a fault. The first read which is returned is the first one with data.
+static std::vector<std::vector<float>>
+read_start_of_track (const char *fname, int samplerate, int channels, int read_frames, int total_frames) {
+    playlist_t *plt = plt_alloc ("testplt");
+    fakein_set_format (samplerate, channels);
+    deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, fname, NULL, NULL, NULL);
+    plt_set_curr (plt);
+
+    fakein_set_sleep (0);
+    fakeout_set_manual (1);
+    fakeout_set_realtime (0);
+    streamer_set_repeat (DDB_REPEAT_OFF);
+    streamer_set_shuffle (DDB_SHUFFLE_OFF);
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+
+    std::vector<std::vector<float>> reads;
+    std::vector<float> buffer (read_frames * channels);
+    int size = (int)(buffer.size () * sizeof (float));
+    auto start = std::chrono::steady_clock::now ();
+    int frames = 0;
+    while (frames < total_frames && std::chrono::steady_clock::now () - start < std::chrono::seconds (5)) {
+        if (!deadbeef->streamer_ok_to_read (size) || streamreader_num_blocks_ready () < 8) {
+            usleep (1000);
+            continue;
+        }
+        int bytes = deadbeef->streamer_read ((char *)buffer.data (), size);
+        if (bytes > 0 || !reads.empty ()) {
+            reads.emplace_back (buffer.begin (), buffer.begin () + bytes / sizeof (float));
+            frames += bytes / (int)sizeof (float) / channels;
+        }
+    }
+    EXPECT_GE (frames, total_frames);
+
+    streamer_set_nextsong (-1, 0);
+    streamer_yield ();
+    fakeout_set_manual (0);
+    fakein_set_format (44100, 2);
+    plt_set_curr (NULL);
+    plt_unref (plt);
+    return reads;
+}
+
+// Output plugins fill the rest of a short read with silence: it's heard as a click.
+TEST_F(StreamerTests, test_AnySampleRateAndReadSize_WithEnoughInput_ReadsAreNeverShort) {
+    static const int samplerates[] = { 8000, 11025, 22050, 44100 };
+    static const int read_frames[] = { 1000, 1024, 8192 };
+    for (int samplerate : samplerates) {
+        for (int channels = 1; channels <= 2; channels++) {
+            for (int size : read_frames) {
+                SCOPED_TRACE (
+                    std::to_string (samplerate) + " Hz, channels: " + std::to_string (channels) +
+                    ", frames: " + std::to_string (size));
+                auto reads = read_start_of_track ("/ramp.fake", samplerate, channels, size, 40000);
+                int short_reads = 0;
+                int wrong_samples = 0;
+                int frame = 0;
+                for (auto &read : reads) {
+                    short_reads += (int)read.size () != size * channels;
+                    for (size_t i = 0; i < read.size (); i++) {
+                        wrong_samples += read[i] != fakein_ramp_value (frame + (int)i / channels);
+                    }
+                    frame += (int)read.size () / channels;
+                }
+                EXPECT_EQ (short_reads, 0) << "of " << reads.size ();
+                EXPECT_EQ (wrong_samples, 0);
+            }
+        }
+    }
+}
+
+// How many reads of a mono track got other data than the waveform listener, which should get silence after the end of it.
+static int
+count_different_waveforms (int samplerate, int read_frames, int total_frames) {
+    vis_data_t vis;
+    deadbeef->vis_waveform_listen (&vis, vis_data_listener);
+    auto reads = read_start_of_track ("/ramp.fake", samplerate, 1, read_frames, total_frames);
+
+    // The listener is called on another thread, once for every read. The reads before the first one with data don't count.
+    std::vector<std::vector<float>> data;
+    for (int i = 0; i < 2000 && data.size () < reads.size (); i++) {
+        usleep (1000);
+        data.clear ();
+        std::lock_guard<std::mutex> lock (vis.mutex);
+        for (auto &d : vis.data) {
+            if (!data.empty () || (!d.empty () && d[0] != 0)) {
+                data.push_back (d);
+            }
+        }
+    }
+    deadbeef->vis_waveform_unlisten (&vis);
+
+    EXPECT_GE (data.size (), reads.size ());
+    int different = 0;
+    for (size_t i = 0; i < reads.size () && i < data.size (); i++) {
+        reads[i].resize (read_frames);
+        different += data[i] != reads[i];
+    }
+    return different;
+}
+
+// The oscilloscope shows what is read by the output
+TEST_F(StreamerTests, test_LowSampleRate_WaveformListener_GetsTheSameDataAsTheOutput) {
+    EXPECT_EQ (count_different_waveforms (11025, 1000, 40000), 0);
 }
 
 // A DSP plugin with one parameter

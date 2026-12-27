@@ -26,11 +26,14 @@
 #include <math.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
+#include "fakein.h"
 
 #define trace(...) { fprintf(stderr, __VA_ARGS__); }
 
 #define FAKEIN_NUMSAMPLES 44100 * 5 // 5 sec
 static int _sleep;
+static int _samplerate = 44100;
+static int _channels = 2;
 
 static DB_decoder_t plugin;
 static DB_functions_t *deadbeef;
@@ -60,8 +63,8 @@ fakein_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 
     _info->fmt.bps = 32;
     _info->fmt.is_float = 1;
-    _info->fmt.channels = 2;
-    _info->fmt.samplerate  = 44100;
+    _info->fmt.channels = _channels;
+    _info->fmt.samplerate = _samplerate;
     for (int i = 0; i < _info->fmt.channels; i++) {
         _info->fmt.channelmask |= 1 << i;
     }
@@ -87,6 +90,18 @@ fakein_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
             float t = i / 44100 * 440;
             t = t - floor (t);
             info->samples[i] = t > 0.5 ? -1 : 1;
+        }
+    }
+    else if (!strcmp (type, "/ramp")) {
+        // every frame has another value, see fakein_ramp_value
+        for (int i = 0; i < FAKEIN_NUMSAMPLES * _channels; i++) {
+            info->samples[i] = fakein_ramp_value (i / _channels);
+        }
+    }
+    else if (!strcmp (type, "/tone")) {
+        // sine wave with a period of 8 frames
+        for (int i = 0; i < FAKEIN_NUMSAMPLES * _channels; i++) {
+            info->samples[i] = sin (i / _channels * M_PI / 4);
         }
     }
 
@@ -122,7 +137,7 @@ fakein_read (DB_fileinfo_t *_info, char *bytes, int size) {
 
     int nblocks = size / samplesize;
 
-    memcpy (bytes, info->samples + info->currentsample * 2, size);
+    memcpy (bytes, info->samples + info->currentsample * _info->fmt.channels, size);
 
     info->currentsample += nblocks;
     return size;
@@ -190,4 +205,15 @@ fakein_load (DB_functions_t *api) {
 void
 fakein_set_sleep (int sleep) {
     _sleep = sleep;
+}
+
+void
+fakein_set_format (int samplerate, int channels) {
+    _samplerate = samplerate;
+    _channels = channels;
+}
+
+float
+fakein_ramp_value (int frame) {
+    return (frame + 1) / (float)(1 << 20);
 }

@@ -32,6 +32,14 @@ extern "C" {
 void
 fakein_set_sleep (int sleep);
 
+// format of the tracks which are opened from now on (32 bit float; 1 or 2 channels), the default is 44100, 2
+void
+fakein_set_format (int samplerate, int channels);
+
+// value of all samples of the given frame in the track "/ramp.fake"
+float
+fakein_ramp_value (int frame);
+
 #ifdef __cplusplus
 }
 #endif
