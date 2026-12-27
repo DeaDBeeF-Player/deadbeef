@@ -9,9 +9,9 @@ What a push to GitHub builds and uploads:
 | Pushed | Build |
 |---|---|
 | tag `1.11.0-RC1` | yes, to `Builds/1.11.0-RC1` |
-| tag or branch `1.11.0` | no |
-| any other tag | no |
-| any other branch (`master`, `1.11`, `feature/...`, `bugfix/...`) | yes, to `Builds/<branch>` |
+| branch `1.11` or `1.11.0` | no |
+| tag `1.11.0`, or any other tag | no |
+| any other branch (`master`, `feature/...`, `bugfix/...`) | yes, to `Builds/<branch>` |
 
 ## 1. Prepare
 

@@ -2,8 +2,8 @@ name: Linux Release Build AArch64
 
 on:
   push:
-    # not for a branch or tag like 1.11.0: the release is made of the last RC, see docs/RELEASING.md
-    branches: [ '**', '![0-9]+.[0-9]+.[0-9]+' ]
+    # not for a branch like 1.11 or 1.11.0, or a tag like 1.11.0: only the RCs are built, see docs/RELEASING.md
+    branches: [ '**', '![0-9]+.[0-9]+', '![0-9]+.[0-9]+.[0-9]+' ]
     tags: [ '[0-9]+.[0-9]+.[0-9]+-RC[0-9]+' ]
   pull_request:
   workflow_dispatch:
