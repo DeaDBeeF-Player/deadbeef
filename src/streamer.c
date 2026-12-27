@@ -2655,7 +2655,15 @@ streamer_read (char *bytes, int size) {
     int max_bytes = output->fmt.samplerate * ss;
 
     // Read into the output buffer
-    int ended = _streamer_fill_playback_buffer (size > 0 ? size : 0);
+    size_t min_size = size > 0 ? size : 0;
+#ifndef ANDROID
+    // the spectrum needs a full window: 0.74 seconds at 11025 Hz
+    const size_t viz_window_size = (size_t)VIZ_FFT_SIZE * 2 * ss;
+    if (min_size < viz_window_size) {
+        min_size = viz_window_size;
+    }
+#endif
+    int ended = _streamer_fill_playback_buffer (min_size);
 
     // Process
 #ifndef ANDROID
@@ -2683,7 +2691,8 @@ streamer_read (char *bytes, int size) {
     }
 #    endif
     if (!_viz_process_from_decoder (wave_size, latency_ms)) {
-        ringbuf_read_keep_offset (&_output_ringbuf, _viz_read_buffer.buffer, viz_bytes, -offset);
+        // At the end of a track there is less: the rest of the _viz_read_buffer is from an earlier read.
+        viz_bytes = ringbuf_read_keep_offset (&_output_ringbuf, _viz_read_buffer.buffer, viz_bytes, -offset);
         viz_process (
             _viz_read_buffer.buffer,
             (int)viz_bytes,

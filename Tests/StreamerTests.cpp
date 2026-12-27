@@ -39,6 +39,7 @@
 #include "../shared/scriptable/scriptable_dsp.h"
 #include "TemporaryConfigDir.h"
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <functional>
@@ -932,8 +933,16 @@ read_start_of_track (const char *fname, int samplerate, int channels, int read_f
     int size = (int)(buffer.size () * sizeof (float));
     auto start = std::chrono::steady_clock::now ();
     int frames = 0;
+    bool all_decoded = false;
     while (frames < total_frames && std::chrono::steady_clock::now () - start < std::chrono::seconds (5)) {
-        if (!deadbeef->streamer_ok_to_read (size) || streamreader_num_blocks_ready () < 8) {
+        if (!all_decoded && !reads.empty ()) {
+            playItem_t *streaming_track = streamer_get_streaming_track ();
+            all_decoded = streaming_track == NULL;
+            if (streaming_track) {
+                pl_item_unref (streaming_track);
+            }
+        }
+        if (!deadbeef->streamer_ok_to_read (size) || (!all_decoded && streamreader_num_blocks_ready () < 8)) {
             usleep (1000);
             continue;
         }
@@ -1015,6 +1024,42 @@ count_different_waveforms (int samplerate, int read_frames, int total_frames) {
 // The oscilloscope shows what is read by the output
 TEST_F(StreamerTests, test_LowSampleRate_WaveformListener_GetsTheSameDataAsTheOutput) {
     EXPECT_EQ (count_different_waveforms (11025, 1000, 40000), 0);
+}
+
+// The last read of the track gets 500 frames. The listener must not get older data after them.
+TEST_F(StreamerTests, test_EndOfTrack_WaveformListener_GetsSilenceAfterIt) {
+    EXPECT_EQ (count_different_waveforms (44100, 1000, fakein_track_frames), 0);
+}
+
+// The spectrum of a steady tone doesn't change, and has nothing but the tone.
+TEST_F(StreamerTests, test_LowSampleRate_SpectrumListener_GetsASteadySpectrum) {
+    vis_data_t vis;
+    deadbeef->vis_spectrum_listen2 (&vis, vis_data_listener);
+    auto reads = read_start_of_track ("/tone.fake", 11025, 1, 1000, 40000);
+    deadbeef->vis_spectrum_unlisten (&vis);
+
+    // the first reads have no data, and the last one is the empty update at the stop
+    int count = 0;
+    float min_peak = 0;
+    float max_peak = 0;
+    float max_other = 0;
+    for (auto &d : vis.data) {
+        size_t peak = std::max_element (d.begin (), d.end ()) - d.begin ();
+        if (d.empty () || d[peak] <= 0) {
+            continue;
+        }
+        min_peak = count ? std::min (min_peak, d[peak]) : d[peak];
+        max_peak = std::max (max_peak, d[peak]);
+        for (size_t i = 0; i < d.size (); i++) {
+            if (i + 8 < peak || i > peak + 8) {
+                max_other = std::max (max_other, d[i] / d[peak]);
+            }
+        }
+        count++;
+    }
+    EXPECT_GE (count, 40);
+    EXPECT_GT (min_peak, max_peak * 0.99);
+    EXPECT_LT (max_other, 0.001);
 }
 
 // A DSP plugin with one parameter
