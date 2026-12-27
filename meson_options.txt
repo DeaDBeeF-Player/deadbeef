@@ -12,7 +12,7 @@ option('abstract_socket', type: 'boolean', value: false, description: 'Use an ab
 option('default_output_plugin', type: 'string', value: '',
     description: 'Output plugin id used when none is configured (default: coreaudio on macOS, portaudio on Windows, alsa otherwise)')
 option('default_gui_plugin', type: 'string', value: '',
-    description: 'GUI plugin (name of the ddb_gui_<name> file) used when none is configured (default: cocoaui_windows on Windows, GTK3 otherwise)')
+    description: 'GUI plugin (name of the ddb_gui_<name> file) used when none is configured (default: cocoaui_windows on Windows, otherwise cocoaui_GTK3 if it is built, or GTK3)')
 option('git_revision', type: 'string', value: '',
     description: 'Commit shown next to the version by --version and in the About window (set by ci_scripts/build.sh)')
 option('tests', type: 'feature', description: 'Unit tests, built by "meson test" only')

@@ -5112,10 +5112,10 @@ msgstr "  --queue               Aggiunge file(s) ad una playlist esistente\n"
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Indica quale plugin GUI usare, il predefinito è "
-"\"GTK3\"\n"
+"\"%s\"\n"
 
 #: src/main.c:155
 #, c-format

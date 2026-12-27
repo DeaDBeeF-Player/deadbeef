@@ -5192,10 +5192,10 @@ msgstr ""
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Angiver, hvilket brugerflademodul der skal bruges, "
-"standard er \"GTK3\"\n"
+"standard er \"%s\"\n"
 
 #: src/main.c:155
 #, c-format

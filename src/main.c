@@ -71,6 +71,7 @@
 #    include <execinfo.h>
 #endif
 #include <unistd.h>
+#include "shared/default_plugins.h"
 #include "shared/localization.h"
 #include "shared/platformfile.h"
 #include "playlist.h"
@@ -151,7 +152,10 @@ print_help (void) {
     fprintf (stdout, _ ("  --prev                Previous song in playlist\n"));
     fprintf (stdout, _ ("  --random              Random song in playlist\n"));
     fprintf (stdout, _ ("  --queue               Append file(s) to existing playlist\n"));
-    fprintf (stdout, _ ("  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"));
+    fprintf (
+        stdout,
+        _ ("  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"),
+        DDB_DEFAULT_GUI_PLUGIN);
     fprintf (stdout, _ ("  --nowplaying FMT      Print formatted track name to stdout\n"));
     fprintf (
         stdout,

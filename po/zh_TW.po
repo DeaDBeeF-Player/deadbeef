@@ -5143,8 +5143,8 @@ msgstr "  --queue               將檔案附加至播放清單\n"
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr "  --gui PLUGIN          指定要使用的 GUI 外掛程式，預設為 \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
+msgstr "  --gui PLUGIN          指定要使用的 GUI 外掛程式，預設為 \"%s\"\n"
 
 #: src/main.c:155
 #, c-format

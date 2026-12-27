@@ -5198,10 +5198,10 @@ msgstr ""
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Määrittää käytettävän käyttöliittymäliitännäisen, "
-"oletus on \"GTK3\"\n"
+"oletus on \"%s\"\n"
 
 #: src/main.c:155
 #, c-format

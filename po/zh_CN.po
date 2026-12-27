@@ -5143,8 +5143,8 @@ msgstr "  --queue               向现有的播放列表中追加文件\n"
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr "  --gui PLUGIN          指定要使用的图形界面插件，默认为 \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
+msgstr "  --gui PLUGIN          指定要使用的图形界面插件，默认为 \"%s\"\n"
 
 #: src/main.c:155
 #, c-format

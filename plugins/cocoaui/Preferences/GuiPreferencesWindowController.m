@@ -239,7 +239,7 @@ extern DB_functions_t *deadbeef;
         if (index != NSNotFound) {
             [self.guiPluginPopupButton selectItemAtIndex:index];
         }
-        // else: the core falls back to the first available plugin, which is the first item
+        // else: the chosen plugin is not there any more, and the core tries the others (plug_get_gui_load_order)
     }
 
     BOOL trayIcon = deadbeef->conf_get_int ("cocoaui.tray_icon", 0) != 0;

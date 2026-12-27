@@ -5161,9 +5161,8 @@ msgstr "  --queue               재생목록에 파일 추가\n"
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
-msgstr ""
-"  --gui PLUGIN          사용할 GUI 플러그인을 지정합니다. 기본값은 \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
+msgstr "  --gui PLUGIN          사용할 GUI 플러그인을 지정합니다. 기본값은 \"%s\"\n"
 
 #: src/main.c:155
 #, c-format

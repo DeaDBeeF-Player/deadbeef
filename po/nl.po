@@ -5210,10 +5210,10 @@ msgstr "  --queue               Bestand(en) toevoegen aan afspeellijst\n"
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Geef op welke GUI-plug-in moet worden gebruikt - "
-"standaard is dit ‘GTK3’\n"
+"standaard is dit ‘%s’\n"
 
 #: src/main.c:155
 #, c-format

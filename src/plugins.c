@@ -1003,6 +1003,30 @@ gui_plugin_loaded (const char *gui_name) {
 }
 #endif
 
+int
+plug_get_gui_load_order (const char *const *names, const char *selected, const char **order) {
+    const char *const preferred[] = { selected, "GTK3", "GTK2" };
+    const int num_preferred = sizeof (preferred) / sizeof (preferred[0]);
+    int count = 0;
+
+    // the last round adds all that are left
+    for (int p = 0; p <= num_preferred; p++) {
+        for (int i = 0; names[i]; i++) {
+            if (p < num_preferred && strcmp (names[i], preferred[p])) {
+                continue;
+            }
+            int added = 0;
+            for (int n = 0; n < count && !added; n++) {
+                added = order[n] == names[i];
+            }
+            if (!added) {
+                order[count++] = names[i];
+            }
+        }
+    }
+    return count;
+}
+
 static int
 load_gui_plugin (const char **plugdirs) {
 #if defined HAVE_COCOAUI || defined HAVE_XGUI
@@ -1013,39 +1037,22 @@ load_gui_plugin (const char **plugdirs) {
     conf_get_str ("gui_plugin", DDB_DEFAULT_GUI_PLUGIN, conf_gui_plug, sizeof (conf_gui_plug));
     char name[100];
 
-    // try to load selected plugin
-    for (int i = 0; g_gui_names[i]; i++) {
-        trace ("checking GUI plugin: %s\n", g_gui_names[i]);
-        if (!strcmp (g_gui_names[i], conf_gui_plug)) {
-            trace ("found selected GUI plugin: %s\n", g_gui_names[i]);
-            for (int n = 0; plugdirs[n]; n++) {
-                snprintf (name, sizeof (name), "ddb_gui_%s" PLUGINEXT, conf_gui_plug);
-                if (!load_plugin (plugdirs[n], name, (int)strlen (name))) {
-#ifdef __MINGW32__
-                    gui_plugin_loaded (conf_gui_plug);
-#endif
-                    return 0;
-                }
-            }
-            break;
-        }
-    }
-    trace ("selected GUI plugin not found or failed to load, trying to find another GUI plugin\n");
+    trace ("selected GUI plugin: %s\n", conf_gui_plug);
 
-    // try any plugin
-    for (int i = 0; g_gui_names[i]; i++) {
+    const char *order[MAX_GUI_PLUGINS];
+    int count = plug_get_gui_load_order ((const char *const *)g_gui_names, conf_gui_plug, order);
+    for (int i = 0; i < count; i++) {
+        snprintf (name, sizeof (name), "ddb_gui_%s" PLUGINEXT, order[i]);
         for (int n = 0; plugdirs[n]; n++) {
-            snprintf (name, sizeof (name), "ddb_gui_%s" PLUGINEXT, g_gui_names[i]);
             if (!load_plugin (plugdirs[n], name, (int)strlen (name))) {
+                trace ("loaded GUI plugin: %s\n", order[i]);
 #ifdef __MINGW32__
-                gui_plugin_loaded (g_gui_names[i]);
+                gui_plugin_loaded (order[i]);
 #endif
                 return 0;
             }
-            else {
-                trace ("the plugin not found or failed to load\n");
-            }
         }
+        trace ("GUI plugin %s failed to load, trying to find another one\n", order[i]);
     }
     return -1;
 #endif

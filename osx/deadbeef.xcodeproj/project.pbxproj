@@ -2909,6 +2909,7 @@
 		2DFF281930980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
+		2DAC71E13200000100A0B0C1 /* GuiPluginOrderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */; };
 		2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */; };
 		2DFF2B2130A00001004C03E7 /* PlayQueueTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */; };
 		2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
@@ -7555,6 +7556,7 @@
 		2DFF280630980001004C03E7 /* platformprocess.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = platformprocess.c; sourceTree = "<group>"; };
 		2DFF2A0030990001004C03E7 /* commonfolder.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = commonfolder.c; sourceTree = "<group>"; };
 		2DFF2A0130990001004C03E7 /* commonfolder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = commonfolder.h; sourceTree = "<group>"; };
+		2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GuiPluginOrderTests.cpp; sourceTree = "<group>"; };
 		2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MessagePumpTests.cpp; sourceTree = "<group>"; };
 		2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PlayQueueTests.cpp; sourceTree = "<group>"; };
 		2DFF2C0030B00001004C03E7 /* presetfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = presetfiles.c; path = plugins/converter/presetfiles.c; sourceTree = "<group>"; };
@@ -12143,6 +12145,7 @@
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
 				2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
+				2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */,
 				2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */,
 				2D0214072DA12CA300BAEA12 /* MetacacheTests.cpp */,
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
@@ -18921,6 +18924,7 @@
 				2D78C55527568B0800F96F9D /* medialibsource.c in Sources */,
 				2DD3BC5C2F3D0A33002A9B62 /* UTF8Tests.cpp in Sources */,
 				2DA66EC81EDF4EF800E20989 /* StreamerTests.cpp in Sources */,
+				2DAC71E13200000100A0B0C1 /* GuiPluginOrderTests.cpp in Sources */,
 				2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */,
 				2D0214082DA12CA900BAEA12 /* MetacacheTests.cpp in Sources */,
 				2D5C7B103100000400A0B0C1 /* DdbPlayItemPasteboardSerializer.m in Sources */,

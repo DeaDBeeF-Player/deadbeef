@@ -5178,10 +5178,10 @@ msgstr "  --queue               Legg til fil(er) i eksisterende spilleliste\n"
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Angir hvilket GUI-tillegg som skal brukes, standard "
-"er \"GTK3\"\n"
+"er \"%s\"\n"
 
 #: src/main.c:155
 #, c-format

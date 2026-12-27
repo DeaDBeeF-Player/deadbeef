@@ -5250,10 +5250,10 @@ msgstr ""
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Wybiera której wtyczki GUI użyć, domyślną jest "
-"\"GTK3\"\n"
+"\"%s\"\n"
 
 #: src/main.c:155
 #, c-format

@@ -5098,7 +5098,7 @@ msgstr "  --queue               ھۆججەت(لەر) نى قويۇش تىزىم�
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 
 #: src/main.c:155

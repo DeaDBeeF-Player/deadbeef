@@ -78,7 +78,8 @@ endif
 
 #### Default plugins
 # Used when the configuration doesn't name an output or GUI plugin; if the plugin is not available, the core falls back
-# to the first plugin it finds (see shared/default_plugins.h)
+# to another one: the GUI to GTK3, GTK2, or any other, and the output to the first plugin it finds (see
+# shared/default_plugins.h). The default GUI plugin is set below, it depends on what is built.
 
 default_output_plugin = get_option('default_output_plugin')
 if default_output_plugin == ''
@@ -89,10 +90,6 @@ if default_output_plugin == ''
     else
         default_output_plugin = 'alsa'
     endif
-endif
-default_gui_plugin = get_option('default_gui_plugin')
-if default_gui_plugin == ''
-    default_gui_plugin = is_windows ? 'cocoaui_windows' : 'GTK3'
 endif
 
 #### Installation folders
@@ -126,6 +123,17 @@ glob_cmd = [python3, meson.project_source_root() / 'meson' / 'list_files.py']
 
 subdir('meson/deps')
 subdir('meson/features')
+
+default_gui_plugin = get_option('default_gui_plugin')
+if default_gui_plugin == ''
+    if is_windows
+        default_gui_plugin = 'cocoaui_windows'
+    elif build['cocoaui-gtk3']
+        default_gui_plugin = 'cocoaui_GTK3'
+    else
+        default_gui_plugin = 'GTK3'
+    endif
+endif
 
 conf = configuration_data()
 

@@ -5096,7 +5096,7 @@ msgstr "  --queue               پیوست کردن پرونده(ها) به فه
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 
 #: src/main.c:155

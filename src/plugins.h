@@ -148,6 +148,11 @@ is_relative_path (const char *path_or_url);
 const char **
 plug_get_gui_names (void);
 
+// Writes the GUI plugins to `order` in the order in which they are tried until one can be loaded: `selected`, GTK3, GTK2,
+// and then the others. `names` is NULL-terminated, `order` needs space for all of them. Returns their number.
+int
+plug_get_gui_load_order (const char *const *names, const char *selected, const char **order);
+
 void
 plug_event_call (ddb_event_t *ev);
 

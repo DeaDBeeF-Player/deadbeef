@@ -5256,10 +5256,10 @@ msgstr "  --queue               Añadir archivo(s) a la lista de reproducción\n
 #: src/main.c:154
 #, c-format
 msgid ""
-"  --gui PLUGIN          Tells which GUI plugin to use, default is \"GTK3\"\n"
+"  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
 msgstr ""
 "  --gui PLUGIN          Indica qué complemento de interfaz usar, el "
-"predeterminado es \"GTK3\"\n"
+"predeterminado es \"%s\"\n"
 
 #: src/main.c:155
 #, c-format
