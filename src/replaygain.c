@@ -250,6 +250,12 @@ apply_replay_gain_int32 (ddb_replaygain_settings_t *settings, char *bytes, int s
     int32_t *s = (int32_t*)bytes;
     for (int j = 0; j < size/4; j++) {
         int64_t sample = ((int32_t)(*s)) * vol / 1000;
+        if (sample > INT32_MAX) {
+            sample = INT32_MAX;
+        }
+        else if (sample < INT32_MIN) {
+            sample = INT32_MIN;
+        }
         *s = (int32_t)sample;
         s++;
     }
