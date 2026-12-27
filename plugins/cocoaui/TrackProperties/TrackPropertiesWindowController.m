@@ -1018,6 +1018,8 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
                 self.currentTrackPath.stringValue = uri;
                 deadbeef->pl_item_unref (track);
             });
+            // (the tracks of the list can't change while isWriting is set)
+            trkproperties_add_tags_of_file (track, self.metadataListViewController.tracks[t]);
             if (trkproperties_write_track (track) != 0) {
                 [failedFiles addObject:uri];
                 [notWritten addIndex:t];

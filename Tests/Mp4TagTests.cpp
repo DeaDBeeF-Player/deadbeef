@@ -657,3 +657,32 @@ TEST_P (Mp4ChapterTests, writeTrack_changedTitleOfChapter_staysInPlaylistAndIsNo
     EXPECT_EQ (readValues ("title"), List ({ "Book" }));
     EXPECT_EQ (readValues ("track"), List ({ "7" }));
 }
+
+// Older versions added the chapters of an AAC file without the tags of the file
+TEST_P (Mp4ChapterTests, writeTrack_playlistOfOlderVersion_tagsOfFileStay) {
+    addFile (titleField () + otherFields ());
+    for (const char *key : { "artist", "album", "genre", "numtracks" }) {
+        pl_delete_meta (firstTrack (), key);
+    }
+    DB_playItem_t *edited = deadbeef->pl_item_alloc ();
+    deadbeef->pl_item_copy (edited, (DB_playItem_t *)firstTrack ());
+    deadbeef->pl_replace_meta (edited, "album", "New");
+
+    DB_decoder_t *decoders[] = { (DB_decoder_t *)alac_load (deadbeef), (DB_decoder_t *)aac_load (deadbeef), NULL };
+    static DB_decoder_t **decoder_list;
+    decoder_list = decoders;
+    DB_functions_t *saved_api = deadbeef;
+    DB_functions_t api = *deadbeef;
+    api.plug_get_decoder_list = [] { return decoder_list; };
+    deadbeef = &api;
+    trkproperties_add_tags_of_file (edited, (DB_playItem_t *)firstTrack ());
+    int res = trkproperties_write_track (edited);
+    deadbeef = saved_api;
+    deadbeef->pl_item_unref (edited);
+
+    EXPECT_EQ (res, 0);
+    EXPECT_EQ (readValues ("title"), List ({ "Book" }));
+    EXPECT_EQ (readValues ("artist"), List ({ "Artist" }));
+    EXPECT_EQ (readValues ("album"), List ({ "New" }));
+    EXPECT_EQ (readValues ("genre"), List ({ "Genre" }));
+}
