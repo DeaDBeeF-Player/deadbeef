@@ -179,9 +179,15 @@ foreach ver : cocoaui_versions
         objc_args: gtk_args + ['-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks'],
         dependencies: [deps['cocoaui_gtk' + ver], deps['dispatch'], deps['curl'], deps['zlib'], deps['threads'],
             deps['m'], apekitten_localization],
-        link_args: cocoaui_link_args,
+        # A static zlib must not be exported: the libpng of the system would use it, and crash if the library can't be
+        # loaded because GTK is too old, when the player falls back to GTKUI
+        link_args: cocoaui_link_args + ['-Wl,--exclude-libs,libz.a'],
         install: true,
         install_dir: ddb_libdir)
+    test('apekitten-gtk' + ver + ' does not export zlib', python3,
+        args: [files('../meson/check_exports.py'), find_program('nm'), apekitten_lib, 'inflateInit2_', 'deflateInit_',
+            'crc32'],
+        suite: 'cocoaui')
 
     apekitten_deps += {ver: declare_dependency(link_with: apekitten_lib, include_directories: apekitten_inc)}
 endforeach
