@@ -68,7 +68,7 @@ extern DB_functions_t *deadbeef;
     self.originalValues[index] = self.values[index];
 }
 
-/// These fields are not supposed to be multi-value, and are not split up
+/// These fields are not supposed to be multi-value, and their text is stored as it is
 + (NSSet<NSString *> *)specialFields {
     static NSSet<NSString *> *specialFields;
 
@@ -76,6 +76,7 @@ extern DB_functions_t *deadbeef;
         specialFields = [[NSSet alloc] initWithArray:@[
             @"comment",
             @"lyrics",
+            @"unsynced lyrics", // the name for the lyrics in ID3v2 tags
         ]];
     }
 
@@ -83,16 +84,13 @@ extern DB_functions_t *deadbeef;
 }
 
 - (NSArray<NSString *> *)valuesFromText:(NSString *)text {
-    NSArray<NSString *> *components;
-    if (![TrackPropertiesListItem.specialFields containsObject:self.key.lowercaseString]) {
-        components = [text componentsSeparatedByString:@";"];
-    }
-    else {
-        components = @[text];
+    if ([TrackPropertiesListItem.specialFields containsObject:self.key.lowercaseString]) {
+        BOOL isBlank = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].length == 0;
+        return isBlank ? @[] : @[text];
     }
 
     NSMutableArray<NSString *> *values = [NSMutableArray new];
-    for (NSString *component in components) {
+    for (NSString *component in [text componentsSeparatedByString:@";"]) {
         NSUInteger j = 0;
         while (j < component.length
                && [NSCharacterSet.whitespaceCharacterSet characterIsMember:[component characterAtIndex:j]]) {

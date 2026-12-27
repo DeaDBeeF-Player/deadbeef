@@ -137,6 +137,18 @@ extern DB_functions_t *deadbeef;
     XCTAssertEqualObjects ([self valuesAfterEntering:@"A; B" forKey:@"comment"], @[@"A; B"]);
 }
 
+- (void)test_edited_lyrics_areOneValue {
+    NSString *text = @"One; two\nThree;four";
+    XCTAssertEqualObjects ([self valuesAfterEntering:text forKey:@"lyrics"], @[text]);
+    XCTAssertEqualObjects ([self valuesAfterEntering:text forKey:@"unsynced lyrics"], @[text]);
+    XCTAssertEqualObjects ([self valuesAfterEntering:text forKey:@"UNSYNCED LYRICS"], @[text]);
+}
+
+- (void)test_edited_lyricsAndComment_keepSpacesAtStart {
+    XCTAssertEqualObjects ([self valuesAfterEntering:@"  Indented\nLine" forKey:@"lyrics"], @[@"  Indented\nLine"]);
+    XCTAssertEqualObjects ([self valuesAfterEntering:@" Text" forKey:@"comment"], @[@" Text"]);
+}
+
 - (void)test_edited_emptyText_removesField {
     XCTAssertEqualObjects ([self valuesAfterEntering:@"" forKey:@"title"], @[]);
     XCTAssertEqualObjects ([self valuesAfterEntering:@"  " forKey:@"comment"], @[]);
