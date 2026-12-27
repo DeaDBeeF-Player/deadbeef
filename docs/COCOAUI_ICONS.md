@@ -13,8 +13,8 @@ The 17 vector icons in `plugins/cocoaui/images/*.pdf` become reproducible from s
 
 | File | Purpose |
 |---|---|
-| `docs/cocoaui-icons.md` | this document: inventory and process |
-| `docs/cocoaui-icons-prompt.md` | the prompt for the generating model, with a description of every icon |
+| `docs/COCOAUI_ICONS.md` | this document: inventory and process |
+| `docs/COCOAUI_ICONS_PROMPT.md` | the prompt for the generating model, with a description of every icon |
 | `osx/icons/icons2pdf.sh` | SVG to PDF converter (needs `rsvg-convert`: `brew install librsvg`) |
 | `osx/icons/svg/` | generated SVG sources (step 2) |
 | `osx/icons/pdf/` | generated PDFs (step 3); not kept in git, recreate with the script |
@@ -88,7 +88,7 @@ the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` su
 
 ## Process
 
-1. **Generate.** Run an AI model with the prompt in `docs/cocoaui-icons-prompt.md` (everything below its `---` line).
+1. **Generate.** Run an AI model with the prompt in `docs/COCOAUI_ICONS_PROMPT.md` (everything below its `---` line).
    Do not attach the original icons or PDFs: the model works from the descriptions only. Save its output as
    `osx/icons/svg/<name>.svg`, one file per icon.
 2. **Check the rules** for every SVG (also automatable with `grep`/`xmllint`):
@@ -110,9 +110,9 @@ the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` su
 ## Status
 
 - [x] Inventory of the PDF icons
-- [x] Prompt written (`cocoaui-icons-prompt.md`)
+- [x] Prompt written (`COCOAUI_ICONS_PROMPT.md`)
 - [x] `icons2pdf.sh` written and tested with a sample SVG (12 x 10 SVG gives a 12 x 10 pt PDF)
 - [x] SVG icons generated (all 17, second round with the style-system prompt)
 - [x] Icons reviewed against the originals (visual comparison; see the notes in the conversation)
-- [x] PDFs copied over `plugins/cocoaui/images` (uncommitted; the originals are in git history)
-- [ ] Built and checked in the running app (toolbar, transport buttons, playlist column)
+- [x] PDFs copied over `plugins/cocoaui/images` (the originals are in git history)
+- [x] Built and checked in the running app (toolbar, transport buttons, playlist column)
