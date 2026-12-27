@@ -59,37 +59,10 @@ _formatted_title_for_unknown_key(const char *key) {
 // which means it will usually contain 10-20 fields
 static void
 add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, const char *title, int is_prop, DB_playItem_t **tracks, int numtracks) {
-
-    // get all values for each key, convert from 0-separated to '; '-separated, and put into NSArray
-    NSMutableArray<NSString *> *values = [NSMutableArray new];
-    deadbeef->pl_lock ();
-    for (int i = 0; i < numtracks; i++) {
-        NSString *value = @"";
-        DB_metaInfo_t *meta = deadbeef->pl_meta_for_key (tracks[i], key);
-        if (meta && meta->valuesize == 1) {
-            meta = NULL;
-        }
-
-        if (meta) {
-            const char *p = meta->value;
-            const char *end = p + meta->valuesize;
-
-            while (p < end) {
-                value = [value stringByAppendingString:@(p)];
-                p += strlen (p) + 1;
-                if (p < end) {
-                    value = [value stringByAppendingString:p < end-1 ? @"; " : @";"];
-                }
-            }
-        }
-        [values addObject:value];
-    }
-    deadbeef->pl_unlock ();
-
     TrackPropertiesListItem *item = [TrackPropertiesListItem new];
     item.title = @(title);
     item.key = @(key);
-    item.values = values;
+    [item loadFromTracks:tracks count:numtracks];
     [store addObject:item];
 }
 

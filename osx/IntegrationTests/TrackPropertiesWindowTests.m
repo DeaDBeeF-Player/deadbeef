@@ -58,7 +58,6 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) TrackPropertiesListViewController *metadataListViewController;
 @property (nonatomic) NSButton *applyButton;
 
-- (void)setMetadata:(TrackPropertiesListItem *)dict forTracks:(DB_playItem_t **)tracks;
 - (IBAction)applyTrackPropertiesAction:(id)sender;
 - (IBAction)okTrackPropertiesAction:(id)sender;
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths;
@@ -309,7 +308,7 @@ _log (const char *fmt, ...) {
     TrackPropertiesListItem *item = [TrackPropertiesListItem new];
     item.key = @"artist";
     item.values = [@[text] mutableCopy];
-    [self.controller setMetadata:item forTracks:self.list.tracks];
+    [item storeInTracks:self.list.tracks];
     return [self valuesOfTrack:0 key:"artist"];
 }
 
@@ -504,6 +503,20 @@ _log (const char *fmt, ...) {
     [self.controller applyTrackPropertiesAction:nil];
     [self waitUntilWritten];
     XCTAssertEqualObjects ([self valuesOfTrack:0 key:":URI"], @[[self pathForTitle:@"One"]]);
+}
+
+- (void)test_apply_oneFieldEdited_otherFieldsStayAsTheyAre {
+    [self showTracksWithTitles:@[@"One"]];
+    deadbeef->pl_append_meta (self.list.tracks[0], "genre", "Rock; Pop");
+    deadbeef->pl_append_meta (self.list.tracks[0], "comment", "First");
+    deadbeef->pl_append_meta (self.list.tracks[0], "comment", "Second");
+    [self.list reloadData];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"artist"], @[@"New"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"genre"], @[@"Rock; Pop"]);
+    XCTAssertEqualObjects ([self valuesOfTrack:0 key:"comment"], (@[@"First", @"Second"]));
 }
 
 #pragma mark - Files which can't be written
