@@ -251,9 +251,13 @@ subdir('pixmaps')
 subdir('po')
 
 if not is_windows # scripts/windows_postbuild.sh copies the documents
-    install_data('README', 'help.txt', 'about.txt', 'translators.txt', 'ChangeLog', 'COPYING.GPLv2',
+    install_data('README.md','help.txt', 'about.txt', 'translators.txt', 'ChangeLog', 'COPYING.GPLv2',
         'COPYING.LGPLv2.1',
         install_dir: ddb_docdir,
+        install_mode: 'rw-r--r--')
+    # README.md links to these
+    install_data('docs/BUILDING_LINUX.md', 'docs/BUILDING_MACOS.md', 'docs/BUILDING_WINDOWS.md',
+        install_dir: ddb_docdir / 'docs',
         install_mode: 'rw-r--r--')
 
     # The desktop files have no substitutions, and their translations are written by hand

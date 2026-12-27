@@ -96,7 +96,7 @@ Meson:
   Objective-C, with no Swift and very little C++. A build that finishes in 1-2 seconds is normal, not a sign that it
   was skipped or is broken.
 - Linux: `CC=clang CXX=clang++ OBJC=clang meson setup build` (once), then `meson compile -C build`. A single target:
-  `meson compile -C build <target>`, e.g. `mp3` or `ddb_gui_GTK3`. See [README](../README) for the options.
+  `meson compile -C build <target>`, e.g. `mp3` or `ddb_gui_GTK3`. See [BUILDING_LINUX.md](BUILDING_LINUX.md) for the options.
 - Linux unit tests: `meson test -C build --print-errorlogs` (GoogleTest; a part of the suites:
   `GTEST_FILTER='PlaylistTests.*'`). A plain `meson compile` doesn't build them, and with `-Dtests=auto` (the default)
   they are silently left out when a dependency is missing; `-Dtests=enabled` makes that an error.

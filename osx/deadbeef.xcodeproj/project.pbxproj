@@ -1678,9 +1678,9 @@
 		2D92B7842C483452002BAF88 /* lfs_wrap.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D92B7822C483452002BAF88 /* lfs_wrap.h */; };
 		2D92D1D429B92A8300218F1D /* viz.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D1D229B92A8300218F1D /* viz.c */; };
 		2D92D1D529B92A8300218F1D /* viz.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D92D1D329B92A8300218F1D /* viz.h */; };
-		2D92D24329B92DFA00218F1D /* README in Resources */ = {isa = PBXBuildFile; fileRef = 2D92D1FB29B92DF900218F1D /* README */; };
-		2D92D24429B92DFA00218F1D /* README in Resources */ = {isa = PBXBuildFile; fileRef = 2D92D1FB29B92DF900218F1D /* README */; };
-		2D92D24529B92DFA00218F1D /* README in Resources */ = {isa = PBXBuildFile; fileRef = 2D92D1FB29B92DF900218F1D /* README */; };
+		2D92D24329B92DFA00218F1D /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 2D92D1FB29B92DF900218F1D /* README.md */; };
+		2D92D24429B92DFA00218F1D /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 2D92D1FB29B92DF900218F1D /* README.md */; };
+		2D92D24529B92DFA00218F1D /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 2D92D1FB29B92DF900218F1D /* README.md */; };
 		2D92D30E29B92F7B00218F1D /* mp4tagutil.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D1FE29B92DF900218F1D /* mp4tagutil.c */; };
 		2D92D30F29B92F7C00218F1D /* mp4tagutil.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D1FE29B92DF900218F1D /* mp4tagutil.c */; };
 		2D92D31029B92F7D00218F1D /* mp4tagutil.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D1FE29B92DF900218F1D /* mp4tagutil.c */; };
@@ -6541,7 +6541,7 @@
 		2D92D1F729B92DF900218F1D /* scope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = scope.c; sourceTree = "<group>"; };
 		2D92D1F929B92DF900218F1D /* scope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = scope.h; sourceTree = "<group>"; };
 		2D92D1FA29B92DF900218F1D /* pluginsettings.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pluginsettings.h; sourceTree = "<group>"; };
-		2D92D1FB29B92DF900218F1D /* README */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = README; sourceTree = "<group>"; };
+		2D92D1FB29B92DF900218F1D /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		2D92D1FD29B92DF900218F1D /* eqpreset.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = eqpreset.h; sourceTree = "<group>"; };
 		2D92D1FE29B92DF900218F1D /* mp4tagutil.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = mp4tagutil.c; sourceTree = "<group>"; };
 		2D92D1FF29B92DF900218F1D /* trkproperties_shared.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = trkproperties_shared.h; sourceTree = "<group>"; };
@@ -11355,7 +11355,7 @@
 				2DF15E000000000000000000 /* visrender */,
 				2DFF280430980001004C03E7 /* posix */,
 				2DB4E1382AE2D4FA00028624 /* windows */,
-				2D92D1FB29B92DF900218F1D /* README */,
+				2D92D1FB29B92DF900218F1D /* README.md */,
 				2DAC71E03100000100A0B0C1 /* actiontitle.c */,
 				2DAC71E03100000100A0B0C2 /* actiontitle.h */,
 				2DFF2A0030990001004C03E7 /* commonfolder.c */,
@@ -17427,7 +17427,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2D92D24529B92DFA00218F1D /* README in Resources */,
+				2D92D24529B92DFA00218F1D /* README.md in Resources */,
 				2DE3B5762269B80900AFF9AE /* Images.xcassets in Resources */,
 				2D48DC2F2269B731002CACFD /* convpresets in Resources */,
 				2DFF258E30952A10004C03E7 /* ui_layouts in Resources */,
@@ -17482,7 +17482,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2D92D24429B92DFA00218F1D /* README in Resources */,
+				2D92D24429B92DFA00218F1D /* README.md in Resources */,
 				2DC65740274428F200583E14 /* Images.xcassets in Resources */,
 				2DC65741274428F200583E14 /* convpresets in Resources */,
 				2DFF258F30952A10004C03E7 /* ui_layouts in Resources */,
@@ -17508,7 +17508,7 @@
 				4D2A6CA4183BC29400AC6BF5 /* btnstopTemplate.pdf in Resources */,
 				4D2A6CA1183BC29400AC6BF5 /* btnnextTemplate.pdf in Resources */,
 				2DB05E77252E3F3E0090635E /* iconPluginsTemplate.pdf in Resources */,
-				2D92D24329B92DFA00218F1D /* README in Resources */,
+				2D92D24329B92DFA00218F1D /* README.md in Resources */,
 				2DBCA6962794492D00D7432F /* Credits.rtf in Resources */,
 				2DE7A7B119A689E600F8C0B8 /* bufferingTemplate.pdf in Resources */,
 				4DA72BEC1838EAAB00A98C62 /* Images.xcassets in Resources */,
