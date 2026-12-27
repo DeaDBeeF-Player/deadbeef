@@ -14,6 +14,14 @@ done
 VERSION=$DDB_VERSION
 echo "${GITHUB_BUILD_NUMBER}" > build_data/BUILD_NUMBER
 
+. ci_scripts/release_tag.sh
+if [ -n "$RC_NUMBER" ]; then
+    # The revision of the packages: package managers take 1.11.0-2 (RC2) as an update of 1.11.0-1 (RC1)
+    echo "$RC_NUMBER" > build_data/VERSION_SUFFIX
+fi
+# Shown next to the version on Linux and Windows. The Mac build gets it from scripts/setup_xcode_variables.sh
+GIT_REVISION=${GITHUB_SHA:0:9}
+
 case "$BUILD_OS_NAME" in
     linux)
         ls -l .
@@ -39,7 +47,7 @@ case "$BUILD_OS_NAME" in
             export STRIP="x86_64-linux-gnu-strip"
         fi
         echo "Building for $BUILD_ARCH"
-        ARCH=$BUILD_ARCH ./scripts/static_build_meson.sh $@
+        ARCH=$BUILD_ARCH ./scripts/static_build_meson.sh -Dgit_revision=$GIT_REVISION $@
         ARCH=$BUILD_ARCH ./scripts/portable_package_static.sh $@
         if ! $DEBUG; then
             echo "Making deb package"
@@ -50,7 +58,7 @@ case "$BUILD_OS_NAME" in
             # The content of HEAD and of the checked out submodules, but for what meson/dist.py removes.
             # --no-tests: the check of meson dist would build everything a second time, the workflows run the tests
             # by themselves.
-            # --allow-dirty: build_data/BUILD_NUMBER was overwritten above.
+            # --allow-dirty: files in build_data were overwritten above.
             DIST_BUILD=${BUILD_DIR:-build/static-$BUILD_ARCH}
             (
                 if [ -n "$CI" ]; then
@@ -125,7 +133,7 @@ case "$BUILD_OS_NAME" in
         ci_scripts/windows_ffmpeg.sh
 
         echo "Building for x86_64"
-        ci_scripts/windows_build.sh
+        DDB_MESON_ARGS="-Dgit_revision=$GIT_REVISION $DDB_MESON_ARGS" ci_scripts/windows_build.sh
         echo "Making zip packages"
         mv bin/release bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/release
         mv bin/debug bin/deadbeef-x86_64 && (cd bin && zip -q -r deadbeef-$VERSION-windows-x86_64_DEBUG.zip deadbeef-x86_64/) && mv bin/deadbeef-x86_64 bin/debug

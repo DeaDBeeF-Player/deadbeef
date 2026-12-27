@@ -1,0 +1,34 @@
+name: Promote RC to Release
+# Publishes the files of a release candidate as the release, without building anything. Only started by hand.
+# See docs/RELEASING.md
+on:
+  workflow_dispatch:
+    inputs:
+      rc_tag:
+        description: 'Tag of the release candidate, e.g. 1.11.0-RC2'
+        required: true
+        type: string
+      dry_run:
+        description: 'Dry run: only check the files, publish nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # for the tag of the release
+
+concurrency:
+  group: promote-rc
+
+jobs:
+  promote:
+    name: Promote RC to Release
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Promote
+      env:
+        RC_TAG: ${{ inputs.rc_tag }}
+        DRY_RUN: ${{ inputs.dry_run }}
+        SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+      run: ci_scripts/promote_rc.sh

@@ -122,6 +122,9 @@ The Windows build (x86_64) is cross-compiled on Linux with llvm-mingw and the MS
 The source tarball is made with `meson dist -C <builddir> --formats bztar`: what is committed (`HEAD`) plus the
 checked-out submodules, but for what `meson/dist.py` removes.
 
+`ci_scripts/upload.sh` uploads the packages of the workflows to SourceForge. Release candidates, and how the last one becomes
+the release (`ci_scripts/promote_rc.sh`), are described in [RELEASING.md](RELEASING.md).
+
 To reproduce these builds locally, [tools/docker/README.md](../tools/docker/README.md) describes two Ubuntu 20.04
 containers: one like the Linux workflows, and one for builds against the distribution libraries. The Windows cross
 build has its own image, `tools/docker/windows-cross/Dockerfile`.

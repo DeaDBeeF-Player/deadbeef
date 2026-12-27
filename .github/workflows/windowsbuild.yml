@@ -1,5 +1,11 @@
 name: Windows Release Build
-on: [ push, pull_request, workflow_dispatch ]
+on:
+  push:
+    # not for a branch or tag like 1.11.0: the release is made of the last RC, see docs/RELEASING.md
+    branches: [ '**', '![0-9]+.[0-9]+.[0-9]+' ]
+    tags: [ '[0-9]+.[0-9]+.[0-9]+-RC[0-9]+' ]
+  pull_request:
+  workflow_dispatch:
 jobs:
   build_windows:
     name: Windows Release Build
