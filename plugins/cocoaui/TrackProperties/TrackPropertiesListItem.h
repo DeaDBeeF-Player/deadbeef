@@ -22,12 +22,25 @@
 */
 
 #import <Foundation/Foundation.h>
+#include <deadbeef/deadbeef.h>
 
 @interface TrackPropertiesListItem : NSObject
 
 @property (nonatomic) NSString *title;
 @property (nonatomic) NSString *key;
+/// The shown text of each track. Several values of a field are separated by "; ".
 @property (nonatomic) NSMutableArray<NSString *> *values;
 @property (nonatomic) BOOL isSectionTitle;
+
+/// Sets the values to those of the tracks
+- (void)loadFromTracks:(DB_playItem_t **)tracks count:(NSUInteger)count;
+
+/// Sets the value of one track, for example after its file was written
+- (void)loadFromTrack:(DB_playItem_t *)track atIndex:(NSUInteger)index;
+
+/// Stores the values which were changed after they had been loaded. The other tracks keep the field as it is, because
+/// the text doesn't tell everything about its values. An item whose values were never loaded is stored to all tracks.
+/// tracks: one for each value
+- (void)storeInTracks:(DB_playItem_t **)tracks;
 
 @end

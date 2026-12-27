@@ -23,6 +23,107 @@
 
 #import "TrackPropertiesListItem.h"
 
+extern DB_functions_t *deadbeef;
+
+@interface TrackPropertiesListItem ()
+
+/// What the tracks have, nil if that was never loaded
+@property (nonatomic) NSMutableArray<NSString *> *originalValues;
+
+@end
+
 @implementation TrackPropertiesListItem
+
+/// The values of the field, converted from 0-separated to "; "-separated
+- (NSString *)textOfTrack:(DB_playItem_t *)track {
+    NSString *text = @"";
+    deadbeef->pl_lock ();
+    DB_metaInfo_t *meta = deadbeef->pl_meta_for_key (track, self.key.UTF8String);
+    if (meta != NULL && meta->valuesize != 1) {
+        const char *p = meta->value;
+        const char *end = p + meta->valuesize;
+
+        while (p < end) {
+            text = [text stringByAppendingString:@(p) ?: @""];
+            p += strlen (p) + 1;
+            if (p < end) {
+                text = [text stringByAppendingString:p < end-1 ? @"; " : @";"];
+            }
+        }
+    }
+    deadbeef->pl_unlock ();
+    return text;
+}
+
+- (void)loadFromTracks:(DB_playItem_t **)tracks count:(NSUInteger)count {
+    self.values = [NSMutableArray new];
+    for (NSUInteger i = 0; i < count; i++) {
+        [self.values addObject:[self textOfTrack:tracks[i]]];
+    }
+    self.originalValues = [self.values mutableCopy];
+}
+
+- (void)loadFromTrack:(DB_playItem_t *)track atIndex:(NSUInteger)index {
+    self.values[index] = [self textOfTrack:track];
+    self.originalValues[index] = self.values[index];
+}
+
+/// These fields are not supposed to be multi-value, and are not split up
++ (NSSet<NSString *> *)specialFields {
+    static NSSet<NSString *> *specialFields;
+
+    if (specialFields == nil) {
+        specialFields = [[NSSet alloc] initWithArray:@[
+            @"comment",
+            @"lyrics",
+        ]];
+    }
+
+    return specialFields;
+}
+
+- (NSArray<NSString *> *)valuesFromText:(NSString *)text {
+    NSArray<NSString *> *components;
+    if (![TrackPropertiesListItem.specialFields containsObject:self.key.lowercaseString]) {
+        components = [text componentsSeparatedByString:@";"];
+    }
+    else {
+        components = @[text];
+    }
+
+    NSMutableArray<NSString *> *values = [NSMutableArray new];
+    for (NSString *component in components) {
+        NSUInteger j = 0;
+        while (j < component.length
+               && [NSCharacterSet.whitespaceCharacterSet characterIsMember:[component characterAtIndex:j]]) {
+            j++;
+        }
+        // empty or whitespace-only?
+        if (j == component.length) {
+            continue;
+        }
+        [values addObject:[component substringFromIndex:j]];
+    }
+    return values;
+}
+
+- (void)storeInTracks:(DB_playItem_t **)tracks {
+    const char *key = self.key.UTF8String;
+
+    // Internal fields (such as :URI, the location of the file) are not tags, and removing them would break the track
+    if (self.key.length == 0 || key[0] == ':' || key[0] == '!') {
+        return;
+    }
+
+    for (NSUInteger i = 0; i < self.values.count; i++) {
+        if ([self.values[i] isEqualToString:self.originalValues[i]]) {
+            continue;
+        }
+        deadbeef->pl_delete_meta (tracks[i], key);
+        for (NSString *value in [self valuesFromText:self.values[i]]) {
+            deadbeef->pl_append_meta (tracks[i], key, value.UTF8String);
+        }
+    }
+}
 
 @end
