@@ -27,6 +27,9 @@
 #include <deadbeef/deadbeef.h>
 #include <mp4p/mp4p.h>
 
+// The titles and the numbers of chapters are not in the tags: a track which was made from a chapter keeps its own when the
+// tags are read, and the file keeps the ones it has when they are written.
+
 int
 mp4_read_metadata (DB_playItem_t *it);
 

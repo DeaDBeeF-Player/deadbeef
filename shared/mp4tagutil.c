@@ -644,6 +644,44 @@ _open_readwrite (const char *fname) {
     return file; // to be closed by mp4p_file_close
 }
 
+// Whether the track was made by mp4_insert_with_chapters
+static int
+_is_chapter (DB_playItem_t *it) {
+    return (deadbeef->pl_get_item_flags (it) & (DDB_IS_SUBTRACK | DDB_TAG_CUESHEET)) == DDB_IS_SUBTRACK;
+}
+
+// Replaces the fields which a chapter has for itself, and which are other ones in the tags of the file
+static void
+_replace_fields_of_chapter (DB_playItem_t *it, DB_playItem_t *from) {
+    static const char *keys[] = { "title", "track", NULL };
+    deadbeef->pl_lock ();
+    for (int i = 0; keys[i]; i++) {
+        deadbeef->pl_delete_meta (it, keys[i]);
+        DB_metaInfo_t *meta = deadbeef->pl_meta_for_key (from, keys[i]);
+        if (meta) {
+            deadbeef->pl_append_meta_full (it, keys[i], meta->value, meta->valuesize);
+        }
+    }
+    deadbeef->pl_unlock ();
+}
+
+// The track to write into the file: a chapter gets the title and the number which the file has.
+// Returns a new reference.
+static DB_playItem_t *
+_track_for_file (DB_playItem_t *it, mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file) {
+    if (!_is_chapter (it)) {
+        deadbeef->pl_item_ref (it);
+        return it;
+    }
+    DB_playItem_t *file_track = deadbeef->pl_item_alloc ();
+    mp4_load_tags (mp4file, file, file_track);
+    DB_playItem_t *res = deadbeef->pl_item_alloc ();
+    deadbeef->pl_item_copy (res, it);
+    _replace_fields_of_chapter (res, file_track);
+    deadbeef->pl_item_unref (file_track);
+    return res;
+}
+
 int
 mp4_write_metadata (DB_playItem_t *it) {
     char fname[PATH_MAX];
@@ -672,7 +710,9 @@ mp4_write_metadata (DB_playItem_t *it) {
         return -1;
     }
 
-    mp4p_atom_t *mp4file_updated = mp4tagutil_modify_meta(mp4file, file, it);
+    DB_playItem_t *track = _track_for_file (it, mp4file, file);
+    mp4p_atom_t *mp4file_updated = mp4tagutil_modify_meta(mp4file, file, track);
+    deadbeef->pl_item_unref (track);
     if (!mp4file_updated) {
         mp4p_atom_free_list(mp4file);
         mp4p_file_close(file);
@@ -874,11 +914,22 @@ mp4_read_metadata_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb) {
         return -1;
     }
 
+    DB_playItem_t *chapter = NULL;
+    if (_is_chapter (it)) {
+        chapter = deadbeef->pl_item_alloc ();
+        deadbeef->pl_item_copy (chapter, it);
+    }
+
     deadbeef->pl_delete_all_meta (it);
 
     // convert
     mp4_load_tags (mp4file, cb, it);
     mp4p_atom_free_list (mp4file);
+
+    if (chapter) {
+        _replace_fields_of_chapter (it, chapter);
+        deadbeef->pl_item_unref (chapter);
+    }
     return 0;
 }
 

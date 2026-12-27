@@ -945,6 +945,8 @@ _mp4_insert(DB_playItem_t **after, const char *fname, DB_FILE *fp, ddb_playlist_
     // embedded chapters
     deadbeef->pl_lock (); // FIXME: the lock can be eliminated, if subtracks are first appended "locally", and only appended to the real playlist at the end
     if (chapters && num_chapters > 0) {
+        // the chapters get the tags of the file
+        mp4_load_tags (info.mp4file, &info.mp4reader, it);
         DB_playItem_t *cue = mp4_insert_with_chapters (plt, *after, it, chapters, num_chapters, ftype, info.info.fmt.samplerate);
         mp4_chapters_free (chapters, num_chapters);
         chapters = NULL;
