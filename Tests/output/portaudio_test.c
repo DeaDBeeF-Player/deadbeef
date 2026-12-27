@@ -22,7 +22,8 @@
 */
 
 /*
-    Test of the PortAudio output plugin: stop and play, or pause and unpause, in quick succession. Build and run it with
+    Test of the PortAudio output plugin: stop and play, or pause and unpause, in quick succession, and a format with more
+    channels than the device has (Tests/PortaudioTests.cpp has more of these, with a fake device). Build and run it with
     run-portaudio-wine.sh, which defines PLUGIN_SOURCE (the plugin, it is included here). It plays silence with the real
     PortAudio library on the default device.
 
@@ -233,6 +234,27 @@ main (int argc, char **argv) {
     }
     printf ("5 pauses with a busy queue: %d messages logged, %d times nothing played\n", logged, stuck);
     CHECK (logged == 0 && stuck == 0, "pauses with a busy queue");
+
+    /* more channels than most devices have, then stereo; the core asks for the format from the callback of the stream */
+    for (int channels = 6; channels >= 2; channels -= 4) {
+        ddb_waveformat_t fmt = {
+            .samplerate = channels == 6 ? 44100 : 48000,
+            .channels = channels,
+            .bps = 16,
+            .channelmask = channels == 6 ? 0x3f : 3,
+        };
+        plugin.setformat (&fmt);
+        /* the jobs of the queue add others */
+        for (int i = 0; i < 4; i++) {
+            dispatch_sync (stream_queue, ^{
+            });
+        }
+        CHECK (is_playing (), "%d channels: nothing played", channels);
+        const PaDeviceInfo *device = Pa_GetDeviceInfo (stream_parameters.device);
+        printf ("%d channels at %d Hz on \"%s\" with %d channels at %d Hz: %d channels at %d Hz\n", channels, fmt.samplerate,
+                device->name, device->maxOutputChannels, (int)device->defaultSampleRate, plugin.fmt.channels, plugin.fmt.samplerate);
+        CHECK (plugin.stop () == 0 && plugin.play () == 0 && is_playing (), "%d channels: can't play again", channels);
+    }
 
     /* a stop for good ends the stream */
     plugin.stop ();

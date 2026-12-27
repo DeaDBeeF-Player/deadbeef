@@ -63,6 +63,7 @@ if build['liboggedit'] and deps['vorbis'].found()
 endif
 
 test_inc = include_directories(
+    'fakeportaudio', # stands in for the header of PortAudio
     '../external/googletest/googletest',
     '../external/googletest/googletest/include',
     '../external/googletest/googlemock/include',

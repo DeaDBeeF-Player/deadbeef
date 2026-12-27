@@ -117,10 +117,22 @@ static int stream_buffersize = 0;
 // data for callback
 static int stream_totalsize = 0;
 static int stream_lastframecount = 0;
+// the stream can't play the data of the track, and gets silence instead
+static int stream_muted = 0;
+// the format of the last stream; plugin.fmt loses it when the stream is closed
+static ddb_waveformat_t last_stream_fmt;
 // we use plugin.fmt as fmt information
 
 // requested stream
 static ddb_waveformat_t requested_fmt;
+
+// for a stream which is opened before the core has asked for a format
+static const ddb_waveformat_t default_fmt = {
+    .samplerate = 44100,
+    .channels = 2,
+    .bps = 16,
+    .channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT,
+};
 
 static PaDeviceIndex
 pa_get_configured_device (void) {
@@ -164,7 +176,109 @@ pa_get_buffer_size (int buffer_size_config, int samplerate) {
     return (unsigned long)buffer_size_config;
 }
 
-// portaudio_stream_create opens a stream using stream_parameters and plugin.fmt information
+// The errors which another format may avoid. Some systems report a refused format only as an "unanticipated host error".
+static int
+pa_is_format_error (PaError err) {
+    return err == paInvalidChannelCount || err == paInvalidSampleRate || err == paSampleFormatNotSupported ||
+        err == paUnanticipatedHostError;
+}
+
+// Fewer channels: as many as the device has, or less than now if it has refused that as well.
+// The core drops the channels which aren't in the channel mask.
+static int
+pa_reduce_channels (ddb_waveformat_t *fmt, int max_channels) {
+    static const struct {
+        int channels;
+        uint32_t channelmask;
+    } layouts[] = {
+        { 8, 0x63f }, // 7.1
+        { 6, 0x3f }, // 5.1
+        { 4, 0x33 }, // front and back
+        { 2, DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT },
+        { 1, DDB_SPEAKER_FRONT_LEFT },
+    };
+    int limit = fmt->channels - 1;
+    if (max_channels > 0 && max_channels < limit) {
+        limit = max_channels;
+    }
+    for (int i = 0; i < sizeof (layouts) / sizeof (layouts[0]); i++) {
+        if (layouts[i].channels <= limit) {
+            fmt->channels = layouts[i].channels;
+            fmt->channelmask = layouts[i].channelmask;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int
+pa_use_samplerate (ddb_waveformat_t *fmt, int samplerate) {
+    if (samplerate <= 0 || fmt->samplerate == samplerate) {
+        return 0;
+    }
+    fmt->samplerate = samplerate;
+    return 1;
+}
+
+static int
+pa_use_16bit (ddb_waveformat_t *fmt) {
+    if (fmt->bps == 16) {
+        return 0;
+    }
+    fmt->bps = 16;
+    fmt->is_float = 0;
+    return 1;
+}
+
+// Changes fmt, which the device has refused with err, to the format to try next: one property at a time, and first the one
+// which the error names. Returns 0 if there is nothing left to try. No property goes back to an earlier value, so this ends.
+// max_channels and default_samplerate are those of the device, 0 if not known.
+static int
+pa_next_format (ddb_waveformat_t *fmt, PaError err, int max_channels, int default_samplerate) {
+    if (!pa_is_format_error (err)) {
+        return 0;
+    }
+    int changed = 0;
+    if (err == paInvalidSampleRate) {
+        changed = pa_use_samplerate (fmt, default_samplerate);
+    }
+    else if (err == paInvalidChannelCount || (max_channels > 0 && fmt->channels > max_channels)) {
+        changed = pa_reduce_channels (fmt, max_channels);
+    }
+    if (!changed) {
+        changed = pa_use_16bit (fmt) || pa_use_samplerate (fmt, default_samplerate) || pa_reduce_channels (fmt, max_channels);
+    }
+    if (changed) {
+        // DSD data doesn't survive any conversion
+        fmt->flags &= ~DDB_WAVEFORMAT_FLAG_IS_DOP;
+    }
+    return changed;
+}
+
+static PaError
+pa_open_stream (PaStream **new_stream, const ddb_waveformat_t *fmt) {
+    stream_parameters.channelCount = fmt->channels;
+    stream_parameters.sampleFormat = pa_GetSampleFormat (fmt->bps, fmt->is_float);
+    // Using paFramesPerBufferUnspecified with alsa gives warnings about underrun
+    unsigned long buffer_size = pa_get_buffer_size (stream_buffersize, fmt->samplerate);
+    trace ("portaudio_stream_create: Device: %d, %d Hz, %d bit%s, %d channels, buffer size: %lu\n", stream_parameters.device, fmt->samplerate, fmt->bps, fmt->is_float ? " float" : "", fmt->channels, buffer_size);
+    PaError err;
+    err = Pa_OpenStream (           new_stream,                     // stream pointer
+                                    NULL,                           // inputParameters
+                                    &stream_parameters,             // outputParameters
+                                    fmt->samplerate,                // sampleRate
+                                    buffer_size,                    // framesPerBuffer
+                                    paNoFlag,                       // flags
+                                    portaudio_callback,             // callback
+                                    NULL);                          // userData
+    if (err != paNoError) {
+        trace ("portaudio_stream_create: failed to open stream. %s\n", Pa_GetErrorText (err));
+    }
+    return err;
+}
+
+// portaudio_stream_create opens a stream for plugin.fmt. If the device refuses this format, it uses one which the device
+// takes, and changes plugin.fmt to it: the core converts to plugin.fmt.
 static void
 portaudio_stream_create (void) {
     trace ("> portaudio_stream_start\n");
@@ -175,43 +289,61 @@ portaudio_stream_create (void) {
         stream_parameters.device = pa_get_configured_device ();
         const PaDeviceInfo *device_info = stream_parameters.device >= 0 ? Pa_GetDeviceInfo (stream_parameters.device) : NULL;
         stream_parameters.suggestedLatency = device_info ? device_info->defaultLowOutputLatency : 0.0;
+        stream_parameters.hostApiSpecificStreamInfo = NULL;
+        int max_channels = device_info ? device_info->maxOutputChannels : 0;
+        int default_samplerate = device_info ? (int)device_info->defaultSampleRate : 0;
 
         // Buffer
-        // Using paFramesPerBufferUnspecified with alsa gives warnings about underrun
-        int buffer_size_config = deadbeef->conf_get_int ("portaudio.buffer", DEFAULT_BUFFER_SIZE);
-        stream_buffersize = buffer_size_config;
-        unsigned long buffer_size = pa_get_buffer_size (buffer_size_config, plugin.fmt.samplerate);
+        stream_buffersize = deadbeef->conf_get_int ("portaudio.buffer", DEFAULT_BUFFER_SIZE);
 
         // Create stream
-        trace ("portaudio_stream_create: Device: %d, Buffer size: %lu\n", stream_parameters.device, buffer_size);
-        PaError err;
-        err = Pa_OpenStream (       &stream,                        // stream pointer
-                                    NULL,                           // inputParameters
-                                    &stream_parameters,             // outputParameters
-                                    plugin.fmt.samplerate,          // sampleRate
-                                    buffer_size,                    // framesPerBuffer
-                                    paNoFlag,                       // flags
-                                    portaudio_callback,             // callback
-                                    NULL);                          // userData
-
-        if (err == paInvalidSampleRate && device_info != NULL) {
-            if (device_info->defaultSampleRate > 0 && (int)device_info->defaultSampleRate != plugin.fmt.samplerate) {
-                unsigned long fallback_buffer_size = pa_get_buffer_size (buffer_size_config, (int)device_info->defaultSampleRate);
-                trace ("portaudio_stream_create: samplerate %d not supported, falling back to device default %.0fHz (buffer size %lu)\n", plugin.fmt.samplerate, device_info->defaultSampleRate, fallback_buffer_size);
-                err = Pa_OpenStream (&stream, NULL, &stream_parameters, device_info->defaultSampleRate, fallback_buffer_size, paNoFlag, portaudio_callback, NULL);
-                if (err == paNoError) {
-                    plugin.fmt.samplerate = (int)device_info->defaultSampleRate;
-                }
+        PaStream *new_stream = NULL;
+        ddb_waveformat_t fmt = plugin.fmt;
+        PaError err = pa_open_stream (&new_stream, &fmt);
+        while (err != paNoError && pa_next_format (&fmt, err, max_channels, default_samplerate)) {
+            err = pa_open_stream (&new_stream, &fmt);
+        }
+        if (pa_is_format_error (err)) {
+            // The core asks for the format of a track only from a running stream, so any stream is better than none
+            fmt = default_fmt;
+            if (max_channels == 1) {
+                pa_reduce_channels (&fmt, max_channels);
             }
+            err = pa_open_stream (&new_stream, &fmt);
         }
 
         if (err != paNoError) {
-            trace("Failed to open stream. %s\n", Pa_GetErrorText(err));
+            // plugin.fmt stays as it was requested: the next play tries it again
             stream_creating = 0;
             dispatch_semaphore_signal(stream_semaphore);
+            if (state == DDB_PLAYBACK_STATE_PLAYING) {
+                warn ("portaudio: can't open the output device, playback stopped. %s\n", Pa_GetErrorText (err));
+                // the core doesn't notice by itself that nothing is played
+                deadbeef->sendmessage (DB_EV_STOP, 0, 0, 0);
+            }
             return;
         }
 
+        if (memcmp (&fmt, &plugin.fmt, sizeof (ddb_waveformat_t))) {
+            info ("portaudio: the device doesn't take %d Hz, %d bit, %d channels; using %d Hz, %d bit, %d channels\n",
+                  plugin.fmt.samplerate, plugin.fmt.bps, plugin.fmt.channels, fmt.samplerate, fmt.bps, fmt.channels);
+        }
+
+        // Converted DSD data is noise. A restart of the output hands back the format of the muted stream, which doesn't
+        // say that the data is DSD any more.
+        if (plugin.fmt.flags & DDB_WAVEFORMAT_FLAG_IS_DOP) {
+            stream_muted = !(fmt.flags & DDB_WAVEFORMAT_FLAG_IS_DOP);
+            if (stream_muted) {
+                warn ("portaudio: the device doesn't take DSD over PCM, the track is silent\n");
+            }
+        }
+        else if (memcmp (&plugin.fmt, &last_stream_fmt, sizeof (ddb_waveformat_t))) {
+            stream_muted = 0;
+        }
+        last_stream_fmt = fmt;
+
+        plugin.fmt = fmt;
+        stream = new_stream;
         stream_creating = 0;
 
         // Stream extra parameters
@@ -239,7 +371,8 @@ portaudio_stream_destroy (void) {
     dispatch_async(stream_queue, ^{
         if (stream) {
             trace ("portaudio_stream_destroy: closing stream\n");
-            dispatch_semaphore_wait(command_semaphore, DISPATCH_TIME_NOW);
+            // No commands from now, and let a running one finish: it uses the stream
+            dispatch_semaphore_wait(command_semaphore, DISPATCH_TIME_FOREVER);
             PaError err;
             if (Pa_IsStreamActive(stream)) {
                 err = Pa_StopStream(stream);
@@ -290,6 +423,7 @@ portaudio_setformat (ddb_waveformat_t *fmt) {
 
         if (stream && !memcmp (&requested_fmt, &plugin.fmt, sizeof (ddb_waveformat_t)) && !stream_force_reset) {
             trace ("portaudio_setformat ignored\n");
+            stream_muted = 0;
             return;
         }
         else {
@@ -315,21 +449,6 @@ portaudio_setformat (ddb_waveformat_t *fmt) {
         // Change format of the stream
         dispatch_async (stream_queue, ^{
             memcpy (&plugin.fmt, &requested_fmt, sizeof (ddb_waveformat_t));
-
-            // Set new values for new stream
-            PaError err;
-            stream_parameters.device = pa_get_configured_device ();
-            stream_parameters.channelCount = plugin.fmt.channels;
-            stream_parameters.sampleFormat = pa_GetSampleFormat (plugin.fmt.bps,plugin.fmt.is_float);
-            const PaDeviceInfo *device_info = stream_parameters.device >= 0 ? Pa_GetDeviceInfo (stream_parameters.device) : NULL;
-            stream_parameters.suggestedLatency = device_info ? device_info->defaultLowOutputLatency : 0.0;
-            stream_parameters.hostApiSpecificStreamInfo = NULL;
-
-            err = Pa_IsFormatSupported (NULL, &stream_parameters, plugin.fmt.samplerate);
-            if (err != paNoError) {
-                warn ("Unsupported format. %s\n", Pa_GetErrorText(err));
-                // even if it failed -- continue
-            }
         });
 
         // Start new stream
@@ -358,18 +477,8 @@ portaudio_play (void) {
         if (!stream && !stream_creating) {
             stream_creating = 1;
             if (plugin.fmt.channels == 0 || plugin.fmt.bps == 0) {
-                plugin.fmt.samplerate = 44100;
-                plugin.fmt.channels = 2;
-                plugin.fmt.bps = 16;
-                plugin.fmt.is_float = 0;
-                plugin.fmt.channelmask = DDB_SPEAKER_FRONT_LEFT | DDB_SPEAKER_FRONT_RIGHT;
+                plugin.fmt = default_fmt;
             }
-            stream_parameters.device = pa_get_configured_device ();
-            stream_parameters.channelCount = plugin.fmt.channels;
-            stream_parameters.sampleFormat = pa_GetSampleFormat (plugin.fmt.bps, plugin.fmt.is_float);
-            const PaDeviceInfo *device_info = stream_parameters.device >= 0 ? Pa_GetDeviceInfo (stream_parameters.device) : NULL;
-            stream_parameters.suggestedLatency = device_info ? device_info->defaultLowOutputLatency : 0.0;
-            stream_parameters.hostApiSpecificStreamInfo = NULL;
             portaudio_stream_create ();
         }
     });
@@ -571,6 +680,9 @@ portaudio_callback (const void *in, void *out, unsigned long framesPerBuffer, co
         // trim data that was not written
         trace ("portaudio_callback: got %d frames instead of %d\n", str_read_ret/framesPerBuffer, stream_framesize);
         memset (out+str_read_ret, 0, stream_totalsize - str_read_ret);
+    }
+    if (stream_muted) {
+        memset (out, 0, stream_totalsize);
     }
     return paContinue;
 }
