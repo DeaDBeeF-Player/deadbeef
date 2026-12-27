@@ -1809,8 +1809,8 @@ countSkippedSubtracks (ddb_playlist_t *plt) {
 #ifndef __APPLE__
     // There is no Info.plist on Linux and Windows: the panel gets the name, version and copyright from here
     options[@"ApplicationName"] = @"DeaDBeeF";
-#ifdef VERSION
-    options[@"ApplicationVersion"] = @VERSION;
+#ifdef VERSION_DETAILS
+    options[@"ApplicationVersion"] = @VERSION_DETAILS;
 #endif
     if (!copyright) {
         options[@"Copyright"] = [NSString stringWithFormat:@"Copyright © 2009-%@ Oleksiy Yakovenko and other contributors. All rights reserved.", yearString];

@@ -317,7 +317,12 @@ static GtkWidget *aboutwindow;
 void
 on_about1_activate (GtkMenuItem *menuitem, gpointer user_data) {
     char s[200];
-    snprintf (s, sizeof (s), _ ("About DeaDBeeF %s"), VERSION);
+#ifdef VERSION_DETAILS
+    const char *version = VERSION_DETAILS;
+#else
+    const char *version = VERSION;
+#endif
+    snprintf (s, sizeof (s), _ ("About DeaDBeeF %s"), version);
     char fname[PATH_MAX];
     snprintf (fname, sizeof (fname), "%s/%s", deadbeef->get_system_dir (DDB_SYS_DIR_DOC), "about.txt");
     gtkui_show_info_window (fname, s, &aboutwindow);

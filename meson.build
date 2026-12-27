@@ -138,6 +138,10 @@ conf.set_quoted('PACKAGE_STRING', 'deadbeef ' + meson.project_version())
 conf.set_quoted('PACKAGE_BUGREPORT', '')
 conf.set_quoted('PACKAGE_URL', '')
 conf.set_quoted('VERSION', meson.project_version())
+# The version for the user to read. Release candidates and the release have the same version, the commit tells them apart.
+git_revision = get_option('git_revision')
+conf.set_quoted('VERSION_DETAILS',
+    meson.project_version() + (git_revision == '' ? '' : ' (' + git_revision + ')'))
 
 conf.set('ARCH_X86_32', cpu == 'x86' ? 1 : false)
 conf.set('ARCH_X86_64', cpu == 'x86_64' ? 1 : false)

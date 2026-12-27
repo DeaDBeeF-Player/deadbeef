@@ -1377,7 +1377,12 @@ main (int argc, char *argv[]) {
 #    endif
 #endif
 
-    trace ("starting deadbeef " VERSION "%s%s\n", staticlink ? " [static]" : "", portable ? " [portable]" : "");
+// With the commit, if the build has set it
+#ifndef VERSION_DETAILS
+#    define VERSION_DETAILS VERSION
+#endif
+
+    trace ("starting deadbeef " VERSION_DETAILS "%s%s\n", staticlink ? " [static]" : "", portable ? " [portable]" : "");
     srand ((unsigned int)time (NULL));
 #ifdef __linux__
     prctl (PR_SET_NAME, "deadbeef-main", 0, 0, 0, 0);
@@ -1586,7 +1591,7 @@ main (int argc, char *argv[]) {
         else if (!strcmp (argv[i], "--version")) {
             // __DATE__ is "Mmm dd yyyy"; the year is the current year at build time
             // (honors SOURCE_DATE_EPOCH for reproducible builds).
-            printf ("DeaDBeeF " VERSION " Copyright © 2009-%s Oleksiy Yakovenko\n", &__DATE__[7]);
+            printf ("DeaDBeeF " VERSION_DETAILS " Copyright © 2009-%s Oleksiy Yakovenko\n", &__DATE__[7]);
             return 0;
         }
         else if (!strcmp (argv[i], "--gui")) {
