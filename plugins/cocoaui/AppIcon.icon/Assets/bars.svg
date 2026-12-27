@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The spectrum of icons/scalable/deadbeef.svg, on the canvas of 1024x1024 of the whole icon; the system cuts off the corners -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="512" y1="444" x2="512" y2="1024">
+      <stop offset="0" stop-color="#7cc84c" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#7cc84c" stop-opacity="0.62"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#bar)">
+    <path d="M30,1024 V823 A13,13 0 0 1 43,810 H115 A13,13 0 0 1 128,823 V1024 Z"/>
+    <path d="M154,1024 V678 A13,13 0 0 1 167,665 H239 A13,13 0 0 1 252,678 V1024 Z"/>
+    <path d="M278,1024 V759 A13,13 0 0 1 291,746 H363 A13,13 0 0 1 376,759 V1024 Z"/>
+    <path d="M402,1024 V563 A13,13 0 0 1 415,550 H487 A13,13 0 0 1 500,563 V1024 Z"/>
+    <path d="M526,1024 V457 A13,13 0 0 1 539,444 H611 A13,13 0 0 1 624,457 V1024 Z"/>
+    <path d="M650,1024 V619 A13,13 0 0 1 663,606 H735 A13,13 0 0 1 748,619 V1024 Z"/>
+    <path d="M774,1024 V721 A13,13 0 0 1 787,708 H859 A13,13 0 0 1 872,721 V1024 Z"/>
+    <path d="M898,1024 V853 A13,13 0 0 1 911,840 H981 A13,13 0 0 1 994,853 V1024 Z"/>
+  </g>
+</svg>

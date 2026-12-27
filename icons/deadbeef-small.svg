@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The application icon for 16 to 32 pixels: a larger and bolder mark, fewer bars on the pixel grid of 16x16 (one pixel is
+     32 units), and no margin. scalable/deadbeef.svg is the icon for all other sizes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="256" y1="0" x2="256" y2="512">
+      <stop offset="0" stop-color="#36413d"/>
+      <stop offset="1" stop-color="#0f1413"/>
+    </linearGradient>
+    <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="128" y1="80" x2="340" y2="400">
+      <stop offset="0" stop-color="#e2ffb8"/>
+      <stop offset="1" stop-color="#96dd5e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+  <g fill="#3f6a2d">
+    <path d="M32,478.400 V416 H96 V510.900 A112,112 0 0 1 32,478.400 Z"/>
+    <path d="M128,512 V352 H192 V512 Z"/>
+    <path d="M224,512 V384 H288 V512 Z"/>
+    <path d="M320,512 V320 H384 V512 Z"/>
+    <path d="M480,478.400 V384 H416 V510.900 A112,112 0 0 0 480,478.400 Z"/>
+  </g>
+  <path d="M128,64 V256 L212,202 L296,256 L128,364 V448 L432,256 Z" fill="none" stroke="#131a17" stroke-width="56" stroke-linejoin="round"/>
+  <path d="M128,64 V256 L212,202 L296,256 L128,364 V448 L432,256 Z" fill="url(#mark)"/>
+</svg>
