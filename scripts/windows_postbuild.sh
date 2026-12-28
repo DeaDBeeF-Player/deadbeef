@@ -68,6 +68,10 @@ while [ ${#queue[@]} -gt 0 ]; do
 		for dir in "$WINDOWS_CROSS_SYSROOT/bin" "$WINDOWS_CROSS_RUNTIME_BIN"; do
 			if [ -f "$dir/$dll" ]; then
 				cp -v "$dir/$dll" "$1/"
+				if [ "$dir" = "$WINDOWS_CROSS_RUNTIME_BIN" ]; then
+					# the toolchain has them with debug information
+					x86_64-w64-mingw32-strip "$1/$dll"
+				fi
 				queue+=("$dir/$dll")
 				break
 			fi
