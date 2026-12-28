@@ -2808,14 +2808,16 @@
 		2DE3B86D2269CA5400AFF9AE /* hotkeys.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DE3B8302269C9FB00AFF9AE /* hotkeys.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DE55ACE26C5A47F008F33FF /* medialibmanager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE55ACC26C5A47F008F33FF /* medialibmanager.h */; };
 		2DE55ADF26C5A580008F33FF /* medialibmanager.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE55ACD26C5A47F008F33FF /* medialibmanager.c */; };
-		2DE77484275E89DF00890350 /* support.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE7747C275E89DD00890350 /* support.h */; };
-		2DE77486275E89DF00890350 /* convgui.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747D275E89DD00890350 /* convgui.c */; };
-		2DE77488275E89DF00890350 /* interface.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747E275E89DE00890350 /* interface.c */; };
-		2DE7748A275E89DF00890350 /* support.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747F275E89DE00890350 /* support.c */; };
-		2DE7748C275E89DF00890350 /* callbacks.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE77480275E89DE00890350 /* callbacks.c */; };
-		2DE7748E275E89DF00890350 /* interface.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE77481275E89DE00890350 /* interface.h */; };
-		2DE77490275E89DF00890350 /* callbacks.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE77482275E89DF00890350 /* callbacks.h */; };
-		2DE77496275E8AFB00890350 /* converter_gtk3.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DE77467275E893400890350 /* converter_gtk3.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2DE77486275E89DF00890350 /* converterui.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747D275E89DD00890350 /* converterui.c */; };
+		2DE77488275E89DF00890350 /* converteruiinterface.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747E275E89DE00890350 /* converteruiinterface.c */; };
+		2DE7748E275E89DF00890350 /* converteruiinterface.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE77481275E89DE00890350 /* converteruiinterface.h */; };
+		2DE77490275E89DF00890350 /* converteruicallbacks.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE77482275E89DF00890350 /* converteruicallbacks.h */; };
+		2DE9A48631F0000100A0B0C1 /* converterui.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE9A48531F0000100A0B0C1 /* converterui.h */; };
+		2DE9A48731F0000100A0B0C1 /* converterui.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE9A48531F0000100A0B0C1 /* converterui.h */; };
+		2DE9A48831F0000100A0B0C1 /* converteruicallbacks.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE77482275E89DF00890350 /* converteruicallbacks.h */; };
+		2DE9A48931F0000100A0B0C1 /* converteruiinterface.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE77481275E89DE00890350 /* converteruiinterface.h */; };
+		2DE9A48A31F0000100A0B0C1 /* converterui.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747D275E89DD00890350 /* converterui.c */; };
+		2DE9A48B31F0000100A0B0C1 /* converteruiinterface.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7747E275E89DE00890350 /* converteruiinterface.c */; };
 		2DE7A7B119A689E600F8C0B8 /* bufferingTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DE7A7B019A689E600F8C0B8 /* bufferingTemplate.pdf */; };
 		2DE92F561BAFFBEE00F37154 /* wavpack.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DE92F2F1BAFFB4F00F37154 /* wavpack.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DEAA7CE2789A256005416CA /* MediaLibTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAA405A269B6308006D2754 /* MediaLibTests.m */; };
@@ -2925,19 +2927,20 @@
 		2DFF281430980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281530980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281630980001004C03E7 /* platformprocess.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280330980001004C03E7 /* platformprocess.c */; };
-		2DFF281730980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281830980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281930980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF501030F70001004C03E7 /* SaveFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF500230F70001004C03E7 /* SaveFilesTests.cpp */; };
 		2DFF501130F70001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
+		2DFF2A1230990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DAC71E13200000100A0B0C1 /* GuiPluginOrderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */; };
 		2DE9A47131F0000100A0B0C1 /* MergedPluginsTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */; };
 		2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */; };
 		2DFF2B2130A00001004C03E7 /* PlayQueueTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */; };
 		2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
 		2DFF2C1130B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
+		2DFF2C1330B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
 		2DFF2C1230B00001004C03E7 /* ConverterPresetFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */; };
 		2DFF2D1030C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
 		2DFF2D1130C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
@@ -4532,13 +4535,6 @@
 			remoteGlobalIDString = 2DE3B82F2269C9FB00AFF9AE;
 			remoteInfo = hotkeys;
 		};
-		2DE77494275E8AF300890350 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2DE77466275E893400890350;
-			remoteInfo = converter_gtk3;
-		};
 		2DE92F541BAFFBE100F37154 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -4935,7 +4931,6 @@
 				2D1E1DCB27B90051004DEF1D /* libavcodec.62.dylib in Copy Plugins */,
 				2D1E1DCC27B90051004DEF1D /* libavformat.62.dylib in Copy Plugins */,
 				2D1E1DCD27B90051004DEF1D /* libavutil.60.dylib in Copy Plugins */,
-				2DE77496275E8AFB00890350 /* converter_gtk3.dylib in Copy Plugins */,
 				2DA5AB0625D033AA00947C19 /* libwavpacklib.dylib in Copy Plugins */,
 				2D1BEB962435BE4E003EFD61 /* ddb_soundtouch.dylib in Copy Plugins */,
 				2DA04EB223B6A4D40070AC01 /* shellexec.dylib in Copy Plugins */,
@@ -7465,14 +7460,11 @@
 		2DE3B84F2269CA1500AFF9AE /* hotkeys.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = hotkeys.c; sourceTree = "<group>"; };
 		2DE55ACC26C5A47F008F33FF /* medialibmanager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = medialibmanager.h; sourceTree = "<group>"; };
 		2DE55ACD26C5A47F008F33FF /* medialibmanager.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = medialibmanager.c; sourceTree = "<group>"; };
-		2DE77467275E893400890350 /* converter_gtk3.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = converter_gtk3.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
-		2DE7747C275E89DD00890350 /* support.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = support.h; path = plugins/converter/support.h; sourceTree = "<group>"; };
-		2DE7747D275E89DD00890350 /* convgui.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = convgui.c; path = plugins/converter/convgui.c; sourceTree = "<group>"; };
-		2DE7747E275E89DE00890350 /* interface.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = interface.c; path = plugins/converter/interface.c; sourceTree = "<group>"; };
-		2DE7747F275E89DE00890350 /* support.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = support.c; path = plugins/converter/support.c; sourceTree = "<group>"; };
-		2DE77480275E89DE00890350 /* callbacks.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = callbacks.c; path = plugins/converter/callbacks.c; sourceTree = "<group>"; };
-		2DE77481275E89DE00890350 /* interface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = interface.h; path = plugins/converter/interface.h; sourceTree = "<group>"; };
-		2DE77482275E89DF00890350 /* callbacks.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = callbacks.h; path = plugins/converter/callbacks.h; sourceTree = "<group>"; };
+		2DE7747D275E89DD00890350 /* converterui.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = converterui.c; sourceTree = "<group>"; };
+		2DE7747E275E89DE00890350 /* converteruiinterface.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = converteruiinterface.c; sourceTree = "<group>"; };
+		2DE77481275E89DE00890350 /* converteruiinterface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = converteruiinterface.h; sourceTree = "<group>"; };
+		2DE77482275E89DF00890350 /* converteruicallbacks.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = converteruicallbacks.h; sourceTree = "<group>"; };
+		2DE9A48531F0000100A0B0C1 /* converterui.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = converterui.h; sourceTree = "<group>"; };
 		2DE7A7B019A689E600F8C0B8 /* bufferingTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = bufferingTemplate.pdf; sourceTree = "<group>"; };
 		2D7E1F0031F00000100A0B0C /* DeleteFromDiskTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DeleteFromDiskTests.cpp; sourceTree = "<group>"; };
 		2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CuesheetTests.cpp; sourceTree = "<group>"; };
@@ -7558,8 +7550,8 @@
 		2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MergedPluginsTests.cpp; sourceTree = "<group>"; };
 		2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MessagePumpTests.cpp; sourceTree = "<group>"; };
 		2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PlayQueueTests.cpp; sourceTree = "<group>"; };
-		2DFF2C0030B00001004C03E7 /* presetfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = presetfiles.c; path = plugins/converter/presetfiles.c; sourceTree = "<group>"; };
-		2DFF2C0130B00001004C03E7 /* presetfiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = presetfiles.h; path = plugins/converter/presetfiles.h; sourceTree = "<group>"; };
+		2DFF2C0030B00001004C03E7 /* presetfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = presetfiles.c; sourceTree = "<group>"; };
+		2DFF2C0130B00001004C03E7 /* presetfiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = presetfiles.h; sourceTree = "<group>"; };
 		2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConverterPresetFilesTests.cpp; sourceTree = "<group>"; };
 		2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = trkproperties_edit.c; sourceTree = "<group>"; };
 		2DFF2D0130C00001004C03E7 /* trkproperties_edit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = trkproperties_edit.h; sourceTree = "<group>"; };
@@ -8557,13 +8549,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		2DE3B82E2269C9FB00AFF9AE /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2DE77465275E893400890350 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -12871,6 +12856,7 @@
 				2DCB197B2515F9D90054BD06 /* ChangeLog */,
 				2DE3B59B2269BB4300AFF9AE /* clipboard.c */,
 				2DE3B5E72269BB4300AFF9AE /* clipboard.h */,
+				2DE7747B275E899F00890350 /* converter */,
 				2DE3B5892269BB4300AFF9AE /* ctmapping.c */,
 				2DE3B5CB2269BB4300AFF9AE /* ctmapping.h */,
 				2DE3B58E2269BB4300AFF9AE /* ddb_splitter_size_mode.c */,
@@ -13000,20 +12986,18 @@
 			path = Widgets;
 			sourceTree = "<group>";
 		};
-		2DE7747B275E899F00890350 /* converter_gtk3 */ = {
+		2DE7747B275E899F00890350 /* converter */ = {
 			isa = PBXGroup;
 			children = (
-				2DE77480275E89DE00890350 /* callbacks.c */,
-				2DE77482275E89DF00890350 /* callbacks.h */,
-				2DE7747D275E89DD00890350 /* convgui.c */,
-				2DE7747E275E89DE00890350 /* interface.c */,
-				2DE77481275E89DE00890350 /* interface.h */,
+				2DE7747D275E89DD00890350 /* converterui.c */,
+				2DE9A48531F0000100A0B0C1 /* converterui.h */,
+				2DE77482275E89DF00890350 /* converteruicallbacks.h */,
+				2DE7747E275E89DE00890350 /* converteruiinterface.c */,
+				2DE77481275E89DE00890350 /* converteruiinterface.h */,
 				2DFF2C0030B00001004C03E7 /* presetfiles.c */,
 				2DFF2C0130B00001004C03E7 /* presetfiles.h */,
-				2DE7747F275E89DE00890350 /* support.c */,
-				2DE7747C275E89DD00890350 /* support.h */,
 			);
-			name = converter_gtk3;
+			path = converter;
 			sourceTree = "<group>";
 		};
 		2DE92F331BAFFB7700F37154 /* wavpack */ = {
@@ -13218,7 +13202,6 @@
 				2DA5A93925D0330600947C19 /* libwavpacklib.dylib */,
 				2DC656DA2744289C00583E14 /* ddb_gui_GTK2.dylib */,
 				2DC6578C274428F200583E14 /* DeaDBeeF GTK2.app */,
-				2DE77467275E893400890350 /* converter_gtk3.dylib */,
 				2D0AC90C2856450100F6D56A /* IntegrationTests.xctest */,
 				2DC6C609294DE5C700A63CEB /* libgoogletest.dylib */,
 			);
@@ -13318,7 +13301,6 @@
 				2D621F941CD92CC000EB6D22 /* artwork */,
 				4DEE38461838E6450022D2B7 /* cocoaui */,
 				2D2351221B138F1700A62936 /* converter */,
-				2DE7747B275E899F00890350 /* converter_gtk3 */,
 				4D1B515C1837F59F003E6066 /* coreaudio */,
 				2DA249A219E71FF100E34920 /* curl */,
 				070220AB1C275D6100FC9AF9 /* dca */,
@@ -14875,6 +14857,9 @@
 				2DC656732744289C00583E14 /* ddbcellrenderertextmultiline.h in Headers */,
 				2DC656742744289C00583E14 /* gtkui.h in Headers */,
 				2DC656752744289C00583E14 /* clipboard.h in Headers */,
+				2DE9A48631F0000100A0B0C1 /* converterui.h in Headers */,
+				2DE9A48831F0000100A0B0C1 /* converteruicallbacks.h in Headers */,
+				2DE9A48931F0000100A0B0C1 /* converteruiinterface.h in Headers */,
 				2D2556DD2E48A5D700DA3757 /* parser.h in Headers */,
 				2DC656762744289C00583E14 /* ddbtabstrip.h in Headers */,
 				2D2556BA2E47D30B00DA3757 /* gtkScriptablePropertySheetEditViewController.h in Headers */,
@@ -14992,6 +14977,9 @@
 				2DE3B7EF2269BF3100AFF9AE /* ddbcellrenderertextmultiline.h in Headers */,
 				2DE3B7CC2269BF1300AFF9AE /* gtkui.h in Headers */,
 				2DE3B7F72269BF3100AFF9AE /* clipboard.h in Headers */,
+				2DE9A48731F0000100A0B0C1 /* converterui.h in Headers */,
+				2DE77490275E89DF00890350 /* converteruicallbacks.h in Headers */,
+				2DE7748E275E89DF00890350 /* converteruiinterface.h in Headers */,
 				2D2556DC2E48A5D700DA3757 /* parser.h in Headers */,
 				2DE3B7EB2269BF3100AFF9AE /* ddbtabstrip.h in Headers */,
 				2D2556BD2E47D30B00DA3757 /* gtkScriptablePropertySheetEditViewController.h in Headers */,
@@ -15068,16 +15056,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				2DE3B8622269CA1500AFF9AE /* hotkeys.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2DE77463275E893400890350 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DE7748E275E89DF00890350 /* interface.h in Headers */,
-				2DE77490275E89DF00890350 /* callbacks.h in Headers */,
-				2DE77484275E89DF00890350 /* support.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -16002,7 +15980,6 @@
 				2D255AB82E48CA2D00DA3757 /* PBXTargetDependency */,
 				2D48DB8A2269B731002CACFD /* PBXTargetDependency */,
 				2D48DB8C2269B731002CACFD /* PBXTargetDependency */,
-				2DE77495275E8AF300890350 /* PBXTargetDependency */,
 				2DA04E9823B6A46C0070AC01 /* PBXTargetDependency */,
 				2D1BEB872435BE46003EFD61 /* PBXTargetDependency */,
 				2DE3B86C2269CA4D00AFF9AE /* PBXTargetDependency */,
@@ -16543,23 +16520,6 @@
 			productReference = 2DE3B8302269C9FB00AFF9AE /* hotkeys.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};
-		2DE77466275E893400890350 /* converter_gtk3 */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2DE77479275E893400890350 /* Build configuration list for PBXNativeTarget "converter_gtk3" */;
-			buildPhases = (
-				2DE77463275E893400890350 /* Headers */,
-				2DE77464275E893400890350 /* Sources */,
-				2DE77465275E893400890350 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = converter_gtk3;
-			productName = converter_gtkui;
-			productReference = 2DE77467275E893400890350 /* converter_gtk3.dylib */;
-			productType = "com.apple.product-type.library.dynamic";
-		};
 		2DE92F2E1BAFFB4F00F37154 /* wavpack */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2DE92F321BAFFB4F00F37154 /* Build configuration list for PBXNativeTarget "wavpack" */;
@@ -17007,10 +16967,6 @@
 						DevelopmentTeam = F69NGENSKX;
 						ProvisioningStyle = Automatic;
 					};
-					2DE77466275E893400890350 = {
-						CreatedOnToolsVersion = 13.1;
-						ProvisioningStyle = Automatic;
-					};
 					2DE92F2E1BAFFB4F00F37154 = {
 						CreatedOnToolsVersion = 6.2;
 					};
@@ -17100,7 +17056,6 @@
 				2D621F821CD92C9000EB6D22 /* artwork */,
 				07021F271C2734D700FC9AF9 /* asflib */,
 				2D23511A1B138ECB00A62936 /* converter */,
-				2DE77466275E893400890350 /* converter_gtk3 */,
 				2DA2499D19E71FEA00E34920 /* curl */,
 				0702208E1C275D3900FC9AF9 /* dca */,
 				2D01D7C91AB2216900BCD3C4 /* ddbcore */,
@@ -18884,6 +18839,10 @@
 				2DC656AF2744289C00583E14 /* ddbtabstrip.c in Sources */,
 				2DC656B02744289C00583E14 /* prefwinmedialib.c in Sources */,
 				2DC656B12744289C00583E14 /* clipboard.c in Sources */,
+				2DFF2A1230990001004C03E7 /* commonfolder.c in Sources */,
+				2DE9A48A31F0000100A0B0C1 /* converterui.c in Sources */,
+				2DE9A48B31F0000100A0B0C1 /* converteruiinterface.c in Sources */,
+				2DFF2C1330B00001004C03E7 /* presetfiles.c in Sources */,
 				2DC656B22744289C00583E14 /* prefwinmisc.c in Sources */,
 				2DC656B32744289C00583E14 /* gdkdrawing.c in Sources */,
 				2DC656B42744289C00583E14 /* prefwinplayback.c in Sources */,
@@ -19038,6 +18997,10 @@
 				2DE3B7C62269BF1300AFF9AE /* ddbtabstrip.c in Sources */,
 				2D715C3726C8451A0022A8F0 /* prefwinmedialib.c in Sources */,
 				2DE3B7D22269BF1700AFF9AE /* clipboard.c in Sources */,
+				2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */,
+				2DE77486275E89DF00890350 /* converterui.c in Sources */,
+				2DE77488275E89DF00890350 /* converteruiinterface.c in Sources */,
+				2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */,
 				2D715C1326C836FE0022A8F0 /* prefwinmisc.c in Sources */,
 				2DE3B7F12269BF3100AFF9AE /* gdkdrawing.c in Sources */,
 				2D715C0F26C835E90022A8F0 /* prefwinplayback.c in Sources */,
@@ -19129,20 +19092,6 @@
 			files = (
 				2D2556E12E48A66C00DA3757 /* parser.c in Sources */,
 				2DE3B8652269CA1500AFF9AE /* hotkeys.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2DE77464275E893400890350 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DE7748C275E89DF00890350 /* callbacks.c in Sources */,
-				2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */,
-				2DE77486275E89DF00890350 /* convgui.c in Sources */,
-				2DFF281730980001004C03E7 /* platformfile.c in Sources */,
-				2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */,
-				2DE7748A275E89DF00890350 /* support.c in Sources */,
-				2DE77488275E89DF00890350 /* interface.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -20554,11 +20503,6 @@
 			isa = PBXTargetDependency;
 			target = 2DE3B82F2269C9FB00AFF9AE /* hotkeys */;
 			targetProxy = 2DE3B86B2269CA4D00AFF9AE /* PBXContainerItemProxy */;
-		};
-		2DE77495275E8AF300890350 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2DE77466275E893400890350 /* converter_gtk3 */;
-			targetProxy = 2DE77494275E8AF300890350 /* PBXContainerItemProxy */;
 		};
 		2DE92F551BAFFBE100F37154 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -24265,73 +24209,6 @@
 			};
 			name = Release;
 		};
-		2DE77468275E893400890350 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2DA9777424C5EC26002405DA /* gtk3.xcconfig */;
-			buildSettings = {
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				DEAD_CODE_STRIPPING = YES;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				HEADER_SEARCH_PATHS = "\"$(SRCROOT)/../include\"";
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				OTHER_CFLAGS = "$(GTK3_CFLAGS)";
-				OTHER_LDFLAGS = (
-					"$(GTK3_LDFLAGS)",
-					"$(JANSSON_LDFLAGS)",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-			};
-			name = Debug;
-		};
-		2DE77469275E893400890350 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2DA9777424C5EC26002405DA /* gtk3.xcconfig */;
-			buildSettings = {
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				HEADER_SEARCH_PATHS = "\"$(SRCROOT)/../include\"";
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = YES;
-				OTHER_CFLAGS = "$(GTK3_CFLAGS)";
-				OTHER_LDFLAGS = (
-					"$(GTK3_LDFLAGS)",
-					"$(JANSSON_LDFLAGS)",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
 		2DE92F301BAFFB4F00F37154 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -26025,15 +25902,6 @@
 			buildConfigurations = (
 				2DE3B8312269C9FC00AFF9AE /* Debug */,
 				2DE3B8322269C9FC00AFF9AE /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		2DE77479275E893400890350 /* Build configuration list for PBXNativeTarget "converter_gtk3" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2DE77468275E893400890350 /* Debug */,
-				2DE77469275E893400890350 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

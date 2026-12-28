@@ -52,6 +52,10 @@ protected:
         memcpy (_savedPluginDir, dbplugindir, sizeof (_savedPluginDir));
         snprintf (dbplugindir, PATH_MAX, "%s", folder);
 
+        // other tests leave the program without a logger and settings
+        ddb_logger_init ();
+        conf_init ();
+        conf_enable_saving (0);
         // the first listener gets what was logged before
         ddb_log_viewer_register (logCallback, this);
         _errors.clear ();
@@ -115,7 +119,8 @@ static const std::string kMessage = "part of the program now";
 TEST_F (MergedPluginsTests, test_loadAll_mergedPlugins_notLoadedAndReportedInOneMessage) {
     std::vector<std::string> merged;
     for (const char *name : { "ddb_ao", "lyrics_gtk2", "lyrics_gtk3", "mpgmad", "pltbrowser_gtk2", "pltbrowser_gtk3",
-                              "shellexecui_gtk2", "shellexecui_gtk3" }) {
+                              "shellexecui_gtk2", "shellexecui_gtk3", "converter_gtk2", "converter_gtk3",
+                              "converter_gtkui", "converter_gtkui.fallback" }) {
         merged.push_back (addFile (name));
     }
 

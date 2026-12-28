@@ -77,12 +77,11 @@ plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationView
 plugins/cocoaui/Visualization/Vectorscope/Models/VectorscopeSettings.m
 plugins/cocoaui/Visualization/Vectorscope/Preferences/VectorscopePreferencesViewController.m
 plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m
-plugins/converter/converter.glade
-plugins/converter/convgui.c
-plugins/converter/interface.c
-plugins/converter/support.c
 plugins/gtkui/actionhandlers.c
 plugins/gtkui/callbacks.c
+plugins/gtkui/converter/converter.glade
+plugins/gtkui/converter/converterui.c
+plugins/gtkui/converter/converteruiinterface.c
 plugins/gtkui/covermanager/albumartwidget.c
 plugins/gtkui/ctmapping.c
 plugins/gtkui/deadbeef.glade

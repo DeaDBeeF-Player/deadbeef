@@ -47,23 +47,6 @@ mkdir -p $PIXMAPDIR
 
 cp $INDIR/bin/deadbeef $OUTDIR
 
-for i in converter ; do
-    if [ -f $INPLUGDIR/${i}_gtk2.so ]; then
-        cp $INPLUGDIR/${i}_gtk2.so $PLUGDIR/
-    else
-        echo $INPLUGDIR/${i}_gtk2.so not found
-    fi
-    if [ -f $INPLUGDIR/${i}_gtk3.so ]; then
-        cp $INPLUGDIR/${i}_gtk3.so $PLUGDIR/
-    else
-        echo $INPLUGDIR/${i}_gtk3.so not found
-    fi
-
-    if [ -f $INPLUGDIR/$i.fallback.so ]; then
-        cp $INPLUGDIR/$i.fallback.so $PLUGDIR/
-    fi
-done
-
 for i in nullout cdda flac alsa mp3 hotkeys vtx \
      ffap ffmpeg wavpack vorbis opus oss vfs_curl \
      lastfm sid adplug sndfile alac mpris \

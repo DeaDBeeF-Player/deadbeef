@@ -48,6 +48,7 @@
 #include "actions.h"
 #include "callbacks.h"
 #include "clipboard.h"
+#include "converter/converterui.h"
 #include "covermanager/covermanager.h"
 #include "ddbtabstrip.h"
 #include "drawing.h"
@@ -1896,6 +1897,8 @@ gtkui_start (void) {
 
     import_legacy_tf ("playlist.group_by", "gtkui.playlist.group_by_tf");
 
+    import_legacy_tf ("converter.output_file", "converter.output_file_tf");
+
     int argc = 1;
     const char **argv = alloca (sizeof (char *) * argc);
     argv[0] = "deadbeef";
@@ -2296,8 +2299,13 @@ static DB_plugin_action_t action_edit_redo = {
 
 static DB_plugin_action_t *
 gtkui_get_actions (DB_playItem_t *it) {
-    // The last action depends on another plugin
-    action_ml_refresh.next = shellexecui_get_actions ();
+    // The last actions depend on other plugins
+    DB_plugin_action_t *convert = converterui_get_actions ();
+    DB_plugin_action_t *shellexec = shellexecui_get_actions ();
+    if (convert) {
+        convert->next = shellexec;
+    }
+    action_ml_refresh.next = convert ? convert : shellexec;
     return &action_edit_redo;
 }
 

@@ -15,9 +15,10 @@
 #include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 
-#include "callbacks.h"
-#include "interface.h"
-#include "support.h"
+#include "../callbacks.h"
+#include "../support.h"
+#include "converteruicallbacks.h"
+#include "converteruiinterface.h"
 
 #define GLADE_HOOKUP_OBJECT(component,widget,name) \
   g_object_set_data_full (G_OBJECT (component), name, \
@@ -765,7 +766,7 @@ create_dsppreset_editor (void)
 }
 
 GtkWidget*
-create_select_dsp_plugin (void)
+create_converter_select_dsp_plugin (void)
 {
   GtkWidget *select_dsp_plugin;
   GtkWidget *dialog_vbox10;

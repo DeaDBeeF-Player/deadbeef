@@ -21,32 +21,25 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#ifdef HAVE_CONFIG_H
-#  include "../../config.h"
-#endif
-#if HAVE_SYS_CDEFS_H
-#include <sys/cdefs.h>
-#endif
 #include <limits.h>
 #include <string.h>
 #include <stdlib.h>
 #include <assert.h>
-#include <dirent.h>
 #include <pthread.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
-#include "../converter/converter.h"
-#include "../../shared/commonfolder.h"
-#include "../../shared/platformfile.h"
+#include "../../../shared/commonfolder.h"
+#include "../../../shared/platformfile.h"
+#include "../../converter/converter.h"
+#include "../gtkui.h"
+#include "../pluginconf.h"
+#include "../support.h"
+#include "converterui.h"
+#include "converteruicallbacks.h"
+#include "converteruiinterface.h"
 #include "presetfiles.h"
-#include "support.h"
-#include "interface.h"
-#include "../gtkui/gtkui_api.h"
 
-DB_functions_t *deadbeef;
-
-ddb_converter_t *converter_plugin;
-ddb_gtkui_t *gtkui_plugin;
+static ddb_converter_t *converter_plugin;
 
 static int converter_active;
 
@@ -77,7 +70,7 @@ typedef struct {
     int cancelled;
 } converter_ctx_t;
 
-converter_ctx_t *current_ctx;
+static converter_ctx_t *current_ctx;
 
 enum {
     PRESET_TYPE_ENCODER,
@@ -103,17 +96,13 @@ fill_presets (GtkListStore *mdl, ddb_preset_t *head, int type) {
     }
 }
 
-void
+static void
 on_converter_progress_cancel (GtkDialog *dialog, gint response_id, gpointer user_data) {
     converter_ctx_t *ctx = user_data;
     ctx->cancelled = 1;
 }
 
-void
-on_output_file_changed                 (GtkEntry        *entry,
-                                        gpointer         user_data);
-
-void
+static void
 on_converter_realize                 (GtkWidget        *widget,
                                         gpointer         user_data);
 
@@ -156,7 +145,6 @@ struct overwrite_prompt_ctx {
 static gboolean
 overwrite_prompt_cb (void *ctx) {
     struct overwrite_prompt_ctx *ctl = ctx;
-    GtkWidget *mainwin = gtkui_plugin->get_mainwin ();
     GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("The file already exists. Overwrite?"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (mainwin));
     gtk_window_set_title (GTK_WINDOW (dlg), _("Converter Warning"));
@@ -363,7 +351,7 @@ converter_prepare (converter_ctx_t *conv)
         converter_plugin->dsp_preset_copy (conv->dsp_preset, dsp_preset);
     }
 
-    GtkWidget *progress = gtk_dialog_new_with_buttons (_("Converting…"), GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_DESTROY_WITH_PARENT, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
+    GtkWidget *progress = gtk_dialog_new_with_buttons (_("Converting…"), GTK_WINDOW (mainwin), GTK_DIALOG_DESTROY_WITH_PARENT, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
     GtkWidget *vbox = gtk_dialog_get_content_area (GTK_DIALOG (progress));
     GtkWidget *entry = gtk_entry_new ();
     gtk_widget_set_size_request (entry, 400, -1);
@@ -485,10 +473,6 @@ create_preview_treeview (converter_ctx_t *conv)
     gtk_tree_view_insert_column (GTK_TREE_VIEW (treeview), column, 0);
 }
 
-void
-on_write_to_source_folder_toggled      (GtkToggleButton *togglebutton,
-                                        gpointer         user_data);
-
 // Takes over the reference to the playlist, which can be NULL. To be called with pl_lock.
 static void
 take_playlist_tracks (converter_ctx_t *conv, ddb_playlist_t *plt, int only_selected) {
@@ -522,7 +506,7 @@ take_playlist_tracks (converter_ctx_t *conv, ddb_playlist_t *plt, int only_selec
 
 static gboolean
 converter_show_cb (void *data) {
-    int ctx = (intptr_t)data;
+    int ctx = (int)(intptr_t)data;
     converter_ctx_t *conv = malloc (sizeof (converter_ctx_t));
     current_ctx = conv;
     memset (conv, 0, sizeof (converter_ctx_t));
@@ -565,7 +549,6 @@ converter_show_cb (void *data) {
     conv->common_folder = tracks_get_common_folder (conv->convert_items, conv->convert_items_count);
 
     conv->converter = create_converterdlg ();
-    GtkWidget *mainwin = gtkui_plugin->get_mainwin ();
     gtk_window_set_transient_for (GTK_WINDOW (conv->converter), GTK_WINDOW (mainwin));
 
     create_preview_treeview (conv);
@@ -762,11 +745,11 @@ on_converter_output_browse_clicked     (GtkButton       *button,
 
 
 void
-on_output_folder_changed               (GtkEntry     *entry,
+on_output_folder_changed               (GtkEditable     *editable,
                                         gpointer         user_data)
 {
     preview_timeout_add ();
-    deadbeef->conf_set_str ("converter.output_folder", gtk_entry_get_text (entry));
+    deadbeef->conf_set_str ("converter.output_folder", gtk_entry_get_text (GTK_ENTRY (editable)));
     deadbeef->conf_save ();
 }
 
@@ -830,7 +813,7 @@ on_encoder_changed                     (GtkEditable     *editable,
      gtk_widget_set_tooltip_text (GTK_WIDGET (editable), enc);
 }
 
-void
+static void
 on_converter_realize                 (GtkWidget        *widget,
                                         gpointer         user_data)
 {
@@ -838,11 +821,11 @@ on_converter_realize                 (GtkWidget        *widget,
 }
 
 void
-on_output_file_changed                 (GtkEntry        *entry,
+on_output_file_changed                 (GtkEditable     *editable,
                                         gpointer         user_data)
 {
     preview_timeout_add ();
-    deadbeef->conf_set_str ("converter.output_file_tf", gtk_entry_get_text (entry));
+    deadbeef->conf_set_str ("converter.output_file_tf", gtk_entry_get_text (GTK_ENTRY (editable)));
     deadbeef->conf_save ();
 }
 
@@ -991,7 +974,7 @@ edit_encoder_preset (const char *title, GtkWidget *toplevel) {
                     converter_plugin->encoder_preset_free (p);
                 }
                 else {
-                    GtkWidget *warndlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Failed to save encoder preset"));
+                    GtkWidget *warndlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Failed to save encoder preset"));
                     gtk_window_set_transient_for (GTK_WINDOW (warndlg), GTK_WINDOW (dlg));
                     gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (warndlg), err == -1 ? _("Check preset folder permissions, try to pick different title, or free up some disk space") : _("Preset with the same name already exists. Try to pick another title."));
                     gtk_window_set_title (GTK_WINDOW (warndlg), _("Error"));
@@ -1110,7 +1093,7 @@ on_encoder_preset_remove                     (GtkButton       *button,
         return;
     }
 
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
     gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("This action will delete the selected preset. Are you sure?"));
     gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
@@ -1279,7 +1262,7 @@ void
 on_dsp_preset_add_plugin_clicked       (GtkButton       *button,
                                         gpointer         user_data)
 {
-    GtkWidget *dlg = create_select_dsp_plugin ();
+    GtkWidget *dlg = create_converter_select_dsp_plugin ();
     GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
     gtk_window_set_title (GTK_WINDOW (dlg), _("Add Plugin to DSP Chain"));
@@ -1418,7 +1401,7 @@ on_dsp_preset_plugin_configure_clicked (GtkButton       *button,
         .get_param = dsp_ctx_get_param,
         .parent = toplevel
     };
-    gtkui_plugin->gui.run_dialog (&conf, 0, NULL, NULL);
+    gtkui_run_dialog_root (&conf, 0, NULL, NULL);
     current_dsp_context = NULL;
 }
 
@@ -1561,7 +1544,7 @@ edit_dsp_preset (const char *title, GtkWidget *toplevel, ddb_dsp_preset_t *orig)
             }
 
             if (err < 0) {
-                GtkWidget *warndlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Failed to save DSP preset"));
+                GtkWidget *warndlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Failed to save DSP preset"));
                 gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (warndlg), err == -1 ? _("Check preset folder permissions, try to pick different title, or free up some disk space") : _("Preset with the same name already exists. Try to pick another title."));
                 gtk_window_set_title (GTK_WINDOW (warndlg), _("Error"));
 
@@ -1704,7 +1687,7 @@ on_dsp_preset_remove                     (GtkButton       *button,
         return;
     }
 
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (gtkui_plugin->get_mainwin ()), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
     gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
     gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("This action will delete the selected preset. Are you sure?"));
     gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
@@ -1809,14 +1792,6 @@ on_converter_output_format_changed     (GtkComboBox     *combobox,
 }
 
 GtkWidget*
-title_formatting_help_link_create (gchar *widget_name, gchar *string1, gchar *string2,
-                gint int1, gint int2)
-{
-    GtkWidget *link = gtk_link_button_new_with_label ("http://github.com/DeaDBeeF-Player/deadbeef/wiki/Title-formatting-2.0", _("Help"));
-    return link;
-}
-
-GtkWidget*
 encoder_cmdline_help_link_create (gchar *widget_name, gchar *string1, gchar *string2,
                 gint int1, gint int2)
 {
@@ -1832,102 +1807,12 @@ static DB_plugin_action_t convert_action = {
     .next = NULL
 };
 
-static DB_plugin_action_t *
-convgui_get_actions (DB_playItem_t *it)
-{
+DB_plugin_action_t *
+converterui_get_actions (void) {
+    ddb_converter_t *p = (ddb_converter_t *)deadbeef->plug_get_for_id ("converter");
+    if (!p || !PLUG_TEST_COMPAT (&p->misc.plugin, 1, 5)) {
+        return NULL;
+    }
+    converter_plugin = p;
     return &convert_action;
 }
-
-static int
-convgui_connect (void) {
-    gtkui_plugin = (ddb_gtkui_t *)deadbeef->plug_get_for_id (DDB_GTKUI_PLUGIN_ID);
-    converter_plugin = (ddb_converter_t *)deadbeef->plug_get_for_id ("converter");
-    if (!gtkui_plugin) {
-        fprintf (stderr, "convgui: gtkui plugin not found\n");
-        return -1;
-    }
-    if (!converter_plugin) {
-        fprintf (stderr, "convgui: converter plugin not found\n");
-        return -1;
-    }
-#define REQ_CONV_VERSION 4
-    if (!PLUG_TEST_COMPAT(&converter_plugin->misc.plugin, 1, REQ_CONV_VERSION)) {
-        fprintf (stderr, "convgui: need converter>=1.%d, but found %d.%d\n", REQ_CONV_VERSION, converter_plugin->misc.plugin.version_major, converter_plugin->misc.plugin.version_minor);
-        return -1;
-    }
-    return 0;
-}
-
-static void
-import_legacy_tf (const char *key_from, const char *key_to) {
-    deadbeef->conf_lock ();
-    if (!deadbeef->conf_get_str_fast (key_to, NULL)
-            && deadbeef->conf_get_str_fast (key_from, NULL)) {
-        char old[200], new[200];
-        deadbeef->conf_get_str (key_from, "", old, sizeof (old));
-        deadbeef->tf_import_legacy (old, new, sizeof (new));
-        deadbeef->conf_set_str (key_to, new);
-    }
-    deadbeef->conf_unlock ();
-}
-
-static int
-convgui_start (void) {
-    import_legacy_tf ("converter.output_file", "converter.output_file_tf");
-    return 0;
-}
-
-DB_misc_t plugin = {
-    DDB_PLUGIN_SET_API_VERSION
-    .plugin.version_major = 1,
-    .plugin.version_minor = 2,
-    .plugin.type = DB_PLUGIN_MISC,
-#if GTK_CHECK_VERSION(3,0,0)
-    .plugin.id = "converter-gtk3",
-#else
-    .plugin.id = "converter-gtk2",
-#endif
-    .plugin.name = "Converter UI",
-    .plugin.descr = "GTK User interface for the Converter plugin\n"
-        "Usage:\n"
-        "· select some tracks in playlist\n"
-        "· right click\n"
-        "· select «Convert»\n",
-    .plugin.copyright =
-        "Converter UI for DeaDBeeF Player\n"
-        "Copyright (C) 2009-2015 Oleksiy Yakovenko and other contributors\n"
-        "\n"
-        "This software is provided 'as-is', without any express or implied\n"
-        "warranty.  In no event will the authors be held liable for any damages\n"
-        "arising from the use of this software.\n"
-        "\n"
-        "Permission is granted to anyone to use this software for any purpose,\n"
-        "including commercial applications, and to alter it and redistribute it\n"
-        "freely, subject to the following restrictions:\n"
-        "\n"
-        "1. The origin of this software must not be misrepresented; you must not\n"
-        " claim that you wrote the original software. If you use this software\n"
-        " in a product, an acknowledgment in the product documentation would be\n"
-        " appreciated but is not required.\n"
-        "\n"
-        "2. Altered source versions must be plainly marked as such, and must not be\n"
-        " misrepresented as being the original software.\n"
-        "\n"
-        "3. This notice may not be removed or altered from any source distribution.\n"
-    ,
-    .plugin.website = "http://deadbeef.sf.net",
-    .plugin.get_actions = convgui_get_actions,
-    .plugin.connect = convgui_connect,
-    .plugin.start = convgui_start,
-};
-
-DB_plugin_t *
-#if GTK_CHECK_VERSION(3,0,0)
-converter_gtk3_load (DB_functions_t *api) {
-#else
-converter_gtk2_load (DB_functions_t *api) {
-#endif
-    deadbeef = api;
-    return DB_PLUGIN (&plugin);
-}
-

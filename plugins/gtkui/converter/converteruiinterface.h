@@ -5,5 +5,5 @@
 GtkWidget* create_converterdlg (void);
 GtkWidget* create_convpreset_editor (void);
 GtkWidget* create_dsppreset_editor (void);
-GtkWidget* create_select_dsp_plugin (void);
+GtkWidget* create_converter_select_dsp_plugin (void);
 GtkWidget* create_preset_list (void);

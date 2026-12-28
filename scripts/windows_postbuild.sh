@@ -34,11 +34,6 @@ have_gtk=0
 if compgen -G "$1/plugins/ddb_gui_GTK*.dll" > /dev/null; then
 	have_gtk=1
 fi
-# Plugins of the GTK UI (converter_gtk3) are only built together with it
-if [ $have_gtk = 0 ] && compgen -G "$1/plugins/*_gtk*.dll" > /dev/null; then
-	echo "GTK plugins found without a GTK UI plugin:" "$1"/plugins/*_gtk*.dll
-	exit 1
-fi
 
 # Doc files
 cp -v ChangeLog help.txt COPYING.GPLv2 COPYING.LGPLv2.1 about.txt translators.txt  "$1/doc/"

@@ -108,9 +108,6 @@ _("16x");
 _("Max");
 // xgettext:no-c-format
 _("Use cdparanoia error correction when ripping");
-// plugins/converter/convgui.c
-// xgettext:no-c-format
-_("Convert");
 // plugins/dsp_libsrc/src.c
 // xgettext:no-c-format
 _("Autodetect samplerate from output device");
@@ -156,6 +153,9 @@ _("Fadeout length (seconds)");
 _("Play loops nr. of times (if available)");
 // xgettext:no-c-format
 _("ColecoVision BIOS (for SGC file format)");
+// plugins/gtkui/converter/converterui.c
+// xgettext:no-c-format
+_("Convert");
 // plugins/gtkui/gtkui.c
 // xgettext:no-c-format
 _("Refresh Media Library");

@@ -19,8 +19,8 @@ plugin_kwargs = {
 
 # File names of all plugins (without ".so")
 plugin_names = [
-    'aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'converter_gtk2', 'converter_gtk3', 'coreaudio',
-    'dca', 'ddb_dsp_libretro', 'ddb_dumb', 'ddb_gui_GTK2', 'ddb_gui_GTK3', 'ddb_gui_cocoaui_GTK3',
+    'aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'coreaudio', 'dca',
+    'ddb_dsp_libretro', 'ddb_dumb', 'ddb_gui_GTK2', 'ddb_gui_GTK3', 'ddb_gui_cocoaui_GTK3',
     'ddb_gui_cocoaui_GTK4', 'ddb_gui_cocoaui_windows', 'ddb_mono2stereo', 'ddb_out_pw', 'ddb_shn', 'ddb_soundtouch',
     'dsp_libsrc', 'ffap', 'ffmpeg', 'flac', 'gme', 'hotkeys', 'in_sc68', 'lastfm', 'm3u',
     'medialib', 'mms', 'mp3', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss',

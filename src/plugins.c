@@ -1064,6 +1064,10 @@ load_gui_plugin (const char **plugdirs) {
 // features twice. They are not loaded.
 // File names without the extension. Not for plugins which were removed without a replacement: these still work.
 static const char *const merged_plugins[] = {
+    "converter_gtk2", // ddb_gui_GTK2
+    "converter_gtk3", // ddb_gui_GTK3
+    "converter_gtkui", // ddb_gui_GTK2
+    "converter_gtkui.fallback", // ddb_gui_GTK2
     "ddb_ao", // psf
     "lyrics_gtk2", // ddb_gui_GTK2
     "lyrics_gtk3", // ddb_gui_GTK3
@@ -1080,7 +1084,12 @@ static char **merged_plugin_files;
 static int num_merged_plugin_files;
 
 static int
-is_merged_plugin (const char *name, size_t len) {
+is_merged_plugin (const char *name) {
+    size_t len = strlen (name);
+    if (len < sizeof (PLUGINEXT) - 1 || strcasecmp (name + len - (sizeof (PLUGINEXT) - 1), PLUGINEXT)) {
+        return 0;
+    }
+    len -= sizeof (PLUGINEXT) - 1;
     for (int i = 0; merged_plugins[i]; i++) {
         if (strlen (merged_plugins[i]) == len && !strncmp (merged_plugins[i], name, len)) {
             return 1;
@@ -1142,10 +1151,10 @@ load_plugin_dir (const char *plugdir, int gui_scan) {
         int i;
         for (i = 0; i < n; i++)
         {
-            // skip hidden files and fallback plugins
+            // skip hidden files and fallback plugins, but report the merged ones
             while (namelist[i]->d_name[0] != '.'
 #if !defined(ANDROID) && !defined(OSX_APPBUNDLE)
-                    && !strstr (namelist[i]->d_name, ".fallback.")
+                    && (!strstr (namelist[i]->d_name, ".fallback.") || is_merged_plugin (namelist[i]->d_name))
 #elif !defined(ANDROID)
                     && !strstr (namelist[i]->d_name, "libdeadbeef")
 #endif
@@ -1183,7 +1192,7 @@ load_plugin_dir (const char *plugdir, int gui_scan) {
                     trace ("plugin %s is blacklisted in config file\n", d_name);
                     break;
                 }
-                if (is_merged_plugin (d_name, l - (sizeof (PLUGINEXT) - 1))) {
+                if (is_merged_plugin (d_name)) {
                     if (!gui_scan) {
                         add_merged_plugin_file (plugdir, d_name);
                     }

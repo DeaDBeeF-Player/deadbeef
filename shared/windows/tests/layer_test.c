@@ -102,7 +102,7 @@ test_wreaddir (_WDIR *dir) {
 #include "../utils.c"
 #include "../utime.c"
 #include "../../../plugins/artwork/cachepath.c"
-#include "../../../plugins/converter/presetfiles.c"
+#include "../../../plugins/gtkui/converter/presetfiles.c"
 
 static int failures;
 

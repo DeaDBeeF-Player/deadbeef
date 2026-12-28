@@ -30,7 +30,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <vector>
-#include "../plugins/converter/presetfiles.h"
+#include "../plugins/gtkui/converter/presetfiles.h"
 
 // The files of the presets of the converter in the GTK UI, in a temporary folder
 class ConverterPresetFilesTests: public ::testing::Test {

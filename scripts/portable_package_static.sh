@@ -91,8 +91,6 @@ tar jcvf ../../portable_out/build/$OUTNAME\
     $PLUGDIR/ddb_shn.so\
     $PLUGDIR/ddb_dumb.so\
     $PLUGDIR/converter.so\
-    $PLUGDIR/converter_gtk2.so\
-    $PLUGDIR/converter_gtk3.so\
     $PLUGDIR/convpresets\
     $PLUGDIR/ui_layouts\
     $PLUGDIR/pulse.so\
