@@ -20,69 +20,64 @@ version 1.11.1
 	Changed: CocoaUI needs less memory and disk space on Windows
 
 version 1.11.0
-	Fixed: HVSC song length lookup in SID plugin
-	Fixed: Numerous issues with the converter, and with converter and DSP presets
-	Fixed: Layout of plugin dialogs and playlist columns in GTKUI
-	Fixed: Numerous issues with the sound settings, selection, status bar, lyrics and plugin menu items in CocoaUI
-	Fixed: Last played track not preserved after stopping, and playback not stopping after consecutive track failures
-	Fixed: Numerous issues with loading and updating album art
-	Fixed: Numerous issues in MPRIS plugin
-	Fixed: Numerous issues in PortAudio, PulseAudio, ALSA, CoreAudio and WaveOut plugins
+	Fixed: Numerous issues with:
+		- editing and writing tags
+		- CUE sheets
+		- converter and its presets
+		- DSP presets
+		- ReplayGain commands
+		- ALSA, CoreAudio, PortAudio, PulseAudio and WaveOut plugins
+		- MPRIS plugin
+		- sound settings, selection, status bar, lyrics and plugin menu items in CocoaUI
+		- long and non-ASCII file names on Windows
+	Fixed: Song lengths from the HVSC database not found in SID plugin
+	Fixed: Last played track not remembered after stopping
+	Fixed: Playback not stopping when many tracks in a row fail to play
 	Fixed: Missing properties, duration or chapters in some MP3, MP4 and Ogg FLAC files
-	Fixed: Commands working on the wrong playlist or tracks
+	Fixed: Commands applied to the wrong playlist or tracks
 	Fixed: Wrong track lengths when loading PLS playlists (Peng)
-	Fixed: Missing error message when saving a playlist fails in GTKUI (Willie Maddox)
+	Fixed: No error message when saving a playlist fails in GTKUI (Willie Maddox)
 	Fixed: Settings lost when the config file can't be replaced
-	Fixed: Writing ID3v2 TPE2 as band by default again (Avinash Peteti)
+	Fixed: TPE2 field of ID3v2 tags not treated as band by default (Avinash Peteti)
 	Fixed: Memory overflows in DUMB plugin
-	Fixed: GTK setting for the direction of sort arrows ignored in playlist headers in GTKUI (Avinash Peteti)
-	Fixed: Sorting by track numbers with letters, like 01a and 01b (DaniilPak)
-	Fixed: Sorting by track numbers with a total, like 1/12
-	Fixed: Numerous issues with long and non-ASCII file names on Windows
-	Fixed: Numerous issues with editing tags in track properties
-	Fixed: Numerous issues with tag writing in MP4 files
-	Fixed: Tags, embedded pictures or whole files lost in some cases when writing tags
-	Fixed: Crash when changing the DSP chain while the preferences are open
-	Fixed: Numerous issues with ReplayGain commands
-	Fixed: Files of CUE sheets added a second time when adding folders on Windows
-	Fixed: Distortion when ReplayGain makes 32-bit audio louder than the maximum (Pengly)
-	Fixed: Loss of tags when editing a track of an AAC or ALAC file with chapters
-	Fixed: Tags removed from the playlist by "Reload Metadata" when a file can't be read
-	Fixed: Values changed in fields which were not edited, when applying track properties in CocoaUI
+	Fixed: Sort arrows in playlist headers ignoring the GTK setting for their direction in GTKUI (Avinash Peteti)
+	Fixed: Sorting by track numbers with letters, such as 01a and 01b (DaniilPak)
+	Fixed: Crash when changing the DSP chain while the settings are open
+	Fixed: Distortion when ReplayGain amplifies 32-bit audio above the maximum level (Pengly)
 	Fixed: Crash when saving an empty playlist as M3U or PLS
-	Fixed: Missing tracks when adding a folder with a CUE sheet which names the same file more than once
-	Fixed: Crash with CUE sheets which have more than 99 tracks
-	Fixed: Existing files lost when the converter overwrites them and the conversion fails
-	Fixed: Incomplete files reported as converted
-	Fixed: Crash when an encoder ends too early
-	Fixed: Converting MP3 and other floating point formats to FLAC, TTA and Musepack with the source format
-	Fixed: SID plugin not loading on older Linux systems, such as Ubuntu 18.04
-	Added: CocoaUI supports Windows and Linux
-	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
+	Added: Windows and Linux support in CocoaUI
+	Added: Localization and language setting in CocoaUI
+	Added: New SID plugin based on libsidplayfp, with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
 	Added: Pasting before the first selected item, and dropping items onto a playlist tab
-	Added: Apple Music playback visualization in CocoaUI
-	Added: Artwork lookup using MusicBrainz IDs from tags, with improved matching and retries
+	Added: Visualization of Apple Music playback in CocoaUI on macOS
 	Added: Spectrogram and vectorscope widgets
-	Added: SIMD-accelerated APE decoding on macOS and aarch64 Linux
+	Added: Faster APE decoding on macOS and aarch64 Linux, using SIMD
 	Added: Relocate dialog for tracks whose files were moved
-	Added: Suggesting the playlist name when saving a playlist in GTKUI (Willie Maddox)
-	Added: Selecting multiple items, and number of items, in the media library in CocoaUI
-	Added: Configuration window for custom shell commands in CocoaUI
-	Added: Translations and language setting in CocoaUI
-	Added: Icon in the system tray on Windows
-	Added: Complete Danish translation, and updated Traditional Chinese translation (Alan Chan)
-	Added: Warning when saving a playlist to M3U or PLS would leave out tracks (Willie Maddox)
-	Added: Checkboxes to switch the plugins of DSP chains and presets on and off
-	Added: Converter presets to copy and move files on Windows
-	Added: Hotkeys for actions which are not in the menus, and display of conflicting hotkeys in CocoaUI
-	Added: Libretro resampler in the default DSP chain
-	Added: More settings for visualizations, artwork logging, the GUI plugin and the status bar
-	Changed: CocoaUI is the default UI in the official builds for Windows and Linux, instead of GTKUI. The Linux builds still have GTKUI: choose GTK3 or GTK2 as "GUI plugin" in the settings, and restart the player
-	Changed: The zip packages for Windows keep the settings in %APPDATA%\deadbeef, like the installer. To keep them in the program folder, create a folder named "config" there, or copy yours from the old version
-	Changed: New application icon, and new default album art picture
+	Added: Suggested file name when saving a playlist in GTKUI (Willie Maddox)
+	Added: Multiple selection and number of items in the media library in CocoaUI
+	Added: Window for configuring custom shell commands in CocoaUI
+	Added: Warning when tracks would be left out of a playlist saved as M3U or PLS (Willie Maddox)
+	Added: Switching individual plugins on and off in DSP chains and presets
+	Added: Converter presets for copying and moving files on Windows
+	Added: Hotkeys for actions which are not in the menus, and warnings about conflicting hotkeys in CocoaUI
+	Added: More settings for visualizations, status bar and choice of the GUI plugin
+	Changed: Artwork:
+		- also searched by MusicBrainz IDs, with better matching
+		- new default picture
+		- logging option
+		- many fixes in loading and updating
+		- Last.fm support is removed
+	Changed: CocoaUI is the default UI in the official builds for Windows and Linux, instead of GTKUI.
+		The Linux builds still have GTKUI: choose GTK3 or GTK2 as "GUI plugin" in the settings,
+		and restart the player
+	Changed: The zip packages for Windows keep the settings in %APPDATA%\deadbeef, like the installer.
+		To keep them in the program folder, create a folder named "config" there,
+		or copy yours from the old version
+	Changed: The default DSP chain uses the Libretro resampler
+	Changed: New application icon
 	Changed: "Preferences" is called "Settings", and "Remove" from a playlist is called "Remove From Playlist"
-	Removed: Last.fm artwork support
+	Changed: Updated Traditional Chinese translation (Alan Chan)
 
 version 1.10.4
 	Fixed: Deadlocks when opening preferences in GTKUI
