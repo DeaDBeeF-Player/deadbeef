@@ -3831,7 +3831,7 @@ msgstr ""
 #: plugins/gtkui/converter/converterui.c:215
 #: plugins/gtkui/converter/converterui.c:248
 msgid "Converter Warning"
-msgstr "Ostrzerzenie konwertera"
+msgstr "Ostrzeżenie konwertera"
 
 #: plugins/gtkui/converter/converterui.c:424
 msgid "Please select encoder"

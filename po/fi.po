@@ -2066,7 +2066,7 @@ msgstr "Käsittele ID3v2 TPE2 -kehys albumin artistina yhtyeen sijaan"
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:74
 #: plugins/gtkui/deadbeef.glade:4167 plugins/gtkui/interface.c:2329
 msgid "Display selection playback time in status bar"
-msgstr "Näytä valinnan toistoaika tehtäväpalkissa"
+msgstr "Näytä valinnan toistoaika tilapalkissa"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:79
 msgid "Show icon in the system tray"

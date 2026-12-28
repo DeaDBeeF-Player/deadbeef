@@ -5791,7 +5791,7 @@ msgstr "Växla rullning följer uppspelning"
 #: translation/plugins.c:225
 #, no-c-format
 msgid "Show\\/Hide Menu"
-msgstr "Visa\\/Dölj menu"
+msgstr "Visa\\/Dölj meny"
 
 #: translation/plugins.c:227
 #, no-c-format
