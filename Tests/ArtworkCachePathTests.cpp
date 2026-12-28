@@ -59,6 +59,37 @@ protected:
     }
 };
 
+static std::string
+folderPath (const char *path) {
+    char *folder = make_folder_path (path);
+    std::string res = folder;
+    free (folder);
+    return res;
+}
+
+TEST_F (ArtworkCachePathTests, test_makeFolderPath_file_folder) {
+    EXPECT_EQ (folderPath ("/music/album A/01.mp3"), "/music/album A");
+    EXPECT_EQ (folderPath ("music/01.mp3"), "music");
+    EXPECT_EQ (folderPath ("/music//01.mp3"), "/music");
+}
+
+TEST_F (ArtworkCachePathTests, test_makeFolderPath_noFolder_currentFolder) {
+    EXPECT_EQ (folderPath ("01.mp3"), ".");
+    EXPECT_EQ (folderPath (""), ".");
+}
+
+TEST_F (ArtworkCachePathTests, test_makeFolderPath_root_root) {
+    EXPECT_EQ (folderPath ("/01.mp3"), "/");
+    EXPECT_EQ (folderPath ("//01.mp3"), "/");
+    EXPECT_EQ (folderPath ("/"), "/");
+}
+
+// The container of a track in it, "zip:///music/a.zip:01.mp3", is given without the scheme and the track
+TEST_F (ArtworkCachePathTests, test_makeFolderPath_container_folderOfContainer) {
+    EXPECT_EQ (folderPath ("/music/a.zip"), "/music");
+    EXPECT_EQ (folderPath ("a.zip"), ".");
+}
+
 TEST_F (ArtworkCachePathTests, test_ensureDir_missingFolders_created) {
     EXPECT_EQ (ensure_dir (path ("cache/covers2/a.jpg").c_str ()), 1);
     EXPECT_TRUE (isFolder ("cache/covers2"));

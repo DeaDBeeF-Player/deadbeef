@@ -881,6 +881,19 @@ test_cover_cache_path (void) {
     memset (name, 'a', 300);
     name[300] = 0;
     CHECK (make_cover_cache_path (name, "name", ".jpg", path, sizeof (path)) == -1 && !*path);
+
+    static const char *const folders[][2] = {
+        { "C:/Music/Album/a.mp3", "C:/Music/Album" },
+        { "C:\\Music\\Album\\a.mp3", "C:\\Music\\Album" },
+        { "C:/a.mp3", "C:/" },
+        { "C:\\a.mp3", "C:\\" },
+        { "a.mp3", "." },
+    };
+    for (size_t i = 0; i < sizeof (folders) / sizeof (folders[0]); i++) {
+        char *result = make_folder_path (folders[i][0]);
+        CHECK (!strcmp (result, folders[i][1]));
+        free (result);
+    }
 }
 
 // The program starts itself with these arguments, and compares what it gets

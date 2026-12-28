@@ -32,6 +32,11 @@
 int
 make_cover_cache_path (const char *folder, const char *name, const char *suffix, char *out, size_t size);
 
+// The folder of a file, or "." for a name without a folder. The caller frees it. Unlike dirname (), whose result is in a buffer
+// shared by all threads on macOS, it can be used by several threads at the same time.
+char *
+make_folder_path (const char *path);
+
 // Creates the folder of a file, and the missing ones above it. Several threads may do that for the same folder at the same
 // time. Returns 1 when the folder exists in the end, otherwise 0.
 int

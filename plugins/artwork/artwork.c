@@ -30,7 +30,6 @@
 #include <dispatch/dispatch.h>
 #include <errno.h>
 #include <fnmatch.h>
-#include <libgen.h>
 #include <limits.h>
 #include <stddef.h>
 #include <string.h>
@@ -1033,7 +1032,7 @@ recheck_missing_artwork (const char *input_fname, const time_t cache_mtime) {
         }
 
         /* Recheck local artwork if the directory contents have changed */
-        char *dname = strdup (dirname (fname));
+        char *dname = make_folder_path (fname);
         res = artwork_enable_local && _is_path_newer_than_time (dname, cache_mtime);
         free (dname);
     }
@@ -1325,13 +1324,11 @@ find_local_cover (ddb_cover_info_t *cover) {
     }
 
     /* Search in file directory */
-    if (!local_image_file (dirname (vfs_fname ? vfs_fname : fname_copy), NULL, NULL, cover)) {
-        free (fname_copy);
-        return 0;
-    }
-
+    char *folder = make_folder_path (vfs_fname ? vfs_fname : fname_copy);
+    int res = local_image_file (folder, NULL, NULL, cover);
+    free (folder);
     free (fname_copy);
-    return -1;
+    return res;
 }
 
 // Handles the regular queries with @c DDB_ARTWORK_FLAG_SKIP_CACHE: local files and embedded covers only,

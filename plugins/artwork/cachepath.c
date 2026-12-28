@@ -86,18 +86,31 @@ _is_dir (const char *path) {
     return !stat (path, &stat_struct) && S_ISDIR (stat_struct.st_mode);
 }
 
+char *
+make_folder_path (const char *path) {
+    const char *slash = platform_last_separator (path);
+    if (slash == NULL) {
+        return strdup (".");
+    }
+    size_t length = slash - path;
+    while (length > 0 && platform_is_separator (path[length - 1])) {
+        length--;
+    }
+    if (length == 0 || path[length - 1] == ':') {
+        length++; // the root: "/" or "C:/"
+    }
+    char *folder = malloc (length + 1);
+    memcpy (folder, path, length);
+    folder[length] = 0;
+    return folder;
+}
+
 int
 ensure_dir (const char *path) {
-    // not dirname (): on macOS its result is in a buffer which all threads share
-    const char *slash = platform_last_separator (path);
-    if (slash == NULL || slash == path) {
-        return 1; // the current folder, or the root
-    }
-
-    char *dir = strdup (path);
-    dir[slash - path] = 0;
+    char *dir = make_folder_path (path);
     int res = _is_dir (dir);
-    if (!res && ensure_dir (dir)) {
+    // (the folder of a root is the root itself)
+    if (!res && strcmp (dir, path) && ensure_dir (dir)) {
         // When it can't be created, another thread may have done that since the check above
         res = !mkdir (dir, 0755) || _is_dir (dir);
     }
