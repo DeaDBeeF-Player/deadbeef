@@ -5169,6 +5169,7 @@
 		2D00F31724351ECA000FC130 /* RateTransposer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RateTransposer.h; sourceTree = "<group>"; };
 		2D00F33224353195000FC130 /* mono2stereo.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = mono2stereo.c; sourceTree = "<group>"; };
 		2D00F336243531F9000FC130 /* ffmpeg.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = ffmpeg.c; sourceTree = "<group>"; };
+		2D00F338243531F9000FC130 /* localfile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = localfile.h; sourceTree = "<group>"; };
 		2D00F5FD2435342A000FC130 /* cdumb.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = cdumb.c; sourceTree = "<group>"; };
 		2D00F5FE2435342A000FC130 /* modloader.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = modloader.cpp; sourceTree = "<group>"; };
 		2D00F5FF2435342A000FC130 /* unrealfmtdata.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = unrealfmtdata.cpp; sourceTree = "<group>"; };
@@ -9664,6 +9665,7 @@
 			isa = PBXGroup;
 			children = (
 				2D00F336243531F9000FC130 /* ffmpeg.c */,
+				2D00F338243531F9000FC130 /* localfile.h */,
 			);
 			name = ffmpeg;
 			path = plugins/ffmpeg;
