@@ -641,3 +641,16 @@ TEST_F (SaveAllPlaylistsTests, saved_copy_does_not_count_as_saved) {
     EXPECT_EQ (pl_save_all (), 0);
     EXPECT_EQ (tracksIn (file (2)), 4);
 }
+
+// MARK: - Old temporary files and empty playlists
+
+TEST_F (SavePlaylistTests, empty_playlist_as_m3u_and_pls) {
+    EXPECT_EQ (save ("other/test.dbpl"), 0);
+    DB_playlist_t *plugin = (DB_playlist_t *)m3u_load (deadbeef);
+    EXPECT_EQ (plugin->save ((ddb_playlist_t *)_plt, path ("other/test.m3u").c_str (), NULL, NULL), 0);
+    EXPECT_EQ (plugin->save ((ddb_playlist_t *)_plt, path ("other/test.pls").c_str (), NULL, NULL), 0);
+    EXPECT_EQ (read ("other/test.m3u"), "#EXTM3U\n");
+    EXPECT_EQ (read ("other/test.pls"), "[playlist]\nNumberOfEntries=0\n");
+}
+
+// Left behind when the player was stopped while it wrote tags
