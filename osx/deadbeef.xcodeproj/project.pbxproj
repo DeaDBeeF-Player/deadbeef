@@ -2956,13 +2956,9 @@
 		4D32F9FA19A63518000FFDE0 /* ffap_apple_intrin.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32F9F819A63518000FFDE0 /* ffap_apple_intrin.c */; settings = {COMPILER_FLAGS = "-O2"; }; };
 		4D32FA0019A63644000FFDE0 /* ffap.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D32F9EA19A63441000FFDE0 /* ffap.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4D32FA3319A644A6000FFDE0 /* bit.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA1919A644A6000FFDE0 /* bit.c */; };
-		4D32FA3419A644A6000FFDE0 /* bit.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA1A19A644A6000FFDE0 /* bit.h */; };
 		4D32FA3619A644A6000FFDE0 /* decoder.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA1C19A644A6000FFDE0 /* decoder.c */; };
-		4D32FA3719A644A6000FFDE0 /* decoder.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA1D19A644A6000FFDE0 /* decoder.h */; };
 		4D32FA3819A644A6000FFDE0 /* fixed.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA1E19A644A6000FFDE0 /* fixed.c */; };
-		4D32FA3919A644A6000FFDE0 /* fixed.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA1F19A644A6000FFDE0 /* fixed.h */; };
 		4D32FA3A19A644A6000FFDE0 /* frame.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA2019A644A6000FFDE0 /* frame.c */; };
-		4D32FA3B19A644A6000FFDE0 /* frame.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2119A644A6000FFDE0 /* frame.h */; };
 		4D32FA3C19A644A6000FFDE0 /* global.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2219A644A6000FFDE0 /* global.h */; };
 		4D32FA3D19A644A6000FFDE0 /* huffman.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA2319A644A6000FFDE0 /* huffman.c */; };
 		4D32FA3E19A644A6000FFDE0 /* huffman.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2419A644A6000FFDE0 /* huffman.h */; };
@@ -2972,13 +2968,9 @@
 		4D32FA4219A644A6000FFDE0 /* layer3.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2819A644A6000FFDE0 /* layer3.h */; };
 		4D32FA4319A644A6000FFDE0 /* mad.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2919A644A6000FFDE0 /* mad.h */; };
 		4D32FA4419A644A6000FFDE0 /* stream.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA2A19A644A6000FFDE0 /* stream.c */; };
-		4D32FA4519A644A6000FFDE0 /* stream.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2B19A644A6000FFDE0 /* stream.h */; };
 		4D32FA4619A644A6000FFDE0 /* synth.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA2C19A644A6000FFDE0 /* synth.c */; };
-		4D32FA4719A644A6000FFDE0 /* synth.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2D19A644A6000FFDE0 /* synth.h */; };
 		4D32FA4819A644A6000FFDE0 /* timer.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA2E19A644A6000FFDE0 /* timer.c */; };
-		4D32FA4919A644A6000FFDE0 /* timer.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA2F19A644A6000FFDE0 /* timer.h */; };
 		4D32FA4A19A644A6000FFDE0 /* version.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA3019A644A6000FFDE0 /* version.c */; };
-		4D32FA4B19A644A6000FFDE0 /* version.h in Headers */ = {isa = PBXBuildFile; fileRef = 4D32FA3119A644A6000FFDE0 /* version.h */; };
 		4D32FA5619A645CA000FFDE0 /* mp3.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32FA5519A645CA000FFDE0 /* mp3.c */; };
 		4D32FA5919A645E9000FFDE0 /* libmad.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D32FA1519A6448A000FFDE0 /* libmad.a */; };
 		4D32FA6619A646C8000FFDE0 /* flac.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D32F99719A62F2A000FFDE0 /* flac.c */; };
@@ -7712,13 +7704,9 @@
 		4D32F9F919A63518000FFDE0 /* ffap_apple_intrin.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ffap_apple_intrin.h; path = ../plugins/ffap/ffap_apple_intrin.h; sourceTree = "<group>"; };
 		4D32FA1519A6448A000FFDE0 /* libmad.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libmad.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D32FA1919A644A6000FFDE0 /* bit.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = bit.c; sourceTree = "<group>"; };
-		4D32FA1A19A644A6000FFDE0 /* bit.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bit.h; sourceTree = "<group>"; };
 		4D32FA1C19A644A6000FFDE0 /* decoder.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = decoder.c; sourceTree = "<group>"; };
-		4D32FA1D19A644A6000FFDE0 /* decoder.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = decoder.h; sourceTree = "<group>"; };
 		4D32FA1E19A644A6000FFDE0 /* fixed.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = fixed.c; sourceTree = "<group>"; };
-		4D32FA1F19A644A6000FFDE0 /* fixed.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fixed.h; sourceTree = "<group>"; };
 		4D32FA2019A644A6000FFDE0 /* frame.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = frame.c; sourceTree = "<group>"; };
-		4D32FA2119A644A6000FFDE0 /* frame.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = frame.h; sourceTree = "<group>"; };
 		4D32FA2219A644A6000FFDE0 /* global.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = global.h; sourceTree = "<group>"; };
 		4D32FA2319A644A6000FFDE0 /* huffman.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = huffman.c; sourceTree = "<group>"; };
 		4D32FA2419A644A6000FFDE0 /* huffman.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = huffman.h; sourceTree = "<group>"; };
@@ -7728,13 +7716,9 @@
 		4D32FA2819A644A6000FFDE0 /* layer3.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = layer3.h; sourceTree = "<group>"; };
 		4D32FA2919A644A6000FFDE0 /* mad.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mad.h; sourceTree = "<group>"; };
 		4D32FA2A19A644A6000FFDE0 /* stream.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = stream.c; sourceTree = "<group>"; };
-		4D32FA2B19A644A6000FFDE0 /* stream.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = stream.h; sourceTree = "<group>"; };
 		4D32FA2C19A644A6000FFDE0 /* synth.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = synth.c; sourceTree = "<group>"; };
-		4D32FA2D19A644A6000FFDE0 /* synth.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = synth.h; sourceTree = "<group>"; };
 		4D32FA2E19A644A6000FFDE0 /* timer.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = timer.c; sourceTree = "<group>"; };
-		4D32FA2F19A644A6000FFDE0 /* timer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = timer.h; sourceTree = "<group>"; };
 		4D32FA3019A644A6000FFDE0 /* version.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = version.c; sourceTree = "<group>"; };
-		4D32FA3119A644A6000FFDE0 /* version.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = version.h; sourceTree = "<group>"; };
 		4D32FA5019A64577000FFDE0 /* mp3.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = mp3.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D32FA5519A645CA000FFDE0 /* mp3.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = mp3.c; sourceTree = "<group>"; };
 		4D32FA6219A646C0000FFDE0 /* flac.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = flac.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -13529,17 +13513,13 @@
 			path = osx;
 			sourceTree = "<group>";
 		};
-		4D32FA3219A644A6000FFDE0 /* libmad-0.15.1b */ = {
+		4D32FA3219A644A6000FFDE0 /* libmad-0.16.5 */ = {
 			isa = PBXGroup;
 			children = (
 				4D32FA1919A644A6000FFDE0 /* bit.c */,
-				4D32FA1A19A644A6000FFDE0 /* bit.h */,
 				4D32FA1C19A644A6000FFDE0 /* decoder.c */,
-				4D32FA1D19A644A6000FFDE0 /* decoder.h */,
 				4D32FA1E19A644A6000FFDE0 /* fixed.c */,
-				4D32FA1F19A644A6000FFDE0 /* fixed.h */,
 				4D32FA2019A644A6000FFDE0 /* frame.c */,
-				4D32FA2119A644A6000FFDE0 /* frame.h */,
 				4D32FA2219A644A6000FFDE0 /* global.h */,
 				4D32FA2319A644A6000FFDE0 /* huffman.c */,
 				4D32FA2419A644A6000FFDE0 /* huffman.h */,
@@ -13549,23 +13529,19 @@
 				4D32FA2819A644A6000FFDE0 /* layer3.h */,
 				4D32FA2919A644A6000FFDE0 /* mad.h */,
 				4D32FA2A19A644A6000FFDE0 /* stream.c */,
-				4D32FA2B19A644A6000FFDE0 /* stream.h */,
 				4D32FA2C19A644A6000FFDE0 /* synth.c */,
-				4D32FA2D19A644A6000FFDE0 /* synth.h */,
 				4D32FA2E19A644A6000FFDE0 /* timer.c */,
-				4D32FA2F19A644A6000FFDE0 /* timer.h */,
 				4D32FA3019A644A6000FFDE0 /* version.c */,
-				4D32FA3119A644A6000FFDE0 /* version.h */,
 			);
-			name = "libmad-0.15.1b";
-			path = "../../osx/deps/libmad-0.15.1b";
+			name = "libmad-0.16.5";
+			path = "../../osx/deps/libmad-0.16.5/src";
 			sourceTree = "<group>";
 		};
 		4D32FA5419A645BB000FFDE0 /* mp3 */ = {
 			isa = PBXGroup;
 			children = (
 				2D917E7C1A40470800C3EB44 /* libmpg123 */,
-				4D32FA3219A644A6000FFDE0 /* libmad-0.15.1b */,
+				4D32FA3219A644A6000FFDE0 /* libmad-0.16.5 */,
 				4D32FA5519A645CA000FFDE0 /* mp3.c */,
 				2D6EC2A71A42076B00DD1C72 /* mp3.h */,
 				2D6EC2A31A42068F00DD1C72 /* mp3_mad.c */,
@@ -15343,17 +15319,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D32FA4219A644A6000FFDE0 /* layer3.h in Headers */,
-				4D32FA3B19A644A6000FFDE0 /* frame.h in Headers */,
 				4D32FA3C19A644A6000FFDE0 /* global.h in Headers */,
-				4D32FA4719A644A6000FFDE0 /* synth.h in Headers */,
 				4D32FA4319A644A6000FFDE0 /* mad.h in Headers */,
-				4D32FA3919A644A6000FFDE0 /* fixed.h in Headers */,
-				4D32FA4B19A644A6000FFDE0 /* version.h in Headers */,
-				4D32FA4519A644A6000FFDE0 /* stream.h in Headers */,
 				4D32FA3E19A644A6000FFDE0 /* huffman.h in Headers */,
-				4D32FA3719A644A6000FFDE0 /* decoder.h in Headers */,
-				4D32FA3419A644A6000FFDE0 /* bit.h in Headers */,
-				4D32FA4919A644A6000FFDE0 /* timer.h in Headers */,
 				4D32FA4019A644A6000FFDE0 /* layer12.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -25695,15 +25663,15 @@
 				DEAD_CODE_STRIPPING = YES;
 				EXECUTABLE_PREFIX = lib;
 				GCC_PREPROCESSOR_DEFINITIONS = (
-					"FPM_DEFAULT=1",
-					"OPT_SPEED=1",
-					"HAVE_CONFIG_H=1",
+					"OPT_ACCURACY=1",
+					"HAVE_ASSERT_H=1",
+					"HAVE_LIMITS_H=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = (
-					"$(SRCROOT)/deps/libmad-0.15.1b",
+					"$(SRCROOT)/deps/libmad-0.16.5/src",
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -25721,15 +25689,15 @@
 				EXECUTABLE_PREFIX = lib;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
-					"FPM_DEFAULT=1",
-					"OPT_SPEED=1",
-					"HAVE_CONFIG_H=1",
+					"OPT_ACCURACY=1",
+					"HAVE_ASSERT_H=1",
+					"HAVE_LIMITS_H=1",
 				);
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = (
-					"$(SRCROOT)/deps/libmad-0.15.1b",
+					"$(SRCROOT)/deps/libmad-0.16.5/src",
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -25750,7 +25718,7 @@
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = (
-					"\"$(SRCROOT)/deps/libmad-0.15.1b\"",
+					"\"$(SRCROOT)/deps/libmad-0.16.5/src\"",
 					"\"$(SRCROOT)/deps/mpg123-1.33.6/src/libmpg123\"",
 					"\"$(SRCROOT)/deps/mpg123-1.33.6/src/include\"",
 					"\"$(SRCROOT)/deps/mpg123-1.33.6/ports/Xcode\"",
@@ -25777,7 +25745,7 @@
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				HEADER_SEARCH_PATHS = (
-					"\"$(SRCROOT)/deps/libmad-0.15.1b\"",
+					"\"$(SRCROOT)/deps/libmad-0.16.5/src\"",
 					"\"$(SRCROOT)/deps/mpg123-1.33.6/src/libmpg123\"",
 					"\"$(SRCROOT)/deps/mpg123-1.33.6/src/include\"",
 					"\"$(SRCROOT)/deps/mpg123-1.33.6/ports/Xcode\"",
