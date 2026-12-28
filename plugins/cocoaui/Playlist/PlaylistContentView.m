@@ -29,7 +29,7 @@ extern DB_functions_t *deadbeef;
 static int rowheight = 19;
 static int grouptitleheight = 22;
 
-@interface PlaylistContentView () <NSDraggingSource>
+@interface PlaylistContentView () <NSDraggingSource, NSViewContentSelectionInfo>
 
 @property (nonatomic) NSPoint lastDragLocation;
 @property (nonatomic) BOOL draggingInView;
@@ -695,18 +695,30 @@ static int grouptitleheight = 22;
 #pragma mark - Context menu
 
 - (NSMenu *)menuForEvent:(NSEvent *)event {
-    if ((event.type == NSEventTypeRightMouseDown || event.type == NSEventTypeLeftMouseDown)
-        && (event.buttonNumber == 1
-            || (DdbControlClickOpensContextMenu && event.buttonNumber == 0 && (event.modifierFlags & NSEventModifierFlagControl))))
-    {
-        if (event.buttonNumber == 0) {
-            // ctrl+click blocks the mouseDown handler, do it now
-            [self mouseDown:event];
-        }
-
-        return [self.delegate contextMenuForEvent:event forView:self];
+    // (not by the button number: it is 0 in the right click which AppKit makes up for the key for context menus)
+    BOOL isRightClick = event.type == NSEventTypeRightMouseDown;
+    BOOL isControlClick = DdbControlClickOpensContextMenu && event.type == NSEventTypeLeftMouseDown
+                          && (event.modifierFlags & NSEventModifierFlagControl);
+    if (!isRightClick && !isControlClick) {
+        return nil;
     }
-    return nil;
+    if (isControlClick) {
+        // ctrl+click blocks the mouseDown handler, do it now
+        [self mouseDown:event];
+    }
+    return [self.delegate contextMenuForEvent:event forView:self];
+}
+
+// The key for context menus opens the menu here: Control+Return on macOS 15 and later, Shift+F10 and the Menu key on Linux
+// and Windows. AppKit would open it outside of the list for a row which is scrolled out of view.
+- (NSRect)selectionAnchorRect {
+    NSRect rect = self.contextMenuAnchorRect;
+    NSRect visibleRect = self.visibleRect;
+    CGFloat left = fmin (fmax (NSMinX (rect), NSMinX (visibleRect)), NSMaxX (visibleRect));
+    CGFloat right = fmin (fmax (NSMaxX (rect), NSMinX (visibleRect)), NSMaxX (visibleRect));
+    CGFloat top = fmin (fmax (NSMinY (rect), NSMinY (visibleRect)), NSMaxY (visibleRect));
+    CGFloat bottom = fmin (fmax (NSMaxY (rect), NSMinY (visibleRect)), NSMaxY (visibleRect));
+    return NSMakeRect (left, top, right - left, bottom - top);
 }
 
 - (NSRect)contextMenuAnchorRect {

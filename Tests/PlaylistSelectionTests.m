@@ -120,9 +120,14 @@ _lock (void) {
 
 /// What the view asks of its delegate here (it isn't drawn)
 @interface PlaylistSelectionTestDelegate : NSObject
+@property (nonatomic) int contextMenuCount;
 @end
 
 @implementation PlaylistSelectionTestDelegate
+- (NSMenu *)contextMenuForEvent:(NSEvent *)event forView:(NSView *)view {
+    self.contextMenuCount++;
+    return nil; // nothing opens
+}
 - (DdbListviewCol_t)firstColumn {
     return -1;
 }
@@ -537,6 +542,47 @@ _lock (void) {
     XCTAssertEqual (NSMinY (rect), NSMinY (self.view.visibleRect));
     XCTAssertEqual (NSHeight (rect), 0);
     XCTAssertGreaterThan (NSWidth (rect), 0);
+}
+
+// What AppKit does for the system's key for context menus, Control+Return
+- (void)test_contextMenuKey_severalSelectedRows_opensTheMenuAndKeepsTheSelection {
+    if (@available (macOS 15.0, *)) {
+        [self click:3];
+        [self shiftClick:6];
+        [self.view showContextMenuForSelection:nil];
+        XCTAssertEqual (self.delegate.contextMenuCount, 1);
+        ASSERT_SELECTED (3, 6, 6);
+    }
+}
+
+- (void)test_contextMenu_mouseButtons_opensForRightClickAndControlClick {
+    [self.view menuForEvent:[self mouseEvent:NSEventTypeLeftMouseDown row:3 modifiers:0]];
+    XCTAssertEqual (self.delegate.contextMenuCount, 0);
+    [self.view menuForEvent:[self mouseEvent:NSEventTypeRightMouseDown row:3 modifiers:0]];
+    XCTAssertEqual (self.delegate.contextMenuCount, 1);
+    [self.view menuForEvent:[self mouseEvent:NSEventTypeLeftMouseDown row:3 modifiers:NSEventModifierFlagControl]];
+    XCTAssertEqual (self.delegate.contextMenuCount, DdbControlClickOpensContextMenu ? 2 : 1);
+}
+
+- (void)test_selectionAnchor_isTheRowOrTheEdgeOfTheList {
+    if (@available (macOS 15.0, *)) {
+        id<NSViewContentSelectionInfo> view = (id<NSViewContentSelectionInfo>)self.view;
+        [self showPlaylistWithRowCount:500 cursor:2];
+        XCTAssertTrue (NSEqualRects (view.selectionAnchorRect, self.view.contextMenuAnchorRect));
+
+        self.view.frame = NSMakeRect (0, 0, 300, 20000);
+        [self.view scrollPoint:NSMakePoint (0, 5000)];
+        NSRect visibleRect = self.view.visibleRect;
+        XCTAssertGreaterThan (NSMinY (visibleRect), [self.view rowPosForIndex:3]);
+        XCTAssertEqual (NSMinY (view.selectionAnchorRect), NSMinY (visibleRect));
+        XCTAssertEqual (NSHeight (view.selectionAnchorRect), 0);
+
+        self.model.cursor = 499;
+        [self.model deselectAll];
+        XCTAssertLessThan (NSMaxY (visibleRect), [self.view rowPosForIndex:499]);
+        XCTAssertEqual (NSMinY (view.selectionAnchorRect), NSMaxY (visibleRect));
+        XCTAssertEqual (NSHeight (view.selectionAnchorRect), 0);
+    }
 }
 
 - (void)test_shiftArrow_withoutCursor_drawsTheFirstRow {

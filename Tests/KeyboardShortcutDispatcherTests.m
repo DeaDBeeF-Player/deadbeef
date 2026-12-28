@@ -195,6 +195,16 @@ static DB_plugin_t *_plugins[] = { &_core, NULL };
     XCTAssertEqual(_runCount, 0);
 }
 
+/// The system's key for context menus
+- (void)test_controlReturn_isLeftToTheSystemUnlessItIsAShortcut {
+    [self setKey:@"k" modifiers:@[@"super"] ofAction:@"toggle_mute"];
+    XCTAssertFalse([self press:@"\r" modifiers:NSEventModifierFlagControl]);
+    [self setKey:@"\r" modifiers:@[@"control"] ofAction:@"toggle_mute"];
+    XCTAssertTrue([self press:@"\r" modifiers:NSEventModifierFlagControl]);
+    XCTAssertFalse([self press:@"\r" modifiers:0]);
+    XCTAssertEqual(_runCount, 1);
+}
+
 - (void)test_controlKeys_workInTheMainWindowOnly {
     [self setKey:@" " modifiers:@[] ofAction:@"toggle_mute"];
     XCTAssertTrue([self press:@" " modifiers:0]);
