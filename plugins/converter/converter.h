@@ -251,6 +251,8 @@ typedef struct {
     (*get_output_path2) (DB_playItem_t *it, ddb_playlist_t *plt, const char *outfolder, const char *outfile, ddb_encoder_preset_t *encoder_preset, int preserve_folder_structure, const char *root_folder, int write_to_source_folder, char *out, int sz);
 
     // since 1.5
+    // Returns 0 on success. An existing file is overwritten, but only when the new one is complete: after a failure or an
+    // interruption it is still there, so it doesn't have to be deleted before. The source file is never overwritten.
     int
     (*convert2) (
          // converter settings

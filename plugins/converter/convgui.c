@@ -243,8 +243,7 @@ converter_worker (void *ctx) {
                 fprintf (stderr, "converter: destination file is the same as source file, skipping\n");
             }
             else if (conv->overwrite_action == 2 || (conv->overwrite_action == 1 && overwrite_prompt(outpath))) {
-                unlink (outpath);
-                skip = 0;
+                skip = 0; // convert2 replaces the file at the end, if it succeeds
             }
         }
 

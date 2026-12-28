@@ -852,13 +852,11 @@ static NSMutableArray *g_converterControllers;
                 fprintf (stderr, "converter: destination file is the same as source file, skipping\n");
             }
             else if (self.overwrite_action == 2) {
-                platform_unlink (outpath);
-                skip = 0;
+                skip = 0; // convert2 replaces the file at the end, if it succeeds
             }
             else if (self.overwrite_action == 1) {
                 NSInteger result = [self overwritePrompt:@(outpath)];
                 if (result == NSAlertSecondButtonReturn) {
-                    platform_unlink (outpath);
                     skip = 0;
                 }
                 else if (result == NSAlertThirdButtonReturn) {
