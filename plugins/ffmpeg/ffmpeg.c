@@ -30,6 +30,7 @@
 #include <libavcodec/avcodec.h>
 #include <libavutil/avutil.h>
 #include <libavutil/avstring.h>
+#include "localfile.h"
 
 
 #define avcodec_free_frame(frame) av_frame_free(frame)
@@ -66,6 +67,7 @@ typedef struct {
     AVCodecContext *codec_context;
     int need_to_free_codec_context;
     AVFormatContext *format_context;
+    AVIOContext *local_file; // can be NULL
     AVPacket pkt;
     AVFrame *frame;
     int stream_id;
@@ -203,6 +205,10 @@ ffmpeg_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     trace ("\033[0;31mffmpeg av_open_input_file\033[37;0m\n");
 
     info->format_context = avformat_alloc_context ();
+    if (deadbeef->is_local_file (uri)) {
+        info->local_file = ffmpeg_local_file_open (uri);
+        info->format_context->pb = info->local_file;
+    }
 
     if ((ret = avformat_open_input(&info->format_context, uri, NULL, NULL)) < 0) {
         trace ("\033[0;31minfo->fctx is %p, ret %d/%s\033[0;31m\n", info->fctx, ret, strerror(-ret));
@@ -328,6 +334,8 @@ _free_info_data(ffmpeg_info_t *info) {
     if (info->format_context) {
         avformat_close_input (&info->format_context);
     }
+    ffmpeg_local_file_close (info->local_file);
+    info->local_file = NULL;
 }
 
 static void
