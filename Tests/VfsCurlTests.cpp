@@ -7,6 +7,7 @@
 //
 
 #include "../plugins/vfs_curl/vfs_curl.h"
+#include "../shared/curloptions.h"
 #include "messagepump.h"
 #include "plmeta.h"
 #include <gtest/gtest.h>
@@ -98,4 +99,36 @@ TEST_F(VfsCurlTests, test_HandleIcyHeaders_IcyHeaderAndTitleMetaSeparatePackets_
     const char *title = pl_find_meta((playItem_t *)_file->track, "title");
     EXPECT_NE (title, nullptr);
     EXPECT_EQ (strcmp (title, "Title"), 0);
+}
+
+#pragma mark - Options of libcurl
+
+TEST(CurlOptionsTests, test_proxyType_allSettings_haveTheirOwnType) {
+    EXPECT_EQ (ddb_curl_proxy_type ("HTTP"), CURLPROXY_HTTP);
+    EXPECT_EQ (ddb_curl_proxy_type ("HTTP_1_0"), CURLPROXY_HTTP_1_0);
+    EXPECT_EQ (ddb_curl_proxy_type ("SOCKS4"), CURLPROXY_SOCKS4);
+    EXPECT_EQ (ddb_curl_proxy_type ("SOCKS4A"), CURLPROXY_SOCKS4A);
+    EXPECT_EQ (ddb_curl_proxy_type ("SOCKS5"), CURLPROXY_SOCKS5);
+    EXPECT_EQ (ddb_curl_proxy_type ("SOCKS5_HOSTNAME"), CURLPROXY_SOCKS5_HOSTNAME);
+    EXPECT_EQ (ddb_curl_proxy_type ("other"), CURLPROXY_HTTP);
+}
+
+TEST(CurlOptionsTests, test_findCaFile_builtinFileIsMissing_firstExistingFile) {
+    const char *const files[] = { "/nonexistent/a", "/dev/null", "/dev/zero", nullptr };
+    EXPECT_STREQ (ddb_curl_find_ca_file ("/nonexistent/builtin", files), "/dev/null");
+}
+
+TEST(CurlOptionsTests, test_findCaFile_builtinFileExists_isNotChanged) {
+    const char *const files[] = { "/dev/null", nullptr };
+    EXPECT_EQ (ddb_curl_find_ca_file ("/dev/zero", files), nullptr);
+}
+
+TEST(CurlOptionsTests, test_findCaFile_noBuiltinFile_isNotChanged) {
+    const char *const files[] = { "/dev/null", nullptr };
+    EXPECT_EQ (ddb_curl_find_ca_file (nullptr, files), nullptr);
+}
+
+TEST(CurlOptionsTests, test_findCaFile_noFileExists_isNotChanged) {
+    const char *const files[] = { "/nonexistent/a", nullptr };
+    EXPECT_EQ (ddb_curl_find_ca_file ("/nonexistent/builtin", files), nullptr);
 }

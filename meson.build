@@ -300,6 +300,7 @@ if staticlink and host_machine.system() == 'linux'
     meson.add_install_script(python3, meson.project_source_root() / 'meson' / 'static_install.py',
         static_deps / 'lib', ddb_bindir, ddb_libdir, libstdcxx,
         'GLIBC_2.17', 'GCC_4.8.0', 'GLIBCXX_3.4.22', 'CXXABI_1.3.10')
+    test('static-install', python3, args: files('meson/static_install_test.py'))
     test('symbol-versions', python3, args: files('meson/symbol_versions_test.py'))
 endif
 

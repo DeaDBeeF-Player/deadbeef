@@ -6551,6 +6551,7 @@
 		2D92D1F129B92DF900218F1D /* trkproperties_shared.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = trkproperties_shared.c; sourceTree = "<group>"; };
 		2D92D1F329B92DF900218F1D /* tftintutil.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = tftintutil.c; sourceTree = "<group>"; };
 		2D92D1F429B92DF900218F1D /* ctmap.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ctmap.h; sourceTree = "<group>"; };
+		2D478A0131000001004C03E7 /* curloptions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = curloptions.h; sourceTree = "<group>"; };
 		2D92D1F529B92DF900218F1D /* growableBuffer.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = growableBuffer.c; sourceTree = "<group>"; };
 		2D92D1F729B92DF900218F1D /* scope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = scope.c; sourceTree = "<group>"; };
 		2D92D1F929B92DF900218F1D /* scope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = scope.h; sourceTree = "<group>"; };
@@ -11383,6 +11384,7 @@
 				2DFF2A0130990001004C03E7 /* commonfolder.h */,
 				2D92D21E29B92DF900218F1D /* ctmap.c */,
 				2D92D1F429B92DF900218F1D /* ctmap.h */,
+				2D478A0131000001004C03E7 /* curloptions.h */,
 				2D92D1F029B92DF900218F1D /* deletefromdisk.c */,
 				2D92D20029B92DF900218F1D /* deletefromdisk.h */,
 				2D92D1EF29B92DF900218F1D /* eqpreset.c */,

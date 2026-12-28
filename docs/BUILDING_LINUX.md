@@ -100,7 +100,7 @@ distribution may vary.
 | libcdio + libcddb | CD audio plugin |
 | zlib | Audio Overload plugin (psf, psf2, etc), GME (for vgz) |
 | libsamplerate | dsp_libsrc plugin (resampler) |
-| libcurl >= 7.10 | last.fm, vfs_curl (shoutcast/icecast) and artwork plugins |
+| libcurl >= 7.32 | last.fm, vfs_curl (shoutcast/icecast) and artwork plugins |
 | libzip | vfs_zip plugin |
 | dbus | notification daemon support (OSD current song notifications) |
 
