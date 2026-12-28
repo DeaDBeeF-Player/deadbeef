@@ -149,3 +149,125 @@ TEST_F (SaveTagsTests, links_stay_and_their_file_gets_the_tags) {
         EXPECT_EQ (files ("other"), Strings ({ "song.mp3" }));
     }
 }
+
+// MARK: - Settings
+
+class SaveSettingsTests : public SaveFilesTests {
+protected:
+    void SetUp () override {
+        SaveFilesTests::SetUp ();
+        conf_enable_saving (1);
+        conf_set_str ("test.key", "value");
+        conf_set_str ("test.secret.key", "password");
+    }
+
+    void TearDown () override {
+        conf_enable_saving (0);
+        SaveFilesTests::TearDown ();
+    }
+};
+
+TEST_F (SaveSettingsTests, links_stay_and_their_files_are_written) {
+    write ("other/config", "old");
+    write ("other/secrets", "old");
+    link (path ("other/config"), "conf/config");
+    link ("../other/secrets", "conf/secrets");
+    EXPECT_EQ (conf_save (), 0);
+    EXPECT_EQ (linkTarget ("conf/config"), path ("other/config"));
+    EXPECT_EQ (linkTarget ("conf/secrets"), "../other/secrets");
+    EXPECT_EQ (read ("other/config"), "test.key value\n");
+    EXPECT_EQ (read ("other/secrets"), "test.secret.key password\n");
+    EXPECT_EQ (mode ("other/config"), 0600);
+    EXPECT_EQ (mode ("other/secrets"), 0600);
+}
+
+TEST_F (SaveSettingsTests, file_of_the_link_does_not_exist_is_created) {
+    link ("../other/config", "conf/config");
+    EXPECT_EQ (conf_save (), 0);
+    EXPECT_EQ (linkTarget ("conf/config"), "../other/config");
+    EXPECT_EQ (read ("other/config"), "test.key value\n");
+}
+
+// The folder may be on a disk which isn't connected now: the link must not be lost
+TEST_F (SaveSettingsTests, folder_of_the_linked_file_does_not_exist_fails_and_keeps_the_link) {
+    link ("../missing/config", "conf/config");
+    EXPECT_EQ (conf_save (), -1);
+    EXPECT_EQ (linkTarget ("conf/config"), "../missing/config");
+
+    // and the settings are written as soon as it's there
+    ASSERT_EQ (mkdir (path ("missing").c_str (), 0755), 0);
+    EXPECT_EQ (conf_save (), 0);
+    EXPECT_EQ (read ("missing/config"), "test.key value\n");
+}
+
+TEST_F (SaveSettingsTests, loop_of_links_fails) {
+    link ("config", "conf/config");
+    EXPECT_EQ (conf_save (), -1);
+    EXPECT_EQ (linkTarget ("conf/config"), "config");
+}
+
+TEST_F (SaveSettingsTests, full_disk_keeps_old_files_and_leaves_no_others) {
+    write ("conf/config", "old");
+    write ("conf/secrets", "old");
+    EXPECT_EQ (onFullDisk (conf_save), -1);
+    EXPECT_EQ (read ("conf/config"), "old");
+    EXPECT_EQ (read ("conf/secrets"), "old");
+    EXPECT_EQ (files ("conf"), Strings ({ "config", "playlists", "presets", "secrets" }));
+    EXPECT_EQ (conf_save (), 0);
+    EXPECT_EQ (read ("conf/config"), "test.key value\n");
+}
+
+TEST_F (SaveSettingsTests, failed_rename_leaves_no_file_with_passwords) {
+    ASSERT_EQ (mkdir (path ("conf/secrets").c_str (), 0755), 0); // a file can't replace it
+    EXPECT_EQ (conf_save (), -1);
+    EXPECT_EQ (read ("conf/secrets.tmp"), "(no file)");
+}
+
+// Another name of the old temporary file shows what is written into it
+TEST_F (SaveSettingsTests, old_temporary_files_which_others_can_read_are_not_used) {
+    for (const std::string name : { "config", "secrets" }) {
+        write ("conf/" + name + ".tmp", "");
+        ASSERT_EQ (chmod (path ("conf/" + name + ".tmp").c_str (), 0666), 0);
+        ASSERT_EQ (::link (path ("conf/" + name + ".tmp").c_str (), path ("other/" + name).c_str ()), 0);
+    }
+    EXPECT_EQ (conf_save (), 0);
+    EXPECT_EQ (read ("other/config"), "");
+    EXPECT_EQ (read ("other/secrets"), "");
+    EXPECT_EQ (read ("conf/secrets"), "test.secret.key password\n");
+    EXPECT_EQ (mode ("conf/config"), 0600);
+    EXPECT_EQ (mode ("conf/secrets"), 0600);
+}
+
+TEST_F (SaveSettingsTests, files_are_private_while_they_are_written) {
+    const std::string value (20000000, 'v');
+    conf_set_str ("test.key", value.c_str ());
+    conf_set_str ("test.secret.key", value.c_str ());
+
+    std::atomic<bool> stop (false);
+    int seen[2] = { 0, 0 };
+    int seenPublic[2] = { 0, 0 };
+    std::thread observer ([&] {
+        const std::string names[2] = { path ("conf/config.tmp"), path ("conf/secrets.tmp") };
+        while (!stop) {
+            for (int i = 0; i < 2; i++) {
+                struct stat st;
+                if (stat (names[i].c_str (), &st) == 0) {
+                    seen[i]++;
+                    seenPublic[i] += (st.st_mode & 077) != 0;
+                }
+            }
+        }
+    });
+    mode_t oldMask = umask (0);
+    for (int i = 0; i < 5; i++) {
+        conf_set_int ("test.number", i); // something to save
+        EXPECT_EQ (conf_save (), 0);
+    }
+    umask (oldMask);
+    stop = true;
+    observer.join ();
+    EXPECT_GT (seen[0], 0);
+    EXPECT_GT (seen[1], 0);
+    EXPECT_EQ (seenPublic[0], 0);
+    EXPECT_EQ (seenPublic[1], 0);
+}

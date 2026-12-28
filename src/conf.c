@@ -32,11 +32,12 @@
 #include <limits.h>
 #include <inttypes.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <unistd.h>
 #include <limits.h>
-#include <sys/stat.h>
 #include "buffered_file_writer.h"
 #include "conf.h"
+#include "shared/platformfile.h"
 #include "threading.h"
 #include <deadbeef/common.h>
 
@@ -178,22 +179,32 @@ conf_load (void) {
     return 0;
 }
 
+// Creates a file which only the user can access, from the beginning. An old file with this name can have other permissions, or
+// be open in another program, so it's not used again.
+static FILE *
+_open_private_file (const char *fname) {
+    platform_unlink (fname);
+    int fd = platform_open (fname, O_RDWR | O_CREAT | O_EXCL, 0600);
+    if (fd == -1) {
+        return NULL;
+    }
+    FILE *fp = fdopen (fd, "w+b");
+    if (!fp) {
+        close (fd);
+        platform_unlink (fname);
+    }
+    return fp;
+}
+
 static int
 _conf_save_with_secrets(int secrets) {
     char tempfile[PATH_MAX];
-    char str[PATH_MAX];
+    char fname[PATH_MAX];
+    char str[PATH_MAX]; // the file of a link
     FILE *fp = NULL;
     buffered_file_writer_t *writer = NULL;
 
-    int tempfile_len;
-    if (!secrets) {
-        tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s/config.tmp", dbconfdir);
-        snprintf (str, sizeof (str), "%s/config", dbconfdir);
-    }
-    else {
-        tempfile_len = snprintf (tempfile, sizeof (tempfile), "%s/secrets.tmp", dbstatedir);
-        snprintf (str, sizeof (str), "%s/secrets", dbstatedir);
-    }
+    int fname_len = snprintf (fname, sizeof (fname), "%s/%s", secrets ? dbstatedir : dbconfdir, secrets ? "secrets" : "config");
 
     conf_lock ();
 
@@ -202,14 +213,14 @@ _conf_save_with_secrets(int secrets) {
         return 0;
     }
 
-    if (tempfile_len < 0 || (size_t)tempfile_len >= sizeof (tempfile)) {
-        // a truncated name can be the name of the config file itself
-        trace_err ("failed to save the config file, the name is too long: %s\n", str);
+    if (fname_len < 0 || (size_t)fname_len >= sizeof (fname) || platform_resolve_link (fname, str, sizeof (str)) != 0
+        || platform_temp_path_for (str, ".tmp", tempfile, sizeof (tempfile)) != 0) {
+        trace_err ("failed to save the config file, the name is too long, or it's a link to itself: %s\n", fname);
         conf_unlock ();
         return -1;
     }
 
-    fp = fopen (tempfile, "w+b");
+    fp = _open_private_file (tempfile);
     if (!fp) {
         trace_err ("failed to open config file %s for writing\n", tempfile);
         conf_unlock ();
@@ -254,18 +265,19 @@ _conf_save_with_secrets(int secrets) {
 #else
         trace_err ("config rename %s -> %s failed: %s\n", tempfile, str, strerror (errno));
 #endif
+        platform_unlink (tempfile);
         conf_unlock ();
         return -1;
     }
-    chmod (str, 0600);
     conf_unlock ();
     return 0;
 error:
+    trace_err ("failed to write to file %s (%s)\n", tempfile, strerror (errno));
     if (fp != NULL) {
         fclose (fp);
     }
+    platform_unlink (tempfile);
     conf_unlock ();
-    trace_err ("failed to write to file %s (%s)\n", tempfile, strerror (errno));
     if (writer != NULL) {
         buffered_file_writer_free (writer);
     }
