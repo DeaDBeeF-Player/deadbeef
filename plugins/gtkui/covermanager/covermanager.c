@@ -35,7 +35,10 @@
 
 extern DB_functions_t *deadbeef;
 
+// The cache holds up to 50 covers, as long as they don't take more than 64 MB. The views keep scaled copies of what they
+// show, so they don't depend on it.
 #define CACHE_SIZE 50
+#define CACHE_BYTES (64 * 1024 * 1024)
 
 typedef struct cover_completion_block_list_item_s {
     struct cover_completion_block_list_item_s *next;
@@ -245,9 +248,15 @@ _load_image_from_cover (covermanager_t *impl, ddb_cover_info_t *cover) {
     return img;
 }
 
+size_t
+covermanager_image_byte_size (GdkPixbuf *image) {
+    // gdk_pixbuf_get_byte_length is not available in the old GdkPixbuf used by the GTK2 build
+    return image != NULL ? (size_t)gdk_pixbuf_get_rowstride (image) * gdk_pixbuf_get_height (image) : 0;
+}
+
 static void
 _add_cover_for_track (covermanager_t *impl, const char *key, ddb_playItem_t *track, GdkPixbuf *img) {
-    gobj_cache_set (impl->cache, key, G_OBJECT (img));
+    gobj_cache_set (impl->cache, key, G_OBJECT (img), covermanager_image_byte_size (img));
 }
 
 static void
@@ -376,7 +385,7 @@ covermanager_new (void) {
         return impl;
     }
 
-    impl->cache = gobj_cache_new (CACHE_SIZE);
+    impl->cache = gobj_cache_new (CACHE_SIZE, CACHE_BYTES);
 
     impl->pending_requests = g_hash_table_new_full(g_str_hash, g_str_equal, free, _cover_request_free);
 

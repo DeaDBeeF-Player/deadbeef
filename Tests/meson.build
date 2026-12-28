@@ -31,6 +31,7 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--add=../plugins/artwork/cachepath.c', # artworkplugin.c has the rest of the plugin
     '--add=../plugins/artwork/coverinfo.c',
     '--add=../plugins/converter/presetfiles.c',
+    '--add=../plugins/gtkui/covermanager/gobjcache.c',
     '--add=../plugins/gtkui/layoutmanager.c',
     '--add=../plugins/gtkui/trkproperties_edit.c',
     '--add=../plugins/gtkui/trkproperties_write.c',
@@ -70,6 +71,7 @@ if build['liboggedit'] and deps['vorbis'].found()
 endif
 
 test_inc = include_directories(
+    'fakeglib', # stands in for the header of GObject
     'fakeportaudio', # stands in for the header of PortAudio
     '../external/googletest/googletest',
     '../external/googletest/googletest/include',
@@ -126,9 +128,10 @@ have_iconv_tests = deps['iconv'].found()
 if have_iconv_tests
     junklib_sources = files('../src/junklib.c', 'JunklibTests.cpp')
     common_sources = []
+    # (gobjcache.c needs the functions in GObjectCacheTests.cpp)
     foreach source : test_sources
         name = fs.name(source)
-        if name != 'junklib.c' and (not name.endswith('Tests.cpp'))
+        if name not in ['junklib.c', 'gobjcache.c'] and not name.endswith('Tests.cpp')
             common_sources += source
         endif
     endforeach

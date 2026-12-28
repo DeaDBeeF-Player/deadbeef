@@ -2026,6 +2026,8 @@
 		2DA66EC81EDF4EF800E20989 /* StreamerTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA66EC71EDF4EF800E20989 /* StreamerTests.cpp */; };
 		2DA66ECB1EDF4F2C00E20989 /* fakeout.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA66EC91EDF4F2C00E20989 /* fakeout.c */; };
 		2DA66ECE1EDF501000E20989 /* fakein.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA66ECC1EDF501000E20989 /* fakein.c */; };
+		2DD464013120000100E0A0B1 /* GObjectCacheTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DD464013120000100E0A0B2 /* GObjectCacheTests.cpp */; settings = {COMPILER_FLAGS = "-I$(SRCROOT)/../Tests/fakeglib"; }; };
+		2DD464013120000100E0A0B3 /* gobjcache.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D9793E8276E88140062585E /* gobjcache.c */; settings = {COMPILER_FLAGS = "-I$(SRCROOT)/../Tests/fakeglib"; }; };
 		2DFA0E013110000100D0C0B1 /* fakeportaudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFA0E013110000100D0C0B2 /* fakeportaudio.c */; settings = {COMPILER_FLAGS = "-I$(SRCROOT)/../Tests/fakeportaudio"; }; };
 		2DFA0E013110000100D0C0B3 /* PortaudioTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFA0E013110000100D0C0B4 /* PortaudioTests.cpp */; };
 		2DA7C22F251002390080963D /* artwork_flac.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA7C22D251002390080963D /* artwork_flac.h */; };
@@ -6888,6 +6890,8 @@
 		2DA66ECA1EDF4F2C00E20989 /* fakeout.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakeout.h; sourceTree = "<group>"; };
 		2DA66ECC1EDF501000E20989 /* fakein.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = fakein.c; sourceTree = "<group>"; };
 		2DA66ECD1EDF501000E20989 /* fakein.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakein.h; sourceTree = "<group>"; };
+		2DD464013120000100E0A0B2 /* GObjectCacheTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GObjectCacheTests.cpp; sourceTree = "<group>"; };
+		2DD464013120000100E0A0B4 /* glib-object.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "glib-object.h"; path = "fakeglib/glib-object.h"; sourceTree = "<group>"; };
 		2DFA0E013110000100D0C0B2 /* fakeportaudio.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = fakeportaudio.c; sourceTree = "<group>"; };
 		2DFA0E013110000100D0C0B5 /* fakeportaudio.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = fakeportaudio.h; sourceTree = "<group>"; };
 		2DFA0E013110000100D0C0B6 /* portaudio.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = portaudio.h; path = fakeportaudio/portaudio.h; sourceTree = "<group>"; };
@@ -12175,6 +12179,8 @@
 				2DAC72A03100000100A0B085 /* FileManagerOpenerTests.m */,
 				2DA1C50131A0000000D1B0A5 /* FlacTagWritingTests.m */,
 				4D0B0CED20162D95004162DA /* FormatConversionTests.cpp */,
+				2DD464013120000100E0A0B4 /* glib-object.h */,
+				2DD464013120000100E0A0B2 /* GObjectCacheTests.cpp */,
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
 				2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */,
@@ -18948,6 +18954,8 @@
 				2D51DB213100000100A0B0C0 /* VfsZipTests.cpp in Sources */,
 				4D6CF18B20EB783900811034 /* MP3ParserTests.cpp in Sources */,
 				2D78C5682756990B00F96F9D /* medialibfilesystem_stub.c in Sources */,
+				2DD464013120000100E0A0B3 /* gobjcache.c in Sources */,
+				2DD464013120000100E0A0B1 /* GObjectCacheTests.cpp in Sources */,
 				2DFF258630952A10004C03E7 /* layoutmanager.c in Sources */,
 				2DFF256D30952990004C03E7 /* GtkLayoutManagerTests.cpp in Sources */,
 				2DFF2D1330C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp in Sources */,

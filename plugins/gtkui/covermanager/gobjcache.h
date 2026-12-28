@@ -24,7 +24,8 @@
 #ifndef gobjcache_h
 #define gobjcache_h
 
-#include <gtk/gtk.h>
+#include <glib-object.h>
+#include <stddef.h>
 
 struct gobj_cache_impl_s;
 typedef struct gobj_cache_impl_s *gobj_cache_t;
@@ -37,14 +38,18 @@ gobj_ref (gpointer obj);
 void
 gobj_unref (gpointer obj);
 
+/// When there are more objects than @c max_object_count, or their costs add up to more than @c max_total_cost,
+/// the objects which were not used for the longest time are dropped.
 gobj_cache_t
-gobj_cache_new (int max_object_count);
+gobj_cache_new (int max_object_count, size_t max_total_cost);
 
 void
 gobj_cache_free (gobj_cache_t cache);
 
+/// @param obj can be NULL, to remember that there is no object for the key.
+/// @param cost for example the size in bytes. An object which costs more than the limit of the cache is not kept.
 void
-gobj_cache_set (gobj_cache_t cache, const char *key, GObject *obj);
+gobj_cache_set (gobj_cache_t cache, const char *key, GObject *obj, size_t cost);
 
 GObject *
 gobj_cache_get (gobj_cache_t cache, const char *key);
