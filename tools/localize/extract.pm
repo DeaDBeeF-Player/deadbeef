@@ -23,7 +23,6 @@ my @ignore_paths_android = (
     'plugins/notify',
     'plugins/nullout',
     'plugins/oss',
-    'plugins/pltbrowser',
     'plugins/psf',
     'plugins/pulse',
     'plugins/rg_scanner',

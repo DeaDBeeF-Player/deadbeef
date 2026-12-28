@@ -78,6 +78,7 @@
 #include "widgets/w_lyrics.h"
 #include "widgets/w_placeholder.h"
 #include "widgets/w_playlist.h"
+#include "widgets/w_pltbrowser.h"
 #include "widgets/w_playtb.h"
 #include "widgets/w_scope.h"
 #include "widgets/w_seekbar.h"
@@ -1525,6 +1526,7 @@ void
 gtkui_mainwin_init (void) {
     // register widget types (the menus of the design mode list them in the reverse order)
     w_reg_widget (_("Lyrics"), 0, w_lyrics_create, "lyrics", NULL);
+    w_reg_widget (_("Playlist Browser"), 0, w_pltbrowser_create, "pltbrowser", NULL);
     w_reg_widget (_ ("Playlist with Tabs"), 0, w_tabbed_playlist_create, "tabbed_playlist", NULL);
     w_reg_widget (_ ("Playlist"), 0, w_playlist_create, "playlist", NULL);
     w_reg_widget (NULL, 0, w_box_create, "box", NULL);
@@ -2336,7 +2338,11 @@ static const char settings_dlg[] =
     "property \"Disable seekbar overlay text\" checkbox gtkui.disable_seekbar_overlay 0;\n"
     "property \"Show album art in media library\" select[4] gtkui.show_medialib_covers 1 \"None\" \"Folders\" \"Tracks\" \"Folders and tracks\";\n"
     "property \"Lyrics:\" label l;\n"
-    "property \"Search in metadata fields (; separated)\" entry lyrics.fields \"" LYRICS_DEFAULT_SEARCH_FIELDS "\";\n";
+    "property \"Search in metadata fields (; separated)\" entry lyrics.fields \"" LYRICS_DEFAULT_SEARCH_FIELDS "\";\n"
+    "property \"Playlist Browser:\" label l;\n"
+    "property \"Close playlists with middle mouse button in the Playlist Browser\" checkbox gtkui.pltbrowser.mmb_delete_playlist 0;\n"
+    "property \"Highlight current playlist\" checkbox gtkui.pltbrowser.highlight_curr_plt 0;\n"
+    "property \"Play on double-click\" checkbox gtkui.pltbrowser.play_on_double_click 1;\n";
 
 #pragma mark - Obsolete cover art API stubs
 

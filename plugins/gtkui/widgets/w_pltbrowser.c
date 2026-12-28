@@ -20,19 +20,15 @@
 
     3. This notice may not be removed or altered from any source distribution.
 */
-#include <deadbeef/deadbeef.h>
+#include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef HAVE_CONFIG_H
-#include "../../config.h"
-#endif
-#include "../gtkui/gtkui_api.h"
-#include "../../shared/localization.h"
-#include "support.h"
-
-DB_functions_t *deadbeef;
-static ddb_gtkui_t *gtkui_plugin;
+#include "../clipboard.h"
+#include "../gtkui.h"
+#include "../support.h"
+#include "../widgets.h"
+#include "w_pltbrowser.h"
 
 typedef struct {
     ddb_gtkui_widget_t base;
@@ -110,7 +106,7 @@ on_pltbrowser_cursor_changed (GtkTreeView *treeview, gpointer user_data) {
     }
 }
 
-gboolean
+static gboolean
 on_pltbrowser_popup_menu (GtkWidget *widget, gpointer user_data);
 
 static void
@@ -543,7 +539,7 @@ on_pltbrowser_header_clicked (GtkWidget       *widget,
                               gpointer         user_data)
 {
     w_pltbrowser_t *w = user_data;
-    if (gtkui_plugin->w_get_design_mode ()) {
+    if (w_get_design_mode ()) {
         return FALSE;
     }
     if (event->type == GDK_BUTTON_PRESS) {
@@ -569,15 +565,15 @@ on_pltbrowser_key_press_event (GtkWidget *widget,
             if (plt) {
                 int res = 0;
                 if (event->keyval == GDK_c) {
-                    gtkui_plugin->copy_selection (plt, DDB_ACTION_CTX_PLAYLIST);
+                    clipboard_copy_selection (plt, DDB_ACTION_CTX_PLAYLIST);
                     res = 1;
                 }
                 else if (event->keyval == GDK_v) {
-                    gtkui_plugin->paste_selection (plt, DDB_ACTION_CTX_PLAYLIST);
+                    clipboard_paste_selection (plt, DDB_ACTION_CTX_PLAYLIST);
                     res = 1;
                 }
                 else if (event->keyval == GDK_x) {
-                    gtkui_plugin->cut_selection (plt, DDB_ACTION_CTX_PLAYLIST);
+                    clipboard_cut_selection (plt, DDB_ACTION_CTX_PLAYLIST);
                     res = 1;
                 }
                 deadbeef->plt_unref (plt);
@@ -685,32 +681,42 @@ on_pltbrowser_drag_motion_event          (GtkWidget       *widget,
     return FALSE;
 }
 
-gboolean
-on_pltbrowser_button_press_event       (GtkWidget       *widget,
+static void
+show_pltmenu (GtkWidget *widget, int row, guint button) {
+    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (row);
+    if (!plt) {
+        return; // the empty area below the rows
+    }
+    GtkWidget *menu = gtkui_create_pltmenu (plt);
+    deadbeef->plt_unref (plt);
+    gtk_menu_attach_to_widget (GTK_MENU (menu), widget, NULL);
+    gtk_menu_popup (GTK_MENU (menu), NULL, NULL, NULL, NULL, button, gtk_get_current_event_time ());
+}
+
+static gboolean
+on_pltbrowser_button_press_event       (GtkWidget      *widget,
                                         GdkEventButton  *event,
                                         gpointer         user_data)
 {
-    if (gtkui_plugin->w_get_design_mode ()) {
+    if (w_get_design_mode ()) {
         return FALSE;
     }
     if (event->type == GDK_BUTTON_PRESS) {
         if (event->button == 3) {
             int row_clicked = get_treeview_row_at_pos (GTK_TREE_VIEW (widget), event->x, event->y);
-            GtkWidget *menu = gtkui_plugin->create_pltmenu (row_clicked);
-            gtk_menu_attach_to_widget (GTK_MENU (menu), GTK_WIDGET (widget), NULL);
-            gtk_menu_popup (GTK_MENU (menu), NULL, NULL, NULL, NULL, event->button, gtk_get_current_event_time());
+            show_pltmenu (widget, row_clicked, event->button);
             return TRUE;
         }
     }
     return FALSE;
 }
 
-gboolean
-on_pltbrowser_button_press_end_event         (GtkWidget       *widget,
+static gboolean
+on_pltbrowser_button_press_end_event        (GtkWidget       *widget,
                                         GdkEventButton  *event,
                                         gpointer         user_data)
 {
-    if (gtkui_plugin->w_get_design_mode ()) {
+    if (w_get_design_mode ()) {
         return FALSE;
     }
     if (event->type == GDK_BUTTON_PRESS) {
@@ -747,14 +753,11 @@ on_pltbrowser_button_press_end_event         (GtkWidget       *widget,
     return FALSE;
 }
 
-gboolean
+static gboolean
 on_pltbrowser_popup_menu (GtkWidget *widget, gpointer user_data) {
     int row = get_treeview_cursor_pos (GTK_TREE_VIEW (widget));
     if (row >= 0) {
-        int plt_idx = row;
-        GtkWidget *menu = gtkui_plugin->create_pltmenu (plt_idx);
-        gtk_menu_attach_to_widget (GTK_MENU (menu), GTK_WIDGET (widget), NULL);
-        gtk_menu_popup (GTK_MENU (menu), NULL, NULL, NULL, NULL, 0, gtk_get_current_event_time());
+        show_pltmenu (widget, row, 0);
         return TRUE;
     }
     return FALSE;
@@ -789,13 +792,21 @@ w_pltbrowser_initmenu (struct ddb_gtkui_widget_s *w, GtkWidget *menu) {
             w);
 }
 
-static ddb_gtkui_widget_t *
+static void
+w_pltbrowser_destroy (ddb_gtkui_widget_t *w) {
+    // Each call removes one of the idle callbacks
+    while (g_source_remove_by_user_data (w)) {
+    }
+}
+
+ddb_gtkui_widget_t *
 w_pltbrowser_create (void) {
     w_pltbrowser_t *w = malloc (sizeof (w_pltbrowser_t));
     memset (w, 0, sizeof (w_pltbrowser_t));
 
     w->base.widget = gtk_event_box_new ();
     w->base.init = w_pltbrowser_init;
+    w->base.destroy = w_pltbrowser_destroy;
     w->base.message = pltbrowser_message;
     w->base.initmenu = w_pltbrowser_initmenu;
 
@@ -873,82 +884,7 @@ w_pltbrowser_create (void) {
             G_CALLBACK (on_pltbrowser_key_press_event),
             w);
 
-    gtkui_plugin->w_override_signals (w->base.widget, w);
+    w_override_signals (w->base.widget, w);
 
     return (ddb_gtkui_widget_t *)w;
-}
-
-static int
-pltbrowser_connect (void) {
-    gtkui_plugin = (ddb_gtkui_t *)deadbeef->plug_get_for_id (DDB_GTKUI_PLUGIN_ID);
-    if(!gtkui_plugin) {
-        return -1;
-    }
-    gtkui_plugin->w_reg_widget (_("Playlist Browser"), 0, w_pltbrowser_create, "pltbrowser", NULL);
-
-    return 0;
-}
-
-static int
-pltbrowser_disconnect (void) {
-    if (gtkui_plugin) {
-        gtkui_plugin->w_unreg_widget ("pltbrowser");
-    }
-    return 0;
-}
-
-static const char pltbrowser_settings_dlg[] =
-    "property \"Close playlists with middle mouse button in the Playlist Browser\" checkbox gtkui.pltbrowser.mmb_delete_playlist 0;\n"
-    "property \"Highlight current playlist\" checkbox gtkui.pltbrowser.highlight_curr_plt 0;\n"
-    "property \"Play on double-click\" checkbox gtkui.pltbrowser.play_on_double_click 1;\n"
-;
-
-static DB_misc_t plugin = {
-    DDB_PLUGIN_SET_API_VERSION
-    .plugin.version_major = 1,
-    .plugin.version_minor = 0,
-    .plugin.type = DB_PLUGIN_MISC,
-#if GTK_CHECK_VERSION(3,0,0)
-    .plugin.id = "pltbrowser_gtk3",
-#else
-    .plugin.id = "pltbrowser_gtk2",
-#endif
-    .plugin.name = "Playlist Browser",
-    .plugin.descr = "Use View -> Design Mode to add playlist browser into main window",
-    .plugin.copyright = 
-        "Playlist browser widget plugin for DeaDBeeF Player\n"
-        "Copyright (C) 2009-2014 Oleksiy Yakovenko\n"
-        "\n"
-        "This software is provided 'as-is', without any express or implied\n"
-        "warranty.  In no event will the authors be held liable for any damages\n"
-        "arising from the use of this software.\n"
-        "\n"
-        "Permission is granted to anyone to use this software for any purpose,\n"
-        "including commercial applications, and to alter it and redistribute it\n"
-        "freely, subject to the following restrictions:\n"
-        "\n"
-        "1. The origin of this software must not be misrepresented; you must not\n"
-        " claim that you wrote the original software. If you use this software\n"
-        " in a product, an acknowledgment in the product documentation would be\n"
-        " appreciated but is not required.\n"
-        "\n"
-        "2. Altered source versions must be plainly marked as such, and must not be\n"
-        " misrepresented as being the original software.\n"
-        "\n"
-        "3. This notice may not be removed or altered from any source distribution.\n"
-    ,
-    .plugin.website = "http://deadbeef.sf.net",
-    .plugin.connect = pltbrowser_connect,
-    .plugin.disconnect = pltbrowser_disconnect,
-    .plugin.configdialog = pltbrowser_settings_dlg,
-};
-
-DB_plugin_t *
-#if GTK_CHECK_VERSION(3,0,0)
-pltbrowser_gtk3_load (DB_functions_t *api) {
-#else
-pltbrowser_gtk2_load (DB_functions_t *api) {
-#endif
-    deadbeef = api;
-    return DB_PLUGIN(&plugin);
 }

@@ -105,8 +105,6 @@ tar jcvf ../../portable_out/build/$OUTNAME\
     $PLUGDIR/alac.so\
     $PLUGDIR/wma.so\
     $PLUGDIR/rg_scanner.so\
-    $PLUGDIR/pltbrowser_gtk2.so\
-    $PLUGDIR/pltbrowser_gtk3.so\
     $PLUGDIR/in_sc68.so\
     $PLUGDIR/ddb_soundtouch.so\
     $PLUGDIR/data68\

@@ -93,7 +93,7 @@ run `ci_scripts/windows_deps.sh` yourself).
 The result is `bin/release/` (`debug` gives `bin/debug/`, with a console for the log). `windows_build.sh` turns on
 `-Dcocoaui_windows` (off by default in Meson), which adds `libapekitten.dll` (ApeKitten's Win32 backend) and the CocoaUI
 plugin `plugins/ddb_gui_cocoaui_windows.dll`, the default UI of Windows. It turns off `-Dgtk2` and `-Dgtk3`, so neither
-gtkui nor the plugins which need it (`pltbrowser`, `shellexecui`, `converter_gtk3`) are built or shipped
+gtkui nor the plugins which need it (`shellexecui`, `converter_gtk3`) are built or shipped
 (the converter plugin itself is). A Windows build with GTK is still possible with `DDB_MESON_ARGS=-Dgtk3=enabled`
 (the GTK packages are in the Docker image and in `scripts/setup_windows_cross.sh`); `--gui GTK3` then selects it.
 The translations are built and shipped too (`libtinytext.dll` and the `locale/` folder; `-Dnls=false` in `DDB_MESON_ARGS`

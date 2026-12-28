@@ -23,7 +23,7 @@ plugin_names = [
     'dca', 'ddb_dsp_libretro', 'ddb_dumb', 'ddb_gui_GTK2', 'ddb_gui_GTK3', 'ddb_gui_cocoaui_GTK3',
     'ddb_gui_cocoaui_GTK4', 'ddb_gui_cocoaui_windows', 'ddb_mono2stereo', 'ddb_out_pw', 'ddb_shn', 'ddb_soundtouch',
     'dsp_libsrc', 'ffap', 'ffmpeg', 'flac', 'gme', 'hotkeys', 'in_sc68', 'lastfm', 'm3u',
-    'medialib', 'mms', 'mp3', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser_gtk2', 'pltbrowser_gtk3',
+    'medialib', 'mms', 'mp3', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss',
     'portaudio', 'psf', 'pulse', 'rg_scanner', 'shellexec', 'shellexecui_gtk2', 'shellexecui_gtk3', 'sid', 'sndfile',
     'supereq', 'tta', 'vfs_curl', 'vfs_zip', 'vorbis', 'vtx', 'waveout', 'wavpack', 'wildmidi', 'wma',
 ]

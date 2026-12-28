@@ -297,6 +297,14 @@ _("Folders and tracks");
 _("Lyrics:");
 // xgettext:no-c-format
 _("Search in metadata fields (; separated)");
+// xgettext:no-c-format
+_("Playlist Browser:");
+// xgettext:no-c-format
+_("Close playlists with middle mouse button in the Playlist Browser");
+// xgettext:no-c-format
+_("Highlight current playlist");
+// xgettext:no-c-format
+_("Play on double-click");
 // plugins/lastfm/lastfm.c
 // xgettext:no-c-format
 _("Lookup on Last.fm");
@@ -348,13 +356,6 @@ _("Realtime pace");
 // plugins/oss/oss.c
 // xgettext:no-c-format
 _("Device file");
-// plugins/pltbrowser/pltbrowser.c
-// xgettext:no-c-format
-_("Close playlists with middle mouse button in the Playlist Browser");
-// xgettext:no-c-format
-_("Highlight current playlist");
-// xgettext:no-c-format
-_("Play on double-click");
 // plugins/portaudio/portaudio.c
 // xgettext:no-c-format
 _("Buffer size (0 = auto, -1 = portaudio default)");

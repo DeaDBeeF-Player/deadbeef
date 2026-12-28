@@ -1068,6 +1068,8 @@ static const char *const merged_plugins[] = {
     "lyrics_gtk2", // ddb_gui_GTK2
     "lyrics_gtk3", // ddb_gui_GTK3
     "mpgmad", // mp3
+    "pltbrowser_gtk2", // ddb_gui_GTK2
+    "pltbrowser_gtk3", // ddb_gui_GTK3
     NULL
 };
 

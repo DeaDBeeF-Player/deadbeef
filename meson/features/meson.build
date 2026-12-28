@@ -99,9 +99,6 @@ endif
 
 # Need a GTK version. The converter plugin itself doesn't (CocoaUI uses it too); only converter_gtk* does,
 # see plugins/converter/meson.build
-feature = get_option('pltbrowser').require(have_gtk, error_message: missing.format('pltbrowser', 'gtk2 or gtk3'))
-build += {'pltbrowser': feature.allowed()}
-
 feature = get_option('shellexecui')
 feature = feature.require(have_gtk, error_message: missing.format('shellexecui', 'gtk2 or gtk3'))
 feature = feature.require(build['shellexec'], error_message: missing.format('shellexecui', 'shellexec'))
@@ -213,7 +210,7 @@ build += {
 summary_order = ['aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'coreaudio', 'dca', 'dsp_src',
     'dumb', 'ffap', 'ffmpeg', 'flac', 'gme', 'gtkui3', 'gtkui', 'hotkeys', 'lastfm', 'libretro', 'm3u',
     'medialib', 'mms', 'mono2stereo', 'mp3', '    libmad', '    libmpg123', 'cocoaui-gtk3', 'cocoaui-gtk4',
-    'cocoaui-windows', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser', 'portaudio', 'psf',
+    'cocoaui-windows', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss', 'portaudio', 'psf',
     'pipewire', 'pulse','rgscanner', 'sc68',
     'shellexec', 'shellexecui', 'shn', 'sid', 'sndfile', 'soundtouch', 'stdio', 'supereq', 'tta', 'vfs_curl',
     'vfs_zip', 'vorbis', 'vtx', 'waveout', 'wavpack', 'wildmidi', 'wma']

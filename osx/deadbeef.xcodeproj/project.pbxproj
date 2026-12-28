@@ -685,6 +685,10 @@
 		2D0657603096031B00B72EF6 /* w_playlist.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D06575E3096031B00B72EF6 /* w_playlist.h */; };
 		2D0657623096031B00B72EF6 /* w_playlist.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D0657613096031B00B72EF6 /* w_playlist.c */; };
 		2D0657633096031B00B72EF6 /* w_playlist.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D0657613096031B00B72EF6 /* w_playlist.c */; };
+		2DE9A47A31F0000100A0B0C1 /* w_pltbrowser.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE9A47931F0000100A0B0C1 /* w_pltbrowser.h */; };
+		2DE9A47B31F0000100A0B0C1 /* w_pltbrowser.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE9A47931F0000100A0B0C1 /* w_pltbrowser.h */; };
+		2DE9A47C31F0000100A0B0C1 /* w_pltbrowser.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A47831F0000100A0B0C1 /* w_pltbrowser.c */; };
+		2DE9A47D31F0000100A0B0C1 /* w_pltbrowser.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A47831F0000100A0B0C1 /* w_pltbrowser.c */; };
 		2D0657653096031B00B72EF6 /* w_tabbed_playlist.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D0657643096031B00B72EF6 /* w_tabbed_playlist.h */; };
 		2D0657663096031B00B72EF6 /* w_tabbed_playlist.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D0657643096031B00B72EF6 /* w_tabbed_playlist.h */; };
 		2D0657683096031C00B72EF6 /* w_tabbed_playlist.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D0657673096031C00B72EF6 /* w_tabbed_playlist.c */; };
@@ -1964,11 +1968,6 @@
 		2DA30E7A2403292D001BAB8A /* PlaybackPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA30E782403292D001BAB8A /* PlaybackPreferencesViewController.m */; };
 		2DA3721B2370B854005E64A3 /* NowPlayable.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA372192370B854005E64A3 /* NowPlayable.h */; };
 		2DA3721C2370B854005E64A3 /* NowPlayable.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA3721A2370B854005E64A3 /* NowPlayable.m */; };
-		2DA37B082BC58B04007B2C3F /* support.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B88C2269F6B900AFF9AE /* support.h */; };
-		2DA37B0A2BC58B04007B2C3F /* pltbrowser.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE3B87E2269F6B900AFF9AE /* pltbrowser.c */; };
-		2DA37B0B2BC58B04007B2C3F /* support.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE3B87D2269F6B900AFF9AE /* support.c */; };
-		2DA37B0D2BC58B04007B2C3F /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
-		2DA37B142BC58B51007B2C3F /* pltbrowser_gtk2.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DA37B112BC58B04007B2C3F /* pltbrowser_gtk2.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DFF400331000001004C03E7 /* LongPathTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF400231000001004C03E7 /* LongPathTests.cpp */; };
 		2DFF400531000001004C03E7 /* ReplayGainTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF400431000001004C03E7 /* ReplayGainTests.cpp */; };
 		2DA59D9125D00A8E00947C19 /* M3UTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA59D9025D00A8E00947C19 /* M3UTests.cpp */; };
@@ -2609,7 +2608,6 @@
 		2DD6D0A619AE609F009308A5 /* DdbSeekBar.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DD6D0A419AE609F009308A5 /* DdbSeekBar.m */; };
 		2DD81B2E25152C32008C716C /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2DD81B6E25152C61008C716C /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
-		2DD81BAE25152D0D008C716C /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2DD81CBB25152DC0008C716C /* play_16.png in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2DD81C2E25152D86008C716C /* play_16.png */; };
 		2DD81CFB25152DC1008C716C /* pause_16.png in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2DD81C2F25152D86008C716C /* pause_16.png */; };
 		2DD81CFC25152DC3008C716C /* noartwork.png in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2DD81C3125152D86008C716C /* noartwork.png */; };
@@ -2799,10 +2797,6 @@
 		2DE3B8622269CA1500AFF9AE /* hotkeys.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B8482269CA1500AFF9AE /* hotkeys.h */; };
 		2DE3B8652269CA1500AFF9AE /* hotkeys.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE3B84F2269CA1500AFF9AE /* hotkeys.c */; };
 		2DE3B86D2269CA5400AFF9AE /* hotkeys.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DE3B8302269C9FB00AFF9AE /* hotkeys.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		2DE3B88F2269F6BA00AFF9AE /* support.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE3B87D2269F6B900AFF9AE /* support.c */; };
-		2DE3B8902269F6BA00AFF9AE /* pltbrowser.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE3B87E2269F6B900AFF9AE /* pltbrowser.c */; };
-		2DE3B8932269F6BA00AFF9AE /* support.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE3B88C2269F6B900AFF9AE /* support.h */; };
-		2DE3B8962269F6D900AFF9AE /* pltbrowser_gtk3.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DE3B8742269F68B00AFF9AE /* pltbrowser_gtk3.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DE55ACE26C5A47F008F33FF /* medialibmanager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE55ACC26C5A47F008F33FF /* medialibmanager.h */; };
 		2DE55ADF26C5A580008F33FF /* medialibmanager.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE55ACD26C5A47F008F33FF /* medialibmanager.c */; };
 		2DE77484275E89DF00890350 /* support.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DE7747C275E89DD00890350 /* support.h */; };
@@ -4081,13 +4075,6 @@
 			remoteGlobalIDString = 2DA24B4A19E724C200E34920;
 			remoteInfo = vfs_curl;
 		};
-		2DA37B122BC58B42007B2C3F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2DA37B062BC58B04007B2C3F;
-			remoteInfo = pltbrowser_gtk2;
-		};
 		2DA5A4CE25D01CDA00947C19 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -4543,13 +4530,6 @@
 			remoteGlobalIDString = 2DE3B82F2269C9FB00AFF9AE;
 			remoteInfo = hotkeys;
 		};
-		2DE3B8942269F6D200AFF9AE /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2DE3B8732269F68B00AFF9AE;
-			remoteInfo = pltbrowser;
-		};
 		2DE77494275E8AF300890350 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4D1B3E7218379829003E6066 /* Project object */;
@@ -4722,7 +4702,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				2DA37B142BC58B51007B2C3F /* pltbrowser_gtk2.dylib in Copy Plugins */,
 				2D5658372AEE6F620014443E /* medialib.dylib in Copy Plugins */,
 				2DC6574C274428F200583E14 /* ddb_gui_GTK2.dylib in Copy Plugins */,
 				2DC6574D274428F200583E14 /* libwavpacklib.dylib in Copy Plugins */,
@@ -4959,7 +4938,6 @@
 				2D1BEB962435BE4E003EFD61 /* ddb_soundtouch.dylib in Copy Plugins */,
 				2DA04EB223B6A4D40070AC01 /* shellexec.dylib in Copy Plugins */,
 				2DA04EB323B6A4D40070AC01 /* shellexecui_gtk3.dylib in Copy Plugins */,
-				2DE3B8962269F6D900AFF9AE /* pltbrowser_gtk3.dylib in Copy Plugins */,
 				2DE3B86D2269CA5400AFF9AE /* hotkeys.dylib in Copy Plugins */,
 				2DE3B7BF2269BCAB00AFF9AE /* ddb_gui_GTK3.dylib in Copy Plugins */,
 				2D48DBF72269B731002CACFD /* libvorbislib.dylib in Copy Plugins */,
@@ -5647,6 +5625,8 @@
 		2D06575B3096031A00B72EF6 /* w_tabstrip.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = w_tabstrip.c; sourceTree = "<group>"; };
 		2D06575E3096031B00B72EF6 /* w_playlist.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = w_playlist.h; sourceTree = "<group>"; };
 		2D0657613096031B00B72EF6 /* w_playlist.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = w_playlist.c; sourceTree = "<group>"; };
+		2DE9A47831F0000100A0B0C1 /* w_pltbrowser.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = w_pltbrowser.c; sourceTree = "<group>"; };
+		2DE9A47931F0000100A0B0C1 /* w_pltbrowser.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = w_pltbrowser.h; sourceTree = "<group>"; };
 		2D0657643096031B00B72EF6 /* w_tabbed_playlist.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = w_tabbed_playlist.h; sourceTree = "<group>"; };
 		2D0657673096031C00B72EF6 /* w_tabbed_playlist.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = w_tabbed_playlist.c; sourceTree = "<group>"; };
 		2D06576A3096031C00B72EF6 /* w_scope.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = w_scope.h; sourceTree = "<group>"; };
@@ -6851,7 +6831,6 @@
 		2DA30E782403292D001BAB8A /* PlaybackPreferencesViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaybackPreferencesViewController.m; sourceTree = "<group>"; };
 		2DA372192370B854005E64A3 /* NowPlayable.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NowPlayable.h; sourceTree = "<group>"; };
 		2DA3721A2370B854005E64A3 /* NowPlayable.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NowPlayable.m; sourceTree = "<group>"; };
-		2DA37B112BC58B04007B2C3F /* pltbrowser_gtk2.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = pltbrowser_gtk2.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DA59D9025D00A8E00947C19 /* M3UTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = M3UTests.cpp; sourceTree = "<group>"; };
 		2DA59E1125D00C6200947C19 /* m3u.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = m3u.h; sourceTree = "<group>"; };
 		2DA5A34825D01CA500947C19 /* libebur128.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libebur128.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -7481,10 +7460,6 @@
 		2DE3B8302269C9FB00AFF9AE /* hotkeys.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = hotkeys.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DE3B8482269CA1500AFF9AE /* hotkeys.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = hotkeys.h; sourceTree = "<group>"; };
 		2DE3B84F2269CA1500AFF9AE /* hotkeys.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = hotkeys.c; sourceTree = "<group>"; };
-		2DE3B8742269F68B00AFF9AE /* pltbrowser_gtk3.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = pltbrowser_gtk3.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
-		2DE3B87D2269F6B900AFF9AE /* support.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = support.c; sourceTree = "<group>"; };
-		2DE3B87E2269F6B900AFF9AE /* pltbrowser.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = pltbrowser.c; sourceTree = "<group>"; };
-		2DE3B88C2269F6B900AFF9AE /* support.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = support.h; sourceTree = "<group>"; };
 		2DE55ACC26C5A47F008F33FF /* medialibmanager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = medialibmanager.h; sourceTree = "<group>"; };
 		2DE55ACD26C5A47F008F33FF /* medialibmanager.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = medialibmanager.c; sourceTree = "<group>"; };
 		2DE77467275E893400890350 /* converter_gtk3.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = converter_gtk3.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -8490,14 +8465,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		2DA37B0C2BC58B04007B2C3F /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DA37B0D2BC58B04007B2C3F /* libjansson.dylib in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		2DA5A34625D01CA500947C19 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -8597,14 +8564,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2DE3B8722269F68B00AFF9AE /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DD81BAE25152D0D008C716C /* libjansson.dylib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -9678,6 +9637,8 @@
 				2D06573A309602FF00B72EF6 /* w_placeholder.h */,
 				2D0657613096031B00B72EF6 /* w_playlist.c */,
 				2D06575E3096031B00B72EF6 /* w_playlist.h */,
+				2DE9A47831F0000100A0B0C1 /* w_pltbrowser.c */,
+				2DE9A47931F0000100A0B0C1 /* w_pltbrowser.h */,
 				2D06578B3096032300B72EF6 /* w_playtb.c */,
 				2D0657883096032300B72EF6 /* w_playtb.h */,
 				2D06576D3096031D00B72EF6 /* w_scope.c */,
@@ -13004,17 +12965,6 @@
 			path = plugins/hotkeys;
 			sourceTree = "<group>";
 		};
-		2DE3B8782269F6B900AFF9AE /* pltbrowser */ = {
-			isa = PBXGroup;
-			children = (
-				2DE3B87D2269F6B900AFF9AE /* support.c */,
-				2DE3B87E2269F6B900AFF9AE /* pltbrowser.c */,
-				2DE3B88C2269F6B900AFF9AE /* support.h */,
-			);
-			name = pltbrowser;
-			path = plugins/pltbrowser;
-			sourceTree = "<group>";
-		};
 		2DE5562426075B4200285BF9 /* Widgets */ = {
 			isa = PBXGroup;
 			children = (
@@ -13263,7 +13213,6 @@
 				2D48DC5B2269B731002CACFD /* DeaDBeeF GTK3.app */,
 				2DE3B7B92269BC3500AFF9AE /* ddb_gui_GTK3.dylib */,
 				2DE3B8302269C9FB00AFF9AE /* hotkeys.dylib */,
-				2DE3B8742269F68B00AFF9AE /* pltbrowser_gtk3.dylib */,
 				2DA04E8123B6A4320070AC01 /* shellexec.dylib */,
 				2DA04E9D23B6A4960070AC01 /* shellexecui_gtk3.dylib */,
 				2D00F23F2434DE4E000FC130 /* ddb_soundtouch.dylib */,
@@ -13274,7 +13223,6 @@
 				2DE77467275E893400890350 /* converter_gtk3.dylib */,
 				2D0AC90C2856450100F6D56A /* IntegrationTests.xctest */,
 				2DC6C609294DE5C700A63CEB /* libgoogletest.dylib */,
-				2DA37B112BC58B04007B2C3F /* pltbrowser_gtk2.dylib */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -13398,7 +13346,6 @@
 				2DB4E0CE2AE197B600028624 /* notify */,
 				4D9C5B001FDEBAB800D83CEF /* opus */,
 				4D9C62A21FDEC52A00D83CEF /* opusfile */,
-				2DE3B8782269F6B900AFF9AE /* pltbrowser */,
 				2DFD50A61C9715C200961D19 /* psf */,
 				2D27AEE51D9D86F600842D76 /* rg_scanner */,
 				2D6501CC1AA7882900E82A9E /* sc68 */,
@@ -14885,14 +14832,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		2DA37B072BC58B04007B2C3F /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DA37B082BC58B04007B2C3F /* support.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		2DA5A34425D01CA500947C19 /* Headers */ = {
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
@@ -14963,6 +14902,7 @@
 				2DE9A47531F0000100A0B0C1 /* w_lyrics.h in Headers */,
 				2D06573C309602FF00B72EF6 /* w_placeholder.h in Headers */,
 				2D06575F3096031B00B72EF6 /* w_playlist.h in Headers */,
+				2DE9A47A31F0000100A0B0C1 /* w_pltbrowser.h in Headers */,
 				2D06578A3096032300B72EF6 /* w_playtb.h in Headers */,
 				2D06576B3096031C00B72EF6 /* w_scope.h in Headers */,
 				2D0657843096032200B72EF6 /* w_seekbar.h in Headers */,
@@ -15076,6 +15016,7 @@
 				2DE9A47431F0000100A0B0C1 /* w_lyrics.h in Headers */,
 				2D06573B309602FF00B72EF6 /* w_placeholder.h in Headers */,
 				2D0657603096031B00B72EF6 /* w_playlist.h in Headers */,
+				2DE9A47B31F0000100A0B0C1 /* w_pltbrowser.h in Headers */,
 				2D0657893096032300B72EF6 /* w_playtb.h in Headers */,
 				2D06576C3096031C00B72EF6 /* w_scope.h in Headers */,
 				2D0657833096032200B72EF6 /* w_seekbar.h in Headers */,
@@ -15134,14 +15075,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				2DE3B8622269CA1500AFF9AE /* hotkeys.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2DE3B8702269F68B00AFF9AE /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DE3B8932269F6BA00AFF9AE /* support.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -16075,7 +16008,6 @@
 				2D48DB8A2269B731002CACFD /* PBXTargetDependency */,
 				2D48DB8C2269B731002CACFD /* PBXTargetDependency */,
 				2DE77495275E8AF300890350 /* PBXTargetDependency */,
-				2DE3B8952269F6D200AFF9AE /* PBXTargetDependency */,
 				2DA04E9823B6A46C0070AC01 /* PBXTargetDependency */,
 				2DA04EB123B6A4C80070AC01 /* PBXTargetDependency */,
 				2D1BEB872435BE46003EFD61 /* PBXTargetDependency */,
@@ -16390,23 +16322,6 @@
 			productReference = 2DA24B4B19E724C200E34920 /* vfs_curl.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};
-		2DA37B062BC58B04007B2C3F /* pltbrowser_gtk2 */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2DA37B0E2BC58B04007B2C3F /* Build configuration list for PBXNativeTarget "pltbrowser_gtk2" */;
-			buildPhases = (
-				2DA37B072BC58B04007B2C3F /* Headers */,
-				2DA37B092BC58B04007B2C3F /* Sources */,
-				2DA37B0C2BC58B04007B2C3F /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = pltbrowser_gtk2;
-			productName = pltbrowser;
-			productReference = 2DA37B112BC58B04007B2C3F /* pltbrowser_gtk2.dylib */;
-			productType = "com.apple.product-type.library.dynamic";
-		};
 		2DA5A34725D01CA500947C19 /* ebur128 */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2DA5A34925D01CA500947C19 /* Build configuration list for PBXNativeTarget "ebur128" */;
@@ -16538,7 +16453,6 @@
 			);
 			dependencies = (
 				2D7E5C1F3100000100C0FFEE /* PBXTargetDependency */,
-				2DA37B132BC58B42007B2C3F /* PBXTargetDependency */,
 				2D56570B2AED367C0014443E /* PBXTargetDependency */,
 				2DC656DF274428F200583E14 /* PBXTargetDependency */,
 				2DC656E1274428F200583E14 /* PBXTargetDependency */,
@@ -16650,23 +16564,6 @@
 			name = hotkeys;
 			productName = hotkeys;
 			productReference = 2DE3B8302269C9FB00AFF9AE /* hotkeys.dylib */;
-			productType = "com.apple.product-type.library.dynamic";
-		};
-		2DE3B8732269F68B00AFF9AE /* pltbrowser_gtk3 */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2DE3B8752269F68C00AFF9AE /* Build configuration list for PBXNativeTarget "pltbrowser_gtk3" */;
-			buildPhases = (
-				2DE3B8702269F68B00AFF9AE /* Headers */,
-				2DE3B8712269F68B00AFF9AE /* Sources */,
-				2DE3B8722269F68B00AFF9AE /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = pltbrowser_gtk3;
-			productName = pltbrowser;
-			productReference = 2DE3B8742269F68B00AFF9AE /* pltbrowser_gtk3.dylib */;
 			productType = "com.apple.product-type.library.dynamic";
 		};
 		2DE77466275E893400890350 /* converter_gtk3 */ = {
@@ -17138,11 +17035,6 @@
 						DevelopmentTeam = F69NGENSKX;
 						ProvisioningStyle = Automatic;
 					};
-					2DE3B8732269F68B00AFF9AE = {
-						CreatedOnToolsVersion = 10.2;
-						DevelopmentTeam = F69NGENSKX;
-						ProvisioningStyle = Automatic;
-					};
 					2DE77466275E893400890350 = {
 						CreatedOnToolsVersion = 13.1;
 						ProvisioningStyle = Automatic;
@@ -17273,8 +17165,6 @@
 				4D9C629D1FDEC51000D83CEF /* opusfile */,
 				4D9C5B041FDEBACC00D83CEF /* opuslib */,
 				2DFD50941C9715B800961D19 /* psf */,
-				2DA37B062BC58B04007B2C3F /* pltbrowser_gtk2 */,
-				2DE3B8732269F68B00AFF9AE /* pltbrowser_gtk3 */,
 				2D27AED31D9D86ED00842D76 /* rg_scanner */,
 				2DB96A8919ABB4C600E318A8 /* samplerate */,
 				2DA04E8023B6A4320070AC01 /* shellexec */,
@@ -18735,15 +18625,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		2DA37B092BC58B04007B2C3F /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DA37B0A2BC58B04007B2C3F /* pltbrowser.c in Sources */,
-				2DA37B0B2BC58B04007B2C3F /* support.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		2DA5A34525D01CA500947C19 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -19098,6 +18979,7 @@
 				2DE9A47631F0000100A0B0C1 /* w_lyrics.c in Sources */,
 				2D06573F3096031400B72EF6 /* w_placeholder.c in Sources */,
 				2D0657623096031B00B72EF6 /* w_playlist.c in Sources */,
+				2DE9A47C31F0000100A0B0C1 /* w_pltbrowser.c in Sources */,
 				2D06578C3096032300B72EF6 /* w_playtb.c in Sources */,
 				2D06576F3096031D00B72EF6 /* w_scope.c in Sources */,
 				2D0657873096032200B72EF6 /* w_seekbar.c in Sources */,
@@ -19249,6 +19131,7 @@
 				2DE9A47731F0000100A0B0C1 /* w_lyrics.c in Sources */,
 				2D06573E3096031400B72EF6 /* w_placeholder.c in Sources */,
 				2D0657633096031B00B72EF6 /* w_playlist.c in Sources */,
+				2DE9A47D31F0000100A0B0C1 /* w_pltbrowser.c in Sources */,
 				2D06578D3096032300B72EF6 /* w_playtb.c in Sources */,
 				2D06576E3096031D00B72EF6 /* w_scope.c in Sources */,
 				2D0657863096032200B72EF6 /* w_seekbar.c in Sources */,
@@ -19279,15 +19162,6 @@
 			files = (
 				2D2556E12E48A66C00DA3757 /* parser.c in Sources */,
 				2DE3B8652269CA1500AFF9AE /* hotkeys.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		2DE3B8712269F68B00AFF9AE /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2DE3B8902269F6BA00AFF9AE /* pltbrowser.c in Sources */,
-				2DE3B88F2269F6BA00AFF9AE /* support.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -20412,11 +20286,6 @@
 			target = 2DA24B4A19E724C200E34920 /* vfs_curl */;
 			targetProxy = 2DA24BA119E72A0000E34920 /* PBXContainerItemProxy */;
 		};
-		2DA37B132BC58B42007B2C3F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2DA37B062BC58B04007B2C3F /* pltbrowser_gtk2 */;
-			targetProxy = 2DA37B122BC58B42007B2C3F /* PBXContainerItemProxy */;
-		};
 		2DA5A4CF25D01CDA00947C19 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2DA5A34725D01CA500947C19 /* ebur128 */;
@@ -20721,11 +20590,6 @@
 			isa = PBXTargetDependency;
 			target = 2DE3B82F2269C9FB00AFF9AE /* hotkeys */;
 			targetProxy = 2DE3B86B2269CA4D00AFF9AE /* PBXContainerItemProxy */;
-		};
-		2DE3B8952269F6D200AFF9AE /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2DE3B8732269F68B00AFF9AE /* pltbrowser_gtk3 */;
-			targetProxy = 2DE3B8942269F6D200AFF9AE /* PBXContainerItemProxy */;
 		};
 		2DE77495275E8AF300890350 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -23663,102 +23527,6 @@
 			};
 			name = Release;
 		};
-		2DA37B0F2BC58B04007B2C3F /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2DC6565C2744287000583E14 /* gtk2.xcconfig */;
-			buildSettings = {
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				EXECUTABLE_PREFIX = "";
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_ABOUT_DEPRECATED_FUNCTIONS = NO;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				OTHER_CFLAGS = "$(GTK2_CFLAGS)";
-				OTHER_LDFLAGS = (
-					"$(GTK2_LDFLAGS)",
-					"$(JANSSON_LDFLAGS)",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				SKIP_INSTALL = YES;
-			};
-			name = Debug;
-		};
-		2DA37B102BC58B04007B2C3F /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2DC6565C2744287000583E14 /* gtk2.xcconfig */;
-			buildSettings = {
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXECUTABLE_PREFIX = "";
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_ABOUT_DEPRECATED_FUNCTIONS = NO;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = YES;
-				OTHER_CFLAGS = "$(GTK2_CFLAGS)";
-				OTHER_LDFLAGS = (
-					"$(GTK2_LDFLAGS)",
-					"$(JANSSON_LDFLAGS)",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
 		2DA5A34A25D01CA500947C19 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -24617,102 +24385,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RUN_CLANG_STATIC_ANALYZER = NO;
 				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
-		2DE3B8762269F68C00AFF9AE /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2DA9777424C5EC26002405DA /* gtk3.xcconfig */;
-			buildSettings = {
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				EXECUTABLE_PREFIX = "";
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_ABOUT_DEPRECATED_FUNCTIONS = NO;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				OTHER_CFLAGS = "$(GTK3_CFLAGS)";
-				OTHER_LDFLAGS = (
-					"$(GTK3_LDFLAGS)",
-					"$(JANSSON_LDFLAGS)",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
-				SKIP_INSTALL = YES;
-			};
-			name = Debug;
-		};
-		2DE3B8772269F68C00AFF9AE /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2DA9777424C5EC26002405DA /* gtk3.xcconfig */;
-			buildSettings = {
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
-				DYLIB_COMPATIBILITY_VERSION = 1;
-				DYLIB_CURRENT_VERSION = 1;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXECUTABLE_PREFIX = "";
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
-				GCC_WARN_ABOUT_DEPRECATED_FUNCTIONS = NO;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = YES;
-				OTHER_CFLAGS = "$(GTK3_CFLAGS)";
-				OTHER_LDFLAGS = (
-					"$(GTK3_LDFLAGS)",
-					"$(JANSSON_LDFLAGS)",
-				);
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				RUN_CLANG_STATIC_ANALYZER = NO;
 				SKIP_INSTALL = YES;
 			};
 			name = Release;
@@ -26391,15 +26063,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		2DA37B0E2BC58B04007B2C3F /* Build configuration list for PBXNativeTarget "pltbrowser_gtk2" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2DA37B0F2BC58B04007B2C3F /* Debug */,
-				2DA37B102BC58B04007B2C3F /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		2DA5A34925D01CA500947C19 /* Build configuration list for PBXNativeTarget "ebur128" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -26495,15 +26158,6 @@
 			buildConfigurations = (
 				2DE3B8312269C9FC00AFF9AE /* Debug */,
 				2DE3B8322269C9FC00AFF9AE /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		2DE3B8752269F68C00AFF9AE /* Build configuration list for PBXNativeTarget "pltbrowser_gtk3" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2DE3B8762269F68C00AFF9AE /* Debug */,
-				2DE3B8772269F68C00AFF9AE /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

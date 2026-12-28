@@ -126,6 +126,7 @@ plugins/gtkui/widgets/w_ctvoices.c
 plugins/gtkui/widgets/w_hvbox.c
 plugins/gtkui/widgets/w_lyrics.c
 plugins/gtkui/widgets/w_playlist.c
+plugins/gtkui/widgets/w_pltbrowser.c
 plugins/gtkui/widgets/w_scope.c
 plugins/gtkui/widgets/w_spectrogram.c
 plugins/gtkui/widgets/w_spectrum.c
@@ -133,8 +134,6 @@ plugins/gtkui/widgets/w_splitter.c
 plugins/gtkui/widgets/w_tabs.c
 plugins/gtkui/widgets/w_vectorscope.c
 plugins/gtkui/widgets/w_volumebar.c
-plugins/pltbrowser/pltbrowser.c
-plugins/pltbrowser/support.c
 plugins/shellexecui/interface.c
 plugins/shellexecui/shellexec.glade
 plugins/shellexecui/shellexecui.c
