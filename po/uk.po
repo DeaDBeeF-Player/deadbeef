@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 00:40+0100\n"
+"POT-Creation-Date: 2026-12-28 14:43+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Alexey Yakovenko <wakeroid@gmail.com>, "
 "2016,2022-2023,2025-2026\n"
@@ -33,84 +33,84 @@ msgstr ""
 "100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
 "(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
-#: plugins/cocoaui/AppDelegate.m:321 plugins/cocoaui/AppDelegate.m:509
+#: plugins/cocoaui/AppDelegate.m:324 plugins/cocoaui/AppDelegate.m:512
 msgid "About DeaDBeeF"
 msgstr "Про DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:323 plugins/cocoaui/AppDelegate.m:407
+#: plugins/cocoaui/AppDelegate.m:326 plugins/cocoaui/AppDelegate.m:410
 msgid "Settings…"
 msgstr "Налаштування…"
 
-#: plugins/cocoaui/AppDelegate.m:324 plugins/cocoaui/AppDelegate.m:408
+#: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:411
 msgid "Media Library Settings…"
 msgstr "Налаштування медіатеки…"
 
-#: plugins/cocoaui/AppDelegate.m:325 plugins/cocoaui/AppDelegate.m:409
+#: plugins/cocoaui/AppDelegate.m:328 plugins/cocoaui/AppDelegate.m:412
 msgid "Hotkey Settings…"
 msgstr "Налаштування гарячих клавіш…"
 
-#: plugins/cocoaui/AppDelegate.m:326 plugins/cocoaui/AppDelegate.m:410
+#: plugins/cocoaui/AppDelegate.m:329 plugins/cocoaui/AppDelegate.m:413
 msgid "DSP Settings…"
 msgstr "Налаштування DSP…"
 
-#: plugins/cocoaui/AppDelegate.m:327 plugins/cocoaui/AppDelegate.m:411
+#: plugins/cocoaui/AppDelegate.m:330 plugins/cocoaui/AppDelegate.m:414
 msgid "Custom Shell Commands…"
 msgstr "Користувацькі команди оболонки…"
 
-#: plugins/cocoaui/AppDelegate.m:330
+#: plugins/cocoaui/AppDelegate.m:333
 msgid "Services"
 msgstr "Сервіси"
 
-#: plugins/cocoaui/AppDelegate.m:333
+#: plugins/cocoaui/AppDelegate.m:336
 msgid "Hide DeaDBeeF"
 msgstr "Сховати DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:334
+#: plugins/cocoaui/AppDelegate.m:337
 msgid "Hide Others"
 msgstr "Сховати решту"
 
-#: plugins/cocoaui/AppDelegate.m:335
+#: plugins/cocoaui/AppDelegate.m:338
 msgid "Show All"
 msgstr "Показати всі"
 
-#: plugins/cocoaui/AppDelegate.m:337 plugins/cocoaui/AppDelegate.m:362
+#: plugins/cocoaui/AppDelegate.m:340 plugins/cocoaui/AppDelegate.m:365
 msgid "Quit DeaDBeeF"
 msgstr "Вийти з DeaDBeeF"
 
 #. Off Apple there is no application menu: its items are the last ones of the File, Edit and Help menus
 #. File menu
-#: plugins/cocoaui/AppDelegate.m:342 translation/plugins.c:80
+#: plugins/cocoaui/AppDelegate.m:345 translation/plugins.c:80
 #, no-c-format
 msgid "File"
 msgstr "Файл"
 
-#: plugins/cocoaui/AppDelegate.m:343 translation/plugins.c:191
+#: plugins/cocoaui/AppDelegate.m:346 translation/plugins.c:191
 #, no-c-format
 msgid "Open File(s)"
 msgstr "Відкрити файл(и)"
 
-#: plugins/cocoaui/AppDelegate.m:345
+#: plugins/cocoaui/AppDelegate.m:348
 msgid "Close Window"
 msgstr "Закрити вікно"
 
-#: plugins/cocoaui/AppDelegate.m:346
+#: plugins/cocoaui/AppDelegate.m:349
 msgid "Close Tab"
 msgstr "Закрити вкладку"
 
-#: plugins/cocoaui/AppDelegate.m:348 plugins/gtkui/deadbeef.glade:83
+#: plugins/cocoaui/AppDelegate.m:351 plugins/gtkui/deadbeef.glade:83
 #: plugins/gtkui/interface.c:158 translation/plugins.c:189
 #, no-c-format
 msgid "Add File(s)"
 msgstr "Додати файл(и)"
 
-#: plugins/cocoaui/AppDelegate.m:349 plugins/gtkui/deadbeef.glade:104
+#: plugins/cocoaui/AppDelegate.m:352 plugins/gtkui/deadbeef.glade:104
 #: plugins/gtkui/interface.c:166 translation/plugins.c:187
 #, no-c-format
 msgid "Add Folder(s)"
 msgstr "Додати теку(и)"
 
-#: plugins/cocoaui/AppDelegate.m:350 plugins/cocoaui/AppDelegate.m:570
-#: plugins/cocoaui/AppDelegate.m:1261 plugins/gtkui/deadbeef.glade:125
+#: plugins/cocoaui/AppDelegate.m:353 plugins/cocoaui/AppDelegate.m:573
+#: plugins/cocoaui/AppDelegate.m:1257 plugins/gtkui/deadbeef.glade:125
 #: plugins/gtkui/deadbeef.glade:8037 plugins/gtkui/fileman.c:215
 #: plugins/gtkui/interface.c:174 plugins/gtkui/interface.c:4097
 #: translation/plugins.c:185
@@ -118,39 +118,39 @@ msgstr "Додати теку(и)"
 msgid "Add Location"
 msgstr "Додати розташування"
 
-#: plugins/cocoaui/AppDelegate.m:352 plugins/cocoaui/AppDelegate.m:1293
+#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:1289
 msgid "Add Apple Music Visualization Tap"
 msgstr "Додати перехоплення Apple Music для візуалізації"
 
-#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:1195
+#: plugins/cocoaui/AppDelegate.m:358 plugins/cocoaui/AppDelegate.m:1191
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
 #: plugins/gtkui/interface.c:183 src/playlist.c:440 translation/plugins.c:249
 #, no-c-format
 msgid "New Playlist"
 msgstr "Новий список відтворення"
 
-#: plugins/cocoaui/AppDelegate.m:356 plugins/gtkui/actionhandlers.c:528
+#: plugins/cocoaui/AppDelegate.m:359 plugins/gtkui/actionhandlers.c:529
 #: plugins/gtkui/deadbeef.glade:149 plugins/gtkui/interface.c:187
 #: translation/plugins.c:245
 #, no-c-format
 msgid "Load Playlist"
 msgstr "Завантажити список відтворення"
 
-#: plugins/cocoaui/AppDelegate.m:357 plugins/cocoaui/AppDelegate.m:1650
+#: plugins/cocoaui/AppDelegate.m:360 plugins/cocoaui/AppDelegate.m:1646
 #: plugins/gtkui/deadbeef.glade:158 plugins/gtkui/interface.c:191
 #: translation/plugins.c:243
 #, no-c-format
 msgid "Save Playlist"
 msgstr "Зберегти список відтворення"
 
-#: plugins/cocoaui/AppDelegate.m:359 plugins/gtkui/relocatedlg.c:296
+#: plugins/cocoaui/AppDelegate.m:362 plugins/gtkui/relocatedlg.c:296
 msgid "Relocate…"
 msgstr "Змінити розташування…"
 
 #. Edit menu
-#: plugins/cocoaui/AppDelegate.m:366
+#: plugins/cocoaui/AppDelegate.m:369
 #: plugins/cocoaui/ShellExecWindowController.m:107
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:236
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:209
 #: plugins/gtkui/deadbeef.glade:10831 plugins/gtkui/interface.c:5402
 #: plugins/shellexecui/interface.c:70 plugins/shellexecui/shellexec.glade:108
 #: translation/plugins.c:175
@@ -158,93 +158,93 @@ msgstr "Змінити розташування…"
 msgid "Edit"
 msgstr "Редагувати"
 
-#: plugins/cocoaui/AppDelegate.m:367 plugins/gtkui/undointegration.c:74
+#: plugins/cocoaui/AppDelegate.m:370 plugins/gtkui/undointegration.c:74
 #: translation/plugins.c:269
 #, no-c-format
 msgid "Undo"
 msgstr "Скасувати"
 
-#: plugins/cocoaui/AppDelegate.m:368 plugins/gtkui/undointegration.c:81
+#: plugins/cocoaui/AppDelegate.m:371 plugins/gtkui/undointegration.c:81
 #: translation/plugins.c:271
 #, no-c-format
 msgid "Redo"
 msgstr "Повторити"
 
-#: plugins/cocoaui/AppDelegate.m:370
+#: plugins/cocoaui/AppDelegate.m:373
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:127
 #: plugins/gtkui/widgets.c:823
 msgid "Cut"
 msgstr "Вирізати"
 
-#: plugins/cocoaui/AppDelegate.m:371
+#: plugins/cocoaui/AppDelegate.m:374
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:133
 #: plugins/gtkui/selpropertieswidget.c:342 plugins/gtkui/widgets.c:828
 msgid "Copy"
 msgstr "Копіювати"
 
-#: plugins/cocoaui/AppDelegate.m:372
+#: plugins/cocoaui/AppDelegate.m:375
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:139
 #: plugins/gtkui/widgets.c:834
 msgid "Paste"
 msgstr "Вставити"
 
-#: plugins/cocoaui/AppDelegate.m:374
+#: plugins/cocoaui/AppDelegate.m:377
 msgid "Paste and Match Style"
 msgstr "Вставити і допасувати стиль"
 
-#: plugins/cocoaui/AppDelegate.m:376
+#: plugins/cocoaui/AppDelegate.m:379
 #: plugins/cocoaui/DesignMode/WidgetMenuBuilder.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:249
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:193
-#: plugins/gtkui/gtkui_deletefromdisk.c:68 plugins/gtkui/widgets.c:818
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:224
+#: plugins/gtkui/gtkui_deletefromdisk.c:69 plugins/gtkui/widgets.c:818
 #: plugins/shellexecui/shellexecui.c:139
 msgid "Delete"
 msgstr "Видалити"
 
-#: plugins/cocoaui/AppDelegate.m:377 plugins/gtkui/deadbeef.glade:246
+#: plugins/cocoaui/AppDelegate.m:380 plugins/gtkui/deadbeef.glade:246
 #: plugins/gtkui/interface.c:231 translation/plugins.c:179
 #, no-c-format
 msgid "Select All"
 msgstr "Виділити все"
 
-#: plugins/cocoaui/AppDelegate.m:378 plugins/gtkui/deadbeef.glade:255
+#: plugins/cocoaui/AppDelegate.m:381 plugins/gtkui/deadbeef.glade:255
 #: plugins/gtkui/interface.c:235 translation/plugins.c:177
 #, no-c-format
 msgid "Deselect All"
 msgstr "Зняти виділення"
 
-#: plugins/cocoaui/AppDelegate.m:379 plugins/gtkui/deadbeef.glade:264
+#: plugins/cocoaui/AppDelegate.m:382 plugins/gtkui/deadbeef.glade:264
 #: plugins/gtkui/interface.c:239 translation/plugins.c:529
 #, no-c-format
 msgid "Invert Selection"
 msgstr "Інвертувати виділення"
 
-#: plugins/cocoaui/AppDelegate.m:381
+#: plugins/cocoaui/AppDelegate.m:384
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:165
-#: plugins/cocoaui/Utility/TrackContextMenu.m:180
+#: plugins/cocoaui/Utility/TrackContextMenu.m:181
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
-#: plugins/gtkui/plmenu.c:643 translation/plugins.c:193
+#: plugins/gtkui/plmenu.c:644 translation/plugins.c:193
 #, no-c-format
 msgid "Track Properties"
 msgstr "Властивості треків"
 
-#: plugins/cocoaui/AppDelegate.m:383
+#: plugins/cocoaui/AppDelegate.m:386
 msgid "Clear Current Playlist"
 msgstr "Очистити поточний список відтворення"
 
-#: plugins/cocoaui/AppDelegate.m:385
+#: plugins/cocoaui/AppDelegate.m:388
 msgid "Sort Current Playlist By"
 msgstr "Сортувати поточний список відтворення за"
 
-#: plugins/cocoaui/AppDelegate.m:386 plugins/gtkui/interface.c:4407
+#: plugins/cocoaui/AppDelegate.m:389 plugins/gtkui/interface.c:4407
 msgid "Descending"
 msgstr "За спаданням"
 
-#: plugins/cocoaui/AppDelegate.m:388
+#: plugins/cocoaui/AppDelegate.m:391
 #: plugins/cocoaui/EditColumnWindowController.m:73
 #: plugins/cocoaui/ShellExecWindowController.m:90
-#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1221
-#: plugins/converter/convgui.c:1787 plugins/converter/interface.c:653
+#: plugins/converter/converter.glade:1403 plugins/converter/convgui.c:1220
+#: plugins/converter/convgui.c:1786 plugins/converter/interface.c:653
 #: plugins/gtkui/deadbeef.glade:334 plugins/gtkui/interface.c:273
 #: plugins/gtkui/playlist/mainplaylist.c:263
 #: plugins/gtkui/playlist/plcommon.c:80
@@ -254,14 +254,14 @@ msgstr "За спаданням"
 msgid "Title"
 msgstr "Назва"
 
-#: plugins/cocoaui/AppDelegate.m:389
+#: plugins/cocoaui/AppDelegate.m:392
 #: plugins/cocoaui/EditColumnWindowController.m:75
 #: plugins/gtkui/deadbeef.glade:343 plugins/gtkui/interface.c:277
 #: plugins/gtkui/playlist/plcommon.c:83 translation/extra.c:12
 msgid "Track Number"
 msgstr "Номер треку"
 
-#: plugins/cocoaui/AppDelegate.m:390
+#: plugins/cocoaui/AppDelegate.m:393
 #: plugins/cocoaui/EditColumnWindowController.m:72
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:73
 #: plugins/gtkui/deadbeef.glade:352 plugins/gtkui/interface.c:281
@@ -271,7 +271,7 @@ msgid "Album"
 msgstr "Альбом"
 
 #. Track properties dialog (shared/trkproperties_shared.c)
-#: plugins/cocoaui/AppDelegate.m:391
+#: plugins/cocoaui/AppDelegate.m:394
 #: plugins/cocoaui/EditColumnWindowController.m:71
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:658
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:657
@@ -281,17 +281,17 @@ msgstr "Альбом"
 msgid "Artist"
 msgstr "Виконавець"
 
-#: plugins/cocoaui/AppDelegate.m:392 plugins/gtkui/deadbeef.glade:370
+#: plugins/cocoaui/AppDelegate.m:395 plugins/gtkui/deadbeef.glade:370
 #: plugins/gtkui/interface.c:289 translation/extra.c:11
 msgid "Date"
 msgstr "Дата"
 
-#: plugins/cocoaui/AppDelegate.m:393 plugins/gtkui/deadbeef.glade:379
+#: plugins/cocoaui/AppDelegate.m:396 plugins/gtkui/deadbeef.glade:379
 #: plugins/gtkui/interface.c:293
 msgid "Random"
 msgstr "Випадково"
 
-#: plugins/cocoaui/AppDelegate.m:394
+#: plugins/cocoaui/AppDelegate.m:397
 #: plugins/cocoaui/EditColumnWindowController.m:77
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:659
 #: plugins/gtkui/deadbeef.glade:388 plugins/gtkui/interface.c:297
@@ -299,152 +299,152 @@ msgstr "Випадково"
 msgid "Custom"
 msgstr "Власне"
 
-#: plugins/cocoaui/AppDelegate.m:398
+#: plugins/cocoaui/AppDelegate.m:401
 #: plugins/cocoaui/Playlist/SearchWindowController.m:39
 #: translation/plugins.c:265
 #, no-c-format
 msgid "Find"
 msgstr "Шукати"
 
-#: plugins/cocoaui/AppDelegate.m:399
+#: plugins/cocoaui/AppDelegate.m:402
 msgid "Find…"
 msgstr "Шукати…"
 
-#: plugins/cocoaui/AppDelegate.m:400
+#: plugins/cocoaui/AppDelegate.m:403
 msgid "Find Next"
 msgstr "Знайти наступне"
 
-#: plugins/cocoaui/AppDelegate.m:401
+#: plugins/cocoaui/AppDelegate.m:404
 msgid "Find Previous"
 msgstr "Знайти попереднє"
 
-#: plugins/cocoaui/AppDelegate.m:402
+#: plugins/cocoaui/AppDelegate.m:405
 msgid "Use Selection for Find"
 msgstr "Використати вибране для пошуку"
 
-#: plugins/cocoaui/AppDelegate.m:403
+#: plugins/cocoaui/AppDelegate.m:406
 msgid "Jump to Selection"
 msgstr "Перейти до вибраного"
 
 #. Spelling, substitutions, transformations and speech are services of macOS text views
-#: plugins/cocoaui/AppDelegate.m:415
+#: plugins/cocoaui/AppDelegate.m:418
 msgid "Spelling and Grammar"
 msgstr "Правопис і граматика"
 
-#: plugins/cocoaui/AppDelegate.m:416
+#: plugins/cocoaui/AppDelegate.m:419
 msgid "Spelling"
 msgstr "Правопис"
 
-#: plugins/cocoaui/AppDelegate.m:417
+#: plugins/cocoaui/AppDelegate.m:420
 msgid "Show Spelling and Grammar"
 msgstr "Показати правопис і граматику"
 
-#: plugins/cocoaui/AppDelegate.m:418
+#: plugins/cocoaui/AppDelegate.m:421
 msgid "Check Document Now"
 msgstr "Перевірити документ зараз"
 
-#: plugins/cocoaui/AppDelegate.m:420
+#: plugins/cocoaui/AppDelegate.m:423
 msgid "Check Spelling While Typing"
 msgstr "Перевіряти правопис під час введення"
 
-#: plugins/cocoaui/AppDelegate.m:421
+#: plugins/cocoaui/AppDelegate.m:424
 msgid "Check Grammar with Spelling"
 msgstr "Перевіряти граматику із правописом"
 
-#: plugins/cocoaui/AppDelegate.m:422
+#: plugins/cocoaui/AppDelegate.m:425
 msgid "Correct Spelling Automatically"
 msgstr "Автоматично виправляти правопис"
 
-#: plugins/cocoaui/AppDelegate.m:424
+#: plugins/cocoaui/AppDelegate.m:427
 msgid "Substitutions"
 msgstr "Підстановки"
 
-#: plugins/cocoaui/AppDelegate.m:425
+#: plugins/cocoaui/AppDelegate.m:428
 msgid "Show Substitutions"
 msgstr "Показати підстановки"
 
-#: plugins/cocoaui/AppDelegate.m:427
+#: plugins/cocoaui/AppDelegate.m:430
 msgid "Smart Copy/Paste"
 msgstr "Динамічне копіювання/вставлення"
 
-#: plugins/cocoaui/AppDelegate.m:428
+#: plugins/cocoaui/AppDelegate.m:431
 msgid "Smart Quotes"
 msgstr "Динамічні лапки"
 
-#: plugins/cocoaui/AppDelegate.m:429
+#: plugins/cocoaui/AppDelegate.m:432
 msgid "Smart Dashes"
 msgstr "Динамічні тире"
 
-#: plugins/cocoaui/AppDelegate.m:430
+#: plugins/cocoaui/AppDelegate.m:433
 msgid "Smart Links"
 msgstr "Динамічні посилання"
 
-#: plugins/cocoaui/AppDelegate.m:431
+#: plugins/cocoaui/AppDelegate.m:434
 msgid "Data Detectors"
 msgstr "Розпізнавання даних"
 
-#: plugins/cocoaui/AppDelegate.m:432
+#: plugins/cocoaui/AppDelegate.m:435
 msgid "Text Replacement"
 msgstr "Замінення тексту"
 
-#: plugins/cocoaui/AppDelegate.m:434
+#: plugins/cocoaui/AppDelegate.m:437
 msgid "Transformations"
 msgstr "Перетворення"
 
-#: plugins/cocoaui/AppDelegate.m:435
+#: plugins/cocoaui/AppDelegate.m:438
 msgid "Make Upper Case"
 msgstr "У верхній регістр"
 
-#: plugins/cocoaui/AppDelegate.m:436
+#: plugins/cocoaui/AppDelegate.m:439
 msgid "Make Lower Case"
 msgstr "У нижній регістр"
 
-#: plugins/cocoaui/AppDelegate.m:437
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:261
+#: plugins/cocoaui/AppDelegate.m:440
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:234
 msgid "Capitalize"
 msgstr "Великі перші літери"
 
-#: plugins/cocoaui/AppDelegate.m:439
+#: plugins/cocoaui/AppDelegate.m:442
 msgid "Speech"
 msgstr "Читання вголос"
 
-#: plugins/cocoaui/AppDelegate.m:440
+#: plugins/cocoaui/AppDelegate.m:443
 msgid "Start Speaking"
 msgstr "Розпочати читання"
 
-#: plugins/cocoaui/AppDelegate.m:441
+#: plugins/cocoaui/AppDelegate.m:444
 msgid "Stop Speaking"
 msgstr "Зупинити читання"
 
 #. View menu
-#: plugins/cocoaui/AppDelegate.m:445 translation/plugins.c:223
+#: plugins/cocoaui/AppDelegate.m:448 translation/plugins.c:223
 #, no-c-format
 msgid "View"
 msgstr "Вигляд"
 
-#: plugins/cocoaui/AppDelegate.m:446
+#: plugins/cocoaui/AppDelegate.m:449
 msgid "Show Toolbar"
 msgstr "Показати панель інструментів"
 
-#: plugins/cocoaui/AppDelegate.m:448
+#: plugins/cocoaui/AppDelegate.m:451
 msgid "Show Sidebar"
 msgstr "Показати бічну панель"
 
-#: plugins/cocoaui/AppDelegate.m:449 plugins/cocoaui/AppDelegate.m:1871
+#: plugins/cocoaui/AppDelegate.m:452 plugins/cocoaui/AppDelegate.m:1867
 msgid "Show Status Bar"
 msgstr "Показати рядок стану"
 
-#: plugins/cocoaui/AppDelegate.m:450
+#: plugins/cocoaui/AppDelegate.m:453
 msgid "Enter Full Screen"
 msgstr "Увійти до повноекранного режиму"
 
-#: plugins/cocoaui/AppDelegate.m:452 plugins/cocoaui/AppDelegate.m:1932
+#: plugins/cocoaui/AppDelegate.m:455 plugins/cocoaui/AppDelegate.m:1928
 #: plugins/gtkui/deadbeef.glade:449 plugins/gtkui/interface.c:325
 msgid "Design Mode"
 msgstr "Режим дизайну"
 
 #. Playback menu
-#: plugins/cocoaui/AppDelegate.m:455
+#: plugins/cocoaui/AppDelegate.m:458
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:288
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:205
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:206
@@ -454,55 +454,55 @@ msgstr "Режим дизайну"
 msgid "Playback"
 msgstr "Відтворення"
 
-#: plugins/cocoaui/AppDelegate.m:457 plugins/cocoaui/AppDelegate.m:530
+#: plugins/cocoaui/AppDelegate.m:460 plugins/cocoaui/AppDelegate.m:533
 #: plugins/gtkui/deadbeef.glade:937 plugins/gtkui/interface.c:850
 #: translation/plugins.c:553
 #, no-c-format
 msgid "Previous"
 msgstr "Попередній"
 
-#: plugins/cocoaui/AppDelegate.m:458 plugins/cocoaui/AppDelegate.m:531
+#: plugins/cocoaui/AppDelegate.m:461 plugins/cocoaui/AppDelegate.m:534
 #: plugins/gtkui/deadbeef.glade:895 plugins/gtkui/interface.c:834
 #: translation/plugins.c:549
 #, no-c-format
 msgid "Play"
 msgstr "Відтворити"
 
-#: plugins/cocoaui/AppDelegate.m:459 plugins/cocoaui/AppDelegate.m:532
+#: plugins/cocoaui/AppDelegate.m:462 plugins/cocoaui/AppDelegate.m:535
 #: plugins/gtkui/deadbeef.glade:916 plugins/gtkui/interface.c:842
 msgid "Pause"
 msgstr "Призупинити"
 
-#: plugins/cocoaui/AppDelegate.m:460 plugins/cocoaui/AppDelegate.m:533
+#: plugins/cocoaui/AppDelegate.m:463 plugins/cocoaui/AppDelegate.m:536
 #: plugins/gtkui/deadbeef.glade:874 plugins/gtkui/interface.c:826
 #: translation/plugins.c:551
 #, no-c-format
 msgid "Stop"
 msgstr "Зупинити"
 
-#: plugins/cocoaui/AppDelegate.m:461 plugins/cocoaui/AppDelegate.m:534
+#: plugins/cocoaui/AppDelegate.m:464 plugins/cocoaui/AppDelegate.m:537
 #: plugins/gtkui/deadbeef.glade:958 plugins/gtkui/interface.c:858
 #: translation/plugins.c:555
 #, no-c-format
 msgid "Next"
 msgstr "Наступний"
 
-#: plugins/cocoaui/AppDelegate.m:462
+#: plugins/cocoaui/AppDelegate.m:465
 msgid "Play Random Track"
 msgstr "Відтворити випадковий трек"
 
-#: plugins/cocoaui/AppDelegate.m:465 plugins/gtkui/deadbeef.glade:482
+#: plugins/cocoaui/AppDelegate.m:468 plugins/gtkui/deadbeef.glade:482
 #: plugins/gtkui/interface.c:340
 msgid "Shuffle"
 msgstr "Перемішування"
 
-#: plugins/cocoaui/AppDelegate.m:466 plugins/cocoaui/AppDelegate.m:472
+#: plugins/cocoaui/AppDelegate.m:469 plugins/cocoaui/AppDelegate.m:475
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
 msgid "Off"
 msgstr "Вимк."
 
-#: plugins/cocoaui/AppDelegate.m:467
+#: plugins/cocoaui/AppDelegate.m:470
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:290
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/gtkui/deadbeef.glade:501 plugins/gtkui/interface.c:353
@@ -511,128 +511,128 @@ msgstr "Вимк."
 msgid "Tracks"
 msgstr "Треки"
 
-#: plugins/cocoaui/AppDelegate.m:468 plugins/gtkui/deadbeef.glade:512
+#: plugins/cocoaui/AppDelegate.m:471 plugins/gtkui/deadbeef.glade:512
 #: plugins/gtkui/interface.c:359
 msgid "Albums"
 msgstr "Альбоми"
 
-#: plugins/cocoaui/AppDelegate.m:469 plugins/gtkui/deadbeef.glade:523
+#: plugins/cocoaui/AppDelegate.m:472 plugins/gtkui/deadbeef.glade:523
 #: plugins/gtkui/interface.c:365
 msgid "Random Tracks"
 msgstr "Випадкові треки"
 
-#: plugins/cocoaui/AppDelegate.m:471 plugins/gtkui/deadbeef.glade:538
+#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:538
 #: plugins/gtkui/interface.c:371
 msgid "Repeat"
 msgstr "Повторювати"
 
-#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:547
+#: plugins/cocoaui/AppDelegate.m:476 plugins/gtkui/deadbeef.glade:547
 #: plugins/gtkui/interface.c:378
 msgid "All Tracks"
 msgstr "Усі треки"
 
-#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:557
+#: plugins/cocoaui/AppDelegate.m:477 plugins/gtkui/deadbeef.glade:557
 #: plugins/gtkui/interface.c:384
 msgid "One Track"
 msgstr "Один трек"
 
-#: plugins/cocoaui/AppDelegate.m:476 plugins/gtkui/deadbeef.glade:593
+#: plugins/cocoaui/AppDelegate.m:479 plugins/gtkui/deadbeef.glade:593
 #: plugins/gtkui/interface.c:401
 msgid "Cursor Follows Playback"
 msgstr "Курсор слідує за відтворенням"
 
-#: plugins/cocoaui/AppDelegate.m:477 plugins/gtkui/deadbeef.glade:583
+#: plugins/cocoaui/AppDelegate.m:480 plugins/gtkui/deadbeef.glade:583
 #: plugins/gtkui/interface.c:396
 msgid "Scroll Follows Playback"
 msgstr "Прокручувати за відтворенням"
 
-#: plugins/cocoaui/AppDelegate.m:478 plugins/gtkui/deadbeef.glade:603
+#: plugins/cocoaui/AppDelegate.m:481 plugins/gtkui/deadbeef.glade:603
 #: plugins/gtkui/interface.c:405
 msgid "Stop After Current Track"
 msgstr "Зупинити після поточного треку"
 
-#: plugins/cocoaui/AppDelegate.m:479 plugins/gtkui/deadbeef.glade:613
+#: plugins/cocoaui/AppDelegate.m:482 plugins/gtkui/deadbeef.glade:613
 #: plugins/gtkui/interface.c:409
 msgid "Stop After Current Album"
 msgstr "Зупинити після поточного альбому"
 
-#: plugins/cocoaui/AppDelegate.m:480 plugins/gtkui/deadbeef.glade:623
+#: plugins/cocoaui/AppDelegate.m:483 plugins/gtkui/deadbeef.glade:623
 #: plugins/gtkui/interface.c:413
 msgid "Stop After Playback Queue"
 msgstr "Зупинити після черги відтворення"
 
 #. Window menu
-#: plugins/cocoaui/AppDelegate.m:483
+#: plugins/cocoaui/AppDelegate.m:486
 msgid "Window"
 msgstr "Вікно"
 
-#: plugins/cocoaui/AppDelegate.m:487
+#: plugins/cocoaui/AppDelegate.m:490
 msgid "Minimize"
 msgstr "Згорнути"
 
-#: plugins/cocoaui/AppDelegate.m:488
+#: plugins/cocoaui/AppDelegate.m:491
 msgid "Zoom"
 msgstr "Оптимізувати"
 
-#: plugins/cocoaui/AppDelegate.m:491
+#: plugins/cocoaui/AppDelegate.m:494
 msgid "Bring All to Front"
 msgstr "Усі наперед"
 
-#: plugins/cocoaui/AppDelegate.m:494
+#: plugins/cocoaui/AppDelegate.m:497
 msgid "Main Window"
 msgstr "Головне вікно"
 
-#: plugins/cocoaui/AppDelegate.m:496
+#: plugins/cocoaui/AppDelegate.m:499
 msgid "Equalizer Window"
 msgstr "Вікно еквалайзера"
 
-#: plugins/cocoaui/AppDelegate.m:497
+#: plugins/cocoaui/AppDelegate.m:500
 msgid "Log Window"
 msgstr "Вікно журналу"
 
 #. Help menu
-#: plugins/cocoaui/AppDelegate.m:500 plugins/cocoaui/HelpWindowController.m:32
-#: plugins/converter/convgui.c:1816 plugins/converter/convgui.c:1824
-#: plugins/gtkui/actionhandlers.c:311 plugins/gtkui/callbacks.c:569
+#: plugins/cocoaui/AppDelegate.m:503 plugins/cocoaui/HelpWindowController.m:32
+#: plugins/converter/convgui.c:1815 plugins/converter/convgui.c:1823
+#: plugins/gtkui/actionhandlers.c:311 plugins/gtkui/callbacks.c:574
 #: plugins/gtkui/deadbeef.glade:1144 plugins/gtkui/interface.c:1008
 #: translation/plugins.c:195
 #, no-c-format
 msgid "Help"
 msgstr "Довідка"
 
-#: plugins/cocoaui/AppDelegate.m:502
+#: plugins/cocoaui/AppDelegate.m:505
 msgid "DeaDBeeF Help"
 msgstr "Довідка DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:503
+#: plugins/cocoaui/AppDelegate.m:506
 msgid "ChangeLog"
 msgstr "Впроваджені зміни"
 
-#: plugins/cocoaui/AppDelegate.m:505
+#: plugins/cocoaui/AppDelegate.m:508
 msgid "GPLv2"
 msgstr "GPLv2"
 
-#: plugins/cocoaui/AppDelegate.m:506
+#: plugins/cocoaui/AppDelegate.m:509
 msgid "LGPLv2.1"
 msgstr "LGPLv2.1"
 
-#: plugins/cocoaui/AppDelegate.m:522 plugins/gtkui/deadbeef.glade:1021
+#: plugins/cocoaui/AppDelegate.m:525 plugins/gtkui/deadbeef.glade:1021
 #: plugins/gtkui/interface.c:888 translation/plugins.c:181
 #, no-c-format
 msgid "Quit"
 msgstr "Вийти"
 
-#: plugins/cocoaui/AppDelegate.m:550 plugins/gtkui/hotkeys.c:325
+#: plugins/cocoaui/AppDelegate.m:553 plugins/gtkui/hotkeys.c:325
 #: plugins/gtkui/hotkeys.c:424
 msgid "Now playing"
 msgstr "Зараз відтворюється"
 
-#: plugins/cocoaui/AppDelegate.m:577 plugins/gtkui/deadbeef.glade:1239
+#: plugins/cocoaui/AppDelegate.m:580 plugins/gtkui/deadbeef.glade:1239
 #: plugins/gtkui/interface.c:1099
 msgid "Location:"
 msgstr "Розташування:"
 
-#: plugins/cocoaui/AppDelegate.m:583
+#: plugins/cocoaui/AppDelegate.m:586
 msgid "Type URL here"
 msgstr "Введіть URL тут"
 
@@ -640,10 +640,10 @@ msgstr "Введіть URL тут"
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#: plugins/cocoaui/AppDelegate.m:588 plugins/cocoaui/AppDelegate.m:636
-#: plugins/cocoaui/AppDelegate.m:684 plugins/cocoaui/AppDelegate.m:1744
+#: plugins/cocoaui/AppDelegate.m:591 plugins/cocoaui/AppDelegate.m:639
+#: plugins/cocoaui/AppDelegate.m:687 plugins/cocoaui/AppDelegate.m:1740
 #: plugins/cocoaui/ConverterWindowController.m:254
-#: plugins/cocoaui/ConverterWindowController.m:895
+#: plugins/cocoaui/ConverterWindowController.m:893
 #: plugins/cocoaui/EditColumnWindowController.m:125
 #: plugins/cocoaui/GroupByCustomWindowController.m:58
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:106
@@ -659,18 +659,18 @@ msgstr "Введіть URL тут"
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1248
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1170
 #: plugins/cocoaui/Utility/FileManagerOpener.m:108
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:192
-#: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/deadbeef.glade:11335
-#: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:67
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:223
+#: plugins/gtkui/actionhandlers.c:610 plugins/gtkui/deadbeef.glade:11335
+#: plugins/gtkui/deadbeef.glade:11463 plugins/gtkui/gtkui_deletefromdisk.c:68
 #: plugins/gtkui/interface.c:5666 plugins/gtkui/interface.c:5730
 #: plugins/gtkui/relocatedlg.c:85 plugins/gtkui/relocatedlg.c:117
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: plugins/cocoaui/AppDelegate.m:592
+#: plugins/cocoaui/AppDelegate.m:595
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:108
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:139
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:101
@@ -682,25 +682,26 @@ msgstr "Скасувати"
 msgid "Add"
 msgstr "Додати"
 
-#: plugins/cocoaui/AppDelegate.m:623 plugins/gtkui/progress.c:62
+#: plugins/cocoaui/AppDelegate.m:626 plugins/gtkui/progress.c:62
 msgid "Adding Files…"
 msgstr "Додавання файлів…"
 
-#: plugins/cocoaui/AppDelegate.m:661
+#: plugins/cocoaui/AppDelegate.m:664
 msgid "Custom Sort"
 msgstr "Власне сортування"
 
-#: plugins/cocoaui/AppDelegate.m:669
+#: plugins/cocoaui/AppDelegate.m:672
 msgid "Sort pattern:"
 msgstr "Шаблон сортування:"
 
-#: plugins/cocoaui/AppDelegate.m:681
+#: plugins/cocoaui/AppDelegate.m:684
 msgid "Sort in descending order"
 msgstr "Сортувати за спаданням"
 
-#: plugins/cocoaui/AppDelegate.m:688 plugins/cocoaui/AppDelegate.m:1702
+#: plugins/cocoaui/AppDelegate.m:691 plugins/cocoaui/AppDelegate.m:1698
 #: plugins/cocoaui/ConverterWindowController.m:780
 #: plugins/cocoaui/EditColumnWindowController.m:129
+#: plugins/cocoaui/EqualizerWindowController.m:313
 #: plugins/cocoaui/GroupByCustomWindowController.m:63
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:115
 #: plugins/cocoaui/RelocateWindowController.m:112
@@ -711,47 +712,48 @@ msgstr "Сортувати за спаданням"
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1144
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1090
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:118
 #: plugins/gtkui/relocatedlg.c:119
 msgid "OK"
 msgstr "ОК"
 
-#: plugins/cocoaui/AppDelegate.m:777 plugins/cocoaui/AppDelegate.m:781
+#: plugins/cocoaui/AppDelegate.m:780 plugins/cocoaui/AppDelegate.m:784
 #: plugins/gtkui/layoutmenu.c:304
 msgid "UI Layouts"
 msgstr "Макети інтерфейсу"
 
-#: plugins/cocoaui/AppDelegate.m:811 plugins/gtkui/layoutmenu.c:262
+#: plugins/cocoaui/AppDelegate.m:814 plugins/gtkui/layoutmenu.c:262
 msgid "No Layouts Found"
 msgstr "Макетів не знайдено"
 
-#: plugins/cocoaui/AppDelegate.m:814 plugins/gtkui/layoutmenu.c:265
+#: plugins/cocoaui/AppDelegate.m:817 plugins/gtkui/layoutmenu.c:265
 msgid "Built-in Layouts:"
 msgstr "Вбудовані макети:"
 
-#: plugins/cocoaui/AppDelegate.m:821 plugins/gtkui/layoutmenu.c:271
+#: plugins/cocoaui/AppDelegate.m:824 plugins/gtkui/layoutmenu.c:271
 msgid "User Layouts:"
 msgstr "Макети користувача:"
 
-#: plugins/cocoaui/AppDelegate.m:827 plugins/gtkui/layoutmenu.c:275
+#: plugins/cocoaui/AppDelegate.m:830 plugins/gtkui/layoutmenu.c:275
 msgid "Load from File…"
 msgstr "Завантажити з файлу…"
 
-#: plugins/cocoaui/AppDelegate.m:831 plugins/gtkui/layoutmenu.c:276
+#: plugins/cocoaui/AppDelegate.m:834 plugins/gtkui/layoutmenu.c:276
 msgid "Save to File…"
 msgstr "Зберегти у файл…"
 
-#: plugins/cocoaui/AppDelegate.m:835
+#: plugins/cocoaui/AppDelegate.m:838
 #, objc-format
 msgid "Browse User Layouts in %@"
 msgstr "Переглянути макети користувача у програмі %@"
 
-#: plugins/cocoaui/AppDelegate.m:862
+#: plugins/cocoaui/AppDelegate.m:858
 msgid "Do you really want to quit now?"
 msgstr "Ви справді хочете вийти зараз?"
 
-#: plugins/cocoaui/AppDelegate.m:863 plugins/gtkui/gtkui.c:1799
+#: plugins/cocoaui/AppDelegate.m:859 plugins/gtkui/gtkui.c:1799
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
@@ -759,33 +761,33 @@ msgstr ""
 "Програвач на даний момент виконує фонові завдання. Якщо вийти зараз, то "
 "завдання будуть перервані, що може потягнути за собою втрату даних."
 
-#: plugins/cocoaui/AppDelegate.m:864
-#: plugins/cocoaui/ConverterWindowController.m:892
+#: plugins/cocoaui/AppDelegate.m:860
+#: plugins/cocoaui/ConverterWindowController.m:890
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1246
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1168
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
-#: src/playlist.c:4195
+#: src/playlist.c:4215
 msgid "No"
 msgstr "Ні"
 
-#: plugins/cocoaui/AppDelegate.m:865
-#: plugins/cocoaui/ConverterWindowController.m:893
+#: plugins/cocoaui/AppDelegate.m:861
+#: plugins/cocoaui/ConverterWindowController.m:891
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1245
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1167
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
-#: src/playlist.c:4195
+#: src/playlist.c:4215
 msgid "Yes"
 msgstr "Так"
 
-#: plugins/cocoaui/AppDelegate.m:882
+#: plugins/cocoaui/AppDelegate.m:878
 msgid ""
 "DeaDBeeF is currently running background tasks, which would be cancelled or "
 "interrupted."
 msgstr ""
 "DeaDBeeF зараз виконує фонові завдання, які було б скасовано або перервано."
 
-#: plugins/cocoaui/AppDelegate.m:1135
+#: plugins/cocoaui/AppDelegate.m:1131
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:701
 #: plugins/gtkui/playlist/mainplaylist.c:118
@@ -793,30 +795,32 @@ msgstr ""
 msgid "Add Files"
 msgstr "Додати файли"
 
-#: plugins/cocoaui/AppDelegate.m:1224 plugins/gtkui/fileman.c:106
+#: plugins/cocoaui/AppDelegate.m:1220 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
 msgstr "Додати теки"
 
-#: plugins/cocoaui/AppDelegate.m:1674
+#: plugins/cocoaui/AppDelegate.m:1670
 #, objc-format
 msgid "Supported file types: %@"
 msgstr "Підтримувані типи файлів: %@"
 
-#: plugins/cocoaui/AppDelegate.m:1697 plugins/gtkui/actionhandlers.c:551
+#: plugins/cocoaui/AppDelegate.m:1693 plugins/gtkui/actionhandlers.c:552
 msgid "Failed to save the playlist"
 msgstr "Не вдалося зберегти список відтворення"
 
-#: plugins/cocoaui/AppDelegate.m:1700 plugins/gtkui/actionhandlers.c:552
+#: plugins/cocoaui/AppDelegate.m:1696
+#: plugins/cocoaui/EqualizerWindowController.m:311
+#: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/eq.c:148
 #, c-format
 msgid "Couldn't write to %s"
 msgstr "Не вдалося записати до %s"
 
-#: plugins/cocoaui/AppDelegate.m:1740 plugins/gtkui/actionhandlers.c:598
+#: plugins/cocoaui/AppDelegate.m:1736 plugins/gtkui/actionhandlers.c:599
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
 msgstr "Деякі треки неможливо зберегти до \"%s\""
 
-#: plugins/cocoaui/AppDelegate.m:1742 plugins/gtkui/actionhandlers.c:602
+#: plugins/cocoaui/AppDelegate.m:1738 plugins/gtkui/actionhandlers.c:603
 #, c-format
 msgid ""
 "%d track in this playlist comes from a CUE sheet or a file with several "
@@ -847,25 +851,25 @@ msgstr[3] ""
 "файли, тому ці треки буде пропущено. Щоб не втратити їх, збережіть список "
 "відтворення як .dbpl."
 
-#: plugins/cocoaui/AppDelegate.m:1745 plugins/gtkui/actionhandlers.c:610
+#: plugins/cocoaui/AppDelegate.m:1741 plugins/gtkui/actionhandlers.c:611
 msgid "Save Anyway"
 msgstr "Усе одно зберегти"
 
-#: plugins/cocoaui/AppDelegate.m:1784 plugins/gtkui/relocatedlg.c:242
+#: plugins/cocoaui/AppDelegate.m:1780 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
 msgstr "Відповідних треків не знайдено"
 
-#: plugins/cocoaui/AppDelegate.m:1785 plugins/gtkui/relocatedlg.c:246
+#: plugins/cocoaui/AppDelegate.m:1781 plugins/gtkui/relocatedlg.c:246
 msgid "No playlist entries matched the specified source path."
 msgstr ""
 "Жоден запис у списках відтворення не відповідає вказаному шляху джерела."
 
-#: plugins/cocoaui/AppDelegate.m:1788 plugins/gtkui/relocatedlg.c:255
+#: plugins/cocoaui/AppDelegate.m:1784 plugins/gtkui/relocatedlg.c:255
 msgid "Relocation Complete"
 msgstr "Розташування змінено"
 
 #. Two sentences: a text can have the plural forms of one number only
-#: plugins/cocoaui/AppDelegate.m:1790 plugins/gtkui/relocatedlg.c:262
+#: plugins/cocoaui/AppDelegate.m:1786 plugins/gtkui/relocatedlg.c:262
 #, c-format
 msgid "%zu track was updated."
 msgid_plural "%zu tracks were updated."
@@ -874,7 +878,7 @@ msgstr[1] "Оновлено %zu треки."
 msgstr[2] "Оновлено %zu треків."
 msgstr[3] "Оновлено %zu треків."
 
-#: plugins/cocoaui/AppDelegate.m:1791 plugins/gtkui/relocatedlg.c:267
+#: plugins/cocoaui/AppDelegate.m:1787 plugins/gtkui/relocatedlg.c:267
 #, c-format
 msgid "%zu playlist was changed."
 msgid_plural "%zu playlists were changed."
@@ -883,11 +887,11 @@ msgstr[1] "Змінено %zu списки відтворення."
 msgstr[2] "Змінено %zu списків відтворення."
 msgstr[3] "Змінено %zu списків відтворення."
 
-#: plugins/cocoaui/AppDelegate.m:1871
+#: plugins/cocoaui/AppDelegate.m:1867
 msgid "Hide Status Bar"
 msgstr "Сховати рядок стану"
 
-#: plugins/cocoaui/AppDelegate.m:1933
+#: plugins/cocoaui/AppDelegate.m:1929
 msgid ""
 "Use the right click menu to customize UI elements. Use Splitter and Tabs "
 "elements to place multiple elements."
@@ -896,27 +900,27 @@ msgstr ""
 "Щоб розмістити кілька елементів, використовуйте елементи \"Роздільник\" і "
 "\"Вкладки\"."
 
-#: plugins/cocoaui/AppDelegate.m:1935
+#: plugins/cocoaui/AppDelegate.m:1931
 msgid "Do not show this message again"
 msgstr "Більше не показувати це повідомлення"
 
-#: plugins/cocoaui/AppDelegate.m:1964 plugins/gtkui/layoutmenu.c:90
+#: plugins/cocoaui/AppDelegate.m:1960 plugins/gtkui/layoutmenu.c:90
 msgid "Failed to load the layout"
 msgstr "Не вдалося завантажити макет"
 
-#: plugins/cocoaui/AppDelegate.m:1968 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1964 plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
 msgstr "Макет містить недійсні віджети."
 
-#: plugins/cocoaui/AppDelegate.m:1969 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1965 plugins/gtkui/layoutmenu.c:98
 msgid "Failed to apply the layout"
 msgstr "Не вдалося застосувати макет"
 
-#: plugins/cocoaui/AppDelegate.m:1999
+#: plugins/cocoaui/AppDelegate.m:1995
 msgid "Layout"
 msgstr "Макет"
 
-#: plugins/cocoaui/AppDelegate.m:2013 plugins/gtkui/layoutmenu.c:185
+#: plugins/cocoaui/AppDelegate.m:2009 plugins/gtkui/layoutmenu.c:185
 msgid "Failed to save the layout"
 msgstr "Не вдалося зберегти макет"
 
@@ -942,7 +946,7 @@ msgstr "Кодувальник:"
 #: plugins/cocoaui/ConverterWindowController.m:165
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:60
 #: plugins/converter/converter.glade:437 plugins/converter/interface.c:188
-#: plugins/gtkui/dspconfig.c:241
+#: plugins/gtkui/dspconfig.c:238
 msgid "DSP preset:"
 msgstr "Пресет DSP:"
 
@@ -1032,13 +1036,13 @@ msgstr "Перегляд"
 
 #. plugins/converter/convgui.c
 #: plugins/cocoaui/ConverterWindowController.m:258
-#: plugins/cocoaui/Utility/TrackContextMenu.m:153 translation/plugins.c:113
+#: plugins/cocoaui/Utility/TrackContextMenu.m:154 translation/plugins.c:113
 #, no-c-format
 msgid "Convert"
 msgstr "Конвертувати"
 
 #: plugins/cocoaui/ConverterWindowController.m:374
-#: plugins/converter/convgui.c:367
+#: plugins/converter/convgui.c:366
 msgid "Converting…"
 msgstr "Конвертування…"
 
@@ -1054,7 +1058,7 @@ msgstr "Кодувальник не вибрано."
 msgid "Please select one of the encoders from the list."
 msgstr "Будь ласка, виберіть один із кодувальників зі списку."
 
-#: plugins/cocoaui/ConverterWindowController.m:896
+#: plugins/cocoaui/ConverterWindowController.m:894
 #: plugins/converter/convgui.c:160
 msgid "The file already exists. Overwrite?"
 msgstr "Файл вже існує. Перезаписати?"
@@ -1067,26 +1071,26 @@ msgstr "Змінити макет"
 msgid "Apply Layout"
 msgstr "Застосувати макет"
 
-#: plugins/cocoaui/DesignMode/LayoutManager.m:177 plugins/gtkui/layoutmenu.c:82
+#: plugins/cocoaui/DesignMode/LayoutManager.m:178 plugins/gtkui/layoutmenu.c:82
 msgid "The file is not a valid layout file."
 msgstr "Файл не є коректним файлом макета."
 
-#: plugins/cocoaui/DesignMode/LayoutManager.m:185 plugins/gtkui/layoutmenu.c:75
+#: plugins/cocoaui/DesignMode/LayoutManager.m:186 plugins/gtkui/layoutmenu.c:75
 msgid "The file is not a DeaDBeeF layout file."
 msgstr "Файл не є файлом макета DeaDBeeF."
 
-#: plugins/cocoaui/DesignMode/LayoutManager.m:193
+#: plugins/cocoaui/DesignMode/LayoutManager.m:194
 msgid "The layout file has an invalid version."
 msgstr "Файл макета має недійсну версію."
 
-#: plugins/cocoaui/DesignMode/LayoutManager.m:200 plugins/gtkui/layoutmenu.c:77
+#: plugins/cocoaui/DesignMode/LayoutManager.m:201 plugins/gtkui/layoutmenu.c:77
 msgid ""
 "The layout file was created by a newer version of DeaDBeeF. Please update "
 "DeaDBeeF."
 msgstr ""
 "Файл макета створено новішою версією DeaDBeeF. Будь ласка, оновіть DeaDBeeF."
 
-#: plugins/cocoaui/DesignMode/LayoutManager.m:208
+#: plugins/cocoaui/DesignMode/LayoutManager.m:209
 msgid "The layout file doesn't contain a layout."
 msgstr "Файл макета не містить макета."
 
@@ -1193,17 +1197,17 @@ msgid "Paste Widget"
 msgstr "Вставити віджет"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:232
-#: plugins/gtkui/covermanager/albumartwidget.c:414
+#: plugins/gtkui/covermanager/albumartwidget.c:418
 msgid "Playing Track"
 msgstr "Відтворюваний трек"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:237
-#: plugins/gtkui/covermanager/albumartwidget.c:418
+#: plugins/gtkui/covermanager/albumartwidget.c:422
 msgid "Selected Track"
 msgstr "Виділений трек"
 
 #: plugins/cocoaui/DesignMode/Widgets/AlbumArt/AlbumArtWidgetViewController.m:242
-#: plugins/gtkui/covermanager/albumartwidget.c:422
+#: plugins/gtkui/covermanager/albumartwidget.c:426
 msgid "Playing or Selected Track"
 msgstr "Відтворюваний або виділений трек"
 
@@ -1230,7 +1234,7 @@ msgstr "Тексти пісні недоступні"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:76
 #: plugins/cocoaui/ReplayGainScannerController.m:246
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:189
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:162
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:576
 #: plugins/gtkui/rg.c:309 plugins/gtkui/selpropertieswidget.c:330
 #: plugins/gtkui/trkproperties.c:536 plugins/gtkui/trkproperties_artwork.c:498
@@ -1269,23 +1273,23 @@ msgstr "Стовпці:"
 msgid "Playing"
 msgstr "Відтворення"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:385
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:393
 #: plugins/pltbrowser/pltbrowser.c:142
 msgid " (paused)"
 msgstr " (призупинено)"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:388
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:396
 #: plugins/pltbrowser/pltbrowser.c:145
 msgid " (stopped)"
 msgstr " (зупинено)"
 
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:391
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:399
 #: plugins/pltbrowser/pltbrowser.c:148
 msgid " (playing)"
 msgstr " (грає)"
 
 #. NOTE: localizable because of the "d" suffix for days
-#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:417
+#: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:425
 #: plugins/pltbrowser/pltbrowser.c:189
 #, c-format
 msgid "%dd %d:%02d:%02d"
@@ -1484,50 +1488,50 @@ msgstr "По правому краю"
 msgid "Text color:"
 msgstr "Колір тексту:"
 
-#: plugins/cocoaui/EqualizerWindowController.m:127
+#: plugins/cocoaui/EqualizerWindowController.m:106
 #: plugins/gtkui/deadbeef.glade:439 plugins/gtkui/interface.c:321
 msgid "Equalizer"
 msgstr "Еквалайзер"
 
 #. plugins/notify/notify.c
-#: plugins/cocoaui/EqualizerWindowController.m:137
+#: plugins/cocoaui/EqualizerWindowController.m:116
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:569
-#: plugins/gtkui/eq.c:320 translation/plugins.c:333
+#: plugins/gtkui/eq.c:309 translation/plugins.c:333
 #, no-c-format
 msgid "Enable"
 msgstr "Увімкнути"
 
-#: plugins/cocoaui/EqualizerWindowController.m:141 plugins/gtkui/eq.c:329
+#: plugins/cocoaui/EqualizerWindowController.m:120 plugins/gtkui/eq.c:317
 msgid "Zero All"
 msgstr "Обнулити все"
 
-#: plugins/cocoaui/EqualizerWindowController.m:145 plugins/gtkui/eq.c:336
+#: plugins/cocoaui/EqualizerWindowController.m:124 plugins/gtkui/eq.c:324
 msgid "Zero Preamp"
 msgstr "Обнулити підсилення"
 
-#: plugins/cocoaui/EqualizerWindowController.m:149 plugins/gtkui/eq.c:343
+#: plugins/cocoaui/EqualizerWindowController.m:128 plugins/gtkui/eq.c:331
 msgid "Zero Bands"
 msgstr "Обнулити смуги"
 
-#: plugins/cocoaui/EqualizerWindowController.m:153
+#: plugins/cocoaui/EqualizerWindowController.m:132
 #: plugins/converter/converter.glade:1764 plugins/converter/interface.c:852
-#: plugins/gtkui/eq.c:350
+#: plugins/gtkui/eq.c:338
 msgid "Presets"
 msgstr "Пресети"
 
-#: plugins/cocoaui/EqualizerWindowController.m:167 plugins/gtkui/eq.c:286
+#: plugins/cocoaui/EqualizerWindowController.m:146 plugins/gtkui/eq.c:275
 msgid "Load Preset"
 msgstr "Завантажити пресет"
 
-#: plugins/cocoaui/EqualizerWindowController.m:170 plugins/gtkui/eq.c:278
+#: plugins/cocoaui/EqualizerWindowController.m:149 plugins/gtkui/eq.c:267
 msgid "Save Preset"
 msgstr "Зберегти пресет"
 
-#: plugins/cocoaui/EqualizerWindowController.m:173 plugins/gtkui/eq.c:294
+#: plugins/cocoaui/EqualizerWindowController.m:152 plugins/gtkui/eq.c:283
 msgid "Import Foobar2000 Preset"
 msgstr "Імпортувати пресет Foobar2000"
 
-#: plugins/cocoaui/EqualizerWindowController.m:334 plugins/gtkui/eq.c:145
+#: plugins/cocoaui/EqualizerWindowController.m:298 plugins/gtkui/eq.c:128
 msgid "Save DeaDBeeF EQ Preset"
 msgstr "Зберегти пресет еквалайзера DeaDBeeF"
 
@@ -1680,27 +1684,33 @@ msgctxt "key"
 msgid "Space"
 msgstr "Пробіл"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:125
+#. (keyboards of the Mac don't have it)
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:121
+msgctxt "key"
+msgid "Menu"
+msgstr "Меню"
+
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:130
 msgctxt "key"
 msgid "Ctrl"
 msgstr "Ctrl"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:128
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:133
 msgctxt "key"
 msgid "Alt"
 msgstr "Alt"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:131
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:136
 msgctxt "key"
 msgid "Shift"
 msgstr "Shift"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:135
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:140
 msgctxt "key"
 msgid "Win"
 msgstr "Win"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:137
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutConverter.m:142
 msgctxt "key"
 msgid "Super"
 msgstr "Super"
@@ -1724,7 +1734,7 @@ msgstr "Скинути до типових"
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
 #: plugins/cocoaui/ShellExecWindowController.m:106
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:242
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:215
 #: plugins/converter/converter.glade:1484 plugins/converter/interface.c:676
 #: plugins/gtkui/deadbeef.glade:10849 plugins/gtkui/interface.c:5410
 #: plugins/shellexecui/interface.c:66 plugins/shellexecui/shellexec.glade:91
@@ -1802,13 +1812,13 @@ msgid "Cubic Scale"
 msgstr "Кубічна шкала"
 
 #: plugins/cocoaui/MainWindowController.m:429 plugins/gtkui/gtkui.c:200
-#: src/tf.c:2943
+#: src/tf.c:2942
 #, c-format
 msgid "1 day %d:%02d:%02d"
 msgstr "1 день %d:%02d:%02d"
 
 #: plugins/cocoaui/MainWindowController.m:432 plugins/gtkui/gtkui.c:203
-#: src/tf.c:2946
+#: src/tf.c:2945
 #, c-format
 msgid "%d days %d:%02d:%02d"
 msgstr "%d дні %d:%02d:%02d"
@@ -1887,14 +1897,15 @@ msgstr "Зберігається…"
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:468
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
 #: plugins/gtkui/medialib/medialibwidget.c:716
-#: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:599 src/playlist.c:564
-#: src/playlist.c:2954
+#: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:603 src/playlist.c:590
+#: src/playlist.c:2974
 msgid "Default"
 msgstr "Типово"
 
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1137
-#: plugins/gtkui/trkproperties.c:657
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1083
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:111
+#: plugins/gtkui/gtkui_deletefromdisk.c:135 plugins/gtkui/trkproperties.c:657
 #, c-format
 msgid "+ %ld more item"
 msgid_plural "+ %ld more items"
@@ -1903,39 +1914,39 @@ msgstr[1] "+ ще %ld елементи"
 msgstr[2] "+ ще %ld елементів"
 msgstr[3] "+ ще %ld елементів"
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:41 translation/extra.c:44
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:43 translation/extra.c:44
 msgid "Finder"
 msgstr "Finder"
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:43
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:46
 msgid "Use Trash"
 msgstr "Використовувати смітник"
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:44
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:46
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:47
 msgid "The file will be moved to the Trash."
 msgstr "Файл буде переміщено до смітника."
 
-#: plugins/cocoaui/Platform/apple/DdbPlatform.m:45
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:46
+#: plugins/cocoaui/Platform/apple/DdbPlatform.m:47
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:48
 msgid "The files will be moved to the Trash."
 msgstr "Файли буде переміщено до смітника."
 
-#: plugins/cocoaui/Platform/linux/DdbPlatform.m:42
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:43 translation/extra.c:45
+#: plugins/cocoaui/Platform/linux/DdbPlatform.m:44
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:45 translation/extra.c:45
 msgid "File Manager"
 msgstr "Файловий менеджер"
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:45
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:47
 msgid "Use Recycle Bin"
 msgstr "Використовувати кошик"
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:46
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:48
 msgid "The file will be moved to the Recycle Bin."
 msgstr "Файл буде переміщено до кошика."
 
-#: plugins/cocoaui/Platform/windows/DdbPlatform.m:47
+#: plugins/cocoaui/Platform/windows/DdbPlatform.m:49
 msgid "The files will be moved to the Recycle Bin."
 msgstr "Файли буде переміщено до кошика."
 
@@ -1981,7 +1992,7 @@ msgstr "Закріпити групи під час прокручування"
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:656
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:79
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:236
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:246
 #: plugins/gtkui/interface.c:2072 plugins/gtkui/playlist/plcommon.c:933
 #: plugins/gtkui/widgets/w_button.c:303 plugins/gtkui/widgets/w_spectrum.c:634
 #: translation/plugins.c:129
@@ -2013,22 +2024,22 @@ msgid "Custom visualization background color"
 msgstr "Власний колір фону візуалізації"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:48
-#: plugins/gtkui/dspconfig.c:192
+#: plugins/gtkui/dspconfig.c:190
 msgid "This is the active DSP chain. Changes here affect playback immediately."
 msgstr "Це активний ланцюжок DSP. Зміни тут одразу впливають на відтворення."
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:98
-#: plugins/gtkui/dspconfig.c:79 plugins/gtkui/dspconfig.c:84
+#: plugins/gtkui/dspconfig.c:78 plugins/gtkui/dspconfig.c:83
 msgid "New Preset"
 msgstr "Новий пресет"
 
 #: plugins/cocoaui/Preferences/DspPreferencesViewController.m:103
-#: plugins/gtkui/dspconfig.c:82 plugins/gtkui/trkproperties.c:1267
+#: plugins/gtkui/dspconfig.c:81 plugins/gtkui/trkproperties.c:1267
 msgid "Name:"
 msgstr "Назва:"
 
-#: plugins/cocoaui/Preferences/DspPreferencesViewController.m:207
-#: plugins/gtkui/dspconfig.c:106
+#: plugins/cocoaui/Preferences/DspPreferencesViewController.m:206
+#: plugins/gtkui/dspconfig.c:105
 msgid "Save as Preset"
 msgstr "Зберегти як пресет"
 
@@ -2116,7 +2127,7 @@ msgid "Auto-name playlists when adding a single folder"
 msgstr "Автоматично називати списки відтворення під час додавання однієї теки"
 
 #: plugins/cocoaui/Preferences/GuiPreferencesWindowController.m:134
-#: plugins/cocoaui/Utility/TrackContextMenu.m:159 plugins/gtkui/plmenu.c:609
+#: plugins/cocoaui/Utility/TrackContextMenu.m:160 plugins/gtkui/plmenu.c:610
 #: translation/plugins.c:183
 #, no-c-format
 msgid "Delete from Disk"
@@ -2229,8 +2240,8 @@ msgstr "Типи вмісту"
 
 #. ReplayGain
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:70
-#: plugins/cocoaui/Utility/TrackContextMenu.m:116
-#: plugins/cocoaui/Utility/TrackContextMenu.m:132 translation/plugins.c:163
+#: plugins/cocoaui/Utility/TrackContextMenu.m:117
+#: plugins/cocoaui/Utility/TrackContextMenu.m:133 translation/plugins.c:163
 #, no-c-format
 msgid "ReplayGain"
 msgstr "ReplayGain"
@@ -2373,7 +2384,7 @@ msgstr "Відображати лише плагіни з конфігураці
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:77
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:175
 #: plugins/cocoaui/Visualization/Spectrogram/SpectrogramVisualizationViewController.m:297
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:248
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:258
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:252
 #: plugins/gtkui/deadbeef.glade:407 plugins/gtkui/deadbeef.glade:1370
 #: plugins/gtkui/deadbeef.glade:2343 plugins/gtkui/deadbeefapp.c:101
@@ -2640,7 +2651,7 @@ msgid "Duplicate"
 msgstr "Дублювати"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:154
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:373
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:346
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:198
 #: plugins/gtkui/deadbeef.glade:1736 plugins/gtkui/interface.c:1237
 #: plugins/gtkui/selpropertieswidget.c:94
@@ -2872,29 +2883,29 @@ msgstr "Використовуйте символ ; щоб розділяти к
 msgid "Field value:"
 msgstr "Значення поля:"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:197
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:170
 #: plugins/gtkui/selpropertieswidget.c:332 plugins/gtkui/trkproperties.c:537
 #: plugins/gtkui/trkproperties.c:550
 msgid "Value"
 msgstr "Значення"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:239
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:212
 #: plugins/gtkui/deadbeef.glade:10840 plugins/gtkui/interface.c:5406
 msgid "Edit in Place"
 msgstr "Редагувати (на місці)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:245
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:218
 #: plugins/gtkui/deadbeef.glade:303 plugins/gtkui/deadbeef.glade:10858
 #: plugins/gtkui/interface.c:258 plugins/gtkui/interface.c:5414
 msgid "Crop"
 msgstr "Залишити лише виділене"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:271
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:244
 #: plugins/gtkui/deadbeef.glade:10867 plugins/gtkui/interface.c:5418
 msgid "Add New Field…"
 msgstr "Додати нове поле…"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:364
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:337
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:191
 #: plugins/gtkui/deadbeef.glade:1582 plugins/gtkui/interface.c:1191
 #: plugins/gtkui/selpropertieswidget.c:98
@@ -2902,7 +2913,7 @@ msgstr "Додати нове поле…"
 msgid "Metadata"
 msgstr "Метадані"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:448
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:421
 #: plugins/gtkui/trkproperties.c:328
 msgid "[Multiple Values] "
 msgstr "[Різні значення] "
@@ -3128,7 +3139,7 @@ msgstr "[Декілька значень]"
 msgid "[Nothing Selected]"
 msgstr "[Нічого не вибрано]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1141
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1087
 #: plugins/gtkui/trkproperties.c:653
 #, c-format
 msgid "The tags of %ld file couldn't be written."
@@ -3138,11 +3149,11 @@ msgstr[1] "Не вдалося записати теги %ld файлів."
 msgstr[2] "Не вдалося записати теги %ld файлів."
 msgstr[3] "Не вдалося записати теги %ld файлу."
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1249
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1171
 msgid "Save changes?"
 msgstr "Зберегти зміни?"
 
-#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:723
+#: plugins/cocoaui/Utility/BrowseButton.m:35 plugins/converter/convgui.c:722
 msgid "Select Folder…"
 msgstr "Вибрати теку…"
 
@@ -3161,7 +3172,7 @@ msgid "Do you really want to remove the playlist '%@'?"
 msgstr "Ви справді хочете вилучити список відтворення '%@'?"
 
 #: plugins/cocoaui/Utility/FileManagerOpener.m:100
-#: plugins/cocoaui/Utility/TrackContextMenu.m:156
+#: plugins/cocoaui/Utility/TrackContextMenu.m:157
 #, objc-format
 msgid "Show in %@"
 msgstr "Показати у програмі %@"
@@ -3225,62 +3236,72 @@ msgstr ""
 msgid "Rename playlist:"
 msgstr "Нова назва списку відтворення:"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:113 plugins/gtkui/plmenu.c:521
+#: plugins/cocoaui/Utility/TrackContextMenu.m:114 plugins/gtkui/plmenu.c:522
 #: translation/plugins.c:471
 #, no-c-format
 msgid "Reload Metadata"
 msgstr "Перезавантажити метадані"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:121 translation/plugins.c:173
+#: plugins/cocoaui/Utility/TrackContextMenu.m:122 translation/plugins.c:173
 #, no-c-format
 msgid "Scan Per-File Track Gain If Not Scanned"
 msgstr "Сканувати пофайлово, якщо немає даних"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:123 translation/plugins.c:171
+#: plugins/cocoaui/Utility/TrackContextMenu.m:124 translation/plugins.c:171
 #, no-c-format
 msgid "Scan Per-File Track Gain"
 msgstr "Сканувати пофайлове підсилення треку"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:125 translation/plugins.c:169
+#: plugins/cocoaui/Utility/TrackContextMenu.m:126 translation/plugins.c:169
 #, no-c-format
 msgid "Scan Selection as Single Album"
 msgstr "Сканувати виділене як один альбом"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:127 translation/plugins.c:167
+#: plugins/cocoaui/Utility/TrackContextMenu.m:128 translation/plugins.c:167
 #, no-c-format
 msgid "Scan Selection as Albums (By Tags)"
 msgstr "Сканувати виділене як альбоми (за тегами)"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:129 translation/plugins.c:165
+#: plugins/cocoaui/Utility/TrackContextMenu.m:130 translation/plugins.c:165
 #, no-c-format
 msgid "Remove ReplayGain Information"
 msgstr "Видалити інформацію ReplayGain"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:137 plugins/gtkui/plmenu.c:479
+#: plugins/cocoaui/Utility/TrackContextMenu.m:138 plugins/gtkui/plmenu.c:480
 msgid "Play Next"
 msgstr "Відтворити наступним"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:140 plugins/gtkui/plmenu.c:484
+#: plugins/cocoaui/Utility/TrackContextMenu.m:141 plugins/gtkui/plmenu.c:485
 msgid "Play Later"
 msgstr "Відтворити пізніше"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:143 plugins/gtkui/plmenu.c:489
+#: plugins/cocoaui/Utility/TrackContextMenu.m:144 plugins/gtkui/plmenu.c:490
 #: translation/plugins.c:533
 #, no-c-format
 msgid "Remove from Playback Queue"
 msgstr "Вилучити з черги відтворення"
 
-#: plugins/cocoaui/Utility/TrackContextMenu.m:146
+#: plugins/cocoaui/Utility/TrackContextMenu.m:147
 #: plugins/gtkui/deadbeef.glade:282 plugins/gtkui/interface.c:250
-#: plugins/gtkui/plmenu.c:596
+#: plugins/gtkui/plmenu.c:597
 msgid "Remove From Playlist"
 msgstr "Вилучити зі списку відтворення"
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:162
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:116
+#: plugins/gtkui/gtkui_deletefromdisk.c:138
+#, c-format
+msgid "%u file couldn't be deleted."
+msgid_plural "%u files couldn't be deleted."
+msgstr[0] "Не вдалося видалити %u файл."
+msgstr[1] "Не вдалося видалити %u файли."
+msgstr[2] "Не вдалося видалити %u файлів."
+msgstr[3] "Не вдалося видалити %u файлу."
+
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:193
 msgid "Do you really want to delete the selected file?"
 msgstr "Ви справді хочете видалити виділений файл?"
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:165
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:196
 #, c-format
 msgid "Do you really want to delete %u selected file?"
 msgid_plural "Do you really want to delete all %u selected files?"
@@ -3289,7 +3310,7 @@ msgstr[1] "Ви справді хочете видалити %u виділені
 msgstr[2] "Ви справді хочете видалити %u виділених файлів?"
 msgstr[3] "Ви справді хочете видалити %u виділених файлів?"
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:169
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:200
 #, c-format
 msgid "Do you really want to delete %u file from the current playlist?"
 msgid_plural ""
@@ -3302,24 +3323,24 @@ msgstr[2] ""
 msgstr[3] ""
 "Ви справді хочете видалити всі %u файлів із поточного списку відтворення?"
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:172
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:203
 msgid "Do you really want to delete the currently playing file?"
 msgstr "Ви справді хочете видалити поточний відтворюваний файл?"
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:179
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:210
 msgid "The file will be deleted permanently."
 msgstr "Файл буде видалено остаточно."
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:179
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:210
 msgid "The files will be deleted permanently."
 msgstr "Файли буде видалено остаточно."
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:187
-#: plugins/gtkui/gtkui_deletefromdisk.c:65
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:218
+#: plugins/gtkui/gtkui_deletefromdisk.c:66
 msgid "Delete Files from Disk"
 msgstr "Видалити файли з диска"
 
-#: plugins/cocoaui/Utility/TrackFileDeleter.m:189
+#: plugins/cocoaui/Utility/TrackFileDeleter.m:220
 msgid "(This dialog can be turned off in the Settings)"
 msgstr "(Це вікно можна вимкнути в налаштуваннях)"
 
@@ -3360,7 +3381,7 @@ msgid "Multichannel"
 msgstr "Багатоканальний"
 
 #: plugins/cocoaui/Visualization/Scope/ScopeVisualizationViewController.m:160
-#: plugins/gtkui/widgets/w_scope.c:570 src/playlist.c:3640
+#: plugins/gtkui/widgets/w_scope.c:570 src/playlist.c:3660
 msgid "Mono"
 msgstr "Моно"
 
@@ -3496,73 +3517,73 @@ msgstr "Використовувати власний колір піків"
 msgid "Use custom bar color"
 msgstr "Використовувати власний колір стовпчиків"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:226
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:236
 #: plugins/cocoaui/Visualization/Vectorscope/VectorscopeVisualizationViewController.m:219
 #: plugins/gtkui/widgets/w_vectorscope.c:1176
 msgid "Mode"
 msgstr "Режим"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:227
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:237
 #: plugins/gtkui/widgets/w_spectrum.c:629
 msgid "Gap Size"
 msgstr "Розмір зазору"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:232
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:242
 #: plugins/gtkui/widgets/w_spectrum.c:616
 msgid "Discrete Frequencies"
 msgstr "Дискретні частоти"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:233
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:243
 #: plugins/gtkui/widgets/w_spectrum.c:619
 msgid "1/12 Octave Bands"
 msgstr "Полоси 1/12 октави"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:234
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:244
 #: plugins/gtkui/widgets/w_spectrum.c:622
 msgid "1/24 Octave Bands"
 msgstr "Полоси 1/24 октави"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:237
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:247
 #: plugins/gtkui/widgets/w_spectrum.c:637
 msgid "1/2 Bar"
 msgstr "1/2 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:238
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:248
 #: plugins/gtkui/widgets/w_spectrum.c:640
 msgid "1/3 Bar"
 msgstr "1/3 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:239
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:249
 #: plugins/gtkui/widgets/w_spectrum.c:643
 msgid "1/4 Bar"
 msgstr "1/4 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:240
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:250
 #: plugins/gtkui/widgets/w_spectrum.c:646
 msgid "1/5 Bar"
 msgstr "1/5 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:241
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:251
 #: plugins/gtkui/widgets/w_spectrum.c:649
 msgid "1/6 Bar"
 msgstr "1/6 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:242
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:252
 #: plugins/gtkui/widgets/w_spectrum.c:652
 msgid "1/7 Bar"
 msgstr "1/7 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:243
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:253
 #: plugins/gtkui/widgets/w_spectrum.c:655
 msgid "1/8 Bar"
 msgstr "1/8 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:244
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:254
 #: plugins/gtkui/widgets/w_spectrum.c:658
 msgid "1/9 Bar"
 msgstr "1/9 стовпчика"
 
-#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:245
+#: plugins/cocoaui/Visualization/SpectrumAnalyzer/SpectrumAnalyzerVisualizationViewController.m:255
 #: plugins/gtkui/widgets/w_spectrum.c:661
 msgid "1/10 Bar"
 msgstr "1/10 стовпчика"
@@ -3791,7 +3812,7 @@ msgstr "Пресет DSP без назви"
 msgid "Select DSP Plugin"
 msgstr "Вибрати плагін DSP"
 
-#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1530
+#: plugins/converter/converter.glade:1707 plugins/converter/convgui.c:1529
 #: plugins/converter/interface.c:797 plugins/gtkui/deadbeef.glade:8932
 #: plugins/gtkui/interface.c:4482
 msgid "Plugin"
@@ -3806,19 +3827,19 @@ msgstr "[Вбудовано] %s"
 msgid "Converter Warning"
 msgstr "Попередження конвертера"
 
-#: plugins/converter/convgui.c:341
+#: plugins/converter/convgui.c:340
 msgid "Please select encoder"
 msgstr "Будь ласка, виберіть кодувальник"
 
-#: plugins/converter/convgui.c:343
+#: plugins/converter/convgui.c:342
 msgid "Converter Error"
 msgstr "Помилка конвертера"
 
-#: plugins/converter/convgui.c:995
+#: plugins/converter/convgui.c:994
 msgid "Failed to save encoder preset"
 msgstr "Не вдалося зберегти пресет кодувальника"
 
-#: plugins/converter/convgui.c:997 plugins/converter/convgui.c:1566
+#: plugins/converter/convgui.c:996 plugins/converter/convgui.c:1565
 msgid ""
 "Check preset folder permissions, try to pick different title, or free up "
 "some disk space"
@@ -3826,61 +3847,63 @@ msgstr ""
 "Перевірте права доступу до теки пресетів, спробуйте вибрати іншу назву або "
 "звільніть трохи місця на диску"
 
-#: plugins/converter/convgui.c:997 plugins/converter/convgui.c:1566
+#: plugins/converter/convgui.c:996 plugins/converter/convgui.c:1565
 msgid "Preset with the same name already exists. Try to pick another title."
 msgstr "Пресет з такою самою назвою вже існує. Спробуйте вибрати іншу назву."
 
-#: plugins/converter/convgui.c:998 plugins/converter/convgui.c:1567
-#: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/ctmapping.c:203
+#: plugins/converter/convgui.c:997 plugins/converter/convgui.c:1566
+#: plugins/gtkui/actionhandlers.c:554 plugins/gtkui/ctmapping.c:203
 #: plugins/gtkui/ctmapping.c:231 plugins/gtkui/ctmapping.c:263
+#: plugins/gtkui/eq.c:149
 msgid "Error"
 msgstr "Помилка"
 
-#: plugins/converter/convgui.c:1052 plugins/converter/convgui.c:1196
+#: plugins/converter/convgui.c:1051 plugins/converter/convgui.c:1195
 msgid "Add New Encoder"
 msgstr "Додати новий кодувальник"
 
-#: plugins/converter/convgui.c:1082
+#: plugins/converter/convgui.c:1081
 msgid "Edit Encoder"
 msgstr "Редагувати кодувальник"
 
-#: plugins/converter/convgui.c:1114 plugins/converter/convgui.c:1708
+#: plugins/converter/convgui.c:1113 plugins/converter/convgui.c:1707
 msgid "Remove Preset"
 msgstr "Вилучити пресет"
 
-#: plugins/converter/convgui.c:1116 plugins/converter/convgui.c:1710
+#: plugins/converter/convgui.c:1115 plugins/converter/convgui.c:1709
 msgid "This action will delete the selected preset. Are you sure?"
 msgstr "Ця дія вилучить вибраний пресет. Ви впевнені?"
 
-#: plugins/converter/convgui.c:1117 plugins/converter/convgui.c:1711
-#: plugins/gtkui/actionhandlers.c:608 plugins/gtkui/gtkui.c:674
-#: plugins/gtkui/gtkui.c:1802 plugins/gtkui/gtkui_deletefromdisk.c:71
-#: plugins/gtkui/hotkeys.c:840 plugins/gtkui/prefwin/prefwin.c:141
-#: plugins/gtkui/trkproperties.c:161 plugins/gtkui/trkproperties.c:663
+#: plugins/converter/convgui.c:1116 plugins/converter/convgui.c:1710
+#: plugins/gtkui/actionhandlers.c:609 plugins/gtkui/gtkui.c:674
+#: plugins/gtkui/gtkui.c:1802 plugins/gtkui/gtkui_deletefromdisk.c:72
+#: plugins/gtkui/gtkui_deletefromdisk.c:141 plugins/gtkui/hotkeys.c:840
+#: plugins/gtkui/prefwin/prefwin.c:141 plugins/gtkui/trkproperties.c:161
+#: plugins/gtkui/trkproperties.c:663
 msgid "Warning"
 msgstr "Попередження"
 
-#: plugins/converter/convgui.c:1211
+#: plugins/converter/convgui.c:1210
 msgid "Encoders"
 msgstr "Кодувальники"
 
-#: plugins/converter/convgui.c:1286
+#: plugins/converter/convgui.c:1285
 msgid "Add Plugin to DSP Chain"
 msgstr "Додати плагін до ланцюжка DSP"
 
-#: plugins/converter/convgui.c:1565
+#: plugins/converter/convgui.c:1564
 msgid "Failed to save DSP preset"
 msgstr "Не вдалося зберегти пресет DSP"
 
-#: plugins/converter/convgui.c:1629 plugins/converter/convgui.c:1674
+#: plugins/converter/convgui.c:1628 plugins/converter/convgui.c:1673
 msgid "New DSP Preset"
 msgstr "Новий пресет DSP"
 
-#: plugins/converter/convgui.c:1758
+#: plugins/converter/convgui.c:1757
 msgid "Edit DSP Preset"
 msgstr "Редагувати пресет DSP"
 
-#: plugins/converter/convgui.c:1778 shared/scriptable/scriptable_localized.h:80
+#: plugins/converter/convgui.c:1777 shared/scriptable/scriptable_localized.h:80
 msgid "DSP Presets"
 msgstr "Пресети DSP"
 
@@ -3921,21 +3944,21 @@ msgstr "Додати теку(-ки) до списку відтворення…
 msgid "help.txt"
 msgstr "help.txt"
 
-#: plugins/gtkui/actionhandlers.c:619
+#: plugins/gtkui/actionhandlers.c:620
 msgid "Save Playlist As"
 msgstr "Зберегти список відтворення як"
 
-#: plugins/gtkui/callbacks.c:320
+#: plugins/gtkui/callbacks.c:325
 #, c-format
 msgid "About DeaDBeeF %s"
 msgstr "Про DeaDBeeF %s"
 
-#: plugins/gtkui/callbacks.c:331
+#: plugins/gtkui/callbacks.c:336
 #, c-format
 msgid "DeaDBeeF %s ChangeLog"
 msgstr "DeaDBeeF %s Список змін"
 
-#: plugins/gtkui/callbacks.c:559
+#: plugins/gtkui/callbacks.c:564
 #, c-format
 msgid "DeaDBeeF Translators"
 msgstr "Перекладачі DeaDBeeF"
@@ -4456,7 +4479,7 @@ msgstr "URL:"
 #: plugins/gtkui/deadbeef.glade:8295 plugins/gtkui/deadbeef.glade:10673
 #: plugins/gtkui/deadbeef.glade:10775 plugins/gtkui/interface.c:4126
 #: plugins/gtkui/interface.c:5324 plugins/gtkui/interface.c:5352
-#: plugins/gtkui/plmenu.c:630
+#: plugins/gtkui/plmenu.c:631
 msgid "Set Custom Title"
 msgstr "Встановити власний заголовок"
 
@@ -4555,23 +4578,23 @@ msgstr "Показати вікно _журналу"
 msgid "_About DeaDBeeF"
 msgstr "П_ро DeaDBeeF"
 
-#: plugins/gtkui/eq.c:152
+#: plugins/gtkui/eq.c:135
 msgid "DeaDBeeF EQ preset files (*.ddbeq)"
 msgstr "Файли пресетів еквалайзера DeaDBeeF (*.ddbeq)"
 
-#: plugins/gtkui/eq.c:192
+#: plugins/gtkui/eq.c:181
 msgid "Load DeaDBeeF EQ Preset…"
 msgstr "Завантажити пресет еквалайзера DeaDBeeF…"
 
-#: plugins/gtkui/eq.c:196
+#: plugins/gtkui/eq.c:185
 msgid "DeaDBeeF EQ presets (*.ddbeq)"
 msgstr "Пресети еквалайзера DeaDBeeF (*.ddbeq)"
 
-#: plugins/gtkui/eq.c:233
+#: plugins/gtkui/eq.c:222
 msgid "Import Foobar2000 EQ Preset…"
 msgstr "Імпортувати пресет еквалайзера Foobar2000…"
 
-#: plugins/gtkui/eq.c:237
+#: plugins/gtkui/eq.c:226
 msgid "Foobar2000 EQ presets (*.feq)"
 msgstr "Пресети еквалайзера Foobar2000 (*.feq)"
 
@@ -4665,7 +4688,7 @@ msgstr "Не вдалося завантажити файл довідки"
 msgid "Do you still want to quit?"
 msgstr "Все ще хочете вийти?"
 
-#: plugins/gtkui/gtkui_deletefromdisk.c:46
+#: plugins/gtkui/gtkui_deletefromdisk.c:47
 msgid ""
 " The files will be moved to trash.\n"
 "\n"
@@ -4675,7 +4698,7 @@ msgstr ""
 "\n"
 "(Цей діалог можна вимкнути в налаштуваннях плагіна GTKUI)"
 
-#: plugins/gtkui/gtkui_deletefromdisk.c:47
+#: plugins/gtkui/gtkui_deletefromdisk.c:48
 msgid ""
 " The files will be lost.\n"
 "\n"
@@ -4685,23 +4708,23 @@ msgstr ""
 "\n"
 "(Цей діалог можна вимкнути в налаштуваннях плагіна GTKUI)"
 
-#: plugins/gtkui/gtkui_deletefromdisk.c:52
+#: plugins/gtkui/gtkui_deletefromdisk.c:53
 #, c-format
 msgid "Do you really want to delete the selected file?%s"
 msgstr "Ви справді хочете видалити вибраний файл?%s"
 
-#: plugins/gtkui/gtkui_deletefromdisk.c:54
+#: plugins/gtkui/gtkui_deletefromdisk.c:55
 #, c-format
 msgid "Do you really want to delete all %d selected files?%s"
 msgstr "Ви справді хочете видалити усі %d вибраних файлів? %s"
 
-#: plugins/gtkui/gtkui_deletefromdisk.c:59
+#: plugins/gtkui/gtkui_deletefromdisk.c:60
 #, c-format
 msgid "Do you really want to delete all %d files from the current playlist?%s"
 msgstr ""
 "Ви справді хочете видалити усі %d файлів із поточного списку відтворення? %s"
 
-#: plugins/gtkui/gtkui_deletefromdisk.c:62
+#: plugins/gtkui/gtkui_deletefromdisk.c:63
 #, c-format
 msgid "Do you really want to delete the currently playing file?%s"
 msgstr "Ви справді хочете видалити поточний відтворюваний файл? %s"
@@ -4828,15 +4851,15 @@ msgstr "Кодек"
 msgid "Bitrate"
 msgstr "Бітрейт"
 
-#: plugins/gtkui/plmenu.c:535
+#: plugins/gtkui/plmenu.c:536
 msgid "Cu_t"
 msgstr "Ви_різати"
 
-#: plugins/gtkui/plmenu.c:551
+#: plugins/gtkui/plmenu.c:552
 msgid "_Copy"
 msgstr "_Копіювати"
 
-#: plugins/gtkui/plmenu.c:568
+#: plugins/gtkui/plmenu.c:569
 msgid "_Paste"
 msgstr "_Вставити"
 
@@ -5149,63 +5172,63 @@ msgstr "Пресети медіатеки"
 msgid "Encoder Presets"
 msgstr "Пресети кодувальника"
 
-#: src/actionhandlers.c:825
+#: src/actionhandlers.c:798
 #, c-format
 msgid "Copy of %s"
 msgstr "Копія %s"
 
-#: src/actionhandlers.c:828
+#: src/actionhandlers.c:801
 #, c-format
 msgid "Copy of %s (%d)"
 msgstr "Копія %s (%d)"
 
-#: src/main.c:138
+#: src/main.c:139
 #, c-format
 msgid "Usage: deadbeef [options] [--] [file(s)]\n"
 msgstr "Використання: deadbeef [опції] [--] [файл(и)]\n"
 
-#: src/main.c:139
+#: src/main.c:140
 #, c-format
 msgid "Options:\n"
 msgstr "Опції:\n"
 
 #. All option descriptions start at column 26 (2 spaces indent + 22 option column + 2 spaces gap).
-#: src/main.c:142
+#: src/main.c:143
 #, c-format
 msgid "  --help, -h            Print help (this message) and exit\n"
 msgstr "  --help, -h            Показати довідку (це повідомлення) і вийти\n"
 
-#: src/main.c:143
+#: src/main.c:144
 #, c-format
 msgid "  --quit                Quit player\n"
 msgstr "  --quit                Вийти з програвача\n"
 
-#: src/main.c:144
+#: src/main.c:145
 #, c-format
 msgid "  --version             Print version info and exit\n"
 msgstr "  --version             Показати відомості про версію і вийти\n"
 
-#: src/main.c:145
+#: src/main.c:146
 #, c-format
 msgid "  --play                Start playback\n"
 msgstr "  --play                Почати відтворення\n"
 
-#: src/main.c:146
+#: src/main.c:147
 #, c-format
 msgid "  --stop                Stop playback\n"
 msgstr "  --stop                Зупинити відтворення\n"
 
-#: src/main.c:147
+#: src/main.c:148
 #, c-format
 msgid "  --pause               Pause playback\n"
 msgstr "  --pause               Призупинити відтворення\n"
 
-#: src/main.c:148
+#: src/main.c:149
 #, c-format
 msgid "  --toggle-pause        Toggle pause\n"
 msgstr "  --toggle-pause        Перемикнути паузу\n"
 
-#: src/main.c:149
+#: src/main.c:150
 #, c-format
 msgid ""
 "  --play-pause          Start playback if stopped, toggle pause otherwise\n"
@@ -5213,28 +5236,28 @@ msgstr ""
 "  --play-pause          Почати відтворення, якщо зупинено, інакше перемкнути "
 "паузу\n"
 
-#: src/main.c:150
+#: src/main.c:151
 #, c-format
 msgid "  --next                Next song in playlist\n"
 msgstr "  --next                Наступний трек у списку відтворення\n"
 
-#: src/main.c:151
+#: src/main.c:152
 #, c-format
 msgid "  --prev                Previous song in playlist\n"
 msgstr "  --prev                Попередній трек у списку відтворення\n"
 
-#: src/main.c:152
+#: src/main.c:153
 #, c-format
 msgid "  --random              Random song in playlist\n"
 msgstr "  --random              Випадковий трек у списку відтворення\n"
 
-#: src/main.c:153
+#: src/main.c:154
 #, c-format
 msgid "  --queue               Append file(s) to existing playlist\n"
 msgstr ""
 "  --queue               Додати файл(и) до наявного списку відтворення\n"
 
-#: src/main.c:154
+#: src/main.c:157
 #, c-format
 msgid ""
 "  --gui PLUGIN          Tells which GUI plugin to use, default is \"%s\"\n"
@@ -5242,12 +5265,12 @@ msgstr ""
 "  --gui PLUGIN          Вказати, який плагін GUI використовувати, типово "
 "\"%s\"\n"
 
-#: src/main.c:155
+#: src/main.c:159
 #, c-format
 msgid "  --nowplaying FMT      Print formatted track name to stdout\n"
 msgstr "  --nowplaying FMT      Показати форматовану назву треку до виводу\n"
 
-#: src/main.c:158
+#: src/main.c:162
 #, c-format
 msgid ""
 "                        FMT %%-syntax: [a]rtist, [t]itle, al[b]um,\n"
@@ -5259,7 +5282,7 @@ msgstr ""
 "                        [l]тривалість, [n]номер треку, [y]рік, [c]коментар,\n"
 "                        [r]копірайт, [e]час що пройшов\n"
 
-#: src/main.c:161
+#: src/main.c:165
 #, c-format
 msgid ""
 "                        example: --nowplaying \"%%a - %%t\" should print "
@@ -5268,17 +5291,17 @@ msgstr ""
 "                        приклад: --nowplaying \"%%a - %%t\" повинно показати "
 "\"виконавець - назва\"\n"
 
-#: src/main.c:164
+#: src/main.c:168
 #, c-format
 msgid "                        for more info, see %s\n"
 msgstr "                        для додаткової інформації див. %s\n"
 
-#: src/main.c:166
+#: src/main.c:170
 #, c-format
 msgid "                        NOTE: --nowplaying is deprecated.\n"
 msgstr "                        Примітка: опція --nowplaying застаріла.\n"
 
-#: src/main.c:169
+#: src/main.c:173
 #, c-format
 msgid ""
 "  --nowplaying-tf FMT   Print formatted track name to stdout, using the new "
@@ -5287,7 +5310,7 @@ msgstr ""
 "  --nowplaying-tf FMT   Показати форматовану назву треку до виводу, "
 "використовуючи нове форматування назв\n"
 
-#: src/main.c:172
+#: src/main.c:176
 #, c-format
 msgid ""
 "                        FMT syntax: http://github.com/DeaDBeeF-Player/"
@@ -5296,7 +5319,7 @@ msgstr ""
 "                        Синтаксис FMT: http://github.com/DeaDBeeF-Player/"
 "deadbeef/wiki/Title-formatting-2.0\n"
 
-#: src/main.c:175
+#: src/main.c:179
 #, c-format
 msgid ""
 "                        example: --nowplaying-tf \"%%artist%% - %%title%%\" "
@@ -5305,13 +5328,13 @@ msgstr ""
 "                        приклад: --nowplaying-tf \"%%artist%% - %%title%%\" "
 "повинно показати \"виконавець - назва\"\n"
 
-#: src/main.c:176
+#: src/main.c:180
 #, c-format
 msgid "  --volume [NUM]        Print or set deadbeef volume level.\n"
 msgstr ""
 "  --volume [NUM]        Вивести або встановити рівень гучності deadbeef.\n"
 
-#: src/main.c:179
+#: src/main.c:183
 #, c-format
 msgid ""
 "                        The NUM parameter can be specified in percents "
@@ -5320,12 +5343,12 @@ msgstr ""
 "                        Параметр NUM може бути вказаний у відсотках "
 "(абсолютне значення або збільшення/зменшення)\n"
 
-#: src/main.c:180
+#: src/main.c:184
 #, c-format
 msgid "                        or in dB [-50, 0] (if with suffix).\n"
 msgstr "                        або в дБ [-50, 0] (якщо з суфіксом).\n"
 
-#: src/main.c:181
+#: src/main.c:185
 #, c-format
 msgid ""
 "                        Examples: --volume 80, --volume +10, --volume -5 or "
@@ -5334,23 +5357,23 @@ msgstr ""
 "                        Приклади: --volume 80, --volume +10, --volume -5 або "
 "--volume -20dB\n"
 
-#: src/main.c:182
+#: src/main.c:186
 #, c-format
 msgid "  --actions             List all available actions.\n"
 msgstr "  --actions             Показати всі доступні дії.\n"
 
-#: src/main.c:183
+#: src/main.c:187
 #, c-format
 msgid "  --perform-action=ACT  Perform an action.\n"
 msgstr "  --perform-action=ACT  Виконати дію.\n"
 
-#: src/main.c:184
+#: src/main.c:188
 #, c-format
 msgid "                        Example: --perform-action=skip_to_next_album.\n"
 msgstr ""
 "                        Приклад: --perform-action=skip_to_next_album.\n"
 
-#: src/main.c:187
+#: src/main.c:191
 #, c-format
 msgid ""
 "  --plugin=[PLUG]       Send commands to a specific plugin. Use PLUG=main to "
@@ -5359,7 +5382,7 @@ msgstr ""
 "  --plugin=[PLUG]       Надіслати команди вказаному плагіну. Використовуйте "
 "PLUG=main для надсилання команд самому deadbeef.\n"
 
-#: src/main.c:188
+#: src/main.c:192
 #, c-format
 msgid ""
 "                        To get plugin-specific commands use --plugin=[PLUG] "
@@ -5368,7 +5391,7 @@ msgstr ""
 "                        Щоб дізнатися команди конкретного плагіна, "
 "використовуйте --plugin=[PLUG] --help\n"
 
-#: src/main.c:191
+#: src/main.c:195
 #, c-format
 msgid ""
 "  --plugin-list         List all available plugins including indication for "
@@ -5377,7 +5400,7 @@ msgstr ""
 "  --plugin-list         Показати всі доступні плагіни, зокрема позначки для "
 "плагінів, які підтримують команди.\n"
 
-#: src/main.c:489
+#: src/main.c:493
 #, c-format
 msgid "Failed to perform action \"%s\"\n"
 msgstr "Не вдалося виконати дію \"%s\"\n"
@@ -5387,15 +5410,15 @@ msgstr "Не вдалося виконати дію \"%s\"\n"
 msgid "New Playlist (%d)"
 msgstr "Новий список відтворення (%d)"
 
-#: src/playlist.c:3640
+#: src/playlist.c:3660
 msgid "Stereo"
 msgstr "Стерео"
 
-#: src/tf.c:2373
+#: src/tf.c:2372
 msgid "mono"
 msgstr "моно"
 
-#: src/tf.c:2376 src/tf.c:2380
+#: src/tf.c:2375 src/tf.c:2379
 msgid "stereo"
 msgstr "стерео"
 
