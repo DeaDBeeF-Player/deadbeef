@@ -108,7 +108,8 @@ endif
 
 # plugin_cpp_dep: static builds link C++ with apgcc, which doesn't add the C++ library
 test_deps += [deps['dl'], deps['m'], deps['threads'], plugin_cpp_dep]
-test_options = ['c_std=c99', 'cpp_std=c++17', 'optimization=3', 'debug=true']
+# b_ndebug: the tests have asserts in a release build too
+test_options = ['c_std=c99', 'cpp_std=c++17', 'optimization=3', 'debug=true', 'b_ndebug=false']
 
 runtests = executable('runtests', test_sources,
     include_directories: test_inc,

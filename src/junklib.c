@@ -2230,7 +2230,8 @@ _id3v2_append_combined_text_frame_from_meta (DB_id3v2_tag_t *id3v2, const char *
         tag_value = _get_combined_meta_value (meta, &out_size, " / ", 3, &needs_free);
     }
     else {
-        assert (0);
+        assert (0); // tags are written as 2.3 or 2.4 only
+        return;
     }
     junk_id3v2_add_text_frame2 (id3v2, key, tag_value, out_size);
 

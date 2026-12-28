@@ -115,6 +115,9 @@ fi
 
 meson setup "$BUILD" "$ROOT" "${FILES[@]}" --buildtype=$BUILDTYPE -Dcocoaui_gtk3=$COCOAUI "${MESON_ARGS[@]}"
 meson compile -C "$BUILD"
+if [[ "$BUILDTYPE" == "release" ]]; then
+    python3 "$ROOT/scripts/check_release_flags.py" "$BUILD"
+fi
 
 . "$ROOT/build_data/VERSION"
 meson install -C "$BUILD" --no-rebuild --destdir "$ROOT/static/$ARCH/deadbeef-$DDB_VERSION"

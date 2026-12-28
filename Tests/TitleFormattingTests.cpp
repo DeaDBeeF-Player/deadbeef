@@ -2871,6 +2871,18 @@ TEST_F(TitleFormattingTests, test_putMetaData) {
     EXPECT_STREQ(buffer, "TheAlbumArtist");
 }
 
+// The length of an argument is stored in 16 bits
+TEST_F(TitleFormattingTests, test_tooLongArgument_failsToCompile) {
+    std::string longest (0xffff, 'x');
+    char *bc = tf_compile (("$len(" + longest + ")").c_str ());
+    EXPECT_NE (bc, nullptr);
+    tf_free (bc);
+
+    bc = tf_compile (("$len(" + longest + "x)").c_str ());
+    EXPECT_EQ (bc, nullptr);
+    tf_free (bc);
+}
+
 TEST_F(TitleFormattingTests, test_upperCaseField) {
     pl_add_meta (it, "track", "5");
     char *bc = tf_compile("%TRACK NUMBER%");

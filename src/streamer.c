@@ -2309,8 +2309,18 @@ process_output_block (streamblock_t *block, char *bytes, int bytes_available_siz
         required_size = sz;
     }
 
-    // Crash here to catch the buffer issues early, instead of corrupting sound.
-    assert (bytes_available_size >= required_size);
+    // The DSP chain and the conversion can make more data than the buffer was made for, for example from 8 bit and 8 kHz
+    // to 96 kHz float: drop the rest of the block, and never write past the end.
+    if (required_size > bytes_available_size) {
+        static int reported = 0;
+        if (!reported) {
+            reported = 1;
+            trace_err ("streamer: the output data of a block is too large (%d bytes, the buffer has %d)\n", required_size, bytes_available_size);
+        }
+        int input_ss = datafmt.channels * datafmt.bps / 8;
+        int output_ss = output->fmt.channels * output->fmt.bps / 8;
+        sz = bytes_available_size / output_ss * input_ss;
+    }
 
     if (need_convert) {
         sz = pcm_convert (&datafmt, dspbytes, &output->fmt, bytes, sz);

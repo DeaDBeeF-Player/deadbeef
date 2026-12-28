@@ -31,18 +31,24 @@ for config in "$@"; do
     build="build/windows-$config"
     if [ "$config" = debug ]; then
         args="--buildtype=debug"
+        ndebug="-Db_ndebug=false"
         strip=""
     else
         args="--buildtype=debugoptimized -Ddebug=false"
+        # (existing build folders get it too)
+        ndebug="-Db_ndebug=true"
         strip="--strip"
     fi
     if [ ! -f "$build/build.ninja" ]; then
         meson setup "$build" --cross-file "$WINDOWS_CROSS_DIR/sysroot.ini" \
-            --cross-file meson/machines/windows-x86_64.ini --prefix=/deadbeef $args $options $DDB_MESON_ARGS
+            --cross-file meson/machines/windows-x86_64.ini --prefix=/deadbeef $args $ndebug $options $DDB_MESON_ARGS
     else
-        meson configure "$build" $options $DDB_MESON_ARGS
+        meson configure "$build" $ndebug $options $DDB_MESON_ARGS
     fi
     ninja -C "$build"
+    if [ "$config" != debug ]; then
+        python3 scripts/check_release_flags.py "$build"
+    fi
 
     # meson install into a staging folder, which windows_postbuild.sh completes
     rm -rf "$build/stage" "bin/$config"

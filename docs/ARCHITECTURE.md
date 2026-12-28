@@ -127,6 +127,11 @@ The Windows build (x86_64) is cross-compiled on Linux with llvm-mingw and the MS
 The source tarball is made with `meson dist -C <builddir> --formats bztar`: what is committed (`HEAD`) plus the
 checked-out submodules, but for what `meson/dist.py` removes.
 
+Release builds are optimized with `-O2` (static Linux builds: `-O3`) and have `NDEBUG`, so `assert` does nothing in them: an
+`assert` must not be the only check of data from files or the network. In the Xcode projects both are set once, for the whole
+project; a target with its own `GCC_PREPROCESSOR_DEFINITIONS` needs `$(inherited)` in them. `scripts/check_release_flags.py`
+fails the release builds of `ci_scripts/` when a target has other flags. The unit tests of Meson keep their asserts.
+
 `ci_scripts/upload.sh` uploads the packages of the workflows to SourceForge. Release candidates, and how the last one becomes
 the release (`ci_scripts/promote_rc.sh`), are described in [RELEASING.md](RELEASING.md).
 

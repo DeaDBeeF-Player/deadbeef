@@ -12,6 +12,8 @@ project('deadbeef', 'c', 'cpp',
         # symbols don't fail the link: not every plugin resolves everything, least of all in static builds
         'b_asneeded=false',
         'b_lundef=false',
+        # NDEBUG, in all targets, with --buildtype=release (and plain). The unit tests keep their asserts.
+        'b_ndebug=if-release',
     ])
 
 fs = import('fs')

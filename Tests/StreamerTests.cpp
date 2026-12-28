@@ -994,6 +994,34 @@ TEST_F(StreamerTests, test_AnySampleRateAndReadSize_WithEnoughInput_ReadsAreNeve
     }
 }
 
+static int (*normal_setformat) (ddb_waveformat_t *fmt);
+static ddb_waveformat_t requested_format;
+
+static int
+setformat_with_32_channels (ddb_waveformat_t *fmt) {
+    requested_format = *fmt;
+    ddb_waveformat_t wide = *fmt;
+    wide.channels = 32;
+    wide.channelmask = 0xffffffff;
+    return normal_setformat (&wide);
+}
+
+// The buffer has 24 times the size of a block. The data which doesn't fit is dropped, and not written past the end.
+TEST_F(StreamerTests, test_OutputDataLargerThanTheBuffer_IsCutOff) {
+    normal_setformat = _fakeout->setformat;
+    _fakeout->setformat = setformat_with_32_channels;
+    auto reads = read_start_of_track ("/ramp.fake", 44100, 1, 1024, 40000);
+    _fakeout->setformat = normal_setformat;
+    normal_setformat (&requested_format);
+
+    ASSERT_FALSE (reads.empty ());
+    ASSERT_EQ (reads[0].size (), 1024);
+    for (int frame = 0; frame < 1024 / 32; frame++) {
+        EXPECT_EQ (reads[0][frame * 32], fakein_ramp_value (frame));
+        EXPECT_EQ (reads[0][frame * 32 + 1], 0);
+    }
+}
+
 // How many reads of a mono track got other data than the waveform listener, which should get silence after the end of it.
 static int
 count_different_waveforms (int samplerate, int read_frames, int total_frames) {

@@ -79,6 +79,11 @@ case "$BUILD_OS_NAME" in
         brew install xcbeautify gettext 1> /dev/null 2> /dev/null
         echo "Write build number ..."
         SRCROOT='./osx' ./scripts/setup_xcode_variables.sh
+        echo "Check the compiler flags ..."
+        python3 scripts/check_release_flags.py osx/deadbeef.xcodeproj external/jansson/jansson.xcodeproj \
+            plugins/sid/sid.xcodeproj external/libsidplayfp/Xcode/sidplayfp/sidplayfp.xcodeproj \
+            osx/deps/libzip-1.12.1/xcode/libzip.xcodeproj external/mp4p/projects/Xcode/mp4p.xcodeproj \
+            external/ddb_dsp_libretro/Xcode/ddb_dsp_libretro/ddb_dsp_libretro.xcodeproj
         echo "Build & run tests ..."
         mkdir -p osx/build/reports
         mkdir -p osx/build/Release

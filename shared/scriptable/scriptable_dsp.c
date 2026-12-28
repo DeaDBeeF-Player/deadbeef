@@ -1,4 +1,3 @@
-#include <assert.h>
 #include <dirent.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -678,8 +677,10 @@ scriptableDspInitContextFromItem(scriptableItem_t *c, ddb_dsp_context_t *ctx, DB
                 }
             }
         }
-        assert (value);
-        dsp->set_param (ctx, i, value);
+        // The preset file can have fewer parameters than the plugin, and the dialog no default for the rest
+        if (value) {
+            dsp->set_param (ctx, i, value);
+        }
     }
 
     if (dsp->configdialog) {

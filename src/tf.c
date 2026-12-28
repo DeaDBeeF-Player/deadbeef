@@ -64,7 +64,6 @@
 #include <ctype.h>
 #include <inttypes.h>
 #include <math.h>
-#include <assert.h>
 #include <sys/stat.h>
 #include "metacache.h"
 #include "streamer.h"
@@ -3948,7 +3947,10 @@ tf_compile_func (tf_compiler_t *c) {
             if (len == 0 && *(c->i) == ')' && (*start) == 0) {
                 break;
             }
-            assert(len<=0xffff);
+            // the length is stored in 16 bits
+            if (len > 0xffff) {
+                return -1;
+            }
 
             // expand arg lengths buffer by 1
             int num_args = *start;

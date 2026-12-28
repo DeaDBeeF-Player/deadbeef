@@ -742,6 +742,12 @@ TEST_F(DspPresetStateTests, state_is_not_a_parameter) {
     EXPECT_EQ (scriptableReads ("First"), "test_dsp off 1 2;");
 }
 
+TEST_F(DspPresetStateTests, missing_parameter_without_default_keeps_value_of_plugin) {
+    test_dsp.configdialog = "property \"A\" spinbtn[0,9,1] 0 3;\n";
+    write (path ("Short"), "test_dsp {\n\t1\n}\n");
+    EXPECT_EQ (scriptableReads ("Short"), "test_dsp on 1 0;");
+}
+
 static ddb_dsp_context_t *playing_chain;
 static int playing_chain_refreshed;
 static int playing_chain_saved;

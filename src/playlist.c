@@ -2009,6 +2009,7 @@ pl_item_unref (playItem_t *it) {
     if (refc <= 0) {
         trace ("\033[0;31mplaylist: bad refcount on item %p\033[37;0m\n", it);
         assert (0);
+        return; // it was freed already
     }
     if (refc <= 1) {
         pl_item_free (it);
