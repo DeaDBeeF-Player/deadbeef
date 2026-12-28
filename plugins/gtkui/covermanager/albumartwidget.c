@@ -66,7 +66,16 @@ typedef struct {
 static const char _owner_key[] = "albumart";
 
 static void
+_release_image (w_albumart_t *w) {
+    if (w->image != NULL) {
+        gobj_unref (w->image);
+        w->image = NULL;
+    }
+}
+
+static void
 _receive_cover (w_albumart_t *w, GdkPixbuf *img, GtkAllocation available_size) {
+    _release_image (w);
     if (img != NULL) {
         covermanager_t *cm = covermanager_shared ();
         GtkAllocation original_size = { 0 };
@@ -74,10 +83,6 @@ _receive_cover (w_albumart_t *w, GdkPixbuf *img, GtkAllocation available_size) {
         original_size.height = gdk_pixbuf_get_height (img);
         GtkAllocation desired_size = covermanager_desired_size_for_image_size (cm, original_size, available_size);
         w->image = covermanager_create_scaled_image (cm, img, desired_size);
-    }
-    else if (w->image != NULL) {
-        gobj_unref (w->image);
-        w->image = NULL;
     }
     gtk_widget_queue_draw (w->drawing_area);
 }
@@ -125,10 +130,7 @@ _update (w_albumart_t *w) {
     }
 
     if (it == NULL) {
-        if (w->image != NULL) {
-            gobj_unref (w->image);
-            w->image = NULL;
-        }
+        _release_image (w);
         gtk_widget_queue_draw (w->drawing_area);
         return FALSE;
     }
@@ -375,6 +377,8 @@ _destroy (ddb_gtkui_widget_t *base) {
     g_object_set_data (G_OBJECT (w->drawing_area), _owner_key, NULL);
     g_object_unref (w->drawing_area);
     w->drawing_area = NULL;
+
+    _release_image (w);
 }
 
 ddb_gtkui_widget_t *
