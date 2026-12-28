@@ -452,9 +452,6 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
     [viewMenu addItem:NSMenuItem.separatorItem];
     addMenuItem (viewMenu, _(@"Show Sidebar"), @selector(toggleSidebar:), nil, shortcuts.showSidebar.key, shortcuts.showSidebar.modifiers);
     addMenuItem (viewMenu, _(@"Show Status Bar"), @selector(toggleStatusBarAction:), self, @"", 0);
-    if (DdbMenuBarCanBeHidden) {
-        addMenuItem (viewMenu, _(@"Show Menu Bar"), @selector(toggleMenuBarAction:), self, @"", 0);
-    }
     addMenuItem (viewMenu, _(@"Enter Full Screen"), @selector(toggleFullScreen:), nil, shortcuts.enterFullScreen.key, shortcuts.enterFullScreen.modifiers);
     [viewMenu addItem:NSMenuItem.separatorItem];
     self.designModeMenuItem = addMenuItem (viewMenu, _(@"Design Mode"), NSSelectorFromString (@"toggleDesignModeAction:"), nil, @"", 0);
@@ -1874,9 +1871,6 @@ countSkippedSubtracks (ddb_playlist_t *plt) {
     if (sel_isEqual (menuItem.action, @selector(toggleStatusBarAction:))) {
         menuItem.title = self.mainWindow.statusBarController.visible ? _(@"Hide Status Bar") : _(@"Show Status Bar");
     }
-    if (sel_isEqual (menuItem.action, @selector(toggleMenuBarAction:))) {
-        menuItem.title = MenuBarVisibility.visible ? _(@"Hide Menu Bar") : _(@"Show Menu Bar");
-    }
     return [self respondsToSelector:menuItem.action];
 }
 
@@ -1931,10 +1925,6 @@ countSkippedSubtracks (ddb_playlist_t *plt) {
 - (IBAction)toggleStatusBarAction:(id)sender {
     MainStatusBarController *statusBarController = self.mainWindow.statusBarController;
     statusBarController.visible = !statusBarController.visible;
-}
-
-- (IBAction)toggleMenuBarAction:(id)sender {
-    MenuBarVisibility.visible = !MenuBarVisibility.visible;
 }
 
 - (IBAction)toggleDesignModeAction:(id)sender {

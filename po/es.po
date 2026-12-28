@@ -32,7 +32,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 21:58+0100\n"
+"POT-Creation-Date: 2026-12-28 23:45+0100\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Roony Alvarez <legion1978@gmail.com>, 2013\n"
 "Language-Team: Spanish\n"
@@ -43,7 +43,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
 
-#: plugins/cocoaui/AppDelegate.m:326 plugins/cocoaui/AppDelegate.m:517
+#: plugins/cocoaui/AppDelegate.m:326 plugins/cocoaui/AppDelegate.m:514
 msgid "About DeaDBeeF"
 msgstr "Acerca de DeaDBeeF"
 
@@ -119,8 +119,8 @@ msgstr "Añadir archivos"
 msgid "Add Folder(s)"
 msgstr "Añadir carpetas"
 
-#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:578
-#: plugins/cocoaui/AppDelegate.m:1265 plugins/gtkui/deadbeef.glade:125
+#: plugins/cocoaui/AppDelegate.m:355 plugins/cocoaui/AppDelegate.m:575
+#: plugins/cocoaui/AppDelegate.m:1262 plugins/gtkui/deadbeef.glade:125
 #: plugins/gtkui/deadbeef.glade:8037 plugins/gtkui/fileman.c:215
 #: plugins/gtkui/interface.c:174 plugins/gtkui/interface.c:4097
 #: translation/plugins.c:185
@@ -128,11 +128,11 @@ msgstr "Añadir carpetas"
 msgid "Add Location"
 msgstr "Añadir una ubicación"
 
-#: plugins/cocoaui/AppDelegate.m:357 plugins/cocoaui/AppDelegate.m:1297
+#: plugins/cocoaui/AppDelegate.m:357 plugins/cocoaui/AppDelegate.m:1294
 msgid "Add Apple Music Visualization Tap"
 msgstr "Añadir captura de Apple Music para la visualización"
 
-#: plugins/cocoaui/AppDelegate.m:360 plugins/cocoaui/AppDelegate.m:1199
+#: plugins/cocoaui/AppDelegate.m:360 plugins/cocoaui/AppDelegate.m:1196
 #: plugins/gtkui/deadbeef.glade:140 plugins/gtkui/fileman.c:84
 #: plugins/gtkui/interface.c:183 src/playlist.c:440 translation/plugins.c:249
 #, no-c-format
@@ -146,7 +146,7 @@ msgstr "Lista de reproducción nueva"
 msgid "Load Playlist"
 msgstr "Cargar la lista de reproducción"
 
-#: plugins/cocoaui/AppDelegate.m:362 plugins/cocoaui/AppDelegate.m:1654
+#: plugins/cocoaui/AppDelegate.m:362 plugins/cocoaui/AppDelegate.m:1651
 #: plugins/gtkui/deadbeef.glade:158 plugins/gtkui/interface.c:191
 #: translation/plugins.c:243
 #, no-c-format
@@ -439,26 +439,22 @@ msgstr "Mostrar barra de herramientas"
 msgid "Show Sidebar"
 msgstr "Mostrar barra lateral"
 
-#: plugins/cocoaui/AppDelegate.m:454 plugins/cocoaui/AppDelegate.m:1875
+#: plugins/cocoaui/AppDelegate.m:454 plugins/cocoaui/AppDelegate.m:1872
 msgid "Show Status Bar"
 msgstr "Mostrar la barra de estado"
 
-#: plugins/cocoaui/AppDelegate.m:456 plugins/cocoaui/AppDelegate.m:1878
-msgid "Show Menu Bar"
-msgstr "Mostrar la barra de menús"
-
-#: plugins/cocoaui/AppDelegate.m:458
+#: plugins/cocoaui/AppDelegate.m:455
 msgid "Enter Full Screen"
 msgstr "Usar pantalla completa"
 
-#: plugins/cocoaui/AppDelegate.m:460 plugins/cocoaui/AppDelegate.m:1943
+#: plugins/cocoaui/AppDelegate.m:457 plugins/cocoaui/AppDelegate.m:1933
 #: plugins/gtkui/deadbeef.glade:449 plugins/gtkui/interface.c:325
 msgid "Design Mode"
 msgstr "Modo de diseño"
 
 #. Playback menu
-#: plugins/cocoaui/AppDelegate.m:463
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:289
+#: plugins/cocoaui/AppDelegate.m:460
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:288
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:205
 #: plugins/cocoaui/Preferences/PreferencesWindowController.m:206
 #: plugins/gtkui/deadbeef.glade:3615 plugins/gtkui/interface.c:2200
@@ -467,56 +463,56 @@ msgstr "Modo de diseño"
 msgid "Playback"
 msgstr "Reproducción"
 
-#: plugins/cocoaui/AppDelegate.m:465 plugins/cocoaui/AppDelegate.m:538
+#: plugins/cocoaui/AppDelegate.m:462 plugins/cocoaui/AppDelegate.m:535
 #: plugins/gtkui/deadbeef.glade:937 plugins/gtkui/interface.c:850
 #: translation/plugins.c:555
 #, no-c-format
 msgid "Previous"
 msgstr "Anterior"
 
-#: plugins/cocoaui/AppDelegate.m:466 plugins/cocoaui/AppDelegate.m:539
+#: plugins/cocoaui/AppDelegate.m:463 plugins/cocoaui/AppDelegate.m:536
 #: plugins/gtkui/deadbeef.glade:895 plugins/gtkui/interface.c:834
 #: translation/plugins.c:551
 #, no-c-format
 msgid "Play"
 msgstr "Reproducir"
 
-#: plugins/cocoaui/AppDelegate.m:467 plugins/cocoaui/AppDelegate.m:540
+#: plugins/cocoaui/AppDelegate.m:464 plugins/cocoaui/AppDelegate.m:537
 #: plugins/gtkui/deadbeef.glade:916 plugins/gtkui/interface.c:842
 msgid "Pause"
 msgstr "Pausar"
 
-#: plugins/cocoaui/AppDelegate.m:468 plugins/cocoaui/AppDelegate.m:541
+#: plugins/cocoaui/AppDelegate.m:465 plugins/cocoaui/AppDelegate.m:538
 #: plugins/gtkui/deadbeef.glade:874 plugins/gtkui/interface.c:826
 #: translation/plugins.c:553
 #, no-c-format
 msgid "Stop"
 msgstr "Detener"
 
-#: plugins/cocoaui/AppDelegate.m:469 plugins/cocoaui/AppDelegate.m:542
+#: plugins/cocoaui/AppDelegate.m:466 plugins/cocoaui/AppDelegate.m:539
 #: plugins/gtkui/deadbeef.glade:958 plugins/gtkui/interface.c:858
 #: translation/plugins.c:557
 #, no-c-format
 msgid "Next"
 msgstr "Siguiente"
 
-#: plugins/cocoaui/AppDelegate.m:470
+#: plugins/cocoaui/AppDelegate.m:467
 msgid "Play Random Track"
 msgstr "Reproducir una pista al azar"
 
-#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:482
+#: plugins/cocoaui/AppDelegate.m:470 plugins/gtkui/deadbeef.glade:482
 #: plugins/gtkui/interface.c:340
 msgid "Shuffle"
 msgstr "Barajar"
 
-#: plugins/cocoaui/AppDelegate.m:474 plugins/cocoaui/AppDelegate.m:480
+#: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
 msgid "Off"
 msgstr "Desactivado"
 
-#: plugins/cocoaui/AppDelegate.m:475
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:291
+#: plugins/cocoaui/AppDelegate.m:472
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:290
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:44
 #: plugins/gtkui/deadbeef.glade:501 plugins/gtkui/interface.c:353
 #: translation/plugins.c:293
@@ -524,87 +520,87 @@ msgstr "Desactivado"
 msgid "Tracks"
 msgstr "Pistas"
 
-#: plugins/cocoaui/AppDelegate.m:476 plugins/gtkui/deadbeef.glade:512
+#: plugins/cocoaui/AppDelegate.m:473 plugins/gtkui/deadbeef.glade:512
 #: plugins/gtkui/interface.c:359
 msgid "Albums"
 msgstr "Álbumes"
 
-#: plugins/cocoaui/AppDelegate.m:477 plugins/gtkui/deadbeef.glade:523
+#: plugins/cocoaui/AppDelegate.m:474 plugins/gtkui/deadbeef.glade:523
 #: plugins/gtkui/interface.c:365
 msgid "Random Tracks"
 msgstr "Pistas al azar"
 
-#: plugins/cocoaui/AppDelegate.m:479 plugins/gtkui/deadbeef.glade:538
+#: plugins/cocoaui/AppDelegate.m:476 plugins/gtkui/deadbeef.glade:538
 #: plugins/gtkui/interface.c:371
 msgid "Repeat"
 msgstr "Modo de repetición"
 
-#: plugins/cocoaui/AppDelegate.m:481 plugins/gtkui/deadbeef.glade:547
+#: plugins/cocoaui/AppDelegate.m:478 plugins/gtkui/deadbeef.glade:547
 #: plugins/gtkui/interface.c:378
 msgid "All Tracks"
 msgstr "Todas las pistas"
 
-#: plugins/cocoaui/AppDelegate.m:482 plugins/gtkui/deadbeef.glade:557
+#: plugins/cocoaui/AppDelegate.m:479 plugins/gtkui/deadbeef.glade:557
 #: plugins/gtkui/interface.c:384
 msgid "One Track"
 msgstr "Una pista"
 
-#: plugins/cocoaui/AppDelegate.m:484 plugins/gtkui/deadbeef.glade:593
+#: plugins/cocoaui/AppDelegate.m:481 plugins/gtkui/deadbeef.glade:593
 #: plugins/gtkui/interface.c:401
 msgid "Cursor Follows Playback"
 msgstr "Seleccionar al cambiar de pista"
 
-#: plugins/cocoaui/AppDelegate.m:485 plugins/gtkui/deadbeef.glade:583
+#: plugins/cocoaui/AppDelegate.m:482 plugins/gtkui/deadbeef.glade:583
 #: plugins/gtkui/interface.c:396
 msgid "Scroll Follows Playback"
 msgstr "Desplazar al cambiar de pista"
 
-#: plugins/cocoaui/AppDelegate.m:486 plugins/gtkui/deadbeef.glade:603
+#: plugins/cocoaui/AppDelegate.m:483 plugins/gtkui/deadbeef.glade:603
 #: plugins/gtkui/interface.c:405
 msgid "Stop After Current Track"
 msgstr "Detener al terminar la pista actual"
 
-#: plugins/cocoaui/AppDelegate.m:487 plugins/gtkui/deadbeef.glade:613
+#: plugins/cocoaui/AppDelegate.m:484 plugins/gtkui/deadbeef.glade:613
 #: plugins/gtkui/interface.c:409
 msgid "Stop After Current Album"
 msgstr "Detener al terminar el álbum actual"
 
-#: plugins/cocoaui/AppDelegate.m:488 plugins/gtkui/deadbeef.glade:623
+#: plugins/cocoaui/AppDelegate.m:485 plugins/gtkui/deadbeef.glade:623
 #: plugins/gtkui/interface.c:413
 msgid "Stop After Playback Queue"
 msgstr "Detener al terminar la cola de reproducción"
 
 #. Window menu
-#: plugins/cocoaui/AppDelegate.m:491
+#: plugins/cocoaui/AppDelegate.m:488
 msgid "Window"
 msgstr "Ventana"
 
-#: plugins/cocoaui/AppDelegate.m:495
+#: plugins/cocoaui/AppDelegate.m:492
 msgid "Minimize"
 msgstr "Minimizar"
 
-#: plugins/cocoaui/AppDelegate.m:496
+#: plugins/cocoaui/AppDelegate.m:493
 msgid "Zoom"
 msgstr "Zoom"
 
-#: plugins/cocoaui/AppDelegate.m:499
+#: plugins/cocoaui/AppDelegate.m:496
 msgid "Bring All to Front"
 msgstr "Traer todo al frente"
 
-#: plugins/cocoaui/AppDelegate.m:502
+#: plugins/cocoaui/AppDelegate.m:499
 msgid "Main Window"
 msgstr "Ventana principal"
 
-#: plugins/cocoaui/AppDelegate.m:504
+#: plugins/cocoaui/AppDelegate.m:501
 msgid "Equalizer Window"
 msgstr "Ventana del ecualizador"
 
-#: plugins/cocoaui/AppDelegate.m:505
+#: plugins/cocoaui/AppDelegate.m:502
 msgid "Log Window"
 msgstr "Ventana del registro"
 
 #. Help menu
-#: plugins/cocoaui/AppDelegate.m:508 plugins/cocoaui/HelpWindowController.m:32
+#: plugins/cocoaui/AppDelegate.m:505 plugins/cocoaui/HelpWindowController.m:32
 #: plugins/gtkui/actionhandlers.c:311 plugins/gtkui/callbacks.c:574
 #: plugins/gtkui/deadbeef.glade:1144 plugins/gtkui/interface.c:1008
 #: translation/plugins.c:195
@@ -612,39 +608,39 @@ msgstr "Ventana del registro"
 msgid "Help"
 msgstr "Ayuda"
 
-#: plugins/cocoaui/AppDelegate.m:510
+#: plugins/cocoaui/AppDelegate.m:507
 msgid "DeaDBeeF Help"
 msgstr "Ayuda de DeaDBeeF"
 
-#: plugins/cocoaui/AppDelegate.m:511
+#: plugins/cocoaui/AppDelegate.m:508
 msgid "ChangeLog"
 msgstr "Registro de cambios"
 
-#: plugins/cocoaui/AppDelegate.m:513
+#: plugins/cocoaui/AppDelegate.m:510
 msgid "GPLv2"
 msgstr "GPL versión 2"
 
-#: plugins/cocoaui/AppDelegate.m:514
+#: plugins/cocoaui/AppDelegate.m:511
 msgid "LGPLv2.1"
 msgstr "LGPL versión 2.1"
 
-#: plugins/cocoaui/AppDelegate.m:530 plugins/gtkui/deadbeef.glade:1021
+#: plugins/cocoaui/AppDelegate.m:527 plugins/gtkui/deadbeef.glade:1021
 #: plugins/gtkui/interface.c:888 translation/plugins.c:181
 #, no-c-format
 msgid "Quit"
 msgstr "Salir"
 
-#: plugins/cocoaui/AppDelegate.m:558 plugins/gtkui/hotkeys.c:325
+#: plugins/cocoaui/AppDelegate.m:555 plugins/gtkui/hotkeys.c:325
 #: plugins/gtkui/hotkeys.c:424
 msgid "Now playing"
 msgstr "En reproducción"
 
-#: plugins/cocoaui/AppDelegate.m:585 plugins/gtkui/deadbeef.glade:1239
+#: plugins/cocoaui/AppDelegate.m:582 plugins/gtkui/deadbeef.glade:1239
 #: plugins/gtkui/interface.c:1099
 msgid "Location:"
 msgstr "Ubicación:"
 
-#: plugins/cocoaui/AppDelegate.m:591
+#: plugins/cocoaui/AppDelegate.m:588
 msgid "Type URL here"
 msgstr "Escriba la URL aquí"
 
@@ -652,8 +648,8 @@ msgstr "Escriba la URL aquí"
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel".
 #. It takes the place of Return, so that no key resets the hotkeys by accident.
 #. Escape is set explicitly: AppKit gives it only to a button with the English title "Cancel"
-#: plugins/cocoaui/AppDelegate.m:596 plugins/cocoaui/AppDelegate.m:644
-#: plugins/cocoaui/AppDelegate.m:692 plugins/cocoaui/AppDelegate.m:1748
+#: plugins/cocoaui/AppDelegate.m:593 plugins/cocoaui/AppDelegate.m:641
+#: plugins/cocoaui/AppDelegate.m:689 plugins/cocoaui/AppDelegate.m:1745
 #: plugins/cocoaui/ConverterWindowController.m:257
 #: plugins/cocoaui/ConverterWindowController.m:937
 #: plugins/cocoaui/EditColumnWindowController.m:125
@@ -682,7 +678,7 @@ msgstr "Escriba la URL aquí"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: plugins/cocoaui/AppDelegate.m:600
+#: plugins/cocoaui/AppDelegate.m:597
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:108
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:139
 #: plugins/cocoaui/Preferences/MediaLibraryPreferencesViewController.m:101
@@ -694,23 +690,23 @@ msgstr "Cancelar"
 msgid "Add"
 msgstr "Añadir"
 
-#: plugins/cocoaui/AppDelegate.m:631 plugins/gtkui/progress.c:62
+#: plugins/cocoaui/AppDelegate.m:628 plugins/gtkui/progress.c:62
 msgid "Adding Files…"
 msgstr "Añadiendo archivos…"
 
-#: plugins/cocoaui/AppDelegate.m:669
+#: plugins/cocoaui/AppDelegate.m:666
 msgid "Custom Sort"
 msgstr "Ordenación personalizada"
 
-#: plugins/cocoaui/AppDelegate.m:677
+#: plugins/cocoaui/AppDelegate.m:674
 msgid "Sort pattern:"
 msgstr "Patrón de ordenación:"
 
-#: plugins/cocoaui/AppDelegate.m:689
+#: plugins/cocoaui/AppDelegate.m:686
 msgid "Sort in descending order"
 msgstr "Ordenar de forma descendente"
 
-#: plugins/cocoaui/AppDelegate.m:696 plugins/cocoaui/AppDelegate.m:1706
+#: plugins/cocoaui/AppDelegate.m:693 plugins/cocoaui/AppDelegate.m:1703
 #: plugins/cocoaui/ConverterWindowController.m:784
 #: plugins/cocoaui/ConverterWindowController.m:925
 #: plugins/cocoaui/EditColumnWindowController.m:129
@@ -732,41 +728,41 @@ msgstr "Ordenar de forma descendente"
 msgid "OK"
 msgstr "Aceptar"
 
-#: plugins/cocoaui/AppDelegate.m:788 plugins/cocoaui/AppDelegate.m:792
+#: plugins/cocoaui/AppDelegate.m:785 plugins/cocoaui/AppDelegate.m:789
 #: plugins/gtkui/layoutmenu.c:304
 msgid "UI Layouts"
 msgstr "Diseños de la interfaz"
 
-#: plugins/cocoaui/AppDelegate.m:822 plugins/gtkui/layoutmenu.c:262
+#: plugins/cocoaui/AppDelegate.m:819 plugins/gtkui/layoutmenu.c:262
 msgid "No Layouts Found"
 msgstr "No se encontraron diseños"
 
-#: plugins/cocoaui/AppDelegate.m:825 plugins/gtkui/layoutmenu.c:265
+#: plugins/cocoaui/AppDelegate.m:822 plugins/gtkui/layoutmenu.c:265
 msgid "Built-in Layouts:"
 msgstr "Diseños incorporados:"
 
-#: plugins/cocoaui/AppDelegate.m:832 plugins/gtkui/layoutmenu.c:271
+#: plugins/cocoaui/AppDelegate.m:829 plugins/gtkui/layoutmenu.c:271
 msgid "User Layouts:"
 msgstr "Diseños del usuario:"
 
-#: plugins/cocoaui/AppDelegate.m:838 plugins/gtkui/layoutmenu.c:275
+#: plugins/cocoaui/AppDelegate.m:835 plugins/gtkui/layoutmenu.c:275
 msgid "Load from File…"
 msgstr "Cargar desde un archivo…"
 
-#: plugins/cocoaui/AppDelegate.m:842 plugins/gtkui/layoutmenu.c:276
+#: plugins/cocoaui/AppDelegate.m:839 plugins/gtkui/layoutmenu.c:276
 msgid "Save to File…"
 msgstr "Guardar en un archivo…"
 
-#: plugins/cocoaui/AppDelegate.m:846
+#: plugins/cocoaui/AppDelegate.m:843
 #, objc-format
 msgid "Browse User Layouts in %@"
 msgstr "Examinar los diseños del usuario en %@"
 
-#: plugins/cocoaui/AppDelegate.m:866
+#: plugins/cocoaui/AppDelegate.m:863
 msgid "Do you really want to quit now?"
 msgstr "¿Seguro que quiere salir ahora?"
 
-#: plugins/cocoaui/AppDelegate.m:867 plugins/gtkui/gtkui.c:1805
+#: plugins/cocoaui/AppDelegate.m:864 plugins/gtkui/gtkui.c:1805
 msgid ""
 "The player is currently running background tasks. If you quit now, the tasks "
 "will be cancelled or interrupted. This may result in data loss."
@@ -775,7 +771,7 @@ msgstr ""
 "tareas se cancelarán o se interrumpirán. Esto puede ocasionar la pérdida de "
 "datos."
 
-#: plugins/cocoaui/AppDelegate.m:868
+#: plugins/cocoaui/AppDelegate.m:865
 #: plugins/cocoaui/ConverterWindowController.m:934
 #: plugins/cocoaui/ShellExecWindowController.m:252
 #: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1171
@@ -784,7 +780,7 @@ msgstr ""
 msgid "No"
 msgstr "No"
 
-#: plugins/cocoaui/AppDelegate.m:869
+#: plugins/cocoaui/AppDelegate.m:866
 #: plugins/cocoaui/ConverterWindowController.m:935
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
@@ -794,7 +790,7 @@ msgstr "No"
 msgid "Yes"
 msgstr "Sí"
 
-#: plugins/cocoaui/AppDelegate.m:886
+#: plugins/cocoaui/AppDelegate.m:883
 msgid ""
 "DeaDBeeF is currently running background tasks, which would be cancelled or "
 "interrupted."
@@ -802,7 +798,7 @@ msgstr ""
 "DeaDBeeF está ejecutando tareas en segundo plano que se cancelarían o se "
 "interrumpirían."
 
-#: plugins/cocoaui/AppDelegate.m:1139
+#: plugins/cocoaui/AppDelegate.m:1136
 #: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
 #: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:701
 #: plugins/gtkui/playlist/mainplaylist.c:118
@@ -810,32 +806,32 @@ msgstr ""
 msgid "Add Files"
 msgstr "Añadir archivos"
 
-#: plugins/cocoaui/AppDelegate.m:1228 plugins/gtkui/fileman.c:106
+#: plugins/cocoaui/AppDelegate.m:1225 plugins/gtkui/fileman.c:106
 msgid "Add Folders"
 msgstr "Añadir carpetas"
 
-#: plugins/cocoaui/AppDelegate.m:1678
+#: plugins/cocoaui/AppDelegate.m:1675
 #, objc-format
 msgid "Supported file types: %@"
 msgstr "Tipos de archivo compatibles: %@"
 
-#: plugins/cocoaui/AppDelegate.m:1701 plugins/gtkui/actionhandlers.c:552
+#: plugins/cocoaui/AppDelegate.m:1698 plugins/gtkui/actionhandlers.c:552
 msgid "Failed to save the playlist"
 msgstr "No se ha podido guardar la lista de reproducción"
 
-#: plugins/cocoaui/AppDelegate.m:1704
+#: plugins/cocoaui/AppDelegate.m:1701
 #: plugins/cocoaui/EqualizerWindowController.m:311
 #: plugins/gtkui/actionhandlers.c:553 plugins/gtkui/eq.c:148
 #, c-format
 msgid "Couldn't write to %s"
 msgstr "No se ha podido escribir en %s"
 
-#: plugins/cocoaui/AppDelegate.m:1744 plugins/gtkui/actionhandlers.c:599
+#: plugins/cocoaui/AppDelegate.m:1741 plugins/gtkui/actionhandlers.c:599
 #, c-format
 msgid "Some tracks can't be saved to \"%s\""
 msgstr "Algunas pistas no se pueden guardar en «%s»"
 
-#: plugins/cocoaui/AppDelegate.m:1746 plugins/gtkui/actionhandlers.c:603
+#: plugins/cocoaui/AppDelegate.m:1743 plugins/gtkui/actionhandlers.c:603
 #, c-format
 msgid ""
 "%d track in this playlist comes from a CUE sheet or a file with several "
@@ -861,26 +857,26 @@ msgstr[2] ""
 "archivos completos, por lo que las pistas se omitirán. Para conservarlas, "
 "guarde la lista de reproducción como .dbpl."
 
-#: plugins/cocoaui/AppDelegate.m:1749 plugins/gtkui/actionhandlers.c:611
+#: plugins/cocoaui/AppDelegate.m:1746 plugins/gtkui/actionhandlers.c:611
 msgid "Save Anyway"
 msgstr "Guardar de todos modos"
 
-#: plugins/cocoaui/AppDelegate.m:1788 plugins/gtkui/relocatedlg.c:242
+#: plugins/cocoaui/AppDelegate.m:1785 plugins/gtkui/relocatedlg.c:242
 msgid "No Matching Tracks Found"
 msgstr "No se han encontrado pistas coincidentes"
 
-#: plugins/cocoaui/AppDelegate.m:1789 plugins/gtkui/relocatedlg.c:246
+#: plugins/cocoaui/AppDelegate.m:1786 plugins/gtkui/relocatedlg.c:246
 msgid "No playlist entries matched the specified source path."
 msgstr ""
 "Ningún elemento de las listas de reproducción coincide con la ruta de origen "
 "indicada."
 
-#: plugins/cocoaui/AppDelegate.m:1792 plugins/gtkui/relocatedlg.c:255
+#: plugins/cocoaui/AppDelegate.m:1789 plugins/gtkui/relocatedlg.c:255
 msgid "Relocation Complete"
 msgstr "Reubicación completada"
 
 #. Two sentences: a text can have the plural forms of one number only
-#: plugins/cocoaui/AppDelegate.m:1794 plugins/gtkui/relocatedlg.c:262
+#: plugins/cocoaui/AppDelegate.m:1791 plugins/gtkui/relocatedlg.c:262
 #, c-format
 msgid "%zu track was updated."
 msgid_plural "%zu tracks were updated."
@@ -888,7 +884,7 @@ msgstr[0] "Se ha actualizado %zu pista."
 msgstr[1] "Se han actualizado %zu de pistas."
 msgstr[2] "Se han actualizado %zu pistas."
 
-#: plugins/cocoaui/AppDelegate.m:1795 plugins/gtkui/relocatedlg.c:267
+#: plugins/cocoaui/AppDelegate.m:1792 plugins/gtkui/relocatedlg.c:267
 #, c-format
 msgid "%zu playlist was changed."
 msgid_plural "%zu playlists were changed."
@@ -896,15 +892,11 @@ msgstr[0] "Se ha modificado %zu lista de reproducción."
 msgstr[1] "Se han modificado %zu de listas de reproducción."
 msgstr[2] "Se han modificado %zu listas de reproducción."
 
-#: plugins/cocoaui/AppDelegate.m:1875
+#: plugins/cocoaui/AppDelegate.m:1872
 msgid "Hide Status Bar"
 msgstr "Ocultar la barra de estado"
 
-#: plugins/cocoaui/AppDelegate.m:1878
-msgid "Hide Menu Bar"
-msgstr "Ocultar la barra de menús"
-
-#: plugins/cocoaui/AppDelegate.m:1944
+#: plugins/cocoaui/AppDelegate.m:1934
 msgid ""
 "Use the right click menu to customize UI elements. Use Splitter and Tabs "
 "elements to place multiple elements."
@@ -912,27 +904,27 @@ msgstr ""
 "Use el menú del clic derecho para personalizar los elementos de la interfaz. "
 "Use los elementos Divisor y Pestañas para colocar varios elementos."
 
-#: plugins/cocoaui/AppDelegate.m:1946
+#: plugins/cocoaui/AppDelegate.m:1936
 msgid "Do not show this message again"
 msgstr "No volver a mostrar este mensaje"
 
-#: plugins/cocoaui/AppDelegate.m:1975 plugins/gtkui/layoutmenu.c:90
+#: plugins/cocoaui/AppDelegate.m:1965 plugins/gtkui/layoutmenu.c:90
 msgid "Failed to load the layout"
 msgstr "No se ha podido cargar el diseño"
 
-#: plugins/cocoaui/AppDelegate.m:1979 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1969 plugins/gtkui/layoutmenu.c:98
 msgid "The layout contains invalid widgets."
 msgstr "El diseño contiene widgets no válidos."
 
-#: plugins/cocoaui/AppDelegate.m:1980 plugins/gtkui/layoutmenu.c:98
+#: plugins/cocoaui/AppDelegate.m:1970 plugins/gtkui/layoutmenu.c:98
 msgid "Failed to apply the layout"
 msgstr "No se ha podido aplicar el diseño"
 
-#: plugins/cocoaui/AppDelegate.m:2010
+#: plugins/cocoaui/AppDelegate.m:2000
 msgid "Layout"
 msgstr "Diseño"
 
-#: plugins/cocoaui/AppDelegate.m:2024 plugins/gtkui/layoutmenu.c:185
+#: plugins/cocoaui/AppDelegate.m:2014 plugins/gtkui/layoutmenu.c:185
 msgid "Failed to save the layout"
 msgstr "No se ha podido guardar el diseño"
 
@@ -1602,46 +1594,46 @@ msgstr "Buscar"
 msgid "Apply to"
 msgstr "Aplicar a"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:290
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:289
 msgid "Playlists"
 msgstr "Listas de reproducción"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:292
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:291
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:109
 msgid "General"
 msgstr "General"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:293
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:292
 msgid "Shell Commands"
 msgstr "Comandos de shell"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:323
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:322
 #: plugins/gtkui/hotkeys.c:464
 msgid "Selected tracks"
 msgstr "Pistas seleccionadas"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:325
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:324
 #: plugins/gtkui/hotkeys.c:322
 msgid "Current playlist"
 msgstr "Lista de reproducción actual"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:327
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:326
 msgid "Playing track"
 msgstr "Pista en reproducción"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:343
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:342
 msgid "Shell command, selected tracks"
 msgstr "Comando de shell, pistas seleccionadas"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:345
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:344
 msgid "Shell command, current playlist"
 msgstr "Comando de shell, lista de reproducción actual"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:347
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:346
 msgid "Shell command, playing track"
 msgstr "Comando de shell, pista en reproducción"
 
-#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:349
+#: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutActions.m:348
 msgid "Shell command"
 msgstr "Comando de shell"
 
@@ -6646,6 +6638,12 @@ msgstr "Detener al terminar la cola"
 #, no-c-format
 msgid "Toggle Stop After Current Album"
 msgstr "Detener después del álbum actual"
+
+#~ msgid "Show Menu Bar"
+#~ msgstr "Mostrar la barra de menús"
+
+#~ msgid "Hide Menu Bar"
+#~ msgstr "Ocultar la barra de menús"
 
 #~ msgid "Edit Encoder Preset"
 #~ msgstr "Editar el preajuste del codificador"

@@ -28,7 +28,7 @@
 #import "MenuBarVisibility.h"
 #include "conf.h"
 
-/// The setting behind "Hide Menu Bar". On the Mac the menu bar itself is left alone.
+/// The setting behind the action "Show/Hide Menu". On the Mac the menu bar itself is left alone.
 @interface MenuBarVisibilityTests : XCTestCase
 
 @end
