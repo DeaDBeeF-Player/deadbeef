@@ -20,7 +20,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic,weak) id<RenameTabViewControllerDelegate> delegate;
 @property (nonatomic) NSString *name;
-@property (nonatomic) NSPopover *popover;
+@property (nonatomic,weak) NSPopover *popover; // owns the controller
 
 @end
 

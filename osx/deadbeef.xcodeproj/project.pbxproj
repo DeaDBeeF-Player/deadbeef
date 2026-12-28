@@ -2206,6 +2206,8 @@
 		2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */; };
 		2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */; };
 		2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F6274A7C4600583E14 /* RenamePlaylistViewController.m */; };
+		2DAC72A03100000100A0B092 /* RenameTabViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657BD2746F67600583E14 /* RenameTabViewController.m */; };
+		2DAC72A03100000100A0B093 /* RenameTabViewControllerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B091 /* RenameTabViewControllerTests.m */; };
 		2DAC72A03100000100A0B043 /* CocoaUIActions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B042 /* CocoaUIActions.m */; };
 		2DAC72A03100000100A0B044 /* CocoaUIActions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B042 /* CocoaUIActions.m */; };
 		2DAC72A03100000100A0B046 /* CocoaUIActionsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */; };
@@ -7107,6 +7109,7 @@
 		2DAC72A03100000100A0B031 /* PlaylistCommands.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistCommands.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B032 /* PlaylistCommands.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistCommands.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistCommandsTests.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B091 /* RenameTabViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenameTabViewControllerTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B041 /* CocoaUIActions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CocoaUIActions.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B042 /* CocoaUIActions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CocoaUIActions.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CocoaUIActionsTests.m; sourceTree = "<group>"; };
@@ -12183,6 +12186,7 @@
 				2DDF87D83100000100A0B0C5 /* PluginActionMenuTests.m */,
 				2DFA0E013110000100D0C0B6 /* portaudio.h */,
 				2DFA0E013110000100D0C0B4 /* PortaudioTests.cpp */,
+				2DAC72A03100000100A0B091 /* RenameTabViewControllerTests.m */,
 				2DAC72A03100000100A0B066 /* ReplayGainScannerControllerTests.m */,
 				2DDF87D83200000200A0B0C5 /* ReplayGainTrackFilterTests.m */,
 				4DF1A0E1275A0B1C00A1B2C3 /* FileURITests.cpp */,
@@ -19001,6 +19005,8 @@
 				2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */,
 				2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */,
 				2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */,
+				2DAC72A03100000100A0B092 /* RenameTabViewController.m in Sources */,
+				2DAC72A03100000100A0B093 /* RenameTabViewControllerTests.m in Sources */,
 				2DE1A30A3110000100D0C0B3 /* PlaylistHeaderView.m in Sources */,
 				2DE1A30A3110000100D0C0B1 /* PlaylistHeaderViewTests.m in Sources */,
 				2DDF87D83100000100A0B0C6 /* PluginActionMenuTests.m in Sources */,
