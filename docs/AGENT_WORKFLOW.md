@@ -1,8 +1,8 @@
 # Working rules for agents (backlog work, workers, tests, merging)
 
-These are the standing rules for AI agents (and humans) working through the backlog of the ApeKitten / Windows / Linux
-port in this repository. They come from the maintainer's instructions during the port; where the maintainer gives a new
-instruction in a session it wins over this file, and this file should then be updated. Rules for the code itself are in
+These are the standing rules for AI agents (and humans) for any work in this repository, on all platforms. They come from the
+maintainer's instructions; where the maintainer gives a new instruction in a session it wins over this file, and this file
+should then be updated. Rules for the code itself are in
 [CODING_GUIDELINES.md](CODING_GUIDELINES.md), the layout of the repository is in [ARCHITECTURE.md](ARCHITECTURE.md), and what
 counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
@@ -49,7 +49,12 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   or a problem shows up, **bisect and fix it as one task**. Then start the next batch if approved items are left. The test
   machines aren't used between batches.
 - **At the end of a cycle**, when every approved item is finished and merged and the full suite of the last batch has
-  passed, comes the **stabilization phase**: make release builds of that commit, write a test plan for the test machines,
+  passed, **update the translations first**: add the texts which are new or changed since the last cycle to the `po` files of
+  the **fully translated languages**, and translate them there. A language counts as fully translated when nothing in its
+  file was untranslated or fuzzy before the new texts were added (`msgfmt --statistics`). The other languages are left as they
+  are. This is part of the cycle and comes before the test machines are used, so that the builds tested there have the final
+  texts.
+- Then comes the **stabilization phase**: make release builds of that commit, write a test plan for the test machines,
   carry it out there, and report. The plan is a working file of the agent, not a checklist for the maintainer. The results go
   to the items in `task_history.md`, with what wasn't tried.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite. Scoped means tests chosen by
