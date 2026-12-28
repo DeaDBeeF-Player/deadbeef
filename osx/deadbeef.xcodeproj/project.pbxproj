@@ -2034,6 +2034,13 @@
 		2DA80C7426C0708200E8EC7F /* CuesheetTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */; };
 		2DA84F7E24F58915003507A2 /* libjansson.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; };
 		2DA84F7F24F5892A003507A2 /* libjansson.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DA84F7B24F58894003507A2 /* libjansson.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		2DA1B0033200000100A0B0C6 /* PlaylistGroupFormat.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C1 /* PlaylistGroupFormat.h */; };
+		2DA1B0033200000100A0B0C7 /* PlaylistGroupFormat.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */; };
+		2DA1B0033200000100A0B0C8 /* PlaylistGroupFormat.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */; };
+		2DA1B0033200000100A0B0C9 /* PlaylistGroupTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */; };
+		2DA1B0033200000100A0B0CA /* PlaylistGroupTree.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C4 /* PlaylistGroupTree.h */; };
+		2DA1B0033200000100A0B0CB /* PlaylistGroupTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */; };
+		2DA1B0033200000100A0B0CC /* PlaylistGroupTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */; };
 		2DA8912125FFEB9B0084860D /* PlaylistGroup.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA8911F25FFEB9B0084860D /* PlaylistGroup.h */; };
 		2DA8912225FFEB9B0084860D /* PlaylistGroup.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA8911F25FFEB9B0084860D /* PlaylistGroup.h */; };
 		2DA8912325FFEB9B0084860D /* PlaylistGroup.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA8912025FFEB9B0084860D /* PlaylistGroup.m */; };
@@ -6859,6 +6866,11 @@
 		2DA7C22D251002390080963D /* artwork_flac.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = artwork_flac.h; sourceTree = "<group>"; };
 		2DA7C22E251002390080963D /* artwork_flac.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = artwork_flac.c; sourceTree = "<group>"; };
 		2DA84F7624F58894003507A2 /* jansson.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = jansson.xcodeproj; path = jansson/jansson.xcodeproj; sourceTree = "<group>"; };
+		2DA1B0033200000100A0B0C1 /* PlaylistGroupFormat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistGroupFormat.h; sourceTree = "<group>"; };
+		2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroupFormat.m; sourceTree = "<group>"; };
+		2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroupTests.m; sourceTree = "<group>"; };
+		2DA1B0033200000100A0B0C4 /* PlaylistGroupTree.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistGroupTree.h; sourceTree = "<group>"; };
+		2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroupTree.m; sourceTree = "<group>"; };
 		2DA8911F25FFEB9B0084860D /* PlaylistGroup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistGroup.h; sourceTree = "<group>"; };
 		2DA8912025FFEB9B0084860D /* PlaylistGroup.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroup.m; sourceTree = "<group>"; };
 		2DA9777424C5EC26002405DA /* gtk3.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; path = gtk3.xcconfig; sourceTree = "<group>"; };
@@ -12107,6 +12119,7 @@
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
 				2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */,
+				2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */,
 				2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */,
 				2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */,
 				4DC416FD2180919D0056133E /* PlaylistTests.cpp */,
@@ -12802,6 +12815,10 @@
 				2DF7D39430CBDD2D0036A807 /* PlaylistDropHandler.m */,
 				2DA8911F25FFEB9B0084860D /* PlaylistGroup.h */,
 				2DA8912025FFEB9B0084860D /* PlaylistGroup.m */,
+				2DA1B0033200000100A0B0C1 /* PlaylistGroupFormat.h */,
+				2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */,
+				2DA1B0033200000100A0B0C4 /* PlaylistGroupTree.h */,
+				2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */,
 			);
 			path = Playlist;
 			sourceTree = "<group>";
@@ -15510,6 +15527,8 @@
 				2D95F725293BA3DA002D8499 /* DdbUndoBuffer.h in Headers */,
 				2DD062B92EC10E4E006F3223 /* TrackPropertiesListViewController.h in Headers */,
 				2DA8912125FFEB9B0084860D /* PlaylistGroup.h in Headers */,
+				2DA1B0033200000100A0B0C6 /* PlaylistGroupFormat.h in Headers */,
+				2DA1B0033200000100A0B0CA /* PlaylistGroupTree.h in Headers */,
 				2DA30B7F23F1C9A3003D22E3 /* PropertySheetContentView.h in Headers */,
 				2DB52F7C24CF7CF20046D516 /* TrackContextMenu.h in Headers */,
 				2D046F3925E2B17700F68459 /* DesignModeEventHandler.h in Headers */,
@@ -18685,6 +18704,9 @@
 				2D5C7B103100000400A0B0C2 /* PinnedGroupTitleView.m in Sources */,
 				2D5C7B103100000400A0B0C4 /* PlaylistContentView.m in Sources */,
 				2D5C7B103100000400A0B0C5 /* PlaylistGroup.m in Sources */,
+				2DA1B0033200000100A0B0C8 /* PlaylistGroupFormat.m in Sources */,
+				2DA1B0033200000100A0B0C9 /* PlaylistGroupTests.m in Sources */,
+				2DA1B0033200000100A0B0CC /* PlaylistGroupTree.m in Sources */,
 				2D5C7B103100000400A0B0C6 /* PlaylistLocalDragDropHolder.m in Sources */,
 				2D5C7B103100000400A0B0C7 /* PlaylistSelectionTests.m in Sources */,
 				2D5C7B103100000300A0B0C2 /* ScriptableNodeEditorTests.m in Sources */,
@@ -19342,6 +19364,8 @@
 				2DEBA1D323E207A3000E4135 /* EqualizerWindowController.m in Sources */,
 				2DD886532B6FD4C2000434FB /* KeyboardShortcutViewItem.m in Sources */,
 				2DA8912325FFEB9B0084860D /* PlaylistGroup.m in Sources */,
+				2DA1B0033200000100A0B0C7 /* PlaylistGroupFormat.m in Sources */,
+				2DA1B0033200000100A0B0CB /* PlaylistGroupTree.m in Sources */,
 				2DD3775C27414BD9007AD315 /* ScopePreferencesWindowController.m in Sources */,
 				2D11E8B31AA0E3DD00A67A20 /* MainWindowController.m in Sources */,
 				2D30D0B525E2A5DD0023A299 /* DesignModeState.m in Sources */,
