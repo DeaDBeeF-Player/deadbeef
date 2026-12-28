@@ -166,8 +166,10 @@ static const int conf_autoopen_default = 1;
 
 static void
 _cocoaui_logger_callback (DB_plugin_t *plugin, uint32 layers, const char *text, void *ctx) {
-    LogWindowController *ctl = (__bridge LogWindowController *)(ctx);
-    [ctl appendLoggerText:text forPlugin:plugin onLayers:layers];
+    @autoreleasepool { // any thread of the core and of the plugins may log, and they have none
+        LogWindowController *ctl = (__bridge LogWindowController *)(ctx);
+        [ctl appendLoggerText:text forPlugin:plugin onLayers:layers];
+    }
 }
 
 - (void)appendLoggerText:(const char *)text forPlugin:(DB_plugin_t *)plugin onLayers:(uint32_t)layers {

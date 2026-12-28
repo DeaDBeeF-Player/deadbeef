@@ -268,12 +268,14 @@ static int file_added (ddb_fileadd_data_t *data, void *user_data) {
         // HACK: we want to set the label asynchronously, to minimize delays,
         // but we also want to avoid sending multiple labels, because that's meaningless.
         // So we use a basic flag, to see if the label is being set already.
-        NSString *s = @(uri);
-        _settingLabel = YES;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            appDelegate.addFilesLabel.stringValue = s;
-            _settingLabel = NO;
-        });
+        @autoreleasepool { // the files may be added on a thread of the core, which has none
+            NSString *s = @(uri);
+            _settingLabel = YES;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                appDelegate.addFilesLabel.stringValue = s;
+                _settingLabel = NO;
+            });
+        }
     }
     return fileadd_cancelled ? -1 : 0;
 }
