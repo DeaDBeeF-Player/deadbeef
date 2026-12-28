@@ -32,4 +32,9 @@
 int
 make_cover_cache_path (const char *folder, const char *name, const char *suffix, char *out, size_t size);
 
+// Creates the folder of a file, and the missing ones above it. Several threads may do that for the same folder at the same
+// time. Returns 1 when the folder exists in the end, otherwise 0.
+int
+ensure_dir (const char *path);
+
 #endif /* cachepath_h */

@@ -1173,6 +1173,8 @@
 		2D621FD21CD92CCA00EB6D22 /* cache.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FB01CD92CC500EB6D22 /* cache.c */; };
 		2D621FD31CD92CCA00EB6D22 /* cache.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FB11CD92CC500EB6D22 /* cache.h */; };
 		2DFF410331000001004C03E7 /* cachepath.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410231000001004C03E7 /* cachepath.c */; };
+		2DFF410531000001004C03E7 /* cachepath.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410231000001004C03E7 /* cachepath.c */; };
+		2DFF410731000001004C03E7 /* ArtworkCachePathTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410631000001004C03E7 /* ArtworkCachePathTests.cpp */; };
 		2DFF410431000001004C03E7 /* cachepath.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF410131000001004C03E7 /* cachepath.h */; };
 		2D621FD41CD92CCA00EB6D22 /* escape.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FB31CD92CC500EB6D22 /* escape.c */; };
 		2D621FD51CD92CCA00EB6D22 /* escape.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FB41CD92CC500EB6D22 /* escape.h */; };
@@ -6876,6 +6878,7 @@
 		2DFA0E013110000100D0C0B6 /* portaudio.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = portaudio.h; path = fakeportaudio/portaudio.h; sourceTree = "<group>"; };
 		2DFA0E013110000100D0C0B4 /* PortaudioTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PortaudioTests.cpp; sourceTree = "<group>"; };
 		2DFF400131000001004C03E7 /* LongPath.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LongPath.h; sourceTree = "<group>"; };
+		2DFF410631000001004C03E7 /* ArtworkCachePathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ArtworkCachePathTests.cpp; sourceTree = "<group>"; };
 		2DFF400231000001004C03E7 /* LongPathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LongPathTests.cpp; sourceTree = "<group>"; };
 		2DFF400431000001004C03E7 /* ReplayGainTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ReplayGainTests.cpp; sourceTree = "<group>"; };
 		2DFF500130F70001004C03E7 /* SaveFiles.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SaveFiles.h; sourceTree = "<group>"; };
@@ -12138,6 +12141,7 @@
 				2DAC71E03100000100A0B0C3 /* ActionTitleTests.cpp */,
 				2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */,
 				2DA15AF03120000100A0B0C3 /* AlsaFormatTests.cpp */,
+				2DFF410631000001004C03E7 /* ArtworkCachePathTests.cpp */,
 				2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */,
 				2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */,
 				2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */,
@@ -19053,6 +19057,8 @@
 				2DAA4C141AAF88FF00519559 /* TitleFormattingTests.cpp in Sources */,
 				2DAC71E03100000100A0B0C7 /* ActionTitleTests.cpp in Sources */,
 				2D5659C22AF7ACC10014443E /* AlbumNavigationTests.cpp in Sources */,
+				2DFF410731000001004C03E7 /* ArtworkCachePathTests.cpp in Sources */,
+				2DFF410531000001004C03E7 /* cachepath.c in Sources */,
 				2DA15AF03120000100A0B0C4 /* alsaformat.c in Sources */,
 				2DA15AF03120000100A0B0C5 /* AlsaFormatTests.cpp in Sources */,
 				2DB521192AAC694700B6250A /* scriptable_tfquery.c in Sources */,

@@ -81,7 +81,6 @@ void artwork_abort_all_http_requests (void);
 // Returns 0 after waiting, or -1 with errno set to ECONNABORTED, if the requests were aborted during the wait
 int artwork_wait_unless_aborted (int seconds);
 
-int ensure_dir(const char *path);
 int copy_file (const char *in, const char *out);
 int write_file(const char *out, const char *data, const size_t data_length);
 

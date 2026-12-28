@@ -23,7 +23,9 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "cachepath.h"
 #include "../../shared/platformfile.h"
 
@@ -76,4 +78,29 @@ make_cover_cache_path (const char *folder, const char *name, const char *suffix,
     }
     *out = 0;
     return -1;
+}
+
+static int
+_is_dir (const char *path) {
+    struct stat stat_struct;
+    return !stat (path, &stat_struct) && S_ISDIR (stat_struct.st_mode);
+}
+
+int
+ensure_dir (const char *path) {
+    // not dirname (): on macOS its result is in a buffer which all threads share
+    const char *slash = platform_last_separator (path);
+    if (slash == NULL || slash == path) {
+        return 1; // the current folder, or the root
+    }
+
+    char *dir = strdup (path);
+    dir[slash - path] = 0;
+    int res = _is_dir (dir);
+    if (!res && ensure_dir (dir)) {
+        // When it can't be created, another thread may have done that since the check above
+        res = !mkdir (dir, 0755) || _is_dir (dir);
+    }
+    free (dir);
+    return res;
 }

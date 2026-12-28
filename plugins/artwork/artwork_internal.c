@@ -27,7 +27,6 @@
 #include <dispatch/dispatch.h>
 #include <stdlib.h>
 #include <string.h>
-#include <libgen.h>
 #include <errno.h>
 #include <dirent.h>
 #include <unistd.h>
@@ -35,6 +34,7 @@
 #include <limits.h>
 #include <deadbeef/deadbeef.h>
 #include "artwork_internal.h"
+#include "cachepath.h"
 #include "../../shared/platformfile.h"
 
 extern DB_functions_t *deadbeef;
@@ -140,38 +140,6 @@ artwork_http_request (const char *url, char *buffer, const size_t buffer_size) {
     }
 
     return size;
-}
-
-static int
-check_dir (const char *path) {
-    struct stat stat_struct;
-    if (!stat (path, &stat_struct)) {
-        return S_ISDIR (stat_struct.st_mode);
-    }
-    if (errno != ENOENT) {
-        return 0;
-    }
-
-    char *dir = strdup (path);
-    char *dname = strdup (dirname (dir));
-    int good_dir = check_dir (dname);
-    free (dir);
-    free (dname);
-    return good_dir && !mkdir (path, 0755);
-}
-
-// check if directory of a supplied file exists,
-// attempt to create one if it doesn't,
-// return 1 on success.
-int
-ensure_dir (const char *path) {
-    char *dir = strdup (path);
-    char *dname = strdup (dirname (dir));
-    trace ("artwork: ensure folder %s exists\n", dname);
-    int res = check_dir (dname);
-    free (dir);
-    free (dname);
-    return res;
 }
 
 #define BUFFER_SIZE 4096
