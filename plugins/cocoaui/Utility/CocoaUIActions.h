@@ -46,6 +46,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)renamePlaylist:(ddb_playlist_t *)playlist;
 - (void)setMainWindowVisible:(BOOL)visible;
 - (void)setEqualizerVisible:(BOOL)visible;
+- (void)toggleMenuBar;
 
 @end
 

@@ -37,6 +37,13 @@
 void
 DdbOpenWindowCentered (NSWindow *window);
 
+/// Whether the main menu is a bar in the main window, which the user can hide. Not on the Mac, where it is the system's.
+extern const BOOL DdbMenuBarCanBeHidden;
+
+/// Shows or hides that bar. Does nothing on the Mac.
+void
+DdbSetMenuBarVisible (BOOL visible);
+
 /// Whether the player can have an icon in the system tray: only on Windows
 extern const BOOL DdbTrayIconSupported;
 

@@ -137,6 +137,10 @@ _set_shuffle (ddb_shuffle_t mode) {
     [self addCall:visible ? @"show equalizer" : @"hide equalizer"];
 }
 
+- (void)toggleMenuBar {
+    [self addCall:@"toggle menu bar"];
+}
+
 @end
 
 /// Tests which tracks the actions of the plugin work on.

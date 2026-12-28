@@ -22,6 +22,7 @@
 */
 
 #import "CocoaUIActions.h"
+#import "DdbPlatform.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -271,6 +272,13 @@ _hide_equalizer (DB_plugin_action_t *action, ddb_action_context_t context) {
     });
 }
 
+static int
+_toggle_menu_bar (DB_plugin_action_t *action, ddb_action_context_t context) {
+    return _perform (^(id<CocoaUIActionPerformer> performer) {
+        [performer toggleMenuBar];
+    });
+}
+
 #pragma mark - The list
 
 static DB_plugin_action_t _actions[] = {
@@ -376,13 +384,24 @@ static DB_plugin_action_t _actions[] = {
         .flags = DB_ACTION_COMMON,
         .callback2 = _hide_player_window,
     },
+    // The last one: left out where the menu bar can't be hidden
+    {
+        .title = "View/Show\\/Hide Menu",
+        .name = "toggle_menu",
+        .flags = DB_ACTION_COMMON,
+        .callback2 = _toggle_menu_bar,
+    },
 };
 
 DB_plugin_action_t *
 CocoaUIGetActions (ddb_playItem_t *track) {
     static dispatch_once_t onceToken;
     dispatch_once (&onceToken, ^{
-        for (size_t i = 0; i + 1 < sizeof (_actions) / sizeof (_actions[0]); i++) {
+        size_t count = sizeof (_actions) / sizeof (_actions[0]);
+        if (!DdbMenuBarCanBeHidden) {
+            count--;
+        }
+        for (size_t i = 0; i + 1 < count; i++) {
             _actions[i].next = &_actions[i + 1];
         }
     });

@@ -2231,6 +2231,9 @@
 		2DAC72A03100000100A0B093 /* RenameTabViewControllerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B091 /* RenameTabViewControllerTests.m */; };
 		2DAC72A03100000100A0B043 /* CocoaUIActions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B042 /* CocoaUIActions.m */; };
 		2DAC72A03100000100A0B044 /* CocoaUIActions.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B042 /* CocoaUIActions.m */; };
+		2DAC72A03100000100A0B0A3 /* MenuBarVisibility.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B0A2 /* MenuBarVisibility.m */; };
+		2DAC72A03100000100A0B0A4 /* MenuBarVisibility.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B0A2 /* MenuBarVisibility.m */; };
+		2DAC72A03100000100A0B0A6 /* MenuBarVisibilityTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B0A5 /* MenuBarVisibilityTests.m */; };
 		2DAC72A03100000100A0B046 /* CocoaUIActionsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */; };
 		2DAC72A03100000100A0B053 /* CocoaUIActionHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B052 /* CocoaUIActionHandler.m */; };
 		2DB86E51295D01880011014C /* compat_str.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DB86E50295D01880011014C /* compat_str.c */; };
@@ -7099,6 +7102,9 @@
 		2DAC72A03100000100A0B091 /* RenameTabViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenameTabViewControllerTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B041 /* CocoaUIActions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CocoaUIActions.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B042 /* CocoaUIActions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CocoaUIActions.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B0A1 /* MenuBarVisibility.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MenuBarVisibility.h; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B0A2 /* MenuBarVisibility.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MenuBarVisibility.m; sourceTree = "<group>"; };
+		2DAC72A03100000100A0B0A5 /* MenuBarVisibilityTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MenuBarVisibilityTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CocoaUIActionsTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B051 /* CocoaUIActionHandler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CocoaUIActionHandler.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B052 /* CocoaUIActionHandler.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CocoaUIActionHandler.m; sourceTree = "<group>"; };
@@ -9995,6 +10001,8 @@
 				2D46221B226DBA57003997E9 /* FlippedClipView.h */,
 				2D46221C226DBA57003997E9 /* FlippedClipView.m */,
 				2D7E5C223100000100C0FFEE /* Localization.h */,
+				2DAC72A03100000100A0B0A1 /* MenuBarVisibility.h */,
+				2DAC72A03100000100A0B0A2 /* MenuBarVisibility.m */,
 				2D20D12223F099F4008ACBE6 /* NSImage+Additions.h */,
 				2D20D12323F099F4008ACBE6 /* NSImage+Additions.m */,
 				2DDF87EB2402845C00CA8E91 /* NSMenu+ActionItems.h */,
@@ -12113,6 +12121,7 @@
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
 				2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
+				2DAC72A03100000100A0B0A5 /* MenuBarVisibilityTests.m */,
 				2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */,
 				2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */,
 				2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */,
@@ -18710,6 +18719,8 @@
 				2DDF87D83100000100A0B0C7 /* NSMenu+ActionItems.m in Sources */,
 				2DA1C20C31A0000000D1B0A5 /* PluginActionMenuItem.m in Sources */,
 				2DAC72A03100000100A0B044 /* CocoaUIActions.m in Sources */,
+				2DAC72A03100000100A0B0A4 /* MenuBarVisibility.m in Sources */,
+				2DAC72A03100000100A0B0A6 /* MenuBarVisibilityTests.m in Sources */,
 				2DAC72A03100000100A0B046 /* CocoaUIActionsTests.m in Sources */,
 				2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */,
 				2DAC72A03100000100A0B071 /* PlaylistBrowserViewController.m in Sources */,
@@ -19198,6 +19209,7 @@
 				2DC657A92746D9E400583E14 /* TabsWidget.m in Sources */,
 				2DAC72A03100000100A0B053 /* CocoaUIActionHandler.m in Sources */,
 				2DAC72A03100000100A0B043 /* CocoaUIActions.m in Sources */,
+				2DAC72A03100000100A0B0A3 /* MenuBarVisibility.m in Sources */,
 				2DAC72A03100000100A0B023 /* TrackCommands.m in Sources */,
 				2DB52F7D24CF7CF20046D516 /* TrackContextMenu.m in Sources */,
 				2DAC72A03100000100A0B013 /* TrackFileDeleter.m in Sources */,

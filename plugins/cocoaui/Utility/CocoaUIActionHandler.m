@@ -23,6 +23,7 @@
 
 #import "AppDelegate.h"
 #import "CocoaUIActionHandler.h"
+#import "MenuBarVisibility.h"
 #import "PlaylistCommands.h"
 #import "TrackCommands.h"
 
@@ -121,6 +122,10 @@
 
 - (void)setEqualizerVisible:(BOOL)visible {
     [self.appDelegate setEqualizerWindowVisible:visible];
+}
+
+- (void)toggleMenuBar {
+    MenuBarVisibility.visible = !MenuBarVisibility.visible;
 }
 
 @end

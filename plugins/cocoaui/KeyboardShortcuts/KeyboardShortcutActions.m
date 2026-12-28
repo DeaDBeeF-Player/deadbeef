@@ -57,6 +57,7 @@ static const struct {
     { "sort_title", "sortPlaylistByTitle:" },
     { "invert_selection", "invertSelectionAction:" },
     { "clear_playlist", "clearAction:" },
+    { "toggle_menu", "toggleMenuBarAction:" },
 };
 
 static BOOL

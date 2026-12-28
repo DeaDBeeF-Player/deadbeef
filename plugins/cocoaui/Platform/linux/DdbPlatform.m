@@ -30,6 +30,13 @@ DdbOpenWindowCentered (NSWindow *window) {
     window.crCentersWhenFirstShown = YES;
 }
 
+const BOOL DdbMenuBarCanBeHidden = YES;
+
+void
+DdbSetMenuBarVisible (BOOL visible) {
+    NSMenu.menuBarVisible = visible;
+}
+
 const BOOL DdbTrayIconSupported = NO;
 
 StatusItemController *
