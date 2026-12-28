@@ -64,6 +64,7 @@ namespace {
 struct Mock {
     std::vector<std::string> calls; // "trash:<path>", "unlink:<path>", "exists:<path>"
     bool trashResult = true;
+    int unlinkResult = 0;
     bool existsAfterUnlink = false;
 };
 
@@ -77,7 +78,7 @@ makeOps (Mock *m) {
     };
     ops.unlink_file = [](void *c, const char *p) {
         ((Mock *)c)->calls.push_back(std::string("unlink:") + p);
-        return 0;
+        return ((Mock *)c)->unlinkResult;
     };
     ops.file_exists = [](void *c, const char *p) {
         ((Mock *)c)->calls.push_back(std::string("exists:") + p);
@@ -108,16 +109,26 @@ TEST(FileURITests, test_delete_permanent_fileUri_unlinksRealPath) {
     Mock m;
     ddb_file_ops_t ops = makeOps(&m);
     EXPECT_EQ(1, ddb_delete_file_uri("file:///m/\xd0\x9c #1?.flac", 0, &ops));
-    ASSERT_EQ(2u, m.calls.size());
+    ASSERT_EQ(1u, m.calls.size());
     EXPECT_EQ("unlink:/m/\xd0\x9c #1?.flac", m.calls[0]);
-    EXPECT_EQ("exists:/m/\xd0\x9c #1?.flac", m.calls[1]);
 }
 
-TEST(FileURITests, test_delete_permanent_fileStillExists_reportsNotDeleted) {
+// After that the folder can be empty, which looks like a drive which can't be reached
+TEST(FileURITests, test_delete_permanent_successful_isNotCheckedAgain) {
     Mock m;
     m.existsAfterUnlink = true;
     ddb_file_ops_t ops = makeOps(&m);
+    EXPECT_EQ(1, ddb_delete_file_uri("/m/a.flac", 0, &ops));
+}
+
+TEST(FileURITests, test_delete_permanent_failed_dependsOnWhetherFileExists) {
+    Mock m;
+    m.unlinkResult = -1;
+    ddb_file_ops_t ops = makeOps(&m);
+    EXPECT_EQ(1, ddb_delete_file_uri("/m/a.flac", 0, &ops));
+    m.existsAfterUnlink = true;
     EXPECT_EQ(0, ddb_delete_file_uri("/m/a.flac", 0, &ops));
+    EXPECT_EQ((std::vector<std::string>{ "unlink:/m/a.flac", "exists:/m/a.flac", "unlink:/m/a.flac", "exists:/m/a.flac" }), m.calls);
 }
 
 TEST(FileURITests, test_delete_notLocalFile_nothingCalledNotDeleted) {

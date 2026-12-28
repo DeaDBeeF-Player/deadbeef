@@ -6,8 +6,10 @@
 //  Copyright © 2021 Oleksiy Yakovenko. All rights reserved.
 //
 
+#include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "deletefromdisk.h"
 
 extern DB_functions_t *deadbeef;
@@ -186,6 +188,56 @@ ddb_playlist_t *ddbUtilTrackListGetPlaylist (ddbUtilTrackList_t trackList) {
     return data->plt;
 }
 
+#pragma mark - Files
+
+static const char *
+_file_name (const char *path) {
+    const char *name = path;
+    for (;;) {
+        size_t length = strcspn (name, PATH_SEPARATORS);
+        if (name[length] == 0) {
+            return name;
+        }
+        name += length + 1;
+    }
+}
+
+int
+ddbFileIsGone (const char *path) {
+    struct stat st;
+    if (stat (path, &st) == 0) {
+        return 0;
+    }
+
+    const char *name = _file_name (path);
+    if (name == path || *name == 0) {
+        return 0; // not a full path
+    }
+    char *folder = strdup (path);
+    if (!folder) {
+        return 0;
+    }
+    folder[name - path] = 0;
+    DIR *dir = opendir (folder);
+    free (folder);
+    if (!dir) {
+        return 0;
+    }
+    int has_file = 0; // such as a link to a missing file
+    int has_others = 0;
+    struct dirent *entry;
+    while (!has_file && (entry = readdir (dir))) {
+        if (!strcmp (entry->d_name, name)) {
+            has_file = 1;
+        }
+        else if (strcmp (entry->d_name, ".") && strcmp (entry->d_name, "..")) {
+            has_others = 1;
+        }
+    }
+    closedir (dir);
+    return !has_file && has_others;
+}
+
 #pragma mark - Controller
 
 ddbDeleteFromDiskController_t ddbDeleteFromDiskControllerAlloc (void) {
@@ -223,18 +275,6 @@ _remove_file_from_all_playlists (const char *search_uri) {
         }
 
         deadbeef->plt_unref (plt);
-    }
-}
-
-static const char *
-_file_name (const char *path) {
-    const char *name = path;
-    for (;;) {
-        size_t length = strcspn (name, PATH_SEPARATORS);
-        if (name[length] == 0) {
-            return name;
-        }
-        name += length + 1;
     }
 }
 
@@ -399,6 +439,10 @@ _warningCallback (ddbDeleteFromDiskController_t ctl, int shouldCancel) {
             deadbeef->sendmessage(DB_EV_NEXT, 0, 0, 0);
         }
     }
+
+    // (the tracks were removed from all playlists which had them)
+    deadbeef->pl_save_all ();
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 
     data->delegate.completed(ctl, shouldCancel);
 }

@@ -99,15 +99,7 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)deleteFilesOfTracks:(TrackList *)tracks window:(NSWindow *)window completion:(void (^)(BOOL cancelled))completion {
-    [self.fileDeleter deleteFilesOfTracks:tracks window:window completion:^(BOOL cancelled) {
-        if (!cancelled) {
-            deadbeef->pl_save_all ();
-            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-        }
-        if (completion != nil) {
-            completion (cancelled);
-        }
-    }];
+    [self.fileDeleter deleteFilesOfTracks:tracks window:window completion:completion];
 }
 
 - (void)showFilesOfTracks:(TrackList *)tracks window:(NSWindow *)window {

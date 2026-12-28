@@ -21,7 +21,6 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#include <sys/stat.h>
 #include <unistd.h>
 #import "DdbShared.h"
 #import "Localization.h"
@@ -70,9 +69,7 @@ _unlinkFile (void *ctx, const char *path) {
 
 static int
 _fileExists (void *ctx, const char *path) {
-    struct stat buf;
-    memset (&buf, 0, sizeof (buf));
-    return stat (path, &buf) == 0;
+    return !ddbFileIsGone (path);
 }
 
 #pragma mark - The callbacks of the controller

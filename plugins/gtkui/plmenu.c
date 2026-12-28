@@ -234,18 +234,11 @@ _trkproperties_did_reload_metadata (void *user_data) {
 }
 
 static void
-_trkproperties_did_delete_files (void *user_data, int cancelled) {
-    if (!cancelled) {
-        deadbeef->pl_save_all ();
-        deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-    }
-}
-
-static void
 _set_playlist_delegate (void) {
     _trkproperties_delegate.trkproperties_did_update_tracks = _trkproperties_did_update_tracks;
     _trkproperties_delegate.trkproperties_did_reload_metadata = _trkproperties_did_reload_metadata;
-    _trkproperties_delegate.trkproperties_did_delete_files = _trkproperties_did_delete_files;
+    // (ddbDeleteFromDiskController saves the playlists itself)
+    _trkproperties_delegate.trkproperties_did_delete_files = NULL;
     _trkproperties_delegate.user_data = NULL;
 }
 

@@ -28,12 +28,21 @@ ddb_playItem_t **ddbUtilTrackListGetTracks (ddbUtilTrackList_t trackList);
 unsigned ddbUtilTrackListGetTrackCount (ddbUtilTrackList_t trackList);
 ddb_playlist_t *ddbUtilTrackListGetPlaylist (ddbUtilTrackList_t trackList);
 
+#pragma mark - Files
+
+// For a file which couldn't be deleted: returns 1 if it doesn't exist (any more), so its tracks may leave the playlists, or 0 if
+// it exists or if that isn't known. When a drive or a server can't be reached, its files seem to be missing too. So a file is
+// gone only when its folder is there and has other files: the folder where a drive was mounted can stay, and is empty then.
+int ddbFileIsGone (const char *path);
+
 #pragma mark - DeleteFromDiskController
 
 typedef void *ddbDeleteFromDiskController_t;
 
 typedef void (*ddbDeleteFromDiskControllerWarningCallback_t)(ddbDeleteFromDiskController_t ctl, int shouldCancel);
 
+// deleteFile returns 1 when the file is gone, then its tracks are removed from all playlists. Before `completed` is called the
+// playlists are saved, and the user interface is told about the change, unless it was cancelled.
 typedef struct {
     void (*warningMessageForCtx) (ddbDeleteFromDiskController_t ctl, ddb_action_context_t ctx, unsigned trackcount, ddbDeleteFromDiskControllerWarningCallback_t callback);
     int (*deleteFile) (ddbDeleteFromDiskController_t ctl, const char *uri);

@@ -25,8 +25,6 @@
 #  include <config.h>
 #endif
 #include <gtk/gtk.h>
-#include <string.h>
-#include <sys/stat.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
 #include "../../shared/fileuri.h"
@@ -94,20 +92,16 @@ gtkui_delete_file (ddbDeleteFromDiskController_t ctl, const char *uri) {
         path = uri; // such as a network path on Windows
     }
 
+    int deleted;
     if (deadbeef->conf_get_int ("gtkui.move_to_trash", 1)) {
         GFile *file = g_file_new_for_path (path);
-        g_file_trash (file, NULL, NULL);
+        deleted = g_file_trash (file, NULL, NULL);
         g_object_unref (file);
     } else {
-        (void)unlink (path);
+        deleted = unlink (path) == 0;
     }
 
-    // check if file still exists
-    struct stat buf;
-    memset (&buf, 0, sizeof (buf));
-    int stat_res = stat (path, &buf);
-
-    if (stat_res == 0) {
+    if (!deleted && !ddbFileIsGone (path)) {
         trace ("Failed to delete file: %s\n", path);
         return 0;
     }

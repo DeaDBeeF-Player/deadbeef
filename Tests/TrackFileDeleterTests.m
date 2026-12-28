@@ -94,14 +94,30 @@ _get_shuffle_off (void) {
     return DDB_SHUFFLE_OFF;
 }
 
+static int _saveCount;
+static int _contentChangeCount;
+
+static int
+_save_all (void) {
+    _saveCount++;
+    return 0;
+}
+
 static int
 _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
+    if (id == DB_EV_PLAYLISTCHANGED && p1 == DDB_PLAYLIST_CHANGE_CONTENT) {
+        _contentChangeCount++;
+        return 0;
+    }
     [_messages addObject:id == DB_EV_PLAY_NUM ? [NSString stringWithFormat:@"play %u", p1] : [NSString stringWithFormat:@"message %u", id]];
     return 0;
 }
 
-/// Tests the deletion of files with mocks: nothing is deleted. The paths don't exist either.
-@interface TrackFileDeleterTests : XCTestCase
+/// Tests the deletion of files with mocks: nothing is deleted, and no playlist is saved. The paths don't exist either.
+@interface TrackFileDeleterTests : XCTestCase {
+    DB_functions_t *_originalApi;
+    DB_functions_t _api;
+}
 
 @property (nonatomic) playlist_t *playlist;
 @property (nonatomic) TrackFileDeleter *deleter;
@@ -117,6 +133,13 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     conf_init ();
     conf_enable_saving (0);
     messagepump_init ();
+    _saveCount = 0;
+    _contentChangeCount = 0;
+    _originalApi = deadbeef;
+    _api = *deadbeef;
+    _api.pl_save_all = _save_all;
+    _api.sendmessage = _send_message;
+    deadbeef = &_api;
     _calls = [NSMutableArray new];
     _trashFails = NO;
     self.questions = [NSMutableArray new];
@@ -149,6 +172,7 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     self.deleter = nil;
     self.answer = nil;
     plt_unref (self.playlist);
+    deadbeef = _originalApi;
     messagepump_free ();
     conf_free ();
 }
@@ -178,12 +202,16 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     XCTAssertEqual(self.questions.count, 1);
     XCTAssertTrue([self.questions.firstObject hasPrefix:@"Do you really want to delete the selected file?"]);
     XCTAssertEqualObjects(_calls, @[@"trash /nonexistent-deadbeef-test/0.fake"]);
+    XCTAssertEqual(_saveCount, 1);
+    XCTAssertEqual(_contentChangeCount, 1);
 }
 
 - (void)test_delete_cancelled_deletesNothing {
     XCTAssertTrue([self deleteWithContext:DDB_ACTION_CTX_SELECTION response:NSAlertFirstButtonReturn]);
     XCTAssertEqual(self.questions.count, 1);
     XCTAssertEqualObjects(_calls, @[]);
+    XCTAssertEqual(_saveCount, 0);
+    XCTAssertEqual(_contentChangeCount, 0);
 }
 
 - (void)test_delete_withoutTrash_removesTheFiles {
@@ -277,7 +305,6 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     api.plt_get_curr_idx = _get_zero;
     api.playqueue_get_count = _get_zero;
     api.get_output = _get_output;
-    api.sendmessage = _send_message;
     deadbeef = &api;
     XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_SELECTION response:NSAlertSecondButtonReturn]);
     deadbeef = originalApi;

@@ -57,16 +57,16 @@ ddb_file_uri_path (const char *uri) {
     return NULL;
 }
 
-// What delete_file does with a path. All return 1 on success.
+// What delete_file does with a path.
 typedef struct {
     void *ctx;
     int (*move_to_trash) (void *ctx, const char *path); // 1: the file is in the trash now
-    int (*unlink_file) (void *ctx, const char *path); // the result is ignored: the file is checked with file_exists
-    int (*file_exists) (void *ctx, const char *path);
+    int (*unlink_file) (void *ctx, const char *path); // 0: the file is deleted, as unlink returns it
+    int (*file_exists) (void *ctx, const char *path); // after unlink_file failed. 1 also when it isn't known
 } ddb_file_ops_t;
 
 // 1 when the file is gone and the track may leave the playlists, 0 when it must stay (not a local file URI, the
-// move to the trash failed, the file still exists after unlink).
+// move to the trash failed, unlink failed and the file exists or can't be reached).
 static inline int
 ddb_delete_file_uri (const char *uri, int use_trash, const ddb_file_ops_t *ops) {
     const char *path = ddb_file_uri_path (uri);
@@ -76,8 +76,7 @@ ddb_delete_file_uri (const char *uri, int use_trash, const ddb_file_ops_t *ops) 
     if (use_trash) {
         return ops->move_to_trash (ops->ctx, path) ? 1 : 0;
     }
-    (void)ops->unlink_file (ops->ctx, path);
-    return ops->file_exists (ops->ctx, path) ? 0 : 1;
+    return ops->unlink_file (ops->ctx, path) == 0 || !ops->file_exists (ops->ctx, path);
 }
 
 #endif /* fileuri_h */

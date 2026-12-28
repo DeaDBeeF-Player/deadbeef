@@ -38,9 +38,9 @@ typedef void (^TrackFileDeleterAlertPresenter) (NSAlert *alert, NSWindow *_Nulla
 
 - (instancetype)initWithFileOps:(ddb_file_ops_t)fileOps alertPresenter:(TrackFileDeleterAlertPresenter)alertPresenter NS_DESIGNATED_INITIALIZER;
 
-/// Does nothing without tracks, or while another deletion is running. Tracks whose files are gone leave all playlists.
-/// Files which couldn't be deleted are reported with one alert at the end, after the completion was called.
-- (void)deleteFilesOfTracks:(TrackList *)tracks window:(nullable NSWindow *)window completion:(void (^)(BOOL cancelled))completion;
+/// Does nothing without tracks, or while another deletion is running. Tracks whose files are gone leave all playlists, which are
+/// saved then. Files which couldn't be deleted are reported with one alert at the end, after the completion was called.
+- (void)deleteFilesOfTracks:(TrackList *)tracks window:(nullable NSWindow *)window completion:(nullable void (^)(BOOL cancelled))completion;
 
 @end
 
