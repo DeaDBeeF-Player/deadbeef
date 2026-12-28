@@ -53,7 +53,8 @@ platform_process_stdin (platform_process_t *process) {
 int
 platform_process_finish (platform_process_t *process) {
     int status = pclose ((FILE *)process);
-    return WEXITSTATUS (status);
+    // a program which has crashed or was killed has no exit code
+    return WIFEXITED (status) ? WEXITSTATUS (status) : -1;
 }
 
 int
