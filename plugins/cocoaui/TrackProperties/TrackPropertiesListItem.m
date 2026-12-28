@@ -76,7 +76,7 @@ extern DB_functions_t *deadbeef;
         specialFields = [[NSSet alloc] initWithArray:@[
             @"comment",
             @"lyrics",
-            @"unsynced lyrics", // the name for the lyrics in ID3v2 tags
+            @"unsynced lyrics", // the name in tracks which older versions have loaded from ID3v2 tags
         ]];
     }
 

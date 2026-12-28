@@ -234,7 +234,7 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
 
     // A bit of a hack since deadbeef stores multiline values as 0-separated lines.
     DB_metaInfo_t *meta = deadbeef->pl_meta_for_key(self.track, "lyrics");
-    // ID3v2 USLT frames are loaded as "unsynced lyrics".
+    // The name in tracks which older versions have loaded from ID3v2 tags.
     if (meta == NULL) {
         meta = deadbeef->pl_meta_for_key(self.track, "unsynced lyrics");
     }

@@ -17,6 +17,7 @@
 #include <gio/gio.h>
 
 #include "logging.h"
+#include "lyricsformat.h"
 #include "mprisServer.h"
 
 extern DB_functions_t *deadbeef;
@@ -200,7 +201,7 @@ static struct MetaFormatRecord metaFormatRecords[] = {
     { "xesam:trackNumber",    "%track number%",                                          produceScalarInt         },
     { "xesam:genre",          "%genre%",                                                 produceArrayOfTokens     },
     { "xesam:contentCreated", "%date%",                                                  produceScalarString      }, //TODO format date
-    { "xesam:asText",         "$meta(unsynced lyrics)",                                  produceScalarString      },
+    { "xesam:asText",         LYRICS_FORMAT,                                             produceScalarString     },
     { "xesam:comment",        "$meta(comment)",                                          produceSingleStringArray },
     { NULL                                                                                                        }
 };
