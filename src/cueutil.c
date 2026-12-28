@@ -87,6 +87,7 @@ typedef struct {
     const char *dirname; // directory path being loaded
     struct dirent **namelist;
     int n;
+    char *used_names; // whether the file with this index in `namelist` was loaded; NULL without `namelist`
     int ncuefiles; // number of FILEs in cue
     int ncuetracks; // number of TRACKs in cue
     const char *cue_fname; // just the filename of cue file (or parent file)
@@ -609,7 +610,7 @@ _load_nextfile (cueparser_t *cue) {
                             }
                             if (cue->origin) {
                                 image_found = 1;
-                                cue->namelist[i]->d_name[0] = 0;
+                                cue->used_names[i] = 1;
                                 break;
                             }
                         }
@@ -640,7 +641,7 @@ _load_nextfile (cueparser_t *cue) {
                                 cue->origin = plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
                             }
                             if (cue->origin) {
-                                cue->namelist[i]->d_name[0] = 0;
+                                cue->used_names[i] = 1;
                                 break;
                             }
                         }
@@ -667,8 +668,7 @@ _load_nextfile (cueparser_t *cue) {
             cue->origin = plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
         }
         if (cue->origin && name_index >= 0) {
-            // mark the file as used
-            cue->namelist[name_index]->d_name[0] = 0;
+            cue->used_names[name_index] = 1;
         }
     }
 
@@ -785,6 +785,9 @@ plt_load_cuesheet_from_buffer (playlist_t *plt, playItem_t *after, const char *f
     cue.dirname = dirname;
     cue.namelist = namelist;
     cue.n = n;
+    if (namelist) {
+        cue.used_names = calloc (n, 1);
+    }
 
     cue.target_playlist = plt;
 
@@ -917,6 +920,15 @@ plt_load_cuesheet_from_buffer (playlist_t *plt, playItem_t *after, const char *f
         pl_item_unref (cue.cuetracks[i]);
     }
     cue.ntracks = 0;
+
+    // Remove the names of the used files from the list, so that they aren't added a second time. Not earlier: the cue sheet can
+    // have several FILE entries for the same file, and after an error its files are added without it.
+    for (int i = 0; cue.used_names && i < n; i++) {
+        if (cue.used_names[i]) {
+            namelist[i]->d_name[0] = 0;
+        }
+    }
+
     playItem_t *first = ins ? ins->next[PL_MAIN] : plt->head[PL_MAIN];
     if (!first) {
         after = NULL;
@@ -931,6 +943,7 @@ error:
     if (cue.temp_plt) {
         plt_free (cue.temp_plt);
     }
+    free (cue.used_names);
     return result;
 }
 

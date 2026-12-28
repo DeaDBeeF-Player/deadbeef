@@ -214,6 +214,32 @@ TEST_F(CuesheetTests, test_FolderWithTwoCues_FilesAreLoadedOnce) {
     EXPECT_EQ(folder.load (), (Names { "a.mp3", "a.mp3", "Имя: 日本.mp3", "Имя: 日本.mp3" }));
 }
 
+TEST_F(CuesheetTests, test_FolderWithCueWithTwoEntriesOfSameFile_AllTracksAreLoadedAndFileOnlyOnce) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addAudio ("b.mp3");
+    folder.addAudio ("other.mp3");
+    folder.addCue ("test.cue", { "a.mp3", "a.mp3", "b.mp3", "a.mp3" });
+    EXPECT_EQ(folder.load (), (Names { "a.mp3", "a.mp3", "a.mp3", "a.mp3", "b.mp3", "b.mp3", "a.mp3", "a.mp3", "other.mp3" }));
+    EXPECT_EQ(folder.load ("test.cue"), (Names { "a.mp3", "a.mp3", "a.mp3", "a.mp3", "b.mp3", "b.mp3", "a.mp3", "a.mp3" }));
+}
+
+// The names in the cue sheet have the extension of the files before they were encoded
+TEST_F(CuesheetTests, test_FolderWithCueWithTwoEntriesOfSameFileWithOtherExtension_AllTracksAreLoaded) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addCue ("test.cue", { "a.wav", "a.wav" });
+    EXPECT_EQ(folder.load (), (Names { "a.mp3", "a.mp3", "a.mp3", "a.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_FolderWithCueWhichFails_FileIsLoadedWithoutCue) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    // the second cue sheet inside of the first one is an error, after the first file was loaded
+    folder.addCue ("test.cue", { "a.mp3", "b.cue" });
+    EXPECT_EQ(folder.load (), (Names { "a.mp3" }));
+}
+
 TEST_F(CuesheetTests, test_CueWithoutFolder_OnlyItsTracksAreLoaded) {
     CueFolder folder;
     folder.addAudio ("a.mp3");
