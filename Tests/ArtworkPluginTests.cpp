@@ -25,10 +25,12 @@
 
 // (the headers of the player define macros "min" and "max", so they come last)
 #include <condition_variable>
+#include <memory>
 #include <mutex>
 #include "SaveFiles.h"
 #include "playlist.h"
 #include "plmeta.h"
+#include "vfs.h"
 #include "../plugins/artwork/artwork.h"
 
 extern "C" DB_plugin_t *
@@ -210,4 +212,55 @@ TEST_F (ArtworkPluginTests, test_coverGet_diskFullWithLocalCover_foundAndNothing
     EXPECT_EQ (request.error, 0);
     EXPECT_EQ (request.filename, path ("other/cover.jpg"));
     EXPECT_EQ (files ("cache/covers2"), Strings ());
+}
+
+static Event *_gate;
+static Event *_isQueued;
+static DB_playItem_t *_watchedTrack;
+static int _watchedCount;
+
+// A change of the settings cancels the queries which wait, and the covers are requested again. The plugin loads 5 at a time:
+// these are held in fopen, so the 6th one waits.
+TEST_F (ArtworkPluginTests, test_coverGet_againAfterCancelledQuery_found) {
+    Event gate, isQueued;
+    _gate = &gate;
+    _isQueued = &isQueued;
+    _watchedCount = 0;
+    _api.fopen = [] (const char *name) {
+        if (strstr (name, "held")) {
+            _gate->wait ();
+        }
+        return vfs_fopen (name);
+    };
+    playItem_t *waitingTrack = trackWithPicture ("other/waiting.mp3");
+    _watchedTrack = (DB_playItem_t *)waitingTrack;
+    // the second time is the comparison with the other queries, after the check whether this one is cancelled
+    _api.pl_find_meta = [] (DB_playItem_t *track, const char *key) {
+        if (track == _watchedTrack && !strcmp (key, ":URI") && ++_watchedCount == 2) {
+            _isQueued->set ();
+        }
+        return pl_find_meta ((playItem_t *)track, key);
+    };
+
+    _shared = _plugin;
+    std::vector<std::unique_ptr<Request>> held;
+    for (int i = 0; i < 5; i++) {
+        held.emplace_back (new Request (trackWithPicture ("other/held" + std::to_string (i) + ".mp3")));
+        start (*held.back ());
+    }
+    Request waiting (waitingTrack);
+    start (waiting);
+    isQueued.wait ();
+    _plugin->reset ();
+    gate.set ();
+    waiting.done.wait ();
+    for (auto &request : held) {
+        request->done.wait ();
+    }
+    EXPECT_NE (waiting.error, 0);
+
+    Request again (waitingTrack);
+    load (again);
+    EXPECT_EQ (again.error, 0);
+    EXPECT_EQ (again.size, 1000);
 }

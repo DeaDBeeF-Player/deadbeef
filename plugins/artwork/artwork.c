@@ -1898,10 +1898,11 @@ squash_query (ddb_cover_callback_t callback, ddb_cover_query_t *query) {
 }
 
 static void
-callback_and_free_squashed (ddb_cover_info_t *cover, ddb_cover_query_t *query) {
+callback_and_free_squashed (ddb_cover_info_t *cover, ddb_cover_query_t *query, int64_t job_idx) {
     __block artwork_query_t *squashed_queries = NULL;
     dispatch_sync (sync_queue, ^{
-        if (!(cover->priv->query_flags & DDB_ARTWORK_FLAG_SKIP_CACHE)) {
+        // A cancelled query says nothing about whether there's a cover
+        if (job_idx >= cancellation_idx && !(cover->priv->query_flags & DDB_ARTWORK_FLAG_SKIP_CACHE)) {
             cover_update_cache (cover);
         }
         // find & remove from the queries list
@@ -2087,7 +2088,7 @@ cover_get (ddb_cover_query_t *query, ddb_cover_callback_t callback) {
             });
 
             if (cancel_job) {
-                callback_and_free_squashed (cover, query);
+                callback_and_free_squashed (cover, query, job_idx);
                 dispatch_semaphore_signal (fetch_semaphore);
                 return;
             }
@@ -2104,7 +2105,7 @@ cover_get (ddb_cover_query_t *query, ddb_cover_callback_t callback) {
 #endif
 
                 // update queue, and notity the caller
-                callback_and_free_squashed (cover, query);
+                callback_and_free_squashed (cover, query, job_idx);
                 dispatch_semaphore_signal (fetch_semaphore);
             });
         }
