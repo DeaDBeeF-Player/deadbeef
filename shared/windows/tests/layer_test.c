@@ -38,6 +38,7 @@
 #include <utime.h>
 #include <windows.h>
 #include "../dlopen.c"
+#include "../fopen.c"
 #include "../mkdir.c"
 #include "../mkstemp.c"
 
@@ -292,6 +293,12 @@ static int dlopen_calls;
 void *
 dlopen (const char *path, int mode) {
     dlopen_calls++;
+    return NULL;
+}
+
+// fopen looks for the one of the C runtime with this. Without it a failure is the one of the wide path.
+void *
+dlsym (void *handle, const char *name) {
     return NULL;
 }
 #define dlopen(X,Y) win_dlopen(X,Y)
@@ -658,6 +665,178 @@ test_replace_read_only (const char *folder) {
     CHECK (platform_unlink (path) == 0);
 }
 
+// Opens the file once more, next to the handles which are open, and closes it. Returns 0 or the error code.
+static DWORD
+open_again (const char *path, DWORD access) {
+    wchar_t *wpath = win_wide_path (path);
+    HANDLE file = CreateFileW (wpath, access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+        OPEN_EXISTING, 0, NULL);
+    DWORD err = file == INVALID_HANDLE_VALUE ? GetLastError () : 0;
+    if (file != INVALID_HANDLE_VALUE) {
+        CloseHandle (file);
+    }
+    free (wpath);
+    return err;
+}
+
+static void
+write_text (const char *path, const char *text) {
+    FILE *fp = fopen (path, "wb");
+    CHECK (fp && fwrite (text, 1, strlen (text), fp) == strlen (text));
+    CHECK (fp && fclose (fp) == 0);
+}
+
+static int
+file_has_text (const char *path, const char *mode, const char *text) {
+    char buf[100];
+    FILE *fp = fopen (path, mode);
+    size_t n = fp ? fread (buf, 1, sizeof (buf), fp) : 0;
+    if (fp) {
+        fclose (fp);
+    }
+    return fp && n == strlen (text) && !memcmp (buf, text, n);
+}
+
+static int
+is_inheritable (FILE *fp) {
+    DWORD flags = 0;
+    CHECK (GetHandleInformation ((HANDLE)_get_osfhandle (_fileno (fp)), &flags));
+    return (flags & HANDLE_FLAG_INHERIT) != 0;
+}
+
+// A file which is open for reading, such as the one which is playing, can be deleted. This only asks for the permission to
+// do it. A file which is being written can't be.
+static void
+test_fopen_sharing (const char *folder, const char *name) {
+    static const char *const modes[] = { "r", "rb", "rt", "r+b", "r+", "ab", "a", "wb", "wt", "w+b", "w+t" };
+    char path[1000];
+    char moved[1000];
+    char buf[10];
+    snprintf (path, sizeof (path), "%s/%s", folder, name);
+    snprintf (moved, sizeof (moved), "%s/moved", folder);
+
+    for (int i = 0; i < sizeof (modes) / sizeof (modes[0]); i++) {
+        write_text (path, "1\r\n2\r\n");
+        int is_reading = i < 3;
+        FILE *fp = fopen (path, modes[i]);
+        CHECK (fp != NULL);
+        if (!fp) {
+            continue;
+        }
+        CHECK (open_again (path, DELETE) == (is_reading ? 0 : ERROR_SHARING_VIOLATION));
+        CHECK (open_again (path, GENERIC_READ) == 0);
+        CHECK (open_again (path, GENERIC_WRITE) == 0);
+        CHECK (is_inheritable (fp));
+        CHECK (fclose (fp) == 0);
+        CHECK (open_again (path, DELETE) == 0);
+    }
+
+    // moving an open file is what the Recycle Bin does
+    write_text (path, "1\r\n2\r\n");
+    FILE *fp = fopen (path, "rb");
+    CHECK (fp && fread (buf, 1, 2, fp) == 2);
+    CHECK (rename (path, moved) == 0);
+    CHECK (fp && fread (buf, 1, sizeof (buf), fp) == 4 && !memcmp (buf, "\n2\r\n", 4));
+    CHECK (fp && fseek (fp, 0, SEEK_SET) == 0 && fread (buf, 1, sizeof (buf), fp) == 6);
+
+    // the file is replaced while it's open. Not every system can do that; then both files stay as they were.
+    write_text (path, "new");
+    int res = rename (path, moved);
+    CHECK (res == 0 || errno == EACCES);
+    printf ("replacing an open file: %s\n", res == 0 ? "possible" : "refused");
+    CHECK (fp && fseek (fp, 0, SEEK_SET) == 0 && fread (buf, 1, sizeof (buf), fp) == 6 && !memcmp (buf, "1\r\n2\r\n", 6));
+    CHECK (fp && fclose (fp) == 0);
+    CHECK (file_has_text (moved, "rb", res == 0 ? "new" : "1\r\n2\r\n"));
+    CHECK (res == 0 || unlink (path) == 0);
+    CHECK (unlink (moved) == 0);
+}
+
+// The rest works as in the C runtime
+static void
+test_fopen_modes (const char *folder) {
+    char path[1000];
+    char buf[10];
+    snprintf (path, sizeof (path), "%s/text", folder);
+
+    write_text (path, "1\r\n2\r\n");
+    CHECK (file_has_text (path, "rb", "1\r\n2\r\n"));
+    CHECK (file_has_text (path, "rt", "1\n2\n"));
+    CHECK (file_has_text (path, "r", _fmode == _O_BINARY ? "1\r\n2\r\n" : "1\n2\n"));
+
+    // a file for reading can't be written, and one for appending is written at its end
+    FILE *fp = fopen (path, "rb");
+    CHECK (fp && (fputc ('x', fp) == EOF || fflush (fp) == EOF));
+    CHECK (fp && ferror (fp));
+    if (fp) {
+        fclose (fp);
+    }
+    fp = fopen (path, "ab");
+    CHECK (fp && fputc ('3', fp) == '3' && fclose (fp) == 0);
+    fp = fopen (path, "r+b");
+    CHECK (fp && fputc ('0', fp) == '0' && fclose (fp) == 0);
+    CHECK (file_has_text (path, "rb", "0\r\n2\r\n3"));
+    fp = fopen (path, "wt");
+    CHECK (fp && fputc ('\n', fp) == '\n' && fclose (fp) == 0);
+    CHECK (file_has_text (path, "rb", "\r\n"));
+
+    // "x" only makes new files
+    errno = 0;
+    CHECK (fopen (path, "wbx") == NULL && errno == EEXIST);
+    CHECK (unlink (path) == 0);
+    fp = fopen (path, "wbx");
+    CHECK (fp && fclose (fp) == 0);
+
+    // an empty file, the end of a file
+    fp = fopen (path, "rb");
+    CHECK (fp && fread (buf, 1, 1, fp) == 0 && feof (fp) && !ferror (fp));
+    if (fp) {
+        fclose (fp);
+    }
+    CHECK (unlink (path) == 0);
+
+    static const char *const modes[] = { "r", "rb", "rt", "r+b" };
+    for (int i = 0; i < 4; i++) {
+        errno = 0;
+        CHECK (fopen (path, modes[i]) == NULL && errno == ENOENT);
+        errno = 0;
+        CHECK (fopen (folder, modes[i]) == NULL && errno == EACCES);
+        char missing[1000];
+        snprintf (missing, sizeof (missing), "%s/missing/text", folder);
+        errno = 0;
+        CHECK (fopen (missing, modes[i]) == NULL && errno == ENOENT);
+
+        // somebody else doesn't let others read the file
+        wchar_t *wpath = win_wide_path (path);
+        HANDLE file = CreateFileW (wpath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+        CHECK (file != INVALID_HANDLE_VALUE);
+        errno = 0;
+        CHECK (fopen (path, modes[i]) == NULL && errno == EACCES);
+        CloseHandle (file);
+        free (wpath);
+        CHECK (unlink (path) == 0);
+    }
+}
+
+// Many files, and the longest paths: nothing stays open, and nothing is cut
+static void
+test_fopen_long_path (const char *folder) {
+    static const char *const characters[] = { "a", "\xd0\xb6", "\xe6\x97\xa5" };
+    char path[1000];
+    for (int i = 0; i < 3; i++) {
+        int folders = make_deep_file (folder, characters[i], 259, path, sizeof (path));
+        CHECK (file_has_text (path, "rb", "xxxxx"));
+        for (int j = 0; j < 600; j++) { // more than the 512 which can be open at once
+            FILE *fp = fopen (path, "rb");
+            if (!fp) {
+                CHECK (!"too many open files");
+                break;
+            }
+            fclose (fp);
+        }
+        remove_deep_file (path, folders);
+    }
+}
+
 // The masks for the names of cover files
 static void
 test_fnmatch (void) {
@@ -776,6 +955,7 @@ main (int argc, char **argv) {
     test_long_names (base);
     test_temp_path (base);
     test_replace_read_only (base);
+    test_fopen_long_path (base);
     for (int i = 0; i < 4; i++) {
         char folder[1000];
         snprintf (folder, sizeof (folder), "%s/%s", base, names[i]);
@@ -786,6 +966,8 @@ main (int argc, char **argv) {
         test_short_path (folder);
         test_renamed_preset (folder);
         test_save_preset_with_title (folder);
+        test_fopen_modes (folder);
+        test_fopen_sharing (folder, names[i]);
         for (int j = 0; j < 4; j++) {
             test_file (folder, names[j]);
         }

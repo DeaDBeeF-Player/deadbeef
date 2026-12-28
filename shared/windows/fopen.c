@@ -20,8 +20,13 @@
 
     3. This notice may not be removed or altered from any source distribution.
 */
+#include <fcntl.h>
+#include <io.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <dlfcn.h>
+#include <windows.h>
 #include "utils.h"
 
 // Altered from the original: the fallback fopen is that of the C runtime which the program is built for, since the
@@ -36,6 +41,47 @@ char dlopened = 0;
 void *dlhandle =0;
 // pointer to default fopen, dynamically loaded
 FILE *(*fopen_sys)(const char*, const char *);
+
+// Altered from the original: a file which is opened only for reading can be deleted or moved while it's open, as on other
+// systems. This is for the file which is playing. The one of the C runtime doesn't allow that. Returns NULL when the mode is
+// another one ("r", "rb" and "rt" are known here), or when the file can't be opened.
+//
+// Files for writing aren't opened like this: nobody should delete a file while it's being written, since the data would be
+// lost without an error.
+static FILE *
+_open_for_reading (const wchar_t *filename, const wchar_t *mode) {
+    int flags = _O_RDONLY;
+    if (!wcscmp (mode, L"rb")) {
+        flags |= _O_BINARY;
+    }
+    else if (!wcscmp (mode, L"rt")) {
+        flags |= _O_TEXT;
+    }
+    else if (!wcscmp (mode, L"r")) {
+        flags |= _fmode == _O_BINARY ? _O_BINARY : _O_TEXT;
+    }
+    else {
+        return NULL;
+    }
+
+    // apart from FILE_SHARE_DELETE this is what the C runtime does; child processes inherit its files too
+    SECURITY_ATTRIBUTES inheritable = { sizeof (inheritable), NULL, TRUE };
+    HANDLE file = CreateFileW (filename, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        &inheritable, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) {
+        return NULL;
+    }
+    int fd = _open_osfhandle ((intptr_t)file, flags);
+    if (fd == -1) {
+        CloseHandle (file);
+        return NULL;
+    }
+    FILE *res = _wfdopen (fd, mode);
+    if (!res) {
+        _close (fd);
+    }
+    return res;
+}
 
 FILE * fopen (const char *filename, const char *mode) {
     char filename_c[strlen(filename)+1];
@@ -62,7 +108,11 @@ FILE * fopen (const char *filename, const char *mode) {
         return NULL;
     }
     else {
-        FILE *file = _wfopen (filename_w, mode_w);
+        FILE *file = _open_for_reading (filename_w, mode_w);
+        if (!file) {
+            // also after a failure: it sets errno
+            file = _wfopen (filename_w, mode_w);
+        }
         if (!file) {
             if (fopen_sys)
                 return (fopen_sys) (filename_c, mode);
