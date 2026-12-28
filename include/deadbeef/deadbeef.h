@@ -1835,6 +1835,8 @@ typedef struct {
     /// Every time a playlist is sorted via plt_sort or similar,
     /// the chosen sort settings are saved in the playlist's metadata.
     /// When plt_autosort is called, the playlist is re-sorted with those saved settings.
+    /// The metadata field "autosort_enabled" is 0 (off), 1 (entire playlist), or 2 (only new tracks).
+    /// With 2, plt_add_files_end sorts only the tracks added since plt_add_files_begin.
     /// Usually it should be called by UI code, when appropriate.
     void (*plt_autosort)(ddb_playlist_t *plt);
 #endif

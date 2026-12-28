@@ -53,10 +53,15 @@ extern DB_functions_t *deadbeef;
         [self insertItemWithTitle:_(@"Delete Playlist") action:@selector(closePlaylist:) keyEquivalent:@"" atIndex:1].target = self;
 
         if (playlist != NULL) {
-            self.autosortPlaylistItem = [[NSMenuItem alloc] initWithTitle:_(@"Enable Autosort") action:@selector(enableAutosortAction:) keyEquivalent:@""];
-            self.autosortPlaylistItem.target = self;
+            self.autosortPlaylistItem = [[NSMenuItem alloc] initWithTitle:_(@"Autosort") action:nil keyEquivalent:@""];
             self.autosortPlaylistItem.toolTip = _(@"Re-apply the last sort you chose every time when adding new files to this playlist");
-            [self updateEnableAutosort];
+            NSMenu *autosortMenu = [[NSMenu alloc] initWithTitle:_(@"Autosort")];
+            // The tags are the values of "autosort_enabled"
+            [self addAutosortItemWithTitle:_(@"Off") tag:0 toMenu:autosortMenu];
+            [self addAutosortItemWithTitle:_(@"Entire Playlist") tag:1 toMenu:autosortMenu];
+            [self addAutosortItemWithTitle:_(@"Only New Tracks") tag:2 toMenu:autosortMenu];
+            self.autosortPlaylistItem.submenu = autosortMenu;
+            [self updateAutosort];
             [self insertItem:self.autosortPlaylistItem atIndex:2];
         }
 
@@ -66,10 +71,21 @@ extern DB_functions_t *deadbeef;
     }
 }
 
-- (void)updateEnableAutosort {
+- (void)addAutosortItemWithTitle:(NSString *)title tag:(NSInteger)tag toMenu:(NSMenu *)menu {
+    NSMenuItem *item = [menu addItemWithTitle:title action:@selector(autosortAction:) keyEquivalent:@""];
+    item.target = self;
+    item.tag = tag;
+}
+
+- (void)updateAutosort {
     if (self.playlist != NULL) {
-        int enabled = deadbeef->plt_find_meta_int(self.playlist, "autosort_enabled", 0);
-        self.autosortPlaylistItem.state = enabled ? NSControlStateValueOn : NSControlStateValueOff;
+        int autosort = deadbeef->plt_find_meta_int (self.playlist, "autosort_enabled", 0);
+        if (autosort != 0 && autosort != 2) {
+            autosort = 1;
+        }
+        for (NSMenuItem *item in self.autosortPlaylistItem.submenu.itemArray) {
+            item.state = item.tag == autosort ? NSControlStateValueOn : NSControlStateValueOff;
+        }
     }
 }
 
@@ -89,9 +105,13 @@ extern DB_functions_t *deadbeef;
     [PlaylistCommands.sharedInstance renamePlaylist:self.playlist relativeToRect:rect ofView:self.parentView preferredEdge:NSRectEdgeMaxY completion:self.playlistRenamed];
 }
 
-- (void)enableAutosortAction:(NSMenuItem *)sender {
-    deadbeef->plt_set_meta_int(self.playlist, "autosort_enabled", sender.state == NSControlStateValueOff ? 1 : 0);
-    [self updateEnableAutosort];
+- (void)autosortAction:(NSMenuItem *)sender {
+    if (self.playlist == NULL) {
+        return;
+    }
+    deadbeef->plt_set_meta_int (self.playlist, "autosort_enabled", (int)sender.tag);
+    deadbeef->plt_modified (self.playlist);
+    [self updateAutosort];
 }
 
 @end

@@ -322,7 +322,9 @@ plt_sort_internal (playlist_t *playlist, int iter, int id, ddb_tf_context_t *tf_
         return;
     }
 
-    int added_only = is_autosorting && playlist->files_adding;
+    // autosort_enabled: 0 is off, 1 sorts the entire playlist, 2 only the tracks which are being added
+    int added_only =
+        is_autosorting && playlist->files_adding && plt_find_meta_int (playlist, "autosort_enabled", 0) == 2;
     int ascending = order == DDB_SORT_DESCENDING ? 0 : 1;
 
     if (tf_bytecode == NULL) {

@@ -94,11 +94,33 @@ static void
 on_autosort_toggled (GtkMenuItem     *menuitem,
                     gpointer         user_data)
 {
-    if (current_playlist == NULL) {
+    // the item which was active before gets the signal too
+    if (current_playlist == NULL || !gtk_check_menu_item_get_active (GTK_CHECK_MENU_ITEM(menuitem))) {
         return;
     }
-    int enabled = gtk_check_menu_item_get_active (GTK_CHECK_MENU_ITEM(menuitem));
-    deadbeef->plt_set_meta_int (current_playlist, "autosort_enabled", enabled);
+    deadbeef->plt_set_meta_int (current_playlist, "autosort_enabled", GPOINTER_TO_INT (user_data));
+    deadbeef->plt_modified (current_playlist);
+}
+
+static GtkWidget *
+_create_autosort_menu (int autosort) {
+    // The indexes are the values of "autosort_enabled"
+    const char *titles[] = { _("Off"), _("Entire Playlist"), _("Only New Tracks") };
+    if (autosort != 0 && autosort != 2) {
+        autosort = 1;
+    }
+
+    GtkWidget *menu = gtk_menu_new ();
+    GSList *group = NULL;
+    for (int i = 0; i < 3; i++) {
+        GtkWidget *item = gtk_radio_menu_item_new_with_label (group, titles[i]);
+        group = gtk_radio_menu_item_get_group (GTK_RADIO_MENU_ITEM (item));
+        gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (item), i == autosort);
+        g_signal_connect ((gpointer)item, "toggled", G_CALLBACK (on_autosort_toggled), GINT_TO_POINTER (i));
+        gtk_widget_show (item);
+        gtk_menu_shell_append (GTK_MENU_SHELL (menu), item);
+    }
+    return menu;
 }
 
 GtkWidget*
@@ -154,9 +176,9 @@ gtkui_create_pltmenu (ddb_playlist_t *playlist) {
         if (current_playlist != NULL) {
             autosort_enabled = deadbeef->plt_find_meta_int (current_playlist, "autosort_enabled", 0);
         }
-        autosort = gtk_check_menu_item_new_with_label (_("Enable Autosort"));
+        autosort = gtk_menu_item_new_with_label (_("Autosort"));
         gtk_widget_set_tooltip_text(autosort, _("Re-apply the last sort you chose every time when adding new files to this playlist"));
-        gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM(autosort), autosort_enabled);
+        gtk_menu_item_set_submenu (GTK_MENU_ITEM (autosort), _create_autosort_menu (autosort_enabled));
         gtk_widget_show (autosort);
         gtk_menu_shell_insert(GTK_MENU_SHELL(menu), autosort, 3);
         if (current_playlist == NULL) {
@@ -179,9 +201,6 @@ gtkui_create_pltmenu (ddb_playlist_t *playlist) {
                 NULL);
         g_signal_connect ((gpointer) remove_playlist1, "activate",
                 G_CALLBACK (on_remove_playlist1_activate),
-                NULL);
-        g_signal_connect ((gpointer) autosort, "toggled",
-                G_CALLBACK (on_autosort_toggled),
                 NULL);
     }
 

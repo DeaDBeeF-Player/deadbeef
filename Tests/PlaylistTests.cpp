@@ -333,8 +333,42 @@ TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortDisabled_PreservesInsertionO
     EXPECT_EQ("DBCA", order());
 }
 
-TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortEnabled_SortsOnlyAddedTracks) {
+TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortEntirePlaylist_SortsEntirePlaylist) {
     plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/C");
+    appendTrack(plt, "/music/A");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("ABCD", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_DescendingAutosortEntirePlaylist_SortsEntirePlaylist) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    plt_set_meta_int(plt, "autosort_ascending", 0);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    appendTrack(plt, "/music/A");
+    appendTrack(plt, "/music/C");
+    plt_add_files_end(plt, 0);
+
+    EXPECT_EQ("DCBA", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_MoveIncomingItemsDuringAddition_AutosortEntirePlaylist_SortsEntirePlaylist) {
+    plt_set_meta_int(plt, "autosort_enabled", 1);
+    ASSERT_EQ(0, plt_add_files_begin(plt, 0));
+    playlist_t *incoming = plt_alloc("incoming");
+    appendTrack(incoming, "/music/C");
+    appendTrack(incoming, "/music/A");
+    plt_move_all_items(plt, incoming, plt->tail[PL_MAIN]);
+    plt_add_files_end(plt, 0);
+    plt_unref(incoming);
+
+    EXPECT_EQ("ABCD", order());
+}
+
+TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortOnlyNewTracks_SortsOnlyAddedTracks) {
+    plt_set_meta_int(plt, "autosort_enabled", 2);
     ASSERT_EQ(0, plt_add_files_begin(plt, 0));
     appendTrack(plt, "/music/C");
     appendTrack(plt, "/music/A");
@@ -343,8 +377,8 @@ TEST_F(PlaylistAutosortTests, test_AddFiles_AutosortEnabled_SortsOnlyAddedTracks
     EXPECT_EQ("DBAC", order());
 }
 
-TEST_F(PlaylistAutosortTests, test_AddFiles_DescendingAutosort_SortsOnlyAddedTracks) {
-    plt_set_meta_int(plt, "autosort_enabled", 1);
+TEST_F(PlaylistAutosortTests, test_AddFiles_DescendingAutosortOnlyNewTracks_SortsOnlyAddedTracks) {
+    plt_set_meta_int(plt, "autosort_enabled", 2);
     plt_set_meta_int(plt, "autosort_ascending", 0);
     ASSERT_EQ(0, plt_add_files_begin(plt, 0));
     appendTrack(plt, "/music/A");
@@ -355,7 +389,7 @@ TEST_F(PlaylistAutosortTests, test_AddFiles_DescendingAutosort_SortsOnlyAddedTra
 }
 
 TEST_F(PlaylistAutosortTests, test_MoveIncomingItemsDuringAddition_SortsIncomingTracks) {
-    plt_set_meta_int(plt, "autosort_enabled", 1);
+    plt_set_meta_int(plt, "autosort_enabled", 2);
     ASSERT_EQ(0, plt_add_files_begin(plt, 0));
     playlist_t *incoming = plt_alloc("incoming");
     appendTrack(incoming, "/music/C");
@@ -368,7 +402,7 @@ TEST_F(PlaylistAutosortTests, test_MoveIncomingItemsDuringAddition_SortsIncoming
 }
 
 TEST_F(PlaylistAutosortTests, test_MoveExistingTrackDuringAddition_DoesNotIncludeItInAutosort) {
-    plt_set_meta_int(plt, "autosort_enabled", 1);
+    plt_set_meta_int(plt, "autosort_enabled", 2);
     ASSERT_EQ(0, plt_add_files_begin(plt, 0));
     uint32_t indices[] = {0};
     plt_move_items(plt, PL_MAIN, plt, NULL, indices, 1);
@@ -389,7 +423,7 @@ TEST_F(PlaylistAutosortTests, test_MoveItems_AutosortEnabled_DoesNotSortPlaylist
 }
 
 TEST_F(PlaylistAutosortTests, test_AddFiles_AfterPreviousAddition_SortsOnlyLatestBatch) {
-    plt_set_meta_int(plt, "autosort_enabled", 1);
+    plt_set_meta_int(plt, "autosort_enabled", 2);
     ASSERT_EQ(0, plt_add_files_begin(plt, 0));
     appendTrack(plt, "/music/C");
     appendTrack(plt, "/music/A");
@@ -403,7 +437,7 @@ TEST_F(PlaylistAutosortTests, test_AddFiles_AfterPreviousAddition_SortsOnlyLates
 }
 
 TEST_F(PlaylistAutosortTests, test_Autosort_AfterAddition_SortsEntirePlaylist) {
-    plt_set_meta_int(plt, "autosort_enabled", 1);
+    plt_set_meta_int(plt, "autosort_enabled", 2);
     ASSERT_EQ(0, plt_add_files_begin(plt, 0));
     appendTrack(plt, "/music/C");
     appendTrack(plt, "/music/A");

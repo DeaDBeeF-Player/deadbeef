@@ -31,6 +31,7 @@
 #include "messagepump.h"
 #include "playlist.h"
 #include "plmeta.h"
+#include "pltmeta.h"
 #include "plugins.h"
 
 extern DB_functions_t *deadbeef;
@@ -291,6 +292,44 @@ _add_playlist (int before, const char *title) {
     [self choose:@"convertItem" in:menu];
     [self choose:@"deleteFromDiskItem" in:menu];
     XCTAssertEqualObjects(_commands, (@[@"convert: other0 other1 other2", @"delete: other0 other1 other2"]));
+}
+
+/// The items of the Autosort submenu, the chosen ones with a mark: off, entire playlist, only new tracks
+- (NSString *)autosortStatesOf:(PlaylistContextMenu *)menu {
+    NSMenuItem *autosort = [menu valueForKey:@"autosortPlaylistItem"];
+    NSMutableString *states = [NSMutableString new];
+    for (NSMenuItem *item in autosort.submenu.itemArray) {
+        [states appendString:item.state == NSControlStateValueOn ? @"x" : @"-"];
+    }
+    return states;
+}
+
+- (void)test_playlist_autosort_theChosenWayIsMarked {
+    XCTAssertEqualObjects([self autosortStatesOf:[self menuOfPlaylist:self.other]], @"x--", @"not set");
+    NSArray<NSString *> *expected = @[@"x--", @"-x-", @"--x"];
+    for (int i = 0; i < 3; i++) {
+        plt_set_meta_int (self.other, "autosort_enabled", i);
+        XCTAssertEqualObjects([self autosortStatesOf:[self menuOfPlaylist:self.other]], expected[i]);
+    }
+}
+
+- (void)test_playlist_autosort_theWayIsSavedInThePlaylist {
+    NSArray<NSString *> *expected = @[@"x--", @"-x-", @"--x"];
+    for (NSNumber *way in @[@2, @1, @0]) {
+        PlaylistContextMenu *menu = [self menuOfPlaylist:self.other];
+        NSMenu *submenu = ((NSMenuItem *)[menu valueForKey:@"autosortPlaylistItem"]).submenu;
+        XCTAssertEqual(submenu.numberOfItems, 3);
+        if (submenu.numberOfItems != 3) {
+            return;
+        }
+        int modification = plt_get_modification_idx (self.other);
+        NSMenuItem *item = submenu.itemArray[way.intValue];
+        XCTAssertTrue([NSApplication.sharedApplication sendAction:item.action to:item.target from:item]);
+        XCTAssertEqual(plt_find_meta_int (self.other, "autosort_enabled", -1), way.intValue);
+        XCTAssertEqualObjects([self autosortStatesOf:menu], expected[way.intValue]);
+        XCTAssertNotEqual(plt_get_modification_idx (self.other), modification, @"otherwise it is not saved");
+    }
+    XCTAssertEqual(plt_find_meta_int (self.current, "autosort_enabled", -1), -1, @"the other playlist");
 }
 
 #pragma mark - The menu without a playlist
