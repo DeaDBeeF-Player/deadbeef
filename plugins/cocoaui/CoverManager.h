@@ -21,7 +21,7 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#import <Foundation/Foundation.h>
+#import <Cocoa/Cocoa.h>
 #include <deadbeef/deadbeef.h>
 
 @protocol CoverManagerListener
@@ -44,6 +44,7 @@
 
 - (nullable NSImage *)coverForTrack:(nonnull DB_playItem_t *)track sourceId:(int64_t)sourceId completionBlock:(nonnull void (^) (NSImage * _Nullable img))completionBlock;
 - (nullable NSImage *)coverForTrack:(nonnull DB_playItem_t *)track completionBlock:(nonnull void (^) (NSImage * _Nullable img))completionBlock;
+/// @c size is in pixels, not in points. Returns the image itself if it doesn't have more pixels than that.
 - (nullable NSImage *)createScaledImage:(NSImage * _Nonnull)image newSize:(CGSize)size;
 - (CGSize)desiredSizeForImageSize:(CGSize)imageSize availableSize:(CGSize)availableSize;
 

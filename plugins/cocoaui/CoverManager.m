@@ -22,6 +22,7 @@
 */
 
 #import "CoverManager.h"
+#import "CoverImage.h"
 #include <deadbeef/deadbeef.h>
 #include "../../plugins/artwork/artwork.h"
 
@@ -31,7 +32,9 @@ extern DB_functions_t *deadbeef;
 
 static CoverManager *g_DefaultCoverManager = nil;
 
+// The views keep their own scaled copies, so the visible covers don't have to fit
 #define CACHE_SIZE 50
+#define CACHE_BYTES (64 * 1024 * 1024)
 
 @interface CachedCover : NSObject
 @property (nullable, nonatomic) NSImage *image;
@@ -43,6 +46,7 @@ static CoverManager *g_DefaultCoverManager = nil;
 @interface CoverRequest : NSObject
 // computed when requested: the tags of the track may change while the cover is loading
 @property (nonatomic) NSString *hashKey;
+@property (nonatomic) CGFloat screenScale; // the cover is loaded on another thread, which must not ask the screens
 @property (nonatomic, copy) void (^completionBlock)(NSImage *img);
 @end
 
@@ -118,6 +122,7 @@ _artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t 
 
     _cachedCovers = [NSCache new];
     _cachedCovers.countLimit = CACHE_SIZE;
+    _cachedCovers.totalCostLimit = CACHE_BYTES;
 
     // Each file may contain its own album art, therefore we can't really cache them easily by album/artist/title.
     // This however would duplicate the same image, for every track in every album, if the custom grouping is set per file.
@@ -186,7 +191,16 @@ _artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t 
     return @(buffer);
 }
 
-- (nullable NSImage *)loadImageFromCover:(nonnull ddb_cover_info_t *)cover {
+/// The largest number of pixels per point of all screens. Main thread only.
+- (CGFloat)screenScale {
+    CGFloat scale = 1;
+    for (NSScreen *screen in NSScreen.screens) {
+        scale = MAX (scale, screen.backingScaleFactor);
+    }
+    return scale;
+}
+
+- (nullable NSImage *)loadImageFromCover:(nullable ddb_cover_info_t *)cover screenScale:(CGFloat)screenScale {
     NSImage *img;
 
     if (cover && cover->image_filename) {
@@ -194,16 +208,7 @@ _artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t 
     }
 
     if (img != nil) {
-        const int max_image_size = self.imageSize;
-
-        CGSize size = img.size;
-        if (size.width > max_image_size
-            || size.height > max_image_size) {
-            CGSize newSize = CGSizeMake(max_image_size, max_image_size);
-            newSize = [self desiredSizeForImageSize:size availableSize:newSize];
-
-            img = [self createScaledImage:img newSize:newSize];
-        }
+        img = CoverImageLimitedToSize (img, self.imageSize, screenScale);
     }
 
     if (img == nil) {
@@ -239,9 +244,18 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
             return;
         }
         NSImage *img;
+        NSUInteger cost = 0;
 
         if (!(query->flags & DDB_ARTWORK_FLAG_CANCELLED)) {
-            img = [self loadImageFromCover:cover];
+            // Without the pool the full size original would stay in memory for a while
+            @autoreleasepool {
+                CoverRequest *request = (__bridge CoverRequest *)query->user_data;
+                img = [self loadImageFromCover:cover screenScale:request.screenScale];
+                // All tracks without a cover share the default one
+                if (img != nil && img != self.defaultCover) {
+                    cost = CoverImageByteSize (img);
+                }
+            }
         }
 
         // Update the UI on main queue
@@ -252,7 +266,7 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
             }
             CoverRequest *request = CFBridgingRelease(query->user_data);
             if (!(query->flags & DDB_ARTWORK_FLAG_CANCELLED)) {
-                [self addCoverForHash:request.hashKey withImage:img];
+                [self addCoverForHash:request.hashKey withImage:img cost:cost];
             }
             request.completionBlock(img);
 
@@ -275,11 +289,11 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
     });
 }
 
-- (void)addCoverForHash:(NSString *)hash withImage:(NSImage *)img {
+- (void)addCoverForHash:(NSString *)hash withImage:(NSImage *)img cost:(NSUInteger)cost {
     CachedCover *cover = [CachedCover new];
     cover.image = img;
 
-    [self.cachedCovers setObject:cover forKey:hash];
+    [self.cachedCovers setObject:cover forKey:hash cost:cost];
 }
 
 - (nullable NSImage *)coverForTrack:(nonnull ddb_playItem_t *)track sourceId:(int64_t)sourceId completionBlock:(nonnull void (^) (NSImage * img))completionBlock {
@@ -313,6 +327,7 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
 
     CoverRequest *request = [CoverRequest new];
     request.hashKey = hash;
+    request.screenScale = [self screenScale];
     request.completionBlock = completionBlock;
     query->user_data = (void *)CFBridgingRetain(request);
 
@@ -340,17 +355,7 @@ cover_loaded_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *co
 }
 
 - (NSImage *)createScaledImage:(NSImage *)image newSize:(CGSize)newSize {
-    CGSize originalSize = image.size;
-    if (originalSize.width <= newSize.width && originalSize.height <= newSize.height) {
-        return image;
-    }
-    NSImage *cachedImage = [[NSImage alloc] initWithSize:newSize];
-    [cachedImage lockFocus];
-    cachedImage.size = newSize;
-    NSGraphicsContext.currentContext.imageInterpolation = NSImageInterpolationHigh;
-    [image drawInRect:NSMakeRect(0, 0, newSize.width, newSize.height) fromRect:CGRectMake(0, 0, originalSize.width, originalSize.height) operation:NSCompositingOperationCopy fraction:1.0];
-    [cachedImage unlockFocus];
-    return cachedImage;
+    return CoverImageScaledToPixels (image, newSize);
 }
 
 - (CGSize)desiredSizeForImageSize:(CGSize)imageSize availableSize:(CGSize)availableSize {
