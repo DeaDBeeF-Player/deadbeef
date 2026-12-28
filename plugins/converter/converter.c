@@ -835,14 +835,58 @@ static const unsigned char format_id_pcm[] = {
     0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71
 };
 
+// What the known encoders can read from a wave file, when it isn't everything that can be written
+typedef struct {
+    const char *name;
+    int takes_float;
+    int max_bps; // of integer samples
+    int takes_exheader; // WAVE_FORMAT_EXTENSIBLE
+} _encoder_limits_t;
+
+static const _encoder_limits_t _encoder_limits[] = {
+    { "flac", 0, 32, 1 }, // 32 bits since version 1.4
+    { "mpcenc", 0, 32, 0 },
+    { "oggenc", 1, 24, 1 },
+    { "opusenc", 1, 24, 1 },
+    { "ttaenc", 0, 24, 1 },
+    { NULL, 1, 32, 1 } // all others
+};
+
+// Looks for the name of an encoder in the command line of the preset. It can be any word, with or without a path:
+// "nice /usr/bin/flac -8 -o %o -". It can also be the name of a codec ("ffmpeg -i %i -c:a flac %o"), which has the same limits.
+static const _encoder_limits_t *
+_get_encoder_limits (const char *encoder) {
+    const char *separators = " \t\"'|&;()";
+    const _encoder_limits_t *limits = _encoder_limits;
+    for (; limits->name; limits++) {
+        const char *word = encoder;
+        while (*(word += strspn (word, separators))) {
+            const char *end = word + strcspn (word, separators);
+            const char *name = end;
+            while (name > word && !platform_is_separator (name[-1])) {
+                name--;
+            }
+            size_t len = end - name;
+            if (len > 4 && !strncasecmp (end - 4, ".exe", 4)) {
+                len -= 4;
+            }
+            if (len == strlen (limits->name) && !strncasecmp (name, limits->name, len)) {
+                return limits;
+            }
+            word = end;
+        }
+    }
+    return limits;
+}
+
 static int64_t
-_write_wav (DB_playItem_t *it, DB_decoder_t *dec, DB_fileinfo_t *fileinfo, ddb_dsp_preset_t *dsp_preset, ddb_encoder_preset_t *encoder_preset, int *abort, int fd, int output_bps, int output_is_float) {
+_write_wav (DB_playItem_t *it, DB_decoder_t *dec, DB_fileinfo_t *fileinfo, ddb_dsp_preset_t *dsp_preset, ddb_encoder_preset_t *encoder_preset, int *abort, int fd, int output_bps, int output_is_float, int allow_exheader) {
     int64_t res = -1;
     char *buffer = NULL;
     char *dspbuffer = NULL;
 
     // write wave header
-    int exheader = output_bps > 16 && !output_is_float;
+    int exheader = output_bps > 16 && !output_is_float && allow_exheader;
 
     int32_t wavehdr_size = 0;
     char wavehdr[0x50];
@@ -1486,9 +1530,15 @@ _convert_file (ddb_converter_settings_t *settings, DB_playItem_t *it, const char
                 goto error;
             }
             if (fileinfo) {
+                const _encoder_limits_t *limits = _get_encoder_limits (encoder_preset->encoder);
                 if (output_bps == -1) {
                     output_bps = fileinfo->fmt.bps;
                     output_is_float = fileinfo->fmt.is_float;
+                    // 24 bits have the precision of 32 bit float samples
+                    if (output_is_float ? !limits->takes_float : output_bps > limits->max_bps) {
+                        output_bps = 24;
+                        output_is_float = 0;
+                    }
                 }
 
                 switch (encoder_preset->method) {
@@ -1546,7 +1596,7 @@ _convert_file (ddb_converter_settings_t *settings, DB_playItem_t *it, const char
                 }
 
                 if (temp_file > 0) {
-                    int64_t outsize = _write_wav (it, dec, fileinfo, dsp_preset, encoder_preset, pabort, temp_file, output_bps, output_is_float);
+                    int64_t outsize = _write_wav (it, dec, fileinfo, dsp_preset, encoder_preset, pabort, temp_file, output_bps, output_is_float, limits->takes_exheader);
 
                     if (outsize < 0) {
                         goto error;
