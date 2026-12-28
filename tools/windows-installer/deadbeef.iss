@@ -65,6 +65,21 @@ Source: "{#BuildPath}\*"; DestDir: "{app}"; Excludes: "config"; Flags: recursesu
 ; %APPDATA%\deadbeef itself. A config folder is only there if someone made one to use the build as a portable version.
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
+[InstallDelete]
+; Of older versions, when they are updated: what curl needed before it used the TLS and the certificates of Windows
+Type: files; Name: "{app}\libcrypto-*.dll"
+Type: files; Name: "{app}\libssl-*.dll"
+Type: files; Name: "{app}\libngtcp2*.dll"
+Type: files; Name: "{app}\libnghttp*.dll"
+Type: files; Name: "{app}\libssh2-*.dll"
+Type: files; Name: "{app}\libpsl-*.dll"
+Type: files; Name: "{app}\libidn2-*.dll"
+Type: files; Name: "{app}\libunistring-*.dll"
+Type: files; Name: "{app}\libbrotli*.dll"
+Type: files; Name: "{app}\share\ssl\certs\ca-bundle*.crt"
+Type: dirifempty; Name: "{app}\share\ssl\certs"
+Type: dirifempty; Name: "{app}\share\ssl"
+
 [Dirs]
 Name: "{userappdata}\deadbeef\plugins"; Flags: uninsneveruninstall
 

@@ -142,18 +142,6 @@ void startup_fixes() {
     // since gtk 3.24.12 on windows (msys) client-side decorations are not forced, we need to disable them
     putenv ("GTK_CSD=0");
 
-    // FIX 3: set path to certs for curl
-    // curl can't find certs by default
-    if (getenv("CURL_CA_BUNDLE") == NULL) {
-        // each character of the path can need 3 bytes in UTF-8
-        char capath[PATH_MAX * 3 + sizeof ("CURL_CA_BUNDLE=\\share\\ssl\\certs\\ca-bundle.crt")];
-        strcpy (capath,"CURL_CA_BUNDLE=");
-        // append deadbeef path location
-        win_charset_conv(deadbeef_working_dir, wcslen(deadbeef_working_dir) + 1, capath + strlen(capath), PATH_MAX * 3, "WCHAR_T", "UTF-8");
-        strcat (capath, "\\share\\ssl\\certs\\ca-bundle.crt");
-        putenv (capath);
-    }
-
     // End of fixes
 }
 

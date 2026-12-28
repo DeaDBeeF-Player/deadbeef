@@ -14,7 +14,7 @@ shots
 bin/*
 obj/*
 /windows-cross/
-/ffmpeg-dl/
+/windows-deps-dl/
 deadbeef-windows-deps/
 deadbeef.desktop
 .vimrc

@@ -79,8 +79,16 @@ while [ ${#queue[@]} -gt 0 ]; do
 	done
 done
 
-# openssl is loaded dynamically by curl
-cp -v "$WINDOWS_CROSS_SYSROOT"/bin/libssl*.dll "$WINDOWS_CROSS_SYSROOT"/bin/libcrypto*.dll "$1/"
+# curl has to be the one of ci_scripts/windows_deps.sh, which uses the TLS and the certificates of Windows. The one of
+# MSYS2 needs OpenSSL and a certificate file, which isn't in the package: no https address would work.
+if [ -f "$1/libcurl-4.dll" ] && ! x86_64-w64-mingw32-objdump -p "$1/libcurl-4.dll" | grep -qi 'DLL Name: crypt32.dll'; then
+	echo "libcurl-4.dll doesn't use the TLS of Windows, run ci_scripts/windows_deps.sh" >&2
+	exit 1
+fi
+if [ -f "$1/libssl-4-x64.dll" ]; then
+	echo "OpenSSL is in the package, but nothing should need it" >&2
+	exit 1
+fi
 
 # Clean up
 # installed by Meson, not part of the application: import libraries and the plugin API headers
@@ -114,8 +122,3 @@ if [ $have_gtk = 1 ]; then
 
 	# Adwaita is not necessary anymore
 fi
-
-# ca-certs
-
-mkdir -p "$1/share/ssl"
-cp -R "$WINDOWS_CROSS_SYSROOT/etc/ssl/certs" "$1/share/ssl/"
