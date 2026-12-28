@@ -1,31 +1,19 @@
 version 1.11.1
 	Fixed: 32-bit and DSD files played with 16 bits on ALSA devices which support 32-bit integer but not float samples
 	Fixed: Clicks and distorted visualizations with low sample rates, such as 11025 Hz mono
-	Fixed: Loss of tags when editing a track of an AAC or ALAC file with chapters
-	Fixed: Tags removed from the playlist by "Reload Metadata" when a file can't be read
-	Fixed: Values changed in fields which were not edited, when applying track properties in CocoaUI
 	Fixed: Edited lyrics of MP3 files not written to the standard lyrics field, and duplicate comment fields
 	Fixed: Symbolic links to music files, settings, playlists, presets and layouts replaced with files when saving
 	Fixed: Playlists and presets damaged when they can't be written completely, for example when the disk is full
 	Fixed: File with the passwords readable by other users while it's being written
-	Fixed: Crash when saving an empty playlist as M3U or PLS
 	Fixed: Changes of a playlist not saved again after a failure
-	Fixed: Missing tracks when adding a folder with a CUE sheet which names the same file more than once
-	Fixed: Crash with CUE sheets which have more than 99 tracks
-	Fixed: Existing files lost when the converter overwrites them and the conversion fails
-	Fixed: Incomplete files reported as converted
-	Fixed: Crash when an encoder ends too early
-	Fixed: Converting MP3 and other floating point formats to FLAC, TTA and Musepack with the source format
 	Fixed: Possible crash when using the equalizer or the DSP preferences while the DSP chain is being replaced
 	Fixed: Spectrum analyzer frozen when playback is stopped after a pause in CocoaUI
 	Fixed: Deleting the file which is playing, and writing its tags, on Windows
 	Fixed: Wrong track played next after deleting files with "Skip the currently playing track if it's deleted" switched on
-	Fixed: SID plugin not loading on older Linux systems, such as Ubuntu 18.04
 	Fixed: Memory leaks when renaming tabs in CocoaUI, and in the album art widget in GTKUI
 	Fixed: Missing or wrong album covers when several are loaded at the same time, or when artwork settings are changed
 	Fixed: Incomplete covers kept in the artwork cache when the disk is full
 	Fixed: Log window hidden behind track properties when tags can't be written in CocoaUI on Windows and Linux
-	Fixed: No playlist selected after adding one while the playlist browser is shown in CocoaUI on Windows and Linux
 	Added: Smooth size changes of the settings window, and animated sidebar and Quick Look in CocoaUI on Windows and Linux
 	Added: Faster scrolling and drawing in CocoaUI on Windows and Linux
 	Added: Opening the context menu with Shift+F10 or the Menu key in CocoaUI on Windows and Linux
@@ -58,6 +46,17 @@ version 1.11.0
 	Fixed: Numerous issues with ReplayGain commands
 	Fixed: Files of CUE sheets added a second time when adding folders on Windows
 	Fixed: Distortion when ReplayGain makes 32-bit audio louder than the maximum (Pengly)
+	Fixed: Loss of tags when editing a track of an AAC or ALAC file with chapters
+	Fixed: Tags removed from the playlist by "Reload Metadata" when a file can't be read
+	Fixed: Values changed in fields which were not edited, when applying track properties in CocoaUI
+	Fixed: Crash when saving an empty playlist as M3U or PLS
+	Fixed: Missing tracks when adding a folder with a CUE sheet which names the same file more than once
+	Fixed: Crash with CUE sheets which have more than 99 tracks
+	Fixed: Existing files lost when the converter overwrites them and the conversion fails
+	Fixed: Incomplete files reported as converted
+	Fixed: Crash when an encoder ends too early
+	Fixed: Converting MP3 and other floating point formats to FLAC, TTA and Musepack with the source format
+	Fixed: SID plugin not loading on older Linux systems, such as Ubuntu 18.04
 	Added: CocoaUI supports Windows and Linux
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
