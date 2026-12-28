@@ -20,30 +20,19 @@
 
     3. This notice may not be removed or altered from any source distribution.
 */
-#include <deadbeef/deadbeef.h>
 #include <gtk/gtk.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef HAVE_CONFIG_H
-#include "../../config.h"
-#endif
-#include "../gtkui/gtkui_api.h"
-#include "../../shared/localization.h"
-#include "support.h"
-#include <stdbool.h>
-
-
-#define DEFAULT_SEARCH_FIELDS "lyrics;unsynced lyrics"
-static char *lyrics_fields;
-
-
-DB_functions_t *deadbeef;
-static ddb_gtkui_t *gtkui_plugin;
+#include "../gtkui.h"
+#include "../support.h"
+#include "../widgets.h"
+#include "w_lyrics.h"
 
 typedef struct {
     ddb_gtkui_widget_t base;
     GtkWidget *text_view;
-    ddb_playItem_t *track;
+    char *fields; // the setting lyrics.fields
 } w_lyrics_t;
 
 static void _apply_tags(GtkTextBuffer *buffer) {
@@ -58,12 +47,12 @@ static void _apply_tags(GtkTextBuffer *buffer) {
 }
 
 static void
-_update_ui(w_lyrics_t *lyrics) {
+_update_ui(w_lyrics_t *lyrics, ddb_playItem_t *track) {
     const char *not_avail = _("Lyrics Not Available");
     char *artist = NULL;
     char *title = NULL;
     char *lyrics_text = NULL;
-    if (lyrics->track != NULL) {
+    if (track != NULL) {
         // get lyrics from tags
         deadbeef->pl_lock();
         size_t buffer_size = 100000;
@@ -73,15 +62,7 @@ _update_ui(w_lyrics_t *lyrics) {
         // A bit of a hack since deadbeef stores multiline values as 0-separated lines.
         DB_metaInfo_t *meta = NULL;
 
-        char *fields = NULL;
-        if (lyrics_fields != NULL) {
-            fields = strdup (lyrics_fields);
-        }
-
-        if (fields == NULL) {
-            fields = strdup (DEFAULT_SEARCH_FIELDS);
-        }
-        
+        char *fields = strdup (lyrics->fields);
         const char *fields_end = fields + strlen (fields);
         char *p;
         while ((p = strrchr (fields, ';'))) {
@@ -90,7 +71,7 @@ _update_ui(w_lyrics_t *lyrics) {
 
         // Go through a list of search fields
         for (char *field = fields; field < fields_end; field += strlen (field) + 1) {
-            meta = deadbeef->pl_meta_for_key (lyrics->track, field);
+            meta = deadbeef->pl_meta_for_key (track, field);
             if (meta != NULL) {
                 break;
             }
@@ -117,11 +98,11 @@ _update_ui(w_lyrics_t *lyrics) {
             free (lyrics_buffer);
             lyrics_buffer = NULL;
         }
-        const char *str = deadbeef->pl_find_meta (lyrics->track, "artist");
+        const char *str = deadbeef->pl_find_meta (track, "artist");
         if (str != NULL) {
             artist = strdup(str);
         }
-        str = deadbeef->pl_find_meta (lyrics->track, "title");
+        str = deadbeef->pl_find_meta (track, "title");
         if (str != NULL) {
             title = strdup(str);
         }
@@ -159,53 +140,43 @@ _update_ui(w_lyrics_t *lyrics) {
 static gboolean
 _update(gpointer w) {
     w_lyrics_t *lyrics = w;
+    ddb_playItem_t *track = NULL;
     int cursor = deadbeef->pl_get_cursor(PL_MAIN);
-    if (cursor == -1) {
-        lyrics->track = NULL;
-    }
-    else {
+    if (cursor != -1) {
         ddb_playlist_t *plt = deadbeef->plt_get_curr();
         if (plt) {
-            ddb_playItem_t *track = deadbeef->plt_get_item_for_idx(plt, cursor, PL_MAIN);
-
-            if (track != NULL) {
-                lyrics->track = track;
-                deadbeef->pl_item_unref (track);
-            }
-
+            track = deadbeef->plt_get_item_for_idx(plt, cursor, PL_MAIN);
             deadbeef->plt_unref (plt);
         }
     }
 
-    _update_ui(w);
+    _update_ui(lyrics, track);
+
+    if (track != NULL) {
+        deadbeef->pl_item_unref (track);
+    }
 
     return FALSE;
 }
 
-static int
-strings_equal (const char *s1, const char *s2) {
-    return (s1 == s2) || (s1 && s2 && !strcasecmp (s1, s2));
+static void
+_load_preferences (w_lyrics_t *w) {
+    deadbeef->conf_lock ();
+
+    const char *fields = deadbeef->conf_get_str_fast ("lyrics.fields", NULL);
+    if (!fields || !fields[0]) {
+        fields = LYRICS_DEFAULT_SEARCH_FIELDS;
+    }
+    free (w->fields);
+    w->fields = strdup (fields);
+
+    deadbeef->conf_unlock ();
 }
 
 static gboolean
-_get_preferences (gpointer w) {
-    deadbeef->conf_lock ();
-
-    const char *new_lyrics_fields = deadbeef->conf_get_str_fast ("lyrics.fields", NULL);
-    if (!new_lyrics_fields || !new_lyrics_fields[0]) {
-        new_lyrics_fields = DEFAULT_SEARCH_FIELDS;
-    }
-    if (!strings_equal (lyrics_fields, new_lyrics_fields)) {
-        free (lyrics_fields);
-        lyrics_fields = strdup (new_lyrics_fields);
-    }
-
-    deadbeef->conf_unlock ();
-
-    if (w != NULL) {
-        _update_ui (w);
-    }
-
+_config_changed (gpointer w) {
+    _load_preferences (w);
+    _update (w);
     return FALSE;
 }
 
@@ -216,7 +187,7 @@ lyrics_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t p1, 
         g_idle_add (_update, w);
         break;
     case DB_EV_CONFIGCHANGED:
-        g_idle_add (_get_preferences, w);
+        g_idle_add (_config_changed, w);
         break;
     }
     return 0;
@@ -226,12 +197,22 @@ static void
 w_lyrics_init (struct ddb_gtkui_widget_s *w) {
 }
 
-static ddb_gtkui_widget_t *
+static void
+w_lyrics_destroy (ddb_gtkui_widget_t *w) {
+    // Each call removes one of the idle callbacks
+    while (g_source_remove_by_user_data (w)) {
+    }
+    free (((w_lyrics_t *)w)->fields);
+}
+
+ddb_gtkui_widget_t *
 w_lyrics_create (void) {
     w_lyrics_t *w = calloc (1, sizeof (w_lyrics_t));
+    _load_preferences (w);
 
     w->base.widget = gtk_event_box_new ();
     w->base.init = w_lyrics_init;
+    w->base.destroy = w_lyrics_destroy;
     w->base.message = lyrics_message;
 
     gtk_widget_set_can_focus (w->base.widget, FALSE);
@@ -257,97 +238,9 @@ w_lyrics_create (void) {
     gtk_widget_show(w->text_view);
     gtk_container_add (GTK_CONTAINER (scroll), w->text_view);
 
-    gtkui_plugin->w_override_signals (w->base.widget, w);
+    w_override_signals (w->base.widget, w);
 
     _update (w);
 
     return (ddb_gtkui_widget_t *)w;
-}
-
-static int
-lyrics_start (void) {
-    _get_preferences(NULL);
-    return 0;
-}
-
-static int
-lyrics_connect (void) {
-    gtkui_plugin = (ddb_gtkui_t *)deadbeef->plug_get_for_id (DDB_GTKUI_PLUGIN_ID);
-    if(!gtkui_plugin) {
-        return -1;
-    }
-    gtkui_plugin->w_reg_widget (_("Lyrics"), 0, w_lyrics_create, "lyrics", NULL);
-    return 0;
-}
-
-static int
-lyrics_stop (void) {
-    if (lyrics_fields) {
-        free (lyrics_fields);
-        lyrics_fields = NULL;
-    }
-    return 0;
-}
-
-static int
-lyrics_disconnect (void) {
-    if (gtkui_plugin) {
-        gtkui_plugin->w_unreg_widget ("lyrics");
-    }
-    return 0;
-}
-
-static const char settings_dlg[] =
-    "property \"Search in metadata fields (; separated)\" entry lyrics.fields \"" DEFAULT_SEARCH_FIELDS "\";\n";
-
-static DB_misc_t plugin = {
-    DDB_PLUGIN_SET_API_VERSION
-    .plugin.version_major = 1,
-    .plugin.version_minor = 0,
-    .plugin.type = DB_PLUGIN_MISC,
-#if GTK_CHECK_VERSION(3,0,0)
-    .plugin.id = "lyrics_gtk3",
-#else
-    .plugin.id = "lyrics_gtk2",
-#endif
-    .plugin.name = "Lyrics Viewer",
-    .plugin.descr = "Use View -> Design Mode to add the Lyrics Viewer into main window",
-    .plugin.copyright =
-        "Lyrics widget plugin for DeaDBeeF Player\n"
-        "Copyright (C) 2009-2025 Oleksiy Yakovenko\n"
-        "\n"
-        "This software is provided 'as-is', without any express or implied\n"
-        "warranty.  In no event will the authors be held liable for any damages\n"
-        "arising from the use of this software.\n"
-        "\n"
-        "Permission is granted to anyone to use this software for any purpose,\n"
-        "including commercial applications, and to alter it and redistribute it\n"
-        "freely, subject to the following restrictions:\n"
-        "\n"
-        "1. The origin of this software must not be misrepresented; you must not\n"
-        " claim that you wrote the original software. If you use this software\n"
-        " in a product, an acknowledgment in the product documentation would be\n"
-        " appreciated but is not required.\n"
-        "\n"
-        "2. Altered source versions must be plainly marked as such, and must not be\n"
-        " misrepresented as being the original software.\n"
-        "\n"
-        "3. This notice may not be removed or altered from any source distribution.\n"
-    ,
-    .plugin.website = "http://deadbeef.sf.net",
-    .plugin.start = lyrics_start,
-    .plugin.connect = lyrics_connect,
-    .plugin.disconnect = lyrics_disconnect,
-    .plugin.stop = lyrics_stop,
-    .plugin.configdialog = settings_dlg,
-};
-
-DB_plugin_t *
-#if GTK_CHECK_VERSION(3,0,0)
-lyrics_gtk3_load (DB_functions_t *api) {
-#else
-lyrics_gtk2_load (DB_functions_t *api) {
-#endif
-    deadbeef = api;
-    return DB_PLUGIN(&plugin);
 }

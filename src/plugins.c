@@ -1065,6 +1065,8 @@ load_gui_plugin (const char **plugdirs) {
 // File names without the extension. Not for plugins which were removed without a replacement: these still work.
 static const char *const merged_plugins[] = {
     "ddb_ao", // psf
+    "lyrics_gtk2", // ddb_gui_GTK2
+    "lyrics_gtk3", // ddb_gui_GTK3
     "mpgmad", // mp3
     NULL
 };

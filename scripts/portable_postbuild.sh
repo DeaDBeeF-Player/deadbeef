@@ -47,7 +47,7 @@ mkdir -p $PIXMAPDIR
 
 cp $INDIR/bin/deadbeef $OUTDIR
 
-for i in converter pltbrowser shellexecui lyrics ; do
+for i in converter pltbrowser shellexecui ; do
     if [ -f $INPLUGDIR/${i}_gtk2.so ]; then
         cp $INPLUGDIR/${i}_gtk2.so $PLUGDIR/
     else

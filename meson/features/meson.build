@@ -99,10 +99,8 @@ endif
 
 # Need a GTK version. The converter plugin itself doesn't (CocoaUI uses it too); only converter_gtk* does,
 # see plugins/converter/meson.build
-foreach name : ['lyrics', 'pltbrowser']
-    feature = get_option(name).require(have_gtk, error_message: missing.format(name, 'gtk2 or gtk3'))
-    build += {name: feature.allowed()}
-endforeach
+feature = get_option('pltbrowser').require(have_gtk, error_message: missing.format('pltbrowser', 'gtk2 or gtk3'))
+build += {'pltbrowser': feature.allowed()}
 
 feature = get_option('shellexecui')
 feature = feature.require(have_gtk, error_message: missing.format('shellexecui', 'gtk2 or gtk3'))
@@ -213,7 +211,7 @@ build += {
 }
 
 summary_order = ['aac', 'adplug', 'alac', 'alsa', 'artwork', 'cdda', 'converter', 'coreaudio', 'dca', 'dsp_src',
-    'dumb', 'ffap', 'ffmpeg', 'flac', 'gme', 'gtkui3', 'gtkui', 'hotkeys', 'lastfm', 'libretro', 'lyrics', 'm3u',
+    'dumb', 'ffap', 'ffmpeg', 'flac', 'gme', 'gtkui3', 'gtkui', 'hotkeys', 'lastfm', 'libretro', 'm3u',
     'medialib', 'mms', 'mono2stereo', 'mp3', '    libmad', '    libmpg123', 'cocoaui-gtk3', 'cocoaui-gtk4',
     'cocoaui-windows', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss', 'pltbrowser', 'portaudio', 'psf',
     'pipewire', 'pulse','rgscanner', 'sc68',

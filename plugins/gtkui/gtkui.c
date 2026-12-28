@@ -75,6 +75,7 @@
 #include "widgets/w_dummy.h"
 #include "widgets/w_hvbox.h"
 #include "widgets/w_logviewer.h"
+#include "widgets/w_lyrics.h"
 #include "widgets/w_placeholder.h"
 #include "widgets/w_playlist.h"
 #include "widgets/w_playtb.h"
@@ -1522,7 +1523,8 @@ gtkui_mainwin_drag_data_received (
 
 void
 gtkui_mainwin_init (void) {
-    // register widget types
+    // register widget types (the menus of the design mode list them in the reverse order)
+    w_reg_widget (_("Lyrics"), 0, w_lyrics_create, "lyrics", NULL);
     w_reg_widget (_ ("Playlist with Tabs"), 0, w_tabbed_playlist_create, "tabbed_playlist", NULL);
     w_reg_widget (_ ("Playlist"), 0, w_playlist_create, "playlist", NULL);
     w_reg_widget (NULL, 0, w_box_create, "box", NULL);
@@ -2332,7 +2334,9 @@ static const char settings_dlg[] =
     "property \"Add separators between plugin context menu items\" checkbox gtkui.action_separators 0;\n"
     "property \"Use unicode chars instead of images for track state\" checkbox gtkui.unicode_playstate 0;\n"
     "property \"Disable seekbar overlay text\" checkbox gtkui.disable_seekbar_overlay 0;\n"
-    "property \"Show album art in media library\" select[4] gtkui.show_medialib_covers 1 \"None\" \"Folders\" \"Tracks\" \"Folders and tracks\";\n";
+    "property \"Show album art in media library\" select[4] gtkui.show_medialib_covers 1 \"None\" \"Folders\" \"Tracks\" \"Folders and tracks\";\n"
+    "property \"Lyrics:\" label l;\n"
+    "property \"Search in metadata fields (; separated)\" entry lyrics.fields \"" LYRICS_DEFAULT_SEARCH_FIELDS "\";\n";
 
 #pragma mark - Obsolete cover art API stubs
 

@@ -83,7 +83,6 @@ option('artwork_network', type: 'feature', description: 'Album art downloading (
 option('converter', type: 'feature', description: 'File converter')
 option('hotkeys', type: 'feature', description: 'Local and global hotkeys')
 option('lfm', type: 'feature', description: 'Last.fm / Libre.fm scrobbler')
-option('lyrics', type: 'feature', description: 'Lyrics viewer')
 option('medialib', type: 'feature', description: 'Media library')
 option('mpris', type: 'feature', description: 'MPRIS')
 option('notify', type: 'feature', description: 'Desktop notifications')

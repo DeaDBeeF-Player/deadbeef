@@ -293,6 +293,10 @@ _("Folders");
 _("Tracks");
 // xgettext:no-c-format
 _("Folders and tracks");
+// xgettext:no-c-format
+_("Lyrics:");
+// xgettext:no-c-format
+_("Search in metadata fields (; separated)");
 // plugins/lastfm/lastfm.c
 // xgettext:no-c-format
 _("Lookup on Last.fm");
@@ -312,9 +316,6 @@ _("Prefer Album Artist over Artist field");
 _("Send MusicBrainz ID");
 // xgettext:no-c-format
 _("Submit tracks shorter than 30 seconds (not recommended)");
-// plugins/lyrics/lyrics.c
-// xgettext:no-c-format
-_("Search in metadata fields (; separated)");
 // plugins/mono2stereo/mono2stereo.c
 // xgettext:no-c-format
 _("Left mix");
