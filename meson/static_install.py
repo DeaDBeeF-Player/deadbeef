@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """The last step of "meson install" of a static build.
 
-    static_install.py STATIC_DEPS_LIB BINDIR LIBDIR MAX_GLIBC
+    static_install.py STATIC_DEPS_LIB BINDIR LIBDIR LIBSTDCXX MAX_VERSION...
 
-Copies the shared libraries of static-deps which the player is shipped with into LIBDIR, then fails when the player or
-any installed ".so" needs a newer glibc than MAX_GLIBC.
+Copies the shared libraries of static-deps which the player is shipped with into LIBDIR, then fails when the player, a
+plugin or an installed library needs newer symbols of glibc, libgcc or libstdc++ than the MAX_VERSIONs, such as
+GLIBC_2.17. LIBSTDCXX is the libstdc++.so.6 of the compiler, see symbol_versions.py.
 """
 
 import glob
 import os
-import re
 import shutil
-import subprocess
 import sys
+
+sys.dont_write_bytecode = True  # no __pycache__ in the source folder
+import symbol_versions
 
 LIBRARIES = ['libBlocksRuntime.so*', 'libdispatch.so*', 'libcurl.so*', 'libmbed*.so*']
 
@@ -31,33 +33,13 @@ def copy_libraries(source, destination):
             print('Installing {} to {}'.format(path, destination))
 
 
-def newer_glibc_versions(path, maximum):
-    output = subprocess.run(['readelf', '-W', '--dyn-syms', path],
-                            check=True, stdout=subprocess.PIPE, universal_newlines=True).stdout
-    versions = set(re.findall(r'GLIBC_(\d+(?:\.\d+)+)', output))
-    return sorted(version for version in versions if tuple(map(int, version.split('.'))) > maximum)
-
-
 def main():
-    source, bindir, libdir, max_glibc = sys.argv[1:]
+    source, bindir, libdir, libstdcxx, *limits = sys.argv[1:]
     prefix = os.environ['MESON_INSTALL_DESTDIR_PREFIX']
     copy_libraries(source, os.path.join(prefix, libdir))
-
-    paths = [os.path.join(prefix, bindir, 'deadbeef')]
-    for folder, _, names in os.walk(os.path.join(prefix, libdir)):
-        paths += [os.path.join(folder, name) for name in names if name.endswith('.so')]
-    maximum = tuple(map(int, max_glibc.split('.')))
-    failed = False
-    for path in sorted(paths):
-        if os.path.islink(path):
-            continue
-        versions = newer_glibc_versions(path, maximum)
-        if versions:
-            print('{} needs glibc newer than {}: {}'.format(path, max_glibc, ', '.join(versions)), file=sys.stderr)
-            failed = True
-    if failed:
-        sys.exit('static_install.py: the glibc check failed')
-    print('glibc check: {} files need no more than glibc {}'.format(len(paths), max_glibc))
+    if not symbol_versions.check([os.path.join(prefix, bindir, 'deadbeef'), os.path.join(prefix, libdir)], [libstdcxx],
+                                 limits):
+        sys.exit('static_install.py: the package would not work on old distributions')
 
 
 if __name__ == '__main__':

@@ -282,10 +282,14 @@ endif
 # The public API, for building plugins (the headers of plugins are installed by their meson.build)
 install_headers('include/deadbeef/deadbeef.h', install_dir: ddb_sdkdir, install_mode: 'rw-r--r--')
 
-# Static builds are shipped with some libraries of static-deps and have to run on old distributions
+# Static builds are shipped with some libraries of static-deps and have to run on old distributions. They use the libstdc++ of
+# the system: its limits are the versions of GCC 6, the newest which a plugin needs. Ubuntu 18.04 has a newer one.
 if staticlink and host_machine.system() == 'linux'
+    libstdcxx = run_command(cxx.cmd_array(), '-print-file-name=libstdc++.so.6', check: true).stdout().strip()
     meson.add_install_script(python3, meson.project_source_root() / 'meson' / 'static_install.py',
-        static_deps / 'lib', ddb_bindir, ddb_libdir, '2.17')
+        static_deps / 'lib', ddb_bindir, ddb_libdir, libstdcxx,
+        'GLIBC_2.17', 'GCC_4.8.0', 'GLIBCXX_3.4.22', 'CXXABI_1.3.10')
+    test('symbol-versions', python3, args: files('meson/symbol_versions_test.py'))
 endif
 
 #### Source tarball
