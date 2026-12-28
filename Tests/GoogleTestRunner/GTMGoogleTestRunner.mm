@@ -30,10 +30,13 @@
 // which knows how to log GoogleTest test results in a manner that XCTest (and
 // the Xcode IDE) understand.
 
-// Note that this does not able you to control individual tests from the Xcode
-// UI. You can only turn on/off all of the C++ tests. It does however give
-// you output that you can click on in the Xcode UI and immediately jump to a
-// test failure.
+// Changed for DeaDBeeF: each GoogleTest suite gets an XCTestCase class of its
+// own, and each test a method, so single suites and tests can be chosen in the
+// same way as those of XCTest (xcodebuild -only-testing:Tests/Suite/test).
+// The environment variable GTEST_FILTER is respected too, and a filter which
+// matches nothing is a failure. The classes are made by +registerTestSuites,
+// which has to be called when the test bundle was loaded, and before XCTest
+// looks for tests: in the init method of the principal class of the bundle.
 
 // This class is not compiled as part of the standard Google Toolbox For Mac
 // project because of it's dependency on https://code.google.com/p/googletest/
@@ -42,6 +45,7 @@
 // - Add GTMGoogleTestRunner to your test bundle sources.
 // - Add gtest-all.cc from gtest to your test bundle sources.
 // - Write some C++ tests and add them to your test bundle sources.
+// - Call +[GTMGoogleTestRunner registerTestSuites], see above.
 // - Build and run tests. Your C++ tests should just execute.
 
 // NOTE:
@@ -62,6 +66,9 @@
 #import <XCTest/XCTest.h>
 #import <objc/runtime.h>
 
+#include <fnmatch.h>
+
+#import "GTMGoogleTestRunner.h"
 #include "gtest/gtest.h"
 
 // This is a SPI for dealing with skipped tests.
@@ -83,11 +90,7 @@ using ::testing::TestPartResult;
 using ::testing::TestResult;
 using ::testing::UnitTest;
 
-// GTMGoogleTestRunner is a XCTestCase that makes a sub test suite populated
-// with all of the GoogleTest unit tests.
-@interface GTMGoogleTestRunner : XCTestCase {
-  NSString *testName_;
-}
+@interface GTMGoogleTestRunner ()
 
 // We need Xcode 11.4 or better to support test skipping.
 #define IS_XCODE_11_4_OR_BETTER                 \
@@ -106,8 +109,6 @@ using ::testing::UnitTest;
 @property(nonatomic) _XCTSkipFailureException *skipException;
 #endif
 
-// The name for a test is the GoogleTest name which is "TestCase.Test"
-- (instancetype)initWithName:(NSString *)testName NS_DESIGNATED_INITIALIZER;
 @end
 
 namespace {
@@ -189,11 +190,39 @@ class GoogleTestPrinter : public EmptyTestEventListener {
   GTMGoogleTestRunner *test_case_;
 };
 
-NSString *SelectorNameFromGTestName(NSString *testName) {
-  NSRange dot = [testName rangeOfString:@"."];
-  return [NSString stringWithFormat:@"%@::%@", [testName substringToIndex:dot.location],
-                                    [testName substringFromIndex:dot.location + 1]];
+// The names of the classes and methods for GoogleTest names. Those of tests with
+// parameters have slashes, which separate the class and the method in XCTest.
+NSString *IdentifierFromGTestName(const char *name) {
+  return [@(name) stringByReplacingOccurrencesOfString:@"/" withString:@"_"];
 }
+
+// Whether the name matches one of the patterns, which are separated by colons.
+BOOL MatchesPatterns(NSString *patterns, NSString *name) {
+  for (NSString *pattern in [patterns componentsSeparatedByString:@":"]) {
+    if (fnmatch(pattern.UTF8String, name.UTF8String, 0) == 0) {
+      return YES;
+    }
+  }
+  return NO;
+}
+
+// Whether a filter of GoogleTest ("positive:patterns-negative:patterns") lets
+// the test run. GoogleTest has no public function for that.
+BOOL MatchesFilter(NSString *filter, NSString *name) {
+  NSRange dash = [filter rangeOfString:@"-"];
+  if (dash.location == NSNotFound) {
+    return MatchesPatterns(filter, name);
+  }
+  NSString *positive = [filter substringToIndex:dash.location];
+  NSString *negative = [filter substringFromIndex:dash.location + 1];
+  return (positive.length == 0 || MatchesPatterns(positive, name)) &&
+         !MatchesPatterns(negative, name);
+}
+
+// The GoogleTest names ("Suite.Test") of the methods of each class, both by
+// their names. The methods are in the order of the tests.
+NSMutableDictionary<NSString *, NSMutableDictionary<NSString *, NSString *> *> *gTestNames;
+NSMutableDictionary<NSString *, NSMutableArray<NSString *> *> *gMethods;
 
 }  // namespace
 
@@ -215,65 +244,80 @@ NSString *SelectorNameFromGTestName(NSString *testName) {
   });
 }
 
-+ (id)defaultTestSuite {
++ (void)registerTestSuites {
   [GTMGoogleTestRunner initGoogleTest];
-  XCTestSuite *result = [[XCTestSuite alloc] initWithName:NSStringFromClass(self)];
-  UnitTest *test = UnitTest::GetInstance();
+  gTestNames = [NSMutableDictionary new];
+  gMethods = [NSMutableDictionary new];
+  NSString *filter = @(GTEST_FLAG_GET(filter).c_str());
+  Method method = class_getInstanceMethod(self, @selector(runGoogleTest));
+  IMP implementation = method_getImplementation(method);
+  const char *encoding = method_getTypeEncoding(method);
 
-  // Walk the GoogleTest tests, adding sub tests and sub suites as appropriate.
+  UnitTest *test = UnitTest::GetInstance();
   int total_test_case_count = test->total_test_case_count();
   for (int i = 0; i < total_test_case_count; ++i) {
     const TestCase *test_case = test->GetTestCase(i);
+    NSString *className = IdentifierFromGTestName(test_case->name());
+    Class cls = Nil;
     int total_test_count = test_case->total_test_count();
-    XCTestSuite *subSuite = [[XCTestSuite alloc] initWithName:@(test_case->name())];
-    [result addTest:subSuite];
     for (int j = 0; j < total_test_count; ++j) {
       const TestInfo *test_info = test_case->GetTestInfo(j);
       NSString *testName = [NSString
           stringWithFormat:@"%s.%s", test_case->name(), test_info->name()];
-      XCTestCase *xcTest = [[self alloc] initWithName:testName];
-      [subSuite addTest:xcTest];
+      if (!MatchesFilter(filter, testName)) {
+        continue;
+      }
+      if (cls == Nil) {
+        cls = objc_allocateClassPair(self, className.UTF8String, 0);
+        if (cls == Nil) {
+          [NSException raise:NSInternalInconsistencyException
+                      format:@"There is another class with the name of the "
+                             @"test suite %s.", test_case->name()];
+        }
+        gTestNames[className] = [NSMutableDictionary new];
+        gMethods[className] = [NSMutableArray new];
+      }
+      NSString *methodName = IdentifierFromGTestName(test_info->name());
+      if (!class_addMethod(cls, NSSelectorFromString(methodName),
+                           implementation, encoding)) {
+        [NSException raise:NSInternalInconsistencyException
+                    format:@"Unable to add %@ to %@.", methodName, className];
+      }
+      gTestNames[className][methodName] = testName;
+      [gMethods[className] addObject:methodName];
+    }
+    if (cls != Nil) {
+      objc_registerClassPair(cls);
     }
   }
-  return result;
 }
 
-- (instancetype)initWithName:(NSString *)testName {
-  // Xcode 6.1 started taking the testName from the selector instead of calling
-  // -name.
-  // So we will add selectors to GTMGoogleTestRunner.
-  // They should all be unique because the selectors are named cppclass.method
-  // Filed as radar 18798444.
-  Class cls = [self class];
-  NSString *selectorTestName = SelectorNameFromGTestName(testName);
-  SEL selector = sel_registerName(selectorTestName.UTF8String);
-  Method method = class_getInstanceMethod(cls, @selector(runGoogleTest));
-  IMP implementation = method_getImplementation(method);
-  const char *encoding = method_getTypeEncoding(method);
-  // We may be called more than once for the same testName. Check before adding new method to avoid
-  // failure from adding multiple methods with the same name.
-  if (!class_getInstanceMethod(cls, selector) &&
-      !class_addMethod(cls, selector, implementation, encoding)) {
-    // If we can't add a method, we should blow up here.
-    [NSException raise:NSInternalInconsistencyException
-                format:@"Unable to add %@ to %@.", testName, cls];
+// The methods of GoogleTest suites don't need to start with "test".
++ (NSArray<NSInvocation *> *)testInvocations {
+  NSMutableArray<NSInvocation *> *invocations = [NSMutableArray new];
+  NSArray<NSString *> *methods = gMethods[NSStringFromClass(self)];
+  if (self == [GTMGoogleTestRunner class] && gMethods.count == 0) {
+    methods = @[ NSStringFromSelector(@selector(noTestMatchesTheFilter)) ];
   }
-  if ((self = [super initWithSelector:selector])) {
-    testName_ = testName;
+  for (NSString *name in methods) {
+    SEL selector = NSSelectorFromString(name);
+    NSInvocation *invocation = [NSInvocation
+        invocationWithMethodSignature:
+            [self instanceMethodSignatureForSelector:selector]];
+    invocation.selector = selector;
+    [invocations addObject:invocation];
   }
-  return self;
+  return invocations;
 }
 
-- (NSString *)name {
-  // An XCTest name must be "-[foo bar]" or it won't be parsed properly.
-  NSRange dot = [testName_ rangeOfString:@"."];
-  return [NSString
-      stringWithFormat:@"-[%@ %@]", [testName_ substringToIndex:dot.location],
-                       [testName_ substringFromIndex:dot.location + 1]];
+- (void)noTestMatchesTheFilter {
+  XCTFail(@"No GoogleTest matches the filter, or +registerTestSuites wasn't "
+          @"called.");
 }
 
 - (void)runGoogleTest {
-  [GTMGoogleTestRunner initGoogleTest];
+  NSString *testName = gTestNames[NSStringFromClass([self class])]
+                                 [NSStringFromSelector(self.invocation.selector)];
 
   // Gets hold of the event listener list.
   TestEventListeners &listeners = UnitTest::GetInstance()->listeners();
@@ -290,7 +334,7 @@ NSString *SelectorNameFromGTestName(NSString *testName) {
 
   // Since there is no way of running a single GoogleTest directly, we use the
   // filter mechanism in GoogleTest to simulate it for us.
-  GTEST_FLAG_SET(filter, [testName_ UTF8String]);
+  GTEST_FLAG_SET(filter, testName.UTF8String);
 
   // Intentionally ignore return value of RUN_ALL_TESTS. We will be printing
   // the output appropriately, and there is no reason to mark this test as

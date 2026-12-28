@@ -7180,6 +7180,7 @@
 		2DC6C5F5294CE14B00A63CEB /* ChiptuneVoicesViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ChiptuneVoicesViewController.h; sourceTree = "<group>"; };
 		2DC6C5F6294CE14B00A63CEB /* ChiptuneVoicesViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ChiptuneVoicesViewController.m; sourceTree = "<group>"; };
 		2DC6C609294DE5C700A63CEB /* libgoogletest.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libgoogletest.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
+		2DC6C620294DE70E00A63CEC /* GTMGoogleTestRunner.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GTMGoogleTestRunner.h; sourceTree = "<group>"; };
 		2DC6C620294DE70E00A63CEB /* GTMGoogleTestRunner.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = GTMGoogleTestRunner.mm; sourceTree = "<group>"; };
 		2DC6C64D294E1CB300A63CEB /* gtest-all.cc */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "gtest-all.cc"; path = "googletest/googletest/src/gtest-all.cc"; sourceTree = "<group>"; };
 		2DC6C6502953995F00A63CEB /* ddb_dsp_libretro.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = ddb_dsp_libretro.xcodeproj; path = ddb_dsp_libretro/Xcode/ddb_dsp_libretro/ddb_dsp_libretro.xcodeproj; sourceTree = "<group>"; };
@@ -12453,6 +12454,7 @@
 		2DC6C61F294DE6F300A63CEB /* GoogleTestRunner */ = {
 			isa = PBXGroup;
 			children = (
+				2DC6C620294DE70E00A63CEC /* GTMGoogleTestRunner.h */,
 				2DC6C620294DE70E00A63CEB /* GTMGoogleTestRunner.mm */,
 			);
 			path = GoogleTestRunner;

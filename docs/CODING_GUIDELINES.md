@@ -112,10 +112,13 @@ Meson:
   `Tests/*Tests.cpp`. They use the fake plugins `Tests/fakein.c`/`fakeout.c` and the bootstrap in `testbootstrap.c`.
   A new `Tests/*Tests.cpp` or `*.c` file is picked up by `Tests/meson.build` (sources under test from other folders may
   have to be added there); add new test files to the Xcode `Tests` target too.
-- Xcode runs GoogleTest cases through `Tests/GoogleTestRunner/GTMGoogleTestRunner.mm`, which registers them with XCTest
-  at runtime, so Xcode sees all of them as a single `GTMGoogleTestRunner` item. There is no way to execute individual
-  GoogleTest cases or suites through Xcode or `xcodebuild` (`-only-testing` on a case or suite name runs 0 tests);
-  only the whole `GTMGoogleTestRunner` class can be run. XCTest-based tests (`*.m`, `*.mm`) are not affected.
+- Xcode runs GoogleTest cases through `Tests/GoogleTestRunner/GTMGoogleTestRunner.mm`, which makes an XCTest class for each
+  suite when the tests start. So they are chosen like XCTest cases: `xcodebuild test … -only-testing:Tests/PlaylistTests`,
+  or `-only-testing:Tests/PlaylistTests/test_name` for a single one (`-skip-testing` too). In names of tests with
+  parameters `/` is replaced with `_`. A GoogleTest filter works as well: `TEST_RUNNER_GTEST_FILTER='Playlist*' xcodebuild
+  test …`; it doesn't affect the XCTest cases.
+- `xcodebuild` reports success when `-only-testing` matches nothing, for example because of a typing error. Check in the
+  output that tests were run.
 - Prefer adding a regression test in `Tests/` for core and parser fixes (junklib, cueutil, tf, playlist, m3u, mp3parser, ...).
 
 ## Translations

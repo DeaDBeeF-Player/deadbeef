@@ -7,6 +7,7 @@
 //
 
 #import "DDBTestInitializer.h"
+#import "GoogleTestRunner/GTMGoogleTestRunner.h"
 #include "conf.h"
 #include "playlist.h"
 #include <deadbeef/common.h>
@@ -34,6 +35,8 @@
     if (plug_load_all ()) { // required to add files to playlist from commandline
         exit (1);
     }
+
+    [GTMGoogleTestRunner registerTestSuites];
 
     return self;
 }
