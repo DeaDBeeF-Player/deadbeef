@@ -10,9 +10,13 @@
 #import <MediaPlayer/MediaPlayer.h>
 #include <deadbeef/deadbeef.h>
 #include "artwork.h"
+#import "CoverImage.h"
 #import "Weakify.h"
 
 extern DB_functions_t *deadbeef;
+
+// The system asks for 768 x 768 pixels. It decodes and scales larger pictures in this process, and that memory stays used.
+#define ARTWORK_SIZE 768
 
 @interface NowPlayable()
 
@@ -193,7 +197,12 @@ cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *cover
     void (^completionBlock)(ddb_cover_query_t *query, ddb_cover_info_t *cover, int error) = ^(ddb_cover_query_t *query, ddb_cover_info_t *cover, int error) {
         NSImage *image;
         if (!error && cover != NULL && cover->image_filename != NULL) {
-            image = [[NSImage alloc] initWithContentsOfFile:@(cover->image_filename)];
+            @autoreleasepool {
+                image = [[NSImage alloc] initWithContentsOfFile:@(cover->image_filename)];
+                if (image != nil) {
+                    image = CoverImageLimitedToSize (image, ARTWORK_SIZE, 1);
+                }
+            }
         }
         if (cover != NULL) {
             artworkPlugin->cover_info_release (cover);
