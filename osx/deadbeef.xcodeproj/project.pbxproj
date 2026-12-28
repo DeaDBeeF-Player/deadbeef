@@ -1591,6 +1591,12 @@
 		2D8BA3531E2672C3001D5708 /* libflaclib.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 4D32F9A719A63094000FFDE0 /* libflaclib.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D8D96AE1D10904A00A5C7E6 /* CoverManager.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D8D96AC1D10904A00A5C7E6 /* CoverManager.h */; };
 		2D8D96AF1D10904A00A5C7E6 /* CoverManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D8D96AD1D10904A00A5C7E6 /* CoverManager.m */; };
+		2DC07E513100000100A0B001 /* CoverManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D8D96AD1D10904A00A5C7E6 /* CoverManager.m */; };
+		2DC07E513100000100A0B002 /* CoverManagerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC07E513100000100A0B003 /* CoverManagerTests.m */; };
+		2DC07E513100000100A0B004 /* CoverImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC07E513100000100A0B006 /* CoverImage.m */; };
+		2DC07E513100000100A0B005 /* CoverImage.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC07E513100000100A0B006 /* CoverImage.m */; };
+		2DC07E513100000100A0B008 /* CoverImagePlatform.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC07E513100000100A0B00A /* CoverImagePlatform.m */; };
+		2DC07E513100000100A0B009 /* CoverImagePlatform.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC07E513100000100A0B00A /* CoverImagePlatform.m */; };
 		2D8D96B11D1091F900A5C7E6 /* noartwork.png in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2D8D96B01D1091F900A5C7E6 /* noartwork.png */; };
 		2D8DA07A1C97184B0044CC15 /* psf.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DFD50951C9715B800961D19 /* psf.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2D8DA0ED1C9718C10044CC15 /* ao.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D8DA0881C9718C10044CC15 /* ao.h */; };
@@ -6442,6 +6448,10 @@
 		2D8C8D3F1C43116A008ACE29 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
 		2D8D96AC1D10904A00A5C7E6 /* CoverManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CoverManager.h; sourceTree = "<group>"; };
 		2D8D96AD1D10904A00A5C7E6 /* CoverManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CoverManager.m; sourceTree = "<group>"; };
+		2DC07E513100000100A0B003 /* CoverManagerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CoverManagerTests.m; sourceTree = "<group>"; };
+		2DC07E513100000100A0B006 /* CoverImage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CoverImage.m; sourceTree = "<group>"; };
+		2DC07E513100000100A0B007 /* CoverImage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoverImage.h; sourceTree = "<group>"; };
+		2DC07E513100000100A0B00A /* CoverImagePlatform.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CoverImagePlatform.m; sourceTree = "<group>"; };
 		2D8D96B01D1091F900A5C7E6 /* noartwork.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = noartwork.png; path = ../../../pixmaps/noartwork.png; sourceTree = "<group>"; };
 		2D8DA0881C9718C10044CC15 /* ao.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ao.h; sourceTree = "<group>"; };
 		2D8DA08A1C9718C10044CC15 /* corlett.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = corlett.c; sourceTree = "<group>"; };
@@ -10033,6 +10043,7 @@
 			children = (
 				2DFF2E0130D00001004C03E7 /* CommandLineFiles.h */,
 				2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */,
+				2DC07E513100000100A0B00A /* CoverImagePlatform.m */,
 				2D7A3C1130F1A00100D1B0A5 /* DdbPlatform.m */,
 				2D7A3C2130F1A00200D1B0A5 /* DdbPlatformKeys.m */,
 			);
@@ -10054,6 +10065,8 @@
 				2DAC72A03100000100A0B052 /* CocoaUIActionHandler.m */,
 				2DAC72A03100000100A0B041 /* CocoaUIActions.h */,
 				2DAC72A03100000100A0B042 /* CocoaUIActions.m */,
+				2DC07E513100000100A0B007 /* CoverImage.h */,
+				2DC07E513100000100A0B006 /* CoverImage.m */,
 				2D7A3C1030F1A00100D1B0A5 /* DdbPlatform.h */,
 				2D061F7B19E9685E00CE6C29 /* DdbShared.h */,
 				2D061F7919E9685000CE6C29 /* DdbShared.m */,
@@ -12149,6 +12162,7 @@
 				2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */,
 				2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */,
 				2D4A9467223EFC6700199551 /* CoreAudioTests.m */,
+				2DC07E513100000100A0B003 /* CoverManagerTests.m */,
 				2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */,
 				2D7E1F0031F00000100A0B0C /* DeleteFromDiskTests.cpp */,
 				2DA66ECC1EDF501000E20989 /* fakein.c */,
@@ -19057,6 +19071,10 @@
 				2DA15AF03120000100A0B0C5 /* AlsaFormatTests.cpp in Sources */,
 				2DB521192AAC694700B6250A /* scriptable_tfquery.c in Sources */,
 				2D4A9468223EFC6700199551 /* CoreAudioTests.m in Sources */,
+				2DC07E513100000100A0B005 /* CoverImage.m in Sources */,
+				2DC07E513100000100A0B009 /* CoverImagePlatform.m in Sources */,
+				2DC07E513100000100A0B001 /* CoverManager.m in Sources */,
+				2DC07E513100000100A0B002 /* CoverManagerTests.m in Sources */,
 				4D31BECE1E9FB194001D1B89 /* ResamplerTests.cpp in Sources */,
 				2DB521172AAC68C200B6250A /* scriptable.c in Sources */,
 				2DA1C72131A0000000D1B0A5 /* MainStatusBarController.m in Sources */,
@@ -19513,6 +19531,8 @@
 				2DDBA26523E5F14A00051320 /* PlaylistHeaderView.m in Sources */,
 				2D046F3A25E2B17700F68459 /* DesignModeEventHandler.m in Sources */,
 				2D72F700277BA9D800868136 /* DdbVolumeBar.m in Sources */,
+				2DC07E513100000100A0B004 /* CoverImage.m in Sources */,
+				2DC07E513100000100A0B008 /* CoverImagePlatform.m in Sources */,
 				2D8D96AF1D10904A00A5C7E6 /* CoverManager.m in Sources */,
 				2DAA4041269AF880006D2754 /* WeakRefWrapper.m in Sources */,
 				2DBC62D724CCDEFC00AA20BF /* SpectrumAnalyzerVisualizationViewController.m in Sources */,
