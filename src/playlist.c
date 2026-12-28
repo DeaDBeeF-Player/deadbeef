@@ -2351,7 +2351,6 @@ plt_save(
     void *user_data
 ) {
     LOCK;
-    plt->last_save_modification_idx = plt->modification_idx;
     const char *ext = strrchr (fname, '.');
     if (ext) {
         DB_playlist_t **plug = deadbeef->plug_get_playlist_list ();
@@ -2448,6 +2447,20 @@ save_fail:
     return -1;
 }
 
+// Saves the playlist to its own file. After a failure it still counts as modified, so pl_save_all tries again. (Not in
+// plt_save, which saves copies too.)
+static int
+_plt_save_own_file (playlist_t *plt, const char *path) {
+    LOCK;
+    int modification_idx = plt->modification_idx;
+    int err = plt_save (plt, NULL, NULL, path, NULL, NULL, NULL);
+    if (err == 0) {
+        plt->last_save_modification_idx = modification_idx;
+    }
+    UNLOCK;
+    return err;
+}
+
 int
 plt_save_n (int n) {
     char path[PATH_MAX];
@@ -2472,7 +2485,7 @@ plt_save_n (int n) {
     playlist_t *plt;
     for (i = 0, plt = _playlists_head; plt && i < n; i++, plt = plt->next)
         ;
-    err = plt_save (plt, NULL, NULL, path, NULL, NULL, NULL);
+    err = _plt_save_own_file (plt, path);
     _plt_loading = 0;
     UNLOCK;
     return err;
@@ -2510,7 +2523,7 @@ pl_save_all (void) {
         if (p->last_save_modification_idx == p->modification_idx) {
             continue;
         }
-        err = plt_save (p, NULL, NULL, path, NULL, NULL, NULL);
+        err = _plt_save_own_file (p, path);
         if (err < 0) {
             break;
         }

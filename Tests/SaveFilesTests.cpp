@@ -621,3 +621,23 @@ TEST_F (SaveAllPlaylistsTests, removed_playlist_leaves_file_of_its_link_as_it_is
         EXPECT_EQ (linkTarget (file (2)), "(no link)");
     }
 }
+
+TEST_F (SaveAllPlaylistsTests, failed_save_is_repeated_next_time) {
+    ASSERT_EQ (pl_save_all (), 0);
+    changePlaylist (2);
+    EXPECT_EQ (onFullDisk (pl_save_all), -1);
+    EXPECT_EQ (tracksIn (file (2)), 3);
+    EXPECT_EQ (pl_save_all (), 0);
+    EXPECT_EQ (tracksIn (file (2)), 4);
+}
+
+TEST_F (SaveAllPlaylistsTests, saved_copy_does_not_count_as_saved) {
+    ASSERT_EQ (pl_save_all (), 0);
+    changePlaylist (2);
+    playlist_t *plt = plt_get_for_idx (_first + 2);
+    EXPECT_EQ (plt_save (plt, NULL, NULL, path ("other/copy.dbpl").c_str (), NULL, NULL, NULL), 0);
+    plt_unref (plt);
+    EXPECT_EQ (tracksIn ("other/copy.dbpl"), 4);
+    EXPECT_EQ (pl_save_all (), 0);
+    EXPECT_EQ (tracksIn (file (2)), 4);
+}
