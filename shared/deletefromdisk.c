@@ -11,17 +11,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "deletefromdisk.h"
+#include "failedfiles.h"
 
 extern DB_functions_t *deadbeef;
-
-// The number of files which are named in the message about files which couldn't be deleted
-#define MAX_FAILED_FILE_NAMES 5
-
-#ifdef _WIN32
-#    define PATH_SEPARATORS "/\\"
-#else
-#    define PATH_SEPARATORS "/"
-#endif
 
 #pragma mark - Track list
 
@@ -40,8 +32,7 @@ typedef struct {
     unsigned trackListUnowned;
     void *userData;
     ddbDeleteFromDiskControllerDelegate_t delegate;
-    unsigned failedFileCount;
-    char *failedFileNames[MAX_FAILED_FILE_NAMES]; // the first ones, allocated
+    ddb_failed_files_t failedFiles;
 } ddbDeleteFromDiskControllerData_t;
 
 ddbUtilTrackList_t
@@ -190,18 +181,6 @@ ddb_playlist_t *ddbUtilTrackListGetPlaylist (ddbUtilTrackList_t trackList) {
 
 #pragma mark - Files
 
-static const char *
-_file_name (const char *path) {
-    const char *name = path;
-    for (;;) {
-        size_t length = strcspn (name, PATH_SEPARATORS);
-        if (name[length] == 0) {
-            return name;
-        }
-        name += length + 1;
-    }
-}
-
 int
 ddbFileIsGone (const char *path) {
     struct stat st;
@@ -209,7 +188,7 @@ ddbFileIsGone (const char *path) {
         return 0;
     }
 
-    const char *name = _file_name (path);
+    const char *name = ddb_file_name_of_path (path);
     if (name == path || *name == 0) {
         return 0; // not a full path
     }
@@ -279,14 +258,6 @@ _remove_file_from_all_playlists (const char *search_uri) {
 }
 
 static void
-_add_failed_file (ddbDeleteFromDiskControllerData_t *data, const char *uri) {
-    if (data->failedFileCount < MAX_FAILED_FILE_NAMES) {
-        data->failedFileNames[data->failedFileCount] = strdup (_file_name (uri));
-    }
-    data->failedFileCount++;
-}
-
-static void
 _delete_and_remove_track_from_all_playlists (ddbDeleteFromDiskController_t ctl, const char *uri, ddb_playlist_t *plt, ddb_playItem_t *it) {
     ddbDeleteFromDiskControllerData_t *data = ctl;
     int deleted = data->delegate.deleteFile(ctl, uri);
@@ -295,7 +266,7 @@ _delete_and_remove_track_from_all_playlists (ddbDeleteFromDiskController_t ctl, 
         _remove_file_from_all_playlists (uri);
     }
     else {
-        _add_failed_file (data, uri);
+        ddb_failed_files_add (&data->failedFiles, uri);
     }
 }
 
@@ -459,19 +430,19 @@ void ddbDeleteFromDiskControllerRunWithDelegate (ddbDeleteFromDiskController_t c
 unsigned
 ddbDeleteFromDiskControllerGetFailedFileCount (ddbDeleteFromDiskController_t ctl) {
     ddbDeleteFromDiskControllerData_t *data = ctl;
-    return data->failedFileCount;
+    return data->failedFiles.count;
 }
 
 unsigned
 ddbDeleteFromDiskControllerGetFailedFileNameCount (ddbDeleteFromDiskController_t ctl) {
     ddbDeleteFromDiskControllerData_t *data = ctl;
-    return data->failedFileCount < MAX_FAILED_FILE_NAMES ? data->failedFileCount : MAX_FAILED_FILE_NAMES;
+    return data->failedFiles.name_count;
 }
 
 const char *
 ddbDeleteFromDiskControllerGetFailedFileName (ddbDeleteFromDiskController_t ctl, unsigned index) {
     ddbDeleteFromDiskControllerData_t *data = ctl;
-    return data->failedFileNames[index];
+    return data->failedFiles.names[index];
 }
 
 void ddbDeleteFromDiskControllerFree (ddbDeleteFromDiskController_t ctl) {
@@ -479,8 +450,6 @@ void ddbDeleteFromDiskControllerFree (ddbDeleteFromDiskController_t ctl) {
     if (data->trackList && !data->trackListUnowned) {
         ddbUtilTrackListFree(data->trackList);
     }
-    for (int i = 0; i < MAX_FAILED_FILE_NAMES; i++) {
-        free (data->failedFileNames[i]);
-    }
+    ddb_failed_files_clear (&data->failedFiles);
     free (data);
 }

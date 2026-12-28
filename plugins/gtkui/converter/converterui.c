@@ -29,6 +29,7 @@
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
 #include "../../../shared/commonfolder.h"
+#include "../../../shared/failedfiles.h"
 #include "../../../shared/platformfile.h"
 #include "../../../shared/scriptable/scriptable_dsp.h"
 #include "../../../shared/scriptable/scriptable_encoder.h"
@@ -78,6 +79,7 @@ typedef struct {
     GtkWidget *progress;
     GtkWidget *progress_entry;
     int cancelled;
+    ddb_failed_files_t failed_files; // of the worker thread, until it has finished
 } converter_ctx_t;
 
 static converter_ctx_t *current_ctx;
@@ -188,6 +190,33 @@ update_progress_cb (gpointer ctx) {
     return FALSE;
 }
 
+static void
+report_failed_files (const ddb_failed_files_t *files) {
+    if (files->count == 0) {
+        return;
+    }
+
+    GString *text = g_string_new (NULL);
+    for (unsigned i = 0; i < files->name_count; i++) {
+        // (a file name isn't always valid UTF-8)
+        char *name = g_filename_display_name (files->names[i]);
+        g_string_append_printf (text, "%s%s", i > 0 ? "\n" : "", name);
+        g_free (name);
+    }
+    long more = (long)files->count - files->name_count;
+    if (more > 0) {
+        g_string_append_c (text, '\n');
+        g_string_append_printf (text, P_("+ %ld more item", "+ %ld more items", more), more);
+    }
+
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, P_("%u file couldn't be converted.", "%u files couldn't be converted.", files->count), files->count);
+    gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s", text->str);
+    g_string_free (text, TRUE);
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Converter Warning"));
+    g_signal_connect (dlg, "response", G_CALLBACK (gtk_widget_destroy), NULL);
+    gtk_widget_show (dlg);
+}
+
 // The end of the conversion. The progress dialog uses the context, so it's freed here, after the dialog.
 static gboolean
 converter_finished_cb (gpointer ctx) {
@@ -196,6 +225,8 @@ converter_finished_cb (gpointer ctx) {
     gtk_widget_destroy (conv->progress);
     g_object_unref (conv->progress_entry);
     g_object_unref (conv->progress);
+    report_failed_files (&conv->failed_files);
+    ddb_failed_files_clear (&conv->failed_files);
     free (conv);
     return FALSE;
 }
@@ -303,7 +334,11 @@ converter_worker (void *ctx) {
         }
 
         if (!skip) {
-            converter_plugin->convert2 (&settings, conv->convert_items[n], outpath, &conv->cancelled);
+            int result = converter_plugin->convert2 (&settings, conv->convert_items[n], outpath, &conv->cancelled);
+            deadbeef->pl_lock ();
+            const char *uri = deadbeef->pl_find_meta (conv->convert_items[n], ":URI");
+            ddb_failed_files_add_conversion (&conv->failed_files, uri, result, conv->cancelled);
+            deadbeef->pl_unlock ();
         }
         if (conv->cancelled) {
             for (; n < conv->convert_items_count; n++) {

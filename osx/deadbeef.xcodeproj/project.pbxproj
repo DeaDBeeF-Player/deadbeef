@@ -2940,6 +2940,10 @@
 		2DFF2B2130A00001004C03E7 /* PlayQueueTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */; };
 		2DE9A48D31F0000100A0B0C1 /* converterplugin.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A48C31F0000100A0B0C1 /* converterplugin.c */; };
 		2DE9A48E31F0000100A0B0C1 /* platformprocess.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280330980001004C03E7 /* platformprocess.c */; };
+		2DE9A49131F0000100A0B0C1 /* failedfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A48F31F0000100A0B0C1 /* failedfiles.c */; };
+		2DE9A49231F0000100A0B0C1 /* failedfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A48F31F0000100A0B0C1 /* failedfiles.c */; };
+		2DE9A49331F0000100A0B0C1 /* failedfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A48F31F0000100A0B0C1 /* failedfiles.c */; };
+		2DE9A49531F0000100A0B0C1 /* FailedFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A49431F0000100A0B0C1 /* FailedFilesTests.cpp */; };
 		2DFF2C1030B00001004C03E7 /* presetselection.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetselection.c */; };
 		2DFF2C1130B00001004C03E7 /* presetselection.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetselection.c */; };
 		2DFF2C1330B00001004C03E7 /* presetselection.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetselection.c */; };
@@ -7547,6 +7551,9 @@
 		2DFF280530980001004C03E7 /* platformfile.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = platformfile.c; sourceTree = "<group>"; };
 		2DFF280630980001004C03E7 /* platformprocess.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = platformprocess.c; sourceTree = "<group>"; };
 		2DFF2A0030990001004C03E7 /* commonfolder.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = commonfolder.c; sourceTree = "<group>"; };
+		2DE9A48F31F0000100A0B0C1 /* failedfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = failedfiles.c; sourceTree = "<group>"; };
+		2DE9A49031F0000100A0B0C1 /* failedfiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = failedfiles.h; sourceTree = "<group>"; };
+		2DE9A49431F0000100A0B0C1 /* FailedFilesTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FailedFilesTests.cpp; sourceTree = "<group>"; };
 		2DFF2A0130990001004C03E7 /* commonfolder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = commonfolder.h; sourceTree = "<group>"; };
 		2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GuiPluginOrderTests.cpp; sourceTree = "<group>"; };
 		2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MergedPluginsTests.cpp; sourceTree = "<group>"; };
@@ -11318,6 +11325,8 @@
 				2D92D20029B92DF900218F1D /* deletefromdisk.h */,
 				2D92D1EF29B92DF900218F1D /* eqpreset.c */,
 				2D92D1FD29B92DF900218F1D /* eqpreset.h */,
+				2DE9A48F31F0000100A0B0C1 /* failedfiles.c */,
+				2DE9A49031F0000100A0B0C1 /* failedfiles.h */,
 				2D92D1F529B92DF900218F1D /* growableBuffer.c */,
 				2D92D21D29B92DF900218F1D /* growableBuffer.h */,
 				2D92D1FE29B92DF900218F1D /* mp4tagutil.c */,
@@ -12069,6 +12078,7 @@
 				2DC07E513100000100A0B003 /* CoverManagerTests.m */,
 				2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */,
 				2D7E1F0031F00000100A0B0C /* DeleteFromDiskTests.cpp */,
+				2DE9A49431F0000100A0B0C1 /* FailedFilesTests.cpp */,
 				2DA66ECC1EDF501000E20989 /* fakein.c */,
 				2DA66ECD1EDF501000E20989 /* fakein.h */,
 				2DA66EC91EDF4F2C00E20989 /* fakeout.c */,
@@ -17568,6 +17578,7 @@
 				2DAC71E03100000100A0B0C4 /* actiontitle.c in Sources */,
 				2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */,
 				2D92D33329B931C600218F1D /* deletefromdisk.c in Sources */,
+				2DE9A49131F0000100A0B0C1 /* failedfiles.c in Sources */,
 				2D01D7CF1AB2219C00BCD3C4 /* ConvertUTF.c in Sources */,
 				2D01D7E41AB2219C00BCD3C4 /* utf8.c in Sources */,
 				2D92D33729B9320200218F1D /* eqpreset.c in Sources */,
@@ -18680,6 +18691,7 @@
 				2D135EF4226E47CE00BAAE84 /* ScriptableTests.cpp in Sources */,
 				2DA80C7426C0708200E8EC7F /* CuesheetTests.cpp in Sources */,
 				2D7E1F0131F00000100A0B0C /* DeleteFromDiskTests.cpp in Sources */,
+				2DE9A49531F0000100A0B0C1 /* FailedFilesTests.cpp in Sources */,
 				2DD886A22B71056E000434FB /* KeyboardShortcutConverter.m in Sources */,
 				2DD886A12B71056E000434FB /* KeyboardShortcutConverterTests.m in Sources */,
 				2DA1C20131A0000000D1B0A5 /* AddShortcutActionWindowController.m in Sources */,
@@ -18819,6 +18831,7 @@
 				2DC656A02744289C00583E14 /* gtkui_deletefromdisk.c in Sources */,
 				2DAC71E03100000100A0B0C5 /* actiontitle.c in Sources */,
 				2D92D31E29B92F8D00218F1D /* deletefromdisk.c in Sources */,
+				2DE9A49231F0000100A0B0C1 /* failedfiles.c in Sources */,
 				2DFF281830980001004C03E7 /* platformfile.c in Sources */,
 				2DFF259330953000004C03E7 /* plpaste.c in Sources */,
 				2DFF261630960002004C03E7 /* relocate.c in Sources */,
@@ -18977,6 +18990,7 @@
 				2DA62BA626F3C8A800ED449A /* gtkui_deletefromdisk.c in Sources */,
 				2DAC71E03100000100A0B0C6 /* actiontitle.c in Sources */,
 				2D92D32029B92F8D00218F1D /* deletefromdisk.c in Sources */,
+				2DE9A49331F0000100A0B0C1 /* failedfiles.c in Sources */,
 				2DFF281930980001004C03E7 /* platformfile.c in Sources */,
 				2DFF259430953000004C03E7 /* plpaste.c in Sources */,
 				2DFF261730960002004C03E7 /* relocate.c in Sources */,

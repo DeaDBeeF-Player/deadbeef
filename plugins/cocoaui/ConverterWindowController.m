@@ -32,6 +32,7 @@
 #import "scriptable_encoder.h"
 #include "../converter/converter.h"
 #include "commonfolder.h"
+#include "failedfiles.h"
 #include "platformfile.h"
 #include <deadbeef/deadbeef.h>
 
@@ -120,7 +121,9 @@ _homeFolder (void) {
 
 static NSMutableArray *g_converterControllers;
 
-@implementation ConverterWindowController
+@implementation ConverterWindowController {
+    ddb_failed_files_t _failedFiles; // of the worker thread, until it has finished
+}
 
 - (NSTextField *)converterLabel:(NSString *)text {
     NSTextField *label = [NSTextField labelWithString:text];
@@ -626,6 +629,7 @@ static NSMutableArray *g_converterControllers;
     self.convert_items_count = 0;
     free (_commonFolder);
     self.commonFolder = NULL;
+    ddb_failed_files_clear (&_failedFiles);
 
     if (_convert_playlist) {
         deadbeef->plt_unref (_convert_playlist);
@@ -866,20 +870,60 @@ static NSMutableArray *g_converterControllers;
         }
 
         if (!skip) {
-            self.converter_plugin->convert2 (&settings, self.convert_items[n], outpath, &_cancelled);
+            int result = self.converter_plugin->convert2 (&settings, self.convert_items[n], outpath, &_cancelled);
+            deadbeef->pl_lock ();
+            const char *uri = deadbeef->pl_find_meta (_convert_items[n], ":URI");
+            ddb_failed_files_add_conversion (&_failedFiles, uri, result, self.cancelled);
+            deadbeef->pl_unlock ();
         }
         if (self.cancelled) {
             break;
         }
     }
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self.progressPanel close];
-        [self converterFinished:self withResult:1];
+        NSAlert *alert = [self alertForFailedFiles];
+        if (alert == nil) {
+            [self closeAfterConversion];
+            return;
+        }
+        // The panel stays open below the message. It can have been closed during the conversion.
+        [self.progressPanel orderFront:nil];
+        [alert beginSheetModalForWindow:self.progressPanel completionHandler:^(NSModalResponse returnCode) {
+            [self closeAfterConversion];
+        }];
     });
 
     deadbeef->background_job_decrement ();
 
     self.working = NO;
+}
+
+- (void)closeAfterConversion {
+    [self.progressPanel close];
+    [self converterFinished:self withResult:1];
+}
+
+// Returns nil if no file failed
+- (NSAlert *)alertForFailedFiles {
+    unsigned count = _failedFiles.count;
+    if (count == 0) {
+        return nil;
+    }
+    NSMutableArray<NSString *> *lines = [NSMutableArray new];
+    for (unsigned i = 0; i < _failedFiles.name_count; i++) {
+        [lines addObject:@(_failedFiles.names[i]) ?: @"?"]; // (nil if it isn't UTF-8)
+    }
+    long more = (long)count - _failedFiles.name_count;
+    if (more > 0) {
+        [lines addObject:[NSString stringWithFormat:P_(@"+ %ld more item", @"+ %ld more items", more), more]];
+    }
+
+    NSAlert *alert = [NSAlert new];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = [NSString stringWithFormat:P_(@"%u file couldn't be converted.", @"%u files couldn't be converted.", count), count];
+    alert.informativeText = [lines componentsJoinedByString:@"\n"];
+    [alert addButtonWithTitle:_(@"OK")];
+    return alert;
 }
 
 - (NSInteger)overwritePrompt:(NSString *)path {
