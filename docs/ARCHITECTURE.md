@@ -112,6 +112,8 @@ in `%APPDATA%\deadbeef`. A `config/` folder next to `deadbeef.exe` makes them po
 Release packages are static builds: `scripts/static_build_meson.sh [--debug]` (`ARCH=x86_64` cross-builds on aarch64)
 links against the prebuilt libraries in `static-deps/` with `external/apbuild`, and installs into `static/<arch>/`. It
 uses the machine files of `meson/machines/` and the build folder `build/static-<arch>`, which is made anew on every run.
+The install step fails when a binary needs newer symbols of glibc, libgcc or libstdc++ than the limits in the top-level
+`meson.build` (`meson/symbol_versions.py`), because it wouldn't load on older distributions then.
 `ci_scripts/build.sh` (with `BUILD_OS_NAME=linux`) runs it and makes the packages and the source tarball. The workflows
 take `static-deps/` from the latest artifact of the `DeaDBeeF-Player/deadbeef-staticdeps` repository.
 

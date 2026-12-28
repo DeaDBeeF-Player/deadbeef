@@ -21,6 +21,9 @@ sid_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '*.
     '--exclude=*/test/*',
     '--exclude=*/resample/test.cpp',
     check: true).stdout().split())
+if staticlink and host_machine.system() == 'linux'
+    sid_sources += files('compat/old_libstdcxx.cpp')
+endif
 
 sid_cpp_args = [
     # libsidplayfp headers would otherwise include DeaDBeeF's config.h, whose PACKAGE_*/VERSION macros conflict
