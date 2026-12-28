@@ -24,6 +24,7 @@ version 1.11.0
 	Fixed: Crash when changing the DSP chain while the settings are open
 	Fixed: Distortion when ReplayGain amplifies 32-bit audio above the maximum level (Pengly)
 	Fixed: Crash when saving an empty playlist as M3U or PLS
+	Fixed: Album covers used too much memory in CocoaUI, especially on Retina displays
 	Added: Windows and Linux support in CocoaUI
 	Added: Localization and language setting in CocoaUI
 	Added: New SID plugin based on libsidplayfp, with reSIDfp engine selection and per-voice muting, replacing libsidplay2
