@@ -189,7 +189,11 @@ copy_file (const char *in, const char *out) {
     } while (!err && bytes_read == BUFFER_SIZE);
 
     close_http_request (request);
-    fclose (fout);
+    // The end of the data is only written here
+    if (fclose (fout) != 0 && !err) {
+        trace ("artwork: failed to write file %s: %s\n", tmp_out, strerror (errno));
+        err = -1;
+    }
 
     if (file_bytes > 0 && !err) {
         err = rename (tmp_out, out);
@@ -229,7 +233,11 @@ write_file (const char *out, const char *data, const size_t data_length) {
         err = -1;
     }
 
-    fclose (fp);
+    // The end of the data is only written here
+    if (fclose (fp) != 0 && !err) {
+        trace ("artwork: failed to write picture into %s\n", tmp_path);
+        err = -1;
+    }
 
     if (!err) {
         err = rename (tmp_path, out);

@@ -136,7 +136,7 @@ cache_configchanged (void) {
     });
 }
 
-int
+void
 start_cache_cleaner (void) {
     _terminate = 0;
 
@@ -144,8 +144,6 @@ start_cache_cleaner (void) {
     worker_queue = dispatch_queue_create("ArtworkCacheCleanerQueue", NULL);
 
     cache_configchanged();
-
-    return 0;
 }
 
 void

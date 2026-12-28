@@ -1174,6 +1174,9 @@
 		2D621FD31CD92CCA00EB6D22 /* cache.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D621FB11CD92CC500EB6D22 /* cache.h */; };
 		2DFF410331000001004C03E7 /* cachepath.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410231000001004C03E7 /* cachepath.c */; };
 		2DFF410531000001004C03E7 /* cachepath.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410231000001004C03E7 /* cachepath.c */; };
+		2DFF410831000001004C03E7 /* coverinfo.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DAF900326A4533600C1CA25 /* coverinfo.c */; };
+		2DFF410A31000001004C03E7 /* artworkplugin.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410931000001004C03E7 /* artworkplugin.c */; };
+		2DFF410C31000001004C03E7 /* ArtworkPluginTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410B31000001004C03E7 /* ArtworkPluginTests.cpp */; };
 		2DFF410731000001004C03E7 /* ArtworkCachePathTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF410631000001004C03E7 /* ArtworkCachePathTests.cpp */; };
 		2DFF410431000001004C03E7 /* cachepath.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF410131000001004C03E7 /* cachepath.h */; };
 		2D621FD41CD92CCA00EB6D22 /* escape.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D621FB31CD92CC500EB6D22 /* escape.c */; };
@@ -1444,6 +1447,8 @@
 		2D71F1BC24AE7A3300E753D3 /* mp4p.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D71F1B124AE799B00E753D3 /* mp4p.framework */; };
 		2D71F1BF24AE7A4200E753D3 /* mp4p.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D71F1B124AE799B00E753D3 /* mp4p.framework */; };
 		2D71F1C224AE7A4E00E753D3 /* mp4p.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D71F1B124AE799B00E753D3 /* mp4p.framework */; };
+		2DFF411231000001004C03E7 /* mp4p.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2D71F1B124AE799B00E753D3 /* mp4p.framework */; };
+		2DFF411331000001004C03E7 /* mp4tagutil.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D92D1FE29B92DF900218F1D /* mp4tagutil.c */; };
 		2D72047619DF2971000989C6 /* PlaylistViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D72047419DF2971000989C6 /* PlaylistViewController.h */; };
 		2D72047719DF2971000989C6 /* PlaylistViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D72047519DF2971000989C6 /* PlaylistViewController.m */; };
 		2D72F6FF277BA9D800868136 /* DdbVolumeBar.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D72F6FD277BA9D800868136 /* DdbVolumeBar.h */; };
@@ -3994,6 +3999,13 @@
 			remoteInfo = mp4p;
 		};
 		2D71F1C024AE7A4A00E753D3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2D71F1AB24AE799B00E753D3 /* mp4p.xcodeproj */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D9E5C1824AE6B050099B108;
+			remoteInfo = mp4p;
+		};
+		2DFF411031000001004C03E7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2D71F1AB24AE799B00E753D3 /* mp4p.xcodeproj */;
 			proxyType = 1;
@@ -6879,6 +6891,8 @@
 		2DFA0E013110000100D0C0B4 /* PortaudioTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PortaudioTests.cpp; sourceTree = "<group>"; };
 		2DFF400131000001004C03E7 /* LongPath.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LongPath.h; sourceTree = "<group>"; };
 		2DFF410631000001004C03E7 /* ArtworkCachePathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ArtworkCachePathTests.cpp; sourceTree = "<group>"; };
+		2DFF410931000001004C03E7 /* artworkplugin.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = artworkplugin.c; sourceTree = "<group>"; };
+		2DFF410B31000001004C03E7 /* ArtworkPluginTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ArtworkPluginTests.cpp; sourceTree = "<group>"; };
 		2DFF400231000001004C03E7 /* LongPathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LongPathTests.cpp; sourceTree = "<group>"; };
 		2DFF400431000001004C03E7 /* ReplayGainTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ReplayGainTests.cpp; sourceTree = "<group>"; };
 		2DFF500130F70001004C03E7 /* SaveFiles.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SaveFiles.h; sourceTree = "<group>"; };
@@ -8549,6 +8563,7 @@
 				2D15722723785D0100985E47 /* libcurl.dylib in Frameworks */,
 				2D51DB233100000100A0B0C0 /* libzip.framework in Frameworks */,
 				2D51DB243100000100A0B0C0 /* libz.tbd in Frameworks */,
+				2DFF411231000001004C03E7 /* mp4p.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -12142,6 +12157,8 @@
 				2D5659C12AF7ACC10014443E /* AlbumNavigationTests.cpp */,
 				2DA15AF03120000100A0B0C3 /* AlsaFormatTests.cpp */,
 				2DFF410631000001004C03E7 /* ArtworkCachePathTests.cpp */,
+				2DFF410931000001004C03E7 /* artworkplugin.c */,
+				2DFF410B31000001004C03E7 /* ArtworkPluginTests.cpp */,
 				2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */,
 				2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */,
 				2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */,
@@ -16542,6 +16559,7 @@
 			);
 			dependencies = (
 				2D7E5C213100000100C0FFEE /* PBXTargetDependency */,
+				2DFF411131000001004C03E7 /* PBXTargetDependency */,
 				2DC6C623294DE72300A63CEB /* PBXTargetDependency */,
 				2DAA406F269B6393006D2754 /* PBXTargetDependency */,
 				2DAA406D269B638D006D2754 /* PBXTargetDependency */,
@@ -19058,7 +19076,11 @@
 				2DAC71E03100000100A0B0C7 /* ActionTitleTests.cpp in Sources */,
 				2D5659C22AF7ACC10014443E /* AlbumNavigationTests.cpp in Sources */,
 				2DFF410731000001004C03E7 /* ArtworkCachePathTests.cpp in Sources */,
+				2DFF410A31000001004C03E7 /* artworkplugin.c in Sources */,
+				2DFF410C31000001004C03E7 /* ArtworkPluginTests.cpp in Sources */,
 				2DFF410531000001004C03E7 /* cachepath.c in Sources */,
+				2DFF410831000001004C03E7 /* coverinfo.c in Sources */,
+				2DFF411331000001004C03E7 /* mp4tagutil.c in Sources */,
 				2DA15AF03120000100A0B0C4 /* alsaformat.c in Sources */,
 				2DA15AF03120000100A0B0C5 /* AlsaFormatTests.cpp in Sources */,
 				2DB521192AAC694700B6250A /* scriptable_tfquery.c in Sources */,
@@ -20460,6 +20482,11 @@
 			isa = PBXTargetDependency;
 			name = mp4p;
 			targetProxy = 2D71F1C024AE7A4A00E753D3 /* PBXContainerItemProxy */;
+		};
+		2DFF411131000001004C03E7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = mp4p;
+			targetProxy = 2DFF411031000001004C03E7 /* PBXContainerItemProxy */;
 		};
 		2D7C38241B2C40740029DE0A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

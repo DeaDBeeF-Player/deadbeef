@@ -1077,17 +1077,18 @@ _expose_blob (ddb_cover_info_t *cover) {
     cover->image_data_size = cover->priv->blob_image_size;
 }
 
+// Saves the blob in the cache. After a failure there's no @c image_filename. (Most users of the plugin only show covers which
+// have a file, so the image isn't returned in memory then.)
 static void
 _consume_blob (ddb_cover_info_t *cover, const char *cache_path) {
-    if (cover->image_filename != NULL) {
-        _free_blob (cover);
-        return;
-    }
-    if (cover->priv->blob != NULL) {
-        write_file (cache_path, cover->priv->blob + cover->priv->blob_image_offset, cover->priv->blob_image_size);
+    if (cover->image_filename == NULL && cover->priv->blob != NULL
+        && !write_file (
+            cache_path,
+            cover->priv->blob + cover->priv->blob_image_offset,
+            cover->priv->blob_image_size)) {
         cover->image_filename = strdup (cache_path);
-        _free_blob (cover);
     }
+    _free_blob (cover);
 }
 
 typedef enum {
@@ -1427,7 +1428,7 @@ process_query (ddb_cover_info_t *cover) {
     if (artwork_enable_embedded && islocal) {
         if (!extract_embedded_art (cover)) {
             _consume_blob (cover, simplified_cache ? cover->priv->album_cache_path : cover->priv->track_cache_path);
-            cover->cover_found = 1;
+            cover->cover_found = cover->image_filename != NULL;
             return;
         }
     }
