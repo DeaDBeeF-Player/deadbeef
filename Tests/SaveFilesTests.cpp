@@ -404,3 +404,156 @@ TEST_F (SavePresetsTests, equalizer_preset_without_equalizer_fails_and_keeps_fil
     deadbeef = _savedApi;
     EXPECT_EQ (read ("other/Test.ddbeq"), "old");
 }
+
+// MARK: - Playlists
+
+// Adds tracks to the playlist, "/music/0.mp3" and so on
+static void addTracks (playlist_t *plt, int count) {
+    plt->undo_enabled = 0; // there's no undo manager here
+    playItem_t *after = NULL;
+    for (int i = 0; i < count; i++) {
+        playItem_t *it = pl_item_alloc_init (("/music/" + std::to_string (i) + ".mp3").c_str (), "stdmpg");
+        pl_add_meta (it, "title", "title");
+        after = plt_insert_item (plt, after, it);
+        pl_item_unref (it);
+    }
+}
+
+class SavePlaylistTests : public SaveFilesTests {
+protected:
+    void SetUp () override {
+        SaveFilesTests::SetUp ();
+        m3u_load (deadbeef);
+        _plt = plt_alloc ("test");
+    }
+
+    void TearDown () override {
+        plt_unref (_plt);
+        SaveFilesTests::TearDown ();
+    }
+
+    int save (const std::string &name) {
+        return plt_save (_plt, NULL, NULL, path (name).c_str (), NULL, NULL, NULL);
+    }
+
+    playlist_t *_plt;
+};
+
+TEST_F (SavePlaylistTests, dbpl) {
+    addTracks (_plt, 2);
+    uint8_t *buffer;
+    ssize_t size = plt_save_to_buffer (_plt, &buffer);
+    ASSERT_GT (size, 0);
+    expectSafeSaving ("conf/playlists/test.dbpl", std::string ((char *)buffer, size), [&] {
+        return save ("conf/playlists/test.dbpl");
+    });
+    free (buffer);
+}
+
+// The short file is written when it's closed, a part of the long one earlier
+// The playlists of the player, which are saved as conf/playlists/NUMBER.dbpl
+class SaveAllPlaylistsTests : public SaveFilesTests {
+protected:
+    void SetUp () override {
+        SaveFilesTests::SetUp ();
+        if (plt_get_count () == 0) {
+            plt_add2 (0, "Baseline"); // the last one can't be removed
+        }
+        _first = plt_get_count ();
+        for (int i = 0; i < 3; i++) {
+            plt_add2 (_first + i, ("Test " + std::to_string (i)).c_str ());
+            playlist_t *plt = plt_get_for_idx (_first + i);
+            addTracks (plt, i + 1);
+            plt_modified (plt);
+            plt_unref (plt);
+        }
+    }
+
+    void TearDown () override {
+        while (plt_get_count () > _first) {
+            plt_remove (plt_get_count () - 1);
+        }
+        SaveFilesTests::TearDown ();
+    }
+
+    std::string file (int idx) {
+        return "conf/playlists/" + std::to_string (_first + idx) + ".dbpl";
+    }
+
+    // The number of tracks in the file
+    int tracksIn (const std::string &name) {
+        const std::string data = read (name);
+        uint32_t count = 0;
+        if (data.size () < 10 || data.compare (0, 4, "DBPL")) {
+            return -1;
+        }
+        memcpy (&count, data.data () + 6, 4);
+        return (int)count;
+    }
+
+    // Moves the file of the playlist to the other folder, and puts a link there
+    void moveToOtherFolder (int idx) {
+        ASSERT_EQ (rename (path (file (idx)).c_str (), path ("other/real.dbpl").c_str ()), 0);
+        link ("../../other/real.dbpl", file (idx));
+    }
+
+    void changePlaylist (int idx) {
+        playlist_t *plt = plt_get_for_idx (_first + idx);
+        addTracks (plt, 1);
+        plt_modified (plt);
+        plt_unref (plt);
+    }
+
+    int _first;
+};
+
+// The link belongs to the playlist, and not to its position
+TEST_F (SaveAllPlaylistsTests, moved_playlist_takes_its_link_along) {
+    ASSERT_EQ (pl_save_all (), 0);
+    moveToOtherFolder (0);
+    plt_move (_first, _first + 2);
+    EXPECT_EQ (linkTarget (file (0)), "(no link)");
+    EXPECT_EQ (linkTarget (file (1)), "(no link)");
+    EXPECT_EQ (linkTarget (file (2)), "../../other/real.dbpl");
+    changePlaylist (2);
+    ASSERT_EQ (pl_save_all (), 0);
+    EXPECT_EQ (linkTarget (file (2)), "../../other/real.dbpl");
+    EXPECT_EQ (tracksIn ("other/real.dbpl"), 2);
+    EXPECT_EQ (tracksIn (file (0)), 2);
+    EXPECT_EQ (tracksIn (file (1)), 3);
+}
+
+TEST_F (SaveAllPlaylistsTests, moved_playlists_keep_links_to_missing_files) {
+    ASSERT_EQ (pl_save_all (), 0);
+    for (int from : { 0, 2 }) {
+        SCOPED_TRACE (from);
+        moveToOtherFolder (1);
+        ASSERT_EQ (unlink (path ("other/real.dbpl").c_str ()), 0);
+        plt_move (_first + from, _first + 1);
+        EXPECT_EQ (linkTarget (file (from)), "../../other/real.dbpl");
+        plt_move (_first + from, _first + 1);
+        EXPECT_EQ (linkTarget (file (1)), "../../other/real.dbpl");
+        ASSERT_EQ (unlink (path (file (1)).c_str ()), 0);
+        changePlaylist (1);
+        ASSERT_EQ (pl_save_all (), 0);
+    }
+}
+
+// Whichever playlist is saved at this position later must not get into the file of the removed one
+TEST_F (SaveAllPlaylistsTests, removed_playlist_leaves_file_of_its_link_as_it_is) {
+    ASSERT_EQ (pl_save_all (), 0);
+    for (int idx : { 0, 2 }) { // the files of the next ones are moved; the last one has none
+        SCOPED_TRACE (idx);
+        moveToOtherFolder (idx);
+        const std::string data = read ("other/real.dbpl");
+        plt_remove (_first + idx);
+        plt_add2 (plt_get_count (), "New");
+        changePlaylist (0);
+        changePlaylist (1);
+        ASSERT_EQ (pl_save_all (), 0);
+        EXPECT_EQ (read ("other/real.dbpl"), data);
+        EXPECT_EQ (linkTarget (file (0)), "(no link)");
+        EXPECT_EQ (linkTarget (file (1)), "(no link)");
+        EXPECT_EQ (linkTarget (file (2)), "(no link)");
+    }
+}

@@ -23,6 +23,7 @@
 
 #import "LayoutManager.h"
 #import "Localization.h"
+#include "platformfile.h"
 
 NSErrorDomain const LayoutManagerErrorDomain = @"LayoutManagerErrorDomain";
 
@@ -221,6 +222,18 @@ parseVersion (id value, NSInteger *major, NSInteger *minor) {
     NSData *data = [NSJSONSerialization dataWithJSONObject:root options:NSJSONWritingPrettyPrinted|NSJSONWritingSortedKeys error:error];
     if (data == nil) {
         return NO;
+    }
+    // An atomic write replaces a symbolic link with a file: write to the file of the link instead
+    const char *path = url.path.UTF8String;
+    char target[PLATFORM_PATH_MAX];
+    if (path == NULL || platform_resolve_link (path, target, sizeof (target)) != 0) {
+        if (error) {
+            *error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteInvalidFileNameError userInfo:nil];
+        }
+        return NO;
+    }
+    if (strcmp (path, target)) {
+        url = [NSURL fileURLWithPath:@(target)];
     }
     return [data writeToURL:url options:NSDataWritingAtomic error:error];
 }

@@ -84,6 +84,35 @@
     XCTAssertEqualObjects(json[@"layout_cocoaui"], layout);
 }
 
+- (void)test_write_link_staysAndItsFileIsWritten {
+    NSDictionary *layout = @{@"type": @"PlaylistWithTabs"};
+    NSURL *file = [self writeFileNamed:@"real.ddblayout" contents:@"old" inDirectory:self.userURL];
+    for (NSString *target in @[@"User/real.ddblayout", file.path, @"User/new.ddblayout"]) {
+        NSURL *link = [self.tempURL URLByAppendingPathComponent:@"link.ddblayout"];
+        [NSFileManager.defaultManager removeItemAtURL:link error:nil];
+        XCTAssertTrue([NSFileManager.defaultManager createSymbolicLinkAtPath:link.path withDestinationPath:target error:nil]);
+
+        NSError *error;
+        XCTAssertTrue([self.manager writeLayout:layout toURL:link error:&error], @"%@", error);
+
+        XCTAssertEqualObjects([NSFileManager.defaultManager destinationOfSymbolicLinkAtPath:link.path error:nil], target);
+        NSURL *written = [self.userURL URLByAppendingPathComponent:target.lastPathComponent];
+        XCTAssertEqualObjects([self.manager layoutFromURL:written error:&error], layout, @"%@", error);
+        [NSFileManager.defaultManager removeItemAtURL:written error:nil];
+    }
+}
+
+- (void)test_write_loopOfLinks_failsAndKeepsLink {
+    NSURL *link = [self.tempURL URLByAppendingPathComponent:@"link.ddblayout"];
+    XCTAssertTrue([NSFileManager.defaultManager createSymbolicLinkAtPath:link.path withDestinationPath:@"link.ddblayout" error:nil]);
+
+    NSError *error;
+    XCTAssertFalse([self.manager writeLayout:@{} toURL:link error:&error]);
+
+    XCTAssertNotNil(error);
+    XCTAssertEqualObjects([NSFileManager.defaultManager destinationOfSymbolicLinkAtPath:link.path error:nil], @"link.ddblayout");
+}
+
 - (void)test_read_currentVersion_succeeds {
     NSURL *url = [self writeEnvelopeWithMagic:@"ddblayout" version:@"1.0" layout:@"{\"type\":\"PlaylistWithTabs\"}"];
 
