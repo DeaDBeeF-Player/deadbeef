@@ -11,6 +11,10 @@
 
 #include <deadbeef/deadbeef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #pragma mark - UtilTrackList
 
 typedef void *ddbUtilTrackList_t;
@@ -45,5 +49,16 @@ void ddbDeleteFromDiskControllerSetShouldSkipDeletedTracks (ddbDeleteFromDiskCon
 void ddbDeleteFromDiskControllerSetUserData (ddbDeleteFromDiskController_t ctl, void *userData);
 void *ddbDeleteFromDiskControllerGetUserData (ddbDeleteFromDiskController_t ctl);
 void ddbDeleteFromDiskControllerRunWithDelegate (ddbDeleteFromDiskController_t ctl, ddbDeleteFromDiskControllerDelegate_t delegate);
+
+// For the completed callback: the files which couldn't be deleted. A file with several tracks counts once.
+unsigned ddbDeleteFromDiskControllerGetFailedFileCount (ddbDeleteFromDiskController_t ctl);
+// Only the first few of them have a name to show. The rest is "+ N more items".
+unsigned ddbDeleteFromDiskControllerGetFailedFileNameCount (ddbDeleteFromDiskController_t ctl);
+// The name without the folder. It belongs to the controller, and is valid until ddbDeleteFromDiskControllerFree.
+const char *ddbDeleteFromDiskControllerGetFailedFileName (ddbDeleteFromDiskController_t ctl, unsigned index);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* deletefromdisk_h */

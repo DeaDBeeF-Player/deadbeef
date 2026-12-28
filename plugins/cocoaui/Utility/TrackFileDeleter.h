@@ -27,7 +27,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Shows the question in the window, and calls the handler with the answer
+/// Shows the question or the message in the window, and calls the handler with the answer
 typedef void (^TrackFileDeleterAlertPresenter) (NSAlert *alert, NSWindow *_Nullable window, void (^completionHandler) (NSModalResponse response));
 
 /// Deletes the files of tracks, or moves them to the trash, after a question. Main thread only.
@@ -39,6 +39,7 @@ typedef void (^TrackFileDeleterAlertPresenter) (NSAlert *alert, NSWindow *_Nulla
 - (instancetype)initWithFileOps:(ddb_file_ops_t)fileOps alertPresenter:(TrackFileDeleterAlertPresenter)alertPresenter NS_DESIGNATED_INITIALIZER;
 
 /// Does nothing without tracks, or while another deletion is running. Tracks whose files are gone leave all playlists.
+/// Files which couldn't be deleted are reported with one alert at the end, after the completion was called.
 - (void)deleteFilesOfTracks:(TrackList *)tracks window:(nullable NSWindow *)window completion:(void (^)(BOOL cancelled))completion;
 
 @end

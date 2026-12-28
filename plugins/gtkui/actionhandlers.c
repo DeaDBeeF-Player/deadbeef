@@ -373,6 +373,7 @@ static ddbDeleteFromDiskController_t _deleteCtl;
 
 static void
 _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
+    gtkui_report_failed_files (ctl);
     ddbDeleteFromDiskControllerFree(ctl);
     _deleteCtl = NULL;
 }

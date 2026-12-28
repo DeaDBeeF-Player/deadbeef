@@ -32,4 +32,8 @@ gtkui_warning_message_for_ctx (ddbDeleteFromDiskController_t ctl, ddb_action_con
 int
 gtkui_delete_file (ddbDeleteFromDiskController_t ctl, const char *uri);
 
+// Shows a message with the files which couldn't be deleted, if there are any. Doesn't wait until it's closed.
+void
+gtkui_report_failed_files (ddbDeleteFromDiskController_t ctl);
+
 #endif /* gtkui_deletefromdisk_h */

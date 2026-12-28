@@ -29,11 +29,12 @@
 #include "plmeta.h"
 
 static NSMutableArray<NSString *> *_calls;
+static BOOL _trashFails;
 
 static int
 _move_to_trash (void *ctx, const char *path) {
     [_calls addObject:[NSString stringWithFormat:@"trash %s", path]];
-    return 1;
+    return _trashFails ? 0 : 1;
 }
 
 static int
@@ -105,6 +106,7 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
 @property (nonatomic) playlist_t *playlist;
 @property (nonatomic) TrackFileDeleter *deleter;
 @property (nonatomic) NSMutableArray<NSString *> *questions;
+@property (nonatomic) NSMutableArray<NSString *> *titles;
 @property (nonatomic, copy) void (^answer) (NSModalResponse response);
 
 @end
@@ -116,24 +118,31 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     conf_enable_saving (0);
     messagepump_init ();
     _calls = [NSMutableArray new];
+    _trashFails = NO;
     self.questions = [NSMutableArray new];
+    self.titles = [NSMutableArray new];
 
     self.playlist = plt_alloc ("Test");
     for (int i = 0; i < 3; i++) {
-        char uri[100];
-        snprintf (uri, sizeof (uri), "/nonexistent-deadbeef-test/%d.fake", i);
-        playItem_t *it = pl_item_alloc_init (uri, "stdmpg");
-        plt_insert_item (self.playlist, self.playlist->tail[PL_MAIN], it);
-        pl_set_selected_in_playlist (self.playlist, it, i == 0);
-        pl_item_unref (it);
+        [self addTrackOfFile:i];
     }
+    pl_set_selected_in_playlist (self.playlist, self.playlist->head[PL_MAIN], 1);
 
     ddb_file_ops_t ops = { .move_to_trash = _move_to_trash, .unlink_file = _unlink_file, .file_exists = _file_exists };
     __weak TrackFileDeleterTests *weakSelf = self;
     self.deleter = [[TrackFileDeleter alloc] initWithFileOps:ops alertPresenter:^(NSAlert *alert, NSWindow *window, void (^completionHandler) (NSModalResponse)) {
+        [weakSelf.titles addObject:alert.messageText];
         [weakSelf.questions addObject:alert.informativeText];
         weakSelf.answer = completionHandler;
     }];
+}
+
+- (void)addTrackOfFile:(int)number {
+    char uri[100];
+    snprintf (uri, sizeof (uri), "/nonexistent-deadbeef-test/%d.fake", number);
+    playItem_t *it = pl_item_alloc_init (uri, "stdmpg");
+    plt_insert_item (self.playlist, self.playlist->tail[PL_MAIN], it);
+    pl_item_unref (it);
 }
 
 - (void)tearDown {
@@ -182,6 +191,48 @@ _send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_PLAYLIST response:NSAlertSecondButtonReturn]);
     XCTAssertEqual(_calls.count, 3);
     XCTAssertEqualObjects(_calls.lastObject, @"unlink /nonexistent-deadbeef-test/2.fake");
+}
+
+- (void)test_delete_trashFails_reportsTheFileAndDoesNotUnlinkIt {
+    _trashFails = YES;
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_SELECTION response:NSAlertSecondButtonReturn]);
+    XCTAssertEqualObjects(_calls, @[@"trash /nonexistent-deadbeef-test/0.fake"]);
+    XCTAssertEqualObjects(self.titles, (@[@"Delete Files from Disk", @"1 file couldn't be deleted."]));
+    XCTAssertEqualObjects(self.questions.lastObject, @"0.fake");
+}
+
+- (void)test_delete_manyFilesFail_namesTheFirstOnesInOneAlert {
+    for (int i = 3; i < 8; i++) {
+        [self addTrackOfFile:i];
+    }
+    _trashFails = YES;
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_PLAYLIST response:NSAlertSecondButtonReturn]);
+    XCTAssertEqual(_calls.count, 8);
+    XCTAssertEqualObjects(self.titles, (@[@"Delete Files from Disk", @"8 files couldn't be deleted."]));
+    XCTAssertEqualObjects(self.questions.lastObject, @"0.fake\n1.fake\n2.fake\n3.fake\n4.fake\n+ 3 more items");
+}
+
+- (void)test_delete_severalTracksOfOneFile_deletesItOnceAndReportsNothing {
+    [self addTrackOfFile:0];
+    [self addTrackOfFile:0];
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_PLAYLIST response:NSAlertSecondButtonReturn]);
+    XCTAssertEqual(_calls.count, 3);
+    XCTAssertEqual(self.titles.count, 1);
+}
+
+- (void)test_delete_severalTracksOfOneFileFail_countsItOnce {
+    [self addTrackOfFile:0];
+    [self addTrackOfFile:0];
+    _trashFails = YES;
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_PLAYLIST response:NSAlertSecondButtonReturn]);
+    XCTAssertEqual(_calls.count, 3);
+    XCTAssertEqualObjects(self.titles.lastObject, @"3 files couldn't be deleted.");
+}
+
+- (void)test_delete_cancelledWhileTheTrashWouldFail_reportsNothing {
+    _trashFails = YES;
+    XCTAssertTrue([self deleteWithContext:DDB_ACTION_CTX_PLAYLIST response:NSAlertFirstButtonReturn]);
+    XCTAssertEqual(self.titles.count, 1);
 }
 
 - (void)test_delete_noTracks_asksNothing {

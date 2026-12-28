@@ -29,6 +29,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
+#include "../../shared/fileuri.h"
 #include "../../shared/localization.h"
 #include "gtkui.h"
 #include "gtkui_api.h"
@@ -88,22 +89,56 @@ gtkui_warning_message_for_ctx (ddbDeleteFromDiskController_t ctl, ddb_action_con
 
 int
 gtkui_delete_file (ddbDeleteFromDiskController_t ctl, const char *uri) {
+    const char *path = ddb_file_uri_path (uri);
+    if (path == NULL) {
+        path = uri; // such as a network path on Windows
+    }
+
     if (deadbeef->conf_get_int ("gtkui.move_to_trash", 1)) {
-        GFile *file = g_file_new_for_path (uri);
+        GFile *file = g_file_new_for_path (path);
         g_file_trash (file, NULL, NULL);
         g_object_unref (file);
     } else {
-        (void)unlink (uri);
+        (void)unlink (path);
     }
 
     // check if file still exists
     struct stat buf;
     memset (&buf, 0, sizeof (buf));
-    int stat_res = stat (uri, &buf);
+    int stat_res = stat (path, &buf);
 
     if (stat_res == 0) {
-        trace ("Failed to delete file: %s\n", uri);
+        trace ("Failed to delete file: %s\n", path);
         return 0;
     }
     return 1;
+}
+
+void
+gtkui_report_failed_files (ddbDeleteFromDiskController_t ctl) {
+    unsigned count = ddbDeleteFromDiskControllerGetFailedFileCount (ctl);
+    if (count == 0) {
+        return;
+    }
+
+    unsigned name_count = ddbDeleteFromDiskControllerGetFailedFileNameCount (ctl);
+    GString *text = g_string_new (NULL);
+    for (unsigned i = 0; i < name_count; i++) {
+        // (a file name isn't always valid UTF-8)
+        char *name = g_filename_display_name (ddbDeleteFromDiskControllerGetFailedFileName (ctl, i));
+        g_string_append_printf (text, "%s%s", i > 0 ? "\n" : "", name);
+        g_free (name);
+    }
+    long more = (long)count - name_count;
+    if (more > 0) {
+        g_string_append_c (text, '\n');
+        g_string_append_printf (text, P_("+ %ld more item", "+ %ld more items", more), more);
+    }
+
+    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, P_("%u file couldn't be deleted.", "%u files couldn't be deleted.", count), count);
+    gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s", text->str);
+    g_string_free (text, TRUE);
+    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    g_signal_connect (dlg, "response", G_CALLBACK (gtk_widget_destroy), NULL);
+    gtk_widget_show (dlg);
 }

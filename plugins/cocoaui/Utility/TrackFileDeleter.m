@@ -40,7 +40,7 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic, copy, nullable) void (^completion) (BOOL cancelled);
 
 - (void)askForContext:(ddb_action_context_t)ctx trackCount:(unsigned)trackCount answer:(void (^)(BOOL shouldCancel))answer;
-- (void)deletionCompleted:(BOOL)cancelled;
+- (void)deletionCompleted:(BOOL)cancelled failureAlert:(nullable NSAlert *)failureAlert;
 
 @end
 
@@ -93,11 +93,38 @@ _deleteFile (ddbDeleteFromDiskController_t ctl, const char *uri) {
     return ddb_delete_file_uri (uri, deadbeef->conf_get_int ("cocoaui.delete_use_bin", 1), &ops);
 }
 
+// Returns nil if all files were deleted
+static NSAlert *
+_alertForFailedFiles (ddbDeleteFromDiskController_t ctl) {
+    unsigned count = ddbDeleteFromDiskControllerGetFailedFileCount (ctl);
+    if (count == 0) {
+        return nil;
+    }
+    unsigned nameCount = ddbDeleteFromDiskControllerGetFailedFileNameCount (ctl);
+    NSMutableArray<NSString *> *lines = [NSMutableArray new];
+    for (unsigned i = 0; i < nameCount; i++) {
+        NSString *name = @(ddbDeleteFromDiskControllerGetFailedFileName (ctl, i));
+        [lines addObject:name ?: @"?"]; // (nil if it isn't UTF-8)
+    }
+    long more = (long)count - nameCount;
+    if (more > 0) {
+        [lines addObject:[NSString stringWithFormat:P_(@"+ %ld more item", @"+ %ld more items", more), more]];
+    }
+
+    NSAlert *alert = [NSAlert new];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = [NSString stringWithFormat:P_(@"%u file couldn't be deleted.", @"%u files couldn't be deleted.", count), count];
+    alert.informativeText = [lines componentsJoinedByString:@"\n"];
+    [alert addButtonWithTitle:_(@"OK")];
+    return alert;
+}
+
 static void
 _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
     TrackFileDeleter *deleter = (TrackFileDeleter *)CFBridgingRelease (ddbDeleteFromDiskControllerGetUserData (ctl));
+    NSAlert *failureAlert = _alertForFailedFiles (ctl);
     ddbDeleteFromDiskControllerFree (ctl);
-    [deleter deletionCompleted:cancelled ? YES : NO];
+    [deleter deletionCompleted:cancelled ? YES : NO failureAlert:failureAlert];
 }
 
 @implementation TrackFileDeleter
@@ -146,12 +173,16 @@ _deleteCompleted (ddbDeleteFromDiskController_t ctl, int cancelled) {
     ddbDeleteFromDiskControllerRunWithDelegate (ctl, delegate);
 }
 
-- (void)deletionCompleted:(BOOL)cancelled {
+- (void)deletionCompleted:(BOOL)cancelled failureAlert:(NSAlert *)failureAlert {
     void (^completion) (BOOL) = self.completion;
     self.completion = nil;
     self.tracks = nil;
     if (completion != nil) {
         completion (cancelled);
+    }
+    if (failureAlert != nil) {
+        self.alertPresenter (failureAlert, self.window, ^(NSModalResponse returnCode) {
+        });
     }
 }
 
