@@ -723,6 +723,10 @@ mp4_extract_art (ddb_cover_info_t *cover) {
     }
 
     mp4p_atom_t *covr = mp4_get_cover_atom (mp4file);
+    // When the atom is not writable, it indicates it wasn't parsed: its data is not a mp4p_ilst_meta_t
+    while (covr && (mp4p_atom_type_compare (covr, "covr") || !covr->write)) {
+        covr = covr->next;
+    }
     if (!covr) {
         goto error;
     }

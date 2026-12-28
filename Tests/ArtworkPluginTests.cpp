@@ -123,6 +123,18 @@ protected:
         return track (name);
     }
 
+    static std::string atom (const std::string &type, const std::string &data) {
+        return size (data.size () + 8, 8) + type + data;
+    }
+
+    /// An m4a file with only these fields
+    playItem_t *trackWithMp4Fields (const std::string &name, const std::string &fields) {
+        std::string hdlr = atom ("hdlr", std::string (8, '\0') + "mdirappl" + std::string (9, '\0'));
+        std::string meta = atom ("meta", std::string (4, '\0') + hdlr + atom ("ilst", fields));
+        write (name, atom ("ftyp", "M4A " + std::string (4, '\0')) + atom ("moov", atom ("udta", meta)));
+        return track (name);
+    }
+
     playItem_t *track (const std::string &name) {
         playItem_t *track = pl_item_alloc_init (path (name).c_str (), "stdmpg");
         pl_add_meta (track, "artist", "Artist");
@@ -176,6 +188,27 @@ TEST_F (ArtworkPluginTests, test_coverGet_embeddedPicture_savedInCache) {
     EXPECT_EQ (request.error, 0);
     EXPECT_EQ (request.size, 1000);
     EXPECT_EQ (files ("cache/covers2").size (), 1);
+}
+
+// A picture field which mp4p can't parse is kept by it as raw bytes. As its structure they would be 1000 bytes of data at the
+// address `pointer`.
+TEST_F (ArtworkPluginTests, test_coverGet_damagedMp4Picture_isSkipped) {
+    const std::string picture = atom ("covr", atom ("data", std::string ("\0\0\0\15\0\0\0\0", 8) + std::string (1000, 'x')));
+    for (char pointer : { '\0', '\1' }) {
+        const std::string damaged = atom ("covr", std::string ("\1\0\0\0" "\350\3\0\0", 8) + std::string (32, '\0')
+            + std::string (8, pointer));
+        const std::string number = std::to_string (pointer);
+
+        Request both (trackWithMp4Fields ("other/both" + number + ".m4a", damaged + picture));
+        load (both);
+        EXPECT_EQ (both.error, 0);
+        EXPECT_EQ (both.size, 1000);
+
+        Request onlyDamaged (trackWithMp4Fields ("other/damaged" + number + ".m4a", damaged));
+        load (onlyDamaged);
+        EXPECT_NE (onlyDamaged.error, 0);
+        EXPECT_EQ (onlyDamaged.filename, "");
+    }
 }
 
 // The folder of the cache can't be created

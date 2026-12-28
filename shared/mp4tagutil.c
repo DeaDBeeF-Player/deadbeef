@@ -128,7 +128,8 @@ _remove_known_fields (mp4p_atom_t *ilst) {
     mp4p_atom_t *meta_atom = ilst->subatoms;
     while (meta_atom) {
         mp4p_atom_t *next = meta_atom->next;
-        mp4p_ilst_meta_t *meta = meta_atom->data;
+        // When the atom is not writable, it wasn't parsed, and has the raw data: only its name can be used
+        mp4p_ilst_meta_t *meta = meta_atom->write ? meta_atom->data : NULL;
 
         char type[5];
         memcpy (type, meta_atom->type, 4);
@@ -137,8 +138,8 @@ _remove_known_fields (mp4p_atom_t *ilst) {
         for (int i = 0; _mp4_atom_map[i]; i += 2) {
             // NOTE: atom names are case sensitive,
             // but custom fields are not
-            if ((!meta->custom && !strcmp (type, _mp4_atom_map[i])) // all non-custom mapped fields
-                || (meta->custom && meta->data_version_flags == 1)) { // all custom text fields
+            if (((!meta || !meta->custom) && !strcmp (type, _mp4_atom_map[i])) // all non-custom mapped fields
+                || (meta && meta->custom && meta->data_version_flags == 1)) { // all custom text fields
                 mp4p_atom_remove_subatom (ilst, meta_atom);
                 break;
             }
@@ -298,7 +299,8 @@ typedef struct {
 static void
 _mp4_field_names_collect (mp4p_atom_t *ilst, _mp4_field_names_t *list) {
     for (mp4p_atom_t *meta_atom = ilst->subatoms; meta_atom; meta_atom = meta_atom->next) {
-        mp4p_ilst_meta_t *meta = meta_atom->data;
+        // (an atom which is not writable wasn't parsed)
+        mp4p_ilst_meta_t *meta = meta_atom->write ? meta_atom->data : NULL;
         if (!meta || !meta->custom || meta->data_version_flags != 1 || !meta->name) {
             continue;
         }

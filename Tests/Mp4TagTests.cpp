@@ -421,6 +421,36 @@ TEST_F (Mp4MultiValueTagTests, writeTags_unknownFieldsWithSeveralValues_allAreKe
     expectKeptAfterWriting ("----", atom ("----", name + binary));
 }
 
+// Bytes which mp4p can't parse as a field, so it keeps them as they are. As its structure they would be a custom field with
+// a data type, where 1 is text, and with this pointer to the name.
+static std::string
+damagedField (int data_type, char pointer) {
+    return std::string ("\1\0\0\0" "\0\0\0\0", 8) + (char)data_type + std::string (7, '\0') + std::string (8, pointer)
+        + std::string (24, '\0');
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_damagedUnknownFields_areKept) {
+    for (char pointer : { '\0', '\1' }) {
+        for (const char *type : { "soar", "covr", "----" }) {
+            expectKeptAfterWriting (type, atom (type, damagedField (1, pointer)));
+        }
+    }
+    expectKeptAfterWriting ("soar", atom ("soar", "x"));
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_damagedKnownField_isReplaced) {
+    for (int data_type : { 0, 1 }) {
+        writeFile (atom ("\xa9nam", damagedField (data_type, '\0')) + atom ("\xa9" "ART", text ("Artist")));
+        EXPECT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
+        EXPECT_EQ (readValues ("title"), List ());
+        pl_replace_meta (_it, "title", "New");
+        EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+        EXPECT_EQ (atomsInFile ("\xa9nam"), atom ("\xa9nam", text ("New")));
+        EXPECT_EQ (readValues ("artist"), List ({ "Artist" }));
+        EXPECT_EQ (audioInFile (), audio ());
+    }
+}
+
 // Longer than the old tags, shorter, a little shorter (no place for padding), and as long as them
 #define EXPECT_WRITTEN(layout)                          \
     for (size_t size : { 3000, 150, 1, 97, 100 }) {     \
