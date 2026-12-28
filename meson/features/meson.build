@@ -158,7 +158,7 @@ if not artwork.disabled()
 endif
 build += {'artwork': have_artwork, 'artwork_network': have_artwork_network}
 
-# CocoaUI: disabled by default, one plugin per GTK version
+# CocoaUI: one plugin per GTK version, the GTK4 one is disabled by default
 # The plugins and libapekitten are built once per entry of cocoaui_versions, with deps['cocoaui_gtk<version>']
 cocoaui_versions = []
 foreach ver : ['3', '4']
@@ -173,6 +173,7 @@ foreach ver : ['3', '4']
             error_message: missing.format(name, 'x86_64 or aarch64'))
         feature = feature.require(fs.is_dir(meson.project_source_root() / 'external/ApeKitten/runtime'),
             error_message: missing.format(name, 'the external/ApeKitten submodule'))
+        feature = feature.require(have_objc, error_message: missing.format(name, 'clang for Objective-C (OBJC=clang)'))
         gtk_name = name == 'cocoaui_gtk4' ? 'GTK4 (libgtk-4-dev)' : 'GTK 3.24 or newer (libgtk-3-dev)'
         feature = feature.require(deps[name].found(), error_message: missing.format(name, gtk_name))
         foreach dep : ['jansson', 'curl', 'zlib']

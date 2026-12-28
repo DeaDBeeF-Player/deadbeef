@@ -100,8 +100,9 @@ Meson:
 - Linux unit tests: `meson test -C build --print-errorlogs` (GoogleTest; a part of the suites:
   `GTEST_FILTER='PlaylistTests.*'`). A plain `meson compile` doesn't build them, and with `-Dtests=auto` (the default)
   they are silently left out when a dependency is missing; `-Dtests=enabled` makes that an error.
-- Linux build of cocoaui: `-Dcocoaui_gtk3=enabled` and/or `-Dcocoaui_gtk4=enabled` (two separate plugins, built
-  from the same sources with `-DCR_GTK=3|4`); a change in `plugins/cocoaui` must build for both. Changes in
+- Linux build of cocoaui: `-Dcocoaui_gtk3` (built by default when its dependencies are found; `enabled` makes a missing
+  one an error) and/or `-Dcocoaui_gtk4=enabled` (two separate plugins, built from the same sources with
+  `-DCR_GTK=3|4`); a change in `plugins/cocoaui` must build for both. Changes in
   `external/ApeKitten` are made and tested in that repository first (`make test-all` there runs both backends, see its
   `docs/DEVELOPMENT.md`), and the submodule pointer is bumped in a separate commit.
   The Linux CI builds (`scripts/static_build_meson.sh`) build `ddb_gui_cocoaui_GTK3` from GTK 3.24 in the `gtk-3.24`

@@ -56,7 +56,7 @@ The Meson build has one `meson.build` per folder; every `plugins/<name>/meson.bu
 files are not listed: `meson/list_files.py` globs them. `config.h` is generated into the build folder. What gets built is
 decided in `meson/features` from the options and the dependencies of `meson/deps`.
 
-The Linux build of CocoaUI is off by default: `-Dcocoaui_gtk3=enabled` builds `ddb_gui_cocoaui_GTK3.so`,
+The Linux build of CocoaUI, `ddb_gui_cocoaui_GTK3.so`, is built when its dependencies are found (`-Dcocoaui_gtk3`).
 `-Dcocoaui_gtk4=enabled` builds `ddb_gui_cocoaui_GTK4.so` (both can be enabled). GTK3 is the default and primary
 backend, GTK4 is supported too. The `plugins/cocoaui` sources are compiled once per plugin, with `-DCR_GTK=3` or
 `-DCR_GTK=4`; start one with `--gui cocoaui_GTK3` or `--gui cocoaui_GTK4`. The `external/ApeKitten` sources are built
