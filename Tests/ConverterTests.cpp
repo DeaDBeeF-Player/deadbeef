@@ -381,6 +381,104 @@ TEST_F (ConverterTests, dsp_without_output_for_last_block_is_no_error) {
     }
 }
 
+#pragma mark - The sample format
+
+/// The commands have the name of an encoder as an argument which the shell ignores, but the fake encoder is "cat"
+class ConverterFormatTests : public ConverterTests {
+protected:
+    enum { PCM = 1, FLOAT = 3, EXTENSIBLE = 0xfffe };
+
+    void expectFormat (const std::string &encoder, int bits, int tag) {
+        const std::string command = ": " + encoder + "; cat > %o";
+        ASSERT_EQ (convert (DDB_ENCODER_METHOD_PIPE, command.c_str ()), 0);
+        const std::string wav = read ("new.out");
+        EXPECT_EQ (this->bits (wav), bits) << encoder;
+        EXPECT_EQ (formatTag (wav), tag) << encoder;
+        EXPECT_EQ (wav.size (), headerSize (wav) + _source.frames * 2 * bits / 8) << encoder;
+    }
+
+    void setSource (int bps, int is_float) {
+        _source.bps = bps;
+        _source.is_float = is_float;
+    }
+};
+
+TEST_F (ConverterFormatTests, float_becomes_24_bit_for_encoders_which_do_not_take_it) {
+    setSource (32, 1);
+    expectFormat ("flac -o %o -5 --ignore-chunk-sizes -", 24, EXTENSIBLE);
+    expectFormat ("flac --ignore-chunk-sizes --no-padding --ogg -o %o -8 -", 24, EXTENSIBLE);
+    expectFormat ("ttaenc -e -o %o -", 24, EXTENSIBLE);
+    expectFormat ("mpcenc --standard - %o", 24, PCM);
+}
+
+TEST_F (ConverterFormatTests, encoder_is_found_in_other_command_lines) {
+    setSource (32, 1);
+    expectFormat ("nice /usr/local/bin/flac -", 24, EXTENSIBLE);
+    expectFormat ("\"/Program Files/FLAC.EXE\" -", 24, EXTENSIBLE);
+    expectFormat ("ffmpeg -i - -c:a flac %o", 24, EXTENSIBLE);
+    expectFormat ("flac2 metaflac my.flac flac.sh", 32, FLOAT);
+}
+
+TEST_F (ConverterFormatTests, float_is_kept_for_other_encoders) {
+    setSource (32, 1);
+    expectFormat ("opusenc --bitrate 128 - %o", 32, FLOAT);
+    expectFormat ("oggenc -q 6 -o %o -", 32, FLOAT);
+    expectFormat ("lame -q4 -V2 - %o", 32, FLOAT);
+    expectFormat ("faac -q 200 -w -o %o -", 32, FLOAT);
+    expectFormat ("wavpack -i - -o %o", 32, FLOAT);
+    expectFormat ("ffmpeg -i - -acodec alac %o", 32, FLOAT);
+    ASSERT_EQ (convert (DDB_ENCODER_METHOD_FILE, ""), 0);
+    EXPECT_EQ (formatTag (read ("new.out")), FLOAT);
+}
+
+TEST_F (ConverterFormatTests, integer_formats_are_kept_when_encoder_takes_them) {
+    setSource (16, 0);
+    expectFormat ("flac -", 16, PCM);
+    expectFormat ("mpcenc -", 16, PCM);
+    setSource (24, 0);
+    expectFormat ("flac -", 24, EXTENSIBLE);
+    expectFormat ("mpcenc -", 24, PCM);
+    setSource (32, 0);
+    expectFormat ("flac -", 32, EXTENSIBLE);
+    expectFormat ("mpcenc -", 32, PCM);
+    expectFormat ("lame -", 32, EXTENSIBLE);
+}
+
+TEST_F (ConverterFormatTests, integer_32_bit_becomes_24_bit_for_encoders_which_do_not_take_it) {
+    setSource (32, 0);
+    expectFormat ("oggenc -", 24, EXTENSIBLE);
+    expectFormat ("opusenc -", 24, EXTENSIBLE);
+    expectFormat ("ttaenc -", 24, EXTENSIBLE);
+}
+
+TEST_F (ConverterFormatTests, chosen_format_is_not_changed) {
+    setSource (16, 0);
+    _settings.output_bps = 32;
+    _settings.output_is_float = 1;
+    expectFormat ("flac -", 32, FLOAT);
+}
+
+TEST_F (ConverterFormatTests, float_samples_above_1_are_clipped) {
+    setSource (32, 1);
+    const struct {
+        float value;
+        std::string sample;
+    } samples[] = {
+        { 0.5f, std::string ("\x00\x00\x40", 3) },
+        { 1.f, "\xff\xff\x7f" },
+        { 1.5f, "\xff\xff\x7f" },
+        { -1.f, std::string ("\x00\x00\x80", 3) },
+        { -1.5f, std::string ("\x00\x00\x80", 3) },
+    };
+    for (const auto &sample : samples) {
+        _source.value = sample.value;
+        expectFormat ("flac -", 24, EXTENSIBLE);
+        const std::string wav = read ("new.out");
+        ASSERT_GT (wav.size (), 74u);
+        EXPECT_EQ (wav.substr (68, 6), sample.sample + sample.sample) << sample.value;
+    }
+}
+
 #pragma mark - The source file
 
 TEST_F (ConverterTests, source_is_never_the_output) {
