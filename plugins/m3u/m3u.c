@@ -507,7 +507,9 @@ m3uplug_save_m3u (const char *fname, DB_playItem_t *first, DB_playItem_t *last) 
     char s[1000];
 
     DB_playItem_t *it = first;
-    deadbeef->pl_item_ref (it);
+    if (it) {
+        deadbeef->pl_item_ref (it);
+    }
     fprintf (fp, "#EXTM3U\n");
     while (it) {
         // skip subtracks, pls and m3u formats don't support that
@@ -561,7 +563,9 @@ m3uplug_save_pls (const char *fname, DB_playItem_t *first, DB_playItem_t *last) 
 
     int n = 0;
     DB_playItem_t *it = first;
-    deadbeef->pl_item_ref (it);
+    if (it) {
+        deadbeef->pl_item_ref (it);
+    }
     while (it) {
         // skip subtracks, pls and m3u formats don't support that
         uint32_t flags = deadbeef->pl_get_item_flags (it);
@@ -586,7 +590,9 @@ m3uplug_save_pls (const char *fname, DB_playItem_t *first, DB_playItem_t *last) 
     fprintf (fp, "NumberOfEntries=%d\n", n);
 
     it = first;
-    deadbeef->pl_item_ref (it);
+    if (it) {
+        deadbeef->pl_item_ref (it);
+    }
     int i = 1;
     while (it) {
         // skip subtracks, pls and m3u formats don't support that

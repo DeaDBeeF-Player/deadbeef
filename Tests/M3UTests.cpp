@@ -11,6 +11,7 @@
 #import "../plugins/m3u/m3u.h"
 #include <deadbeef/common.h>
 #include <gtest/gtest.h>
+#include <unistd.h>
 
 extern DB_functions_t *deadbeef;
 
@@ -148,6 +149,35 @@ TEST_F(M3UTests, test_loadM3UFromBuffer_UnicodeBom_LoadsCorrectly) {
     EXPECT_TRUE(!strcmp (artist, "АБВГД"));
 
     deadbeef->plt_unref (plt);
+}
+
+TEST_F(M3UTests, test_save_EmptyPlaylist_WritesOnlyTheHeader) {
+    char dir[] = "/tmp/ddb-m3u-XXXXXX";
+    ASSERT_TRUE(mkdtemp (dir));
+
+    DB_playlist_t *plugin = (DB_playlist_t *)m3u_load(deadbeef);
+    ddb_playlist_t *plt = deadbeef->plt_alloc("plt");
+    const char *names[] = { "list.m3u", "list.pls" };
+    const char *expected[] = { "#EXTM3U\n", "[playlist]\nNumberOfEntries=0\n" };
+
+    for (int i = 0; i < 2; i++) {
+        char path[PATH_MAX];
+        snprintf (path, sizeof (path), "%s/%s", dir, names[i]);
+        EXPECT_EQ(plugin->save(plt, path, NULL, NULL), 0);
+
+        char text[100] = "";
+        FILE *fp = fopen (path, "rb");
+        EXPECT_TRUE(fp);
+        if (fp) {
+            text[fread (text, 1, sizeof (text) - 1, fp)] = 0;
+            fclose (fp);
+        }
+        EXPECT_STREQ(text, expected[i]);
+        unlink (path);
+    }
+
+    deadbeef->plt_unref (plt);
+    rmdir (dir);
 }
 
 TEST_F(M3UTests, test_loadPLS_ShorterLengthAfterLonger_LoadsCorrectDuration) {
