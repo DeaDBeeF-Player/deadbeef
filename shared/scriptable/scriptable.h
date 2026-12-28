@@ -126,6 +126,10 @@ scriptableItemSave (scriptableItem_t *item);
 int
 scriptableItemReset (scriptableItem_t *item);
 
+/// Whether @c scriptableItemReset can do something: read-only items, and those without default values, can't be reset.
+int
+scriptableItemCanReset (scriptableItem_t *item);
+
 char *
 scriptableItemSaveToString (scriptableItem_t *item);
 

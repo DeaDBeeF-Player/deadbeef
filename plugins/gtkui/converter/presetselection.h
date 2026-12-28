@@ -21,32 +21,28 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-#ifndef presetfiles_h
-#define presetfiles_h
+#ifndef presetselection_h
+#define presetselection_h
+
+#include <deadbeef/deadbeef.h>
+#include "../../converter/converter.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Deletes the file which a preset had before it got another title. Call it after the preset was saved with the new title.
-// folder: the one of the presets, old_title: NULL for a new preset.
-void
-converter_remove_file_of_renamed_preset (const char *folder, const char *old_title, const char *new_title);
+// The settings with the names of the selected presets, the same as in CocoaUI
+#define CONVERTER_ENCODER_PRESET_NAME_KEY "converter.encoder_preset_name"
+#define CONVERTER_DSP_PRESET_NAME_KEY "converter.dsp_preset_name"
 
-// Saves a preset with a new title: calls save (preset), which returns 0 if it succeeded, and then removes the file with
-// the old title. title: the allocated title of the edited preset, NULL inside for a new one. It is the new one while
-// saving, and stays so after a success. After a failure the old title and the old file are kept, for the next attempt.
-// Returns the result of save.
-int
-converter_save_preset_with_title (
-    const char *folder,
-    char **title,
-    const char *new_title,
-    int (*save) (void *preset),
-    void *preset);
+// Older versions saved the selected presets as indexes in the lists of the converter plugin. This replaces them with the
+// names, so that the same presets stay selected. It does nothing when it was done before.
+// The converter plugin must still have the lists which it loaded at the start: call this before presets can be edited.
+void
+converter_import_selected_presets (DB_functions_t *deadbeef, ddb_converter_t *converter);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* presetfiles_h */
+#endif /* presetselection_h */

@@ -2938,10 +2938,12 @@
 		2DE9A47131F0000100A0B0C1 /* MergedPluginsTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */; };
 		2DFF2B1130A00001004C03E7 /* MessagePumpTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */; };
 		2DFF2B2130A00001004C03E7 /* PlayQueueTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */; };
-		2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
-		2DFF2C1130B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
-		2DFF2C1330B00001004C03E7 /* presetfiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetfiles.c */; };
-		2DFF2C1230B00001004C03E7 /* ConverterPresetFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */; };
+		2DE9A48D31F0000100A0B0C1 /* converterplugin.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DE9A48C31F0000100A0B0C1 /* converterplugin.c */; };
+		2DE9A48E31F0000100A0B0C1 /* platformprocess.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280330980001004C03E7 /* platformprocess.c */; };
+		2DFF2C1030B00001004C03E7 /* presetselection.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetselection.c */; };
+		2DFF2C1130B00001004C03E7 /* presetselection.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetselection.c */; };
+		2DFF2C1330B00001004C03E7 /* presetselection.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0030B00001004C03E7 /* presetselection.c */; };
+		2DFF2C1230B00001004C03E7 /* ConverterPresetSelectionTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2C0230B00001004C03E7 /* ConverterPresetSelectionTests.cpp */; };
 		2DFF2D1030C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
 		2DFF2D1130C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
 		2DFF2D1230C00001004C03E7 /* trkproperties_edit.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */; };
@@ -7550,9 +7552,10 @@
 		2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MergedPluginsTests.cpp; sourceTree = "<group>"; };
 		2DFF2B1030A00001004C03E7 /* MessagePumpTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MessagePumpTests.cpp; sourceTree = "<group>"; };
 		2DFF2B2030A00001004C03E7 /* PlayQueueTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PlayQueueTests.cpp; sourceTree = "<group>"; };
-		2DFF2C0030B00001004C03E7 /* presetfiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = presetfiles.c; sourceTree = "<group>"; };
-		2DFF2C0130B00001004C03E7 /* presetfiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = presetfiles.h; sourceTree = "<group>"; };
-		2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConverterPresetFilesTests.cpp; sourceTree = "<group>"; };
+		2DE9A48C31F0000100A0B0C1 /* converterplugin.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = converterplugin.c; sourceTree = "<group>"; };
+		2DFF2C0030B00001004C03E7 /* presetselection.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = presetselection.c; sourceTree = "<group>"; };
+		2DFF2C0130B00001004C03E7 /* presetselection.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = presetselection.h; sourceTree = "<group>"; };
+		2DFF2C0230B00001004C03E7 /* ConverterPresetSelectionTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConverterPresetSelectionTests.cpp; sourceTree = "<group>"; };
 		2DFF2D0030C00001004C03E7 /* trkproperties_edit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = trkproperties_edit.c; sourceTree = "<group>"; };
 		2DFF2D0130C00001004C03E7 /* trkproperties_edit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = trkproperties_edit.h; sourceTree = "<group>"; };
 		2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GtkTrackPropertiesEditTests.cpp; sourceTree = "<group>"; };
@@ -12060,7 +12063,8 @@
 				2DFF410B31000001004C03E7 /* ArtworkPluginTests.cpp */,
 				2DAC72A03100000100A0B045 /* CocoaUIActionsTests.m */,
 				2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */,
-				2DFF2C0230B00001004C03E7 /* ConverterPresetFilesTests.cpp */,
+				2DE9A48C31F0000100A0B0C1 /* converterplugin.c */,
+				2DFF2C0230B00001004C03E7 /* ConverterPresetSelectionTests.cpp */,
 				2D4A9467223EFC6700199551 /* CoreAudioTests.m */,
 				2DC07E513100000100A0B003 /* CoverManagerTests.m */,
 				2DE7A8FA1CA493CE00318A9F /* CuesheetTests.cpp */,
@@ -12994,8 +12998,8 @@
 				2DE77482275E89DF00890350 /* converteruicallbacks.h */,
 				2DE7747E275E89DE00890350 /* converteruiinterface.c */,
 				2DE77481275E89DE00890350 /* converteruiinterface.h */,
-				2DFF2C0030B00001004C03E7 /* presetfiles.c */,
-				2DFF2C0130B00001004C03E7 /* presetfiles.h */,
+				2DFF2C0030B00001004C03E7 /* presetselection.c */,
+				2DFF2C0130B00001004C03E7 /* presetselection.h */,
 			);
 			path = converter;
 			sourceTree = "<group>";
@@ -18616,8 +18620,10 @@
 				C0FE5A7E0000000000000002 /* ConfTests.cpp in Sources */,
 				2DFF2E1130D00001004C03E7 /* CommandLineFiles.m in Sources */,
 				2DFF2E1230D00001004C03E7 /* CommandLineFilesTests.m in Sources */,
-				2DFF2C1230B00001004C03E7 /* ConverterPresetFilesTests.cpp in Sources */,
-				2DFF2C1130B00001004C03E7 /* presetfiles.c in Sources */,
+				2DE9A48D31F0000100A0B0C1 /* converterplugin.c in Sources */,
+				2DFF2C1230B00001004C03E7 /* ConverterPresetSelectionTests.cpp in Sources */,
+				2DE9A48E31F0000100A0B0C1 /* platformprocess.c in Sources */,
+				2DFF2C1130B00001004C03E7 /* presetselection.c in Sources */,
 				2DC5A3072B0A169000CBDA66 /* scriptable_model.c in Sources */,
 				2D01D7F11AB2238600BCD3C4 /* testbootstrap.c in Sources */,
 				2D01D7EF1AB2233D00BCD3C4 /* plugins.c in Sources */,
@@ -18842,7 +18848,7 @@
 				2DFF2A1230990001004C03E7 /* commonfolder.c in Sources */,
 				2DE9A48A31F0000100A0B0C1 /* converterui.c in Sources */,
 				2DE9A48B31F0000100A0B0C1 /* converteruiinterface.c in Sources */,
-				2DFF2C1330B00001004C03E7 /* presetfiles.c in Sources */,
+				2DFF2C1330B00001004C03E7 /* presetselection.c in Sources */,
 				2DC656B22744289C00583E14 /* prefwinmisc.c in Sources */,
 				2DC656B32744289C00583E14 /* gdkdrawing.c in Sources */,
 				2DC656B42744289C00583E14 /* prefwinplayback.c in Sources */,
@@ -19000,7 +19006,7 @@
 				2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */,
 				2DE77486275E89DF00890350 /* converterui.c in Sources */,
 				2DE77488275E89DF00890350 /* converteruiinterface.c in Sources */,
-				2DFF2C1030B00001004C03E7 /* presetfiles.c in Sources */,
+				2DFF2C1030B00001004C03E7 /* presetselection.c in Sources */,
 				2D715C1326C836FE0022A8F0 /* prefwinmisc.c in Sources */,
 				2DE3B7F12269BF3100AFF9AE /* gdkdrawing.c in Sources */,
 				2D715C0F26C835E90022A8F0 /* prefwinplayback.c in Sources */,

@@ -35,6 +35,7 @@ enum {
     COLUMN_ITEM,
     COLUMN_ENABLED,
     COLUMN_CAN_TOGGLE,
+    COLUMN_CAN_RENAME,
     COLUMN_COUNT
 };
 
@@ -44,8 +45,6 @@ struct gtkScriptableListEditViewController_t {
     GtkTreeView *tree_view;
     GtkListStore *list_store;
     gboolean is_reloading;
-
-    GtkCellRenderer *cell_renderer;
 
     // Checkboxes, only for lists with SCRIPTABLE_FLAG_CAN_DISABLE_ITEMS
     GtkTreeViewColumn *enabled_column;
@@ -178,7 +177,13 @@ gtkScriptableListEditViewControllerLoad (gtkScriptableListEditViewController_t *
     gtk_tree_view_set_headers_visible (GTK_TREE_VIEW (list_view), FALSE);
     self->tree_view = GTK_TREE_VIEW (list_view);
 
-    GtkListStore *store = gtk_list_store_new (COLUMN_COUNT, G_TYPE_STRING, G_TYPE_POINTER, G_TYPE_BOOLEAN, G_TYPE_BOOLEAN);
+    GtkListStore *store = gtk_list_store_new (
+        COLUMN_COUNT,
+        G_TYPE_STRING,
+        G_TYPE_POINTER,
+        G_TYPE_BOOLEAN,
+        G_TYPE_BOOLEAN,
+        G_TYPE_BOOLEAN);
     self->list_store = store;
     gtk_tree_view_set_model (GTK_TREE_VIEW (list_view), GTK_TREE_MODEL (store));
     g_signal_connect ((gpointer)list_view, "drag_end", G_CALLBACK (_did_reorder_items), self);
@@ -200,13 +205,20 @@ gtkScriptableListEditViewControllerLoad (gtkScriptableListEditViewController_t *
     self->enabled_column = enabled_column;
 
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new ();
-    self->cell_renderer = renderer;
 
     g_signal_connect ((gpointer)renderer, "edited", G_CALLBACK (_did_edit_name), self);
 
     // The names of switched-off items are grey
-    GtkTreeViewColumn *column =
-        gtk_tree_view_column_new_with_attributes ("Name", renderer, "text", COLUMN_NAME, "sensitive", COLUMN_ENABLED, NULL);
+    GtkTreeViewColumn *column = gtk_tree_view_column_new_with_attributes (
+        "Name",
+        renderer,
+        "text",
+        COLUMN_NAME,
+        "sensitive",
+        COLUMN_ENABLED,
+        "editable",
+        COLUMN_CAN_RENAME,
+        NULL);
     gtk_tree_view_column_set_sizing (column, GTK_TREE_VIEW_COLUMN_AUTOSIZE);
     gtk_tree_view_column_set_expand (column, TRUE);
     gtk_tree_view_append_column (GTK_TREE_VIEW (list_view), column);
@@ -276,21 +288,18 @@ gtkScriptableListEditViewControllerGetView (gtkScriptableListEditViewController_
     return self->view;
 }
 
+static gboolean
+_is_list_editable (gtkScriptableListEditViewController_t *self) {
+    return !(scriptableItemFlags (self->scriptable) & SCRIPTABLE_FLAG_IS_READONLY);
+}
+
 void
 gtkScriptableListEditViewControllerSetScriptable (
     gtkScriptableListEditViewController_t *self,
     scriptableItem_t *scriptable) {
     self->scriptable = scriptable;
 
-    gboolean editable = 0 != (scriptableItemFlags (scriptable) & SCRIPTABLE_FLAG_CAN_RENAME);
-
-    GValue val = { 0 };
-    g_value_init (&val, G_TYPE_BOOLEAN);
-    g_value_set_boolean (&val, editable);
-    g_object_set_property (G_OBJECT (self->cell_renderer), "editable", &val);
-    g_value_unset (&val);
-
-    gboolean reorderable = 0 != (scriptableItemFlags (scriptable) & SCRIPTABLE_FLAG_IS_REORDABLE);
+    gboolean reorderable = _is_list_editable (self) && (scriptableItemFlags (scriptable) & SCRIPTABLE_FLAG_IS_REORDABLE);
 
     gtk_tree_view_set_reorderable (self->tree_view, reorderable);
 
@@ -337,6 +346,8 @@ _update_buttons (gtkScriptableListEditViewController_t *self) {
     int selected_index = _get_selected_index (self);
     gboolean enable = selected_index != -1;
     gboolean editable = FALSE;
+    gboolean removable = FALSE;
+    gboolean list_editable = self->scriptable != NULL && _is_list_editable (self);
 
     if (selected_index != -1) {
         scriptableItem_t *item = scriptableItemChildAtIndex (self->scriptable, selected_index);
@@ -344,12 +355,14 @@ _update_buttons (gtkScriptableListEditViewController_t *self) {
             uint64_t flag = scriptableItemFlags (item) & SCRIPTABLE_FLAG_IS_LIST;
             const char *dlg = scriptableItemConfigDialog (item);
             editable = flag != 0 || dlg != NULL;
+            removable = list_editable && !(scriptableItemFlags (item) & SCRIPTABLE_FLAG_IS_READONLY);
         }
     }
 
-    gtk_widget_set_sensitive (self->remove_button, enable);
+    gtk_widget_set_sensitive (self->add_button, list_editable);
+    gtk_widget_set_sensitive (self->remove_button, removable);
     gtk_widget_set_sensitive (self->config_button, enable && editable);
-    gtk_widget_set_sensitive (self->duplicate_button, enable);
+    gtk_widget_set_sensitive (self->duplicate_button, enable && list_editable);
 }
 
 static void
@@ -388,11 +401,10 @@ _get_selected_index (gtkScriptableListEditViewController_t *self) {
     GtkTreePath *path = gtk_tree_model_get_path (GTK_TREE_MODEL (store), &iter);
     gint *indices = gtk_tree_path_get_indices (path);
     gint index_count = gtk_tree_path_get_depth (path);
-    if (index_count != 1) {
-        return -1;
-    }
+    int index = index_count == 1 ? indices[0] : -1;
+    gtk_tree_path_free (path);
 
-    return indices[0];
+    return index;
 }
 
 static int
@@ -417,7 +429,10 @@ _init_treeview_cell_from_scriptable_item (
     GtkTreeIter *iter,
     scriptableItem_t *item) {
     char *text = scriptableItemLocalizedFormattedName (item);
-    gtk_list_store_set (self->list_store, iter, COLUMN_NAME, text, COLUMN_ITEM, item, -1);
+    // Built-in items can only be looked at and copied
+    gboolean can_rename = _is_list_editable (self) && (scriptableItemFlags (self->scriptable) & SCRIPTABLE_FLAG_CAN_RENAME)
+        && !(scriptableItemFlags (item) & SCRIPTABLE_FLAG_IS_READONLY);
+    gtk_list_store_set (self->list_store, iter, COLUMN_NAME, text, COLUMN_ITEM, item, COLUMN_CAN_RENAME, can_rename, -1);
     free (text);
 
     _update_enabled_state (self, iter, item);

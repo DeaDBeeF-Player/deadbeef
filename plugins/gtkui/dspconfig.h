@@ -24,6 +24,8 @@
 #ifndef __DSPCONFIG_H
 #define __DSPCONFIG_H
 
+#include <gtk/gtk.h>
+
 void
 dsp_setup_init (GtkWidget *prefwin);
 
@@ -36,6 +38,10 @@ dsp_setup_chain_changed (void);
 /// To be called after the equalizer panel has changed the playing equalizer
 void
 dsp_setup_equalizer_changed (void);
+
+/// To be called after another window has changed the list of presets, or the names in it
+void
+dsp_setup_presets_changed (void);
 
 #endif
 

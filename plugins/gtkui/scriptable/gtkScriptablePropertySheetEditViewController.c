@@ -71,7 +71,7 @@ _get_param (void *context, const char *key, char *value, int len, const char *de
         itemValue = def;
     }
     *value = 0;
-    strncat(value, itemValue, len);
+    strncat(value, itemValue, len - 1);
 }
 
 void
@@ -102,6 +102,7 @@ gtkScriptablePropertySheetEditViewControllerSetScriptable (
 
     GtkWidget *content = gtkui_create_ui_from_script(layout, &self->script_model, NULL);
     gtk_widget_show(content);
+    gtk_widget_set_sensitive(content, !(scriptableItemFlags(scriptable) & SCRIPTABLE_FLAG_IS_READONLY));
     self->content_view = content;
     gtk_box_pack_start(GTK_BOX(self->view), self->content_view, TRUE, TRUE, 0);
 }

@@ -30,23 +30,33 @@
 #include <deadbeef/deadbeef.h>
 #include "../../../shared/commonfolder.h"
 #include "../../../shared/platformfile.h"
+#include "../../../shared/scriptable/scriptable_dsp.h"
+#include "../../../shared/scriptable/scriptable_encoder.h"
 #include "../../converter/converter.h"
+#include "../dspconfig.h"
 #include "../gtkui.h"
-#include "../pluginconf.h"
+#include "../scriptable/gtkScriptableSelectViewController.h"
 #include "../support.h"
 #include "converterui.h"
 #include "converteruicallbacks.h"
 #include "converteruiinterface.h"
-#include "presetfiles.h"
+#include "presetselection.h"
 
 static ddb_converter_t *converter_plugin;
 
 static int converter_active;
 
+// A drop-down list of presets, with the button which edits the list
+typedef struct {
+    scriptableItem_t *list;
+    scriptableModel_t *model;
+    gtkScriptableSelectViewController_t *view_controller;
+} preset_selector_t;
+
 typedef struct {
     GtkWidget *converter;
-    ddb_encoder_preset_t *current_encoder_preset;
-    ddb_dsp_preset_t *current_dsp_preset;
+    preset_selector_t encoder_selector;
+    preset_selector_t dsp_selector;
 
     DB_playItem_t **convert_items;
     ddb_playlist_t *convert_playlist;
@@ -72,28 +82,85 @@ typedef struct {
 
 static converter_ctx_t *current_ctx;
 
-enum {
-    PRESET_TYPE_ENCODER,
-    PRESET_TYPE_DSP
-};
-
 static const char *default_format = "[%tracknumber%. ][%artist% - ]%title%";
 
 static void
-fill_presets (GtkListStore *mdl, ddb_preset_t *head, int type) {
-    ddb_preset_t *p = head;
-    while (p) {
-        GtkTreeIter iter;
-        gtk_list_store_append (mdl, &iter);
-        char stock[1000];
-        const char *s = p->title;
-        if (type == PRESET_TYPE_ENCODER && ((ddb_encoder_preset_t *)p)->readonly) {
-            snprintf (stock, sizeof (stock), _("[Built-in] %s"), p->title);
-            s = stock;
-        }
-        gtk_list_store_set (mdl, &iter, 0, s, -1);
-        p = p->next;
+preset_selector_init (
+    preset_selector_t *selector,
+    GtkWidget *box,
+    scriptableItem_t *list,
+    const char *name_key,
+    gtkScriptableSelectViewControllerDelegate_t *delegate) {
+    selector->list = list;
+    selector->model = scriptableModelInit (scriptableModelAlloc (), deadbeef, name_key);
+    selector->view_controller = gtkScriptableSelectViewControllerNew ();
+    gtkScriptableSelectViewControllerSetScriptable (selector->view_controller, list);
+    gtkScriptableSelectViewControllerSetModel (selector->view_controller, selector->model);
+    // Only from now on the selection is saved
+    gtkScriptableSelectViewControllerSetDelegate (selector->view_controller, delegate, NULL);
+    GtkWidget *view = gtkScriptableSelectViewControllerGetView (selector->view_controller);
+    gtk_box_pack_start (GTK_BOX (box), view, TRUE, TRUE, 0);
+}
+
+// To be called before the window is destroyed, so that nothing is saved while the drop-down list loses its items
+static void
+preset_selector_stop (preset_selector_t *selector) {
+    gtkScriptableSelectViewControllerSetDelegate (selector->view_controller, NULL, NULL);
+}
+
+static void
+preset_selector_free (preset_selector_t *selector) {
+    gtkScriptableSelectViewControllerFree (selector->view_controller);
+    scriptableModelFree (selector->model);
+    memset (selector, 0, sizeof (preset_selector_t));
+}
+
+// NULL if nothing is selected
+static scriptableItem_t *
+preset_selector_get_selected (preset_selector_t *selector) {
+    int index = gtkScriptableSelectViewControllerIndexOfSelectedItem (selector->view_controller);
+    return index >= 0 ? scriptableItemChildAtIndex (selector->list, index) : NULL;
+}
+
+// The selected encoder, or NULL. To be freed with encoder_preset_free.
+static ddb_encoder_preset_t *
+get_selected_encoder_preset (converter_ctx_t *conv) {
+    scriptableItem_t *item = preset_selector_get_selected (&conv->encoder_selector);
+    if (!item) {
+        return NULL;
     }
+    ddb_encoder_preset_t *preset = converter_plugin->encoder_preset_alloc ();
+    if (preset) {
+        scriptableEncoderPresetToConverterEncoderPreset (item, preset);
+    }
+    return preset;
+}
+
+// The selected DSP preset, or NULL if it has no plugins. To be freed with dsp_preset_free.
+static ddb_dsp_preset_t *
+get_selected_dsp_preset (converter_ctx_t *conv) {
+    scriptableItem_t *item = preset_selector_get_selected (&conv->dsp_selector);
+    ddb_dsp_context_t *chain = item ? scriptableDspConfigToDspChain (item) : NULL;
+    if (!chain) {
+        return NULL;
+    }
+    ddb_dsp_preset_t *preset = converter_plugin->dsp_preset_alloc ();
+    if (preset) {
+        preset->chain = chain;
+    }
+    else {
+        deadbeef->dsp_preset_free (chain);
+    }
+    return preset;
+}
+
+static void
+destroy_converter_window (converter_ctx_t *conv) {
+    preset_selector_stop (&conv->encoder_selector);
+    preset_selector_stop (&conv->dsp_selector);
+    gtk_widget_destroy (conv->converter);
+    preset_selector_free (&conv->encoder_selector);
+    preset_selector_free (&conv->dsp_selector);
 }
 
 static void
@@ -317,14 +384,8 @@ converter_prepare (converter_ctx_t *conv)
         break;
     }
 
-    combo = GTK_COMBO_BOX (lookup_widget (conv->converter, "encoder"));
-    int enc_preset = gtk_combo_box_get_active (combo);
-    ddb_encoder_preset_t *encoder_preset = NULL;
-
-    if (enc_preset >= 0) {
-        encoder_preset = converter_plugin->encoder_preset_get_for_idx (enc_preset);
-    }
-    if (!encoder_preset) {
+    conv->encoder_preset = get_selected_encoder_preset (conv);
+    if (!conv->encoder_preset) {
         GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (conv->converter), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Please select encoder"));
         gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (conv->converter));
         gtk_window_set_title (GTK_WINDOW (dlg), _("Converter Error"));
@@ -334,22 +395,7 @@ converter_prepare (converter_ctx_t *conv)
         return -1;
     }
 
-    combo = GTK_COMBO_BOX (lookup_widget (conv->converter, "dsp_preset"));
-    int dsp_idx = gtk_combo_box_get_active (combo) - 1;
-
-    ddb_dsp_preset_t *dsp_preset = NULL;
-    if (dsp_idx >= 0) {
-        dsp_preset = converter_plugin->dsp_preset_get_for_idx (dsp_idx);
-    }
-
-    if (encoder_preset) {
-        conv->encoder_preset = converter_plugin->encoder_preset_alloc ();
-        converter_plugin->encoder_preset_copy (conv->encoder_preset, encoder_preset);
-    }
-    if (dsp_preset) {
-        conv->dsp_preset = converter_plugin->dsp_preset_alloc ();
-        converter_plugin->dsp_preset_copy (conv->dsp_preset, dsp_preset);
-    }
+    conv->dsp_preset = get_selected_dsp_preset (conv);
 
     GtkWidget *progress = gtk_dialog_new_with_buttons (_("Converting…"), GTK_WINDOW (mainwin), GTK_DIALOG_DESTROY_WITH_PARENT, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
     GtkWidget *vbox = gtk_dialog_get_content_area (GTK_DIALOG (progress));
@@ -393,17 +439,6 @@ preview_update (gpointer user_data)
     }
     gtk_list_store_clear (store);
 
-    // get encoder preset to access filename extension
-    GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (conv->converter, "encoder"));
-    int enc_preset = gtk_combo_box_get_active (combo);
-    ddb_encoder_preset_t *p = NULL;
-    if (enc_preset >= 0) {
-        p = converter_plugin->encoder_preset_get_for_idx (enc_preset);
-    }
-    else {
-        return FALSE;
-    }
-
     // get filename format
     GtkEntry *output_file = GTK_ENTRY (lookup_widget (conv->converter, "output_file"));
     const char *format = gtk_entry_get_text (output_file);
@@ -414,6 +449,13 @@ preview_update (gpointer user_data)
 
     char *tf = deadbeef->tf_compile (format);
     if (!tf) {
+        return FALSE;
+    }
+
+    // the file names have the extension of the encoder
+    ddb_encoder_preset_t *p = get_selected_encoder_preset (conv);
+    if (!p) {
+        deadbeef->tf_free (tf);
         return FALSE;
     }
 
@@ -443,6 +485,7 @@ preview_update (gpointer user_data)
     gtk_tree_view_set_model (tree_view, GTK_TREE_MODEL (store));
     g_object_unref (store);
     free (output_folder);
+    converter_plugin->encoder_preset_free (p);
     deadbeef->tf_free (tf);
     return FALSE;
 }
@@ -504,6 +547,41 @@ take_playlist_tracks (converter_ctx_t *conv, ddb_playlist_t *plt, int only_selec
     }
 }
 
+static void
+encoder_selection_did_change (gtkScriptableSelectViewController_t *view_controller, scriptableItem_t *item, void *context) {
+    // update preview to show new filename extensions
+    preview_update (NULL);
+}
+
+static void
+encoder_presets_did_change (
+    gtkScriptableSelectViewController_t *view_controller,
+    gtkScriptableChange_t change_type,
+    void *context) {
+    // with a delay: it's called for each typed character of a value
+    preview_timeout_add ();
+}
+
+static void
+dsp_presets_did_change (
+    gtkScriptableSelectViewController_t *view_controller,
+    gtkScriptableChange_t change_type,
+    void *context) {
+    if (change_type != ScriptableItemChangeProperty) {
+        // the settings window can be open, and has the same list
+        dsp_setup_presets_changed ();
+    }
+}
+
+static gtkScriptableSelectViewControllerDelegate_t encoder_selector_delegate = {
+    .selection_did_change = encoder_selection_did_change,
+    .scriptable_did_change = encoder_presets_did_change,
+};
+
+static gtkScriptableSelectViewControllerDelegate_t dsp_selector_delegate = {
+    .scriptable_did_change = dsp_presets_did_change,
+};
+
 static gboolean
 converter_show_cb (void *data) {
     int ctx = (int)(intptr_t)data;
@@ -553,6 +631,22 @@ converter_show_cb (void *data) {
 
     create_preview_treeview (conv);
 
+    // the handlers of the other widgets update the preview, which needs the encoder
+    converterui_import_selected_presets ();
+    scriptableItem_t *root = deadbeef->get_shared_scriptable_root ();
+    preset_selector_init (
+        &conv->encoder_selector,
+        lookup_widget (conv->converter, "hbox90"),
+        scriptableEncoderRoot (root),
+        CONVERTER_ENCODER_PRESET_NAME_KEY,
+        &encoder_selector_delegate);
+    preset_selector_init (
+        &conv->dsp_selector,
+        lookup_widget (conv->converter, "hbox91"),
+        scriptableDspRoot (root),
+        CONVERTER_DSP_PRESET_NAME_KEY,
+        &dsp_selector_delegate);
+
     deadbeef->conf_lock ();
     const char *out_folder = deadbeef->conf_get_str_fast ("converter.output_folder", "");
     char home[PLATFORM_PATH_MAX];
@@ -597,25 +691,8 @@ converter_show_cb (void *data) {
     gtk_combo_box_set_active (GTK_COMBO_BOX (lookup_widget (conv->converter, "overwrite_action")), deadbeef->conf_get_int ("converter.overwrite_action", 0));
     deadbeef->conf_unlock ();
 
-    GtkComboBox *combo;
-    // fill encoder presets
-    combo = GTK_COMBO_BOX (lookup_widget (conv->converter, "encoder"));
-    GtkListStore *mdl = GTK_LIST_STORE (gtk_combo_box_get_model (combo));
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->encoder_preset_get_list (), PRESET_TYPE_ENCODER);
-    gtk_combo_box_set_active (combo, deadbeef->conf_get_int ("converter.encoder_preset", 0));
-
-    // fill dsp presets
-    combo = GTK_COMBO_BOX (lookup_widget (conv->converter, "dsp_preset"));
-    mdl = GTK_LIST_STORE (gtk_combo_box_get_model (combo));
-    GtkTreeIter iter;
-    gtk_list_store_append (mdl, &iter);
-    gtk_list_store_set (mdl, &iter, 0, "Pass through", -1);
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->dsp_preset_get_list (), PRESET_TYPE_DSP);
-
-    gtk_combo_box_set_active (combo, deadbeef->conf_get_int ("converter.dsp_preset", -1) + 1);
-
     // select output format
-    combo = GTK_COMBO_BOX (lookup_widget (conv->converter, "output_format"));
+    GtkComboBox *combo =GTK_COMBO_BOX (lookup_widget (conv->converter, "output_format"));
     gtk_combo_box_set_active (combo, deadbeef->conf_get_int ("converter.output_format", 0));
 
     // overwrite action
@@ -630,13 +707,13 @@ converter_show_cb (void *data) {
             if (err != 0) {
                 continue;
             }
-            gtk_widget_destroy (conv->converter);
+            destroy_converter_window (conv);
             // the last use of the context here: it's freed after the end of the thread
             intptr_t tid = deadbeef->thread_start (converter_worker, conv);
             deadbeef->thread_detach (tid);
         }
         else {
-            gtk_widget_destroy (conv->converter);
+            destroy_converter_window (conv);
             if (conv->convert_items) {
                 for (int n = 0; n < conv->convert_items_count; n++) {
                     deadbeef->pl_item_unref (conv->convert_items[n]);
@@ -664,38 +741,9 @@ converter_show (DB_plugin_action_t *act, ddb_action_context_t ctx) {
         return -1;
     }
     converter_active = 1;
-    if (converter_plugin->misc.plugin.version_minor >= 1) {
-        // reload all presets
-        converter_plugin->free_encoder_presets ();
-        converter_plugin->load_encoder_presets ();
-        converter_plugin->free_dsp_presets ();
-        converter_plugin->load_dsp_presets ();
-    }
     // this can be called from non-gtk thread
     gdk_threads_add_idle (converter_show_cb, (void *)(intptr_t)ctx);
     return 0;
-}
-
-void
-on_converter_encoder_changed           (GtkComboBox     *combobox,
-                                        gpointer         user_data)
-{
-    GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
-    int act = gtk_combo_box_get_active (combo);
-    // update preview to show new filename extensions
-    preview_update (NULL);
-    deadbeef->conf_set_int ("converter.encoder_preset", act);
-    deadbeef->conf_save ();
-}
-
-void
-on_converter_dsp_preset_changed        (GtkComboBox     *combobox,
-                                        gpointer         user_data)
-{
-    GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "dsp_preset"));
-    int act = gtk_combo_box_get_active (combo);
-    deadbeef->conf_set_int ("converter.dsp_preset", act-1);
-    deadbeef->conf_save ();
 }
 
 void
@@ -770,49 +818,6 @@ on_overwrite_action_changed            (GtkComboBox     *combobox,
     deadbeef->conf_save ();
 }
 
-void
-on_encoder_changed                     (GtkEditable     *editable,
-                                        gpointer         user_data)
-{
-     gtk_widget_set_has_tooltip (GTK_WIDGET (editable), TRUE);
-
-     char enc[2000];
-     const char *e = gtk_entry_get_text (GTK_ENTRY (editable));
-     char *o = enc;
-     *o = 0;
-     int len = sizeof (enc);
-     while (e && *e) {
-         if (len <= 0) {
-             break;
-         }
-         if (e[0] == '%' && e[1]) {
-             if (e[1] == 'o') {
-                 int l = snprintf (o, len, "\"OUTPUT_FILE_NAME\"");
-                 o += l;
-                 len -= l;
-             }
-             else if (e[1] == 'i') {
-                 int l = snprintf (o, len, "\"TEMP_FILE_NAME\"");
-                 o += l;
-                 len -= l;
-             }
-             else {
-                 strncpy (o, e, 2);
-                 o += 2;
-                 len -= 2;
-             }
-             e += 2;
-         }
-         else {
-             *o++ = *e++;
-             *o = 0;
-             len--;
-         }
-     }
-
-     gtk_widget_set_tooltip_text (GTK_WIDGET (editable), enc);
-}
-
 static void
 on_converter_realize                 (GtkWidget        *widget,
                                         gpointer         user_data)
@@ -871,917 +876,6 @@ on_retag_after_copy_toggled            (GtkToggleButton *togglebutton,
     deadbeef->conf_save ();
 }
 
-DB_decoder_t *
-plug_get_decoder_for_id (const char *id) {
-    DB_decoder_t **plugins = deadbeef->plug_get_decoder_list ();
-    for (int c = 0; plugins[c]; c++) {
-        if (!strcmp (id, plugins[c]->plugin.id)) {
-            return plugins[c];
-        }
-    }
-    return NULL;
-}
-
-void
-init_encoder_preset_from_dlg (GtkWidget *dlg, ddb_encoder_preset_t *p) {
-    p->title = strdup (gtk_entry_get_text (GTK_ENTRY (lookup_widget (dlg, "title"))));
-    p->ext = strdup (gtk_entry_get_text (GTK_ENTRY (lookup_widget (dlg, "ext"))));
-    p->encoder = strdup (gtk_entry_get_text (GTK_ENTRY (lookup_widget (dlg, "encoder"))));
-    int method_idx = gtk_combo_box_get_active (GTK_COMBO_BOX (lookup_widget (dlg, "method")));
-    switch (method_idx) {
-    case 0:
-        p->method = DDB_ENCODER_METHOD_PIPE;
-        break;
-    case 1:
-        p->method = DDB_ENCODER_METHOD_FILE;
-        break;
-    case 2:
-        p->method = DDB_ENCODER_METHOD_FILENAME;
-        break;
-    }
-
-    p->id3v2_version = gtk_combo_box_get_active (GTK_COMBO_BOX (lookup_widget (dlg, "id3v2_version")));
-    p->tag_id3v2 = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "id3v2")));
-    p->tag_id3v1 = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "id3v1")));
-    p->tag_apev2 = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "apev2")));
-    p->tag_flac = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "flac")));
-    p->tag_oggvorbis = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "oggvorbis")));
-    p->tag_mp4 = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "mp4")));
-}
-
-static int
-save_encoder_preset (void *preset) {
-    return converter_plugin->encoder_preset_save (preset, 1);
-}
-
-int
-edit_encoder_preset (const char *title, GtkWidget *toplevel) {
-    GtkWidget *dlg = create_convpreset_editor ();
-    gtk_window_set_title (GTK_WINDOW (dlg), title);
-    gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_OK);
-
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
-    ddb_encoder_preset_t *p = current_ctx->current_encoder_preset;
-
-    if (p->title) {
-        gtk_entry_set_text (GTK_ENTRY (lookup_widget (dlg, "title")), p->title);
-    }
-    if (p->ext) {
-        gtk_entry_set_text (GTK_ENTRY (lookup_widget (dlg, "ext")), p->ext);
-    }
-    if (p->encoder) {
-        gtk_entry_set_text (GTK_ENTRY (lookup_widget (dlg, "encoder")), p->encoder);
-    }
-    gtk_combo_box_set_active (GTK_COMBO_BOX (lookup_widget (dlg, "method")), p->method);
-
-    gtk_combo_box_set_active (GTK_COMBO_BOX (lookup_widget (dlg, "id3v2_version")), p->id3v2_version);
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "id3v2")), p->tag_id3v2);
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "id3v1")), p->tag_id3v1);
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "apev2")), p->tag_apev2);
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "flac")), p->tag_flac);
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "oggvorbis")), p->tag_oggvorbis);
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (lookup_widget (dlg, "mp4")), p->tag_mp4);
-
-    ddb_encoder_preset_t *old = p;
-    int r = GTK_RESPONSE_CANCEL;
-    for (;;) {
-        r = gtk_dialog_run (GTK_DIALOG (dlg));
-        if (r == GTK_RESPONSE_OK) {
-            ddb_encoder_preset_t *p = converter_plugin->encoder_preset_alloc ();
-            if (p) {
-                init_encoder_preset_from_dlg (dlg, p);
-                int err = 0;
-
-                ddb_encoder_preset_t *pp = converter_plugin->encoder_preset_get_list ();
-                for (; pp; pp = pp->next) {
-                    if (pp != old && !strcmp (pp->title, p->title)) {
-                        err = -2;
-                        break;
-                    }
-                }
-
-                if (!err) {
-                    char folder[PATH_MAX];
-                    snprintf (folder, sizeof (folder), "%s/presets/encoders", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
-                    err = converter_save_preset_with_title (folder, &old->title, p->title, save_encoder_preset, p);
-                }
-                if (!err) {
-                    free (old->title);
-                    free (old->ext);
-                    free (old->encoder);
-
-                    converter_plugin->encoder_preset_copy (old, p);
-                    converter_plugin->encoder_preset_free (p);
-                }
-                else {
-                    GtkWidget *warndlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Failed to save encoder preset"));
-                    gtk_window_set_transient_for (GTK_WINDOW (warndlg), GTK_WINDOW (dlg));
-                    gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (warndlg), err == -1 ? _("Check preset folder permissions, try to pick different title, or free up some disk space") : _("Preset with the same name already exists. Try to pick another title."));
-                    gtk_window_set_title (GTK_WINDOW (warndlg), _("Error"));
-
-                    /*int response = */gtk_dialog_run (GTK_DIALOG (warndlg));
-                    gtk_widget_destroy (warndlg);
-                    continue;
-                }
-            }
-        }
-        break;
-    }
-
-    gtk_widget_destroy (dlg);
-    return r;
-}
-
-void
-refresh_encoder_lists (GtkComboBox *combo, GtkTreeView *list) {
-    // presets list view
-    GtkListStore *mdl = GTK_LIST_STORE (gtk_tree_view_get_model (GTK_TREE_VIEW (list)));
-
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    int idx = -1;
-    if (path && col) {
-        int *indices = gtk_tree_path_get_indices (path);
-        idx = *indices;
-        g_free (indices);
-    }
-
-    gtk_list_store_clear (mdl);
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->encoder_preset_get_list (), PRESET_TYPE_ENCODER);
-    if (idx != -1) {
-        path = gtk_tree_path_new_from_indices (idx, -1);
-        gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, col, FALSE);
-        gtk_tree_path_free (path);
-    }
-
-    // presets combo box
-    int act = gtk_combo_box_get_active (combo);
-    mdl = GTK_LIST_STORE (gtk_combo_box_get_model (combo));
-    gtk_list_store_clear (mdl);
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->encoder_preset_get_list (), PRESET_TYPE_ENCODER);
-    gtk_combo_box_set_active (combo, act);
-}
-
-void
-on_encoder_preset_add                     (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-
-    current_ctx->current_encoder_preset = converter_plugin->encoder_preset_alloc ();
-
-    if (GTK_RESPONSE_OK == edit_encoder_preset (_("Add New Encoder"), toplevel)) {
-        converter_plugin->encoder_preset_append (current_ctx->current_encoder_preset);
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
-        GtkWidget *list = lookup_widget (toplevel, "presets");
-        refresh_encoder_lists (combo, GTK_TREE_VIEW (list));
-    }
-
-    current_ctx->current_encoder_preset = NULL;
-}
-
-void
-on_encoder_preset_edit                     (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "presets");
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (!path || !col) {
-        // nothing selected
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-
-    ddb_encoder_preset_t *p = converter_plugin->encoder_preset_get_for_idx (idx);
-    current_ctx->current_encoder_preset = p;
-
-    int r = edit_encoder_preset (_("Edit Encoder"), toplevel);
-    if (r == GTK_RESPONSE_OK) {
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
-        refresh_encoder_lists (combo, GTK_TREE_VIEW (list));
-    }
-
-    current_ctx->current_encoder_preset = NULL;
-}
-
-void
-on_encoder_preset_remove                     (GtkButton       *button,
-                                        gpointer         user_data)
-{
-
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "presets");
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (!path || !col) {
-        // nothing selected
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-
-    ddb_encoder_preset_t *p = converter_plugin->encoder_preset_get_for_idx (idx);
-    if (!p) {
-        return;
-    }
-
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
-    gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("This action will delete the selected preset. Are you sure?"));
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
-
-    int response = gtk_dialog_run (GTK_DIALOG (dlg));
-    gtk_widget_destroy (dlg);
-    if (response == GTK_RESPONSE_YES) {
-        char path[1024];
-        if (snprintf (path, sizeof (path), "%s/presets/encoders/%s.txt", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG), p->title) > 0) {
-            unlink (path);
-        }
-
-        converter_plugin->encoder_preset_remove (p);
-        converter_plugin->encoder_preset_free (p);
-
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
-        refresh_encoder_lists (combo, GTK_TREE_VIEW (list));
-    }
-}
-
-static GtkWidget *encpreset_dialog;
-
-static void
-on_encoder_preset_cursor_changed (GtkTreeView     *treeview,
-                                        gpointer         user_data) {
-    if (!encpreset_dialog) {
-        return;
-    }
-    GtkWidget *edit = lookup_widget (encpreset_dialog, "edit");
-    GtkWidget *remove = lookup_widget (encpreset_dialog, "remove");
-
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (treeview, &path, &col);
-    if (!path || !col) {
-        // nothing selected
-        gtk_widget_set_sensitive (edit, FALSE);
-        gtk_widget_set_sensitive (remove, FALSE);
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-
-    ddb_encoder_preset_t *p = converter_plugin->encoder_preset_get_for_idx (idx);
-    gtk_widget_set_sensitive (edit, !p->readonly);
-    gtk_widget_set_sensitive (remove, !p->readonly);
-}
-
-
-void
-on_encoder_preset_copy (GtkButton *button, gpointer user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-
-    GtkTreeView *treeview = GTK_TREE_VIEW (lookup_widget (toplevel, "presets"));
-
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (treeview, &path, &col);
-    if (!path || !col) {
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-
-    ddb_encoder_preset_t *p = converter_plugin->encoder_preset_get_for_idx (idx);
-
-    current_ctx->current_encoder_preset = converter_plugin->encoder_preset_alloc ();
-    if (!current_ctx->current_encoder_preset) {
-        return;
-    }
-    converter_plugin->encoder_preset_copy (current_ctx->current_encoder_preset, p);
-    // FIXME: this is a hack to prevent deleting the original preset after
-    // copying. Needs a proper fix.
-    if (current_ctx->current_encoder_preset->title) {
-        free (current_ctx->current_encoder_preset->title);
-        current_ctx->current_encoder_preset->title = NULL;
-    }
-
-    if (GTK_RESPONSE_OK == edit_encoder_preset (_("Add New Encoder"), toplevel)) {
-        converter_plugin->encoder_preset_append (current_ctx->current_encoder_preset);
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "encoder"));
-        refresh_encoder_lists (combo, treeview);
-    }
-
-    current_ctx->current_encoder_preset = NULL;
-}
-
-void
-on_edit_encoder_presets_clicked        (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *dlg = create_preset_list ();
-    encpreset_dialog = dlg;
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Encoders"));
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (current_ctx->converter));
-    g_signal_connect ((gpointer)lookup_widget (dlg, "add"), "clicked", G_CALLBACK (on_encoder_preset_add), NULL);
-    g_signal_connect ((gpointer)lookup_widget (dlg, "remove"), "clicked", G_CALLBACK (on_encoder_preset_remove), NULL);
-    g_signal_connect ((gpointer)lookup_widget (dlg, "edit"), "clicked", G_CALLBACK (on_encoder_preset_edit), NULL);
-    g_signal_connect ((gpointer)lookup_widget (dlg, "copy"), "clicked", G_CALLBACK (on_encoder_preset_copy), NULL);
-
-    GtkWidget *list = lookup_widget (dlg, "presets");
-    g_signal_connect ((gpointer)list, "cursor-changed", G_CALLBACK (on_encoder_preset_cursor_changed), NULL);
-    GtkCellRenderer *title_cell = gtk_cell_renderer_text_new ();
-    GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes (_("Title"), title_cell, "text", 0, NULL);
-    gtk_tree_view_append_column (GTK_TREE_VIEW (list), GTK_TREE_VIEW_COLUMN (col));
-    GtkListStore *mdl = gtk_list_store_new (1, G_TYPE_STRING);
-    gtk_tree_view_set_model (GTK_TREE_VIEW (list), GTK_TREE_MODEL (mdl));
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->encoder_preset_get_list (), PRESET_TYPE_ENCODER);
-    int curr = deadbeef->conf_get_int ("converter.encoder_preset", -1);
-    if (curr != -1) {
-        GtkTreePath *path = gtk_tree_path_new_from_indices (curr, -1);
-        if (path && gtk_tree_path_get_depth (path) > 0) {
-            gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, col, FALSE);
-            gtk_tree_path_free (path);
-        }
-    }
-    on_encoder_preset_cursor_changed (GTK_TREE_VIEW (list), NULL);
-    gtk_dialog_run (GTK_DIALOG (dlg));
-    gtk_widget_destroy (dlg);
-    encpreset_dialog = NULL;
-}
-
-///// dsp preset gui
-
-void
-fill_dsp_plugin_list (GtkListStore *mdl) {
-    struct DB_dsp_s **dsp = deadbeef->plug_get_dsp_list ();
-    int i;
-    for (i = 0; dsp[i]; i++) {
-        GtkTreeIter iter;
-        gtk_list_store_append (mdl, &iter);
-        gtk_list_store_set (mdl, &iter, 0, dsp[i]->plugin.name, -1);
-    }
-}
-
-void
-fill_dsp_preset_chain (GtkListStore *mdl) {
-    ddb_dsp_context_t *dsp = current_ctx->current_dsp_preset->chain;
-    while (dsp) {
-        GtkTreeIter iter;
-        gtk_list_store_append (mdl, &iter);
-        gtk_list_store_set (mdl, &iter, 0, dsp->plugin->plugin.name, -1);
-        dsp = dsp->next;
-    }
-}
-
-static int
-listview_get_index (GtkWidget *list) {
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (!path) {
-        // nothing selected
-        return -1;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-    return idx;
-}
-
-void
-on_dsp_preset_add_plugin_clicked       (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *dlg = create_converter_select_dsp_plugin ();
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Add Plugin to DSP Chain"));
-
-    GtkComboBox *combo;
-    // fill encoder presets
-    combo = GTK_COMBO_BOX (lookup_widget (dlg, "plugin"));
-    GtkListStore *mdl = GTK_LIST_STORE (gtk_combo_box_get_model (combo));
-    fill_dsp_plugin_list (mdl);
-    gtk_combo_box_set_active (combo, deadbeef->conf_get_int ("converter.last_selected_dsp", 0));
-
-    int r = gtk_dialog_run (GTK_DIALOG (dlg));
-    if (r == GTK_RESPONSE_OK) {
-        // create new instance of the selected plugin
-        int idx = gtk_combo_box_get_active (combo);
-        struct DB_dsp_s **dsp = deadbeef->plug_get_dsp_list ();
-        int i;
-        ddb_dsp_context_t *inst = NULL;
-        for (i = 0; dsp[i]; i++) {
-            if (i == idx) {
-                inst = dsp[i]->open ();
-                break;
-            }
-        }
-        if (inst) {
-            // append to DSP chain
-            ddb_dsp_context_t *tail = current_ctx->current_dsp_preset->chain;
-            while (tail && tail->next) {
-                tail = tail->next;
-            }
-            if (tail) {
-                tail->next = inst;
-            }
-            else {
-                current_ctx->current_dsp_preset->chain = inst;
-            }
-
-            // reinit list of instances
-            GtkWidget *list = lookup_widget (toplevel, "plugins");
-            GtkListStore *mdl = GTK_LIST_STORE (gtk_tree_view_get_model (GTK_TREE_VIEW(list)));
-            int idx = listview_get_index (list);
-            gtk_list_store_clear (mdl);
-            fill_dsp_preset_chain (mdl);
-            GtkTreePath *path = gtk_tree_path_new_from_indices (idx, -1);
-            gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, NULL, FALSE);
-            gtk_tree_path_free (path);
-        }
-        else {
-            fprintf (stderr, "converter: failed to add DSP plugin to chain\n");
-        }
-    }
-    gtk_widget_destroy (dlg);
-}
-
-
-void
-on_dsp_preset_remove_plugin_clicked    (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "plugins");
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (!path || !col) {
-        // nothing selected
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-    if (idx == -1) {
-        return;
-    }
-
-    ddb_dsp_context_t *p = current_ctx->current_dsp_preset->chain;
-    ddb_dsp_context_t *prev = NULL;
-    int i = idx;
-    while (p && i--) {
-        prev = p;
-        p = p->next;
-    }
-    if (p) {
-        if (prev) {
-            prev->next = p->next;
-        }
-        else {
-            current_ctx->current_dsp_preset->chain = p->next;
-        }
-        p->plugin->close (p);
-        GtkListStore *mdl = GTK_LIST_STORE (gtk_tree_view_get_model (GTK_TREE_VIEW(list)));
-        gtk_list_store_clear (mdl);
-        fill_dsp_preset_chain (mdl);
-        path = gtk_tree_path_new_from_indices (idx, -1);
-        gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, col, FALSE);
-        gtk_tree_path_free (path);
-    }
-}
-
-static ddb_dsp_context_t *current_dsp_context = NULL;
-
-void
-dsp_ctx_set_param (const char *key, const char *value) {
-    current_dsp_context->plugin->set_param (current_dsp_context, atoi (key), value);
-}
-
-void
-dsp_ctx_get_param (const char *key, char *value, int len, const char *def) {
-    strncpy (value, def, len);
-    current_dsp_context->plugin->get_param (current_dsp_context, atoi (key), value, len);
-}
-
-void
-on_dsp_preset_plugin_configure_clicked (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "plugins");
-    int idx = listview_get_index (list);
-    if (idx == -1) {
-        return;
-    }
-    ddb_dsp_context_t *p = current_ctx->current_dsp_preset->chain;
-    int i = idx;
-    while (p && i--) {
-        p = p->next;
-    }
-    if (!p || !p->plugin->configdialog) {
-        return;
-    }
-    current_dsp_context = p;
-    ddb_dialog_t conf = {
-        .title = p->plugin->plugin.name,
-        .layout = p->plugin->configdialog,
-        .set_param = dsp_ctx_set_param,
-        .get_param = dsp_ctx_get_param,
-        .parent = toplevel
-    };
-    gtkui_run_dialog_root (&conf, 0, NULL, NULL);
-    current_dsp_context = NULL;
-}
-
-static int
-swap_items (GtkWidget *list, int idx) {
-    ddb_dsp_context_t *prev = NULL;
-    ddb_dsp_context_t *p = current_ctx->current_dsp_preset->chain;
-
-    int n = idx;
-    while (n > 0 && p) {
-        prev = p;
-        p = p->next;
-        n--;
-    }
-
-    if (!p || !p->next) {
-        return -1;
-    }
-
-    ddb_dsp_context_t *moved = p->next;
-
-    if (!moved) {
-        return -1;
-    }
-
-    ddb_dsp_context_t *last = moved ? moved->next : NULL;
-
-    if (prev) {
-        p->next = last;
-        prev->next = moved;
-        moved->next = p;
-    }
-    else {
-        p->next = last;
-        current_ctx->current_dsp_preset->chain = moved;
-        moved->next = p;
-    }
-    GtkListStore *mdl = GTK_LIST_STORE (gtk_tree_view_get_model (GTK_TREE_VIEW(list)));
-    gtk_list_store_clear (mdl);
-    fill_dsp_preset_chain (mdl);
-    return 0;
-}
-
-void
-on_dsp_preset_plugin_up_clicked        (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "plugins");
-    int idx = listview_get_index (list);
-    if (idx <= 0) {
-        return;
-    }
-
-    if (-1 == swap_items (list, idx-1)) {
-        return;
-    }
-    GtkTreePath *path = gtk_tree_path_new_from_indices (idx-1, -1);
-    gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, NULL, FALSE);
-    gtk_tree_path_free (path);
-}
-
-
-void
-on_dsp_preset_plugin_down_clicked      (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "plugins");
-    int idx = listview_get_index (list);
-    if (idx == -1) {
-        return;
-    }
-
-    if (-1 == swap_items (list, idx)) {
-        return;
-    }
-    GtkTreePath *path = gtk_tree_path_new_from_indices (idx+1, -1);
-    gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, NULL, FALSE);
-    gtk_tree_path_free (path);
-}
-
-
-static int
-save_dsp_preset (void *preset) {
-    return converter_plugin->dsp_preset_save (preset, 1);
-}
-
-int
-edit_dsp_preset (const char *title, GtkWidget *toplevel, ddb_dsp_preset_t *orig) {
-    int r = GTK_RESPONSE_CANCEL;
-
-    GtkWidget *dlg = create_dsppreset_editor ();
-    gtk_dialog_set_default_response (GTK_DIALOG (dlg), GTK_RESPONSE_OK);
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
-    gtk_window_set_title (GTK_WINDOW (dlg), title);
-
-    ddb_dsp_preset_t *p = current_ctx->current_dsp_preset;
-
-    // title
-    if (p->title) {
-        gtk_entry_set_text (GTK_ENTRY (lookup_widget (dlg, "title")), p->title);
-    }
-
-    {
-        GtkWidget *list = lookup_widget (dlg, "plugins");
-        GtkCellRenderer *title_cell = gtk_cell_renderer_text_new ();
-        GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes (_("Plugin"), title_cell, "text", 0, NULL);
-        gtk_tree_view_append_column (GTK_TREE_VIEW (list), GTK_TREE_VIEW_COLUMN (col));
-        GtkListStore *mdl = gtk_list_store_new (1, G_TYPE_STRING);
-        gtk_tree_view_set_model (GTK_TREE_VIEW (list), GTK_TREE_MODEL (mdl));
-
-        fill_dsp_preset_chain (mdl);
-        GtkTreePath *path = gtk_tree_path_new_from_indices (0, -1);
-        gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, NULL, FALSE);
-        gtk_tree_path_free (path);
-    }
-
-    for (;;) {
-        r = gtk_dialog_run (GTK_DIALOG (dlg));
-
-        if (r == GTK_RESPONSE_OK) {
-            const char *title = gtk_entry_get_text (GTK_ENTRY (lookup_widget (dlg, "title")));
-            int err = 0;
-
-            // don't allow duplicate title with existing presets
-            ddb_dsp_preset_t *pp = converter_plugin->dsp_preset_get_list ();
-            for (; pp; pp = pp->next) {
-                if (pp != orig && !strcmp (pp->title, title)) {
-                    err = -2;
-                    break;
-                }
-            }
-
-            if (!err) {
-                ddb_dsp_preset_t *preset = current_ctx->current_dsp_preset;
-                char folder[PATH_MAX];
-                snprintf (folder, sizeof (folder), "%s/presets/dsp", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG));
-                err = converter_save_preset_with_title (folder, &preset->title, title, save_dsp_preset, preset);
-            }
-
-            if (err < 0) {
-                GtkWidget *warndlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_OK, _("Failed to save DSP preset"));
-                gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (warndlg), err == -1 ? _("Check preset folder permissions, try to pick different title, or free up some disk space") : _("Preset with the same name already exists. Try to pick another title."));
-                gtk_window_set_title (GTK_WINDOW (warndlg), _("Error"));
-
-                gtk_window_set_transient_for (GTK_WINDOW (warndlg), GTK_WINDOW (dlg));
-                /*int response = */gtk_dialog_run (GTK_DIALOG (warndlg));
-                gtk_widget_destroy (warndlg);
-                continue;
-            }
-
-        }
-
-        break;
-    }
-
-    gtk_widget_destroy (dlg);
-    return r;
-}
-
-void
-refresh_dsp_lists (GtkComboBox *combo, GtkTreeView *list) {
-    // presets list view
-    GtkListStore *mdl = GTK_LIST_STORE (gtk_tree_view_get_model (GTK_TREE_VIEW (list)));
-
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    int idx = -1;
-
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (path && col) {
-        int *indices = gtk_tree_path_get_indices (path);
-        idx = *indices;
-        g_free (indices);
-    }
-
-    gtk_list_store_clear (mdl);
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->dsp_preset_get_list (), PRESET_TYPE_DSP);
-    if (idx != -1) {
-        path = gtk_tree_path_new_from_indices (idx, -1);
-        gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, col, FALSE);
-        gtk_tree_path_free (path);
-    }
-
-    // presets combo box
-    int act = gtk_combo_box_get_active (combo);
-    mdl = GTK_LIST_STORE (gtk_combo_box_get_model (combo));
-    gtk_list_store_clear (mdl);
-    GtkTreeIter iter;
-    gtk_list_store_append (mdl, &iter);
-    gtk_list_store_set (mdl, &iter, 0, "Pass through", -1);
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->dsp_preset_get_list (), PRESET_TYPE_DSP);
-    gtk_combo_box_set_active (combo, act);
-}
-
-
-void
-on_dsp_preset_add                     (GtkButton       *button,
-                                        gpointer         user_data)
-{
-
-    current_ctx->current_dsp_preset = converter_plugin->dsp_preset_alloc ();
-
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-
-    if (GTK_RESPONSE_OK == edit_dsp_preset (_("New DSP Preset"), toplevel, NULL)) {
-        converter_plugin->dsp_preset_append (current_ctx->current_dsp_preset);
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "dsp_preset"));
-        GtkWidget *list = lookup_widget (toplevel, "presets");
-        refresh_dsp_lists (combo, GTK_TREE_VIEW (list));
-    }
-    else {
-        converter_plugin->dsp_preset_free (current_ctx->current_dsp_preset);
-    }
-
-    current_ctx->current_dsp_preset = NULL;
-}
-
-void
-on_dsp_preset_copy (GtkButton *button, gpointer user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-
-    GtkTreeView *treeview = GTK_TREE_VIEW (lookup_widget (toplevel, "presets"));
-
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (treeview, &path, &col);
-    if (!path || !col) {
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-
-    ddb_dsp_preset_t *p = converter_plugin->dsp_preset_get_for_idx (idx);
-
-    current_ctx->current_dsp_preset = converter_plugin->dsp_preset_alloc ();
-    if (!current_ctx->current_dsp_preset) {
-        return;
-    }
-    converter_plugin->dsp_preset_copy (current_ctx->current_dsp_preset, p);
-
-    // FIXME: this is a hack to prevent deleting the original preset after
-    // copying. Needs a proper fix.
-    if (current_ctx->current_dsp_preset->title) {
-        free (current_ctx->current_dsp_preset->title);
-        current_ctx->current_dsp_preset->title = NULL;
-    }
-
-    if (GTK_RESPONSE_OK == edit_dsp_preset (_("New DSP Preset"), toplevel, NULL)) {
-        converter_plugin->dsp_preset_append (current_ctx->current_dsp_preset);
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "dsp_preset"));
-        refresh_dsp_lists (combo, treeview);
-    }
-    else {
-        converter_plugin->dsp_preset_free (current_ctx->current_dsp_preset);
-    }
-
-    current_ctx->current_dsp_preset = NULL;
-}
-
-void
-on_dsp_preset_remove                     (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-    GtkWidget *list = lookup_widget (toplevel, "presets");
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (!path || !col) {
-        // nothing selected
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-
-    ddb_dsp_preset_t *p = converter_plugin->dsp_preset_get_for_idx (idx);
-    if (!p) {
-        return;
-    }
-
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_YES_NO, _("Remove Preset"));
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (toplevel));
-    gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), _("This action will delete the selected preset. Are you sure?"));
-    gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
-
-    int response = gtk_dialog_run (GTK_DIALOG (dlg));
-    gtk_widget_destroy (dlg);
-    if (response == GTK_RESPONSE_YES) {
-        char path[1024];
-        if (snprintf (path, sizeof (path), "%s/presets/dsp/%s.txt", deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG), p->title) > 0) {
-            unlink (path);
-        }
-
-        converter_plugin->dsp_preset_remove (p);
-        converter_plugin->dsp_preset_free (p);
-
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "dsp_preset"));
-        refresh_dsp_lists (combo, GTK_TREE_VIEW (list));
-    }
-}
-
-void
-on_dsp_preset_edit                     (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *toplevel = gtk_widget_get_toplevel (GTK_WIDGET (button));
-
-    GtkWidget *list = lookup_widget (toplevel, "presets");
-    GtkTreePath *path;
-    GtkTreeViewColumn *col;
-    gtk_tree_view_get_cursor (GTK_TREE_VIEW (list), &path, &col);
-    if (!path || !col) {
-        // nothing selected
-        return;
-    }
-    int *indices = gtk_tree_path_get_indices (path);
-    int idx = *indices;
-    g_free (indices);
-    if (idx == -1) {
-        return;
-    }
-
-    ddb_dsp_preset_t *p = converter_plugin->dsp_preset_get_for_idx (idx);
-    if (!p) {
-        return;
-    }
-
-    current_ctx->current_dsp_preset = converter_plugin->dsp_preset_alloc ();
-    converter_plugin->dsp_preset_copy (current_ctx->current_dsp_preset, p);
-
-    int r = edit_dsp_preset (_("Edit DSP Preset"), toplevel, p);
-    if (r == GTK_RESPONSE_OK) {
-        // replace preset
-        converter_plugin->dsp_preset_replace (p, current_ctx->current_dsp_preset);
-        converter_plugin->dsp_preset_free (p);
-        GtkComboBox *combo = GTK_COMBO_BOX (lookup_widget (current_ctx->converter, "dsp_preset"));
-        refresh_dsp_lists (combo, GTK_TREE_VIEW (list));
-    }
-    else {
-        converter_plugin->dsp_preset_free (current_ctx->current_dsp_preset);
-    }
-
-    current_ctx->current_dsp_preset = NULL;
-}
-
-void
-on_edit_dsp_presets_clicked            (GtkButton       *button,
-                                        gpointer         user_data)
-{
-    GtkWidget *dlg = create_preset_list ();
-    gtk_window_set_title (GTK_WINDOW (dlg), _("DSP Presets"));
-    gtk_window_set_transient_for (GTK_WINDOW (dlg), GTK_WINDOW (current_ctx->converter));
-    g_signal_connect ((gpointer)lookup_widget (dlg, "add"), "clicked", G_CALLBACK (on_dsp_preset_add), NULL);
-    g_signal_connect ((gpointer)lookup_widget (dlg, "remove"), "clicked", G_CALLBACK (on_dsp_preset_remove), NULL);
-    g_signal_connect ((gpointer)lookup_widget (dlg, "edit"), "clicked", G_CALLBACK (on_dsp_preset_edit), NULL);
-    g_signal_connect ((gpointer)lookup_widget (dlg, "copy"), "clicked", G_CALLBACK (on_dsp_preset_copy), NULL);
-
-    GtkWidget *list = lookup_widget (dlg, "presets");
-    GtkCellRenderer *title_cell = gtk_cell_renderer_text_new ();
-    GtkTreeViewColumn *col = gtk_tree_view_column_new_with_attributes (_("Title"), title_cell, "text", 0, NULL);
-    gtk_tree_view_append_column (GTK_TREE_VIEW (list), GTK_TREE_VIEW_COLUMN (col));
-    GtkListStore *mdl = gtk_list_store_new (1, G_TYPE_STRING);
-    gtk_tree_view_set_model (GTK_TREE_VIEW (list), GTK_TREE_MODEL (mdl));
-    fill_presets (mdl, (ddb_preset_t *)converter_plugin->dsp_preset_get_list (), PRESET_TYPE_DSP);
-    int curr = deadbeef->conf_get_int ("converter.dsp_preset", -1);
-    if (curr >= 0) {
-        GtkTreePath *path = gtk_tree_path_new_from_indices (curr, -1);
-        gtk_tree_view_set_cursor (GTK_TREE_VIEW (list), path, col, FALSE);
-        gtk_tree_path_free (path);
-    }
-    gtk_dialog_run (GTK_DIALOG (dlg));
-    gtk_widget_destroy (dlg);
-}
-
-
 void
 on_converter_output_format_changed     (GtkComboBox     *combobox,
                                         gpointer         user_data)
@@ -1789,14 +883,6 @@ on_converter_output_format_changed     (GtkComboBox     *combobox,
     int idx = gtk_combo_box_get_active (combobox);
     deadbeef->conf_set_int ("converter.output_format", idx);
     deadbeef->conf_save ();
-}
-
-GtkWidget*
-encoder_cmdline_help_link_create (gchar *widget_name, gchar *string1, gchar *string2,
-                gint int1, gint int2)
-{
-    GtkWidget *link = gtk_link_button_new_with_label ("http://github.com/DeaDBeeF-Player/deadbeef/wiki/Encoder-Command-Line", _("Help"));
-    return link;
 }
 
 static DB_plugin_action_t convert_action = {
@@ -1807,12 +893,26 @@ static DB_plugin_action_t convert_action = {
     .next = NULL
 };
 
+static ddb_converter_t *
+find_converter_plugin (void) {
+    ddb_converter_t *p = (ddb_converter_t *)deadbeef->plug_get_for_id ("converter");
+    return p && PLUG_TEST_COMPAT (&p->misc.plugin, 1, 5) ? p : NULL;
+}
+
 DB_plugin_action_t *
 converterui_get_actions (void) {
-    ddb_converter_t *p = (ddb_converter_t *)deadbeef->plug_get_for_id ("converter");
-    if (!p || !PLUG_TEST_COMPAT (&p->misc.plugin, 1, 5)) {
+    ddb_converter_t *p = find_converter_plugin ();
+    if (!p) {
         return NULL;
     }
     converter_plugin = p;
     return &convert_action;
+}
+
+void
+converterui_import_selected_presets (void) {
+    ddb_converter_t *p = find_converter_plugin ();
+    if (p) {
+        converter_import_selected_presets (deadbeef, p);
+    }
 }

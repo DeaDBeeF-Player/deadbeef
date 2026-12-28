@@ -410,7 +410,7 @@
         self.propertiesDataSource.delegate = self;
 
         self.propertiesViewController.dataSource = self.propertiesDataSource;
-        self.propertiesPanelResetButton.enabled = !(scriptableItemFlags(item) & SCRIPTABLE_FLAG_IS_READONLY);
+        self.propertiesPanelResetButton.enabled = scriptableItemCanReset(item) != 0;
         [self.view.window beginSheet:_propertiesPanel completionHandler:^(NSModalResponse returnCode) {
         }];
     }

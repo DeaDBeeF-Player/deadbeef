@@ -30,4 +30,8 @@
 DB_plugin_action_t *
 converterui_get_actions (void);
 
+// Keeps the presets which were selected in the converter window of older versions. To be called before presets are edited.
+void
+converterui_import_selected_presets (void);
+
 #endif

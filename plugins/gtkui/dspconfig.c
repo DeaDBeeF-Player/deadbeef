@@ -34,6 +34,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include "callbacks.h"
+#include "converter/converterui.h"
 #include "interface.h"
 #include "support.h"
 #include <deadbeef/deadbeef.h>
@@ -176,8 +177,18 @@ dsp_setup_equalizer_changed (void) {
 }
 
 void
+dsp_setup_presets_changed (void) {
+    if (_selectView != NULL) {
+        gtkScriptableSelectViewControllerLoad (_selectView);
+    }
+}
+
+void
 dsp_setup_init (GtkWidget *prefwin) {
     _prefwin = prefwin;
+
+    // Before the presets can be edited here
+    converterui_import_selected_presets ();
 
     GtkWidget *vbox = lookup_widget(prefwin, "prefwin_dsp_vbox");
 

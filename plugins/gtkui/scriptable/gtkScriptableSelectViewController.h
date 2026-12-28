@@ -37,6 +37,7 @@ typedef struct gtkScriptableSelectViewController_t gtkScriptableSelectViewContro
 
 typedef struct {
     void (*selection_did_change) (gtkScriptableSelectViewController_t *vc, scriptableItem_t *item, void *context);
+    /// The list was edited: another item can be selected now, or the values of the selected one can differ
     void (*scriptable_did_change) (
         gtkScriptableSelectViewController_t *view_controller,
         gtkScriptableChange_t change_type,

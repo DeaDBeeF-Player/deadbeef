@@ -91,8 +91,10 @@ _get_active_name (struct scriptableModel_t *model) {
     if (model->config_name_active == NULL) {
         return NULL;
     }
-    char *buffer = calloc (1, 100);
-    model->deadbeef->conf_get_str (model->config_name_active, "", buffer, 100);
+    // Names can be long: a character can take up to 4 bytes, and the items are found only by the complete name
+    const int size = 1024;
+    char *buffer = calloc (1, size);
+    model->deadbeef->conf_get_str (model->config_name_active, "", buffer, size);
     return buffer;
 }
 

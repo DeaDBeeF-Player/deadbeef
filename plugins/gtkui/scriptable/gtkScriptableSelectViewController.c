@@ -346,15 +346,14 @@ _scriptable_did_change (
     void *context) {
     gtkScriptableSelectViewController_t *self = context;
 
-    if (change_type == ScriptableItemChangeProperty) {
-        return; // the names in the list are the same
+    // The names in the list are the same when a property was changed
+    if (change_type != ScriptableItemChangeProperty) {
+        _reload_data (self);
+
+        // The selected item may have a new name, or another one is selected because it was deleted.
+        // That's not a choice of the user, so selection_did_change is not called.
+        _apply_active_selection_to_model (_get_selected_item (self), self);
     }
-
-    _reload_data (self);
-
-    // The selected item may have a new name, or another one is selected because it was deleted.
-    // That's not a choice of the user, so selection_did_change is not called.
-    _apply_active_selection_to_model (_get_selected_item (self), self);
 
     if (self->delegate != NULL && self->delegate->scriptable_did_change != NULL) {
         self->delegate->scriptable_did_change (self, change_type, self->context);

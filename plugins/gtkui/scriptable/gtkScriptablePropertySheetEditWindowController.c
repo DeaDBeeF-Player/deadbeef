@@ -137,13 +137,7 @@ void
 gtkScriptablePropertySheetEditWindowControllerSetScriptable(gtkScriptablePropertySheetEditWindowController_t *self, scriptableItem_t *scriptable) {
     self->scriptable = scriptable;
 
-    gboolean resettable = FALSE;
-
-    if (scriptable != NULL) {
-        resettable = 0 == (scriptableItemFlags (scriptable) & SCRIPTABLE_FLAG_IS_READONLY);
-    }
-
-    if (resettable) {
+    if (scriptable != NULL && scriptableItemCanReset (scriptable)) {
         gtk_widget_show (self->reset_button);
     }
     else {

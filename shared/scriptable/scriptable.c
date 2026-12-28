@@ -72,6 +72,11 @@ scriptableItemReset (scriptableItem_t *item) {
     return -1;
 }
 
+int
+scriptableItemCanReset (scriptableItem_t *item) {
+    return !(scriptableItemFlags(item) & SCRIPTABLE_FLAG_IS_READONLY) && item->overrides && item->overrides->reset;
+}
+
 char *
 scriptableItemSaveToString (scriptableItem_t *item) {
     if (item->overrides && item->overrides->saveToString) {

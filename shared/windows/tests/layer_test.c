@@ -102,7 +102,6 @@ test_wreaddir (_WDIR *dir) {
 #include "../utils.c"
 #include "../utime.c"
 #include "../../../plugins/artwork/cachepath.c"
-#include "../../../plugins/gtkui/converter/presetfiles.c"
 
 static int failures;
 
@@ -410,92 +409,6 @@ test_path_fits (void) {
         }
         CHECK (platform_path_fits (path));
     }
-}
-
-static int
-folder_has (const char *folder, const char *name) {
-    int found = 0;
-    DIR *dir = opendir (folder);
-    struct dirent *entry;
-    while (dir && (entry = readdir (dir))) {
-        found += !strcmp (entry->d_name, name);
-    }
-    if (dir) {
-        closedir (dir);
-    }
-    return found;
-}
-
-// The converter saves a preset with its new title, and removes the file with the old one
-static void
-test_renamed_preset (const char *folder) {
-    char old_path[1000];
-    char new_path[1000];
-    snprintf (old_path, sizeof (old_path), "%s/Old.txt", folder);
-    snprintf (new_path, sizeof (new_path), "%s/oLD.txt", folder);
-
-    // upper and lower case: it's the same file, with the old name
-    write_file (old_path, 1);
-    write_file (new_path, 5);
-    CHECK (folder_has (folder, "Old.txt") == 1 && folder_has (folder, "oLD.txt") == 0);
-    converter_remove_file_of_renamed_preset (folder, "Old", "oLD");
-    struct stat st;
-    CHECK (stat (new_path, &st) == 0 && st.st_size == 5);
-    // Wine reports success for a rename which only changes the case, but does nothing
-    if (!GetProcAddress (GetModuleHandleW (L"ntdll.dll"), "wine_get_version")) {
-        CHECK (folder_has (folder, "Old.txt") == 0 && folder_has (folder, "oLD.txt") == 1);
-    }
-
-    snprintf (old_path, sizeof (old_path), "%s/New.txt", folder);
-    write_file (old_path, 3);
-    converter_remove_file_of_renamed_preset (folder, "oLD", "New");
-    CHECK (folder_has (folder, "oLD.txt") == 0 && folder_has (folder, "New.txt") == 1);
-    CHECK (unlink (old_path) == 0);
-}
-
-typedef struct {
-    const char *folder;
-    char *title;
-    int result;
-} preset_t;
-
-static int
-save_preset (void *context) {
-    preset_t *preset = context;
-    if (!preset->result) {
-        char path[1000];
-        snprintf (path, sizeof (path), "%s/%s.txt", preset->folder, preset->title);
-        write_file (path, 5);
-    }
-    return preset->result;
-}
-
-// The same with the saving: a preset must never be lost
-static void
-test_save_preset_with_title (const char *folder) {
-    char path[1000];
-    struct stat st;
-    snprintf (path, sizeof (path), "%s/Old.txt", folder);
-    write_file (path, 1);
-    preset_t preset = { .folder = folder, .title = strdup ("Old"), .result = -1 };
-
-    CHECK (converter_save_preset_with_title (folder, &preset.title, "New", save_preset, &preset) == -1);
-    CHECK (!strcmp (preset.title, "Old"));
-    CHECK (stat (path, &st) == 0 && st.st_size == 1);
-
-    // upper and lower case: it's the same file
-    preset.result = 0;
-    CHECK (converter_save_preset_with_title (folder, &preset.title, "oLD", save_preset, &preset) == 0);
-    CHECK (!strcmp (preset.title, "oLD"));
-    CHECK (stat (path, &st) == 0 && st.st_size == 5);
-
-    CHECK (converter_save_preset_with_title (folder, &preset.title, "New", save_preset, &preset) == 0);
-    CHECK (!strcmp (preset.title, "New"));
-    CHECK (stat (path, &st) != 0);
-    snprintf (path, sizeof (path), "%s/New.txt", folder);
-    CHECK (stat (path, &st) == 0 && st.st_size == 5);
-    CHECK (unlink (path) == 0);
-    free (preset.title);
 }
 
 // Makes folders of up to 60 characters inside of `folder`, and a file in the last one, so that the path has `units` UTF-16
@@ -988,8 +901,6 @@ main (int argc, char **argv) {
         test_dlopen (folder, i == 0);
         test_temp_file (folder);
         test_short_path (folder);
-        test_renamed_preset (folder);
-        test_save_preset_with_title (folder);
         test_fopen_modes (folder);
         test_fopen_sharing (folder, names[i]);
         for (int j = 0; j < 4; j++) {

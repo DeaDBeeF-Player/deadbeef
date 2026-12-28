@@ -432,6 +432,43 @@ TEST_F(ScriptablePresetFilesTests, encoder_preset_with_slash_in_title_is_loaded_
     scriptableItemFree (fresh);
 }
 
+TEST_F(ScriptablePresetFilesTests, encoder_preset_without_title_has_a_name) {
+    write (_encoderFolder + "/Flac.txt", "ext foo\nencoder cp %i %o\n");
+    scriptableItem_t *fresh = scriptableItemAlloc ();
+    scriptableEncoderLoadPresets (fresh);
+    EXPECT_NE (scriptableItemSubItemForName (scriptableEncoderRoot (fresh), "Untitled"), nullptr);
+    scriptableItemFree (fresh);
+}
+
+// What the "Add" buttons do
+TEST_F(ScriptablePresetFilesTests, new_encoder_preset_can_be_edited_and_is_saved_with_default_values) {
+    scriptableItem_t *preset = scriptableItemCreateItemOfType (encoderRoot, "EncoderPreset");
+    scriptableItemAddSubItem (encoderRoot, preset);
+    ASSERT_NE (scriptableItemConfigDialog (preset), nullptr);
+    EXPECT_STREQ (
+        scriptableItemConfigDialog (preset),
+        scriptableItemConfigDialog (scriptableItemSubItemForName (encoderRoot, "Enc")));
+    EXPECT_EQ (
+        read (_encoderFolder + "/New Encoder Preset.txt"),
+        "title New Encoder Preset\next \nencoder \nmethod 0\nid3v2_version 0\ntag_id3v2 0\ntag_id3v1 0\ntag_apev2 0\n"
+        "tag_flac 0\ntag_oggvorbis 0\ntag_mp4 0\n");
+}
+
+// The lists of the presets can be opened in an editor. GTKUI asks for the flag.
+TEST_F(ScriptablePresetFilesTests, preset_lists_are_lists) {
+    EXPECT_TRUE (scriptableItemFlags (dspRoot) & SCRIPTABLE_FLAG_IS_LIST);
+    EXPECT_TRUE (scriptableItemFlags (encoderRoot) & SCRIPTABLE_FLAG_IS_LIST);
+}
+
+TEST_F(ScriptablePresetFilesTests, only_items_with_default_values_can_be_reset) {
+    EXPECT_FALSE (scriptableItemCanReset (scriptableItemSubItemForName (encoderRoot, "Enc")));
+    scriptableItem_t *preset = scriptableItemSubItemForName (dspRoot, "Test");
+    scriptableItem_t *node = scriptableItemChildAtIndex (preset, 0);
+    EXPECT_TRUE (scriptableItemCanReset (node));
+    scriptableItemFlagsAdd (node, SCRIPTABLE_FLAG_IS_READONLY);
+    EXPECT_FALSE (scriptableItemCanReset (node));
+}
+
 // A new profile has no folder for the presets
 class ScriptablePresetNewProfileTests: public ScriptablePresetFilesTests {
 protected:

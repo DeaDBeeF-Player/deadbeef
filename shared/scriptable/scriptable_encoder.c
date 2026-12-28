@@ -98,6 +98,7 @@ scriptableEncoderItemTypes (scriptableItem_t *item) {
 static scriptableItem_t *scriptableEncoderCreateBlankPreset(void) {
     scriptableItem_t *item = scriptableItemAlloc();
     scriptableItemSetOverrides (item, &scriptableEncoderCallbacks);
+    scriptableItemSetConfigDialog(item, configdialog);
     return item;
 }
 
@@ -144,6 +145,11 @@ scriptableItemLoadEncoderPreset (scriptableItem_t *preset, const char *name, con
         }
     }
 
+    // The user interface needs a name. The converter plugin uses the same one.
+    if (!scriptableItemPropertyValueForKey(preset, "name")) {
+        scriptableItemSetPropertyValueForKey(preset, "Untitled", "name");
+    }
+
     err = 0;
 
 error:
@@ -151,6 +157,11 @@ error:
         fclose (fp);
     }
     return err;
+}
+
+static const char *
+valueForKeyOrDefault (scriptableItem_t *item, const char *key, const char *def) {
+    return scriptableItemPropertyValueForKey(item, key) ?: def;
 }
 
 static int
@@ -168,16 +179,17 @@ scriptableEncoderPresetSaveAtPath(scriptableItem_t *item, const char *path) {
     }
 
     fprintf (fp, "title %s\n", scriptableItemPropertyValueForKey(item, "name"));
-    fprintf (fp, "ext %s\n", scriptableItemPropertyValueForKey(item, "ext"));
-    fprintf (fp, "encoder %s\n", scriptableItemPropertyValueForKey(item, "encoder"));
-    fprintf (fp, "method %s\n", scriptableItemPropertyValueForKey(item, "method"));
-    fprintf (fp, "id3v2_version %s\n", scriptableItemPropertyValueForKey(item, "id3v2_version"));
-    fprintf (fp, "tag_id3v2 %s\n", scriptableItemPropertyValueForKey(item, "tag_id3v2"));
-    fprintf (fp, "tag_id3v1 %s\n", scriptableItemPropertyValueForKey(item, "tag_id3v1"));
-    fprintf (fp, "tag_apev2 %s\n", scriptableItemPropertyValueForKey(item, "tag_apev2"));
-    fprintf (fp, "tag_flac %s\n", scriptableItemPropertyValueForKey(item, "tag_flac"));
-    fprintf (fp, "tag_oggvorbis %s\n", scriptableItemPropertyValueForKey(item, "tag_oggvorbis"));
-    fprintf (fp, "tag_mp4 %s\n", scriptableItemPropertyValueForKey(item, "tag_mp4"));
+    // a new preset has none of these values yet
+    fprintf (fp, "ext %s\n", valueForKeyOrDefault(item, "ext", ""));
+    fprintf (fp, "encoder %s\n", valueForKeyOrDefault(item, "encoder", ""));
+    fprintf (fp, "method %s\n", valueForKeyOrDefault(item, "method", "0"));
+    fprintf (fp, "id3v2_version %s\n", valueForKeyOrDefault(item, "id3v2_version", "0"));
+    fprintf (fp, "tag_id3v2 %s\n", valueForKeyOrDefault(item, "tag_id3v2", "0"));
+    fprintf (fp, "tag_id3v1 %s\n", valueForKeyOrDefault(item, "tag_id3v1", "0"));
+    fprintf (fp, "tag_apev2 %s\n", valueForKeyOrDefault(item, "tag_apev2", "0"));
+    fprintf (fp, "tag_flac %s\n", valueForKeyOrDefault(item, "tag_flac", "0"));
+    fprintf (fp, "tag_oggvorbis %s\n", valueForKeyOrDefault(item, "tag_oggvorbis", "0"));
+    fprintf (fp, "tag_mp4 %s\n", valueForKeyOrDefault(item, "tag_mp4", "0"));
 
     // the disk can be full
     int err = ferror (fp);
@@ -255,7 +267,7 @@ scriptableEncoderRoot (scriptableItem_t *scriptableRoot) {
     scriptableItem_t *encoderRoot = scriptableItemSubItemForName (scriptableRoot, "Encoder Presets");
     if (!encoderRoot) {
         encoderRoot = scriptableItemAlloc();
-        scriptableItemFlagsSet(encoderRoot, SCRIPTABLE_FLAG_CAN_RENAME);
+        scriptableItemFlagsSet(encoderRoot, SCRIPTABLE_FLAG_IS_LIST | SCRIPTABLE_FLAG_CAN_RENAME);
         scriptableItemSetOverrides(encoderRoot, &scriptableRootCallbacks);
         scriptableItemSetPropertyValueForKey(encoderRoot, "Encoder Presets", "name");
         scriptableItemAddSubItem(scriptableRoot, encoderRoot);
@@ -323,7 +335,6 @@ scriptableEncoderLoadPresets (scriptableItem_t *scriptableRoot) {
 
                 scriptableItem_t *preset = scriptableEncoderCreateBlankPreset ();
                 scriptableItemFlagsAdd(preset, SCRIPTABLE_FLAG_IS_LOADING);
-                scriptableItemSetConfigDialog(preset, configdialog);
                 if (scriptableItemLoadEncoderPreset (preset, namelist[i]->d_name, s)) {
                     scriptableItemFree (preset);
                 }
@@ -354,11 +365,6 @@ scriptableEncoderLoadPresets (scriptableItem_t *scriptableRoot) {
     }
 
     scriptableItemFlagsRemove(root, SCRIPTABLE_FLAG_IS_LOADING);
-}
-
-static const char *
-valueForKeyOrDefault (scriptableItem_t *item, const char *key, const char *def) {
-    return scriptableItemPropertyValueForKey(item, key) ?: def;
 }
 
 void

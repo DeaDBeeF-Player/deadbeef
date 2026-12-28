@@ -21,8 +21,9 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-// The converter plugin for the tests. These functions have the same names in the player, which is in the same program.
+// The converter plugin for the tests. These names are also used in the player, which is in the same program.
 
+#define deadbeef converter_deadbeef
 #define dsp_preset_free converter_dsp_preset_free
 #define dsp_preset_load converter_dsp_preset_load
 #define dsp_preset_save converter_dsp_preset_save

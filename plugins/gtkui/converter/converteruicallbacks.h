@@ -1,47 +1,7 @@
 #include <gtk/gtk.h>
 
 void
-on_converter_encoder_changed           (GtkComboBox     *combobox,
-                                        gpointer         user_data);
-
-void
-on_dsp_preset_add_plugin_clicked       (GtkButton       *button,
-                                        gpointer         user_data);
-
-void
-on_dsp_preset_remove_plugin_clicked    (GtkButton       *button,
-                                        gpointer         user_data);
-
-void
-on_converter_dsp_preset_changed        (GtkComboBox     *combobox,
-                                        gpointer         user_data);
-
-void
-on_dsp_preset_plugin_configure_clicked (GtkButton       *button,
-                                        gpointer         user_data);
-
-void
-on_dsp_preset_plugin_up_clicked        (GtkButton       *button,
-                                        gpointer         user_data);
-
-void
-on_dsp_preset_plugin_down_clicked      (GtkButton       *button,
-                                        gpointer         user_data);
-
-void
 on_converter_output_format_changed     (GtkComboBox     *combobox,
-                                        gpointer         user_data);
-
-GtkWidget*
-encoder_cmdline_help_link_create (gchar *widget_name, gchar *string1, gchar *string2,
-                gint int1, gint int2);
-
-void
-on_edit_encoder_presets_clicked        (GtkButton       *button,
-                                        gpointer         user_data);
-
-void
-on_edit_dsp_presets_clicked            (GtkButton       *button,
                                         gpointer         user_data);
 
 void
@@ -58,10 +18,6 @@ on_numthreads_changed                  (GtkEditable     *editable,
 
 void
 on_overwrite_action_changed            (GtkComboBox     *combobox,
-                                        gpointer         user_data);
-
-void
-on_encoder_changed                     (GtkEditable     *editable,
                                         gpointer         user_data);
 
 void

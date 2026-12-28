@@ -27,6 +27,10 @@
 #include "scriptable.h"
 #include <deadbeef/deadbeef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Observable model interface for scriptables
 
 struct scriptableModel_t;
@@ -53,5 +57,9 @@ scriptableModelFree (scriptableModel_t *model);
 
 scriptableModelAPI_t *
 scriptableModelGetAPI (scriptableModel_t *model);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* scriptable_model_h */
