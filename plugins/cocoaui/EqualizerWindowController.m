@@ -339,7 +339,16 @@ extern DB_functions_t *deadbeef;
 
     if ([panel runModal] == NSModalResponseOK) {
         NSString *fname = panel.URL.path;
-        eq_preset_save (fname.UTF8String);
+        if (fname && eq_preset_save (fname.UTF8String) != 0) {
+            NSAlert *alert = [NSAlert new];
+            alert.alertStyle = NSAlertStyleCritical;
+            // A C string, as %s of NSString doesn't take UTF-8
+            char text[PATH_MAX + 1000];
+            snprintf (text, sizeof (text), _("Couldn't write to %s"), fname.UTF8String);
+            alert.messageText = @(text) ?: @"";
+            [alert addButtonWithTitle:_(@"OK")];
+            [alert runModal];
+        }
     }
 }
 

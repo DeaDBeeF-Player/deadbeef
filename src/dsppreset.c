@@ -27,9 +27,11 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <limits.h>
 
 #include <deadbeef/deadbeef.h>
 #include "plugins.h"
+#include "shared/platformfile.h"
 
 // The line which marks a switched-off plugin; plugins which are switched on have no such line.
 // It's written after the parameters: older versions pass it to set_param with an index past the last parameter, which
@@ -132,7 +134,15 @@ error:
 
 int
 dsp_preset_save (const char *path, ddb_dsp_context_t *head) {
-    FILE *fp = fopen (path, "w+b");
+    // the old preset is replaced when the new one is complete
+    char target[PATH_MAX];
+    char tempfile[PATH_MAX];
+    if (platform_resolve_link (path, target, sizeof (target)) != 0
+        || platform_temp_path_for (target, ".tmp", tempfile, sizeof (tempfile)) != 0
+        || (platform_path_exists (target) && !platform_may_replace_file (target))) {
+        return -1;
+    }
+    FILE *fp = fopen (tempfile, "w+b");
     if (!fp) {
         return -1;
     }
@@ -160,6 +170,13 @@ dsp_preset_save (const char *path, ddb_dsp_context_t *head) {
     int err = ferror (fp);
     if (fclose (fp) != 0) {
         err = 1;
+    }
+    if (!err) {
+        platform_copy_permissions (target, tempfile);
+        err = rename (tempfile, target);
+    }
+    if (err) {
+        platform_unlink (tempfile);
     }
     return err ? -1 : 0;
 }

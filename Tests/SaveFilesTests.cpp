@@ -271,3 +271,136 @@ TEST_F (SaveSettingsTests, files_are_private_while_they_are_written) {
     EXPECT_EQ (seenPublic[0], 0);
     EXPECT_EQ (seenPublic[1], 0);
 }
+
+// MARK: - DSP chain and presets
+
+static ddb_dsp_context_t *
+fakeDspOpen (void);
+
+static void
+fakeDspClose (ddb_dsp_context_t *ctx) {
+    free (ctx);
+}
+
+static int
+fakeDspNumParams (void) {
+    return 19;
+}
+
+static void
+fakeDspGetParam (ddb_dsp_context_t *ctx, int p, char *str, int len) {
+    snprintf (str, len, "%d", p);
+}
+
+static DB_dsp_t fakeDsp;
+
+static ddb_dsp_context_t *
+fakeDspOpen (void) {
+    ddb_dsp_context_t *ctx = (ddb_dsp_context_t *)calloc (1, sizeof (ddb_dsp_context_t));
+    ctx->plugin = &fakeDsp;
+    ctx->enabled = 1;
+    return ctx;
+}
+
+class SavePresetsTests : public SaveFilesTests {
+protected:
+    void SetUp () override {
+        SaveFilesTests::SetUp ();
+        fakeDsp.plugin.id = "supereq"; // which is the one with presets of its own
+        fakeDsp.open = fakeDspOpen;
+        fakeDsp.close = fakeDspClose;
+        fakeDsp.num_params = fakeDspNumParams;
+        fakeDsp.get_param = fakeDspGetParam;
+        _chain = fakeDspOpen ();
+        for (int i = 0; i < 19; i++) {
+            _params += "\t" + std::to_string (i) + "\n";
+        }
+    }
+
+    void TearDown () override {
+        free (_chain);
+        _chain = nullptr;
+        SaveFilesTests::TearDown ();
+    }
+
+    static ddb_dsp_context_t *chain (void) {
+        return _chain;
+    }
+
+    static ddb_dsp_context_t *noChain (void) {
+        return nullptr;
+    }
+
+    std::string _params;
+    static ddb_dsp_context_t *_chain;
+};
+
+ddb_dsp_context_t *SavePresetsTests::_chain;
+
+TEST_F (SavePresetsTests, dsp_chain) {
+    ASSERT_EQ (rmdir (path ("conf/playlists").c_str ()), 0);
+    removeFolder (path ("conf/presets"));
+    expectSafeSaving ("conf/dspconfig", "supereq 1 {\n" + _params + "}\n", [&] {
+        return streamer_dsp_chain_save_internal (path ("conf/dspconfig").c_str (), _chain);
+    });
+}
+
+TEST_F (SavePresetsTests, dsp_preset_of_the_core) {
+    expectSafeSaving ("conf/presets/dsp/Test.txt", "supereq {\n" + _params + "}\n", [&] {
+        return deadbeef->dsp_preset_save (path ("conf/presets/dsp/Test.txt").c_str (), _chain);
+    });
+}
+
+TEST_F (SavePresetsTests, dsp_preset_of_the_list) {
+    scriptableDspInit (deadbeef);
+    write ("conf/presets/dsp/Test.txt", "missing_plugin {\n\t42\n}\n");
+    scriptableItem_t *root = scriptableItemAlloc ();
+    scriptableDspLoadPresets (root);
+    scriptableItem_t *preset = scriptableItemSubItemForName (scriptableDspRoot (root), "Test");
+    ASSERT_NE (preset, nullptr);
+    expectSafeSaving ("conf/presets/dsp/Test.txt", "missing_plugin {\n\t42\n}\n", [&] {
+        return scriptableItemSave (preset);
+    });
+    scriptableItemFree (root);
+}
+
+TEST_F (SavePresetsTests, encoder_preset_of_the_list) {
+    const std::string text = "title Test\next foo\nencoder cp %i %o\nmethod 0\nid3v2_version 0\ntag_id3v2 0\ntag_id3v1 0\n"
+        "tag_apev2 0\ntag_flac 0\ntag_oggvorbis 0\ntag_mp4 0\n";
+    scriptableEncoderInit (deadbeef);
+    write ("conf/presets/encoders/Test.txt", text);
+    scriptableItem_t *root = scriptableItemAlloc ();
+    scriptableEncoderLoadPresets (root);
+    scriptableItem_t *preset = scriptableItemSubItemForName (scriptableEncoderRoot (root), "Test");
+    ASSERT_NE (preset, nullptr);
+    expectSafeSaving ("conf/presets/encoders/Test.txt", text, [&] {
+        return scriptableItemSave (preset);
+    });
+    scriptableItemFree (root);
+}
+
+TEST_F (SavePresetsTests, equalizer_preset) {
+    std::string expected;
+    for (int i = 0; i < 19; i++) {
+        // the preamp, which is the first parameter, is the last line
+        expected += std::to_string ((i + 1) % 19) + ".000000\n";
+    }
+    DB_functions_t api = *deadbeef;
+    api.streamer_get_dsp_chain = chain;
+    deadbeef = &api;
+    expectSafeSaving ("conf/presets/dsp/Test.ddbeq", expected, [&] {
+        return eq_preset_save (path ("conf/presets/dsp/Test.ddbeq").c_str ());
+    });
+    deadbeef = _savedApi;
+}
+
+// It would be an empty file, which can't be loaded
+TEST_F (SavePresetsTests, equalizer_preset_without_equalizer_fails_and_keeps_file) {
+    write ("other/Test.ddbeq", "old");
+    DB_functions_t api = *deadbeef;
+    api.streamer_get_dsp_chain = noChain;
+    deadbeef = &api;
+    EXPECT_EQ (eq_preset_save (path ("other/Test.ddbeq").c_str ()), -1);
+    deadbeef = _savedApi;
+    EXPECT_EQ (read ("other/Test.ddbeq"), "old");
+}

@@ -24,7 +24,8 @@
 #ifndef eqpreset_h
 #define eqpreset_h
 
-void
+// Returns 0 on success
+int
 eq_preset_save (const char *fname);
 
 int

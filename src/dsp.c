@@ -248,9 +248,11 @@ error:
 
 int
 streamer_dsp_chain_save_internal (const char *fname, ddb_dsp_context_t *chain) {
+    char target[PATH_MAX];
     char tempfile[PATH_MAX];
-    if (platform_temp_path_for (fname, ".tmp", tempfile, sizeof (tempfile)) != 0) {
-        fprintf (stderr, "can't save the DSP chain, the file name is too long: %s\n", fname);
+    if (platform_resolve_link (fname, target, sizeof (target)) != 0
+        || platform_temp_path_for (target, ".tmp", tempfile, sizeof (tempfile)) != 0) {
+        fprintf (stderr, "can't save the DSP chain, the file name is too long, or it's a link to itself: %s\n", fname);
         return -1;
     }
     FILE *fp = fopen (tempfile, "w+t");
@@ -283,18 +285,27 @@ streamer_dsp_chain_save_internal (const char *fname, ddb_dsp_context_t *chain) {
         ctx = ctx->next;
     }
 
-    fclose (fp);
-    if (rename (tempfile, fname) != 0) {
+    // most of the time everything is written here
+    if (fclose (fp) != 0) {
+        fp = NULL;
+        fprintf (stderr, "write to %s failed (%s)\n", tempfile, strerror (errno));
+        goto error;
+    }
+    fp = NULL;
+    if (rename (tempfile, target) != 0) {
 #ifdef _WIN32
-        fprintf (stderr, "dspconfig rename %s -> %s failed: %s (Win32 error %u)\n", tempfile, fname, strerror (errno), rename_windows_last_error ());
+        fprintf (stderr, "dspconfig rename %s -> %s failed: %s (Win32 error %u)\n", tempfile, target, strerror (errno), rename_windows_last_error ());
 #else
-        fprintf (stderr, "dspconfig rename %s -> %s failed: %s\n", tempfile, fname, strerror (errno));
+        fprintf (stderr, "dspconfig rename %s -> %s failed: %s\n", tempfile, target, strerror (errno));
 #endif
-        return -1;
+        goto error;
     }
     return 0;
 error:
-    fclose (fp);
+    if (fp) {
+        fclose (fp);
+    }
+    platform_unlink (tempfile);
     return -1;
 }
 

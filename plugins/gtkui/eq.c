@@ -160,7 +160,13 @@ on_save_preset_clicked                  (GtkMenuItem       *menuitem,
         gtk_widget_destroy (dlg);
 
         if (fname) {
-            eq_preset_save (fname);
+            if (eq_preset_save (fname) != 0) {
+                GtkWidget *error = gtk_message_dialog_new (GTK_WINDOW (mainwin), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
+                                                           GTK_BUTTONS_OK, _("Couldn't write to %s"), fname);
+                gtk_window_set_title (GTK_WINDOW (error), _("Error"));
+                gtk_dialog_run (GTK_DIALOG (error));
+                gtk_widget_destroy (error);
+            }
             g_free (fname);
         }
     }

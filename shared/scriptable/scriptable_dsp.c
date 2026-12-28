@@ -379,8 +379,10 @@ scriptableDspPresetNodeSaveToString (scriptableItem_t *node) {
 
 static int
 scriptableDspPresetSaveAtPath(scriptableItem_t *item, char *path) {
+    char target[PATH_MAX];
     char temp_path[PATH_MAX];
-    if (snprintf (temp_path, sizeof (temp_path), "%s.tmp", path) >= sizeof (temp_path)) {
+    if (platform_resolve_link (path, target, sizeof (target)) != 0
+        || platform_temp_path_for (target, ".tmp", temp_path, sizeof (temp_path)) != 0) {
         return -1;
     }
 
@@ -406,11 +408,13 @@ scriptableDspPresetSaveAtPath(scriptableItem_t *item, char *path) {
         fprintf (fp, "}\n");
     }
 
+    // the disk can be full
+    int err = ferror (fp);
     if (fclose (fp) != 0) {
-        return -1;
+        err = 1;
     }
 
-    if (!rename(temp_path, path)) {
+    if (!err && !rename(temp_path, target)) {
         return 0;
     }
 

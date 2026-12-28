@@ -208,7 +208,15 @@ encoder_preset_save (ddb_encoder_preset_t *p, int overwrite) {
         }
     }
 
-    FILE *fp = fopen (path, "w+b");
+    // the old preset is replaced when the new one is complete
+    char target[PLATFORM_PATH_MAX];
+    char tempfile[PLATFORM_PATH_MAX];
+    if (platform_resolve_link (path, target, sizeof (target)) != 0
+        || platform_temp_path_for (target, ".tmp", tempfile, sizeof (tempfile)) != 0
+        || (platform_path_exists (target) && !platform_may_replace_file (target))) {
+        return -1;
+    }
+    FILE *fp = fopen (tempfile, "w+b");
     if (!fp) {
         return -1;
     }
@@ -229,6 +237,13 @@ encoder_preset_save (ddb_encoder_preset_t *p, int overwrite) {
     int err = ferror (fp);
     if (fclose (fp) != 0) {
         err = 1;
+    }
+    if (!err) {
+        platform_copy_permissions (target, tempfile);
+        err = rename (tempfile, target);
+    }
+    if (err) {
+        platform_unlink (tempfile);
     }
     return err ? -1 : 0;
 }

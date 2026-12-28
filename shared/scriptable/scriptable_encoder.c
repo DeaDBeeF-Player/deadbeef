@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <deadbeef/deadbeef.h>
+#include "../platformfile.h"
 #include "scriptable_dsp.h"
 #include "scriptable_encoder.h"
 
@@ -154,8 +155,10 @@ error:
 
 static int
 scriptableEncoderPresetSaveAtPath(scriptableItem_t *item, const char *path) {
+    char target[PATH_MAX];
     char temp_path[PATH_MAX];
-    if (snprintf (temp_path, sizeof (temp_path), "%s.tmp", path) >= sizeof (temp_path)) {
+    if (platform_resolve_link (path, target, sizeof (target)) != 0
+        || platform_temp_path_for (target, ".tmp", temp_path, sizeof (temp_path)) != 0) {
         return -1;
     }
 
@@ -176,12 +179,13 @@ scriptableEncoderPresetSaveAtPath(scriptableItem_t *item, const char *path) {
     fprintf (fp, "tag_oggvorbis %s\n", scriptableItemPropertyValueForKey(item, "tag_oggvorbis"));
     fprintf (fp, "tag_mp4 %s\n", scriptableItemPropertyValueForKey(item, "tag_mp4"));
 
-
+    // the disk can be full
+    int err = ferror (fp);
     if (fclose (fp) != 0) {
-        return -1;
+        err = 1;
     }
 
-    if (!rename(temp_path, path)) {
+    if (!err && !rename(temp_path, target)) {
         return 0;
     }
 
