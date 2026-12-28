@@ -189,6 +189,9 @@ _cocoaui_logger_callback (DB_plugin_t *plugin, uint32 layers, const char *text, 
             if (!(self.window).visible) {
                 [self showWindow:nil];
             }
+            else if (DdbNewErrorRaisesOpenLog && !self.window.keyWindow) {
+                [self.window orderFront:nil];
+            }
         }
     });
 }

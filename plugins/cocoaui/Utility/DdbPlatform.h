@@ -48,6 +48,10 @@ DdbCreateStatusItemController (NSMenu *menu, NSWindow *window);
 /// folder, with all its files selected.
 extern const BOOL DdbFileManagerOpensWindowPerFile;
 
+/// Whether the Log comes to the front for each error, without the keys, if it is open already. On the Mac it stays where
+/// it is then.
+extern const BOOL DdbNewErrorRaisesOpenLog;
+
 // Texts of the UI, in English: _() translates them (needs Localization.h)
 
 /// The program which shows the files and folders: [NSString stringWithFormat:_(@"Show in %@"), _(DdbFileManagerName)]
