@@ -30,6 +30,7 @@
 #include <math.h> // for ceil
 
 #include <deadbeef/deadbeef.h>
+#include "../../shared/platformfile.h"
 
 //#define trace(...) { fprintf(stderr, __VA_ARGS__); }
 #define trace(fmt,...)
@@ -496,13 +497,9 @@ m3uplug_load (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname, int 
     return ret;
 }
 
-int
-m3uplug_save_m3u (const char *fname, DB_playItem_t *first, DB_playItem_t *last) {
-    FILE *fp = fopen (fname, "w+t");
-    if (!fp) {
-        return -1;
-    }
-
+// The caller checks for write errors
+static void
+m3uplug_save_m3u (FILE *fp, DB_playItem_t *first, DB_playItem_t *last) {
     char *tf = deadbeef->tf_compile ("[%artist% - ]%title%");
     char s[1000];
 
@@ -542,23 +539,17 @@ m3uplug_save_m3u (const char *fname, DB_playItem_t *first, DB_playItem_t *last) 
         deadbeef->pl_item_unref (it);
         it = next;
     }
-    fclose (fp);
 
     if (it != NULL) {
         deadbeef->pl_item_unref (it);
     }
 
     deadbeef->tf_free (tf);
-    return 0;
 }
 
-int
-m3uplug_save_pls (const char *fname, DB_playItem_t *first, DB_playItem_t *last) {
-    FILE *fp = fopen (fname, "w+t");
-    if (!fp) {
-        return -1;
-    }
-
+// The caller checks for write errors
+static void
+m3uplug_save_pls (FILE *fp, DB_playItem_t *first, DB_playItem_t *last) {
     int n = 0;
     DB_playItem_t *it = first;
     deadbeef->pl_item_ref (it);
@@ -580,6 +571,10 @@ m3uplug_save_pls (const char *fname, DB_playItem_t *first, DB_playItem_t *last) 
         DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
         deadbeef->pl_item_unref (it);
         it = next;
+    }
+
+    if (it) {
+        deadbeef->pl_item_unref (it);
     }
 
     fprintf (fp, "[playlist]\n");
@@ -614,25 +609,55 @@ m3uplug_save_pls (const char *fname, DB_playItem_t *first, DB_playItem_t *last) 
         it = next;
         i++;
     }
-    fclose (fp);
-    return 0;
+    if (it) {
+        deadbeef->pl_item_unref (it);
+    }
 }
 
 int
 m3uplug_save (ddb_playlist_t *plt, const char *fname, DB_playItem_t *first, DB_playItem_t *last) {
-    int res = -1;
     const char *e = strrchr (fname, '.');
     if (!e) {
-        return res;
+        return -1;
+    }
+    int is_pls = !strcasecmp (e, ".pls");
+    if (!is_pls && strcasecmp (e, ".m3u") && strcasecmp (e, ".m3u8")) {
+        return -1;
     }
 
-    if (!strcasecmp (e, ".m3u") || !strcasecmp (e, ".m3u8")) {
-        res = m3uplug_save_m3u (fname, first, last);
+    // the old playlist is replaced when the new one is complete
+    char target[PLATFORM_PATH_MAX];
+    char tempfile[PLATFORM_PATH_MAX];
+    if (platform_resolve_link (fname, target, sizeof (target)) != 0
+        || platform_temp_path_for (target, ".tmp", tempfile, sizeof (tempfile)) != 0
+        || (platform_path_exists (target) && !platform_may_replace_file (target))) {
+        return -1;
     }
-    else if (!strcasecmp (e, ".pls")) {
-        res = m3uplug_save_pls (fname, first, last);
+    FILE *fp = fopen (tempfile, "w+t");
+    if (!fp) {
+        return -1;
     }
-    return res;
+
+    if (is_pls) {
+        m3uplug_save_pls (fp, first, last);
+    }
+    else {
+        m3uplug_save_m3u (fp, first, last);
+    }
+
+    // the disk can be full
+    int err = ferror (fp);
+    if (fclose (fp) != 0) {
+        err = 1;
+    }
+    if (!err) {
+        platform_copy_permissions (target, tempfile);
+        err = rename (tempfile, target);
+    }
+    if (err) {
+        platform_unlink (tempfile);
+    }
+    return err ? -1 : 0;
 }
 
 static const char * exts[] = { "m3u", "m3u8", "pls", NULL };

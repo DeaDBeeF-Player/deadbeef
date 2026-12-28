@@ -451,6 +451,70 @@ TEST_F (SavePlaylistTests, dbpl) {
 }
 
 // The short file is written when it's closed, a part of the long one earlier
+TEST_F (SavePlaylistTests, m3u_and_pls) {
+    DB_playlist_t *plugin = (DB_playlist_t *)m3u_load (deadbeef);
+    for (int count : { 2, 1000 }) {
+        plt_clear (_plt);
+        addTracks (_plt, count);
+        ddb_playItem_t *first = deadbeef->plt_get_first ((ddb_playlist_t *)_plt, PL_MAIN);
+        ddb_playItem_t *last = deadbeef->plt_get_last ((ddb_playlist_t *)_plt, PL_MAIN);
+        std::string m3u = "#EXTM3U\n";
+        std::string pls = "[playlist]\nNumberOfEntries=" + std::to_string (count) + "\n";
+        for (int i = 0; i < count; i++) {
+            const std::string file = "/music/" + std::to_string (i) + ".mp3\n";
+            m3u += "#EXTINF:-1,title\n" + file; // the duration isn't known
+            pls += "File" + std::to_string (i + 1) + "=" + file;
+        }
+        for (const char *ext : { "m3u", "m3u8", "pls" }) {
+            SCOPED_TRACE (std::string (ext) + " " + std::to_string (count));
+            const std::string name = std::string ("conf/playlists/test.") + ext;
+            expectSafeSaving (name, strcmp (ext, "pls") ? m3u : pls, [&] {
+                return plugin->save ((ddb_playlist_t *)_plt, path (name).c_str (), first, last);
+            });
+            unlink (path (name).c_str ());
+        }
+        deadbeef->pl_item_unref (first);
+        deadbeef->pl_item_unref (last);
+    }
+}
+
+TEST_F (SavePlaylistTests, m3u_and_pls_keep_the_permissions) {
+    addTracks (_plt, 1);
+    DB_playlist_t *plugin = (DB_playlist_t *)m3u_load (deadbeef);
+    ddb_playItem_t *it = deadbeef->plt_get_first ((ddb_playlist_t *)_plt, PL_MAIN);
+    for (const std::string name : { "other/test.m3u", "other/test.pls" }) {
+        const std::string file = path (name);
+        write (name, "old");
+        ASSERT_EQ (chmod (file.c_str (), 0660), 0);
+        EXPECT_EQ (plugin->save ((ddb_playlist_t *)_plt, file.c_str (), it, it), 0);
+        EXPECT_EQ (mode (name), 0660);
+        EXPECT_NE (read (name), "old");
+
+        write (name, "old");
+        ASSERT_EQ (chmod (file.c_str (), 0444), 0);
+        if (access (file.c_str (), W_OK) != 0) { // root can write to all files
+            EXPECT_EQ (plugin->save ((ddb_playlist_t *)_plt, file.c_str (), it, it), -1);
+            EXPECT_EQ (read (name), "old");
+        }
+    }
+    deadbeef->pl_item_unref (it);
+}
+
+TEST_F (SavePlaylistTests, m3u_and_pls_release_the_tracks) {
+    addTracks (_plt, 3);
+    playItem_t *it = _plt->head[PL_MAIN];
+    playItem_t *last = _plt->tail[PL_MAIN];
+    DB_playlist_t *plugin = (DB_playlist_t *)m3u_load (deadbeef);
+    const int refc = it->_refc;
+    const int lastRefc = last->_refc;
+    for (const char *name : { "other/test.m3u", "other/test.pls" }) {
+        const std::string file = path (name);
+        EXPECT_EQ (plugin->save ((ddb_playlist_t *)_plt, file.c_str (), (DB_playItem_t *)it, (DB_playItem_t *)last), 0);
+        EXPECT_EQ (it->_refc, refc) << name;
+        EXPECT_EQ (last->_refc, lastRefc) << name;
+    }
+}
+
 // The playlists of the player, which are saved as conf/playlists/NUMBER.dbpl
 class SaveAllPlaylistsTests : public SaveFilesTests {
 protected:

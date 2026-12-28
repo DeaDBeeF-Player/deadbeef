@@ -2911,6 +2911,7 @@
 		2DFF281830980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281930980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF501030F70001004C03E7 /* SaveFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF500230F70001004C03E7 /* SaveFilesTests.cpp */; };
+		2DFF501130F70001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DAC71E13200000100A0B0C1 /* GuiPluginOrderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */; };
@@ -19232,6 +19233,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2DCB281A19E86183008E9DF6 /* m3u.c in Sources */,
+				2DFF501130F70001004C03E7 /* platformfile.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
