@@ -92,6 +92,7 @@ ddb_analyzer_init (ddb_analyzer_t *analyzer) {
 void
 ddb_analyzer_dealloc (ddb_analyzer_t *analyzer) {
     free (analyzer->tempered_scale_bands);
+    free (analyzer->bars);
     free (analyzer->fft_data);
     memset (analyzer, 0, sizeof (ddb_analyzer_t));
 }
