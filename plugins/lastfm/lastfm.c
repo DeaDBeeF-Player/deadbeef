@@ -148,7 +148,10 @@ curl_req_send (const char *req, const char *post) {
     curl_easy_setopt (curl, CURLOPT_NOSIGNAL, 1);
     curl_easy_setopt (curl, CURLOPT_PROGRESSFUNCTION, lfm_curl_control);
 #ifdef __MINGW32__
+    // Certificates are checked by Windows, unless the user has set a certificate file
     curl_easy_setopt (curl, CURLOPT_CAINFO, getenv ("CURL_CA_BUNDLE"));
+    // Without this, a server fails if Windows can't find out whether its certificate was revoked
+    curl_easy_setopt (curl, CURLOPT_SSL_OPTIONS, (long)CURLSSLOPT_REVOKE_BEST_EFFORT);
 #endif
     char ua[100];
     deadbeef->conf_get_str ("network.http_user_agent", "deadbeef", ua, sizeof (ua));

@@ -75,13 +75,13 @@ if [ ! -f "$dir/sysroot/packages.txt" ]; then
     python3 -I "$repo/ci_scripts/msys2_sysroot.py" "$dir/pkgcache" "$dir/sysroot" "${PACKAGES[@]}"
 fi
 
-# FFmpeg is not an MSYS2 package, see ci_scripts/windows_ffmpeg.sh: a prebuilt zip, which is optional here
-# (WINDOWS_FFMPEG_ZIP, or ffmpeg-dl/ of the source folder); the Windows build needs it
-if [ ! -f "$dir/sysroot/ucrt64/bin/avcodec-63.dll" ]; then
-    if (cd "$repo" && WINDOWS_CROSS_SYSROOT="$dir/sysroot/ucrt64" ci_scripts/windows_ffmpeg.sh); then
+# FFmpeg and curl are not MSYS2 packages, see ci_scripts/windows_deps.sh: prebuilt zips, which are optional here
+# (WINDOWS_DEPS_DIR, or windows-deps-dl/ of the source folder); the Windows build needs them
+if [ ! -f "$dir/sysroot/ucrt64/bin/avcodec-63.dll" ] || [ ! -f "$dir/sysroot/ucrt64/bin/libcurl-4.dll" ]; then
+    if (cd "$repo" && WINDOWS_CROSS_SYSROOT="$dir/sysroot/ucrt64" ci_scripts/windows_deps.sh); then
         :
     else
-        echo "NOTE: FFmpeg is not installed yet, see above. Run ci_scripts/windows_ffmpeg.sh later" >&2
+        echo "NOTE: FFmpeg and curl are not installed yet, see above. Run ci_scripts/windows_deps.sh later" >&2
         echo "(with WINDOWS_CROSS_SYSROOT=$dir/sysroot/ucrt64) before building." >&2
     fi
 fi

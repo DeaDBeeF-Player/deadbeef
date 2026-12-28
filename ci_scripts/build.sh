@@ -127,10 +127,10 @@ case "$BUILD_OS_NAME" in
 
         source ci_scripts/windows_cross_env.sh
 
-        # FFmpeg is not an MSYS2 package: a minimal prebuilt audio-only build, downloaded by the workflow
-        # (ffmpeg-dl/) or given with WINDOWS_FFMPEG_ZIP, see ci_scripts/windows_ffmpeg.sh
-        echo "Installing FFmpeg..."
-        ci_scripts/windows_ffmpeg.sh
+        # FFmpeg and curl are not MSYS2 packages: small prebuilt libraries, downloaded by the workflow
+        # (windows-deps-dl/) or given with WINDOWS_DEPS_DIR, see ci_scripts/windows_deps.sh
+        echo "Installing FFmpeg and curl..."
+        ci_scripts/windows_deps.sh
 
         echo "Building for x86_64"
         DDB_MESON_ARGS="-Dgit_revision=$GIT_REVISION $DDB_MESON_ARGS" ci_scripts/windows_build.sh

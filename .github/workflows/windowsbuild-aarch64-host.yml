@@ -23,11 +23,20 @@ jobs:
       uses: dawidd6/action-download-artifact@v6
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        repo: DeaDBeeF-Player/ddb-ffmpeg-windows-build
+        repo: DeaDBeeF-Player/ddb-windows-deps
         workflow: build-x86_64.yml
         name: ddb-ffmpeg-windows-latest.zip
         branch: master
-        path: ffmpeg-dl
+        path: windows-deps-dl
+    - name: Fetch curl for Windows
+      uses: dawidd6/action-download-artifact@v6
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        repo: DeaDBeeF-Player/ddb-windows-deps
+        workflow: build-x86_64.yml
+        name: ddb-curl-windows-latest.zip
+        branch: master
+        path: windows-deps-dl
     - name: Build for Windows
       run: BUILD_OS_NAME=windows ci_scripts/build.sh
     - name: Upload artifact

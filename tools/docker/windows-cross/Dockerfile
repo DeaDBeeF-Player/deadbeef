@@ -29,6 +29,6 @@ RUN bash -c '. /tmp/windows_cross_packages.sh \
     && python3 /tmp/msys2_sysroot.py $WINDOWS_CROSS_DIR/pkgcache $WINDOWS_CROSS_DIR/sysroot \
     "${WINDOWS_MSYS2_PACKAGES[@]}" "${WINDOWS_MSYS2_GTK_PACKAGES[@]}" dbus libcdio libcddb zlib'
 
-# FFmpeg is not in the image: ci_scripts/build.sh installs the prebuilt zip with ci_scripts/windows_ffmpeg.sh, which
-# needs ffmpeg-dl/ddb-ffmpeg-windows-latest.zip in the source folder (the artifact of the ddb-ffmpeg-windows-build
-# repository, extracted), or WINDOWS_FFMPEG_ZIP.
+# FFmpeg and curl are not in the image: ci_scripts/build.sh installs the prebuilt zips with ci_scripts/windows_deps.sh,
+# which needs them in windows-deps-dl/ of the source folder (the artifacts of the ddb-windows-deps repository,
+# extracted), or in WINDOWS_DEPS_DIR.
