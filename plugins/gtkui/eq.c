@@ -36,26 +36,6 @@ static GtkWidget *eqcont;
 static GtkWidget *eqwin;
 static GtkWidget *eqenablebtn;
 
-ddb_dsp_context_t *
-get_supereq (void) {
-    ddb_dsp_context_t *dsp = deadbeef->streamer_get_dsp_chain ();
-    while (dsp) {
-        if (!strcmp (dsp->plugin->plugin.id, "supereq")) {
-            return dsp;
-        }
-        dsp = dsp->next;
-    }
-
-    return NULL;
-}
-
-static void
-set_param (ddb_dsp_context_t *eq, int i, float v) {
-    char fv[100];
-    snprintf (fv, sizeof (fv), "%f", v);
-    eq->plugin->set_param (eq, i, fv);
-}
-
 // The playing equalizer was changed here: saves it, and the DSP preferences show it
 static void
 did_change_equalizer (void) {
@@ -63,15 +43,28 @@ did_change_equalizer (void) {
     dsp_setup_equalizer_changed ();
 }
 
+// Reads them from the playing equalizer, if there is one
+static void
+show_equalizer_params (void) {
+    float params[EQ_PARAM_COUNT];
+    if (eq_get_params (0, EQ_PARAM_COUNT, params) != 0) {
+        return;
+    }
+    ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), params[0]);
+    for (int i = 0; i < 18; i++) {
+        ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, params[i+1]);
+    }
+}
+
 void
 eq_value_changed (DdbEqualizer *widget)
 {
-    ddb_dsp_context_t *eq = get_supereq ();
-    if (eq) {
-        for (int i = 0; i < 18; i++) {
-            set_param (eq, i+1, ddb_equalizer_get_band (widget, i));
-        }
-        set_param (eq, 0, ddb_equalizer_get_preamp (widget));
+    float params[EQ_PARAM_COUNT];
+    params[0] = ddb_equalizer_get_preamp (widget);
+    for (int i = 0; i < 18; i++) {
+        params[i+1] = ddb_equalizer_get_band (widget, i);
+    }
+    if (!eq_set_params (0, EQ_PARAM_COUNT, params)) {
         did_change_equalizer ();
     }
 }
@@ -79,10 +72,7 @@ eq_value_changed (DdbEqualizer *widget)
 void
 on_enable_toggled         (GtkToggleButton *togglebutton,
         gpointer         user_data) {
-    ddb_dsp_context_t *eq = get_supereq ();
-    if (eq) {
-        int enabled = gtk_toggle_button_get_active (togglebutton) ? 1 : 0;
-        eq->enabled =  enabled;
+    if (!eq_set_enabled (gtk_toggle_button_get_active (togglebutton))) {
         deadbeef->streamer_dsp_refresh ();
         did_change_equalizer ();
     }
@@ -92,16 +82,11 @@ void
 on_zero_all_clicked                  (GtkButton       *button,
         gpointer         user_data) {
     if (eqwin) {
-        ddb_dsp_context_t *eq = get_supereq ();
-        if (eq) {
+        const float params[EQ_PARAM_COUNT] = { 0 };
+        if (!eq_set_params (0, EQ_PARAM_COUNT, params)) {
             ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), 0);
-            set_param (eq, 0, 0);
             for (int i = 0; i < 18; i++) {
-                // set gui
                 ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, 0);
-
-                // set dsp
-                set_param (eq, i+1, 0);
             }
             gtk_widget_queue_draw (eqwin);
             did_change_equalizer ();
@@ -113,9 +98,8 @@ void
 on_zero_preamp_clicked                  (GtkButton       *button,
         gpointer         user_data) {
     if (eqwin) {
-        ddb_dsp_context_t *eq = get_supereq ();
-        if (eq) {
-            set_param (eq, 0, 0);
+        const float preamp = 0;
+        if (!eq_set_params (0, 1, &preamp)) {
             ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), 0);
             gtk_widget_queue_draw (eqwin);
             did_change_equalizer ();
@@ -127,11 +111,10 @@ void
 on_zero_bands_clicked                  (GtkButton       *button,
         gpointer         user_data) {
     if (eqwin) {
-        ddb_dsp_context_t *eq = get_supereq ();
-        if (eq) {
+        const float bands[18] = { 0 };
+        if (!eq_set_params (1, 18, bands)) {
             for (int i = 0; i < 18; i++) {
                 ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, 0);
-                set_param (eq, i+1, 0);
             }
             gtk_widget_queue_draw (eqwin);
             did_change_equalizer ();
@@ -178,15 +161,15 @@ on_save_preset_clicked                  (GtkMenuItem       *menuitem,
 static void
 eq_preset_apply (float preamp, float values[18]) {
     // apply and save config
-    ddb_dsp_context_t *eq = get_supereq ();
-    if (!eq) {
+    float params[EQ_PARAM_COUNT];
+    params[0] = preamp;
+    memcpy (params + 1, values, 18 * sizeof (float));
+    if (eq_set_params (0, EQ_PARAM_COUNT, params) != 0) {
         return;
     }
-    set_param (eq, 0, preamp);
     ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), preamp);
     for (int i = 0; i < 18; i++) {
         ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, values[i]);
-        set_param (eq, i+1, values[i]);
     }
     gtk_widget_queue_draw (eqwin);
     did_change_equalizer ();
@@ -326,8 +309,7 @@ eq_window_show (void) {
         eqenablebtn = button = gtk_check_button_new_with_label (_("Enable"));
         gtk_widget_show (button);
         gtk_box_pack_start (GTK_BOX (buttons), button, FALSE, FALSE, 0);
-        ddb_dsp_context_t *eq = get_supereq ();
-        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (eqenablebtn), eq ? eq->enabled : 0);
+        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (eqenablebtn), eq_get_enabled () > 0);
         g_signal_connect ((gpointer) button, "toggled",
                 G_CALLBACK (on_enable_toggled),
                 NULL);
@@ -364,20 +346,7 @@ eq_window_show (void) {
         g_signal_connect (eqwin, "on_changed", G_CALLBACK (eq_value_changed), 0);
         gtk_widget_set_size_request (eqwin, -1, 200);
 
-        if (eq) {
-            char fv[100];
-            float v;
-            eq->plugin->get_param (eq, 0, fv, sizeof (fv));
-            v = atof (fv);
-            ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), v);
-            for (int i = 0; i < 18; i++) {
-                if (eq) {
-                    eq->plugin->get_param (eq, i+1, fv, sizeof (fv));
-                    v = atof (fv);
-                    ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, v);
-                }
-            }
-        }
+        show_equalizer_params ();
 
         gtk_widget_show (eqwin);
         gtk_box_pack_start (GTK_BOX (eqcont), eqwin, TRUE, TRUE, 0);
@@ -409,18 +378,12 @@ eq_redraw (void) {
 
 void
 eq_refresh (void) {
-    ddb_dsp_context_t *eq = get_supereq ();
-    if (eq && eqwin) {
-        char s[20];
-        eq->plugin->get_param (eq, 0, s, sizeof (s));
-        ddb_equalizer_set_preamp (DDB_EQUALIZER (eqwin), atof(s));
-        for (int i = 0; i < 18; i++) {
-            eq->plugin->get_param (eq, i+1, s, sizeof (s));
-            ddb_equalizer_set_band (DDB_EQUALIZER (eqwin), i, atof(s));
-        }
+    int enabled = eq_get_enabled ();
+    if (enabled >= 0 && eqwin) {
+        show_equalizer_params ();
         // only shows the state: the handler would set and save it again
         g_signal_handlers_block_by_func (eqenablebtn, on_enable_toggled, NULL);
-        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (eqenablebtn), eq->enabled);
+        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (eqenablebtn), enabled);
         g_signal_handlers_unblock_by_func (eqenablebtn, on_enable_toggled, NULL);
         eq_redraw ();
     }

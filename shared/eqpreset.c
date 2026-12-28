@@ -29,6 +29,7 @@
 
 extern DB_functions_t *deadbeef;
 
+// Call it, and use the result, under pl_lock
 static ddb_dsp_context_t *
 get_supereq (void) {
     ddb_dsp_context_t *dsp = deadbeef->streamer_get_dsp_chain ();
@@ -43,9 +44,63 @@ get_supereq (void) {
 }
 
 int
-eq_preset_save (const char *fname) {
+eq_get_enabled (void) {
+    int enabled = -1;
+    deadbeef->pl_lock ();
     ddb_dsp_context_t *eq = get_supereq ();
-    if (!eq) {
+    if (eq) {
+        enabled = eq->enabled ? 1 : 0;
+    }
+    deadbeef->pl_unlock ();
+    return enabled;
+}
+
+int
+eq_set_enabled (int enabled) {
+    deadbeef->pl_lock ();
+    ddb_dsp_context_t *eq = get_supereq ();
+    if (eq) {
+        eq->enabled = enabled ? 1 : 0;
+    }
+    deadbeef->pl_unlock ();
+    return eq ? 0 : -1;
+}
+
+int
+eq_get_params (int first, int count, float *values) {
+    deadbeef->pl_lock ();
+    ddb_dsp_context_t *eq = get_supereq ();
+    if (eq) {
+        for (int i = 0; i < count; i++) {
+            char s[100];
+            eq->plugin->get_param (eq, first + i, s, sizeof (s));
+            values[i] = (float)atof (s);
+        }
+    }
+    deadbeef->pl_unlock ();
+    return eq ? 0 : -1;
+}
+
+int
+eq_set_params (int first, int count, const float *values) {
+    deadbeef->pl_lock ();
+    ddb_dsp_context_t *eq = get_supereq ();
+    if (eq) {
+        for (int i = 0; i < count; i++) {
+            char s[100];
+            snprintf (s, sizeof (s), "%f", values[i]);
+            eq->plugin->set_param (eq, first + i, s);
+        }
+    }
+    deadbeef->pl_unlock ();
+    return eq ? 0 : -1;
+}
+
+int
+eq_preset_save (const char *fname) {
+    // read before the file is written, which must not happen under the lock
+    float params[EQ_PARAM_COUNT];
+    if (eq_get_params (0, EQ_PARAM_COUNT, params) != 0) {
         return -1;
     }
 
@@ -62,16 +117,10 @@ eq_preset_save (const char *fname) {
         return -1;
     }
 
-    char fv[100];
-    float v;
-    for (int i = 0; i < 18; i++) {
-        eq->plugin->get_param (eq, i+1, fv, sizeof (fv));
-        v = (float)atof (fv);
-        fprintf (fp, "%f\n", v);
+    for (int i = 1; i < EQ_PARAM_COUNT; i++) {
+        fprintf (fp, "%f\n", params[i]);
     }
-    eq->plugin->get_param (eq, 0, fv, sizeof (fv));
-    v = (float)atof (fv);
-    fprintf (fp, "%f\n", v);
+    fprintf (fp, "%f\n", params[0]);
 
     // the disk can be full
     int err = ferror (fp);

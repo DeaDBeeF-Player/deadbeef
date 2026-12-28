@@ -35,9 +35,6 @@ eq_window_hide (void);
 void
 eq_window_destroy (void);
 
-ddb_dsp_context_t *
-get_supereq (void);
-
 void
 eq_redraw (void);
 

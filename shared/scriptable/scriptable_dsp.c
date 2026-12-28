@@ -800,3 +800,19 @@ scriptableDspPresetUpdateFromDspChain (scriptableItem_t *preset, ddb_dsp_context
     return 0;
 }
 
+scriptableItem_t *
+scriptableDspPresetFromPlayingChain (void) {
+    deadbeef->pl_lock ();
+    scriptableItem_t *preset = scriptableDspPresetFromDspChain (deadbeef->streamer_get_dsp_chain ());
+    deadbeef->pl_unlock ();
+    return preset;
+}
+
+int
+scriptableDspPresetUpdateFromPlayingChain (scriptableItem_t *preset) {
+    deadbeef->pl_lock ();
+    int res = scriptableDspPresetUpdateFromDspChain (preset, deadbeef->streamer_get_dsp_chain ());
+    deadbeef->pl_unlock ();
+    return res;
+}
+

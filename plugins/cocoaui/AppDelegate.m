@@ -40,6 +40,7 @@
 #import "DdbUndoBufferRetainer.h"
 #import "DesignModeDefs.h"
 #import "DesignModeState.h"
+#include "eqpreset.h"
 #import "EqualizerWindowController.h"
 #import "HelpWindowController.h"
 #import "junklib.h"
@@ -839,14 +840,7 @@ addSubmenu (NSMenu *parent, NSString *englishTitle) {
 }
 
 - (BOOL)equalizerAvailable {
-    ddb_dsp_context_t *dsp = deadbeef->streamer_get_dsp_chain ();
-    while (dsp) {
-        if (!strcmp (dsp->plugin->plugin.id, "supereq")) {
-            return YES;
-        }
-        dsp = dsp->next;
-    }
-    return NO;
+    return eq_get_enabled () >= 0;
 }
 
 - (void)initEqualizerWindow {

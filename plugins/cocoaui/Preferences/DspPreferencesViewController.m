@@ -156,7 +156,7 @@ extern DB_functions_t *deadbeef;
     // Do view setup here.
 
     // dsp
-    _currentDspChain = scriptableDspPresetFromDspChain (deadbeef->streamer_get_dsp_chain ());
+    _currentDspChain = scriptableDspPresetFromPlayingChain ();
     self.dspChainDataSource = [ScriptableTableDataSource dataSourceWithScriptable:_currentDspChain];
 
     self.dspPresetsDataSource = [ScriptableTableDataSource dataSourceWithScriptable:scriptableDspRoot(deadbeef->get_shared_scriptable_root())];
@@ -185,14 +185,13 @@ extern DB_functions_t *deadbeef;
     if (notification.object == self) {
         return;
     }
-    ddb_dsp_context_t *chain = deadbeef->streamer_get_dsp_chain ();
-    if (!scriptableDspPresetUpdateFromDspChain (self.currentDspChain, chain)) {
+    if (!scriptableDspPresetUpdateFromPlayingChain (self.currentDspChain)) {
         [self.dspNodeEditorViewController updateItemValues];
         return;
     }
 
     // Other plugins than in the list, e.g. the equalizer which the streamer adds after it was removed from the list
-    scriptableItem_t *newDspChain = scriptableDspPresetFromDspChain (chain);
+    scriptableItem_t *newDspChain = scriptableDspPresetFromPlayingChain ();
     self.takingOverPlayingChain = YES;
     self.dspChainDataSource.scriptable = newDspChain;
     self.takingOverPlayingChain = NO;

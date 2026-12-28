@@ -37,6 +37,9 @@
 #include "dsp.h"
 #include "../shared/scriptable/scriptable.h"
 #include "../shared/scriptable/scriptable_dsp.h"
+extern "C" {
+#include "../shared/eqpreset.h"
+}
 #include "TemporaryConfigDir.h"
 #include <gtest/gtest.h>
 #include <algorithm>
@@ -1072,6 +1075,9 @@ static DB_dsp_t used_dsp;
 static std::atomic<int> used_dsp_closed;
 static float used_dsp_param;
 static std::function<void ()> used_dsp_hook; // called once, by set_param or get_param
+static DB_functions_t used_dsp_api; // calls the hook in streamer_get_dsp_chain, too
+// freed at the end of the test: a failure must not crash the program
+static std::vector<ddb_dsp_context_t *> used_dsp_closed_contexts;
 
 static ddb_dsp_context_t *
 used_dsp_open (void) {
@@ -1082,8 +1088,8 @@ used_dsp_open (void) {
 
 static void
 used_dsp_close (ddb_dsp_context_t *ctx) {
+    used_dsp_closed_contexts.push_back (ctx);
     used_dsp_closed++;
-    free (ctx);
 }
 
 static void
@@ -1141,10 +1147,33 @@ protected:
 
     void TearDown() override {
         used_dsp_hook = nullptr;
+        deadbeef = plug_get_api ();
+        scriptableDspInit (deadbeef);
         streamer_set_dsp_chain_real (NULL);
         scriptableItemFree (_list);
         plug_remove_plugin (&used_dsp);
         StreamerTests::TearDown ();
+        for (auto ctx : used_dsp_closed_contexts) {
+            free (ctx);
+        }
+        used_dsp_closed_contexts.clear ();
+    }
+
+    // Runs a function of the UI. The chain is replaced as soon as the function has got it, before it's used.
+    void expectChainIsKeptWhile (std::function<void ()> use) {
+        used_dsp_api = *deadbeef;
+        used_dsp_api.streamer_get_dsp_chain = [] () {
+            ddb_dsp_context_t *chain = streamer_get_dsp_chain ();
+            used_dsp_call_hook ();
+            return chain;
+        };
+        deadbeef = &used_dsp_api;
+        scriptableDspInit (deadbeef);
+        use ();
+        ASSERT_TRUE (_streamer.joinable ());
+        _streamer.join (); // it never ends if the function has left the chain locked
+        EXPECT_EQ (_closed_while_used, 0);
+        EXPECT_EQ (used_dsp_closed, 1);
     }
 };
 
@@ -1167,5 +1196,70 @@ TEST_F(StreamerDspChainTests, test_ReplaceChainWhileItIsSaved_FreesItAfterwards)
     _streamer.join ();
     EXPECT_EQ (_closed_while_used, 0);
     EXPECT_EQ (used_dsp_closed, 1);
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileListIsMade_FreesItAfterwards) {
+    expectChainIsKeptWhile ([this] () {
+        scriptableItemFree (_list);
+        used_dsp_param = 3;
+        _list = scriptableDspPresetFromPlayingChain ();
+        EXPECT_EQ (atof (scriptableItemPropertyValueForKey (scriptableItemChildren (_list), "0")), 3);
+    });
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileListIsUpdated_FreesItAfterwards) {
+    expectChainIsKeptWhile ([this] () {
+        used_dsp_param = 4;
+        EXPECT_EQ (scriptableDspPresetUpdateFromPlayingChain (_list), 0);
+        EXPECT_EQ (atof (scriptableItemPropertyValueForKey (scriptableItemChildren (_list), "0")), 4);
+    });
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileEqualizerIsRead_FreesItAfterwards) {
+    used_dsp.plugin.id = "supereq";
+    used_dsp_param = 2;
+    float values[2] = { 0, 0 };
+    expectChainIsKeptWhile ([&values] () { EXPECT_EQ (eq_get_params (1, 2, values), 0); });
+    EXPECT_EQ (values[0], 2);
+    EXPECT_EQ (values[1], 2);
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileEqualizerIsSet_FreesItAfterwards) {
+    used_dsp.plugin.id = "supereq";
+    const float values[2] = { 5, 6 };
+    expectChainIsKeptWhile ([&values] () { EXPECT_EQ (eq_set_params (1, 2, values), 0); });
+    EXPECT_EQ (used_dsp_param, 6);
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileEqualizerIsSwitchedOff_FreesItAfterwards) {
+    used_dsp.plugin.id = "supereq";
+    ddb_dsp_context_t *previous = streamer_get_dsp_chain ();
+    previous->enabled = 1;
+    expectChainIsKeptWhile ([] () { EXPECT_EQ (eq_set_enabled (0), 0); });
+    EXPECT_EQ (previous->enabled, 0);
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileStateOfEqualizerIsRead_FreesItAfterwards) {
+    used_dsp.plugin.id = "supereq";
+    streamer_get_dsp_chain ()->enabled = 1;
+    expectChainIsKeptWhile ([] () { EXPECT_EQ (eq_get_enabled (), 1); });
+}
+
+TEST_F(StreamerDspChainTests, test_ReplaceChainWhileEqualizerPresetIsSaved_FreesItAfterwards) {
+    used_dsp.plugin.id = "supereq";
+    std::string file = std::string (deadbeef->get_system_dir (DDB_SYS_DIR_CONFIG)) + "/test.ddbeq";
+    expectChainIsKeptWhile ([&file] () { EXPECT_EQ (eq_preset_save (file.c_str ()), 0); });
+    EXPECT_EQ (unlink (file.c_str ()), 0);
+}
+
+TEST_F(StreamerDspChainTests, test_NoEqualizer_FunctionsFailAndLeaveChainUnlocked) {
+    float value = 1;
+    expectChainIsKeptWhile ([&value] () {
+        EXPECT_EQ (eq_get_enabled (), -1);
+        EXPECT_EQ (eq_set_enabled (1), -1);
+        EXPECT_EQ (eq_get_params (0, 1, &value), -1);
+        EXPECT_EQ (eq_set_params (0, 1, &value), -1);
+    });
+    EXPECT_EQ (value, 1);
 }
 

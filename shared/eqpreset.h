@@ -24,6 +24,29 @@
 #ifndef eqpreset_h
 #define eqpreset_h
 
+#define EQ_PARAM_COUNT 19
+
+// The equalizer of the playing DSP chain. Parameter 0 is the preamp, 1..18 are the bands, all in dB.
+// The streamer can replace and free the chain at any time, on its own thread. So the UI uses these functions, which keep
+// the chain while they work, and never holds a pointer to the equalizer.
+// After a change, call streamer_dsp_refresh (if it was switched on or off) and streamer_dsp_chain_save.
+
+// Returns 1 if the equalizer is switched on, 0 if it's off, and -1 if there is none
+int
+eq_get_enabled (void);
+
+// Returns 0 on success, and -1 if there is no equalizer
+int
+eq_set_enabled (int enabled);
+
+// Returns 0 on success, and -1 if there is no equalizer
+int
+eq_get_params (int first, int count, float *values);
+
+// Returns 0 on success, and -1 if there is no equalizer
+int
+eq_set_params (int first, int count, const float *values);
+
 // Returns 0 on success
 int
 eq_preset_save (const char *fname);

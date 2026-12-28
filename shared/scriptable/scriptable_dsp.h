@@ -28,6 +28,14 @@ scriptableDspPresetFromDspChain (ddb_dsp_context_t *chain);
 int
 scriptableDspPresetUpdateFromDspChain (scriptableItem_t *preset, ddb_dsp_context_t *chain);
 
+/// The same two functions for the playing chain. The streamer can replace and free it at any time, on its own thread:
+/// these functions keep it while they read it, so the UI doesn't need a pointer to it.
+scriptableItem_t *
+scriptableDspPresetFromPlayingChain (void);
+
+int
+scriptableDspPresetUpdateFromPlayingChain (scriptableItem_t *preset);
+
 ddb_dsp_context_t *
 scriptableDspConfigToDspChain (scriptableItem_t *item);
 

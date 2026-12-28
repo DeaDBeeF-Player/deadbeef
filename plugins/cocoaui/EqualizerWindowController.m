@@ -18,9 +18,6 @@ extern DB_functions_t *deadbeef;
 
 @interface EQPropertySheetDataSource : NSObject<PropertySheetDataSource>
 
-@property (nonatomic,unsafe_unretained,readonly) ddb_dsp_context_t *supereq;
-
-- (void)setParam:(int)param value:(const char *)value;
 /// Saves the playing chain, and tells the DSP page of the preferences about the change
 - (void)chainDidChange;
 
@@ -51,34 +48,15 @@ extern DB_functions_t *deadbeef;
     "property \"20K\" vscale[20,-20,0.5] vert 18 0;\n";
 }
 
-- (ddb_dsp_context_t *)supereq {
-    ddb_dsp_context_t *dsp = deadbeef->streamer_get_dsp_chain ();
-    while (dsp) {
-        if (!strcmp (dsp->plugin->plugin.id, "supereq")) {
-            return dsp;
-        }
-        dsp = dsp->next;
-    }
-
-    return NULL;
-}
-
 - (NSString *)propertySheet:(PropertySheetViewController *)vc valueForKey:(NSString *)key def:(NSString *)def item:(id)item {
-    ddb_dsp_context_t *eq = self.supereq;
-    if (!eq) {
+    float value;
+    if (eq_get_params (key.intValue, 1, &value) != 0) {
         return def;
     }
 
-    char str[200];
-    eq->plugin->get_param (eq, key.intValue, str, sizeof (str));
+    char str[50];
+    snprintf (str, sizeof (str), "%f", value);
     return @(str);
-}
-
-- (void)setParam:(int)param value:(const char *)value {
-    ddb_dsp_context_t *eq = self.supereq;
-    if (eq) {
-        eq->plugin->set_param (eq, param, value);
-    }
 }
 
 - (void)chainDidChange {
@@ -87,7 +65,8 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)propertySheet:(PropertySheetViewController *)vc setValue:(NSString *)value forKey:(NSString *)key item:(id)item {
-    [self setParam:key.intValue value:value.UTF8String];
+    float param = (float)atof (value.UTF8String);
+    eq_set_params (key.intValue, 1, &param);
     [self chainDidChange];
 }
 
@@ -246,40 +225,26 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)setEnabled:(BOOL)enabled {
-    ddb_dsp_context_t *eq = self.propertySheetDataSource.supereq;
-    if (!eq) {
+    if (eq_set_enabled (enabled) != 0) {
         return;
     }
 
-    eq->enabled = enabled;
     // the streamer skips the whole chain when all plugins are switched off, and must look again
     deadbeef->streamer_dsp_refresh ();
     [self.propertySheetDataSource chainDidChange];
 }
 
 - (BOOL)enabled {
-    ddb_dsp_context_t *eq = self.propertySheetDataSource.supereq;
-    if (!eq) {
-        return NO;
-    }
-
-    return eq->enabled;
+    return eq_get_enabled () > 0;
 }
 
 - (void)applyPresetWithPreamp:(float)preamp bands:(float[18])bands {
     // apply and save config
-    ddb_dsp_context_t *eq = self.propertySheetDataSource.supereq;
-    if (!eq) {
+    float params[EQ_PARAM_COUNT];
+    params[0] = preamp;
+    memcpy (params + 1, bands, 18 * sizeof (float));
+    if (eq_set_params (0, EQ_PARAM_COUNT, params) != 0) {
         return;
-    }
-
-    char str[50];
-    snprintf (str, sizeof(str), "%f", preamp);
-    eq->plugin->set_param(eq, 0, str);
-
-    for (int i = 0; i < 18; i++) {
-        snprintf (str, sizeof(str), "%f", bands[i]);
-        eq->plugin->set_param(eq, i+1, str);
     }
     [self.propertySheetViewController reload];
     [self.propertySheetDataSource chainDidChange];
@@ -288,9 +253,8 @@ extern DB_functions_t *deadbeef;
 #pragma mark - Button actions
 
 - (void)zeroParamsFrom:(int)first to:(int)last {
-    for (int i = first; i <= last; i++) {
-        [self.propertySheetDataSource setParam:i value:"0"];
-    }
+    const float params[EQ_PARAM_COUNT] = { 0 };
+    eq_set_params (first, last - first + 1, params);
     [self.propertySheetViewController reload];
     [self.propertySheetDataSource chainDidChange];
 }

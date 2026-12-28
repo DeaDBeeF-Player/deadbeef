@@ -394,6 +394,18 @@ TEST_F (SavePresetsTests, equalizer_preset) {
     deadbeef = _savedApi;
 }
 
+TEST_F (SavePresetsTests, equalizer_params_are_counted_from_the_first_one) {
+    DB_functions_t api = *deadbeef;
+    api.streamer_get_dsp_chain = chain;
+    deadbeef = &api;
+    float values[4] = { -1, -1, -1, -1 };
+    EXPECT_EQ (eq_get_params (16, 3, values), 0);
+    EXPECT_EQ (values[0], 16);
+    EXPECT_EQ (values[2], 18);
+    EXPECT_EQ (values[3], -1);
+    deadbeef = _savedApi;
+}
+
 // It would be an empty file, which can't be loaded
 TEST_F (SavePresetsTests, equalizer_preset_without_equalizer_fails_and_keeps_file) {
     write ("other/Test.ddbeq", "old");
