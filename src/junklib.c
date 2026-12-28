@@ -5190,7 +5190,7 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
     if (stat(fname, &stat_struct) != 0) {
         stat_struct.st_mode = 00640;
     }
-    out = platform_open (tmppath, O_CREAT | O_LARGEFILE | O_WRONLY | _O_BINARY, stat_struct.st_mode);
+    out = platform_open (tmppath, O_CREAT | O_TRUNC | O_LARGEFILE | O_WRONLY | _O_BINARY, stat_struct.st_mode);
     trace ("will write tags into %s\n", tmppath);
     if (out < 0) {
         fprintf (stderr, "cmp3_write_metadata: failed to open temp file %s\n", tmppath);

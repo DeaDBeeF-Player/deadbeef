@@ -654,3 +654,11 @@ TEST_F (SavePlaylistTests, empty_playlist_as_m3u_and_pls) {
 }
 
 // Left behind when the player was stopped while it wrote tags
+TEST_F (SaveTagsTests, longer_old_temporary_file_is_not_a_part_of_the_new_one) {
+    write ("other/song.mp3", std::string (2000, 'a'));
+    write ("other/song.mp3.temp", std::string (100000, 'x'));
+    EXPECT_EQ (writeTitle ("other/song.mp3", "title"), 0);
+    const std::string data = read ("other/song.mp3");
+    EXPECT_LT (data.size (), 100000u);
+    EXPECT_EQ (data.back (), 'a');
+}
