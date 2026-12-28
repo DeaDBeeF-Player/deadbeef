@@ -221,7 +221,8 @@ reload_metadata_activate (GtkMenuItem     *menuitem, gpointer         user_data)
 
 static void
 _trkproperties_did_update_tracks (void *user_data) {
-    deadbeef->pl_save_current();
+    // (the tracks may be in another playlist than the current)
+    deadbeef->pl_save_all ();
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 

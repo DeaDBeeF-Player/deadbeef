@@ -1036,9 +1036,13 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     [NSApp endSheet:self.progressPanel];
 
     // The playlist must not show values which are not in the file
-    for (int i = 0; i < self.metadataListViewController.numtracks; i++) {
+    int numtracks = self.metadataListViewController.numtracks;
+    DB_playItem_t **writtenTracks = calloc (MAX (numtracks, 1), sizeof (DB_playItem_t *));
+    int numWritten = 0;
+    for (int i = 0; i < numtracks; i++) {
         if (![notWritten containsIndex:i] && ![sharedCueTracks containsIndex:i]) {
             trkproperties_copy_written_track (self.metadataListViewController.tracks[i], editedTracks[i]);
+            writtenTracks[numWritten++] = self.metadataListViewController.tracks[i];
             for (TrackPropertiesListItem *item in self.metadataListViewController.store) {
                 [item loadFromTrack:editedTracks[i] atIndex:i];
             }
@@ -1046,13 +1050,12 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
         deadbeef->pl_item_unref (editedTracks[i]);
     }
     free (editedTracks);
-    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 
-    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (plt) {
-        deadbeef->plt_modified (plt);
-        deadbeef->plt_unref (plt);
-    }
+    // (the playlist of the window may be another one than the current)
+    trkproperties_mark_playlists_modified (writtenTracks, numWritten);
+    free (writtenTracks);
+    deadbeef->pl_save_all ();
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 
     // The list keeps the changes which are not written, so that they can be applied again
     self.metadataListViewController.isModified = notWritten.count > 0;

@@ -67,6 +67,11 @@ trkproperties_write_track (DB_playItem_t *track);
 void
 trkproperties_copy_written_track (DB_playItem_t *to, DB_playItem_t *from);
 
+/// Marks the playlists which have at least one of the tracks as changed, so that they are saved by pl_save_all. Tracks which
+/// aren't in a playlist, such as those of the media library, are ignored.
+void
+trkproperties_mark_playlists_modified (DB_playItem_t **tracks, int numtracks);
+
 int
 trkproperties_get_field_value (char *out, int size, const char *key, DB_playItem_t **tracks, int numtracks);
 

@@ -134,12 +134,15 @@ trkproperties_update_written_tracks (
     int numtracks,
     const trkproperties_write_result_t *results) {
     int not_written = 0;
+    DB_playItem_t **written = calloc (numtracks + 1, sizeof (DB_playItem_t *));
+    int num_written = 0;
 
     deadbeef->pl_lock ();
 
     for (int i = 0; i < numtracks; i++) {
         if (results[i] == TRKPROPERTIES_WRITTEN) {
             trkproperties_copy_written_track (orig_tracks[i], tracks[i]);
+            written[num_written++] = orig_tracks[i];
         }
         else if (results[i] == TRKPROPERTIES_SHARED_CUE_FILE) {
             trkproperties_copy_written_track (tracks[i], orig_tracks[i]);
@@ -148,8 +151,10 @@ trkproperties_update_written_tracks (
             not_written++;
         }
     }
+    trkproperties_mark_playlists_modified (written, num_written);
 
     deadbeef->pl_unlock ();
+    free (written);
 
     return not_written;
 }

@@ -59,7 +59,8 @@ trkproperties_write_tags (
     int (*will_write) (DB_playItem_t *track, void *user_data),
     void *user_data);
 
-// Gives the original tracks in the playlist the tags of the edited copies, if they were written.
+// Gives the original tracks in the playlist the tags of the edited copies, if they were written, and marks their playlists as
+// changed.
 // The copies of tracks which share their file through a CUE sheet get the tags of the originals back.
 // Returns the number of tracks which were not written, but can be written another time.
 int

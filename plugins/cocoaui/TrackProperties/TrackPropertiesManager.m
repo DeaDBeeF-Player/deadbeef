@@ -62,8 +62,6 @@ static TrackPropertiesManager *_shared;
 #pragma mark - TrackPropertiesWindowControllerDelegate
 
 - (void)trackPropertiesWindowControllerDidUpdateTracks:(TrackPropertiesWindowController *)windowController {
-    deadbeef->pl_save_current();
-    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 
 

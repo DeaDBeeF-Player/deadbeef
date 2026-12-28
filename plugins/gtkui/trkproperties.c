@@ -65,8 +65,6 @@ static DB_playItem_t **orig_tracks; // This is a reference to the original track
 static int numtracks;
 static GtkWidget *progressdlg;
 static int progress_aborted;
-static int last_ctx;
-static ddb_playlist_t *last_plt;
 static trkproperties_delegate_t *_delegate;
 static int _busy; // A dialog is open (see _run_dialog), or the tags are being written
 
@@ -205,15 +203,7 @@ void
 trkproperties_destroy (void) {
     if (trackproperties) {
         on_trackproperties_delete_event (trackproperties, NULL, NULL);
-        if (trackproperties) {
-            return; // still open, and needs the playlist
-        }
     }
-    if (last_plt) {
-        deadbeef->plt_unref (last_plt);
-        last_plt = NULL;
-    }
-    last_ctx = -1;
 }
 
 void
@@ -617,13 +607,6 @@ show_track_properties_dlg (int ctx, ddb_playlist_t *plt) {
     }
     _cleanup_track_list();
 
-    last_ctx = ctx;
-    deadbeef->plt_ref (plt);
-    if (last_plt) {
-        deadbeef->plt_unref (last_plt);
-    }
-    last_plt = plt;
-
     trkproperties_build_track_list_for_ctx (plt, ctx, &orig_tracks, &numtracks);
 
     if (numtracks == 0) {
@@ -690,9 +673,6 @@ write_finished_cb (void *ctx) {
     gtk_widget_destroy (progressdlg);
     progressdlg = NULL;
     _busy--;
-    if (last_plt) {
-        deadbeef->plt_modified (last_plt);
-    }
     if (_delegate != NULL) {
         _delegate->trkproperties_did_update_tracks (_delegate->user_data);
     }

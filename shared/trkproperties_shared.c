@@ -316,6 +316,47 @@ trkproperties_write_track (DB_playItem_t *track) {
     return 0;
 }
 
+static int
+_compare_tracks (const void *a, const void *b) {
+    const DB_playItem_t *p = *(DB_playItem_t *const *)a;
+    const DB_playItem_t *q = *(DB_playItem_t *const *)b;
+    return (p > q) - (p < q);
+}
+
+void
+trkproperties_mark_playlists_modified (DB_playItem_t **tracks, int numtracks) {
+    if (numtracks <= 0) {
+        return;
+    }
+    // (pl_get_playlist would search all playlists for each of the tracks)
+    DB_playItem_t **sorted = malloc (numtracks * sizeof (DB_playItem_t *));
+    if (!sorted) {
+        return;
+    }
+    memcpy (sorted, tracks, numtracks * sizeof (DB_playItem_t *));
+    qsort (sorted, numtracks, sizeof (DB_playItem_t *), _compare_tracks);
+
+    deadbeef->pl_lock ();
+    int count = deadbeef->plt_get_count ();
+    for (int i = 0; i < count; i++) {
+        ddb_playlist_t *plt = deadbeef->plt_get_for_idx (i);
+        int found = 0;
+        DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+        while (it) {
+            found = bsearch (&it, sorted, numtracks, sizeof (DB_playItem_t *), _compare_tracks) != NULL;
+            DB_playItem_t *next = found ? NULL : deadbeef->pl_get_next (it, PL_MAIN);
+            deadbeef->pl_item_unref (it);
+            it = next;
+        }
+        if (found) {
+            deadbeef->plt_modified (plt);
+        }
+        deadbeef->plt_unref (plt);
+    }
+    deadbeef->pl_unlock ();
+    free (sorted);
+}
+
 void
 trkproperties_copy_written_track (DB_playItem_t *to, DB_playItem_t *from) {
     static const char *replaygain_keys[] = {

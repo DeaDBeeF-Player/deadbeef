@@ -256,6 +256,87 @@ TEST_F (GtkTrackPropertiesWriteTests, failed_names_limited_all_counted) {
     EXPECT_EQ (count, 4);
 }
 
+// The playlists of the written tracks have to be saved. The window can be open for another playlist than the current one, and
+// the tracks can be moved, or the playlist removed, while it is open.
+
+// (plt_add would save a file, so the player is given these)
+static std::vector<playlist_t *> fakePlaylists;
+
+class GtkTrackPropertiesPlaylistTests : public GtkTrackPropertiesWriteTests {
+protected:
+    void SetUp () override {
+        GtkTrackPropertiesWriteTests::SetUp ();
+        for (const char *name : { "a", "b", "c" }) {
+            fakePlaylists.push_back (plt_alloc (name));
+        }
+        _api.plt_get_count = [] { return (int)fakePlaylists.size (); };
+        _api.plt_get_for_idx = [] (int idx) {
+            plt_ref (fakePlaylists[idx]);
+            return (ddb_playlist_t *)fakePlaylists[idx];
+        };
+    }
+
+    void TearDown () override {
+        for (playlist_t *plt : fakePlaylists) {
+            plt_unref (plt);
+        }
+        fakePlaylists.clear ();
+        GtkTrackPropertiesWriteTests::TearDown ();
+    }
+
+    void addTrackToPlaylist (int index, const char *uri) {
+        addTrack (uri);
+        playlist_t *plt = fakePlaylists[index];
+        plt_insert_item (plt, plt->tail[PL_MAIN], (playItem_t *)_origTracks.back ());
+    }
+
+    static std::vector<int> modificationIndexes () {
+        std::vector<int> res;
+        for (playlist_t *plt : fakePlaylists) {
+            res.push_back (plt_get_modification_idx (plt));
+        }
+        return res;
+    }
+
+    // Writes the tags. Returns the names of the playlists which are marked as changed by it.
+    std::string changedPlaylists () {
+        write ();
+        std::vector<int> before = modificationIndexes ();
+        update ();
+        std::vector<int> after = modificationIndexes ();
+        std::string res;
+        for (size_t i = 0; i < before.size (); i++) {
+            if (before[i] != after[i]) {
+                res += (char)('a' + i);
+            }
+        }
+        return res;
+    }
+};
+
+TEST_F (GtkTrackPropertiesPlaylistTests, written_tracks_their_playlist_is_changed) {
+    addTrackToPlaylist (1, "/music/a.mp3");
+    addTrackToPlaylist (1, "/music/b.mp3");
+    EXPECT_EQ (changedPlaylists (), "b");
+}
+
+TEST_F (GtkTrackPropertiesPlaylistTests, tracks_of_several_playlists_all_are_changed) {
+    addTrackToPlaylist (2, "/music/a.mp3");
+    addTrackToPlaylist (0, "/music/b.mp3");
+    EXPECT_EQ (changedPlaylists (), "ac");
+}
+
+TEST_F (GtkTrackPropertiesPlaylistTests, failed_file_its_playlist_is_not_changed) {
+    addTrackToPlaylist (0, "/music/bad.mp3");
+    addTrackToPlaylist (1, "/music/good.mp3");
+    EXPECT_EQ (changedPlaylists (), "b");
+}
+
+TEST_F (GtkTrackPropertiesPlaylistTests, tracks_without_playlist_none_is_changed) {
+    addTrack ("/music/a.mp3");
+    EXPECT_EQ (changedPlaylists (), "");
+}
+
 // The tags are read from the file after they were written
 
 class GtkTrackPropertiesReadBackTests : public GtkTrackPropertiesWriteTests {
