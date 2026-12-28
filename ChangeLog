@@ -25,6 +25,17 @@ version 1.11.0
 	Fixed: Numerous issues with ReplayGain commands
 	Fixed: Files of CUE sheets added a second time when adding folders on Windows
 	Fixed: Distortion when ReplayGain makes 32-bit audio louder than the maximum (Pengly)
+	Fixed: Loss of tags when editing a track of an AAC or ALAC file with chapters
+	Fixed: Tags removed from the playlist by "Reload Metadata" when a file can't be read
+	Fixed: Values changed in fields which were not edited, when applying track properties in CocoaUI
+	Fixed: Crash when saving an empty playlist as M3U or PLS
+	Fixed: Missing tracks when adding a folder with a CUE sheet which names the same file more than once
+	Fixed: Crash with CUE sheets which have more than 99 tracks
+	Fixed: Existing files lost when the converter overwrites them and the conversion fails
+	Fixed: Incomplete files reported as converted
+	Fixed: Crash when an encoder ends too early
+	Fixed: Converting MP3 and other floating point formats to FLAC, TTA and Musepack with the source format
+	Fixed: SID plugin not loading on older Linux systems, such as Ubuntu 18.04
 	Added: CocoaUI supports Windows and Linux
 	Added: libsidplayfp-based SID plugin with reSIDfp engine selection and per-voice muting, replacing libsidplay2
 	Added: Faster seeking in ZIP archives (palytoxin)
