@@ -30,7 +30,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:45+0100\n"
+"POT-Creation-Date: 2026-12-28 23:35+0000\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: aer, 2019,2022-2024\n"
 "Language-Team: German\n"
@@ -502,9 +502,13 @@ msgstr "Zufälligen Titel abspielen"
 msgid "Shuffle"
 msgstr "Zufallsmodus"
 
+#. The tags are the values of "autosort_enabled"
+#. The indexes are the values of "autosort_enabled"
 #: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
+#: plugins/gtkui/pltmenu.c:108
 msgid "Off"
 msgstr "Aus"
 
@@ -3238,12 +3242,12 @@ msgstr[1] ""
 "Möchten Sie %u Ordner wirklich anzeigen? Jeder Ordner öffnet ein eigenes "
 "Fenster."
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:170
 msgid "Add New Playlist"
 msgstr "Neue Wiedergabeliste"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/gtkui.c:640
-#: plugins/gtkui/pltmenu.c:133
+#: plugins/gtkui/pltmenu.c:155
 msgid "Rename Playlist"
 msgstr "Wiedergabeliste umbenennen"
 
@@ -3251,17 +3255,26 @@ msgstr "Wiedergabeliste umbenennen"
 msgid "Delete Playlist"
 msgstr "Wiedergabeliste löschen"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56 plugins/gtkui/pltmenu.c:157
-msgid "Enable Autosort"
-msgstr "Automatische Sortierung aktivieren"
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:179
+msgid "Autosort"
+msgstr "Automatische Sortierung"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:158
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:180
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
 "Beim Hinzufügen neuer Dateien zur Wiedergabeliste wird die zuletzt gewählte "
 "Sortierung jedes Mal wieder angewendet."
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
+msgid "Entire Playlist"
+msgstr "Gesamte Wiedergabeliste"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:62 plugins/gtkui/pltmenu.c:108
+msgid "Only New Tracks"
+msgstr "Nur neue Titel"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
@@ -4716,7 +4729,7 @@ msgstr "_Kopieren"
 msgid "_Paste"
 msgstr "_Einfügen"
 
-#: plugins/gtkui/pltmenu.c:140
+#: plugins/gtkui/pltmenu.c:162
 msgid "Remove Playlist"
 msgstr "Wiedergabeliste entfernen"
 

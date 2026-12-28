@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:45+0100\n"
+"POT-Creation-Date: 2026-12-28 23:35+0000\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Charles Monzat <c.monzat@laposte.net>, 2014,2017-2025\n"
 "Language-Team: French\n"
@@ -494,9 +494,13 @@ msgstr "Lire une piste aléatoire"
 msgid "Shuffle"
 msgstr "Mélange"
 
+#. The tags are the values of "autosort_enabled"
+#. The indexes are the values of "autosort_enabled"
 #: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
+#: plugins/gtkui/pltmenu.c:108
 msgid "Off"
 msgstr "Désactivé"
 
@@ -3251,12 +3255,12 @@ msgstr[2] ""
 "Voulez-vous vraiment afficher %u dossiers ? Chaque dossier ouvre sa propre "
 "fenêtre."
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:170
 msgid "Add New Playlist"
 msgstr "Ajouter une nouvelle liste de lecture"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/gtkui.c:640
-#: plugins/gtkui/pltmenu.c:133
+#: plugins/gtkui/pltmenu.c:155
 msgid "Rename Playlist"
 msgstr "Renommer la liste de lecture"
 
@@ -3264,17 +3268,26 @@ msgstr "Renommer la liste de lecture"
 msgid "Delete Playlist"
 msgstr "Supprimer la liste de lecture"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56 plugins/gtkui/pltmenu.c:157
-msgid "Enable Autosort"
-msgstr "Activer le tri automatique"
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:179
+msgid "Autosort"
+msgstr "Tri automatique"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:158
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:180
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
 "Applique une nouvelle fois le dernier tri sélectionné lors de l’ajout de "
 "nouveaux fichiers à cette liste de lecture."
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
+msgid "Entire Playlist"
+msgstr "Toute la liste de lecture"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:62 plugins/gtkui/pltmenu.c:108
+msgid "Only New Tracks"
+msgstr "Nouvelles pistes uniquement"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
@@ -4741,7 +4754,7 @@ msgstr "Co_pier"
 msgid "_Paste"
 msgstr "C_oller"
 
-#: plugins/gtkui/pltmenu.c:140
+#: plugins/gtkui/pltmenu.c:162
 msgid "Remove Playlist"
 msgstr "Retirer la liste de lecture"
 

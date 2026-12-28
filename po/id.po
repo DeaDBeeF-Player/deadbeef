@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:45+0100\n"
+"POT-Creation-Date: 2026-12-28 23:35+0000\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Andika Triwidada <andika@gmail.com>, 2010,2014\n"
 "Language-Team: Indonesian\n"
@@ -481,9 +481,13 @@ msgstr "Putar Trek Acak"
 msgid "Shuffle"
 msgstr "Kocok"
 
+#. The tags are the values of "autosort_enabled"
+#. The indexes are the values of "autosort_enabled"
 #: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
+#: plugins/gtkui/pltmenu.c:108
 msgid "Off"
 msgstr "Mati"
 
@@ -3191,12 +3195,12 @@ msgstr[0] ""
 "Anda yakin ingin menampilkan %u folder? Setiap folder membuka jendelanya "
 "sendiri."
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:170
 msgid "Add New Playlist"
 msgstr "Tambah Daftar Putar Baru"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/gtkui.c:640
-#: plugins/gtkui/pltmenu.c:133
+#: plugins/gtkui/pltmenu.c:155
 msgid "Rename Playlist"
 msgstr "Ubah Nama Daftar Putar"
 
@@ -3204,17 +3208,26 @@ msgstr "Ubah Nama Daftar Putar"
 msgid "Delete Playlist"
 msgstr "Hapus Daftar Putar"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56 plugins/gtkui/pltmenu.c:157
-msgid "Enable Autosort"
-msgstr "Fungsikan Pengurutan Otomatis"
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:179
+msgid "Autosort"
+msgstr "Pengurutan Otomatis"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:158
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:180
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
 "Terapkan kembali pengurutan terakhir yang Anda pilih setiap kali menambahkan "
 "berkas baru ke daftar putar ini"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
+msgid "Entire Playlist"
+msgstr "Seluruh Daftar Putar"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:62 plugins/gtkui/pltmenu.c:108
+msgid "Only New Tracks"
+msgstr "Hanya Trek Baru"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
@@ -4661,7 +4674,7 @@ msgstr "_Salin"
 msgid "_Paste"
 msgstr "Tem_pel"
 
-#: plugins/gtkui/pltmenu.c:140
+#: plugins/gtkui/pltmenu.c:162
 msgid "Remove Playlist"
 msgstr "Hapus Daftar Putar"
 

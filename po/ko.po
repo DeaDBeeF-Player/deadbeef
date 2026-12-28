@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:45+0100\n"
+"POT-Creation-Date: 2026-12-28 23:35+0000\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: JungHee Lee <daemul72@gmail.com>, 2020-2023,2025\n"
 "Language-Team: Korean\n"
@@ -487,9 +487,13 @@ msgstr "무작위 곡 재생"
 msgid "Shuffle"
 msgstr "셔플"
 
+#. The tags are the values of "autosort_enabled"
+#. The indexes are the values of "autosort_enabled"
 #: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
+#: plugins/gtkui/pltmenu.c:108
 msgid "Off"
 msgstr "끄기"
 
@@ -3183,12 +3187,12 @@ msgid_plural ""
 "Do you really want to show %u folders? Each folder opens a window of its own."
 msgstr[0] "폴더 %u개를 정말로 표시하시겠습니까? 폴더마다 창이 하나씩 열립니다."
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:170
 msgid "Add New Playlist"
 msgstr "새 재생목록 추가"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/gtkui.c:640
-#: plugins/gtkui/pltmenu.c:133
+#: plugins/gtkui/pltmenu.c:155
 msgid "Rename Playlist"
 msgstr "재생목록 이름 바꾸기"
 
@@ -3196,16 +3200,25 @@ msgstr "재생목록 이름 바꾸기"
 msgid "Delete Playlist"
 msgstr "재생목록 삭제"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56 plugins/gtkui/pltmenu.c:157
-msgid "Enable Autosort"
-msgstr "자동 정렬 활성화"
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:179
+msgid "Autosort"
+msgstr "자동 정렬"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:158
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:180
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
 "이 재생목록에 새 파일을 추가할 때마다 선택한 마지막 정렬을 다시 적용합니다"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
+msgid "Entire Playlist"
+msgstr "전체 재생목록"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:62 plugins/gtkui/pltmenu.c:108
+msgid "Only New Tracks"
+msgstr "새 곡만"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
@@ -4650,7 +4663,7 @@ msgstr "복사(_C)"
 msgid "_Paste"
 msgstr "붙여넣기(_P)"
 
-#: plugins/gtkui/pltmenu.c:140
+#: plugins/gtkui/pltmenu.c:162
 msgid "Remove Playlist"
 msgstr "재생목록 제거"
 

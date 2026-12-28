@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:45+0100\n"
+"POT-Creation-Date: 2026-12-28 23:35+0000\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: Joe Hansen <joedalton2@yahoo.dk>, 2010\n"
 "Language-Team: Danish\n"
@@ -481,9 +481,13 @@ msgstr "Afspil tilfældigt nummer"
 msgid "Shuffle"
 msgstr "Bland"
 
+#. The tags are the values of "autosort_enabled"
+#. The indexes are the values of "autosort_enabled"
 #: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
+#: plugins/gtkui/pltmenu.c:108
 msgid "Off"
 msgstr "Fra"
 
@@ -3198,12 +3202,12 @@ msgstr[0] ""
 msgstr[1] ""
 "Er du sikker på, at du vil vise %u mapper? Hver mappe åbner sit eget vindue."
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:148
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:170
 msgid "Add New Playlist"
 msgstr "Tilføj ny afspilningsliste"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/gtkui.c:640
-#: plugins/gtkui/pltmenu.c:133
+#: plugins/gtkui/pltmenu.c:155
 msgid "Rename Playlist"
 msgstr "Omdøb afspilningsliste"
 
@@ -3211,17 +3215,26 @@ msgstr "Omdøb afspilningsliste"
 msgid "Delete Playlist"
 msgstr "Slet afspilningsliste"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56 plugins/gtkui/pltmenu.c:157
-msgid "Enable Autosort"
-msgstr "Aktiver automatisk sortering"
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:56
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:179
+msgid "Autosort"
+msgstr "Automatisk sortering"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:158
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:180
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr ""
 "Anvend den senest valgte sortering igen, hver gang der føjes nye filer til "
 "denne afspilningsliste"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
+msgid "Entire Playlist"
+msgstr "Hele afspilningslisten"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:62 plugins/gtkui/pltmenu.c:108
+msgid "Only New Tracks"
+msgstr "Kun nye numre"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
@@ -4676,7 +4689,7 @@ msgstr "_Kopier"
 msgid "_Paste"
 msgstr "_Indsæt"
 
-#: plugins/gtkui/pltmenu.c:140
+#: plugins/gtkui/pltmenu.c:162
 msgid "Remove Playlist"
 msgstr "Fjern afspilningsliste"
 
