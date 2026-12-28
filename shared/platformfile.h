@@ -102,4 +102,18 @@ platform_may_replace_file (const char *path);
 int
 platform_temp_path_for (const char *path, const char *suffix, char *out, size_t size);
 
+// The path of the file which is really written: if `path` is a symbolic link, the file which it finally points to, otherwise
+// `path` itself. A file which is renamed over a link replaces the link and leaves the real file as it was, so the temporary
+// file has to be made for, and renamed to, this path. Links in the folders above are left as they are, as they don't matter
+// for that. The real file doesn't need to exist: it's created then. On Windows the result is always `path`.
+// Returns 0 on success. Otherwise, with links which point to each other or a path which is too long, the result is an empty
+// string.
+int
+platform_resolve_link (const char *path, char *out, size_t size);
+
+// Gives the file `to` the permissions of the file `from`, when that exists: a new file which is going to replace an old one
+// should be accessible to the same users. Does nothing on Windows.
+void
+platform_copy_permissions (const char *from, const char *to);
+
 #endif /* platformfile_h */

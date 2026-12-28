@@ -605,6 +605,30 @@ TEST_F(VorbisTagTests, test_writeOggTags_readOnlyFile_failsAndKeepsFile) {
     }
 }
 
+TEST_F(VorbisTagTests, test_writeOggTags_link_staysAndItsFileGetsTheTags) {
+    const std::string file = path;
+    const std::string link = std::string (folder) + "/link.ogg";
+    for (Codec codec : allCodecs) {
+        for (const std::string &target : { std::string ("test.ogg"), file }) {
+            SCOPED_TRACE(target);
+            SCOPED_TRACE(codec);
+            writeFile (streamOfCodec (codec, 20000));
+            ASSERT_EQ(symlink (target.c_str (), link.c_str ()), 0);
+            path = link;
+            EXPECT_GE(writeTitle (codec, "New", vfs_fopen (path.c_str ())), OGGEDIT_OK);
+            path = file;
+
+            char text[PATH_MAX] = "";
+            EXPECT_GT(readlink (link.c_str (), text, sizeof (text) - 1), 0);
+            EXPECT_EQ(text, target);
+            unlink (link.c_str ());
+            const std::string written = fileContent ();
+            EXPECT_NE(written.find ("TITLE=New"), std::string::npos);
+            expectOnlyFile (written);
+        }
+    }
+}
+
 TEST_F(VorbisTagTests, test_writeOggTags_lengthOfFileIsUnknown_areWritten) {
     for (Codec codec : allCodecs) {
         SCOPED_TRACE(codec);

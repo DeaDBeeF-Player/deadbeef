@@ -171,7 +171,7 @@ off_t oggedit_write_vorbis_metadata(DB_FILE *in, const char *fname, const off_t 
         /* Windows doesn't replace an open file */
         in->vfs->close(in);
         in = NULL;
-        if (rename(tempname, fname)) {
+        if (!replace_with_temp_file(tempname, fname)) {
             res = OGGEDIT_RENAME_FAILED;
             goto cleanup;
         }

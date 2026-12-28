@@ -148,7 +148,8 @@ FILE *open_new_file(const char *outname)
 
 int open_temp_file(const char *fname, char *tempname, FILE **out)
 {
-    if (platform_temp_path_for(fname, ".temp", tempname, PATH_MAX))
+    char target[PATH_MAX];
+    if (platform_resolve_link(fname, target, sizeof(target)) || platform_temp_path_for(target, ".temp", tempname, PATH_MAX))
         return OGGEDIT_CANNOT_OPEN_TEMPORARY_FILE;
     platform_unlink(tempname);
     /* The same as freopen with "abx", which on Windows doesn't take UTF-8 paths */
@@ -163,6 +164,13 @@ int open_temp_file(const char *fname, char *tempname, FILE **out)
     }
 
     return 0;
+}
+
+bool replace_with_temp_file(const char *tempname, const char *fname)
+{
+    /* A link stays, and its file is replaced */
+    char target[PATH_MAX];
+    return !platform_resolve_link(fname, target, sizeof(target)) && !rename(tempname, target);
 }
 
 off_t file_size(const char *fname)

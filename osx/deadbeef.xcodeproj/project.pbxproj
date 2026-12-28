@@ -2910,6 +2910,7 @@
 		2DFF281730980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281830980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
 		2DFF281930980001004C03E7 /* platformfile.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF280230980001004C03E7 /* platformfile.c */; };
+		2DFF501030F70001004C03E7 /* SaveFilesTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF500230F70001004C03E7 /* SaveFilesTests.cpp */; };
 		2DFF2A1030990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DFF2A1130990001004C03E7 /* commonfolder.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2A0030990001004C03E7 /* commonfolder.c */; };
 		2DAC71E13200000100A0B0C1 /* GuiPluginOrderTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */; };
@@ -6873,6 +6874,8 @@
 		2DFF400131000001004C03E7 /* LongPath.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LongPath.h; sourceTree = "<group>"; };
 		2DFF400231000001004C03E7 /* LongPathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LongPathTests.cpp; sourceTree = "<group>"; };
 		2DFF400431000001004C03E7 /* ReplayGainTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ReplayGainTests.cpp; sourceTree = "<group>"; };
+		2DFF500130F70001004C03E7 /* SaveFiles.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SaveFiles.h; sourceTree = "<group>"; };
+		2DFF500230F70001004C03E7 /* SaveFilesTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SaveFilesTests.cpp; sourceTree = "<group>"; };
 		2DFF300230F00001004C03E7 /* TemporaryConfigDir.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TemporaryConfigDir.h; sourceTree = "<group>"; };
 		2DA6F89B19A5332D002151EB /* escape.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = escape.c; sourceTree = "<group>"; };
 		2DA6F89F19A53334002151EB /* escape.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = escape.h; sourceTree = "<group>"; };
@@ -12183,6 +12186,8 @@
 				4D31BECD1E9FB194001D1B89 /* ResamplerTests.cpp */,
 				2D92D4A02F1A000300AAAAAA /* AnalyzerTests.cpp */,
 				2DA21F4C298680990077BD4C /* RingBufTests.cpp */,
+				2DFF500130F70001004C03E7 /* SaveFiles.h */,
+				2DFF500230F70001004C03E7 /* SaveFilesTests.cpp */,
 				2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */,
 				2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */,
 				2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */,
@@ -18911,6 +18916,7 @@
 				2DF15E000000000000000101 /* visrender.c in Sources */,
 				2DF15E000000000000000103 /* VisRenderTests.cpp in Sources */,
 				2DA21F4D298680990077BD4C /* RingBufTests.cpp in Sources */,
+				2DFF501030F70001004C03E7 /* SaveFilesTests.cpp in Sources */,
 				4D90AAFF20EA5CA500D13537 /* DDBTestInitializer.m in Sources */,
 				2D04C3D12433B3B9003C2AAC /* GrowableBufferTests.cpp in Sources */,
 				C0FE5A7E0000000000000002 /* ConfTests.cpp in Sources */,

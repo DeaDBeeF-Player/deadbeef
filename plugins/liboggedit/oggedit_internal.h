@@ -46,6 +46,7 @@ void _oggpack_chars(oggpack_buffer *opb, const char *s, size_t length);
 void _oggpack_string(oggpack_buffer *opb, const char *s);
 void _oggpackB_string(oggpack_buffer *opb, const char *s);
 int open_temp_file(const char *fname, char *tempname, FILE **out);
+bool replace_with_temp_file(const char *tempname, const char *fname);
 FILE *open_new_file(const char *outname);
 off_t file_size(const char *fname);
 bool close_written_file(FILE **out);

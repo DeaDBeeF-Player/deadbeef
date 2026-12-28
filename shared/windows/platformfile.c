@@ -334,6 +334,20 @@ platform_temp_path_for (const char *path, const char *suffix, char *out, size_t 
 }
 
 int
+platform_resolve_link (const char *path, char *out, size_t size) {
+    if (strlen (path) >= size) {
+        *out = 0;
+        return -1;
+    }
+    strcpy (out, path);
+    return 0;
+}
+
+void
+platform_copy_permissions (const char *from, const char *to) {
+}
+
+int
 platform_same_file (const char *path1, const char *path2) {
     BY_HANDLE_FILE_INFORMATION info1;
     BY_HANDLE_FILE_INFORMATION info2;

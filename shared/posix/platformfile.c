@@ -151,3 +151,46 @@ platform_temp_path_for (const char *path, const char *suffix, char *out, size_t 
     }
     return 0;
 }
+
+// Not realpath: it fails when the file doesn't exist yet
+int
+platform_resolve_link (const char *path, char *out, size_t size) {
+    char current[PLATFORM_PATH_MAX];
+    int length = snprintf (current, sizeof (current), "%s", path);
+    // as many links as Linux follows itself
+    for (int i = 0; i <= 40 && length >= 0 && (size_t)length < sizeof (current); i++) {
+        char target[PLATFORM_PATH_MAX];
+        ssize_t target_length = readlink (current, target, sizeof (target));
+        if (target_length < 0) {
+            // not a link, or no such file
+            if ((size_t)length >= size) {
+                break;
+            }
+            strcpy (out, current);
+            return 0;
+        }
+        if ((size_t)target_length >= sizeof (target)) {
+            break;
+        }
+        target[target_length] = 0;
+
+        // a relative target starts at the folder of the link
+        char *slash = strrchr (current, '/');
+        size_t folder_length = target[0] != '/' && slash ? (size_t)(slash + 1 - current) : 0;
+        if (folder_length + (size_t)target_length >= sizeof (current)) {
+            break;
+        }
+        strcpy (current + folder_length, target);
+        length = (int)(folder_length + (size_t)target_length);
+    }
+    *out = 0;
+    return -1;
+}
+
+void
+platform_copy_permissions (const char *from, const char *to) {
+    struct stat stat_buf;
+    if (stat (from, &stat_buf) == 0) {
+        (void)chmod (to, stat_buf.st_mode & 0777);
+    }
+}

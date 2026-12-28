@@ -5125,10 +5125,12 @@ junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const
 
     char tmppath[PATH_MAX];
     // find the beginning and the end of audio data
-    char fname[PATH_MAX];
-    pl_get_meta (it, ":URI", fname, sizeof (fname));
-    if (platform_temp_path_for (fname, ".temp", tmppath, sizeof (tmppath)) != 0) {
-        fprintf (stderr, "can't write the tags, the file name is too long: %s\n", fname);
+    char uri[PATH_MAX];
+    pl_get_meta (it, ":URI", uri, sizeof (uri));
+    char fname[PATH_MAX]; // the file of a link
+    if (platform_resolve_link (uri, fname, sizeof (fname)) != 0
+        || platform_temp_path_for (fname, ".temp", tmppath, sizeof (tmppath)) != 0) {
+        fprintf (stderr, "can't write the tags, the file name is too long, or it's a link to itself: %s\n", uri);
         return -1;
     }
     if (!platform_may_replace_file (fname)) {

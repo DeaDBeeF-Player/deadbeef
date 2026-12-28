@@ -587,6 +587,11 @@ test_temp_path (const char *folder) {
     CHECK (!strncmp (temp, path, strlen (path)) && !strcmp (temp + strlen (path), ".temp"));
     CHECK (platform_temp_path_for (path, ".temp", temp, strlen (path) + 5) == -1 && !*temp);
 
+    // there's no link to follow
+    CHECK (platform_resolve_link (path, temp, sizeof (temp)) == 0 && !strcmp (temp, path));
+    CHECK (platform_resolve_link (path, temp, strlen (path) + 1) == 0 && !strcmp (temp, path));
+    CHECK (platform_resolve_link (path, temp, strlen (path)) == -1 && !*temp);
+
     for (int i = 0; i < 3; i++) {
         for (int units = 253; units < 260; units++) {
             int folders = make_deep_file (folder, characters[i], units, path, sizeof (path));
