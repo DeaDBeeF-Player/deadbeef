@@ -299,6 +299,31 @@ TEST_F(OggFlacTests, test_writeTags_readOnlyFile_failsAndKeepsFile) {
     }
 }
 
+// The target of the link is relative to its folder, which isn't the current one
+TEST_F(OggFlacTests, test_writeTags_link_staysAndItsFileGetsTheTags) {
+    const std::string plain = std::string ("fLaC\x80\0\0\x22\x10\0\x10\0\0\0\0\0\0\0\x0a\xc4\x42\xf0", 22) + std::string (20, '\0');
+    const std::string link = std::string (folder) + "/link.oga";
+    for (const std::string &data : { plain, stream (1, 5000, 5000) }) {
+        for (const std::string &target : { std::string ("test.oga"), path }) {
+            SCOPED_TRACE(target);
+            std::ofstream (path, std::ios::binary | std::ios::trunc) << data;
+            ASSERT_EQ(symlink (target.c_str (), link.c_str ()), 0);
+            playItem_t *it = pl_item_alloc_init (link.c_str (), "stdflac");
+            pl_add_meta (it, "title", "New title");
+            EXPECT_EQ(plugin->write_metadata ((DB_playItem_t *)it), 0);
+            pl_item_unref (it);
+
+            char text[PATH_MAX] = "";
+            EXPECT_GT(readlink (link.c_str (), text, sizeof (text) - 1), 0);
+            EXPECT_EQ(text, target);
+            std::ifstream file (path, std::ios::binary);
+            const std::string written ((std::istreambuf_iterator<char> (file)), std::istreambuf_iterator<char> ());
+            EXPECT_NE(written.find ("New title"), std::string::npos);
+            unlink (link.c_str ());
+        }
+    }
+}
+
 TEST_F(OggFlacTests, test_seek_noSampleCount_playsFromThereToTheEnd) {
     const int samples = 200000;
     playItem_t *it = insert (stream (1, samples));

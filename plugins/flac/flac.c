@@ -1255,11 +1255,13 @@ cflac_write_metadata (DB_playItem_t *it) {
     FLAC__Metadata_Chain *chain = NULL;
     FLAC__Metadata_Iterator *iter = NULL;
 
-    // without enough padding libFLAC replaces the file with a new one
+    // Without enough padding libFLAC replaces the file with a new one. It gets the file of a link, because it takes the
+    // target of a relative link as relative to the current folder.
+    char fname[PATH_MAX];
     deadbeef->pl_lock ();
-    int may_replace = platform_may_replace_file (deadbeef->pl_find_meta (it, ":URI"));
+    int is_resolved = platform_resolve_link (deadbeef->pl_find_meta (it, ":URI"), fname, sizeof (fname)) == 0;
     deadbeef->pl_unlock ();
-    if (!may_replace) {
+    if (!is_resolved || !platform_may_replace_file (fname)) {
         trace ("cflac_write_metadata: the file is read-only or doesn't exist\n");
         return -1;
     }
@@ -1269,16 +1271,14 @@ cflac_write_metadata (DB_playItem_t *it) {
         fprintf (stderr, "cflac_write_metadata: FLAC__metadata_chain_new failed\n");
         return -1;
     }
-    deadbeef->pl_lock ();
-    FLAC__bool res = FLAC__metadata_chain_read (chain, deadbeef->pl_find_meta (it, ":URI"));
+    FLAC__bool res = FLAC__metadata_chain_read (chain, fname);
     FLAC__bool isogg = false;
 #if USE_OGGEDIT
     if (!res && FLAC__metadata_chain_status(chain) == FLAC__METADATA_CHAIN_STATUS_NOT_A_FLAC_FILE) {
         isogg = true;
-        res = FLAC__metadata_chain_read_ogg (chain, deadbeef->pl_find_meta (it, ":URI"));
+        res = FLAC__metadata_chain_read_ogg (chain, fname);
     }
 #endif
-    deadbeef->pl_unlock ();
     if (!res) {
         fprintf (stderr, "cflac_write_metadata: FLAC__metadata_chain_read(_ogg) failed - code %d\n", res);
         goto error;
