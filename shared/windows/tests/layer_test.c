@@ -739,15 +739,26 @@ test_fopen_sharing (const char *folder, const char *name) {
     CHECK (fp && fread (buf, 1, sizeof (buf), fp) == 4 && !memcmp (buf, "\n2\r\n", 4));
     CHECK (fp && fseek (fp, 0, SEEK_SET) == 0 && fread (buf, 1, sizeof (buf), fp) == 6);
 
-    // the file is replaced while it's open. Not every system can do that; then both files stay as they were.
+    // the file is replaced while it's open, as when the tags of the playing file are written. Windows can do that since version
+    // 10 on NTFS. Wine may refuse it; then both files stay as they were.
+    int is_wine = GetProcAddress (GetModuleHandleW (L"ntdll.dll"), "wine_get_version") != NULL;
     write_text (path, "new");
     int res = rename (path, moved);
-    CHECK (res == 0 || errno == EACCES);
+    CHECK (res == 0 || (is_wine && errno == EACCES));
     printf ("replacing an open file: %s\n", res == 0 ? "possible" : "refused");
     CHECK (fp && fseek (fp, 0, SEEK_SET) == 0 && fread (buf, 1, sizeof (buf), fp) == 6 && !memcmp (buf, "1\r\n2\r\n", 6));
     CHECK (fp && fclose (fp) == 0);
     CHECK (file_has_text (moved, "rb", res == 0 ? "new" : "1\r\n2\r\n"));
     CHECK (res == 0 || unlink (path) == 0);
+
+    // but not while it's being written
+    write_text (path, "newer");
+    fp = fopen (moved, "r+b");
+    CHECK (rename (path, moved) == -1 && errno == EACCES);
+    CHECK (fp && fclose (fp) == 0);
+    CHECK (file_has_text (moved, "rb", res == 0 ? "new" : "1\r\n2\r\n"));
+    CHECK (file_has_text (path, "rb", "newer"));
+    CHECK (unlink (path) == 0);
     CHECK (unlink (moved) == 0);
 }
 

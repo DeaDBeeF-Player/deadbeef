@@ -18,7 +18,7 @@ version 1.11.1
 	Fixed: Converting MP3 and other floating point formats to FLAC, TTA and Musepack with the source format
 	Fixed: Possible crash when using the equalizer or the DSP preferences while the DSP chain is being replaced
 	Fixed: Spectrum analyzer frozen when playback is stopped after a pause in CocoaUI
-	Fixed: Deleting the file which is playing on Windows
+	Fixed: Deleting the file which is playing, and writing its tags, on Windows
 	Fixed: Wrong track played next after deleting files with "Skip the currently playing track if it's deleted" switched on
 	Fixed: SID plugin not loading on older Linux systems, such as Ubuntu 18.04
 	Fixed: Memory leaks when renaming tabs in CocoaUI, and in the album art widget in GTKUI

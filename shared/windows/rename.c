@@ -96,9 +96,48 @@ _is_transient (DWORD err) {
     || err == ERROR_UNABLE_TO_REMOVE_REPLACED;
 }
 
-// rename replacement which works with UTF-8 strings and when using as atomic write: replaces an existing destination,
-// creates the missing destination folder, retries briefly on sharing violations, sets errno, and keeps the Win32
-// error code (see rename_windows_last_error).
+// FILE_RENAME_INFO with the flags of Windows 10; the headers only declare them when the program is built for that version.
+typedef struct {
+    DWORD flags;
+    HANDLE root;
+    DWORD name_length; // in bytes
+    WCHAR name[1];
+} _rename_info_t;
+
+#define RENAME_INFO_EX ((FILE_INFO_BY_HANDLE_CLASS)22) // FileRenameInfoEx
+#define RENAME_REPLACE_IF_EXISTS 1
+#define RENAME_POSIX_SEMANTICS 2
+
+// Replaces a file which is open, such as the one which is playing, as on other systems: those who have it open keep the old
+// one. MoveFileExW refuses that, even if all of them allow to delete the file (see fopen.c), which is needed here too. It
+// needs Windows 10 and NTFS. A read-only file isn't replaced. Returns 0 when it couldn't be done.
+static int
+_replace_open_file (const wchar_t *oldfile, const wchar_t *newfile) {
+    DWORD size = GetFullPathNameW (newfile, 0, NULL, NULL); // with the terminating zero
+    _rename_info_t *info = size ? calloc (1, sizeof (_rename_info_t) + size * sizeof (WCHAR)) : NULL;
+    if (!info) {
+        return 0;
+    }
+    int res = 0;
+    DWORD length = GetFullPathNameW (newfile, size, info->name, NULL);
+    if (length > 0 && length < size) {
+        info->flags = RENAME_REPLACE_IF_EXISTS | RENAME_POSIX_SEMANTICS;
+        info->name_length = length * sizeof (WCHAR);
+        HANDLE file = CreateFileW (oldfile, DELETE | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            NULL, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        if (file != INVALID_HANDLE_VALUE) {
+            res = SetFileInformationByHandle (file, RENAME_INFO_EX, info,
+                (DWORD)(sizeof (_rename_info_t) + size * sizeof (WCHAR))) != 0;
+            CloseHandle (file);
+        }
+    }
+    free (info);
+    return res;
+}
+
+// rename replacement which works with UTF-8 strings and when using as atomic write: replaces an existing destination, also
+// one which is open for reading, creates the missing destination folder, retries briefly on sharing violations, sets errno,
+// and keeps the Win32 error code (see rename_windows_last_error).
 int
 rename_windows (const char *oldfile_c, const char *newfile_c) {
     _last_error = 0;
@@ -138,6 +177,10 @@ rename_windows (const char *oldfile_c, const char *newfile_c) {
             }
         }
         if (!_is_transient (err)) {
+            break;
+        }
+        if (_replace_open_file (oldfile_w, newfile_w)) {
+            ret = 0;
             break;
         }
         Sleep (10 + attempt * 5);
