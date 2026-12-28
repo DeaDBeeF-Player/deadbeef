@@ -40,8 +40,12 @@ typedef intptr_t DdbListviewCol_t;
 - (BOOL)isAlbumArtColumn:(DdbListviewCol_t)col;
 
 - (void)drawCell:(NSUInteger)rowIdx forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)col inRect:(NSRect)rect focused:(BOOL)focused;
-- (void)drawGroupTitle:(DdbListviewRow_t)row inRect:(NSRect)rect;
-- (void)drawAlbumArtForGroup:(PlaylistGroup *)group inColumn:(DdbListviewCol_t)col isPinnedGroup:(BOOL)pinned nextGroupCoord:(int)grp_next_y xPos:(int)x yPos:(int)y viewportY:(CGFloat)viewportY width:(int)width height:(int)height;
+/// @param level The level of the group, 0 for the outer groups
+- (void)drawGroupTitle:(DdbListviewRow_t)row level:(int)level inRect:(NSRect)rect;
+/// @param y The top of the group's part below its title
+/// @param pinnedY The bottom of the pinned titles above the cover, for a pinned group
+/// @param height The height of the group without its title
+- (void)drawAlbumArtForGroup:(PlaylistGroup *)group inColumn:(DdbListviewCol_t)col isPinnedGroup:(BOOL)pinned nextGroupCoord:(int)grp_next_y xPos:(int)x yPos:(int)y pinnedYPos:(CGFloat)pinnedY width:(int)width height:(int)height;
 - (void)selectionChanged:(DdbListviewRow_t)row;
 - (NSMenu *)contextMenuForEvent:(NSEvent *)event forView:(NSView *)view;
 - (void)sortColumn:(DdbListviewCol_t)column;
@@ -53,5 +57,12 @@ typedef intptr_t DdbListviewCol_t;
 - (NSString *)columnTitleAtIndex:(NSUInteger)index;
 - (enum ddb_sort_order_t)columnSortOrderAtIndex:(NSUInteger)index;
 
-- (NSString *)rowGroupStr:(DdbListviewRow_t)row;
+/// How many levels of groups there are, 0 without grouping
+@property (nonatomic,readonly) int groupLevelCount;
+/// The level whose groups have the covers
+@property (nonatomic,readonly) int groupArtworkLevel;
+/// How far the titles of a level are indented from those of the level above
+@property (nonatomic,readonly) int subgroupTitlePadding;
+/// The title of the row's group on this level
+- (NSString *)rowGroupStr:(DdbListviewRow_t)row level:(int)level;
 @end

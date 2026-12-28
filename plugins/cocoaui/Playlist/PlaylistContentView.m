@@ -10,6 +10,7 @@
 #import "PinnedGroupTitleView.h"
 #import "PlaylistContentView.h"
 #import "PlaylistGroup.h"
+#import "PlaylistGroupTree.h"
 #import "PlaylistView.h"
 #import "QuickLookViewController.h"
 #import "DdbPlatformKeys.h"
@@ -24,10 +25,17 @@ extern DB_functions_t *deadbeef;
 
 //#define DEBUG_DRAW_GROUP_TITLES 1
 
-#define BLANK_GROUP_SUBDIVISION 100
-
 static int rowheight = 19;
 static int grouptitleheight = 22;
+
+/// What stays the same while the list is drawn
+typedef struct {
+    NSRect dirtyRect;
+    DdbListviewRow_t cursorRow;
+    NSInteger dragIndex; // the drop position, -1: none
+    BOOL isFocused;
+    CGFloat viewportY;
+} PlaylistDrawingContext;
 
 @interface PlaylistContentView () <NSDraggingSource, NSViewContentSelectionInfo>
 
@@ -47,14 +55,17 @@ static int grouptitleheight = 22;
 // The same for the playlists which were shown before, by their identity
 @property (nonatomic) NSMutableDictionary<NSNumber *, NSNumber *> *anchorsOfOtherPlaylists;
 
-@property (nonatomic) NSMutableArray<PlaylistGroup *> *groups;
+@property (nonatomic, nullable) PlaylistGroupTree *groupTree;
+@property (nonatomic, readonly) NSArray<PlaylistGroup *> *groups; // of the deepest level, which have the rows
 @property (nonatomic,readwrite) int grouptitle_height;
 @property (nonatomic) int groups_build_idx;
 @property (nonatomic) CGSize contentSize;
 @property (nonatomic) int scroll_direction;
 @property (nonatomic) int scroll_pointer_y;
 
-@property (nonatomic) PinnedGroupTitleView *pinnedGroupTitleView;
+@property (nonatomic) NSMutableArray<PinnedGroupTitleView *> *pinnedGroupTitleViews; // one for each level, from the outer one
+@property (nonatomic, nullable) PlaylistGroup *pinnedArtworkGroup; // whose cover stays below the pinned titles
+@property (nonatomic) CGFloat pinnedArtworkOffset; // the height of the pinned titles above that cover
 
 @property (nonatomic) NSLayoutConstraint *widthConstraint;
 @property (nonatomic) NSLayoutConstraint *heightConstraint;
@@ -77,17 +88,13 @@ static int grouptitleheight = 22;
 - (instancetype)initWithFrame:(NSRect)rect {
     self = [super initWithFrame:rect];
 
-    self.groups = [NSMutableArray new];
-
     self.groups_build_idx = -1;
     self.shift_sel_anchor = -1;
     self.anchorsOfOtherPlaylists = [NSMutableDictionary new];
 
     [self registerForDraggedTypes:@[ddbPlaylistItemsUTIType, ddbPlaylistDataUTIType, NSFilenamesPboardType]];
 
-    _pinnedGroupTitleView = [PinnedGroupTitleView new];
-    _pinnedGroupTitleView.hidden = YES;
-    [self addSubview:_pinnedGroupTitleView];
+    self.pinnedGroupTitleViews = [NSMutableArray new];
 
     // A bit of a hack: we can't control view/menu lifecycle,
     // but here we hold references to some low level objects which we'd like to cleanup before quitting.
@@ -102,7 +109,18 @@ static int grouptitleheight = 22;
 
 - (void)setDelegate:(id<DdbListviewDelegate>)delegate {
     _delegate = delegate;
-    self.pinnedGroupTitleView.delegate = delegate;
+    for (PinnedGroupTitleView *view in self.pinnedGroupTitleViews) {
+        view.delegate = delegate;
+    }
+}
+
+- (NSArray<PlaylistGroup *> *)groups {
+    return self.groupTree.rowGroups;
+}
+
+/// The groups which have covers
+- (NSArray<PlaylistGroup *> *)artworkGroups {
+    return [self.groupTree groupsAtLevel:self.groupTree.artworkLevel];
 }
 
 - (void)cleanup
@@ -112,7 +130,7 @@ static int grouptitleheight = 22;
 }
 
 - (void)coverManagerDidReset {
-    for (PlaylistGroup *group in self.groups) {
+    for (PlaylistGroup *group in self.artworkGroups) {
         group->cachedImage = nil;
     }
     self.needsDisplay = YES;
@@ -282,13 +300,12 @@ static int grouptitleheight = 22;
 #pragma mark - Album art
 
 - (void)renderAlbumArtForGroup:(PlaylistGroup *)grp
-                    groupIndex:(NSInteger)groupIndex
-                 isPinnedGroup:(BOOL)isPinnedGroup
-                nextGroupCoord:(int)grp_next_y
-                          yPos:(int)y
                      viewportY:(CGFloat)viewportY
                     clipRegion:(NSRect)clip {
     int x = 0;
+    int y = grp->y + grp->title_height;
+    int grp_next_y = grp->y + grp->height;
+    BOOL isPinnedGroup = self.pinnedArtworkGroup == grp;
 
     int title_height = self.grouptitle_height;
     for (DdbListviewCol_t col = (self.delegate).firstColumn;
@@ -302,7 +319,7 @@ static int grouptitleheight = 22;
             [clr set];
             [NSBezierPath fillRect:NSMakeRect (x, y, w, grp_next_y - y)];
             if (title_height > 0) {
-                [self.delegate drawAlbumArtForGroup:grp inColumn:col isPinnedGroup:isPinnedGroup nextGroupCoord:grp_next_y xPos:x yPos:y viewportY:viewportY width:w height:grp->height];
+                [self.delegate drawAlbumArtForGroup:grp inColumn:col isPinnedGroup:isPinnedGroup nextGroupCoord:grp_next_y xPos:x yPos:y pinnedYPos:viewportY + self.pinnedArtworkOffset width:w height:grp_next_y - y];
             }
         }
         x += w;
@@ -311,81 +328,66 @@ static int grouptitleheight = 22;
 
 #pragma mark - Drawing
 
-- (void)drawGroupTitle:(PlaylistGroup *)grp grp_y:(int)grp_y title_height:(int)title_height {
-    NSRect groupRect = NSMakeRect(0, grp_y, self.frame.size.width, title_height);
+/// The space between the covers in the left half of the list and those in the right half. The titles below the level which
+/// has the covers are put there.
+- (void)getSpaceBesideCoversFrom:(CGFloat *)left to:(CGFloat *)right {
+    *left = 0;
+    *right = self.frame.size.width;
+    CGFloat totalWidth = 0;
+    for (DdbListviewCol_t col = (self.delegate).firstColumn; col != (self.delegate).invalidColumn; col = [self.delegate nextColumn:col]) {
+        totalWidth += [self.delegate columnWidth:col];
+    }
+    CGFloat x = 0;
+    for (DdbListviewCol_t col = (self.delegate).firstColumn; col != (self.delegate).invalidColumn; col = [self.delegate nextColumn:col]) {
+        CGFloat w = [self.delegate columnWidth:col];
+        if ([self.delegate isAlbumArtColumn:col]) {
+            if (x + w / 2 < totalWidth / 2) {
+                *left = x + w;
+            }
+            else {
+                *right = MIN (*right, x);
+            }
+        }
+        x += w;
+    }
+}
+
+/// Where the titles of the subgroups begin, if that of the group begins at titleX
+- (CGFloat)titleXOfSubgroupsOfGroup:(PlaylistGroup *)group titleX:(CGFloat)titleX {
+    if (group->title_height > 0) {
+        titleX += self.delegate.subgroupTitlePadding;
+    }
+    if (group->level == self.groupTree.artworkLevel) {
+        CGFloat left;
+        CGFloat right;
+        [self getSpaceBesideCoversFrom:&left to:&right];
+        titleX = MAX (titleX, left);
+    }
+    return titleX;
+}
+
+/// The title of the group, without the background around it
+- (NSRect)titleRectOfGroup:(PlaylistGroup *)group titleX:(CGFloat)titleX y:(CGFloat)y {
+    CGFloat maxX = self.frame.size.width;
+    if (group->level > self.groupTree.artworkLevel) {
+        CGFloat left;
+        [self getSpaceBesideCoversFrom:&left to:&maxX];
+    }
+    return NSMakeRect (titleX, y, MAX (maxX - titleX, 0), group->title_height);
+}
+
+- (void)drawGroupTitle:(PlaylistGroup *)grp titleX:(CGFloat)titleX {
+    NSRect groupRect = NSMakeRect(0, grp->y, self.frame.size.width, grp->title_height);
     NSColor *clr = (NSColor.controlAlternatingRowBackgroundColors)[0];
     [clr set];
 #if DEBUG_DRAW_GROUP_TITLES
     [NSColor.greenColor set];
 #endif
     [NSBezierPath fillRect:groupRect];
-    [self.delegate drawGroupTitle:grp->head inRect:groupRect];
+    [self.delegate drawGroupTitle:grp->head level:grp->level inRect:[self titleRectOfGroup:grp titleX:titleX y:grp->y]];
 }
 
-#pragma mark - Looking up groups and rows
-
-// The groups lie one below another, in order of their tracks: a lookup by the position or by the track index is a
-// binary search, not a walk over all groups (a playlist of 100,000 tracks has some 20,000 groups).
-
-/// The index of the first group which ends at or below y (the group which shows at y, or the one above a gap),
-/// the number of groups if y is below the last one.
-- (NSUInteger)groupIndexEndingAtOrBelow:(CGFloat)y {
-    NSUInteger lo = 0;
-    NSUInteger hi = self.groups.count;
-    while (lo < hi) {
-        NSUInteger mid = lo + (hi - lo) / 2;
-        PlaylistGroup *grp = self.groups[mid];
-        if (grp->y + grp->height >= y) {
-            hi = mid;
-        }
-        else {
-            lo = mid + 1;
-        }
-    }
-    return lo;
-}
-
-/// The index of the group which holds the track with this index, NSNotFound if there is none.
-- (NSUInteger)groupIndexForTrackIndex:(int)trackIndex {
-    NSUInteger lo = 0;
-    NSUInteger hi = self.groups.count;
-    // the first group which starts after the track
-    while (lo < hi) {
-        NSUInteger mid = lo + (hi - lo) / 2;
-        PlaylistGroup *grp = self.groups[mid];
-        if (grp->head_idx > trackIndex) {
-            hi = mid;
-        }
-        else {
-            lo = mid + 1;
-        }
-    }
-    if (lo == 0) {
-        return NSNotFound;
-    }
-    PlaylistGroup *grp = self.groups[lo - 1];
-    return trackIndex < grp->head_idx + grp->num_items ? lo - 1 : NSNotFound;
-}
-
-/// The index of the first group which ends after y (the group which holds the point y), NSNotFound if y is outside.
-- (NSUInteger)groupIndexContainingY:(CGFloat)y {
-    NSUInteger lo = 0;
-    NSUInteger hi = self.groups.count;
-    while (lo < hi) {
-        NSUInteger mid = lo + (hi - lo) / 2;
-        PlaylistGroup *grp = self.groups[mid];
-        if (grp->y + grp->height > y) {
-            hi = mid;
-        }
-        else {
-            lo = mid + 1;
-        }
-    }
-    if (lo == self.groups.count || y < self.groups[lo]->y) {
-        return NSNotFound;
-    }
-    return lo;
-}
+#pragma mark - Looking up rows
 
 /// The row with this index, referenced (the caller releases it with unrefRow:), invalidRow if there is none.
 /// The list of the tracks is a linked list; a row is reached from the nearest anchor, which is kept for every
@@ -408,63 +410,80 @@ static int grouptitleheight = 22;
     return it;
 }
 
-- (PlaylistGroup *)firstVisibleGroupWithScrollPos:(CGFloat)y groupPosition:(CGFloat *)groupPosition groupIndex:(NSUInteger *)groupIndex trackCount:(NSUInteger *)trackCount {
-    NSUInteger idx = 0;
-    int grp_y = 0;
-    PlaylistGroup *grp = NULL;
-    NSUInteger count = self.groups.count;
-    NSUInteger index = [self groupIndexEndingAtOrBelow:y];
-    if (index < count) {
-        grp = self.groups[index];
-        grp_y = grp->y;
-        idx = grp->head_idx;
-    }
-    else if (count > 0) {
-        // below the last group: the position and the track count after it
-        grp = self.groups[count - 1];
-        grp_y = grp->y + grp->height;
-        idx = grp->head_idx + grp->num_items;
+/// The pinned title of each level is below that of the level above. When its group ends, the title of the next one pushes it
+/// up, under the title above it.
+- (void)updatePinnedGroupTitles:(CGFloat)scrollPos {
+    PlaylistGroupTree *tree = self.groupTree;
+    while ((int)self.pinnedGroupTitleViews.count < tree.levelCount) {
+        PinnedGroupTitleView *view = [PinnedGroupTitleView new];
+        view.delegate = self.delegate;
+        view.hidden = YES;
+        [self addSubview:view];
+        [self.pinnedGroupTitleViews addObject:view];
     }
 
-    if (groupPosition != NULL) {
-        *groupPosition = grp_y;
-    }
+    self.pinnedArtworkGroup = nil;
+    self.pinnedArtworkOffset = 0;
 
-    if (groupIndex != NULL) {
-        *groupIndex = index;
-    }
+    PlaylistGroup *parent = nil;
+    BOOL isPinned = self.delegate.pinGroups;
+    CGFloat titleX = 0;
+    CGFloat offset = 0; // the titles of the levels above
+    CGFloat top = scrollPos - grouptitleheight; // where they end now: they can be pushed up, at first by one title at most
+    for (int level = 0; level < (int)self.pinnedGroupTitleViews.count; level++) {
+        PinnedGroupTitleView *view = self.pinnedGroupTitleViews[level];
+        PlaylistGroup *grp = isPinned && level < tree.levelCount ? [tree groupCrossingY:scrollPos + offset level:level] : nil;
+        if (grp != nil && parent != nil && grp->head_idx >= parent->head_idx + parent->num_items) {
+            grp = nil;
+        }
+        if (grp == nil) {
+            isPinned = NO;
+            view.hidden = YES;
+            view.group = nil;
+            continue;
+        }
 
-    if (trackCount != NULL) {
-        *trackCount = idx;
+        CGFloat pos = scrollPos + offset;
+        int grp_next_y = grp->y + grp->height;
+        BOOL isLast = grp == [tree groupsAtLevel:0].lastObject;
+        if (!isLast && pos + grp->title_height > grp_next_y) {
+            pos = grp_next_y - grp->title_height;
+        }
+        CGFloat viewY = MAX (pos, top);
+        CGFloat bottom = pos + grp->title_height;
+        view.group = grp;
+        view.hidden = bottom <= viewY;
+        if (!view.hidden) {
+            view.frame = NSMakeRect(0, viewY, NSWidth(self.frame), bottom - viewY);
+            view.titleRect = [self titleRectOfGroup:grp titleX:titleX y:pos - viewY];
+            view.isBesideCovers = level > tree.artworkLevel;
+            top = bottom;
+        }
+
+        offset += grp->title_height;
+        titleX = [self titleXOfSubgroupsOfGroup:grp titleX:titleX];
+        parent = grp;
+        // (else a group keeps drawing its album art as a pinned one, at the top of the view)
+        if (level == tree.artworkLevel) {
+            self.pinnedArtworkGroup = grp;
+            self.pinnedArtworkOffset = offset;
+        }
     }
-    return grp;
+}
+
+/// The group whose pinned title is at y
+- (PlaylistGroup *)groupWithPinnedTitleAtY:(CGFloat)y {
+    for (PinnedGroupTitleView *view in self.pinnedGroupTitleViews) {
+        if (!view.hidden && y >= NSMinY (view.frame) && y < NSMaxY (view.frame)) {
+            return view.group;
+        }
+    }
+    return nil;
 }
 
 - (void)updatePinnedGroupTitle {
-    NSScrollView *scrollView = self.enclosingScrollView;
-    NSRect visibleRect = scrollView.documentVisibleRect;
-
-    CGFloat scrollPos = visibleRect.origin.y;
-
-    CGFloat grp_y = 0;
-    NSUInteger groupIndex = 0;
-    PlaylistGroup *grp = [self firstVisibleGroupWithScrollPos:scrollPos groupPosition:&grp_y groupIndex:&groupIndex trackCount:NULL];
-
-    if (self.delegate.pinGroups && grp != nil && grp_y < scrollPos && grp_y + grp->height >= scrollPos) {
-        self.pinnedGroupTitleView.hidden = NO;
-        self.pinnedGroupTitleView.group = grp;
-        CGFloat pos = scrollPos;
-        int grp_next_y = grp_y + grp->height;
-        if (groupIndex != self.groups.count-1 && pos + self.grouptitle_height > grp_next_y) {
-            pos = grp_next_y - self.grouptitle_height;
-        }
-        self.pinnedGroupTitleView.frame = NSMakeRect(0, pos, NSWidth(self.frame), self.grouptitle_height);
-    }
-    else {
-        self.pinnedGroupTitleView.hidden = YES;
-        // else its group keeps drawing its album art as a pinned one, at the top of the view
-        self.pinnedGroupTitleView.group = nil;
-    }
+    CGFloat scrollPos = self.enclosingScrollView.documentVisibleRect.origin.y;
+    [self updatePinnedGroupTitles:scrollPos];
 
     // (the position is an intermediate one until the saved one is restored)
     if (!self.isRestoringVerticalPosition && [self.delegate respondsToSelector:@selector(scrollChanged:)]) {
@@ -512,11 +531,11 @@ static int grouptitleheight = 22;
 }
 
 - (void)scrollChanged:(NSRect)visibleRect {
-    PlaylistGroup *previousGroup = self.pinnedGroupTitleView.group;
+    PlaylistGroup *previousGroup = self.pinnedArtworkGroup;
     [self updatePinnedGroupTitle];
 
     // Only the album art moves in the view when it scrolls: the rest of the list is not drawn again
-    PlaylistGroup *group = self.pinnedGroupTitleView.group;
+    PlaylistGroup *group = self.pinnedArtworkGroup;
     [self redrawAlbumArtOfGroup:group];
     if (previousGroup != group) {
         [self redrawAlbumArtOfGroup:previousGroup];
@@ -533,123 +552,145 @@ static int grouptitleheight = 22;
     return YES;
 }
 
-- (void)drawListView:(NSRect)dirtyRect {
+- (void)drawRowsOfGroup:(PlaylistGroup *)grp context:(const PlaylistDrawingContext *)context {
+    NSRect dirtyRect = context->dirtyRect;
     CGFloat clip_y = dirtyRect.origin.y;
     CGFloat clip_h = dirtyRect.size.height;
+    int rows_y = grp->y + grp->title_height;
+    NSUInteger idx = grp->head_idx;
 
-    CGFloat grp_y = 0;
-    NSUInteger groupIndex = 0;
-    NSUInteger idx = 0;
-    PlaylistGroup *grp = [self firstVisibleGroupWithScrollPos:dirtyRect.origin.y groupPosition:&grp_y groupIndex:&groupIndex trackCount:&idx];
-
-    int cursor = (self.dataModel).cursor;
-    DdbListviewRow_t cursor_it = (self.dataModel).invalidRow;
-    if (cursor != -1) {
-        cursor_it = [self referencedRowAtIndex:cursor];
+    // the rows above the dirty rect are not walked over: start at the first row which shows
+    int firstRow = 0;
+    double skipRows = (clip_y - rows_y) / rowheight - 1;
+    if (skipRows > 0) {
+        firstRow = (int)MIN (ceil (skipRows), (double)grp->num_items);
+    }
+    DdbListviewRow_t it;
+    if (firstRow > 0) {
+        it = [self referencedRowAtIndex:grp->head_idx + firstRow];
+    }
+    else {
+        it = grp->head;
+        [self.dataModel refRow:it];
     }
 
-    int title_height = self.grouptitle_height;
+    int ii = firstRow;
+    for (int i = firstRow, yy = rows_y + firstRow * rowheight; it && i < grp->num_items && yy < clip_y + clip_h; i++, yy += rowheight) {
+        ii++;
 
-    BOOL focused = self == self.window.firstResponder;
+        if (yy + rowheight >= clip_y) {
+            // draw row
+            NSColor *clr = (NSColor.controlAlternatingRowBackgroundColors)[ii % 2];
+            [clr set];
+            [NSBezierPath fillRect:NSMakeRect(dirtyRect.origin.x, yy, dirtyRect.size.width, rowheight)];
 
-    NSInteger dragIdx = -1;
-    if (_draggingInView) {
-        dragIdx = [self dragInsertPointForYPos:_lastDragLocation.y];
-    }
+            int x = 0;
+            for (DdbListviewCol_t col = (self.delegate).firstColumn; col != (self.delegate).invalidColumn; col = [self.delegate nextColumn:col]) {
+                int w = [self.delegate columnWidth:col];
+                if (CGRectIntersectsRect(dirtyRect, NSMakeRect(x, yy, w, rowheight))) {
+                    [self.delegate drawCell:idx+i forRow: it forColumn:col inRect:NSMakeRect(x, yy, w, rowheight-1) focused:context->isFocused];
+                }
+                x += w;
+            }
 
-    while (groupIndex < self.groups.count && grp_y < clip_y + clip_h) {
-        grp = self.groups[groupIndex];
-        // the rows above the dirty rect are not walked over: start at the first row which shows
-        int firstRow = 0;
-        double skipRows = (clip_y - (grp_y + title_height)) / rowheight - 1;
-        if (skipRows > 0) {
-            firstRow = (int)MIN (ceil (skipRows), (double)grp->num_items);
+            // (the dirty rect may start right of the left edge: its right edge, not its width, is where to stop)
+            if (x < NSMaxX(dirtyRect)) {
+                [self.delegate drawCell:idx+i forRow:it forColumn:(self.delegate).invalidColumn inRect:NSMakeRect(x, yy, NSMaxX(dirtyRect)-x, rowheight-1) focused:context->isFocused];
+            }
+
+            if (it == context->cursorRow) {
+                [[NSGraphicsContext currentContext] saveGraphicsState];
+                NSRect rect = NSMakeRect(self.frame.origin.x+0.5, yy+0.5, self.frame.size.width-1, rowheight-1);
+                NSBezierPath.defaultLineWidth = 1.f;
+                [NSColor.textColor set];
+                [NSBezierPath strokeRect:rect];
+                [[NSGraphicsContext currentContext] restoreGraphicsState];
+            }
+
+            // draw dnd line
+            if (context->dragIndex != -1 && context->dragIndex == (NSInteger)(idx + i)) {
+                [self drawLineIndicator:dirtyRect yy:yy];
+            }
+
         }
-        DdbListviewRow_t it;
-        if (firstRow > 0) {
-            it = [self referencedRowAtIndex:grp->head_idx + firstRow];
+        DdbListviewRow_t next = [self.dataModel nextRow:it];
+        [self.dataModel unrefRow:it];
+        it = next;
+        if (it == (self.dataModel).invalidRow) {
+            break; // sanity check, in case groups were not rebuilt yet
+        }
+    }
+    if (it != (self.dataModel).invalidRow) {
+        [self.dataModel unrefRow:it];
+    }
+}
+
+/// Draws those of the groups first...end-1 of the level which show, with what is in them
+/// @param titleX The left edge of their titles
+- (void)drawGroupsOfLevel:(int)level from:(NSUInteger)first to:(NSUInteger)end titleX:(CGFloat)titleX context:(const PlaylistDrawingContext *)context {
+    PlaylistGroupTree *tree = self.groupTree;
+    NSArray<PlaylistGroup *> *groups = [tree groupsAtLevel:level];
+    CGFloat clip_y = NSMinY (context->dirtyRect);
+
+    for (NSUInteger index = MAX (first, [tree indexOfGroupEndingAtOrBelow:clip_y level:level]); index < end; index++) {
+        PlaylistGroup *grp = groups[index];
+        if (grp->y >= NSMaxY (context->dirtyRect)) {
+            break;
+        }
+
+        if (grp->title_height > 0 && clip_y <= grp->y + grp->title_height) {
+            [self drawGroupTitle:grp titleX:titleX];
+        }
+
+        if (grp->num_subgroups > 0) {
+            [self drawGroupsOfLevel:level + 1
+                               from:grp->first_subgroup
+                                 to:grp->first_subgroup + grp->num_subgroups
+                             titleX:[self titleXOfSubgroupsOfGroup:grp titleX:titleX]
+                            context:context];
         }
         else {
-            it = grp->head;
-            [self.dataModel refRow:it];
+            [self drawRowsOfGroup:grp context:context];
         }
 
-        if (clip_y <= grp_y + title_height) {
-            // draw group title
-            if (title_height > 0) {
-                [self drawGroupTitle:grp grp_y:grp_y title_height:title_height];
-            }
+        // after the subgroups, whose titles have a background in all columns
+        if (level == tree.artworkLevel) {
+            [self renderAlbumArtForGroup:grp viewportY:context->viewportY clipRegion:context->dirtyRect];
         }
+    }
+}
 
+- (void)drawListView:(NSRect)dirtyRect {
+    PlaylistDrawingContext context = {
+        .dirtyRect = dirtyRect,
+        .cursorRow = (self.dataModel).invalidRow,
+        .dragIndex = -1,
+        .isFocused = self == self.window.firstResponder,
+    };
 
-        int ii = firstRow;
-        for (int i = firstRow, yy = grp_y + title_height + firstRow * rowheight; it && i < grp->num_items && yy < clip_y + clip_h; i++, yy += rowheight) {
-            ii++;
-
-            if (yy + rowheight >= clip_y) {
-                // draw row
-                NSColor *clr = (NSColor.controlAlternatingRowBackgroundColors)[ii % 2];
-                [clr set];
-                [NSBezierPath fillRect:NSMakeRect(dirtyRect.origin.x, yy, dirtyRect.size.width, rowheight)];
-
-                int x = 0;
-                for (DdbListviewCol_t col = (self.delegate).firstColumn; col != (self.delegate).invalidColumn; col = [self.delegate nextColumn:col]) {
-                    int w = [self.delegate columnWidth:col];
-                    if (CGRectIntersectsRect(dirtyRect, NSMakeRect(x, yy, w, rowheight))) {
-                        [self.delegate drawCell:idx+i forRow: it forColumn:col inRect:NSMakeRect(x, yy, w, rowheight-1) focused:focused];
-                    }
-                    x += w;
-                }
-
-                // (the dirty rect may start right of the left edge: its right edge, not its width, is where to stop)
-                if (x < NSMaxX(dirtyRect)) {
-                    [self.delegate drawCell:idx+i forRow:it forColumn:(self.delegate).invalidColumn inRect:NSMakeRect(x, yy, NSMaxX(dirtyRect)-x, rowheight-1) focused:focused];
-                }
-
-                if (it == cursor_it) {
-                    [[NSGraphicsContext currentContext] saveGraphicsState];
-                    NSRect rect = NSMakeRect(self.frame.origin.x+0.5, yy+0.5, self.frame.size.width-1, rowheight-1);
-                    NSBezierPath.defaultLineWidth = 1.f;
-                    [NSColor.textColor set];
-                    [NSBezierPath strokeRect:rect];
-                    [[NSGraphicsContext currentContext] restoreGraphicsState];
-                }
-
-                // draw dnd line
-                if (dragIdx != -1 && dragIdx == (NSInteger)(idx + i)) {
-                    [self drawLineIndicator:dirtyRect yy:yy];
-                }
-
-            }
-            DdbListviewRow_t next = [self.dataModel nextRow:it];
-            [self.dataModel unrefRow:it];
-            it = next;
-            if (it == (self.dataModel).invalidRow) {
-                break; // sanity check, in case groups were not rebuilt yet
-            }
-        }
-        if (it != (self.dataModel).invalidRow) {
-            [self.dataModel unrefRow:it];
-        }
-
-        // draw album art
-        int grp_next_y = grp_y + grp->height;
-        [self renderAlbumArtForGroup:grp groupIndex:groupIndex isPinnedGroup:(self.pinnedGroupTitleView.group == grp) nextGroupCoord:grp_next_y yPos:grp_y + title_height viewportY:self.enclosingScrollView.documentVisibleRect.origin.y clipRegion:dirtyRect];
-
-        idx += grp->num_items;
-        grp_y += grp->height;
-        groupIndex += 1;
+    int cursor = (self.dataModel).cursor;
+    if (cursor != -1) {
+        context.cursorRow = [self referencedRowAtIndex:cursor];
     }
 
-    if (cursor_it != (self.dataModel).invalidRow) {
-        [self.dataModel unrefRow:cursor_it];
+    if (_draggingInView) {
+        context.dragIndex = [self dragInsertPointForYPos:_lastDragLocation.y];
+    }
+
+    context.viewportY = self.enclosingScrollView.documentVisibleRect.origin.y;
+
+    if (self.groupTree != nil) {
+        [self drawGroupsOfLevel:0 from:0 to:[self.groupTree groupsAtLevel:0].count titleX:0 context:&context];
+    }
+
+    if (context.cursorRow != (self.dataModel).invalidRow) {
+        [self.dataModel unrefRow:context.cursorRow];
     }
 
     // dnd line at the end of the list: below the last row, or at the top of an empty list
-    if (dragIdx != -1 && dragIdx == [self dragEndInsertPoint]) {
-        PlaylistGroup *last = self.groups.lastObject;
-        int endY = last ? (int)(last->y + last->height) : 0;
-        if (endY >= clip_y - 1 && endY <= clip_y + clip_h + 1) {
+    if (context.dragIndex != -1 && context.dragIndex == self.groupTree.rowCount) {
+        int endY = self.groupTree.height;
+        if (endY >= NSMinY (dirtyRect) - 1 && endY <= NSMaxY (dirtyRect) + 1) {
             [self drawLineIndicator:dirtyRect yy:endY];
         }
     }
@@ -827,14 +868,7 @@ static int grouptitleheight = 22;
         // select range
         int sel_cursor = sel;
         if (sel_cursor == -1) {
-            int idx = 0;
-            for (PlaylistGroup *group in self.groups) {
-                if (group == grp) {
-                    sel_cursor = idx - 1;
-                    break;
-                }
-                idx += group->num_items;
-            }
+            sel_cursor = grp->head_idx - 1;
         }
         int anchor = [self rangeAnchorWithCursor:prev];
         int start = MIN (anchor, sel_cursor);
@@ -1082,16 +1116,8 @@ static int grouptitleheight = 22;
             // select range of items
             int y = sel;
             int idx = 0;
-            if (y == -1) {
-                // find group
-                [self groupCheck];
-                for (PlaylistGroup *group in self.groups) {
-                    if (group == grp) {
-                        y = idx - 1;
-                        break;
-                    }
-                    idx += group->num_items;
-                }
+            if (y == -1 && grp != nil) {
+                y = grp->head_idx - 1;
             }
             int start = MIN (y, anchor);
             int end = MAX (y, anchor);
@@ -1165,13 +1191,17 @@ static int grouptitleheight = 22;
 
     NSScrollView *sv = self.enclosingScrollView;
     NSRect vis = sv.documentVisibleRect;
+    PlaylistGroup *pinnedGroup = [self groupWithPinnedTitleAtY:pt.y];
 
     if (sel == -1 && !album_art_column && (!grp || (pt.y > _grouptitle_height && grp_index >= grp->num_items))) {
         // clicked empty space, deselect everything
         [self deselectAll];
     }
-    else if ((sel != -1 && grp && grp_index == -1) || (pt.y <= _grouptitle_height + vis.origin.y && (self.delegate).pinGroups) || album_art_column) {
+    else if (pinnedGroup || (sel != -1 && grp && grp_index == -1) || (pt.y <= _grouptitle_height + vis.origin.y && (self.delegate).pinGroups) || album_art_column) {
         // clicked group title, select group
+        if (pinnedGroup) {
+            grp = pinnedGroup; // the one below its title may be another
+        }
         DdbListviewRow_t it;
         int idx = 0;
         int cnt = -1;
@@ -1245,75 +1275,21 @@ static int grouptitleheight = 22;
 
 // The insert position after the last item: the number of items, 0 for an empty list.
 - (int)dragEndInsertPoint {
-    PlaylistGroup *last = self.groups.lastObject;
-    if (last == nil) {
-        return 0;
-    }
-    return last->head_idx + last->num_items;
+    return self.groupTree.rowCount;
 }
 
 - (int)dragInsertPointForYPos:(CGFloat)y {
     [self groupCheck];
-    // the first group which has not ended yet at y (the groups do not overlap the way the first match is the same)
-    NSUInteger lo = 0;
-    NSUInteger hi = self.groups.count;
-    while (lo < hi) {
-        NSUInteger mid = lo + (hi - lo) / 2;
-        PlaylistGroup *g = self.groups[mid];
-        if (y < g->y + g->height - rowheight/2) {
-            hi = mid;
-        }
-        else {
-            lo = mid + 1;
-        }
-    }
-    if (lo == self.groups.count) {
-        // past the last row (or the list is empty): insert at the end
-        return [self dragEndInsertPoint];
-    }
-    PlaylistGroup *grp = self.groups[lo];
-    int idx = grp->head_idx;
-    int grp_y = grp->y;
-    if (y >= grp_y - _grouptitle_height/2) {
-        y -= grp_y;
-        // over title
-        if (y < _grouptitle_height) {
-            return idx;
-        }
-        // within group
-        else if (y < _grouptitle_height + grp->num_items * rowheight - rowheight/2) {
-            return idx + (int)((y - _grouptitle_height + rowheight/2) / rowheight);
-        }
-        // just before the next group
-        else {
-            return idx + grp->num_items;
-        }
-    }
-    return -1;
+    return [self.groupTree insertionRowForY:y];
 }
 
 - (int)pickPoint:(CGFloat)y group:(PlaylistGroup **)group groupIndex:(int *)group_idx index:(int *)global_idx {
     [self groupCheck];
-    NSUInteger groupIndex = [self groupIndexContainingY:y];
-    if (groupIndex == NSNotFound) {
+    PlaylistGroup *grp = [self.groupTree groupAtY:y indexInGroup:group_idx row:global_idx];
+    if (grp == nil) {
         return -1;
     }
-    PlaylistGroup *grp = self.groups[groupIndex];
-    int idx = grp->head_idx;
     *group = grp;
-    y -= grp->y;
-    if (y < _grouptitle_height) {
-        *group_idx = -1;
-        *global_idx = idx;
-    }
-    else if (y >= _grouptitle_height + grp->num_items * rowheight) {
-        *group_idx = (int)((y - _grouptitle_height) / rowheight);
-        *global_idx = -1;
-    }
-    else {
-        *group_idx = (int)((y - _grouptitle_height) / rowheight);
-        *global_idx = idx + *group_idx;
-    }
     return 0;
 }
 
@@ -1379,11 +1355,11 @@ static int grouptitleheight = 22;
             }
             break;
         case NSPageDownFunctionKey: {
-            [self scrollPoint:NSMakePoint(vis.origin.x, vis.origin.y + vis.size.height - rowheight)];
+            [self scrollPoint:NSMakePoint(vis.origin.x, vis.origin.y + [self pageHeightForVisibleHeight:vis.size.height])];
             break;
         }
         case NSPageUpFunctionKey:
-            [self scrollPoint:NSMakePoint(vis.origin.x, vis.origin.y - vis.size.height + rowheight)];
+            [self scrollPoint:NSMakePoint(vis.origin.x, vis.origin.y - [self pageHeightForVisibleHeight:vis.size.height])];
             break;
         case NSHomeFunctionKey:
             [self scrollPoint:NSMakePoint(vis.origin.x, 0)];
@@ -1399,7 +1375,7 @@ static int grouptitleheight = 22;
         if (theEvent.modifierFlags & NSEventModifierFlagShift) {
             if (cursor != prev) {
                 self.dataModel.cursor = cursor;
-                self.scrollForPos = [self rowPosForIndex:cursor];
+                [self scrollToCursorRow:cursor];
                 // select all between shift_sel_anchor and deadbeef->pl_get_cursor (ps->iterator)
                 int anchor = [self rangeAnchorWithCursor:prev];
                 int start = MIN (cursor, anchor);
@@ -1502,7 +1478,7 @@ static int grouptitleheight = 22;
     }
 
     if (!noscroll) {
-        self.scrollForPos = [self rowPosForIndex:cursor];
+        [self scrollToCursorRow:cursor];
     }
 
     if (partialRedraw) {
@@ -1526,9 +1502,9 @@ static int grouptitleheight = 22;
     NSPoint point = NSMakePoint (NSMidX (vis), NSMidY (vis));
 
     PlaylistGroup *grp;
-    int even, cursor, group_y;
+    int cursor, group_y;
     NSRect rect;
-    if ([self getDrawInfo:self.dataModel.cursor group:&grp isEven:&even cursor:&cursor group_y:&group_y rect:&rect] != -1) {
+    if ([self getDrawInfo:self.dataModel.cursor group:&grp cursor:&cursor group_y:&group_y rect:&rect] != -1) {
         point.y = MIN (MAX (NSMidY (rect), NSMinY (vis)), NSMaxY (vis));
     }
     NSRect windowRect = [self convertRect:NSMakeRect (point.x, point.y, 0, 0) toView:nil];
@@ -1560,12 +1536,12 @@ static int grouptitleheight = 22;
 #pragma mark - Grouping
 
 - (void)freeGroups {
-    for (PlaylistGroup *group in self.groups) {
-        if (group->head != self.dataModel.invalidRow) {
+    for (int level = 0; level < self.groupTree.levelCount; level++) {
+        for (PlaylistGroup *group in [self.groupTree groupsAtLevel:level]) {
             [self.dataModel unrefRow:group->head];
         }
     }
-    [self.groups removeAllObjects];
+    self.groupTree = nil;
     for (NSUInteger i = 0; i < _rowAnchorCount; i++) {
         [self.dataModel unrefRow:_rowAnchors[i]];
     }
@@ -1581,11 +1557,6 @@ static int grouptitleheight = 22;
 
     CGSize contentSize = CGSizeZero;
 
-    PlaylistGroup *grp = NULL;
-
-    NSString *str;
-    NSString *curr;
-
     int min_height= 0;
     for (DdbListviewCol_t c = (self.delegate).firstColumn; c != (self.delegate).invalidColumn; c = [self.delegate nextColumn:c]) {
         if ([self.delegate columnMinHeight:c] && [self.delegate columnWidth:c] > min_height) {
@@ -1594,68 +1565,43 @@ static int grouptitleheight = 22;
         contentSize.width += [self.delegate columnWidth:c];
     }
 
-    _grouptitle_height = grouptitleheight;
+    id<DdbListviewDelegate> delegate = self.delegate;
+    id<DdbListviewDataModelProtocol> dataModel = self.dataModel;
+    int levelCount = delegate.groupLevelCount;
+    PlaylistGroupTree *tree = [[PlaylistGroupTree alloc] initWithLevelCount:levelCount titleHeight:grouptitleheight rowHeight:rowheight];
+    _grouptitle_height = tree.titleHeight;
+    NSMutableArray<NSString *> *titles = [NSMutableArray arrayWithCapacity:(NSUInteger)levelCount];
 
     deadbeef->pl_lock ();
-    NSUInteger anchorCapacity = (NSUInteger)self.dataModel.rowCount / PLAYLIST_ROW_ANCHOR_STEP + 2;
+    NSUInteger anchorCapacity = (NSUInteger)dataModel.rowCount / PLAYLIST_ROW_ANCHOR_STEP + 2;
     _rowAnchors = calloc (anchorCapacity, sizeof (DdbListviewRow_t));
     _rowAnchorCount = 0;
     int idx = 0;
-    DdbListviewRow_t it = (self.dataModel).firstRow;
-    while (it != (self.dataModel).invalidRow) {
+    DdbListviewRow_t it = dataModel.firstRow;
+    while (it != dataModel.invalidRow) {
         if (idx % PLAYLIST_ROW_ANCHOR_STEP == 0 && _rowAnchorCount < anchorCapacity) {
-            [self.dataModel refRow:it];
+            [dataModel refRow:it];
             _rowAnchors[_rowAnchorCount++] = it;
         }
-        curr = [self.delegate rowGroupStr:it];
-
-        if (!curr) {
-            _grouptitle_height = 0;
+        for (int level = 0; level < levelCount; level++) {
+            titles[level] = [delegate rowGroupStr:it level:level];
         }
-
-        if (!grp || (!curr && grp->num_items >= BLANK_GROUP_SUBDIVISION) || (curr && [str isNotEqualTo:curr])) {
-            str = curr;
-            PlaylistGroup *newgroup = [PlaylistGroup new];
-            if (grp) {
-                if (grp->height - _grouptitle_height < min_height) {
-                    grp->height = min_height + _grouptitle_height;
-                }
-                contentSize.height += grp->height;
-            }
-
-            [self.groups addObject:newgroup];
-
-            grp = newgroup;
-
-            grp->head = it;
-            grp->head_idx = idx;
-            [self.dataModel refRow:it];
-            grp->num_items = 0;
-            grp->height = _grouptitle_height;
-        }
-        grp->height += rowheight;
-        grp->num_items++;
-        DdbListviewRow_t next = [self.dataModel nextRow:it];
-        [self.dataModel unrefRow:it];
+        [tree addRow:it titles:titles];
+        DdbListviewRow_t next = [dataModel nextRow:it];
+        [dataModel unrefRow:it];
         it = next;
         idx++;
     }
-    deadbeef->pl_unlock ();
-    if (it != (self.dataModel).invalidRow) {
-        [self.dataModel unrefRow:it];
-    }
-    if (grp) {
-        if (grp->height - _grouptitle_height < min_height) {
-            grp->height = min_height + _grouptitle_height;
+    for (int level = 0; level < tree.levelCount; level++) {
+        for (PlaylistGroup *group in [tree groupsAtLevel:level]) {
+            [dataModel refRow:group->head];
         }
-        contentSize.height += grp->height;
     }
+    deadbeef->pl_unlock ();
 
-    int32_t groupY = 0;
-    for (PlaylistGroup *group in self.groups) {
-        group->y = groupY;
-        groupY += group->height;
-    }
+    [tree finishWithArtworkLevel:delegate.groupArtworkLevel minimumArtworkHeight:min_height];
+    self.groupTree = tree;
+    contentSize.height = tree.height;
 
     [self updateContentFrame:contentSize];
 }
@@ -1676,7 +1622,7 @@ static int grouptitleheight = 22;
 
 #pragma mark Group drawing
 
-- (int)getDrawInfo:(int)row group:(PlaylistGroup **)pgrp isEven:(int *)even cursor:(int *)cursor group_y:(int *)group_y rect:(NSRect *)rect {
+- (int)getDrawInfo:(int)row group:(PlaylistGroup **)pgrp cursor:(int *)cursor group_y:(int *)group_y rect:(NSRect *)rect {
     [self groupCheck];
     rect->origin.y = 0;
 
@@ -1685,21 +1631,16 @@ static int grouptitleheight = 22;
         totalwidth += [self.delegate columnWidth:col];
     }
 
-    NSUInteger groupIndex = [self groupIndexForTrackIndex:row];
-    if (groupIndex == NSNotFound) {
+    PlaylistGroup *grp = [self.groupTree groupOfRow:row level:self.groupTree.levelCount - 1];
+    if (grp == nil) {
         return -1;
     }
-    PlaylistGroup *grp = self.groups[groupIndex];
-    int idx = grp->head_idx;
-    // each group before this one adds its tracks and one more to the stripe counter
-    int idx2 = idx + (int)groupIndex;
-    int idx_in_group = row - idx;
+    int idx_in_group = row - grp->head_idx;
     *pgrp = grp;
-    *even = (idx2 + 1 + idx_in_group) & 1;
     *cursor = (row == (self.dataModel).cursor) ? 1 : 0;
     *group_y = idx_in_group * rowheight;
     rect->origin.x = 0;
-    rect->origin.y = grp->y + _grouptitle_height + idx_in_group * rowheight;
+    rect->origin.y = grp->y + grp->title_height + idx_in_group * rowheight;
     rect->size.width = totalwidth;
     rect->size.height = rowheight;
     return 0;
@@ -1707,11 +1648,10 @@ static int grouptitleheight = 22;
 
 - (void)drawRow:(int)idx {
     PlaylistGroup *grp;
-    int even;
     int cursor;
     NSRect rect;
     int group_y;
-    if ([self getDrawInfo:idx group:&grp isEven:&even cursor:&cursor group_y:&group_y rect:&rect] == -1) {
+    if ([self getDrawInfo:idx group:&grp cursor:&cursor group_y:&group_y rect:&rect] == -1) {
         return;
     }
 
@@ -1747,18 +1687,31 @@ static int grouptitleheight = 22;
 
 #pragma mark - Navigation
 
+/// How far the keys for a page scroll: a row less than what shows below the pinned titles
+- (CGFloat)pageHeightForVisibleHeight:(CGFloat)visibleHeight {
+    CGFloat height = visibleHeight - rowheight;
+    int titlesBelowTheFirst = (self.delegate).pinGroups ? (self.groupTree.levelCount - 1) * _grouptitle_height : 0;
+    if (titlesBelowTheFirst > 0) {
+        height = MAX (height - titlesBelowTheFirst, rowheight);
+    }
+    return height;
+}
+
 // returns YES if scroll has occured as result of changing the cursor position
-- (BOOL)setScrollForPos:(int)pos {
+- (BOOL)scrollToCursorRow:(int)row {
+    int pos = [self rowPosForIndex:row];
     NSScrollView *sv = self.enclosingScrollView;
     NSRect vis = sv.documentVisibleRect;
     CGFloat scrollpos = vis.origin.y;
     CGFloat newscroll = scrollpos;
-
-    if (!(self.delegate).pinGroups && pos < scrollpos) {
-        newscroll = pos;
+    int pinnedHeight = 0;
+    if ((self.delegate).pinGroups) {
+        // (there is always a title of the first level)
+        pinnedHeight = MAX ([self.groupTree titlesHeightOfRow:row], _grouptitle_height);
     }
-    else if ((self.delegate).pinGroups && pos < scrollpos + _grouptitle_height) {
-        newscroll = pos - _grouptitle_height;
+
+    if (pos < scrollpos + pinnedHeight) {
+        newscroll = pos - pinnedHeight;
     }
     else if (pos + rowheight >= scrollpos + vis.size.height) {
         newscroll = pos + rowheight - vis.size.height;
@@ -1775,18 +1728,7 @@ static int grouptitleheight = 22;
 
 - (int)rowPosForIndex:(int)row_idx {
     [self groupCheck];
-    NSUInteger groupIndex = [self groupIndexForTrackIndex:row_idx];
-    if (groupIndex != NSNotFound) {
-        PlaylistGroup *grp = self.groups[groupIndex];
-        return grp->y + _grouptitle_height + (row_idx - grp->head_idx) * rowheight;
-    }
-    // a negative index is before the first group's tracks (the loop of old gave the first group), past the end is the end
-    if (row_idx < 0 && self.groups.count > 0) {
-        PlaylistGroup *grp = self.groups[0];
-        return grp->y + _grouptitle_height + row_idx * rowheight;
-    }
-    PlaylistGroup *last = self.groups.lastObject;
-    return last ? last->y + last->height : 0;
+    return [self.groupTree positionOfRow:row_idx];
 }
 
 - (void)scrollToRowWithIndex:(int)idx {
@@ -1929,7 +1871,7 @@ static int grouptitleheight = 22;
 }
 
 - (void)invalidateArtworkCacheForRow:(DdbListviewRow_t)row {
-    for (PlaylistGroup *group in self.groups) {
+    for (PlaylistGroup *group in self.artworkGroups) {
         // It's tricky to calculate which group the row belongs to, so reset cache for everything
         // It shouldn't hurt much though
         group->hasCachedImage = NO;

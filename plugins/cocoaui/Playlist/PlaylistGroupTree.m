@@ -86,7 +86,7 @@ _first_group (NSArray<PlaylistGroup *> *groups, BOOL (^condition) (PlaylistGroup
         return 0;
     }
     if (!_isGrouped) {
-        return _lastGroups[0]->num_items >= BLANK_GROUP_SUBDIVISION ? 0 : 1;
+        return _rowCount - _lastGroups[0]->head_idx >= BLANK_GROUP_SUBDIVISION ? 0 : 1;
     }
     for (int level = 0; level < _levelCount; level++) {
         if (![_lastTitles[level] isEqualToString:titles[level]]) {
@@ -119,14 +119,24 @@ _first_group (NSArray<PlaylistGroup *> *groups, BOOL (^condition) (PlaylistGroup
             _lastTitles[level] = titles[level];
         }
     }
-    for (PlaylistGroup *group in _lastGroups) {
-        group->num_items++;
-    }
     _rowCount++;
 }
 
 - (void)finishWithArtworkLevel:(int)artworkLevel minimumArtworkHeight:(int)height {
     _artworkLevel = MAX (MIN (artworkLevel, _levelCount - 1), 0);
+
+    for (NSArray<PlaylistGroup *> *groups in _levels) {
+        PlaylistGroup *previous = nil;
+        for (PlaylistGroup *group in groups) {
+            if (previous != nil) {
+                previous->num_items = group->head_idx - previous->head_idx;
+            }
+            previous = group;
+        }
+        if (previous != nil) {
+            previous->num_items = _rowCount - previous->head_idx;
+        }
+    }
 
     for (int level = _levelCount - 1; level >= 0; level--) {
         for (PlaylistGroup *group in _levels[level]) {

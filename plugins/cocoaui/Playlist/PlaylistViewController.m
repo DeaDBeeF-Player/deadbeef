@@ -28,6 +28,7 @@
 #import "Localization.h"
 #import "NSImage+Additions.h"
 #import "PlaylistGroup.h"
+#import "PlaylistGroupFormat.h"
 #import "PlaylistViewController.h"
 #import "PlaylistView.h"
 #import "TrackContextMenu.h"
@@ -78,7 +79,9 @@ extern DB_functions_t *deadbeef;
 // Incremented when the thumbnails are cleared, so that the covers requested before that are not cached
 @property (nonatomic) int thumbGeneration;
 
-@property (nonatomic) char *groupBytecode;
+@property (nonatomic, nullable) PlaylistGroupFormat *groupFormat; // nil: no grouping
+@property (nonatomic) int groupArtworkLevel;
+@property (nonatomic) int subgroupTitlePadding;
 @property (nonatomic) BOOL pinGroups;
 
 
@@ -88,7 +91,8 @@ extern DB_functions_t *deadbeef;
 @property (nonatomic) GroupByCustomWindowController *groupByCustomWindowController;
 @property (nonatomic) int sortColumn;
 @property (nonatomic,readonly) const char *groupByConfStr;
-@property (nonatomic) NSString *groupStr;
+@property (nonatomic,readonly) const char *groupArtworkLevelConfStr;
+@property (nonatomic,readonly) const char *subgroupTitlePaddingConfStr;
 
 @property (nonatomic,readwrite) plt_col_info_t *columns;
 @property (nonatomic,readwrite) int ncolumns;
@@ -122,7 +126,7 @@ extern DB_functions_t *deadbeef;
 }
 
 - (void)cleanup {
-    [self clearGrouping];
+    self.groupFormat = nil;
 
     if (self.playPosUpdateTimer) {
         [self.playPosUpdateTimer invalidate];
@@ -283,38 +287,31 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     [lv.contentView updatePinnedGroup];
 }
 
-- (void)clearGrouping {
-    self.groupStr = NULL;
-    if (self.groupBytecode) {
-        deadbeef->tf_free (self.groupBytecode);
-        self.groupBytecode = NULL;
+/// @param format nil: no grouping. Several levels are separated by "|||".
+- (void)groupByFormat:(nullable NSString *)format {
+    if (format != nil) {
+        self.groupFormat = [[PlaylistGroupFormat alloc] initWithString:format];
+        deadbeef->conf_set_str (self.groupByConfStr, format.UTF8String);
     }
+    else {
+        self.groupFormat = nil;
+        deadbeef->conf_remove_items (self.groupByConfStr);
+    }
+    PlaylistView *lv = (PlaylistView *)self.view;
+    [lv.contentView reloadData];
+    deadbeef->conf_save ();
 }
 
 - (void)menuGroupByNone:(id)sender {
-    [self clearGrouping];
-    deadbeef->conf_remove_items (self.groupByConfStr);
-    PlaylistView *lv = (PlaylistView *)self.view;
-    [lv.contentView reloadData];
-    deadbeef->conf_save ();
+    [self groupByFormat:nil];
 }
 
 - (void)menuGroupByArtistDateAlbum:(id)sender {
-    [self clearGrouping];
-    self.groupStr = @"%album artist% - ['['$year(%date%)']' ]%album%";
-    deadbeef->conf_set_str (self.groupByConfStr, self.groupStr.UTF8String);
-    PlaylistView *lv = (PlaylistView *)self.view;
-    [lv.contentView reloadData];
-    deadbeef->conf_save ();
+    [self groupByFormat:@"%album artist% - ['['$year(%date%)']' ]%album%"];
 }
 
 - (void)menuGroupByArtist:(id)sender {
-    [self clearGrouping];
-    self.groupStr = @"%artist%";
-    deadbeef->conf_set_str (self.groupByConfStr, self.groupStr.UTF8String);
-    PlaylistView *lv = (PlaylistView *)self.view;
-    [lv.contentView reloadData];
-    deadbeef->conf_save ();
+    [self groupByFormat:@"%artist%"];
 }
 
 - (void)menuGroupByCustom:(id)sender {
@@ -322,18 +319,15 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
         self.groupByCustomWindowController = [GroupByCustomWindowController new];
     }
 
-    char buf[1000];
-    deadbeef->conf_get_str (self.groupByConfStr, "", buf, sizeof (buf));
-    [self.groupByCustomWindowController initWithFormat:@(buf)];
+    // (the formats of several levels can be long)
+    deadbeef->conf_lock ();
+    NSString *format = @(deadbeef->conf_get_str_fast (self.groupByConfStr, "")) ?: @"";
+    deadbeef->conf_unlock ();
+    [self.groupByCustomWindowController initWithFormat:format];
 
     [self.view.window beginSheet:self.groupByCustomWindowController.window completionHandler:^(NSModalResponse returnCode) {
         if (returnCode == NSModalResponseOK) {
-            [self clearGrouping];
-            self.groupStr = self.groupByCustomWindowController.formatTextField.stringValue;
-            deadbeef->conf_set_str(self.groupByConfStr, self.groupStr.UTF8String);
-            PlaylistView *lv = (PlaylistView *)self.view;
-            [lv.contentView reloadData];
-            deadbeef->conf_save ();
+            [self groupByFormat:self.groupByCustomWindowController.formatTextField.stringValue];
         }
     }];
 }
@@ -500,16 +494,29 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     // initialize group by str
     deadbeef->conf_lock ();
     const char *group_by = deadbeef->conf_get_str_fast (self.groupByConfStr, NULL);
-    if (group_by) {
-        self.groupStr = @(group_by);
-    }
+    NSString *format = group_by ? @(group_by) : nil;
     deadbeef->conf_unlock ();
+    if (format != nil) {
+        self.groupFormat = [[PlaylistGroupFormat alloc] initWithString:format];
+    }
+
+    // hidden settings, the same as gtkui.playlist.group_artwork_level and gtkui.playlist.subgroup_title_padding
+    self.groupArtworkLevel = deadbeef->conf_get_int (self.groupArtworkLevelConfStr, 0);
+    self.subgroupTitlePadding = deadbeef->conf_get_int (self.subgroupTitlePaddingConfStr, 10);
 
     self.pinGroups = deadbeef->conf_get_int ([self pinGroupsConfStr], 0);
 }
 
 - (const char *)groupByConfStr {
     return "cocoaui.playlist.group_by";
+}
+
+- (const char *)groupArtworkLevelConfStr {
+    return "cocoaui.playlist.group_artwork_level";
+}
+
+- (const char *)subgroupTitlePaddingConfStr {
+    return "cocoaui.playlist.subgroup_title_padding";
 }
 
 - (const char *)pinGroupsConfStr {
@@ -1030,7 +1037,11 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 }
 
 
-- (void)drawGroupTitle:(DdbListviewRow_t)row inRect:(NSRect)rect {
+- (void)drawGroupTitle:(DdbListviewRow_t)row level:(int)level inRect:(NSRect)rect {
+    if (NSWidth (rect) <= 10) {
+        return; // the covers take all of the width
+    }
+
     ddb_tf_context_t ctx = {
         ._size = sizeof (ddb_tf_context_t),
         .it = (DB_playItem_t *)row,
@@ -1039,7 +1050,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     };
 
     char text[1024] = "";
-    deadbeef->tf_eval (&ctx, self.groupBytecode, text, sizeof (text));
+    deadbeef->tf_eval (&ctx, [self.groupFormat bytecodeAtLevel:level], text, sizeof (text));
 
     NSMutableAttributedString *attrString = [self stringWithTintAttributesFromString:text initialAttributes:self.groupTextAttrsDictionary foregroundColor:self.groupTextAttrsDictionary[NSForegroundColorAttributeName] backgroundColor:NSColor.controlBackgroundColor];
 
@@ -1060,7 +1071,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     if (attrString.length > 0 && size.width < rect.size.width - 15) {
         NSColor *lineColor = [attrString attribute:NSForegroundColorAttributeName atIndex:attrString.length - 1 effectiveRange:NULL];
         [lineColor set];
-        [NSBezierPath fillRect:NSMakeRect(size.width + 10, rect.origin.y + rect.size.height/2, rect.size.width - size.width - 15, 1)];
+        [NSBezierPath fillRect:NSMakeRect(rect.origin.x + size.width + 10, rect.origin.y + rect.size.height/2, rect.size.width - size.width - 15, 1)];
     }
 }
 
@@ -1070,12 +1081,12 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
             nextGroupCoord:(int)grp_next_y
                       xPos:(int)x
                       yPos:(int)y
-                 viewportY:(CGFloat)viewportY
+                pinnedYPos:(CGFloat)pinnedY
                      width:(int)width
                     height:(int)height {
     PlaylistView *lv = (PlaylistView *)self.view;
     DB_playItem_t *it = (DB_playItem_t *)grp->head;
-    int art_height = height - ART_PADDING_VERT * 2 - lv.contentView.grouptitle_height;
+    int art_height = height - ART_PADDING_VERT * 2;
     int art_width = width - ART_PADDING_HORZ * 2;
 
     if (art_width < 8 || art_height < 8 || !it) {
@@ -1116,7 +1127,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     CGSize drawSize = [self.view convertSizeFromBacking:desiredSize];
     
     CGFloat art_x = x + ART_PADDING_HORZ;
-    CGFloat ypos = (pinned ? viewportY + lv.contentView.grouptitle_height : y) + ART_PADDING_VERT;
+    CGFloat ypos = (pinned ? pinnedY : y) + ART_PADDING_VERT;
 
     if (pinned && ypos + drawSize.height + ART_PADDING_VERT >= grp_next_y) {
         ypos = grp_next_y - drawSize.height - ART_PADDING_VERT;
@@ -1812,14 +1823,11 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 
 #pragma mark -
 
-- (NSString *)rowGroupStr:(DdbListviewRow_t)row {
-    if (!self.groupStr) {
-        return nil;
-    }
-    if (!self.groupBytecode) {
-        self.groupBytecode = deadbeef->tf_compile (self.groupStr.UTF8String);
-    }
+- (int)groupLevelCount {
+    return (int)self.groupFormat.formats.count;
+}
 
+- (NSString *)rowGroupStr:(DdbListviewRow_t)row level:(int)level {
     ddb_tf_context_t ctx = {
         ._size = sizeof (ddb_tf_context_t),
         .it = (DB_playItem_t *)row,
@@ -1827,7 +1835,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     };
     char buf[1024];
     NSString *ret = @"";
-    if (deadbeef->tf_eval (&ctx, self.groupBytecode, buf, sizeof (buf)) > 0) {
+    if (deadbeef->tf_eval (&ctx, [self.groupFormat bytecodeAtLevel:level], buf, sizeof (buf)) > 0) {
         ret = @(buf);
         if (!ret) {
             ret = @"";

@@ -23,7 +23,9 @@
 
 #import <XCTest/XCTest.h>
 #import "DdbPlatformKeys.h"
+#import "PinnedGroupTitleView.h"
 #import "PlaylistContentView.h"
+#import "PlaylistGroup.h"
 #import "QuickLookViewController.h"
 #include <deadbeef/deadbeef.h>
 
@@ -47,6 +49,8 @@ ddb_undo_interface_t *ddb_undo;
 
 @interface PlaylistContentView (Tests)
 - (int)rowPosForIndex:(int)row;
+- (int)dragInsertPointForYPos:(CGFloat)y;
+- (void)drawListView:(NSRect)rect;
 @end
 
 static void
@@ -118,30 +122,69 @@ _lock (void) {
 
 @end
 
-/// What the view asks of its delegate here (it isn't drawn)
+/// What the view asks of its delegate here
 @interface PlaylistSelectionTestDelegate : NSObject
 @property (nonatomic) int contextMenuCount;
+@property (nonatomic) NSArray<NSArray<NSString *> *> *groupTitles; // of each level, for each row; nil: no grouping
+@property (nonatomic) BOOL pinGroups;
+@property (nonatomic) int groupArtworkLevel;
+@property (nonatomic) int coverColumnWidth; // 0: there are no columns
+@property (nonatomic) BOOL coverColumnIsLast;
+@property (nonatomic) NSMutableArray<NSString *> *drawnTitles;
+@property (nonatomic) NSMutableArray<NSString *> *drawnCovers;
 @end
 
 @implementation PlaylistSelectionTestDelegate
+- (instancetype)init {
+    self = [super init];
+    _drawnTitles = [NSMutableArray new];
+    _drawnCovers = [NSMutableArray new];
+    return self;
+}
+- (int)groupLevelCount {
+    return (int)self.groupTitles.count;
+}
+- (int)subgroupTitlePadding {
+    return 10;
+}
+- (NSString *)rowGroupStr:(DdbListviewRow_t)row level:(int)level {
+    return self.groupTitles[level][row - 1];
+}
+- (DdbListviewCol_t)nextColumn:(DdbListviewCol_t)column {
+    return column == 0 ? 1 : -1;
+}
+- (int)columnWidth:(DdbListviewCol_t)column {
+    return [self isAlbumArtColumn:column] ? self.coverColumnWidth : 200;
+}
+- (BOOL)isAlbumArtColumn:(DdbListviewCol_t)column {
+    return column == (self.coverColumnIsLast ? 1 : 0);
+}
+- (int)columnMinHeight:(DdbListviewCol_t)column {
+    return [self isAlbumArtColumn:column];
+}
+- (int)columnGroupHeight:(DdbListviewCol_t)column {
+    return [self columnWidth:column];
+}
+- (void)drawCell:(NSUInteger)index forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)column inRect:(NSRect)rect focused:(BOOL)focused {
+}
+- (void)drawGroupTitle:(DdbListviewRow_t)row level:(int)level inRect:(NSRect)rect {
+    [self.drawnTitles addObject:[NSString stringWithFormat:@"%@ x %g...%g y %g", self.groupTitles[level][row - 1], NSMinX (rect), NSMaxX (rect), NSMinY (rect)]];
+}
+- (void)drawAlbumArtForGroup:(PlaylistGroup *)group inColumn:(DdbListviewCol_t)column isPinnedGroup:(BOOL)pinned nextGroupCoord:(int)nextY xPos:(int)x yPos:(int)y pinnedYPos:(CGFloat)pinnedY width:(int)width height:(int)height {
+    [self.drawnCovers addObject:[NSString stringWithFormat:@"row %d %@ y %g height %d", group->head_idx, pinned ? @"pinned" : @"normal", pinned ? pinnedY : y, height]];
+}
 - (NSMenu *)contextMenuForEvent:(NSEvent *)event forView:(NSView *)view {
     self.contextMenuCount++;
     return nil; // nothing opens
 }
 - (DdbListviewCol_t)firstColumn {
-    return -1;
+    return self.coverColumnWidth > 0 ? 0 : -1;
 }
 - (DdbListviewCol_t)invalidColumn {
     return -1;
 }
-- (BOOL)pinGroups {
-    return NO;
-}
 - (BOOL)hasDND {
     return YES;
-}
-- (NSString *)rowGroupStr:(DdbListviewRow_t)row {
-    return nil;
 }
 - (void)selectionChanged:(DdbListviewRow_t)row {
 }
@@ -588,6 +631,210 @@ _lock (void) {
 - (void)test_shiftArrow_withoutCursor_drawsTheFirstRow {
     NSIndexSet *rows = [self rowsDrawnByShiftArrow:NSDownArrowFunctionKey modifiers:0];
     XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndex:0]);
+}
+
+#pragma mark - Groups on two levels
+
+/// Two artists with two albums each, 12 tracks on every album. A title is 22 high, a row 19:
+/// A 0...522 (a1 22...272, a2 272...522), B 522...1044 (b1 544...794, b2 794...1044)
+- (void)showNestedPlaylist {
+    NSMutableArray<NSString *> *artists = [NSMutableArray new];
+    NSMutableArray<NSString *> *albums = [NSMutableArray new];
+    for (int row = 0; row < 48; row++) {
+        [artists addObject:@[@"A", @"B"][row / 24]];
+        [albums addObject:@[@"a1", @"a2", @"b1", @"b2"][row / 12]];
+    }
+    self.delegate.groupTitles = @[artists, albums];
+    [self showPlaylistWithRowCount:48 cursor:-1];
+    self.view.frame = NSMakeRect (0, 0, 300, 1044);
+}
+
+- (void)scrollTo:(CGFloat)y {
+    [self.view scrollPoint:NSMakePoint (0, y)];
+    XCTAssertEqual (NSMinY (self.view.visibleRect), y);
+    [self.view scrollChanged:self.view.visibleRect];
+}
+
+- (void)clickAtY:(CGFloat)y {
+    for (NSNumber *type in @[@(NSEventTypeLeftMouseDown), @(NSEventTypeLeftMouseUp)]) {
+        NSEvent *event = [NSEvent mouseEventWithType:type.unsignedIntegerValue
+                                            location:[self.view convertPoint:NSMakePoint (150, y) toView:nil]
+                                       modifierFlags:0
+                                           timestamp:0
+                                        windowNumber:self.window.windowNumber
+                                             context:nil
+                                         eventNumber:0
+                                          clickCount:1
+                                            pressure:1];
+        if (type.unsignedIntegerValue == NSEventTypeLeftMouseDown) {
+            [self.view mouseDown:event];
+        }
+        else {
+            [self.view mouseUp:event];
+        }
+    }
+}
+
+- (void)assertClickAtY:(CGFloat)y selectsFrom:(NSUInteger)first to:(NSUInteger)last line:(NSUInteger)line {
+    [self clickAtY:y];
+    NSIndexSet *expected = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (first, last - first + 1)];
+    if (![self.model.selection isEqualToIndexSet:expected]) {
+        XCTFail (@"line %d: selected %@", (int)line, self.model.selection);
+    }
+}
+
+#define ASSERT_CLICK_SELECTS(y, first, last) [self assertClickAtY:y selectsFrom:first to:last line:__LINE__]
+
+/// "first row top...bottom" of each pinned title which shows
+- (NSString *)pinnedTitles {
+    NSMutableArray<NSString *> *titles = [NSMutableArray new];
+    for (PinnedGroupTitleView *view in self.view.subviews) {
+        if ([view isKindOfClass:[PinnedGroupTitleView class]] && !view.hidden) {
+            [titles addObject:[NSString stringWithFormat:@"%d %g...%g", view.group->head_idx, NSMinY (view.frame), NSMaxY (view.frame)]];
+        }
+    }
+    return [titles componentsJoinedByString:@", "];
+}
+
+- (void)drawList:(NSRect)rect {
+    [self.delegate.drawnTitles removeAllObjects];
+    [self.delegate.drawnCovers removeAllObjects];
+    NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize (10, 10)];
+    [image lockFocus];
+    [self.view drawListView:rect];
+    [image unlockFocus];
+}
+
+- (void)test_nestedGroups_clickOnATitle_selectsTheGroupOfItsLevel {
+    [self showNestedPlaylist];
+    ASSERT_CLICK_SELECTS (5, 0, 23);
+    ASSERT_CLICK_SELECTS (30, 0, 11);
+    ASSERT_CLICK_SELECTS (280, 12, 23);
+    ASSERT_CLICK_SELECTS (45, 0, 0);
+    [self scrollTo:500];
+    ASSERT_CLICK_SELECTS (530, 24, 47);
+    ASSERT_CLICK_SELECTS (550, 24, 35);
+}
+
+- (void)test_nestedGroups_reloadWithOtherTags_hasTheNewGroups {
+    [self showNestedPlaylist];
+    NSMutableArray<NSString *> *albums = [self.delegate.groupTitles[1] mutableCopy];
+    albums[11] = @"a2";
+    self.delegate.groupTitles = @[self.delegate.groupTitles[0], albums];
+    [self.view reloadData];
+    ASSERT_CLICK_SELECTS (30, 0, 10);
+    ASSERT_CLICK_SELECTS (260, 11, 23);
+}
+
+- (void)test_nestedGroups_drop_overTitlesIsBeforeTheFirstRow {
+    [self showNestedPlaylist];
+    XCTAssertEqual ([self.view dragInsertPointForYPos:5], 0);
+    XCTAssertEqual ([self.view dragInsertPointForYPos:530], 24);
+    XCTAssertEqual ([self.view dragInsertPointForYPos:550], 24);
+    XCTAssertEqual ([self.view dragInsertPointForYPos:1040], 48);
+}
+
+- (void)test_nestedGroups_pinnedTitles_areBelowEachOtherAndPushedUp {
+    self.delegate.pinGroups = YES;
+    [self showNestedPlaylist];
+    XCTAssertEqualObjects (self.pinnedTitles, @"");
+    [self scrollTo:300];
+    XCTAssertEqualObjects (self.pinnedTitles, @"0 300...322, 12 322...344");
+    // the title of a2 has pushed that of a1 half under that of A
+    [self scrollTo:240];
+    XCTAssertEqualObjects (self.pinnedTitles, @"0 240...262, 0 262...272");
+    // the next artist
+    [self scrollTo:510];
+    XCTAssertEqualObjects (self.pinnedTitles, @"0 500...522");
+    self.delegate.pinGroups = NO;
+    [self.view updatePinnedGroup];
+    XCTAssertEqualObjects (self.pinnedTitles, @"");
+}
+
+- (void)test_nestedGroups_fewerLevelsThanBefore_noPinnedTitleStays {
+    self.delegate.pinGroups = YES;
+    [self showNestedPlaylist];
+    [self scrollTo:300];
+    self.delegate.groupTitles = @[self.delegate.groupTitles[0]];
+    [self.view reloadData];
+    XCTAssertEqualObjects (self.pinnedTitles, @"0 300...322");
+    self.delegate.groupTitles = nil;
+    [self.view reloadData];
+    XCTAssertEqualObjects (self.pinnedTitles, @"");
+}
+
+- (void)test_nestedGroups_clickOnAPinnedTitle_selectsTheGroupOfItsLevel {
+    self.delegate.pinGroups = YES;
+    [self showNestedPlaylist];
+    [self scrollTo:300];
+    ASSERT_CLICK_SELECTS (305, 0, 23);
+    ASSERT_CLICK_SELECTS (330, 12, 23);
+    ASSERT_CLICK_SELECTS (350, 14, 14);
+}
+
+- (void)test_nestedGroups_cursorAboveTheVisiblePart_showsBelowThePinnedTitles {
+    self.delegate.pinGroups = YES;
+    [self showNestedPlaylist];
+    [self scrollTo:644];
+    [self.view setCursor:25 noscroll:NO];
+    XCTAssertEqual ([self.view rowPosForIndex:25], 585);
+    XCTAssertEqual (NSMinY (self.view.visibleRect), 585 - 44);
+}
+
+- (void)test_nestedGroups_pageKeys_leaveNoRowUnderThePinnedTitles {
+    CGFloat page = NSHeight (self.view.visibleRect) - 19;
+    [self showNestedPlaylist];
+    [self pressArrow:NSPageDownFunctionKey modifiers:0];
+    XCTAssertEqual (NSMinY (self.view.visibleRect), page);
+    [self scrollTo:0];
+    self.delegate.pinGroups = YES;
+    [self pressArrow:NSPageDownFunctionKey modifiers:0];
+    XCTAssertEqual (NSMinY (self.view.visibleRect), page - 22);
+}
+
+- (void)test_nestedGroups_withoutCovers_titlesAreIndented {
+    [self showNestedPlaylist];
+    [self drawList:NSMakeRect (0, 0, 300, 300)];
+    XCTAssertEqualObjects (self.delegate.drawnTitles, (@[@"A x 0...300 y 0", @"a1 x 10...300 y 22", @"a2 x 10...300 y 272"]));
+    // only what shows
+    [self drawList:NSMakeRect (0, 560, 300, 100)];
+    XCTAssertEqualObjects (self.delegate.drawnTitles, (@[@"b1 x 10...300 y 544"]));
+}
+
+- (void)test_nestedGroups_coversOfTheOuterLevel_titlesAreBesideThem {
+    self.delegate.coverColumnWidth = 80;
+    [self showNestedPlaylist];
+    [self drawList:NSMakeRect (0, 0, 300, 100)];
+    XCTAssertEqualObjects (self.delegate.drawnTitles, (@[@"A x 0...300 y 0", @"a1 x 80...300 y 22"]));
+    XCTAssertEqualObjects (self.delegate.drawnCovers, (@[@"row 0 normal y 22 height 500"]));
+
+    self.delegate.coverColumnIsLast = YES;
+    [self.view reloadData];
+    [self drawList:NSMakeRect (0, 0, 300, 100)];
+    XCTAssertEqualObjects (self.delegate.drawnTitles, (@[@"A x 0...300 y 0", @"a1 x 10...200 y 22"]));
+}
+
+- (void)test_nestedGroups_coversOfTheInnerLevel_titlesAreAboveThem {
+    self.delegate.coverColumnWidth = 80;
+    self.delegate.groupArtworkLevel = 1;
+    [self showNestedPlaylist];
+    [self drawList:NSMakeRect (0, 0, 300, 300)];
+    XCTAssertEqualObjects (self.delegate.drawnTitles, (@[@"A x 0...300 y 0", @"a1 x 10...300 y 22", @"a2 x 10...300 y 272"]));
+    XCTAssertEqualObjects (self.delegate.drawnCovers, (@[@"row 0 normal y 44 height 228", @"row 12 normal y 294 height 228"]));
+}
+
+- (void)test_nestedGroups_pinnedCover_isBelowTheTitlesDownToItsLevel {
+    self.delegate.coverColumnWidth = 80;
+    self.delegate.pinGroups = YES;
+    [self showNestedPlaylist];
+    [self scrollTo:300];
+    [self drawList:NSMakeRect (0, 300, 300, 100)];
+    XCTAssertEqualObjects (self.delegate.drawnCovers, (@[@"row 0 pinned y 322 height 500"]));
+
+    self.delegate.groupArtworkLevel = 1;
+    [self.view reloadData];
+    [self drawList:NSMakeRect (0, 300, 300, 100)];
+    XCTAssertEqualObjects (self.delegate.drawnCovers, (@[@"row 12 pinned y 344 height 228"]));
 }
 
 @end

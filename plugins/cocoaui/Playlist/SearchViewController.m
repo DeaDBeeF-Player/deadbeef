@@ -59,6 +59,14 @@ extern DB_functions_t *deadbeef;
     return "cocoaui.search.group_by";
 }
 
+- (const char *)groupArtworkLevelConfStr {
+    return "cocoaui.search.group_artwork_level";
+}
+
+- (const char *)subgroupTitlePaddingConfStr {
+    return "cocoaui.search.subgroup_title_padding";
+}
+
 - (const char *)pinGroupsConfStr {
     return "cocoaui.search.pin_groups";
 }
