@@ -490,6 +490,55 @@ _lock (void) {
     XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (0, 4)]);
 }
 
+- (void)assertContextMenuBelowRow:(int)row line:(NSUInteger)line {
+    NSRect rect = self.view.contextMenuAnchorRect;
+    if (NSMinY (rect) != [self.view rowPosForIndex:row] || NSMaxY (rect) != [self.view rowPosForIndex:row + 1]
+        || NSWidth (rect) != NSWidth (self.view.bounds))
+    {
+        XCTFail (@"line %d: %@", (int)line, NSStringFromRect (rect));
+    }
+}
+
+#define ASSERT_CONTEXT_MENU_BELOW(row) [self assertContextMenuBelowRow:row line:__LINE__]
+
+- (void)test_contextMenuAnchor_severalSelectedRows_isTheRowOfTheCursor {
+    [self click:3];
+    [self shiftClick:6];
+    ASSERT_CONTEXT_MENU_BELOW (6);
+    ASSERT_SELECTED (3, 6, 6);
+}
+
+- (void)test_contextMenuAnchor_cursorNotSelected_isTheFirstSelectedRow {
+    [self click:3];
+    [self click:5 modifiers:DdbCommandModifierFlag];
+    [self click:8 modifiers:DdbCommandModifierFlag];
+    [self click:8 modifiers:DdbCommandModifierFlag];
+    XCTAssertEqual (self.model.cursor, 8);
+    ASSERT_CONTEXT_MENU_BELOW (3);
+}
+
+- (void)test_contextMenuAnchor_nothingSelected_isTheRowOfTheCursor {
+    [self click:4];
+    [self.model deselectAll];
+    ASSERT_CONTEXT_MENU_BELOW (4);
+}
+
+- (void)test_contextMenuAnchor_scrolledOut_isStillTheRow {
+    [self showPlaylistWithRowCount:500 cursor:2];
+    self.view.frame = NSMakeRect (0, 0, 300, 20000);
+    [self.view scrollPoint:NSMakePoint (0, 5000)];
+    XCTAssertGreaterThan (NSMinY (self.view.visibleRect), [self.view rowPosForIndex:3]);
+    ASSERT_CONTEXT_MENU_BELOW (2);
+}
+
+- (void)test_contextMenuAnchor_noRows_isTheTopEdge {
+    [self showPlaylistWithRowCount:0 cursor:-1];
+    NSRect rect = self.view.contextMenuAnchorRect;
+    XCTAssertEqual (NSMinY (rect), NSMinY (self.view.visibleRect));
+    XCTAssertEqual (NSHeight (rect), 0);
+    XCTAssertGreaterThan (NSWidth (rect), 0);
+}
+
 - (void)test_shiftArrow_withoutCursor_drawsTheFirstRow {
     NSIndexSet *rows = [self rowsDrawnByShiftArrow:NSDownArrowFunctionKey modifiers:0];
     XCTAssertEqualObjects (rows, [NSIndexSet indexSetWithIndex:0]);

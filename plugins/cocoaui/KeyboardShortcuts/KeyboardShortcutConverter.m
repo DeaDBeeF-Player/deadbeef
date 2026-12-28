@@ -117,6 +117,11 @@
     }
 
 #ifndef __APPLE__
+    if (uc == NSMenuFunctionKey) { // (keyboards of the Mac don't have it)
+        result = C_("key", @"Menu");
+        modifierMask &= ~NSEventModifierFlagFunction;
+    }
+
     // The Mac modifier symbols are not in the fonts of most Linux and Windows systems, and the keys are Ctrl, Alt and
     // Super (the Windows key) there. These are the modifiers of a stored shortcut, where Command stands for Ctrl and
     // Control for Super (DdbPlatformKeys.h).

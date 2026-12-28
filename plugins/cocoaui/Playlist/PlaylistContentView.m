@@ -709,6 +709,38 @@ static int grouptitleheight = 22;
     return nil;
 }
 
+- (NSRect)contextMenuAnchorRect {
+    [self.dataModel lock];
+    int row = self.dataModel.cursor;
+    DdbListviewRow_t it = [self.dataModel rowForIndex:row];
+    BOOL cursorIsSelected = it != self.dataModel.invalidRow && [self.dataModel rowSelected:it];
+    if (it != self.dataModel.invalidRow) {
+        [self.dataModel unrefRow:it];
+    }
+    if (!cursorIsSelected) {
+        int idx = 0;
+        it = [self.dataModel firstRow];
+        while (it != self.dataModel.invalidRow) {
+            BOOL selected = [self.dataModel rowSelected:it];
+            DdbListviewRow_t next = selected ? self.dataModel.invalidRow : [self.dataModel nextRow:it];
+            [self.dataModel unrefRow:it];
+            if (selected) {
+                row = idx;
+            }
+            it = next;
+            idx++;
+        }
+    }
+    BOOL hasRow = row >= 0 && row < self.dataModel.rowCount;
+    [self.dataModel unlock];
+
+    if (!hasRow) {
+        NSRect visibleRect = self.visibleRect;
+        return NSMakeRect (NSMinX (visibleRect), NSMinY (visibleRect), NSWidth (visibleRect), 0);
+    }
+    return NSMakeRect (0, [self rowPosForIndex:row], NSWidth (self.bounds), rowheight);
+}
+
 #pragma mark - Event handling
 
 - (void)rightMouseDown:(NSEvent *)theEvent {

@@ -172,8 +172,16 @@ extern DB_functions_t *deadbeef;
     PlaylistContextMenu *menu = (PlaylistContextMenu *)self.tableView.menu;
     menu.parentView = self.tableView;
     NSPoint coord = [self.tableView.window convertPointFromScreen:NSEvent.mouseLocation];
-    menu.clickPoint = [self.tableView convertPoint:coord fromView:nil];
+    coord = [self.tableView convertPoint:coord fromView:nil];
     self.clickedRowIndex = self.tableView.clickedRow;
+    if (self.clickedRowIndex != -1) {
+        // opened with the keyboard: the pointer is somewhere else
+        NSRect rowRect = [self.tableView rectOfRow:self.clickedRowIndex];
+        if (!NSPointInRect (coord, rowRect)) {
+            coord = NSMakePoint (NSMidX (rowRect), NSMidY (rowRect));
+        }
+    }
+    menu.clickPoint = coord;
     // (NULL in the empty area below the playlists: then nothing of the playlist clicked before may stay)
     ddb_playlist_t *plt = deadbeef->plt_get_for_idx ((int)self.clickedRowIndex);
     deadbeef->action_set_playlist (plt);

@@ -26,6 +26,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)setCursor:(int)cursor noscroll:(BOOL)noscroll;
 
+/// Where a context menu belongs which is asked for with the keyboard: the row of the cursor if it is selected, else the
+/// first selected row, else the row of the cursor. Without any row it is the top edge of the part which shows.
+/// The row may be scrolled out of view.
+@property (nonatomic, readonly) NSRect contextMenuAnchorRect;
+
 /// Refresh the quicklook panel (if visible) for the cursor track
 - (void)updateQuickLook;
 
