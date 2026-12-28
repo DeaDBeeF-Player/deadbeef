@@ -12,6 +12,7 @@
 #include <deadbeef/common.h>
 #include "playlist.h"
 #include <gtest/gtest.h>
+#include <math.h>
 
 extern DB_functions_t *deadbeef;
 
@@ -28,7 +29,18 @@ protected:
     }
 };
 
-static void runMp3TwoPieceTestWithBackend(int backend) {
+static float maxDifference(const unsigned char *buffer1, const unsigned char *buffer2, int64_t size) {
+    const float *samples1 = (const float *)buffer1;
+    const float *samples2 = (const float *)buffer2;
+    float res = 0;
+    for (int64_t i = 0; i < size / (int64_t)sizeof (float); i++) {
+        res = fmaxf (res, fabsf (samples1[i] - samples2[i]));
+    }
+    return res;
+}
+
+// tolerance: the largest allowed difference of a sample, whose full scale is 1
+static void runMp3TwoPieceTestWithBackend(int backend, float tolerance) {
     deadbeef->conf_set_int ("mp3.backend", backend);
 
     char path[PATH_MAX];
@@ -71,14 +83,17 @@ static void runMp3TwoPieceTestWithBackend(int backend) {
     fclose (fp2);
 #endif
 
-    int cmp_half1 = memcmp (buffer1, buffer2, size/2);
-    EXPECT_EQ(cmp_half1, 0);
+    ASSERT_EQ(fi->fmt.bps, 32);
+    ASSERT_TRUE(fi->fmt.is_float);
 
-    int cmp2_half2 = memcmp (buffer1+size/2, buffer2+size/2, size/2);
-    EXPECT_EQ(cmp2_half2, 0);
+    // not silence
+    unsigned char *silence = (unsigned char *)calloc (1, size);
+    EXPECT_GT(maxDifference (buffer1, silence, size/2), 0.1f);
+    EXPECT_GT(maxDifference (buffer1+size/2, silence, size/2), 0.1f);
+    free (silence);
 
-    int cmp_whole = memcmp (buffer1, buffer2, size);
-    EXPECT_EQ(cmp_whole, 0);
+    EXPECT_LE(maxDifference (buffer1, buffer2, size/2), tolerance);
+    EXPECT_LE(maxDifference (buffer1+size/2, buffer2+size/2, size/2), tolerance);
 
     free (buffer1);
     free (buffer2);
@@ -89,21 +104,17 @@ static void runMp3TwoPieceTestWithBackend(int backend) {
 
 }
 
-#if !__aarch64__
-// #3107: This test is failing on arm64.
-// Proper investigation has been conducted,
-// mpg123 doesn't produce the same data on ARM64 when reading in 2 pieces vs 1 piece,
-// neither with OPT_NEON64, nor OPT_GENERIC modes.
-// Also the whole signal output differs between OPT_NEON64 and OPT_AVX modes.
-// Even comparing weakly as a signal with large tolerance doesn't give meaningful result,
-// so the test has to be disabled.
+// mpg123 doesn't promise the same bits after a seek (#3107). It adds up the products for a sample in an order which depends
+// on the position in a ring buffer, and that is another one when decoding starts at another frame. So the last bit can be
+// rounded differently, by about 1e-7. The results are only identical when the starts are a multiple of 4 frames apart, or 2
+// with the AVX code.
 TEST_F(MP3DecoderTests, test_DecodeMP3As2PiecesMPG123_SameAs1Piece) {
-    runMp3TwoPieceTestWithBackend(0); // mpg123
+    runMp3TwoPieceTestWithBackend(0, 1e-6f); // mpg123
 }
-#endif
 
+// libmad calculates with integers
 TEST_F(MP3DecoderTests, test_DecodeMP3As2PiecesLibMAD_SameAs1Piece) {
-    runMp3TwoPieceTestWithBackend(1); // libmad
+    runMp3TwoPieceTestWithBackend(1, 0); // libmad
 }
 
 TEST_F(MP3DecoderTests, test_FiniteVBRNetworkStream_DecodesFullAmountOfSamples) {
