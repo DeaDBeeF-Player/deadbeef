@@ -29,6 +29,7 @@
 #include <assert.h>
 #include <curl/curlver.h>
 #include <sys/time.h>
+#include "../../shared/curloptions.h"
 #include "vfs_curl.h"
 
 #define trace(...) { deadbeef->log_detailed (&plugin.plugin, 0, __VA_ARGS__); }
@@ -573,7 +574,7 @@ http_content_header_handler (void *ptr, size_t size, size_t nmemb, void *stream)
 }
 
 static int
-http_curl_control (void *stream, double dltotal, double dlnow, double ultotal, double ulnow) {
+http_curl_control (void *stream, curl_off_t dltotal, curl_off_t dlnow, curl_off_t ultotal, curl_off_t ulnow) {
     HTTP_FILE *fp = (HTTP_FILE *)stream;
     deadbeef->mutex_lock (fp->mutex);
 
@@ -642,23 +643,23 @@ http_thread_func (void *ctx) {
         char ua[100];
         deadbeef->conf_get_str ("network.http_user_agent", "deadbeef", ua, sizeof (ua));
         curl_easy_setopt (curl, CURLOPT_USERAGENT, ua);
-        curl_easy_setopt (curl, CURLOPT_NOPROGRESS, 1);
+        curl_easy_setopt (curl, CURLOPT_NOPROGRESS, 1L);
         curl_easy_setopt (curl, CURLOPT_WRITEFUNCTION, http_curl_write);
         curl_easy_setopt (curl, CURLOPT_WRITEDATA, ctx);
         curl_easy_setopt (curl, CURLOPT_ERRORBUFFER, fp->http_err);
-        curl_easy_setopt (curl, CURLOPT_BUFFERSIZE, BUFFER_SIZE/2);
-        curl_easy_setopt (curl, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
+        curl_easy_setopt (curl, CURLOPT_BUFFERSIZE, (long)BUFFER_SIZE/2);
+        curl_easy_setopt (curl, CURLOPT_HTTP_VERSION, (long)CURL_HTTP_VERSION_1_1);
         curl_easy_setopt (curl, CURLOPT_HEADERFUNCTION, http_content_header_handler);
         curl_easy_setopt (curl, CURLOPT_HEADERDATA, ctx);
-        curl_easy_setopt (curl, CURLOPT_NOSIGNAL, 1);
-        curl_easy_setopt (curl, CURLOPT_PROGRESSFUNCTION, http_curl_control);
-        curl_easy_setopt (curl, CURLOPT_NOPROGRESS, 0);
-        curl_easy_setopt (curl, CURLOPT_PROGRESSDATA, ctx);
+        curl_easy_setopt (curl, CURLOPT_NOSIGNAL, 1L);
+        curl_easy_setopt (curl, CURLOPT_XFERINFOFUNCTION, http_curl_control);
+        curl_easy_setopt (curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt (curl, CURLOPT_XFERINFODATA, ctx);
         // enable up to 10 redirects
-        curl_easy_setopt (curl, CURLOPT_FOLLOWLOCATION, 1);
-        curl_easy_setopt (curl, CURLOPT_MAXREDIRS, 10);
+        curl_easy_setopt (curl, CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt (curl, CURLOPT_MAXREDIRS, 10L);
 
-        curl_easy_setopt (curl, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_easy_setopt (curl, CURLOPT_CONNECTTIMEOUT, 10L);
 
         headers = curl_slist_append (headers, "Icy-Metadata:1");
         curl_easy_setopt (curl, CURLOPT_HTTPHEADER, headers);
@@ -668,6 +669,11 @@ http_thread_func (void *ctx) {
         curl_easy_setopt (curl, CURLOPT_CAINFO, getenv ("CURL_CA_BUNDLE"));
         // Without this, a server fails if Windows can't find out whether its certificate was revoked
         curl_easy_setopt (curl, CURLOPT_SSL_OPTIONS, (long)CURLSSLOPT_REVOKE_BEST_EFFORT);
+#else
+        const char *ca_file = ddb_curl_ca_file ();
+        if (ca_file) {
+            curl_easy_setopt (curl, CURLOPT_CAINFO, ca_file);
+        }
 #endif
         if (fp->pos > 0 && fp->length >= 0) {
             curl_easy_setopt (curl, CURLOPT_RESUME_FROM, (long)fp->pos);
@@ -675,46 +681,15 @@ http_thread_func (void *ctx) {
         if (deadbeef->conf_get_int ("network.proxy", 0)) {
             deadbeef->conf_lock ();
             curl_easy_setopt (curl, CURLOPT_PROXY, deadbeef->conf_get_str_fast ("network.proxy.address", ""));
-            curl_easy_setopt (curl, CURLOPT_PROXYPORT, deadbeef->conf_get_int ("network.proxy.port", 8080));
+            curl_easy_setopt (curl, CURLOPT_PROXYPORT, (long)deadbeef->conf_get_int ("network.proxy.port", 8080));
             const char *type = deadbeef->conf_get_str_fast ("network.proxy.type", "HTTP");
-            int curlproxytype = CURLPROXY_HTTP;
-            if (!strcasecmp (type, "HTTP")) {
-                curlproxytype = CURLPROXY_HTTP;
-            }
-#if LIBCURL_VERSION_MINOR >= 19 && LIBCURL_VERSION_PATCH >= 4
-            else if (!strcasecmp (type, "HTTP_1_0")) {
-                curlproxytype = CURLPROXY_HTTP_1_0;
-            }
-#endif
-#if LIBCURL_VERSION_MINOR >= 15 && LIBCURL_VERSION_PATCH >= 2
-            else if (!strcasecmp (type, "SOCKS4")) {
-                curlproxytype = CURLPROXY_SOCKS4;
-            }
-#endif
-            else if (!strcasecmp (type, "SOCKS5")) {
-                curlproxytype = CURLPROXY_SOCKS5;
-            }
-#if LIBCURL_VERSION_MINOR >= 18 && LIBCURL_VERSION_PATCH >= 0
-            else if (!strcasecmp (type, "SOCKS4A")) {
-                curlproxytype = CURLPROXY_SOCKS4A;
-            }
-            else if (!strcasecmp (type, "SOCKS5_HOSTNAME")) {
-                curlproxytype = CURLPROXY_SOCKS5_HOSTNAME;
-            }
-#endif
-            curl_easy_setopt (curl, CURLOPT_PROXYTYPE, curlproxytype);
+            curl_easy_setopt (curl, CURLOPT_PROXYTYPE, ddb_curl_proxy_type (type));
 
             const char *proxyuser = deadbeef->conf_get_str_fast ("network.proxy.username", "");
             const char *proxypass = deadbeef->conf_get_str_fast ("network.proxy.password", "");
             if (*proxyuser || *proxypass) {
-#if LIBCURL_VERSION_MINOR >= 19 && LIBCURL_VERSION_PATCH >= 1
                 curl_easy_setopt (curl, CURLOPT_PROXYUSERNAME, proxyuser);
                 curl_easy_setopt (curl, CURLOPT_PROXYPASSWORD, proxypass);
-#else
-                char pwd[200];
-                snprintf (pwd, sizeof (pwd), "%s:%s", proxyuser, proxypass);
-                curl_easy_setopt (curl, CURLOPT_PROXYUSERPWD, pwd);
-#endif
             }
             deadbeef->conf_unlock ();
         }

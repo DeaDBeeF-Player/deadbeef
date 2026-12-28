@@ -16,21 +16,36 @@ import sys
 sys.dont_write_bytecode = True  # no __pycache__ in the source folder
 import symbol_versions
 
-LIBRARIES = ['libBlocksRuntime.so*', 'libdispatch.so*', 'libcurl.so*', 'libmbed*.so*']
+LIBRARIES = ['libBlocksRuntime.so', 'libdispatch.so', 'libcurl.so', 'libmbedtls.so', 'libmbedx509.so']
+# The cryptographic library of mbedTLS: its name since 4.0, and before. 4.0 has a copy with the old name, which nothing
+# is linked to.
+CRYPTO_LIBRARIES = ['libtfpsacrypto.so', 'libmbedcrypto.so']
+
+
+def find_library(source, name):
+    """The library and its version symlinks: libcurl.so, libcurl.so.4, libcurl.so.4.8.0"""
+    return sorted(glob.glob(os.path.join(glob.escape(source), name + '*')))
+
+
+def find_libraries(source):
+    """The paths of all libraries which the player is shipped with"""
+    result = []
+    for names in [[name] for name in LIBRARIES] + [CRYPTO_LIBRARIES]:
+        paths = next(filter(None, (find_library(source, name) for name in names)), None)
+        if not paths:
+            sys.exit('static_install.py: no {} in {}'.format(' or '.join(names), source))
+        result += paths
+    return result
 
 
 def copy_libraries(source, destination):
     os.makedirs(destination, exist_ok=True)
-    for pattern in LIBRARIES:
-        paths = sorted(glob.glob(os.path.join(glob.escape(source), pattern)))
-        if not paths:
-            sys.exit('static_install.py: no {} in {}'.format(pattern, source))
-        for path in paths:
-            target = os.path.join(destination, os.path.basename(path))
-            if os.path.lexists(target):
-                os.remove(target)
-            shutil.copy(path, target, follow_symlinks=False) # keeps the version symlinks
-            print('Installing {} to {}'.format(path, destination))
+    for path in find_libraries(source):
+        target = os.path.join(destination, os.path.basename(path))
+        if os.path.lexists(target):
+            os.remove(target)
+        shutil.copy(path, target, follow_symlinks=False) # keeps the version symlinks
+        print('Installing {} to {}'.format(path, destination))
 
 
 def main():
