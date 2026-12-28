@@ -3481,9 +3481,14 @@ streamer_set_output (DB_output_t *output) {
     }
     plug_set_output (output);
 
+    // The data in the buffer is in the format which the previous output had, so it's played in this one. That can be another
+    // one than the track has, when the device or its settings didn't allow that. After this data the output is asked for the
+    // format of the track again.
     if (fmt.channels) {
         output->setformat (&fmt);
     }
+    memset (&prev_output_format, 0, sizeof (prev_output_format));
+    memset (&last_block_fmt, 0, sizeof (last_block_fmt));
 
     int res = 0;
     if (state == DDB_PLAYBACK_STATE_PLAYING) {

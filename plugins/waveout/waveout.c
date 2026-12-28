@@ -108,8 +108,9 @@ static volatile int audio_format_change_pending;
 static volatile MMRESULT device_open_failed;
 
 /* The format which the core asked for, when the device took only 16 bit stereo instead (else have_refused_fmt is 0).
-   Another device may take it, but the core does not send it again: when the output is restarted (free, setformat, play)
-   it hands back plugin.fmt, which is the 16 bit stereo one. So play tries refused_fmt first. All under waveoutCS. */
+   Another device may take it, but the core does not send it again before it reads: when the output is restarted (free,
+   setformat, play) it hands back plugin.fmt first, which is the 16 bit stereo one. So play tries refused_fmt first. All
+   under waveoutCS. */
 static ddb_waveformat_t refused_fmt;
 static int have_refused_fmt;
 /* after free, until the next setformat or play: a setformat with plugin.fmt is the format handed back */

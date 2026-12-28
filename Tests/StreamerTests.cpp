@@ -390,6 +390,36 @@ TEST_F(StreamerTests, test_nextTrack_currentWasDeleted_picksNextTrack) {
     deadbeef->plt_unref(plt);
 }
 
+// Such as after a change in the settings of the output. The device plays the track in another format than its own.
+TEST_F(StreamerTests, test_restartOutput_whilePlaying_asksForFormatOfTrackAgain) {
+    playlist_t *plt = plt_alloc ("testplt");
+    deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, "/sine.fake", NULL, NULL, NULL);
+    plt_set_curr (plt);
+
+    fakein_set_sleep (0);
+    fakeout_set_manual (1);
+    fakeout_set_realtime (0);
+    streamer_set_nextsong (0, 0);
+    streamer_yield ();
+    fakeout_consume (44100 * 4);
+    const ddb_waveformat_t track_fmt = _fakeout->fmt;
+
+    ddb_waveformat_t device_fmt = track_fmt;
+    device_fmt.samplerate = track_fmt.samplerate * 2;
+    _fakeout->setformat (&device_fmt);
+    streamer_set_output (_fakeout);
+    EXPECT_EQ (_fakeout->state (), DDB_PLAYBACK_STATE_PLAYING);
+    // what is in the buffer was made for the old format
+    EXPECT_EQ (_fakeout->fmt.samplerate, device_fmt.samplerate);
+
+    fakeout_consume (44100 * 4 * 2);
+    EXPECT_EQ (_fakeout->fmt.samplerate, track_fmt.samplerate);
+
+    fakeout_set_manual (0);
+    plt_set_curr (NULL);
+    plt_unref (plt);
+}
+
 TEST_F(StreamerTests, test_NaturalTrackTransition_SmallReads_FiresSongEventsOnce) {
     playlist_t *plt = plt_alloc ("testplt");
     playItem_t *trackA = (playItem_t *)deadbeef->plt_insert_file2 (0, (ddb_playlist_t *)plt, NULL, "/sine.fake", NULL, NULL, NULL);
