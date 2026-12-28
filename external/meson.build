@@ -120,8 +120,20 @@ if build['cocoaui-windows']
 
     apekitten_inc = include_directories('ApeKitten/runtime', 'ApeKitten/ApeKitten', 'ApeKitten/runtime/win32/include')
 
+    # Of the libraries below these two are no import libraries: the thousands of constants of the Windows SDK in them
+    # would be exported too
+    static_libs = []
+    foreach name : ['libuuid.a', 'libgdiplus.a']
+        static_libs += files(run_command(cc.cmd_array(), '-print-file-name=' + name, check: true).stdout().strip())
+    endforeach
+    excluded_symbols = custom_target('apekitten-excluded-symbols',
+        input: static_libs,
+        output: 'apekitten-excluded-symbols.rsp',
+        command: [find_program('ApeKitten/scripts/windows-excluded-symbols.sh'), find_program('x86_64-w64-mingw32-nm'),
+            '@OUTPUT@', '@INPUT@'])
+
     # Undo the project-wide flags of shared/windows (the compatibility layer of the player, which renames stat, rename
-    # and others), and keep every section: nothing is to be dropped from the library
+    # and others), and keep unused functions: a program may use every one of them
     win_args = ['-U_POSIX_C_SOURCE', '-D_MINGW32_LAYER_H_', '-fbuiltin', '-fno-function-sections',
         '-fno-data-sections', '-DUNICODE', '-D_UNICODE']
 
@@ -137,18 +149,34 @@ if build['cocoaui-windows']
         link_args: [
             '-lwinhttp', '-lshell32', '-lole32', '-luuid', '-lgdiplus', '-lgdi32', '-ldwmapi', '-ladvapi32',
             '-lcomctl32', '-luxtheme', '-lcomdlg32', '-lshcore', '-limm32', '-luser32',
-            '-Wl,--no-gc-sections',
-            # every symbol is exported; the class of constant strings also has to be exported by name, as data
-            '-Wl,--export-all-symbols',
+            # Drops the unused constants of the SDK. Only COMDAT sections can go, and the lists of the classes and
+            # categories are in others; what registers them has to be named, or no class would exist at run time.
+            '-Wl,--gc-sections', '-Wl,--icf=none', '-Wl,-Xlink=-include:.objc_ctor',
+            # every symbol of its own is exported; the class of constant strings also has to be exported by name, as data
+            '-Wl,--export-all-symbols', '-Wl,@' + excluded_symbols.full_path(),
             '-Xlinker', '-Xlink=-export:$_OBJC_CLASS_NSConstantString,data',
             # clang refers to that class as if it came from a DLL, lld resolves it
             '-Wl,-Xlink=-ignore:4217',
         ],
+        link_depends: excluded_symbols,
         # the C++ files offer a C interface and need nothing of a C++ library
         link_language: 'c',
         override_options: ['cpp_std=c++14'],
         install: true,
         install_dir: ddb_bindir)
+
+    # Fails the build when a class, function or constant of the public headers isn't exported, or one of the SDK is
+    custom_target('apekitten-exports-check',
+        input: apekitten_lib,
+        output: 'apekitten-exports.stamp',
+        command: [python3, files('ApeKitten/scripts/check-windows-exports.py'), '--stamp', '@OUTPUT@',
+            '--readobj', find_program('llvm-readobj'), '--excluded', excluded_symbols,
+            '--root', meson.current_source_dir() / 'ApeKitten', '@INPUT@', '--', cc.cmd_array(), get_option('objc_args'),
+            '-I' + meson.current_source_dir() / 'ApeKitten/runtime',
+            '-I' + meson.current_source_dir() / 'ApeKitten/ApeKitten',
+            '-I' + meson.current_source_dir() / 'ApeKitten/runtime/win32/include',
+            '-DUNICODE', '-D_UNICODE', '-fobjc-runtime=gnustep-2.0', '-fobjc-arc', '-fblocks'],
+        build_by_default: true)
 
     apekitten_deps += {'windows': declare_dependency(link_with: apekitten_lib, include_directories: apekitten_inc,
         link_args: ['-lgdi32', '-luser32', '-Wl,-Xlink=-ignore:4217'])}

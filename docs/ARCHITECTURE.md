@@ -95,7 +95,8 @@ gtkui nor the plugins which need it (`lyrics`, `pltbrowser`, `shellexecui`, `con
 (the GTK packages are in the Docker image and in `scripts/setup_windows_cross.sh`); `--gui GTK3` then selects it.
 The translations are built and shipped too (`libtinytext.dll` and the `locale/` folder; `-Dnls=false` in `DDB_MESON_ARGS`
 leaves them out). The link of CocoaUI must not drop unused sections (`--no-gc-sections`): the Objective-C classes would go
-with them.
+with them. `libapekitten.dll` drops them, but names what registers its classes (`external/meson.build`). It exports the
+symbols of ApeKitten and not those of the Windows SDK; the build checks that against ApeKitten's public headers.
 `DDB_MESON_ARGS` is applied to a new build folder (`build/windows-<config>`) and to an existing one (`meson configure`).
 The process is made per monitor DPI aware only when a CocoaUI GUI plugin is loaded: there is no manifest for that,
 since it would change the GTK UIs.
