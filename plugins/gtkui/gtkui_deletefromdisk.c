@@ -89,7 +89,8 @@ int
 gtkui_delete_file (ddbDeleteFromDiskController_t ctl, const char *uri) {
     const char *path = ddb_file_uri_path (uri);
     if (path == NULL) {
-        path = uri; // such as a network path on Windows
+        trace ("Not a file: %s\n", uri);
+        return 0;
     }
 
     int deleted;

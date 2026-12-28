@@ -23,7 +23,7 @@
 
 // Track URIs of local files and deleting them. Header only, no dependencies.
 //
-// A track URI is a plain path ("/a/b", "C:\a\b", "C:/a/b") or "file://" followed by the path. The text after
+// A track URI is a plain path ("/a/b", "C:\a\b", "C:/a/b", "\\server\share\a") or "file://" followed by the path. The text after
 // "file://" is the path itself, NOT percent-encoded (DeaDBeeF writes it as is), so "#", "?" and "%41" in it are
 // ordinary characters. NSURL URLWithString: would cut the path at "#"/"?" and decode "%41": don't use it for track URIs.
 
@@ -32,6 +32,23 @@
 
 #include <stddef.h>
 #include <string.h>
+
+// 1 for "\\server\share\file". The share alone isn't a file, and "\\.\" and "\\?\" are devices and raw paths.
+static inline int
+ddb_is_windows_network_path (const char *path) {
+    if (strncmp (path, "\\\\", 2) || path[2] == '.' || path[2] == '?') {
+        return 0;
+    }
+    path += 2;
+    for (int i = 0; i < 2; i++) { // the server, the share
+        size_t length = strcspn (path, "/\\");
+        if (length == 0 || path[length] == 0) {
+            return 0;
+        }
+        path += length + 1;
+    }
+    return path[0] != 0;
+}
 
 // The file system path inside the URI (a pointer into uri), or NULL when the URI is not a local file.
 static inline const char *
@@ -47,7 +64,7 @@ ddb_file_uri_path (const char *uri) {
             path++;
         }
     }
-    if (path[0] == '/') {
+    if (path[0] == '/' || ddb_is_windows_network_path (path)) {
         return path;
     }
     if (((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')) && path[1] == ':'
