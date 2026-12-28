@@ -1058,6 +1058,58 @@ load_gui_plugin (const char **plugdirs) {
 #endif
 }
 
+#ifndef ANDROID
+// Plugins of older versions which are part of the program now, under another name or in another plugin. Their files can
+// be left in a plugin folder, for example when a portable package was unpacked over an older one, and would add the same
+// features twice. They are not loaded.
+// File names without the extension. Not for plugins which were removed without a replacement: these still work.
+static const char *const merged_plugins[] = {
+    "ddb_ao", // psf
+    "mpgmad", // mp3
+    NULL
+};
+
+// The files of such plugins which were found
+static char **merged_plugin_files;
+static int num_merged_plugin_files;
+
+static int
+is_merged_plugin (const char *name, size_t len) {
+    for (int i = 0; merged_plugins[i]; i++) {
+        if (strlen (merged_plugins[i]) == len && !strncmp (merged_plugins[i], name, len)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void
+add_merged_plugin_file (const char *plugdir, const char *d_name) {
+    size_t size = strlen (plugdir) + strlen (d_name) + 2;
+    char *path = malloc (size);
+    snprintf (path, size, "%s/%s", plugdir, d_name);
+    merged_plugin_files = realloc (merged_plugin_files, (num_merged_plugin_files + 1) * sizeof (char *));
+    merged_plugin_files[num_merged_plugin_files++] = path;
+}
+
+// One message for all files. It's an error, because only errors are kept until the log window exists.
+static void
+report_merged_plugin_files (void) {
+    if (num_merged_plugin_files == 0) {
+        return;
+    }
+    trace_err ("These plugins of an older version were not loaded. They are part of the program now, and the files can be deleted:\n");
+    for (int i = 0; i < num_merged_plugin_files; i++) {
+        // separately, since the length of a log text is limited
+        trace_err ("%s\n", merged_plugin_files[i]);
+        free (merged_plugin_files[i]);
+    }
+    free (merged_plugin_files);
+    merged_plugin_files = NULL;
+    num_merged_plugin_files = 0;
+}
+#endif
+
 static int
 load_plugin_dir (const char *plugdir, int gui_scan) {
     int n = 0;
@@ -1123,6 +1175,12 @@ load_plugin_dir (const char *plugdir, int gui_scan) {
                 }
                 if (!p) {
                     trace ("plugin %s is blacklisted in config file\n", d_name);
+                    break;
+                }
+                if (is_merged_plugin (d_name, l - (sizeof (PLUGINEXT) - 1))) {
+                    if (!gui_scan) {
+                        add_merged_plugin_file (plugdir, d_name);
+                    }
                     break;
                 }
 #endif
@@ -1278,6 +1336,7 @@ plug_load_all (void) {
         }
         load_plugin_dir (plugdir, 0);
     }
+    report_merged_plugin_files ();
 #endif
 
 #ifdef ANDROID
