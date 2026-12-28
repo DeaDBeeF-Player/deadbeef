@@ -1098,8 +1098,9 @@ typedef struct {
                 }
                 else if (_areaselect_y > pt.y) {
                     // above, select 1st track in next group
-                    if (grp_index < (int)(self.groups.count-1)) {
-                        sel = self.groups[grp_index+1]->head_idx;
+                    int next = grp->head_idx + grp->num_items;
+                    if (next < (self.dataModel).rowCount) {
+                        sel = next;
                     }
                 }
                 else {
@@ -1193,7 +1194,7 @@ typedef struct {
     NSRect vis = sv.documentVisibleRect;
     PlaylistGroup *pinnedGroup = [self groupWithPinnedTitleAtY:pt.y];
 
-    if (sel == -1 && !album_art_column && (!grp || (pt.y > _grouptitle_height && grp_index >= grp->num_items))) {
+    if (!pinnedGroup && sel == -1 && !album_art_column && (!grp || (pt.y > _grouptitle_height && grp_index >= grp->num_items))) {
         // clicked empty space, deselect everything
         [self deselectAll];
     }
@@ -1698,17 +1699,22 @@ typedef struct {
 }
 
 // returns YES if scroll has occured as result of changing the cursor position
+/// How much of the visible part the pinned titles cover when the row is right below them
+- (int)pinnedTitlesHeightAboveRow:(int)row {
+    if (!(self.delegate).pinGroups) {
+        return 0;
+    }
+    // (there is always a title of the first level)
+    return MAX ([self.groupTree titlesHeightOfRow:row], _grouptitle_height);
+}
+
 - (BOOL)scrollToCursorRow:(int)row {
     int pos = [self rowPosForIndex:row];
     NSScrollView *sv = self.enclosingScrollView;
     NSRect vis = sv.documentVisibleRect;
     CGFloat scrollpos = vis.origin.y;
     CGFloat newscroll = scrollpos;
-    int pinnedHeight = 0;
-    if ((self.delegate).pinGroups) {
-        // (there is always a title of the first level)
-        pinnedHeight = MAX ([self.groupTree titlesHeightOfRow:row], _grouptitle_height);
-    }
+    int pinnedHeight = [self pinnedTitlesHeightAboveRow:row];
 
     if (pos < scrollpos + pinnedHeight) {
         newscroll = pos - pinnedHeight;
@@ -1741,7 +1747,7 @@ typedef struct {
     NSScrollView *sv = self.enclosingScrollView;
     NSRect vis = sv.documentVisibleRect;
 
-    if (pos < vis.origin.y || pos + rowheight >= vis.origin.y + vis.size.height) {
+    if (pos < vis.origin.y + [self pinnedTitlesHeightAboveRow:idx] || pos + rowheight >= vis.origin.y + vis.size.height) {
         [self scrollPoint:NSMakePoint(vis.origin.x, pos - vis.size.height/2)];
     }
 }

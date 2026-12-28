@@ -837,4 +837,65 @@ _lock (void) {
     XCTAssertEqualObjects (self.delegate.drawnCovers, (@[@"row 12 pinned y 344 height 228"]));
 }
 
+- (void)test_nestedGroups_showRowUnderThePinnedTitles_scrolls {
+    self.delegate.pinGroups = YES;
+    [self showNestedPlaylist];
+    [self scrollTo:300];
+    XCTAssertEqual ([self.view rowPosForIndex:13], 313);
+    [self.view scrollToRowWithIndex:13];
+    XCTAssertEqual (NSMinY (self.view.visibleRect), round (313 - NSHeight (self.view.visibleRect) / 2));
+    // below the titles it shows already
+    [self scrollTo:300];
+    [self.view scrollToRowWithIndex:16];
+    XCTAssertEqual (NSMinY (self.view.visibleRect), 300);
+}
+
+#pragma mark - Empty space below short groups
+
+/// A and B have one track, and a cover which is higher; C has 20 tracks.
+/// A 0...102 (its row 22...41), B 102...204 (its row 124...143), C 204...606
+- (void)showPlaylistWithShortGroups {
+    NSMutableArray<NSString *> *titles = [@[@"A", @"B"] mutableCopy];
+    while (titles.count < 22) {
+        [titles addObject:@"C"];
+    }
+    self.delegate.groupTitles = @[titles];
+    self.delegate.coverColumnWidth = 80;
+    [self showPlaylistWithRowCount:22 cursor:-1];
+    self.view.frame = NSMakeRect (0, 0, 300, 606);
+}
+
+- (void)test_dragSelectionUpToTheEmptySpaceOfAGroup_selectsFromTheNextGroup {
+    [self showPlaylistWithShortGroups];
+    NSEvent *(^event) (NSEventType, CGFloat) = ^(NSEventType type, CGFloat y) {
+        return [NSEvent mouseEventWithType:type
+                                  location:[self.view convertPoint:NSMakePoint (150, y) toView:nil]
+                             modifierFlags:0
+                                 timestamp:0
+                              windowNumber:self.window.windowNumber
+                                   context:nil
+                               eventNumber:0
+                                clickCount:1
+                                  pressure:1];
+    };
+    [self.view mouseDown:event (NSEventTypeLeftMouseDown, 230)];
+    [self.view mouseDragged:event (NSEventTypeLeftMouseDragged, 60)];
+    XCTAssertEqualObjects (self.model.selection, [NSIndexSet indexSetWithIndexesInRange:NSMakeRange (1, 2)]);
+    [self.view mouseUp:event (NSEventTypeLeftMouseUp, 60)];
+}
+
+- (void)test_clickOnAPinnedTitleOverEmptySpace_selectsTheGroup {
+    self.delegate.pinGroups = YES;
+    [self showPlaylistWithShortGroups];
+    [self scrollTo:50];
+    ASSERT_CLICK_SELECTS (60, 0, 0);
+}
+
+- (void)test_dropWithoutGroups_lowerHalfOfTheHundredthRow_isAfterIt {
+    [self showPlaylistWithRowCount:260 cursor:-1];
+    XCTAssertEqual ([self.view dragInsertPointForYPos:1885], 99);
+    XCTAssertEqual ([self.view dragInsertPointForYPos:1895], 100);
+    XCTAssertEqual ([self.view dragInsertPointForYPos:1905], 100);
+}
+
 @end
