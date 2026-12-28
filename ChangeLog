@@ -25,6 +25,7 @@ version 1.11.1
 	Fixed: Missing or wrong album covers when several are loaded at the same time, or when artwork settings are changed
 	Fixed: Incomplete covers kept in the artwork cache when the disk is full
 	Fixed: Log window hidden behind track properties when tags can't be written in CocoaUI on Windows and Linux
+	Fixed: No playlist selected after adding one while the playlist browser is shown in CocoaUI on Windows and Linux
 	Added: Smooth size changes of the settings window, and animated sidebar and Quick Look in CocoaUI on Windows and Linux
 	Added: Faster scrolling and drawing in CocoaUI on Windows and Linux
 	Added: Opening the context menu with Shift+F10 or the Menu key in CocoaUI on Windows and Linux
