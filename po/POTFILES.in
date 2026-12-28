@@ -116,6 +116,9 @@ plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c
 plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c
 plugins/gtkui/search.c
 plugins/gtkui/selpropertieswidget.c
+plugins/gtkui/shellexecui/shellexec.glade
+plugins/gtkui/shellexecui/shellexecui.c
+plugins/gtkui/shellexecui/shellexecuiinterface.c
 plugins/gtkui/support.c
 plugins/gtkui/trkproperties.c
 plugins/gtkui/trkproperties_artwork.c
@@ -134,10 +137,6 @@ plugins/gtkui/widgets/w_splitter.c
 plugins/gtkui/widgets/w_tabs.c
 plugins/gtkui/widgets/w_vectorscope.c
 plugins/gtkui/widgets/w_volumebar.c
-plugins/shellexecui/interface.c
-plugins/shellexecui/shellexec.glade
-plugins/shellexecui/shellexecui.c
-plugins/shellexecui/support.c
 plugins/wildmidi/wildmidiplug.c
 shared/scriptable/scriptable_localized.h
 src/actionhandlers.c

@@ -20,18 +20,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <gtk/gtk.h>
-#include "interface.h"
-#include "callbacks.h"
-#include "support.h"
 #include <deadbeef/deadbeef.h>
-#include "../gtkui/gtkui_api.h"
-#include "../shellexec/shellexec.h"
+#include "../../shellexec/shellexec.h"
+#include "../gtkui.h"
+#include "../support.h"
+#include "shellexecui.h"
+#include "shellexecuicallbacks.h"
+#include "shellexecuiinterface.h"
 
-#define trace(...) { fprintf(stderr, __VA_ARGS__); }
-
-DB_functions_t *deadbeef;
-static DB_misc_t plugin;
-static ddb_gtkui_t *gtkui_plugin;
 static Shx_plugin_t *shellexec_plugin;
 
 static Shx_action_t *actions; // list of actions being edited
@@ -67,7 +63,7 @@ static int
 is_empty(const char *name) {
     char *p = (char *)name;
     while(*p) {
-        if(*p != ' ' || *p != '\t') {
+        if(*p != ' ' && *p != '\t') {
             return 0;
         }
         p++;
@@ -81,7 +77,7 @@ on_save_button_clicked (GtkButton *button,
     gtk_widget_destroy(conf_dlg);
 }
 
-GtkWidget *create_edit_dlg(void) {
+static GtkWidget *create_edit_dlg(void) {
     GtkWidget *dlg = create_shellexec_conf_edit_dialog();
     gtk_window_set_transient_for(GTK_WINDOW(dlg),
                                  GTK_WINDOW(conf_dlg));
@@ -219,7 +215,7 @@ on_edit_cancel_button_clicked (GtkButton *button, gpointer user_data) {
 }
 
 static int
-validate_command_edit () {
+validate_command_edit (void) {
     const char *text;
     char message[256] = "";
     int valid = 1;
@@ -316,7 +312,7 @@ on_edit_ok_button_clicked (GtkButton *button, gpointer user_data) {
 }
 
 static void
-init_treeview() {
+init_treeview(void) {
     // Create the tree view and cell renderers
     GtkTreeView *treeview = GTK_TREE_VIEW(lookup_widget(conf_dlg, "command_treeview"));
     GtkCellRenderer *cell_renderer;
@@ -362,7 +358,7 @@ shellexecui_action_gtk (void *data)
     conf_dlg = create_shellexec_conf_dialog();
     gtk_widget_set_size_request (conf_dlg, 400, 400);
     gtk_window_set_transient_for(GTK_WINDOW(conf_dlg),
-                                 GTK_WINDOW(gtkui_plugin->get_mainwin()));
+                                 GTK_WINDOW(mainwin));
     init_treeview();
     gtk_widget_show(conf_dlg);
     return FALSE;
@@ -382,71 +378,12 @@ static DB_plugin_action_t shellexecui_action = {
     .next = NULL,
 };
 
-static DB_plugin_action_t *
-shxui_getactions(DB_playItem_t *it) {
+DB_plugin_action_t *
+shellexecui_get_actions (void) {
+    Shx_plugin_t *p = (Shx_plugin_t *)deadbeef->plug_get_for_id ("shellexec");
+    if (!p || p->misc.plugin.version_major != 1 || p->misc.plugin.version_minor < 1) {
+        return NULL;
+    }
+    shellexec_plugin = p;
     return &shellexecui_action;
-}
-
-int shxui_connect(void) {
-    gtkui_plugin = (ddb_gtkui_t *)deadbeef->plug_get_for_id (DDB_GTKUI_PLUGIN_ID);
-    if (!gtkui_plugin) {
-        fprintf (stderr, "shellexecui: can't find gtkui plugin\n");
-        return -1;
-    }
-    shellexec_plugin = (Shx_plugin_t *)deadbeef->plug_get_for_id ("shellexec");
-    if (!shellexec_plugin) {
-        fprintf (stderr, "shellexecui: can't find shellexec plugin\n");
-        return -1;
-    }
-    if(shellexec_plugin->misc.plugin.version_major != 1 ||
-       shellexec_plugin->misc.plugin.version_minor < 1) {
-        fprintf (stderr, "shellexecui: requires shellexec version 1.1 or higher\n");
-        return -1;
-    }
-    return 0;
-}
-
-static DB_misc_t plugin = {
-    DDB_PLUGIN_SET_API_VERSION
-    .plugin.version_major = 1,
-    .plugin.version_minor = 0,
-    .plugin.type = DB_PLUGIN_MISC,
-#if GTK_CHECK_VERSION(3,0,0)
-    .plugin.id = "shellexecui_gtk3",
-#else
-    .plugin.id = "shellexecui_gtk2",
-#endif
-    .plugin.name = "Shellexec UI",
-    .plugin.descr = "A GTK UI for the Shellexec plugin",
-    .plugin.copyright = 
-        "ShellExec GUI plugin for DeaDBeeF Player\n"
-        "Copyright (C) 2012 Azeem Arshad <kr00r4n@gmail.com>\n"
-        "Copyright (C) 2013-2014 Oleksiy Yakovenko\n"
-        "\n"
-        "This program is free software; you can redistribute it and/or\n"
-        "modify it under the terms of the GNU General Public License\n"
-        "as published by the Free Software Foundation; either version 2\n"
-        "of the License, or (at your option) any later version.\n"
-        "\n"
-        "This program is distributed in the hope that it will be useful,\n"
-        "but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-        "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-        "GNU General Public License for more details.\n"
-        "\n"
-        "You should have received a copy of the GNU General Public License\n"
-        "along with this program; if not, write to the Free Software\n"
-        "Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.\n",
-    .plugin.website = "http://azeemarshad.in",
-    .plugin.get_actions = shxui_getactions,
-    .plugin.connect = shxui_connect,
-};
-
-DB_plugin_t *
-#if GTK_CHECK_VERSION(3,0,0)
-shellexecui_gtk3_load (DB_functions_t *api) {
-#else
-shellexecui_gtk2_load (DB_functions_t *api) {
-#endif
-    deadbeef = api;
-    return DB_PLUGIN(&plugin);
 }

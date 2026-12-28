@@ -24,7 +24,7 @@ plugin_names = [
     'ddb_gui_cocoaui_GTK4', 'ddb_gui_cocoaui_windows', 'ddb_mono2stereo', 'ddb_out_pw', 'ddb_shn', 'ddb_soundtouch',
     'dsp_libsrc', 'ffap', 'ffmpeg', 'flac', 'gme', 'hotkeys', 'in_sc68', 'lastfm', 'm3u',
     'medialib', 'mms', 'mp3', 'mpris', 'musepack', 'notify', 'nullout', 'opus', 'oss',
-    'portaudio', 'psf', 'pulse', 'rg_scanner', 'shellexec', 'shellexecui_gtk2', 'shellexecui_gtk3', 'sid', 'sndfile',
+    'portaudio', 'psf', 'pulse', 'rg_scanner', 'shellexec', 'sid', 'sndfile',
     'supereq', 'tta', 'vfs_curl', 'vfs_zip', 'vorbis', 'vtx', 'waveout', 'wavpack', 'wildmidi', 'wma',
 ]
 

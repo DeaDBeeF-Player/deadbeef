@@ -305,6 +305,9 @@ _("Close playlists with middle mouse button in the Playlist Browser");
 _("Highlight current playlist");
 // xgettext:no-c-format
 _("Play on double-click");
+// plugins/gtkui/shellexecui/shellexecui.c
+// xgettext:no-c-format
+_("Configure Custom Shell Commands");
 // plugins/lastfm/lastfm.c
 // xgettext:no-c-format
 _("Lookup on Last.fm");
@@ -379,9 +382,6 @@ _("Default song length (in minutes)");
 _("Samplerate");
 // xgettext:no-c-format
 _("Skip when shorter than (sec)");
-// plugins/shellexecui/shellexecui.c
-// xgettext:no-c-format
-_("Configure Custom Shell Commands");
 // plugins/shn/shnplugin.c
 // xgettext:no-c-format
 _("Relative seek table path");

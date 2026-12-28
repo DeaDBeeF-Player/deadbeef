@@ -66,6 +66,7 @@
 #include "relocatedlg.h"
 #include "rg.h"
 #include "search.h"
+#include "shellexecui/shellexecui.h"
 #include "support.h"
 #include "trkproperties.h"
 #include "widgets.h"
@@ -2295,6 +2296,8 @@ static DB_plugin_action_t action_edit_redo = {
 
 static DB_plugin_action_t *
 gtkui_get_actions (DB_playItem_t *it) {
+    // The last action depends on another plugin
+    action_ml_refresh.next = shellexecui_get_actions ();
     return &action_edit_redo;
 }
 
@@ -2422,6 +2425,26 @@ ddb_gtkui_t plugin = {
                             " misrepresented as being the original software.\n"
                             "\n"
                             "3. This notice may not be removed or altered from any source distribution.\n"
+                            "\n"
+                            "\n"
+                            "ShellExec GUI\n"
+                            "Copyright (C) 2012 Azeem Arshad <kr00r4n@gmail.com>\n"
+                            "Copyright (C) 2013-2014 Oleksiy Yakovenko\n"
+                            "\n"
+                            "This program is free software; you can redistribute it and/or\n"
+                            "modify it under the terms of the GNU General Public License\n"
+                            "as published by the Free Software Foundation; either version 2\n"
+                            "of the License, or (at your option) any later version.\n"
+                            "\n"
+                            "This program is distributed in the hope that it will be useful,\n"
+                            "but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+                            "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
+                            "GNU General Public License for more details.\n"
+                            "\n"
+                            "You should have received a copy of the GNU General Public License\n"
+                            "along with this program; if not, write to the Free Software\n"
+                            "Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.\n"
+                            "\n"
                             "\n"
                             "\n"
                             "GTK - The GIMP Toolkit\n"

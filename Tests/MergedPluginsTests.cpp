@@ -114,7 +114,8 @@ static const std::string kMessage = "part of the program now";
 
 TEST_F (MergedPluginsTests, test_loadAll_mergedPlugins_notLoadedAndReportedInOneMessage) {
     std::vector<std::string> merged;
-    for (const char *name : { "ddb_ao", "lyrics_gtk2", "lyrics_gtk3", "mpgmad", "pltbrowser_gtk2", "pltbrowser_gtk3" }) {
+    for (const char *name : { "ddb_ao", "lyrics_gtk2", "lyrics_gtk3", "mpgmad", "pltbrowser_gtk2", "pltbrowser_gtk3",
+                              "shellexecui_gtk2", "shellexecui_gtk3" }) {
         merged.push_back (addFile (name));
     }
 

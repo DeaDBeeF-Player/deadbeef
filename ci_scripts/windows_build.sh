@@ -4,9 +4,8 @@
 #
 #   ci_scripts/windows_build.sh [release|debug]...    (default: both)
 #
-# The CocoaUI plugin (cocoaui_windows) is the default UI, and the GTK UI is not built: no gtkui, and none of the plugins
-# which need it (shellexecui, converter_gtk3). To build with GTK, pass -Dgtk3=enabled in
-# DDB_MESON_ARGS.
+# The CocoaUI plugin (cocoaui_windows) is the default UI, and the GTK UI is not built: no gtkui, and not the plugin which
+# needs it (converter_gtk3). To build with GTK, pass -Dgtk3=enabled in DDB_MESON_ARGS.
 # DDB_MESON_ARGS: additional Meson options, e.g. -Dcocoaui_windows=disabled. They come after the options of this script,
 # and are applied to an existing build folder too (with "meson configure"; options of "meson setup" other than -D are
 # only used for a new folder).

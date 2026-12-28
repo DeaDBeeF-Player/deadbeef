@@ -1070,6 +1070,8 @@ static const char *const merged_plugins[] = {
     "mpgmad", // mp3
     "pltbrowser_gtk2", // ddb_gui_GTK2
     "pltbrowser_gtk3", // ddb_gui_GTK3
+    "shellexecui_gtk2", // ddb_gui_GTK2
+    "shellexecui_gtk3", // ddb_gui_GTK3
     NULL
 };
 

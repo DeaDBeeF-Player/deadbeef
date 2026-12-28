@@ -27,7 +27,6 @@ my @ignore_paths_android = (
     'plugins/pulse',
     'plugins/rg_scanner',
     'plugins/shellexec',
-    'plugins/shellexecui',
     'plugins/shn',
     'plugins/sndio',
     'plugins/soundtouch',
