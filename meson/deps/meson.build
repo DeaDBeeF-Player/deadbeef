@@ -169,7 +169,7 @@ glib_table = {
 
 if not staticlink
     foreach name, modules : glib_table
-        # CocoaUI is off by default: don't look for its dependencies then
+        # Don't look for the dependencies of a CocoaUI version which is disabled (GTK4 is by default)
         wanted = not name.startswith('cocoaui') or not get_option(name).disabled()
         found = wanted
         parts = []

@@ -44,13 +44,24 @@ if not cc.has_argument('-fblocks')
     error('The C compiler does not support -fblocks')
 endif
 
-need_objc = not get_option('cocoaui_gtk3').disabled() or not get_option('cocoaui_gtk4').disabled() \
-    or not get_option('cocoaui_windows').disabled()
-if need_objc
-    add_languages('objc', native: false)
-    objc = meson.get_compiler('objc')
-    if objc.get_id() != 'clang'
-        error(clang_message.format('Objective-C', objc.get_id()))
+# Only CocoaUI is in Objective-C. Without clang for it, "auto" leaves CocoaUI out, and "enabled" is an error.
+want_objc = false
+require_objc = false
+foreach name : host_machine.system() == 'windows' ? ['cocoaui_windows'] : ['cocoaui_gtk3', 'cocoaui_gtk4']
+    want_objc = want_objc or not get_option(name).disabled()
+    require_objc = require_objc or get_option(name).enabled()
+endforeach
+have_objc = false
+if want_objc
+    if add_languages('objc', native: false, required: require_objc)
+        objc = meson.get_compiler('objc')
+        have_objc = objc.get_id() == 'clang'
+        if require_objc and not have_objc
+            error(clang_message.format('Objective-C', objc.get_id()))
+        endif
+    endif
+    if not have_objc
+        message('CocoaUI is not built: the Objective-C compiler is not clang. Set up a new build folder with OBJC=clang')
     endif
 endif
 
@@ -207,7 +218,7 @@ else
     ]
 endif
 languages = ['c', 'cpp']
-if need_objc
+if have_objc
     languages += 'objc'
 endif
 add_project_arguments(common_args, language: languages)

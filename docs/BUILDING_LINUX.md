@@ -62,8 +62,10 @@ Options are passed to `meson setup` as `-Dname=value`, and can be changed later 
 * Plugins and features are `auto` by default (built when the dependencies are found), and can be set to `enabled` (a
   missing dependency is an error) or `disabled`. For example: `-Dgtk2=disabled -Dvfs_curl=enabled`
 * `-Dnls=false` builds without localization, gettext is not needed then.
-* CocoaUI is disabled by default: `-Dcocoaui_gtk3=enabled` or `-Dcocoaui_gtk4=enabled` (needs clang 18 or newer, and
-  GTK 3.24 or GTK4).
+* CocoaUI is built like the other plugins when its dependencies are found: GTK 3.24, jansson, libcurl, zlib, and clang 18
+  or newer, also for Objective-C (`OBJC=clang`), on x86_64 or aarch64. It is the default user interface then;
+  `-Ddefault_gui_plugin=GTK3` makes it GTKUI, and `-Dcocoaui_gtk3=disabled` leaves CocoaUI out. The GTK4 version is
+  disabled by default: `-Dcocoaui_gtk4=enabled`.
 
 ## Other commands
 
@@ -83,6 +85,7 @@ distribution may vary.
 | libdispatch, with BlocksRuntime | everything, this one is mandatory |
 | gtk+-2.0 >= 2.16 (+ gthread, + glib) | GTK+ 2.0 user interface |
 | gtk+-3.0 >= 3.10 (+ gthread, + glib) | GTK+ 3.0 user interface |
+| gtk+-3.0 >= 3.24, jansson, libcurl, zlib | CocoaUI |
 | jansson | mandatory for both GTK2 and GTK3 UIs, used for loading the column configuration; also required for downloading album art (`-Dartwork_network`) |
 | xlib | global hotkeys and GTKUI |
 | alsa-lib | ALSA output plugin |

@@ -69,8 +69,8 @@ version 1.11.0
 		- logging option
 		- many fixes in loading and updating
 		- Last.fm support is removed
-	Changed: CocoaUI is the default UI in the official builds for Windows and Linux, instead of GTKUI.
-		The Linux builds still have GTKUI: choose GTK3 or GTK2 as "GUI plugin" in the settings,
+	Changed: CocoaUI is the default UI on Windows and Linux, instead of GTKUI.
+		GTKUI is still available on Linux: choose GTK3 or GTK2 as "GUI plugin" in the settings,
 		and restart the player
 	Changed: The zip packages for Windows keep the settings in %APPDATA%\deadbeef, like the installer.
 		To keep them in the program folder, create a folder named "config" there,
