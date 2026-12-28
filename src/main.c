@@ -1365,6 +1365,10 @@ main (int argc, char *argv[]) {
 #ifdef __GLIBC__
     install_sigsegv_handler ();
 #endif
+#ifdef SIGPIPE // not on Windows
+    // An encoder of the converter which ends early would end the player too. The write to it fails instead.
+    signal (SIGPIPE, SIG_IGN);
+#endif
     setlocale (LC_ALL, "");
     setlocale (LC_NUMERIC, "C");
 #if ENABLE_NLS
