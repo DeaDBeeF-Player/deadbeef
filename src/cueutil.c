@@ -37,7 +37,6 @@
 #include "cueutil.h"
 
 #define SKIP_BLANK_CUE_TRACKS 0
-#define MAX_CUE_TRACKS 99
 
 enum {
     CUE_FIELD_ALBUM_PERFORMER,
@@ -115,7 +114,7 @@ typedef struct {
     const uint8_t *p; // buffer ptr
     const char *charset; // detected charset
     int have_track; // whether track info has been found, before encountering the TRACK field
-    playItem_t *cuetracks[MAX_CUE_TRACKS]; // all loaded cue tracks after splitting
+    playItem_t **cuetracks; // all loaded cue tracks after splitting, with space for `ncuetracks`
     int ntracks; // count of cuetracks
 
     int64_t currsample;
@@ -700,6 +699,10 @@ _load_nextfile (cueparser_t *cue) {
 
 static int
 plt_process_cue_track (playlist_t *plt, cueparser_t *cue) {
+    if (cue->ntracks >= cue->ncuetracks) {
+        return -1;
+    }
+
     // fix track number
     char *p = cue->cuefields[CUE_FIELD_TRACK];
     while (*p && isdigit (*p)) {
@@ -821,6 +824,8 @@ plt_load_cuesheet_from_buffer (playlist_t *plt, playItem_t *after, const char *f
         goto error;
     }
 
+
+    cue.cuetracks = calloc (cue.ncuetracks, sizeof (playItem_t *));
 
     snprintf(cue.cuefields[CUE_FIELD_TOTALTRACKS], CUE_FIELD_LEN, "%d", cue.ncuetracks);
 
@@ -944,6 +949,7 @@ error:
         plt_free (cue.temp_plt);
     }
     free (cue.used_names);
+    free (cue.cuetracks);
     return result;
 }
 

@@ -248,6 +248,13 @@ TEST_F(CuesheetTests, test_CueWithoutFolder_OnlyItsTracksAreLoaded) {
     EXPECT_EQ(folder.load ("test.cue"), (Names { "a.mp3", "a.mp3" }));
 }
 
+TEST_F(CuesheetTests, test_CueWithMoreThan99Tracks_AllTracksAreLoaded) {
+    CueFolder folder;
+    folder.addAudio ("a.mp3");
+    folder.addCue ("test.cue", std::vector<std::string> (150, "a.mp3"));
+    EXPECT_EQ(folder.load (), Names (300, "a.mp3"));
+}
+
 TEST_F(CuesheetTests, test_ArchiveWithCueInFolder_FileIsLoadedOnce) {
     if (!plug_get_for_id ("vfs_zip")) {
         GTEST_SKIP () << "the plugin for archives isn't loaded in this test program";
