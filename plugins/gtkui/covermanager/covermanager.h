@@ -73,6 +73,10 @@ covermanager_create_scaled_image (covermanager_t *manager, GdkPixbuf *image, Gtk
 GtkAllocation
 covermanager_desired_size_for_image_size (covermanager_t *manager, GtkAllocation image_size, GtkAllocation availableSize);
 
+/// The memory which the pixels of the image take, 0 for NULL
+size_t
+covermanager_image_byte_size (GdkPixbuf *image);
+
 /// Add a listener, which will be notified after the covers cache has been reset.
 /// Must be called on the main thread.
 void

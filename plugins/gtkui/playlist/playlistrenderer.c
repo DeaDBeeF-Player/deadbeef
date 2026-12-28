@@ -33,6 +33,7 @@
 #include "plcommon.h"
 
 #define min(x,y) ((x)<(y)?(x):(y))
+#define max(x,y) ((x)>(y)?(x):(y))
 
 extern DB_functions_t *deadbeef;
 
@@ -53,6 +54,13 @@ static GHashTable *playlist_thumb_index;
 static GQueue playlist_thumb_lru = G_QUEUE_INIT;
 // Incremented when the cache is cleared, so that the covers requested before that are not cached
 static int playlist_thumb_generation;
+
+// The covers of the groups, scaled to the size in which they are drawn. All visible ones have to fit: without them, a
+// playlist showing more covers than the cache of the cover manager can hold would load them again on every redraw.
+// Visible covers can't take more than their column on the screen, so this is enough for a large one with a high resolution.
+#define GROUP_ART_CACHE_MAX 200
+#define GROUP_ART_CACHE_BYTES (32 * 1024 * 1024)
+static gobj_cache_t group_art_cache;
 
 static gboolean
 _playlist_thumb_is_image (GdkPixbuf *thumb) {
@@ -113,6 +121,10 @@ _playlist_thumb_cache_put (const char *key, GdkPixbuf *thumb) {
 void
 pl_common_clear_thumb_cache (void) {
     playlist_thumb_generation++;
+    if (group_art_cache != NULL) {
+        gobj_cache_free (group_art_cache);
+        group_art_cache = NULL;
+    }
     if (playlist_thumb_index != NULL) {
         g_hash_table_remove_all (playlist_thumb_index);
     }
@@ -472,6 +484,77 @@ cover_draw_cairo (GdkPixbuf *pixbuf, int x, int min_y, int max_y, int width, int
     cairo_restore(cr);
 }
 
+/// Scales the cover to fit into this many pixels of the screen, and keeps the result. Returns a retained image.
+static GdkPixbuf *
+_add_group_art (const char *key, GdkPixbuf *image, GtkAllocation available_pixels) {
+    covermanager_t *cm = covermanager_shared ();
+    GtkAllocation size = {0};
+    size.width = gdk_pixbuf_get_width (image);
+    size.height = gdk_pixbuf_get_height (image);
+    GtkAllocation scaled_size = covermanager_desired_size_for_image_size (cm, size, available_pixels);
+    scaled_size.width = max (scaled_size.width, 1);
+    scaled_size.height = max (scaled_size.height, 1);
+
+    GdkPixbuf *scaled = covermanager_create_scaled_image (cm, image, scaled_size);
+    if (group_art_cache == NULL) {
+        group_art_cache = gobj_cache_new (GROUP_ART_CACHE_MAX, GROUP_ART_CACHE_BYTES);
+    }
+    gobj_cache_set (group_art_cache, key, G_OBJECT (scaled), covermanager_image_byte_size (scaled));
+    return scaled;
+}
+
+/// Returns the retained cover of the group, scaled for drawing. If it's not loaded yet, returns NULL, and redraws the
+/// playlist when it is.
+static GdkPixbuf *
+_group_art (DdbListview *listview, DB_playItem_t *it, int art_width, int art_height) {
+    int scale = 1;
+#if GTK_CHECK_VERSION(3, 10, 0)
+    scale = gtk_widget_get_scale_factor (GTK_WIDGET (listview));
+#endif
+    GtkAllocation available_pixels = {0};
+    available_pixels.width = art_width * scale;
+    available_pixels.height = art_height * scale;
+
+    deadbeef->pl_lock ();
+    const char *uri = deadbeef->pl_find_meta (it, ":URI");
+    char *key = g_strdup_printf ("%dx%d:%s", available_pixels.width, available_pixels.height, uri ? uri : "");
+    deadbeef->pl_unlock ();
+
+    GObject *cached = NULL;
+    if (group_art_cache != NULL && gobj_cache_try_get (group_art_cache, key, &cached)) {
+        g_free (key);
+        return GDK_PIXBUF (cached);
+    }
+
+    int generation = playlist_thumb_generation;
+    deadbeef->pl_item_ref (it);
+    GdkPixbuf *image = covermanager_cover_for_track (covermanager_shared (), it, 0, ^(GdkPixbuf *img) { // img only valid in this block
+        deadbeef->pl_item_unref (it);
+
+        if (img != NULL) {
+            // Every redraw while the cover was loading has added a block: only the first one has to scale it.
+            // Skip the cover if the cache was cleared while it was loading.
+            if (generation == playlist_thumb_generation
+                && (group_art_cache == NULL || !gobj_cache_try_get (group_art_cache, key, NULL))) {
+                gobj_unref (_add_group_art (key, img, available_pixels));
+            }
+            gtk_widget_queue_draw (GTK_WIDGET (listview));
+        }
+        g_free (key);
+        // FIXME: redraw only the group rect
+    });
+    if (image == NULL) {
+        return NULL;
+    }
+
+    // completion block won't be called
+    deadbeef->pl_item_unref (it);
+    GdkPixbuf *scaled = _add_group_art (key, image, available_pixels);
+    gobj_unref (image);
+    g_free (key);
+    return scaled;
+}
+
 void
 pl_common_draw_album_art (DdbListview *listview, cairo_t *cr, DdbListviewGroup *grp, void *user_data, int min_y, int next_y, int x, int y, int width, int height, int alignment) {
     int art_width = width - ART_PADDING_HORZ * 2;
@@ -487,21 +570,7 @@ pl_common_draw_album_art (DdbListview *listview, cairo_t *cr, DdbListviewGroup *
 
     covermanager_t *cm = covermanager_shared();
 
-    GdkPixbuf *image = NULL;
-
-    deadbeef->pl_item_ref (it);
-    image = covermanager_cover_for_track(cm, it, 0, ^(GdkPixbuf *img) { // img only valid in this block
-        deadbeef->pl_item_unref (it);
-
-        if (img != NULL) {
-            gtk_widget_queue_draw (GTK_WIDGET (listview));
-        }
-        // FIXME: redraw only the group rect
-    });
-    if (image != NULL) { // completion block won't be called
-        deadbeef->pl_item_unref (it);
-        it = NULL;
-    }
+    GdkPixbuf *image = _group_art (listview, it, art_width, art_height);
     if (image == NULL) {
         // FIXME: the problem here is that if the cover is not found (yet) -- it won't draw anything, but the rect is already invalidated, and will come out as background color
         return;
