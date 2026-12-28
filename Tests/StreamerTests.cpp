@@ -1048,11 +1048,12 @@ TEST_F(StreamerTests, test_LowSampleRate_SpectrumListener_GetsASteadySpectrum) {
         if (d.empty () || d[peak] <= 0) {
             continue;
         }
-        min_peak = count ? std::min (min_peak, d[peak]) : d[peak];
-        max_peak = std::max (max_peak, d[peak]);
+        // (min and max can be macros of common.h)
+        min_peak = count ? std::min<float> (min_peak, d[peak]) : d[peak];
+        max_peak = std::max<float> (max_peak, d[peak]);
         for (size_t i = 0; i < d.size (); i++) {
             if (i + 8 < peak || i > peak + 8) {
-                max_other = std::max (max_other, d[i] / d[peak]);
+                max_other = std::max<float> (max_other, d[i] / d[peak]);
             }
         }
         count++;
