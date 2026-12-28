@@ -313,6 +313,17 @@ _add_playlist (int before, const char *title) {
     }
 }
 
+/// A tooltip of the item with the submenu would cover the submenu
+- (void)test_playlist_autosort_onlyTheTwoWaysHaveATooltip {
+    NSMenuItem *autosort = [[self menuOfPlaylist:self.other] valueForKey:@"autosortPlaylistItem"];
+    XCTAssertNil(autosort.toolTip);
+    NSMutableArray<NSNumber *> *tooltips = [NSMutableArray new];
+    for (NSMenuItem *item in autosort.submenu.itemArray) {
+        [tooltips addObject:@(item.toolTip.length > 0)];
+    }
+    XCTAssertEqualObjects(tooltips, (@[@NO, @YES, @YES]));
+}
+
 - (void)test_playlist_autosort_theWayIsSavedInThePlaylist {
     NSArray<NSString *> *expected = @[@"x--", @"-x-", @"--x"];
     for (NSNumber *way in @[@2, @1, @0]) {

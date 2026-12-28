@@ -117,6 +117,10 @@ _create_autosort_menu (int autosort) {
         group = gtk_radio_menu_item_get_group (GTK_RADIO_MENU_ITEM (item));
         gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (item), i == autosort);
         g_signal_connect ((gpointer)item, "toggled", G_CALLBACK (on_autosort_toggled), GINT_TO_POINTER (i));
+        if (i != 0) {
+            // (not on the item with the submenu, which it would cover)
+            gtk_widget_set_tooltip_text (item, _("Re-apply the last sort you chose every time when adding new files to this playlist"));
+        }
         gtk_widget_show (item);
         gtk_menu_shell_append (GTK_MENU_SHELL (menu), item);
     }
@@ -177,7 +181,6 @@ gtkui_create_pltmenu (ddb_playlist_t *playlist) {
             autosort_enabled = deadbeef->plt_find_meta_int (current_playlist, "autosort_enabled", 0);
         }
         autosort = gtk_menu_item_new_with_label (_("Autosort"));
-        gtk_widget_set_tooltip_text(autosort, _("Re-apply the last sort you chose every time when adding new files to this playlist"));
         gtk_menu_item_set_submenu (GTK_MENU_ITEM (autosort), _create_autosort_menu (autosort_enabled));
         gtk_widget_show (autosort);
         gtk_menu_shell_insert(GTK_MENU_SHELL(menu), autosort, 3);

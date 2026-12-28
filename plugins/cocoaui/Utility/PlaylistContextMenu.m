@@ -54,7 +54,6 @@ extern DB_functions_t *deadbeef;
 
         if (playlist != NULL) {
             self.autosortPlaylistItem = [[NSMenuItem alloc] initWithTitle:_(@"Autosort") action:nil keyEquivalent:@""];
-            self.autosortPlaylistItem.toolTip = _(@"Re-apply the last sort you chose every time when adding new files to this playlist");
             NSMenu *autosortMenu = [[NSMenu alloc] initWithTitle:_(@"Autosort")];
             // The tags are the values of "autosort_enabled"
             [self addAutosortItemWithTitle:_(@"Off") tag:0 toMenu:autosortMenu];
@@ -75,6 +74,10 @@ extern DB_functions_t *deadbeef;
     NSMenuItem *item = [menu addItemWithTitle:title action:@selector(autosortAction:) keyEquivalent:@""];
     item.target = self;
     item.tag = tag;
+    if (tag != 0) {
+        // (not on the item with the submenu, which it would cover)
+        item.toolTip = _(@"Re-apply the last sort you chose every time when adding new files to this playlist");
+    }
 }
 
 - (void)updateAutosort {
