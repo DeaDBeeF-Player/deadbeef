@@ -22,6 +22,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// Must be called on the main thread.
 @property (nonatomic, readonly) BOOL isVisDataNeeded;
 
+/// Override to return NO when nothing is left in the picture which fades after the playback was stopped: then it's not
+/// redrawn anymore. By default it's always YES, and the redrawing ends after 3 seconds.
+/// Called on the main thread.
+@property (nonatomic, readonly) BOOL isFading;
+
 /// Whether to render with Metal: the "cocoaui.use_metal" setting. Always NO in DISABLE_METAL builds.
 @property (nonatomic, readonly) BOOL usesMetal;
 

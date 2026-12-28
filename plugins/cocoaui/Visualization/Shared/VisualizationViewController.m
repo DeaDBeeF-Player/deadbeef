@@ -8,16 +8,13 @@
 
 #import "VisualizationViewController.h"
 #include <deadbeef/deadbeef.h>
+#include "visrender.h"
 #import "Weakify.h"
 
 extern DB_functions_t *deadbeef;
 
 static NSString * const kWindowIsVisibleKey = @"view.window.isVisible";
 static void *kIsVisibleContext = &kIsVisibleContext;
-
-/// Number of timer ticks to keep updating the visualization after playback stops or pauses (3 seconds at 30 fps),
-/// to let it fall off smoothly.
-static const int kCoolDownTicks = 90;
 
 static BOOL
 _is_metal_enabled (void) {
@@ -29,7 +26,7 @@ _is_metal_enabled (void) {
 }
 
 @interface VisualizationViewController () {
-    int _coolDown;
+    ddb_vis_timer_t _timerState;
     BOOL _usesMetal;
     BOOL _usesMetalIsKnown;
 }
@@ -104,6 +101,10 @@ _is_metal_enabled (void) {
     return self.tickTimer != nil || deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_PLAYING;
 }
 
+- (BOOL)isFading {
+    return YES;
+}
+
 - (void)updateVisListening {
 }
 
@@ -112,25 +113,19 @@ _is_metal_enabled (void) {
     // e.g. when the view was hidden while playback was stopped.
     [self updateVisListening];
 
-    if (!self.isVisualizationVisible) {
+    BOOL needsTimer = ddb_vis_timer_start (&_timerState, deadbeef->get_output()->state(), self.isFading) != 0;
+
+    if (!self.isVisualizationVisible || self.tickTimer != nil) {
         return;
     }
 
-    if (deadbeef->get_output()->state() != DDB_PLAYBACK_STATE_PLAYING) {
-        // The tick timer is not running: draw one frame, so that the view shows the idle state.
-        if (self.tickTimer == nil) {
-            [self draw];
-        }
+    if (!needsTimer) {
+        // draw one frame, so that the view shows the idle state
+        [self draw];
         return;
     }
 
     weakify(self);
-    if (self.tickTimer != nil) {
-        return;
-    }
-
-    _coolDown = kCoolDownTicks;
-
     self.tickTimer = [NSTimer timerWithTimeInterval:1/30.0 repeats:YES block:^(NSTimer * _Nonnull timer) {
         strongify(self);
         if (!self.isVisualizationVisible) {
@@ -140,14 +135,7 @@ _is_metal_enabled (void) {
             return;
         }
 
-        if (deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_PLAYING) {
-            self->_coolDown = kCoolDownTicks;
-        }
-        else if (self->_coolDown > 0) {
-            self->_coolDown -= 1;
-        }
-
-        if (self->_coolDown <= 0) {
+        if (!ddb_vis_timer_tick (&self->_timerState, deadbeef->get_output()->state(), self.isFading)) {
             [self.tickTimer invalidate];
             self.tickTimer = nil;
             [self updateVisListening];

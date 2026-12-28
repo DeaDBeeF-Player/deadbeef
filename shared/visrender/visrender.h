@@ -21,11 +21,12 @@
     3. This notice may not be removed or altered from any source distribution.
 */
 
-// Software rendering of the visualizations: the pixel buffer, and the primitives which draw into it.
+// Software rendering of the visualizations: the pixel buffer, and the primitives which draw into it; and when to redraw.
 
 #ifndef visrender_h
 #define visrender_h
 
+#include <deadbeef/deadbeef.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -119,6 +120,24 @@ ddb_vis_mask_composite (const ddb_vis_mask_t *mask, const ddb_vis_surface_t *sur
 
 void
 ddb_vis_mask_dealloc (ddb_vis_mask_t *mask);
+
+/// Decides for how long a visualization is redrawn by its timer, at 30 frames per second: while playing, and afterwards
+/// until everything has faded, or for 3 seconds, whatever comes first.
+/// A zero initialized structure is the one of a visualization which has never been played.
+typedef struct {
+    int ticks_left;
+    int was_playing; // or paused, since the last stop
+} ddb_vis_timer_t;
+
+/// Call it when the playback state or the visibility may have changed, also when nothing is visible.
+/// Returns 1 if the timer must run. If it doesn't run and this returns 0, one frame is enough.
+/// @c is_fading is whether there's still something in the picture which fades after the stop.
+int
+ddb_vis_timer_start (ddb_vis_timer_t *timer, ddb_playback_state_t state, int is_fading);
+
+/// Call it for every tick, before the frame is drawn. Returns 0 if the last frame was the final one: stop the timer.
+int
+ddb_vis_timer_tick (ddb_vis_timer_t *timer, ddb_playback_state_t state, int is_fading);
 
 #ifdef __cplusplus
 }

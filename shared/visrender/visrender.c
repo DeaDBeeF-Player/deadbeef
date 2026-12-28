@@ -26,6 +26,9 @@
 #include <string.h>
 #include "visrender.h"
 
+// 3 seconds at 30 frames per second
+#define TIMER_MAX_TICKS 90
+
 static float
 _clamp01 (float value) {
     if (!(value > 0)) {
@@ -341,4 +344,37 @@ void
 ddb_vis_mask_dealloc (ddb_vis_mask_t *mask) {
     free (mask->values);
     memset (mask, 0, sizeof (*mask));
+}
+
+int
+ddb_vis_timer_start (ddb_vis_timer_t *timer, ddb_playback_state_t state, int is_fading) {
+    if (state != DDB_PLAYBACK_STATE_STOPPED) {
+        timer->was_playing = 1;
+        if (state == DDB_PLAYBACK_STATE_PLAYING) {
+            timer->ticks_left = TIMER_MAX_TICKS;
+            return 1;
+        }
+        return 0; // a paused picture stays as it is
+    }
+    if (timer->was_playing) {
+        // the time may have run out already, during a pause
+        timer->was_playing = 0;
+        timer->ticks_left = TIMER_MAX_TICKS;
+    }
+    return timer->ticks_left > 0 && is_fading;
+}
+
+int
+ddb_vis_timer_tick (ddb_vis_timer_t *timer, ddb_playback_state_t state, int is_fading) {
+    if (state == DDB_PLAYBACK_STATE_PLAYING) {
+        timer->ticks_left = TIMER_MAX_TICKS;
+        return 1;
+    }
+    if (timer->ticks_left > 0) {
+        timer->ticks_left--;
+    }
+    if (state == DDB_PLAYBACK_STATE_STOPPED && !is_fading) {
+        return 0;
+    }
+    return timer->ticks_left > 0;
 }

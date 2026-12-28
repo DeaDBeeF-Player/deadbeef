@@ -380,6 +380,64 @@ TEST (VisRenderTests, spectrogram_grid_scaled_lowest_line_stays_inside) {
     EXPECT_EQ (image.at (0, 7), line);
 }
 
+// The number of frames until the timer stops, at most 1000
+static int
+count_ticks (ddb_vis_timer_t *timer, ddb_playback_state_t state, int fading_ticks) {
+    int count = 0;
+    while (count < 1000 && ddb_vis_timer_tick (timer, state, count < fading_ticks)) {
+        count++;
+    }
+    return count;
+}
+
+TEST (VisRenderTests, timer_runs_while_playing) {
+    ddb_vis_timer_t timer = {};
+    EXPECT_TRUE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_PLAYING, 0));
+    EXPECT_EQ (count_ticks (&timer, DDB_PLAYBACK_STATE_PLAYING, 0), 1000);
+}
+
+TEST (VisRenderTests, timer_after_stop_runs_until_everything_has_faded) {
+    ddb_vis_timer_t timer = {};
+    ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_PLAYING, 0);
+    EXPECT_EQ (count_ticks (&timer, DDB_PLAYBACK_STATE_STOPPED, 40), 40);
+    EXPECT_FALSE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 0));
+}
+
+TEST (VisRenderTests, timer_after_stop_has_a_time_limit) {
+    ddb_vis_timer_t timer = {};
+    ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_PLAYING, 1);
+    EXPECT_TRUE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 1));
+    EXPECT_EQ (count_ticks (&timer, DDB_PLAYBACK_STATE_STOPPED, 1000), 89);
+    EXPECT_FALSE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 1));
+}
+
+TEST (VisRenderTests, timer_pause_keeps_the_picture_and_the_stop_after_it_fades) {
+    ddb_vis_timer_t timer = {};
+    ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_PLAYING, 1);
+    EXPECT_EQ (count_ticks (&timer, DDB_PLAYBACK_STATE_PAUSED, 0), 89);
+    EXPECT_FALSE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_PAUSED, 1));
+    // the time has run out during the pause
+    EXPECT_TRUE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 1));
+    EXPECT_EQ (count_ticks (&timer, DDB_PLAYBACK_STATE_STOPPED, 40), 40);
+}
+
+// Hidden while it fades: the timer is stopped, and the rest follows when the picture is visible again
+TEST (VisRenderTests, timer_continues_an_interrupted_fade) {
+    ddb_vis_timer_t timer = {};
+    ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_PLAYING, 1);
+    ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 1);
+    for (int i = 0; i < 30; i++) {
+        EXPECT_TRUE (ddb_vis_timer_tick (&timer, DDB_PLAYBACK_STATE_STOPPED, 1));
+    }
+    EXPECT_TRUE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 1));
+    EXPECT_EQ (count_ticks (&timer, DDB_PLAYBACK_STATE_STOPPED, 1000), 59);
+}
+
+TEST (VisRenderTests, timer_does_not_run_before_the_first_playback) {
+    ddb_vis_timer_t timer = {};
+    EXPECT_FALSE (ddb_vis_timer_start (&timer, DDB_PLAYBACK_STATE_STOPPED, 1));
+}
+
 TEST (VisRenderTests, mask_reset_forgets_the_previous_shape) {
     Image image (8, 8);
     ddb_vis_mask_t mask = {};

@@ -63,14 +63,23 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
     [view updateFFTData:data];
 }
 
+/// Must be called inside of @synchronized (self)
+- (void)clearInputData {
+    if (_input_data.data != NULL) {
+        memset (_input_data.data, 0, _input_data.nframes * _input_data.fmt->channels * sizeof (float));
+    }
+}
+
+- (BOOL)isFading {
+    return !ddb_analyzer_is_empty (&_analyzer);
+}
+
 - (void)updateFFTData:(const ddb_audio_data_t *)data {
     @synchronized (self) {
         // An empty update is sent when playback stops: treat it as silence,
         // and keep the buffer, to let the bars and peaks fall off.
         if (data->nframes == 0) {
-            if (_input_data.data != NULL) {
-                memset (_input_data.data, 0, _input_data.nframes * _input_data.fmt->channels * sizeof (float));
-            }
+            [self clearInputData];
             return;
         }
 
@@ -177,10 +186,11 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
         deadbeef->vis_spectrum_unlisten ((__bridge void *)(self));
         self.isListening = NO;
 
-        // Continue drawing silence, to let the bars and peaks fall off
-        @synchronized (self) {
-            if (_input_data.data != NULL) {
-                memset (_input_data.data, 0, _input_data.nframes * _input_data.fmt->channels * sizeof (float));
+        // Continue drawing silence, to let the bars and peaks fall off.
+        // A paused picture stays, also when it's drawn again, e.g. after the window was hidden.
+        if (deadbeef->get_output()->state() != DDB_PLAYBACK_STATE_PAUSED) {
+            @synchronized (self) {
+                [self clearInputData];
             }
         }
     }
@@ -274,10 +284,21 @@ static void vis_callback (void *ctx, const ddb_audio_data_t *data) {
         return NO;
     }
     CGFloat scale = self.view.window.backingScaleFactor;
+    BOOL isStopped = deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_STOPPED;
 
     @synchronized (self) {
+        // When stopped, fall off to silence, ignoring any data delivered before or during the stop:
+        // there's no empty update when a track has ended, or can't be played.
+        if (isStopped) {
+            [self clearInputData];
+        }
         ddb_analyzer_process(&_analyzer, _input_data.fmt->samplerate, _input_data.fmt->channels, _input_data.data, _input_data.nframes);
-        ddb_analyzer_tick(&_analyzer);
+        if (isStopped) {
+            ddb_analyzer_tick_stopped(&_analyzer);
+        }
+        else {
+            ddb_analyzer_tick(&_analyzer);
+        }
         ddb_analyzer_get_draw_data(&_analyzer, self.visualizationView.bounds.size.width * scale, self.visualizationView.bounds.size.height * scale, &_draw_data);
     }
 

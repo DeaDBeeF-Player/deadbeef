@@ -358,6 +358,11 @@ vis_callback (void *ctx, const ddb_audio_data_t *data) {
         _spectrogram.columns_per_second = self.settings.scrollSpeed * [self backingScaleFactor];
 
         @synchronized (self) {
+            // When stopped, add silence to the history, ignoring any data delivered before or during the stop:
+            // there's no empty update when a track has ended, or can't be played.
+            if (_input_data.data != NULL && deadbeef->get_output()->state() == DDB_PLAYBACK_STATE_STOPPED) {
+                memset (_input_data.data, 0, _input_data.nframes * _input_data.fmt->channels * sizeof (float));
+            }
             if (_input_data.nframes != 0) {
                 ddb_spectrogram_process (&_spectrogram, _input_data.fmt->samplerate, _input_data.fmt->channels, _input_data.data, _input_data.nframes);
             }

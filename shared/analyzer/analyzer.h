@@ -150,6 +150,13 @@ void ddb_analyzer_process (ddb_analyzer_t *analyzer, int samplerate, int channel
 /// Update bars and peaks for the next frame
 void ddb_analyzer_tick (ddb_analyzer_t *analyzer);
 
+/// Update bars and peaks for the next frame after the playback was stopped: whatever the fft data is, the bars fall
+/// smoothly to zero, and the peaks as in @c ddb_analyzer_tick.
+void ddb_analyzer_tick_stopped (ddb_analyzer_t *analyzer);
+
+/// Returns 1 if no bar and no peak is above zero
+int ddb_analyzer_is_empty (const ddb_analyzer_t *analyzer);
+
 void ddb_analyzer_get_draw_data (ddb_analyzer_t *analyzer, int view_width, int view_height, ddb_analyzer_draw_data_t *draw_data);
 
 void ddb_analyzer_draw_data_dealloc (ddb_analyzer_draw_data_t *draw_data);

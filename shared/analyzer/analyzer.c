@@ -33,7 +33,13 @@
 #define ROOT24 1.0293022366 // pow(2, 1.0 / STEPS)
 #define C0 16.3515978313 // 440 * pow(ROOT24, -114);
 
+// A bar falls from the top to the bottom in 20 ticks: 2/3 of a second at 30 fps
+#define STOPPED_FALL_PER_TICK 0.05f
+
 #pragma mark - Forward declarations
+
+static void
+_update_peaks (ddb_analyzer_t *analyzer);
 
 static float
 _get_bar_height (ddb_analyzer_t *analyzer, float normalized_height, int view_height);
@@ -171,21 +177,34 @@ ddb_analyzer_tick (ddb_analyzer_t *analyzer) {
         }
     }
 
-    // peaks
+    _update_peaks (analyzer);
+}
+
+void
+ddb_analyzer_tick_stopped (ddb_analyzer_t *analyzer) {
     ddb_analyzer_bar_t *bar = analyzer->bars;
     for (int i = 0; i < analyzer->bar_count; i++, bar++) {
-        if (bar->peak < bar->height) {
-            bar->peak = bar->height;
-            bar->peak_speed = analyzer->peak_hold;
-        }
-
-        if (bar->peak_speed-- < 0) {
-            bar->peak += bar->peak_speed / analyzer->peak_speed_scale;
-            if (bar->peak < bar->height) {
-                bar->peak = bar->height;
-            }
+        bar->height -= STOPPED_FALL_PER_TICK;
+        if (bar->height < 0) {
+            bar->height = 0;
         }
     }
+    // the bars which the current mode doesn't use: they would be shown again after a change of the mode
+    for (int i = analyzer->bar_count; i < analyzer->bar_count_max; i++, bar++) {
+        bar->height = 0;
+        bar->peak = 0;
+    }
+    _update_peaks (analyzer);
+}
+
+int
+ddb_analyzer_is_empty (const ddb_analyzer_t *analyzer) {
+    for (int i = 0; i < analyzer->bar_count; i++) {
+        if (analyzer->bars[i].height > 0 || analyzer->bars[i].peak > 0) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 void
@@ -273,6 +292,24 @@ ddb_analyzer_draw_data_dealloc (ddb_analyzer_draw_data_t *draw_data) {
 }
 
 #pragma mark - Private
+
+static void
+_update_peaks (ddb_analyzer_t *analyzer) {
+    ddb_analyzer_bar_t *bar = analyzer->bars;
+    for (int i = 0; i < analyzer->bar_count; i++, bar++) {
+        if (bar->peak < bar->height) {
+            bar->peak = bar->height;
+            bar->peak_speed = analyzer->peak_hold;
+        }
+
+        if (bar->peak_speed-- < 0) {
+            bar->peak += bar->peak_speed / analyzer->peak_speed_scale;
+            if (bar->peak < bar->height) {
+                bar->peak = bar->height;
+            }
+        }
+    }
+}
 
 static float
 _get_bar_height (ddb_analyzer_t *analyzer, float normalized_height, int view_height) {
