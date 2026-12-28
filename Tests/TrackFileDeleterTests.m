@@ -47,6 +47,58 @@ _file_exists (void *ctx, const char *path) {
     return 0;
 }
 
+extern DB_functions_t *deadbeef;
+
+// A player which is playing a track of the only playlist
+static playlist_t *_playingPlaylist;
+static playItem_t *_playingTrack;
+static NSMutableArray<NSString *> *_messages;
+
+static ddb_playItem_t *
+_get_playing_track (void) {
+    pl_item_ref (_playingTrack);
+    return (ddb_playItem_t *)_playingTrack;
+}
+
+static int
+_get_playlist_count (void) {
+    return 1;
+}
+
+static ddb_playlist_t *
+_get_playlist_for_idx (int idx) {
+    plt_ref (_playingPlaylist);
+    return (ddb_playlist_t *)_playingPlaylist;
+}
+
+static int
+_get_zero (void) {
+    return 0;
+}
+
+static ddb_playback_state_t
+_get_playing_state (void) {
+    return DDB_PLAYBACK_STATE_PLAYING;
+}
+
+static DB_output_t _output = { .state = _get_playing_state };
+
+static DB_output_t *
+_get_output (void) {
+    return &_output;
+}
+
+static ddb_shuffle_t
+_get_shuffle_off (void) {
+    return DDB_SHUFFLE_OFF;
+}
+
+static int
+_send_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
+    [_messages addObject:id == DB_EV_PLAY_NUM ? [NSString stringWithFormat:@"play %u", p1] : [NSString stringWithFormat:@"message %u", id]];
+    return 0;
+}
+
 /// Tests the deletion of files with mocks: nothing is deleted. The paths don't exist either.
 @interface TrackFileDeleterTests : XCTestCase
 
@@ -148,6 +200,58 @@ _file_exists (void *ctx, const char *path) {
         XCTFail(@"must not start");
     }];
     XCTAssertEqual(self.questions.count, 1);
+}
+
+/// Deletes the selected tracks while one of them is playing, and returns what the player is told to do then
+- (NSArray<NSString *> *)messagesAfterDeletingTracks:(NSIndexSet *)selected whilePlaying:(int)playing {
+    conf_set_int ("cocoaui.skip_deleted_tracks", 1);
+    int i = 0;
+    for (playItem_t *it = self.playlist->head[PL_MAIN]; it != NULL; it = it->next[PL_MAIN], i++) {
+        pl_set_selected_in_playlist (self.playlist, it, [selected containsIndex:i]);
+        if (i == playing) {
+            _playingTrack = it;
+        }
+    }
+    _playingPlaylist = self.playlist;
+    _messages = [NSMutableArray new];
+    pl_item_ref (_playingTrack);
+
+    DB_functions_t *originalApi = deadbeef;
+    DB_functions_t api = *deadbeef;
+    api.streamer_get_playing_track_safe = _get_playing_track;
+    api.streamer_get_current_playlist = _get_zero;
+    api.streamer_get_shuffle = _get_shuffle_off;
+    api.plt_get_count = _get_playlist_count;
+    api.plt_get_for_idx = _get_playlist_for_idx;
+    api.plt_get_curr_idx = _get_zero;
+    api.playqueue_get_count = _get_zero;
+    api.get_output = _get_output;
+    api.sendmessage = _send_message;
+    deadbeef = &api;
+    XCTAssertFalse([self deleteWithContext:DDB_ACTION_CTX_SELECTION response:NSAlertSecondButtonReturn]);
+    deadbeef = originalApi;
+
+    pl_item_unref (_playingTrack);
+    _playingTrack = NULL;
+    _playingPlaylist = NULL;
+    return _messages;
+}
+
+- (void)test_delete_playingTrack_playsTheOneBelowIt {
+    NSArray *messages = [self messagesAfterDeletingTracks:[NSIndexSet indexSetWithIndex:1] whilePlaying:1];
+    XCTAssertEqualObjects(messages, @[@"play 1"]);
+    XCTAssertEqual(plt_get_item_count (self.playlist, PL_MAIN), 2);
+}
+
+- (void)test_delete_playingTrackAndOneAboveIt_playsTheOneBelowThem {
+    NSArray *messages = [self messagesAfterDeletingTracks:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, 2)] whilePlaying:1];
+    XCTAssertEqualObjects(messages, @[@"play 0"]);
+    XCTAssertEqual(plt_get_item_count (self.playlist, PL_MAIN), 1);
+}
+
+- (void)test_delete_playingTrackAndOneBelowIt_playsTheOneAfterThem {
+    NSArray *messages = [self messagesAfterDeletingTracks:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, 2)] whilePlaying:0];
+    XCTAssertEqualObjects(messages, @[@"play 0"]);
 }
 
 - (void)test_trackList_released_leavesNoReferences {

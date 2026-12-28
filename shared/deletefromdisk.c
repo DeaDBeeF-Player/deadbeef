@@ -240,6 +240,41 @@ void *ddbDeleteFromDiskControllerGetUserData (ddbDeleteFromDiskController_t ctl)
     return data->userData;
 }
 
+// Returns the tracks above the playing one, with a reference to each, or NULL if there are none
+static DB_playItem_t **
+_copy_tracks_above_current (ddb_playlist_t *plt, DB_playItem_t *current, int *count) {
+    *count = 0;
+    int idx = deadbeef->plt_get_item_idx (plt, current, PL_MAIN);
+    if (idx <= 0) {
+        return NULL;
+    }
+    DB_playItem_t **tracks = calloc (idx, sizeof (DB_playItem_t *));
+    DB_playItem_t *it = deadbeef->plt_get_first (plt, PL_MAIN);
+    while (it && *count < idx) {
+        tracks[(*count)++] = it;
+        it = deadbeef->pl_get_next (it, PL_MAIN);
+    }
+    if (it) {
+        deadbeef->pl_item_unref (it);
+    }
+    return tracks;
+}
+
+// Returns the index of the track which now follows the nearest one of the tracks which is still in the playlist.
+// Releases the tracks.
+static int
+_get_index_below_tracks (ddb_playlist_t *plt, DB_playItem_t **tracks, int count) {
+    int idx = -1;
+    for (int i = count - 1; i >= 0; i--) {
+        if (idx == -1) {
+            idx = deadbeef->plt_get_item_idx (plt, tracks[i], PL_MAIN);
+        }
+        deadbeef->pl_item_unref (tracks[i]);
+    }
+    free (tracks);
+    return idx + 1;
+}
+
 static void
 _warningCallback (ddbDeleteFromDiskController_t ctl, int shouldCancel) {
     ddbDeleteFromDiskControllerData_t *data = ctl;
@@ -254,11 +289,24 @@ _warningCallback (ddbDeleteFromDiskController_t ctl, int shouldCancel) {
     unsigned trackcount = trackListData->trackcount;
     ddb_playlist_t *plt = trackListData->plt;
 
+    // Tracks above the playing one may be deleted too, then the next one has another index than the playing one has now
+    int should_update_idx = data->shouldSkipDeletedTracks && plt != NULL && trackListData->idx_current_song != -1
+        && deadbeef->plt_get_item_idx (plt, trackListData->it_current_song, PL_MAIN) != -1;
+    DB_playItem_t **tracks_above = NULL;
+    int tracks_above_count = 0;
+    if (should_update_idx) {
+        tracks_above = _copy_tracks_above_current (plt, trackListData->it_current_song, &tracks_above_count);
+    }
+
     if (tracklist) {
         for (unsigned i = 0; i < trackcount; i++) {
             const char *uri = deadbeef->pl_find_meta (tracklist[i], ":URI");
             _delete_and_remove_track_from_all_playlists (ctl, uri, plt, tracklist[i]);
         }
+    }
+
+    if (should_update_idx) {
+        trackListData->idx_current_song = _get_index_below_tracks (plt, tracks_above, tracks_above_count);
     }
 
     if (data->shouldSkipDeletedTracks
