@@ -57,6 +57,10 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - Then comes the **stabilization phase**: make release builds of that commit, write a test plan for the test machines,
   carry it out there, and report. The plan is a working file of the agent, not a checklist for the maintainer. The results go
   to the items in `task_history.md`, with what wasn't tried.
+- **Merging to `master` and cherry-picking to a release branch happen only when the cycle is fully done**: the translations,
+  the release builds and the tests in the test machines are finished, and the results are reported. Until then the work stays
+  on the feature branch, also a fix which is meant for the next release candidate. Don't offer either of them earlier. Both
+  still need the maintainer's word.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite. Scoped means tests chosen by
   name (`SUITE:part_of_a_test_name`) which show the fault or cover a function that was changed, about 30 seconds of tests per
   job. A whole suite does not count as scoped. The exception is a change of code which many views share (painting, layout,
@@ -116,9 +120,9 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 3. Hold the queue. Fast-forward the ApeKitten submodule (`git merge --ff-only`), push it, then merge the DeaDBeeF branch and
    commit the submodule pointer ("build: update the ApeKitten submodule"), push. Remove the worktrees and the `wt/<item>`
    branches. Release the queue.
-4. Commit and push are done per item on the **feature branch** only. `master` / `main` are pushed only when the maintainer
-   asks. A force-push or any history edit needs the maintainer's explicit approval (and then uses a lease and keeps a local
-   backup branch of the old tip).
+4. Commit and push are done per item on the **feature branch** only. `master` / `main` and the release branches
+   are changed and pushed only when the cycle is fully done and the maintainer asks. A force-push or any history edit needs
+   the maintainer's explicit approval (and then uses a lease and keeps a local backup branch of the old tip).
 5. Commit messages end with the co-author line given by the tooling; they never contain a session-link line.
    Do not commit before the maintainer has tested and asked for it, except for the per-item merges of the backlog work above.
 
