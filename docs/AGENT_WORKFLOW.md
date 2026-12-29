@@ -61,6 +61,9 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   the release builds and the tests in the test machines are finished, and the results are reported. Until then the work stays
   on the feature branch, also a fix which is meant for the next release candidate. Don't offer either of them earlier. Both
   still need the maintainer's word.
+- **Clean up the scratchpad at the end of every cycle**: delete every scratchpad file used during the cycle, unless it needs
+  saving. Files which need saving are kept and reported to the maintainer, with their full paths and the reason, and the
+  report is repeated until the maintainer reacts.
 - Workers run **only fast, scoped tests** for their item. No worker runs the full test suite. Scoped means tests chosen by
   name (`SUITE:part_of_a_test_name`) which show the fault or cover a function that was changed, about 30 seconds of tests per
   job. A whole suite does not count as scoped. The exception is a change of code which many views share (painting, layout,
