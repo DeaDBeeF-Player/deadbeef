@@ -57,6 +57,7 @@ build/
 dist/
 .DS_Store
 /docs/plans/
+/docs/memories/
 
 # autotools output: of tools/glade, and left in the source folder by in-tree builds of older versions
 aclocal.m4
