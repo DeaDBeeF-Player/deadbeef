@@ -51,6 +51,7 @@ ddb_undo_interface_t *ddb_undo;
 - (int)rowPosForIndex:(int)row;
 - (int)dragInsertPointForYPos:(CGFloat)y;
 - (void)drawListView:(NSRect)rect;
+@property (nonatomic, readonly) NSTextField *toolTipField;
 @end
 
 static void
@@ -130,6 +131,7 @@ _lock (void) {
 @property (nonatomic) int groupArtworkLevel;
 @property (nonatomic) int coverColumnWidth; // 0: there are no columns
 @property (nonatomic) BOOL coverColumnIsLast;
+@property (nonatomic) NSDictionary<NSNumber *, NSString *> *truncatedTexts; // of the rows, in the column without covers
 @property (nonatomic) NSMutableArray<NSString *> *drawnTitles;
 @property (nonatomic) NSMutableArray<NSString *> *drawnCovers;
 @end
@@ -166,6 +168,10 @@ _lock (void) {
     return [self columnWidth:column];
 }
 - (void)drawCell:(NSUInteger)index forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)column inRect:(NSRect)rect focused:(BOOL)focused {
+}
+- (NSAttributedString *)truncatedTextOfCell:(NSUInteger)index forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)column inRect:(NSRect *)rect {
+    NSString *text = [self isAlbumArtColumn:column] ? nil : self.truncatedTexts[@(index)];
+    return text != nil ? [[NSAttributedString alloc] initWithString:text] : nil;
 }
 - (void)drawGroupTitle:(DdbListviewRow_t)row level:(int)level inRect:(NSRect)rect {
     [self.drawnTitles addObject:[NSString stringWithFormat:@"%@ x %g...%g y %g", self.groupTitles[level][row - 1], NSMinX (rect), NSMaxX (rect), NSMinY (rect)]];
@@ -889,6 +895,62 @@ _lock (void) {
     [self showPlaylistWithShortGroups];
     [self scrollTo:50];
     ASSERT_CLICK_SELECTS (60, 0, 0);
+}
+
+- (void)movePointerToX:(CGFloat)x y:(CGFloat)y {
+    [self.view mouseMoved:[NSEvent mouseEventWithType:NSEventTypeMouseMoved
+                                             location:[self.view convertPoint:NSMakePoint (x, y) toView:nil]
+                                        modifierFlags:0
+                                            timestamp:0
+                                         windowNumber:self.window.windowNumber
+                                              context:nil
+                                          eventNumber:0
+                                           clickCount:0
+                                             pressure:0]];
+}
+
+- (NSString *)toolTipText {
+    NSTextField *field = self.view.toolTipField;
+    return field == nil || field.hidden ? nil : field.stringValue;
+}
+
+- (void)test_toolTip_overATruncatedCell_hasItsText {
+    self.delegate.coverColumnWidth = 80; // the column with text is from 80 to 280
+    self.delegate.truncatedTexts = @{@1: @"Long", @2: @"Longer"};
+    [self showPlaylistWithRowCount:3 cursor:-1];
+
+    [self movePointerToX:100 y:[self.view rowPosForIndex:0] + 5];
+    XCTAssertNil (self.toolTipText); // its text fits
+    [self movePointerToX:100 y:[self.view rowPosForIndex:1] + 5];
+    XCTAssertEqualObjects (self.toolTipText, @"Long");
+    XCTAssertEqual (NSMidX (self.view.toolTipField.frame), 180); // over the cell
+    XCTAssertEqual (NSMinY (self.view.toolTipField.frame), [self.view rowPosForIndex:1]);
+    [self movePointerToX:100 y:[self.view rowPosForIndex:2] + 5];
+    XCTAssertEqualObjects (self.toolTipText, @"Longer");
+    XCTAssertEqual (NSMinY (self.view.toolTipField.frame), [self.view rowPosForIndex:2]);
+    [self movePointerToX:79 y:[self.view rowPosForIndex:2] + 5];
+    XCTAssertNil (self.toolTipText); // the other column
+    [self movePointerToX:279 y:[self.view rowPosForIndex:2] + 5];
+    XCTAssertEqualObjects (self.toolTipText, @"Longer");
+    [self movePointerToX:281 y:[self.view rowPosForIndex:2] + 5];
+    XCTAssertNil (self.toolTipText); // right of the columns
+    [self movePointerToX:100 y:[self.view rowPosForIndex:2] + 5];
+    [self movePointerToX:100 y:[self.view rowPosForIndex:3] + 5];
+    XCTAssertNil (self.toolTipText); // below the last row
+}
+
+- (void)test_toolTip_overAGroupTitle_isNotThatOfARow {
+    self.delegate.groupTitles = @[@[@"A", @"A"]];
+    self.delegate.coverColumnWidth = 80;
+    self.delegate.truncatedTexts = @{@0: @"Long", @1: @"Longer"};
+    [self showPlaylistWithRowCount:2 cursor:-1];
+    CGFloat firstRowY = [self.view rowPosForIndex:0];
+    XCTAssertGreaterThan (firstRowY, 0);
+
+    [self movePointerToX:100 y:firstRowY + 5];
+    XCTAssertEqualObjects (self.toolTipText, @"Long");
+    [self movePointerToX:100 y:firstRowY - 5];
+    XCTAssertNil (self.toolTipText);
 }
 
 - (void)test_dropWithoutGroups_lowerHalfOfTheHundredthRow_isAfterIt {

@@ -863,6 +863,7 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
                 NSTextField *tf = [NSTextField labelWithString:@""];
                 tf.translatesAutoresizingMaskIntoConstraints = NO;
                 tf.lineBreakMode = NSLineBreakByTruncatingTail;
+                tf.allowsExpansionToolTips = YES;
                 [view addSubview:tf];
                 view.textField = tf;
                 [NSLayoutConstraint activateConstraints:@[

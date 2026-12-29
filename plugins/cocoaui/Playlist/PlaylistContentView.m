@@ -37,6 +37,27 @@ typedef struct {
     CGFloat viewportY;
 } PlaylistDrawingContext;
 
+#define LABEL_TEXT_INSET 2
+
+/// Has the text of a cell of the list, only for its tooltip, which shows the full text over the cell. The list draws the
+/// cell and gets its clicks.
+@interface PlaylistToolTipField : NSTextField
+@end
+
+@implementation PlaylistToolTipField
+- (BOOL)wantsUpdateLayer {
+    return NO;
+}
+- (void)drawRect:(NSRect)dirtyRect {
+}
+- (NSView *)hitTest:(NSPoint)point {
+    return nil;
+}
+- (BOOL)isAccessibilityElement {
+    return NO;
+}
+@end
+
 @interface PlaylistContentView () <NSDraggingSource, NSViewContentSelectionInfo>
 
 @property (nonatomic) NSPoint lastDragLocation;
@@ -74,6 +95,9 @@ typedef struct {
 @property (nonatomic) CGFloat verticalPositionToRestore;
 @property (nonatomic) int rowToShowWhenRestored; // -1: none
 
+@property (nonatomic) BOOL isPointerInside;
+@property (nonatomic, nullable) PlaylistToolTipField *toolTipField; // over the cell under the pointer, if its text is truncated
+
 @end
 
 // Every this many tracks the view keeps a reference to the track, to reach a track by its index without walking the
@@ -95,6 +119,9 @@ typedef struct {
     [self registerForDraggedTypes:@[ddbPlaylistItemsUTIType, ddbPlaylistDataUTIType, NSFilenamesPboardType]];
 
     self.pinnedGroupTitleViews = [NSMutableArray new];
+
+    NSTrackingAreaOptions options = NSTrackingInVisibleRect | NSTrackingMouseMoved | NSTrackingMouseEnteredAndExited | NSTrackingActiveInActiveApp;
+    [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:NSZeroRect options:options owner:self userInfo:nil]];
 
     // A bit of a hack: we can't control view/menu lifecycle,
     // but here we hold references to some low level objects which we'd like to cleanup before quitting.
@@ -540,7 +567,97 @@ typedef struct {
     if (previousGroup != group) {
         [self redrawAlbumArtOfGroup:previousGroup];
     }
+
+    [self updateToolTip];
 }
+
+#pragma mark - Tooltips
+
+- (void)mouseEntered:(NSEvent *)event {
+    self.isPointerInside = YES;
+    [self updateToolTipAtPoint:[self convertPoint:event.locationInWindow fromView:nil]];
+}
+
+- (void)mouseMoved:(NSEvent *)event {
+    self.isPointerInside = YES;
+    [self updateToolTipAtPoint:[self convertPoint:event.locationInWindow fromView:nil]];
+}
+
+- (void)mouseExited:(NSEvent *)event {
+    self.isPointerInside = NO;
+    [self showToolTip:nil inRect:NSZeroRect];
+}
+
+/// The list has changed or moved under the pointer
+- (void)updateToolTip {
+    if (self.isPointerInside && self.window != nil) {
+        [self updateToolTipAtPoint:[self convertPoint:self.window.mouseLocationOutsideOfEventStream fromView:nil]];
+    }
+}
+
+/// The tooltip has the full text of the cell at the point, if the text doesn't fit in the cell
+- (void)updateToolTipAtPoint:(NSPoint)point {
+    id<DdbListviewDelegate> delegate = self.delegate;
+    DdbListviewCol_t column = delegate.invalidColumn;
+    NSAttributedString *text = nil;
+    NSRect cellRect = NSZeroRect;
+
+    PlaylistGroup *group = nil;
+    int indexInGroup = -1;
+    int row = -1;
+    if ([self groupWithPinnedTitleAtY:point.y] != nil
+        || [self pickPoint:point.y group:&group groupIndex:&indexInGroup index:&row] == -1
+        || indexInGroup < 0) {
+        row = -1; // not over a row
+    }
+
+    if (row != -1 && point.x >= 0) {
+        CGFloat x = 0;
+        for (column = delegate.firstColumn; column != delegate.invalidColumn; column = [delegate nextColumn:column]) {
+            int width = [delegate columnWidth:column];
+            if (point.x < x + width) {
+                cellRect = NSMakeRect (x, [self rowPosForIndex:row], width, rowheight - 1);
+                break;
+            }
+            x += width;
+        }
+    }
+
+    if (column != delegate.invalidColumn) {
+        DdbListviewRow_t it = [self referencedRowAtIndex:row];
+        if (it != self.dataModel.invalidRow) {
+            text = [delegate truncatedTextOfCell:row forRow:it forColumn:column inRect:&cellRect];
+            [self.dataModel unrefRow:it];
+        }
+    }
+
+    [self showToolTip:text inRect:cellRect];
+}
+
+/// @param rect Where the text begins, and the room which it has in the cell
+- (void)showToolTip:(NSAttributedString *)text inRect:(NSRect)rect {
+    if (text == nil) {
+        self.toolTipField.hidden = YES;
+        return;
+    }
+    if (self.toolTipField == nil) {
+        self.toolTipField = [PlaylistToolTipField labelWithString:@""];
+        self.toolTipField.lineBreakMode = NSLineBreakByTruncatingTail;
+        self.toolTipField.allowsExpansionToolTips = YES;
+        [self addSubview:self.toolTipField];
+    }
+    // (the text of a label begins a bit right of its left edge)
+    NSRect frame = NSInsetRect (rect, -LABEL_TEXT_INSET, 0);
+    if (!NSEqualRects (frame, self.toolTipField.frame)) {
+        self.toolTipField.frame = frame;
+    }
+    if (![self.toolTipField.stringValue isEqualToString:text.string]) {
+        self.toolTipField.attributedStringValue = text;
+    }
+    self.toolTipField.hidden = NO;
+}
+
+#pragma mark -
 
 - (BOOL)becomeFirstResponder {
     self.needsDisplay = YES;
@@ -1619,6 +1736,7 @@ typedef struct {
     deadbeef->pl_unlock ();
     [self initGroups];
     self.needsDisplay = YES;
+    [self updateToolTip];
 }
 
 #pragma mark Group drawing

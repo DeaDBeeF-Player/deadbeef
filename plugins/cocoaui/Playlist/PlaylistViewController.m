@@ -1036,6 +1036,45 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
     }
 }
 
+- (NSAttributedString *)truncatedTextOfCell:(NSUInteger)idx forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)col inRect:(NSRect *)rect {
+    plt_col_info_t *column = &self.columns[col];
+    if (column->bytecode == NULL || column->type == DB_COLUMN_TRACK_ART || column->type == DB_COLUMN_ALBUM_ART) {
+        return nil;
+    }
+
+    if (column->type == DB_COLUMN_PLAYING) {
+        // The playing track has an icon there instead of the text
+        DB_playItem_t *playing_track = deadbeef->streamer_get_playing_track_safe ();
+        if (playing_track) {
+            deadbeef->pl_item_unref (playing_track);
+        }
+        if (playing_track == (DB_playItem_t *)row) {
+            return nil;
+        }
+    }
+
+    ddb_tf_context_t ctx = {
+        ._size = sizeof (ddb_tf_context_t),
+        .it = (DB_playItem_t *)row,
+        .plt = deadbeef->plt_get_curr (),
+        .id = column->type,
+        .idx = (int)idx,
+        .flags = DDB_TF_CONTEXT_HAS_ID|DDB_TF_CONTEXT_HAS_INDEX,
+    };
+    char buffer[1024] = "";
+    deadbeef->tf_eval (&ctx, column->bytecode, buffer, sizeof (buffer));
+    if (ctx.plt) {
+        deadbeef->plt_unref (ctx.plt);
+    }
+
+    NSString *text = @(buffer);
+    if (text.length == 0) {
+        return nil;
+    }
+    *rect = NSInsetRect (*rect, CELL_HPADDING, 0);
+    NSAttributedString *attrString = [[NSAttributedString alloc] initWithString:text attributes:self.cellTextAttrsDictionary];
+    return attrString.size.width > NSWidth (*rect) ? attrString : nil;
+}
 
 - (void)drawGroupTitle:(DdbListviewRow_t)row level:(int)level inRect:(NSRect)rect {
     if (NSWidth (rect) <= 10) {

@@ -40,6 +40,9 @@ typedef intptr_t DdbListviewCol_t;
 - (BOOL)isAlbumArtColumn:(DdbListviewCol_t)col;
 
 - (void)drawCell:(NSUInteger)rowIdx forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)col inRect:(NSRect)rect focused:(BOOL)focused;
+/// The full text of the cell if it doesn't fit in the column, else nil
+/// @param rect The cell. It is changed to the part of it which has the text.
+- (NSAttributedString *)truncatedTextOfCell:(NSUInteger)rowIdx forRow:(DdbListviewRow_t)row forColumn:(DdbListviewCol_t)col inRect:(NSRect *)rect;
 /// @param level The level of the group, 0 for the outer groups
 - (void)drawGroupTitle:(DdbListviewRow_t)row level:(int)level inRect:(NSRect)rect;
 /// @param y The top of the group's part below its title
