@@ -53,3 +53,18 @@ plt_load_cue_file (playlist_t *playlist, playItem_t *after, const char *fullname
 playItem_t *
 plt_load_cuesheet_from_buffer (playlist_t *playlist, playItem_t *after, const char *fname, playItem_t *embedded_origin, int64_t embedded_numsamples, int embedded_samplerate, const uint8_t *buffer, int buffersize, const char *dirname, struct dirent **namelist, int n);
 
+// Parts of the handling of the FILE values, without access to the file system
+
+// Whether `path`, with "/" as separator, is absolute: it starts with "/" or with a drive letter like "C:/"
+int
+cue_path_is_absolute (const char *path);
+
+// Copies `path` without "./" components, with "/" instead of "\\" when `convert_backslashes`.
+// Returns -1 when `out` is too small.
+int
+cue_path_normalize (const char *path, int convert_backslashes, char *out, size_t size);
+
+// The part of `path` below the folder `dir`, or NULL when it isn't below it.
+// The case of letters is ignored for paths with a drive letter and for UNC paths.
+const char *
+cue_path_relative_to (const char *path, const char *dir);

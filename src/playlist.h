@@ -97,6 +97,9 @@ typedef struct playlist_s {
     unsigned loading_cue : 1;
     unsigned ignore_archives : 1;
     unsigned follow_symlinks : 1;
+    // while folders are being added: how deep, and the files of subfolders which were loaded by cue sheets
+    int adding_dir_depth;
+    struct cue_used_file_s *cue_used_files;
     unsigned undo_enabled: 1;
 } playlist_t;
 
@@ -551,6 +554,13 @@ pl_item_set_endsample (playItem_t *it, int64_t sample);
 
 int
 plt_is_loading_cue (playlist_t *plt);
+
+// Remembers that the file `path` was loaded by a cue sheet, until the folder which is being added is done
+void
+plt_add_used_by_cue (playlist_t *plt, const char *path);
+
+int
+plt_is_used_by_cue (playlist_t *plt, const char *path);
 
 int
 fileadd_filter_test (ddb_file_found_data_t *data);

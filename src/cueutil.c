@@ -27,11 +27,13 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <math.h>
+#include <dirent.h>
 #include <sys/stat.h>
 #include "plugins.h"
 #include <deadbeef/common.h>
 #include "plmeta.h"
 #include "junklib.h"
+#include "utf8.h"
 #include "vfs.h"
 #include "playlist.h"
 #include "cueutil.h"
@@ -462,6 +464,173 @@ pl_cue_get_field_value(cueparser_t *cue) {
 
 //========================================================================
 
+//========================================================================
+// Paths of FILE entries. Cue sheets made on other systems have other separators, absolute paths of another computer,
+// and names which differ from the ones on the disk in the case of letters.
+
+static int
+_has_drive_letter (const char *path) {
+    return isalpha ((uint8_t)path[0]) && path[1] == ':' && path[2] == '/';
+}
+
+// Names on the disk don't have to be valid UTF-8, then they can't be compared without the case
+static int
+_equals_ignoring_case (const char *a, const char *b) {
+    return u8_valid (a, -1, NULL) && u8_valid (b, -1, NULL) && !u8_strcasecmp (a, b);
+}
+
+int
+cue_path_is_absolute (const char *path) {
+    return path[0] == '/' || _has_drive_letter (path);
+}
+
+int
+cue_path_normalize (const char *path, int convert_backslashes, char *out, size_t size) {
+    size_t n = 0;
+    for (const char *p = path; *p; p++) {
+        char c = convert_backslashes && *p == '\\' ? '/' : *p;
+        int component_start = n == 0 || out[n - 1] == '/';
+        // skip "./"
+        if (c == '.' && component_start && (p[1] == '/' || (convert_backslashes && p[1] == '\\'))) {
+            p++;
+            continue;
+        }
+        if (n + 1 >= size) {
+            return -1;
+        }
+        out[n++] = c;
+    }
+    out[n] = 0;
+    return 0;
+}
+
+const char *
+cue_path_relative_to (const char *path, const char *dir) {
+    size_t len = strlen (dir);
+    if (!len || strlen (path) <= len || path[len] != '/') {
+        return NULL;
+    }
+    // only Windows paths are known to ignore the case
+    if (_has_drive_letter (path) || !strncmp (path, "//", 2)) {
+        char start[PATH_MAX];
+        if (len >= sizeof (start)) {
+            return NULL;
+        }
+        memcpy (start, path, len);
+        start[len] = 0;
+        if (!_equals_ignoring_case (start, dir)) {
+            return NULL;
+        }
+    }
+    else if (strncmp (path, dir, len)) {
+        return NULL;
+    }
+    return path + len + 1;
+}
+
+static int
+_has_parent_component (const char *path) {
+    for (const char *p = path; p; p = strchr (p, '/')) {
+        if (*p == '/') {
+            p++;
+        }
+        if (p[0] == '.' && p[1] == '.' && (p[2] == '/' || !p[2])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+//========================================================================
+
+static int
+_join_path (char *out, size_t size, const char *dir, const char *name) {
+    int len = snprintf (out, size, "%s/%s", dir, name);
+    if (len < 0 || (size_t)len >= size) {
+        out[0] = 0;
+        return -1;
+    }
+    return 0;
+}
+
+static int
+_dirent_sort (const struct dirent **a, const struct dirent **b) {
+    return strcmp ((*a)->d_name, (*b)->d_name);
+}
+
+static void
+_free_namelist (struct dirent **namelist, int n) {
+    for (int i = 0; i < n; i++) {
+        free (namelist[i]);
+    }
+    free (namelist);
+}
+
+// Looks for the entry `name` in the folder `dir`: a folder when `is_dir`, otherwise a file. When no entry has exactly
+// this name, the case of letters is ignored, but then only one entry may match.
+// Writes the path of the entry to `out`, and returns 0 on success.
+static int
+_find_entry (const char *dir, const char *name, int is_dir, char *out, size_t size) {
+    struct dirent **namelist = NULL;
+    int n = scandir (dir[0] ? dir : "/", &namelist, NULL, _dirent_sort);
+    if (n < 0) {
+        return -1;
+    }
+
+    const char *found = NULL;
+    int matches = 0;
+    for (int i = 0; i < n; i++) {
+        const char *d_name = namelist[i]->d_name;
+        int exact = !strcmp (d_name, name);
+        if (!exact && !_equals_ignoring_case (d_name, name)) {
+            continue;
+        }
+        struct stat st;
+        if (_join_path (out, size, dir, d_name) != 0 || stat (out, &st) != 0 || !S_ISDIR (st.st_mode) != !is_dir) {
+            continue;
+        }
+        found = d_name;
+        if (exact) {
+            matches = 1;
+            break;
+        }
+        matches++;
+    }
+
+    int res = matches == 1 ? _join_path (out, size, dir, found) : -1;
+    _free_namelist (namelist, n);
+    return res;
+}
+
+// Looks for the file (or folder, when `is_dir`) with the relative path `path` below `dir`, one name after the other.
+// Writes the path, with the names as they are on the disk, to `out`, and returns 0 on success.
+static int
+_find_on_disk (const char *dir, const char *path, int is_dir, char *out, size_t size) {
+    char folder[PATH_MAX];
+    char name[PATH_MAX];
+    if (strlen (dir) >= sizeof (folder) || strlen (path) >= sizeof (name)) {
+        return -1;
+    }
+    strcpy (folder, dir);
+    for (;;) {
+        const char *slash = strchr (path, '/');
+        size_t len = slash ? (size_t)(slash - path) : strlen (path);
+        memcpy (name, path, len);
+        name[len] = 0;
+        if (_find_entry (folder, name, slash ? 1 : is_dir, out, size) != 0) {
+            return -1;
+        }
+        if (!slash) {
+            return 0;
+        }
+        if (strlen (out) >= sizeof (folder)) {
+            return -1;
+        }
+        strcpy (folder, out);
+        path = slash + 1;
+    }
+}
+
 static int
 _file_exists (const char *fname) {
     if (!plug_is_local_file(fname)) {
@@ -569,6 +738,178 @@ cue_addfile_filter (cueparser_t *cue) {
     return res;
 }
 
+// The paths which the FILE value of a local cue sheet can stand for: as it is written, and with "/" for "\"
+typedef struct {
+    char paths[3][PATH_MAX];
+    int count;
+} cue_candidates_t;
+
+static void
+_add_candidate (cue_candidates_t *c, const char *path) {
+    for (int i = 0; i < c->count; i++) {
+        if (!strcmp (c->paths[i], path)) {
+            return;
+        }
+    }
+    strcpy (c->paths[c->count++], path);
+}
+
+// Sets `fullpath` to the file of the FILE value, or to "" when there's none. In `candidates` are then the paths
+// relative to the folder of the cue sheet, for which other extensions can be tried.
+static void
+_find_audio_file (cueparser_t *cue, const char *audio_file, cue_candidates_t *candidates) {
+    cue->fullpath[0] = 0;
+    candidates->count = 0;
+    const char *name_only = NULL;
+    char paths[2][PATH_MAX];
+    for (int i = 0; i < 2; i++) {
+        if (cue_path_normalize (audio_file, i, paths[i], sizeof (paths[i])) != 0) {
+            continue;
+        }
+        const char *path = paths[i];
+        if (cue_path_is_absolute (path)) {
+            const char *relative = cue_path_relative_to (path, cue->cue_file_dir);
+            if (!relative) {
+                if (_file_exists (path)) {
+                    strcpy (cue->fullpath, path);
+                    return;
+                }
+                // a path of another computer: the file can be next to the cue sheet
+                name_only = strrchr (path, '/') + 1;
+                continue;
+            }
+            path = relative;
+        }
+        // a path which leads out of a folder is used as it is
+        if (_has_parent_component (path)) {
+            if (_set_fullpath (cue, cue->cue_file_dir, path) == 0 && _file_exists (cue->fullpath)) {
+                return;
+            }
+        }
+        else if (_find_on_disk (cue->cue_file_dir, path, 0, cue->fullpath, sizeof (cue->fullpath)) == 0) {
+            return;
+        }
+        _add_candidate (candidates, path);
+    }
+
+    // for what the list of the folder doesn't show, e.g. a name which the file system writes in another way
+    if (_set_fullpath (cue, cue->cue_file_dir, audio_file) == 0 && _file_exists (cue->fullpath)) {
+        return;
+    }
+
+    if (name_only && *name_only) {
+        if (_find_on_disk (cue->cue_file_dir, name_only, 0, cue->fullpath, sizeof (cue->fullpath)) == 0) {
+            return;
+        }
+        _add_candidate (candidates, name_only);
+    }
+    cue->fullpath[0] = 0;
+}
+
+static int
+_is_used_by_other_cue (cueparser_t *cue, const char *path) {
+    char resolved[PATH_MAX];
+    if (realpath (path, resolved)) {
+        path = resolved;
+    }
+    return plt_is_used_by_cue (cue->target_playlist, path);
+}
+
+// Whether `fullpath` is a file in a subfolder of the folder which is being added
+static int
+_is_in_subfolder (cueparser_t *cue) {
+    size_t len = strlen (cue->dirname);
+    if (!plug_is_local_file (cue->fname) || strncmp (cue->fullpath, cue->dirname, len) || cue->fullpath[len] != '/') {
+        return 0;
+    }
+    const char *path = cue->fullpath + len + 1;
+    return strchr (path, '/') && !_has_parent_component (path) && !_is_used_by_other_cue (cue, cue->fullpath);
+}
+
+static playItem_t *
+_insert_audio_file (cueparser_t *cue) {
+    // adding to temp playlist will fail file add filters, so need to call this manually here
+    if (cue_addfile_filter (cue) < 0) {
+        return NULL;
+    }
+    return plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
+}
+
+// Loads a file of the folder `dir` which has the name of `name`, but possibly another extension. A name with the same
+// case of letters is preferred. Without it, the case is ignored when all such files have the same case.
+static void
+_guess_extension (cueparser_t *cue, const char *dir, struct dirent **namelist, int n, char *used_names, const char *name) {
+    const char *ext = strrchr (name, '.');
+    size_t len = ext ? (size_t)(ext - name) : strlen (name);
+    if (!len) {
+        return;
+    }
+
+    const char *other_case = NULL;
+    int ambiguous = 0;
+    for (int exact = 1; exact >= 0 && !cue->origin; exact--) {
+        if (!exact && (!other_case || ambiguous)) {
+            break;
+        }
+        for (int i = 0; i < n; i++) {
+            const char *d_name = namelist[i]->d_name;
+            const char *cueext = strrchr (d_name, '.');
+            if (!cueext || !strcasecmp (cueext, ".cue") || strncasecmp (name, d_name, len) || d_name[len] != '.') {
+                continue;
+            }
+            if (exact && strncmp (name, d_name, len)) {
+                if (other_case && strncmp (other_case, d_name, len)) {
+                    ambiguous = 1;
+                }
+                other_case = d_name;
+                continue;
+            }
+            // have to try loading each of these files
+            if (_set_fullpath (cue, dir, d_name) != 0 || (!used_names && _is_used_by_other_cue (cue, cue->fullpath))) {
+                continue;
+            }
+            cue->origin = _insert_audio_file (cue);
+            if (cue->origin) {
+                if (used_names) {
+                    used_names[i] = 1;
+                }
+                break;
+            }
+        }
+    }
+}
+
+// Tries other extensions for the path `path`, relative to the folder of the cue sheet
+static void
+_guess_extension_of_path (cueparser_t *cue, const char *path) {
+    const char *slash = strrchr (path, '/');
+    if (!slash && cue->namelist) {
+        _guess_extension (cue, cue->dirname, cue->namelist, cue->n, cue->used_names, path);
+        return;
+    }
+
+    char folder[PATH_MAX];
+    if (strlen (cue->cue_file_dir) >= sizeof (folder) || _has_parent_component (path)) {
+        return;
+    }
+    strcpy (folder, cue->cue_file_dir);
+    if (slash) {
+        char subfolder[PATH_MAX];
+        memcpy (subfolder, path, slash - path);
+        subfolder[slash - path] = 0;
+        if (_find_on_disk (cue->cue_file_dir, subfolder, 1, folder, sizeof (folder)) != 0) {
+            return;
+        }
+    }
+
+    struct dirent **namelist = NULL;
+    int n = scandir (folder, &namelist, NULL, _dirent_sort);
+    if (n >= 0) {
+        _guess_extension (cue, folder, namelist, n, NULL, slash ? slash + 1 : path);
+        _free_namelist (namelist, n);
+    }
+}
+
 static int
 _load_nextfile (cueparser_t *cue) {
     cue->origin = NULL;
@@ -579,73 +920,69 @@ _load_nextfile (cueparser_t *cue) {
         cue->numsamples = cue->embedded_numsamples;
         cue->samplerate = cue->embedded_samplerate;
     }
-    // full path in CUE entry
-    else if (audio_file[0] == '/' && _file_exists (audio_file)) {
-        strcpy (cue->fullpath, audio_file);
-    }
     else {
-        // try relative path
-        if (_set_fullpath (cue, cue->cue_file_dir, audio_file) != 0 || !_file_exists (cue->fullpath)) {
-            cue->fullpath[0] = 0;
-            if (cue->namelist) {
-                // for image+cue, try guessing the audio filename from cuesheet filename
-                int image_found = 0;
-                if (cue->ncuefiles == 1) {
-                    size_t l = strlen (cue->cue_fname);
-                    for (int i = 0; i < cue->n; i++) {
-                        const char *ext = strrchr (cue->namelist[i]->d_name, '.');
-                        if (!ext || !strcasecmp (ext, ".cue")) {
+        cue_candidates_t candidates;
+        // remote files and archives have no folder which could be searched
+        int local = plug_is_local_file (cue->fname);
+        if (local) {
+            _find_audio_file (cue, audio_file, &candidates);
+        }
+        // full path in CUE entry
+        else if (audio_file[0] == '/' && _file_exists (audio_file)) {
+            strcpy (cue->fullpath, audio_file);
+        }
+        else {
+            // try relative path
+            candidates.count = 0;
+            _add_candidate (&candidates, audio_file);
+            if (_set_fullpath (cue, cue->cue_file_dir, audio_file) != 0 || !_file_exists (cue->fullpath)) {
+                cue->fullpath[0] = 0;
+            }
+        }
+
+        if (!cue->fullpath[0]) {
+            // files in subfolders
+            for (int i = 0; local && i < candidates.count && !cue->origin; i++) {
+                if (strchr (candidates.paths[i], '/')) {
+                    _guess_extension_of_path (cue, candidates.paths[i]);
+                }
+            }
+            // for image+cue, try guessing the audio filename from cuesheet filename
+            if (!cue->origin && cue->namelist && cue->ncuefiles == 1) {
+                size_t l = strlen (cue->cue_fname);
+                for (int i = 0; i < cue->n; i++) {
+                    const char *ext = strrchr (cue->namelist[i]->d_name, '.');
+                    if (!ext || !strcasecmp (ext, ".cue")) {
+                        continue;
+                    }
+
+                    if (!strncasecmp (cue->cue_fname, cue->namelist[i]->d_name, l-4)) {
+                        // have to try loading each of these files
+                        if (_set_fullpath (cue, cue->dirname, cue->namelist[i]->d_name) != 0) {
                             continue;
                         }
-
-                        if (!strncasecmp (cue->cue_fname, cue->namelist[i]->d_name, l-4)) {
-                            // have to try loading each of these files
-                            if (_set_fullpath (cue, cue->dirname, cue->namelist[i]->d_name) != 0) {
-                                continue;
-                            }
-                            int res = cue_addfile_filter(cue);
-                            if (res >= 0) {
-                                cue->origin = plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
-                            }
-                            if (cue->origin) {
-                                image_found = 1;
-                                cue->used_names[i] = 1;
-                                break;
-                            }
+                        cue->origin = _insert_audio_file (cue);
+                        if (cue->origin) {
+                            cue->used_names[i] = 1;
+                            break;
                         }
                     }
                 }
-                if (!image_found) {
-                    // for tracks+cue, try guessing the extension of the FILE value
-                    char *ext = strrchr (audio_file, '.');
-                    if (ext) {
-                        *ext = 0;
-                    }
-                    for (int i = 0; i < cue->n; i++) {
-                        const char *cueext = strrchr (cue->namelist[i]->d_name, '.');
-                        if (!cueext || !strcasecmp (cueext, ".cue")) {
-                            continue;
-                        }
-
-                        if (!strncasecmp (audio_file, cue->namelist[i]->d_name, ext-audio_file)
-                            && cue->namelist[i]->d_name[ext-audio_file] == '.') {
-                            // have to try loading each of these files
-                            if (_set_fullpath (cue, cue->dirname, cue->namelist[i]->d_name) != 0) {
-                                continue;
-                            }
-
-                            // adding to temp playlist will fail file add filters, so need to call this manually here
-                            int res = cue_addfile_filter(cue);
-                            if (res >= 0) {
-                                cue->origin = plt_insert_file2 (-1, cue->temp_plt, NULL, cue->fullpath, NULL, NULL, NULL);
-                            }
-                            if (cue->origin) {
-                                cue->used_names[i] = 1;
-                                break;
-                            }
-                        }
+            }
+            // for tracks+cue, try guessing the extension of the FILE value
+            for (int i = 0; i < candidates.count && !cue->origin; i++) {
+                if (!local) {
+                    // the names of the files of an archive include their folders
+                    if (cue->namelist) {
+                        _guess_extension (cue, cue->dirname, cue->namelist, cue->n, cue->used_names, candidates.paths[i]);
                     }
                 }
+                else if (!strchr (candidates.paths[i], '/')) {
+                    _guess_extension_of_path (cue, candidates.paths[i]);
+                }
+            }
+            if (!cue->origin) {
+                cue->fullpath[0] = 0;
             }
         }
     }
@@ -655,7 +992,7 @@ _load_nextfile (cueparser_t *cue) {
         // if we have namelist - means we're loading cue as part of the folder
         // need to check if the fullpath file is present in the list, to avoid double-loading
         name_index = _find_in_namelist (cue);
-        if (name_index < 0) {
+        if (name_index < 0 && !_is_in_subfolder (cue)) {
             cue->fullpath[0] = 0;
         }
     }
@@ -918,6 +1255,17 @@ plt_load_cuesheet_from_buffer (playlist_t *plt, playItem_t *after, const char *f
         // move pointer to the next line
         while (cue.p < end && *cue.p >= 0x20) {
             cue.p++;
+        }
+    }
+    // Files in subfolders of the folder which is being added must not be added a second time either
+    if (namelist && plug_is_local_file (fname)) {
+        size_t len = strlen (dirname);
+        for (int i = 0; i < cue.ntracks; i++) {
+            const char *uri = pl_find_meta_raw (cue.cuetracks[i], ":URI");
+            char resolved[PATH_MAX];
+            if (uri && !strncmp (uri, dirname, len) && uri[len] == '/' && strchr (uri + len + 1, '/') && realpath (uri, resolved)) {
+                plt_add_used_by_cue (plt, resolved);
+            }
         }
     }
     for (int i = 0; i < cue.ntracks; i++) {

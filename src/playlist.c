@@ -1455,8 +1455,71 @@ _get_fullname_and_dir (
     return is_too_long ? -1 : 0;
 }
 
+typedef struct cue_used_file_s {
+    struct cue_used_file_s *next;
+    char path[];
+} cue_used_file_t;
+
+void
+plt_add_used_by_cue (playlist_t *plt, const char *path) {
+    cue_used_file_t *file = malloc (sizeof (cue_used_file_t) + strlen (path) + 1);
+    if (file) {
+        strcpy (file->path, path);
+        file->next = plt->cue_used_files;
+        plt->cue_used_files = file;
+    }
+}
+
+int
+plt_is_used_by_cue (playlist_t *plt, const char *path) {
+    for (cue_used_file_t *file = plt->cue_used_files; file; file = file->next) {
+        if (!strcmp (file->path, path)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static playItem_t *
+_insert_dir_contents (
+    int visibility,
+    uint32_t flags,
+    playlist_t *plt,
+    DB_vfs_t *vfs,
+    playItem_t *after,
+    const char *dirname,
+    int *pabort,
+    int (*callback) (playItem_t *it, void *data),
+    int (*callback_with_result) (ddb_insert_file_result_t result, const char *fname, void *user_data),
+    void *user_data);
+
 static playItem_t *
 plt_insert_dir_int (
+    int visibility,
+    uint32_t flags,
+    playlist_t *plt,
+    DB_vfs_t *vfs,
+    playItem_t *after,
+    const char *dirname,
+    int *pabort,
+    int (*callback) (playItem_t *it, void *data),
+    int (*callback_with_result) (ddb_insert_file_result_t result, const char *fname, void *user_data),
+    void *user_data) {
+    plt->adding_dir_depth++;
+    playItem_t *result = _insert_dir_contents (
+        visibility, flags, plt, vfs, after, dirname, pabort, callback, callback_with_result, user_data);
+    if (--plt->adding_dir_depth == 0) {
+        while (plt->cue_used_files) {
+            cue_used_file_t *next = plt->cue_used_files->next;
+            free (plt->cue_used_files);
+            plt->cue_used_files = next;
+        }
+    }
+    return result;
+}
+
+static playItem_t *
+_insert_dir_contents (
     int visibility,
     uint32_t flags,
     playlist_t *plt,
@@ -1560,6 +1623,16 @@ plt_insert_dir_int (
 
     char fullname[PATH_MAX];
     char fulldir[PATH_MAX];
+
+    // skip the files which a cue sheet of a folder above has loaded
+    for (int i = 0; !vfs && plt->cue_used_files && i < n; i++) {
+        char resolved[PATH_MAX];
+        if (_get_fullname_and_dir (fullname, sizeof (fullname), NULL, 0, vfs, dirname, namelist[i]->d_name) == 0
+            && realpath (fullname, resolved)
+            && plt_is_used_by_cue (plt, resolved)) {
+            namelist[i]->d_name[0] = 0;
+        }
+    }
 
     // try loading cuesheets first
     for (int c = 0; c < ncuefiles; c++) {

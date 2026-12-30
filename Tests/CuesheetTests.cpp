@@ -95,6 +95,9 @@ public:
         for (const std::string &name : _names) {
             unlink ((path + "/" + name).c_str ());
         }
+        for (auto dir = _dirs.rbegin (); dir != _dirs.rend (); ++dir) {
+            rmdir ((path + "/" + *dir).c_str ());
+        }
         EXPECT_EQ(rmdir (path.c_str ()), 0) << path;
     }
 
@@ -103,6 +106,11 @@ public:
 
     static std::string audioFile () {
         return std::string (dbplugindir) + "/TestData/chirp-1sec.mp3";
+    }
+
+    void addFolder (const std::string &name) {
+        EXPECT_EQ(mkdir ((path + "/" + name).c_str (), 0700), 0) << name;
+        _dirs.push_back (name);
     }
 
     void addAudio (const std::string &name) {
@@ -137,7 +145,7 @@ public:
         return text;
     }
 
-    /// The names of the files of the tracks which are loaded from the folder, or from a file in it
+    /// The names of the files of the tracks which are loaded from the folder, or from a file in it, relative to the folder
     std::vector<std::string> load (const std::string &name = "") const {
         playlist_t *plt = plt_alloc ("test");
         if (name.empty ()) {
@@ -149,7 +157,7 @@ public:
         std::vector<std::string> result;
         for (playItem_t *it = plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
             const std::string uri = pl_find_meta (it, ":URI");
-            result.push_back (uri.substr (uri.rfind ('/') + 1));
+            result.push_back (uri.compare (0, path.size () + 1, path + "/") ? uri : uri.substr (path.size () + 1));
         }
         plt_free (plt);
         return result;
@@ -159,6 +167,7 @@ public:
 
 private:
     std::vector<std::string> _names;
+    std::vector<std::string> _dirs;
 };
 
 typedef std::vector<std::string> Names;
@@ -474,4 +483,153 @@ TEST_F(CuesheetTests, test_CueWithTrackGain_SetsCueTrackGainForOneTrack) {
 
     pl_item_unref(cueItem);
     plt_free (plt);
+}
+
+// Cue sheets which name their files in another way than the disk does. Each is loaded alone and with its folder.
+
+static const Names kTwoTracks = { "b.mp3", "b.mp3" };
+
+// The names of the tracks for the cue sheet with the FILE value `value`, loaded in both ways
+static void
+expectTracks (const CueFolder &folder, const Names &expected) {
+    EXPECT_EQ(folder.load ("test.cue"), expected) << "the cue sheet alone";
+    EXPECT_EQ(folder.load (), expected) << "the folder";
+}
+
+static void
+expectFileFound (const std::string &onDisk, const std::string &value) {
+    SCOPED_TRACE (value);
+    CueFolder folder;
+    for (size_t slash = onDisk.find ('/'); slash != std::string::npos; slash = onDisk.find ('/', slash + 1)) {
+        folder.addFolder (onDisk.substr (0, slash));
+    }
+    folder.addAudio (onDisk);
+    folder.addCue ("test.cue", { value });
+    expectTracks (folder, { onDisk, onDisk });
+}
+
+TEST_F(CuesheetTests, test_CueWithAbsolutePathOfAnotherComputer_FileNextToCueIsLoaded) {
+    expectFileFound ("b.mp3", "C:\\music\\b.mp3");
+    expectFileFound ("b.mp3", "D:/music/b.mp3");
+    expectFileFound ("b.mp3", "\\\\server\\share\\b.mp3");
+    expectFileFound ("b.mp3", "/nonexistent/music/b.mp3");
+    expectFileFound ("b.mp3", "C:\\music\\B.wav");
+}
+
+TEST_F(CuesheetTests, test_CueWithNameInOtherCase_FileIsLoadedWithItsName) {
+    expectFileFound ("b.mp3", "B.MP3");
+    expectFileFound ("Б.mp3", "б.MP3");
+    expectFileFound ("CD1/b.mp3", "cd1/B.mp3");
+}
+
+#ifdef __linux__
+TEST_F(CuesheetTests, test_CueWithNameWhichMatchesTwoFilesInOtherCase_NoFileIsChosen) {
+    CueFolder folder;
+    folder.addAudio ("Bb.mp3");
+    folder.addAudio ("bB.mp3");
+    folder.addCue ("test.cue", { "BB.mp3" });
+    EXPECT_EQ(folder.load ("test.cue"), Names {});
+    EXPECT_EQ(folder.load (), (Names { "Bb.mp3", "bB.mp3" }));
+}
+
+// A name in another encoding, which isn't valid UTF-8
+TEST_F(CuesheetTests, test_CueInFolderWithNameWhichIsNotUTF8_OtherNameIsFound) {
+    CueFolder folder;
+    folder.addAudio (std::string (100, '\x80') + ".mp3");
+    folder.addAudio ("b.mp3");
+    folder.addCue ("test.cue", { "B.MP3" });
+    EXPECT_EQ(folder.load ("test.cue"), (Names { "b.mp3", "b.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_CueWithBackslashInNameOfFile_FileWithThisNameIsLoaded) {
+    CueFolder folder;
+    folder.addFolder ("a");
+    folder.addAudio ("a/b.mp3");
+    folder.addAudio ("a\\b.mp3");
+    folder.addCue ("test.cue", { "a\\b.mp3" });
+    EXPECT_EQ(folder.load ("test.cue"), (Names { "a\\b.mp3", "a\\b.mp3" }));
+    EXPECT_EQ(folder.load (), (Names { "a\\b.mp3", "a\\b.mp3", "a/b.mp3" }));
+}
+#endif
+
+TEST_F(CuesheetTests, test_CueWithDotInPath_FileIsLoaded) {
+    expectFileFound ("b.mp3", "./b.mp3");
+    expectFileFound ("b.mp3", ".\\b.mp3");
+}
+
+TEST_F(CuesheetTests, test_CueWithFilesInSubfolders_FilesAreLoadedOnce) {
+    expectFileFound ("CD1/b.mp3", "CD1/b.mp3");
+    expectFileFound ("CD1/b.mp3", "CD1\\b.mp3");
+    expectFileFound ("CD1/x/b.mp3", ".\\CD1\\x\\b.mp3");
+}
+
+TEST_F(CuesheetTests, test_CueWithOtherExtension_FileIsLoaded) {
+    expectFileFound ("b.mp3", "b.wav");
+    expectFileFound ("b.mp3", "b");
+    expectFileFound ("CD1/b.mp3", "CD1/b.wav");
+    expectFileFound ("CD1/b.mp3", "CD1\\B.flac");
+}
+
+TEST_F(CuesheetTests, test_CueWithFilesInSubfolder_OtherFilesOfSubfolderAreLoadedAndSubfolderCueDoesNotRepeatThem) {
+    CueFolder folder;
+    folder.addFolder ("CD1");
+    folder.addAudio ("CD1/a.mp3");
+    folder.addAudio ("CD1/b.mp3");
+    folder.addAudio ("CD1/other.mp3");
+    folder.addCue ("CD1/sub.cue", { "b.mp3" });
+    folder.addCue ("test.cue", { "CD1/a.mp3", "CD1/b.mp3" });
+    EXPECT_EQ(folder.load (), (Names { "CD1/a.mp3", "CD1/a.mp3", "CD1/b.mp3", "CD1/b.mp3", "CD1/other.mp3" }));
+    // the next time nothing is remembered
+    EXPECT_EQ(folder.load ("CD1/sub.cue"), (Names { "CD1/b.mp3", "CD1/b.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_TwoCuesWithSameFileInSubfolder_FileIsLoadedByOneOfThem) {
+    CueFolder folder;
+    folder.addFolder ("CD1");
+    folder.addAudio ("CD1/b.mp3");
+    folder.addCue ("1.cue", { "CD1/b.mp3" });
+    folder.addCue ("2.cue", { "CD1\\b.wav" });
+    EXPECT_EQ(folder.load (), (Names { "CD1/b.mp3", "CD1/b.mp3" }));
+}
+
+// As before: the folder which is added has only its own files, and those below it
+TEST_F(CuesheetTests, test_CueWithPathOutOfItsFolder_LoadedAloneButNotWithFolder) {
+    CueFolder folder;
+    folder.addFolder ("CD1");
+    folder.addAudio ("b.mp3");
+    folder.addCue ("CD1/test.cue", { "../b.mp3" });
+    EXPECT_EQ(folder.load ("CD1/test.cue"), (Names { "CD1/../b.mp3", "CD1/../b.mp3" }));
+    EXPECT_EQ(folder.load (), (Names { "b.mp3" }));
+}
+
+TEST_F(CuesheetTests, test_PathIsAbsolute) {
+    EXPECT_TRUE(cue_path_is_absolute ("/a.flac"));
+    EXPECT_TRUE(cue_path_is_absolute ("C:/a.flac"));
+    EXPECT_TRUE(cue_path_is_absolute ("//server/share/a.flac"));
+    EXPECT_FALSE(cue_path_is_absolute ("a.flac"));
+    EXPECT_FALSE(cue_path_is_absolute ("CD1/a.flac"));
+    EXPECT_FALSE(cue_path_is_absolute ("C:a.flac"));
+}
+
+TEST_F(CuesheetTests, test_NormalizePath) {
+    char out[100];
+    const auto normalize = [&out](const char *path, int backslashes) {
+        EXPECT_EQ(cue_path_normalize (path, backslashes, out, sizeof (out)), 0) << path;
+        return std::string (out);
+    };
+    EXPECT_EQ(normalize (".\\CD1\\.\\a.flac", 1), "CD1/a.flac");
+    EXPECT_EQ(normalize (".\\a.flac", 0), ".\\a.flac");
+    EXPECT_EQ(normalize ("./a./.b.flac", 0), "a./.b.flac");
+    EXPECT_EQ(normalize ("..\\a.flac", 1), "../a.flac");
+    EXPECT_EQ(normalize ("\\\\server\\a.flac", 1), "//server/a.flac");
+    EXPECT_EQ(cue_path_normalize ("abc", 0, out, 3), -1);
+}
+
+TEST_F(CuesheetTests, test_PathRelativeToFolder_CaseIsIgnoredOnlyForWindowsPaths) {
+    EXPECT_STREQ(cue_path_relative_to ("C:/Music/CD1/a.flac", "c:/music"), "CD1/a.flac");
+    EXPECT_STREQ(cue_path_relative_to ("//Server/Music/a.flac", "//server/music"), "a.flac");
+    EXPECT_STREQ(cue_path_relative_to ("/music/a.flac", "/music"), "a.flac");
+    EXPECT_EQ(cue_path_relative_to ("/Music/a.flac", "/music"), nullptr);
+    EXPECT_EQ(cue_path_relative_to ("C:/musical/a.flac", "C:/music"), nullptr);
+    EXPECT_EQ(cue_path_relative_to ("C:/a.flac", "C:/music"), nullptr);
 }
