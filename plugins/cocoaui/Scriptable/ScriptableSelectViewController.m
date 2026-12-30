@@ -52,7 +52,6 @@
     [NSLayoutConstraint activateConstraints:@[
         [nameList.leadingAnchor constraintEqualToAnchor:rootView.leadingAnchor],
         [nameList.centerYAnchor constraintEqualToAnchor:rootView.centerYAnchor],
-        [nameList.heightAnchor constraintEqualToConstant:21],
 
         [browseButton.leadingAnchor constraintEqualToAnchor:nameList.trailingAnchor constant:8],
         [browseButton.trailingAnchor constraintEqualToAnchor:rootView.trailingAnchor],

@@ -92,9 +92,9 @@
 
     NSLayoutGuide *safeArea = rootView.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
-        [tfQueryContainer.topAnchor constraintEqualToAnchor:safeArea.topAnchor constant:20],
+        [tfQueryContainer.topAnchor constraintEqualToAnchor:safeArea.topAnchor constant:18],
         [tfQueryContainer.leadingAnchor constraintEqualToAnchor:safeArea.leadingAnchor constant:20],
-        [tfQueryContainer.heightAnchor constraintEqualToConstant:20],
+        [tfQueryContainer.heightAnchor constraintEqualToAnchor:configureButton.heightAnchor],
 
         [configureButton.leadingAnchor constraintEqualToAnchor:tfQueryContainer.trailingAnchor constant:8],
         [configureButton.trailingAnchor constraintEqualToAnchor:safeArea.trailingAnchor constant:-20],
