@@ -573,3 +573,34 @@ int64_t write_one_stream(DB_FILE *in, FILE *out, ogg_sync_state *oy, const off_t
 
     return OGGEDIT_OK;
 }
+
+off_t oggedit_link_offset(DB_FILE *in, const char *codec, const int num_links, const int link, const uint32_t link_serial)
+{
+    ogg_sync_state oy;
+    ogg_sync_init(&oy);
+    ogg_page og;
+    int current_link = -1;
+    bool in_bos = false;
+    bool found = false;
+    off_t offset = 0;
+    int64_t serial = skip_to_bos(in, &oy, &og, 0);
+    while (serial > OGGEDIT_EOF) {
+        /* A part begins with the first pages of its streams, which follow each other */
+        if (ogg_page_bos(&og)) {
+            if (!in_bos && ++current_link == link)
+                offset = sync_tell(in, &oy, &og);
+            if (current_link == link && serial == link_serial && !strcmp(codec_name(&og), codec))
+                found = true;
+        }
+        in_bos = ogg_page_bos(&og);
+        serial = get_page(in, &oy, &og);
+    }
+
+    cleanup(in, NULL, &oy, NULL);
+
+    if (serial < OGGEDIT_EOF)
+        return serial;
+    if (current_link+1 != num_links || !found)
+        return OGGEDIT_CANT_FIND_STREAM;
+    return offset;
+}

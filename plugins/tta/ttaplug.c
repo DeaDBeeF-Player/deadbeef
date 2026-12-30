@@ -36,6 +36,7 @@
 #endif
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/strdupa.h>
+#include "../../shared/tagpriority.h"
 
 #define min(x,y) ((x)<(y)?(x):(y))
 #define max(x,y) ((x)>(y)?(x):(y))
@@ -214,9 +215,8 @@ tta_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     int64_t fsize = -1;
     if (fp) {
         fsize = deadbeef->fgetlength (fp);
-        /*int apeerr = */deadbeef->junk_apev2_read (it, fp);
-        /*int v2err = */deadbeef->junk_id3v2_read (it, fp);
-        /*int v1err = */deadbeef->junk_id3v1_read (it, fp);
+        // both ID3v2 and APEv2 are written, so ID3v2 wins
+        ddb_tags_read_by_priority (deadbeef, it, fp, 0);
         deadbeef->fclose (fp);
     }
 
@@ -254,9 +254,7 @@ static int tta_read_metadata (DB_playItem_t *it) {
         return -1;
     }
     deadbeef->pl_delete_all_meta (it);
-    /*int apeerr = */deadbeef->junk_apev2_read (it, fp);
-    /*int v2err = */deadbeef->junk_id3v2_read (it, fp);
-    /*int v1err = */deadbeef->junk_id3v1_read (it, fp);
+    ddb_tags_read_by_priority (deadbeef, it, fp, 0);
     deadbeef->pl_add_meta (it, "title", NULL);
     deadbeef->fclose (fp);
     return 0;

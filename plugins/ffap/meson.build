@@ -5,6 +5,7 @@ endif
 # ffap_apple_intrin.c is for macOS. asm.S and int_neon.S are not used, x86inc.asm is %included.
 ffap_sources = files(run_command(glob_cmd, meson.current_source_dir(), '*.c', '--exclude=ffap_apple_intrin.c',
     check: true).stdout().split())
+ffap_sources += files('../../shared/tagpriority.c')
 
 if is_x86
     if is_windows

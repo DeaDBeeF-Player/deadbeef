@@ -39,6 +39,7 @@
 #include <math.h>
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/strdupa.h>
+#include "../../shared/tagpriority.h"
 #ifdef __APPLE__
 #include "ffap_apple_intrin.h"
 #endif
@@ -1636,6 +1637,13 @@ error:
     return (int)bytes_used;
 }
 
+// The tag which is written by the settings must be the one which wins, see shared/tagpriority.h
+static void
+ffap_read_tags (DB_playItem_t *it, DB_FILE *fp) {
+    int apev2_first = deadbeef->conf_get_int ("ape.write_apev2", 1) && !deadbeef->conf_get_int ("ape.write_id3v2", 0);
+    ddb_tags_read_by_priority (deadbeef, it, fp, apev2_first);
+}
+
 static DB_playItem_t *
 ffap_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     APEContext ape_ctx;
@@ -1667,20 +1675,8 @@ ffap_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     it = deadbeef->pl_item_alloc_init (fname, plugin.plugin.id);
     deadbeef->pl_add_meta (it, ":FILETYPE", "APE");
     deadbeef->plt_set_item_duration (plt, it, duration);
- 
-    /*int v2err = */deadbeef->junk_id3v2_read (it, fp);
-    int v1err = deadbeef->junk_id3v1_read (it, fp);
-    if (v1err >= 0) {
-        if (deadbeef->fseek (fp, -128, SEEK_END)) {
-            goto error;
-        }
-    }
-    else {
-        if (deadbeef->fseek (fp, 0, SEEK_END)) {
-            goto error;
-        }
-    }
-    /*int apeerr = */deadbeef->junk_apev2_read (it, fp);
+
+    ffap_read_tags (it, fp);
 
     deadbeef->fclose (fp);
     fp = NULL;
@@ -1840,9 +1836,7 @@ static int ffap_read_metadata (DB_playItem_t *it) {
         return -1;
     }
     deadbeef->pl_delete_all_meta (it);
-    /*int apeerr = */deadbeef->junk_apev2_read (it, fp);
-    /*int v2err = */deadbeef->junk_id3v2_read (it, fp);
-    /*int v1err = */deadbeef->junk_id3v1_read (it, fp);
+    ffap_read_tags (it, fp);
     deadbeef->pl_add_meta (it, "title", NULL);
     deadbeef->fclose (fp);
     return 0;

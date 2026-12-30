@@ -31,6 +31,7 @@
 #include <deadbeef/deadbeef.h>
 #include <deadbeef/strdupa.h>
 #include "mp3.h"
+#include "../../shared/tagpriority.h"
 #ifdef USE_LIBMAD
 #include "mp3_mad.h"
 #endif
@@ -600,6 +601,13 @@ cmp3_seek (DB_fileinfo_t *_info, float time) {
     return cmp3_seek_sample64 (_info, sample);
 }
 
+// The tag which is written by the settings must be the one which wins, see shared/tagpriority.h
+static void
+cmp3_read_tags (DB_playItem_t *it, DB_FILE *fp) {
+    int apev2_first = deadbeef->conf_get_int ("mp3.write_apev2", 0) && !deadbeef->conf_get_int ("mp3.write_id3v2", 1);
+    ddb_tags_read_by_priority (deadbeef, it, fp, apev2_first);
+}
+
 static DB_playItem_t *
 cmp3_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     trace ("cmp3_insert %s\n", fname);
@@ -645,9 +653,7 @@ cmp3_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
     uint32_t f = deadbeef->pl_get_item_flags (it);
     f &= ~DDB_TAG_MASK;
     deadbeef->pl_set_item_flags (it, f);
-    /*int apeerr = */deadbeef->junk_apev2_read (it, fp);
-    /*int v2err = */deadbeef->junk_id3v2_read (it, fp);
-    /*int v1err = */deadbeef->junk_id3v1_read (it, fp);
+    cmp3_read_tags (it, fp);
     deadbeef->pl_set_meta_int (it, ":MP3_DELAY", mp3info.delay);
     deadbeef->pl_set_meta_int (it, ":MP3_PADDING", mp3info.padding);
 
@@ -679,9 +685,7 @@ cmp3_read_metadata (DB_playItem_t *it) {
     }
     deadbeef->pl_delete_all_meta (it);
     // FIXME: reload and apply the Xing header
-    /*int apeerr = */deadbeef->junk_apev2_read (it, fp);
-    /*int v2err = */deadbeef->junk_id3v2_read (it, fp);
-    /*int v1err = */deadbeef->junk_id3v1_read (it, fp);
+    cmp3_read_tags (it, fp);
     deadbeef->pl_add_meta (it, "title", NULL);
     deadbeef->fclose (fp);
     return 0;

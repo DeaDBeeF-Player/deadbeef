@@ -79,6 +79,12 @@ uint8_t *oggedit_vorbis_channel_map(const unsigned channel_count);
 // NOTE: this function may modify the key value, e.g. when upper-casing
 const char *oggedit_map_tag(char *key, const char *in_or_out);
 
+/* oggedit_internal.c */
+// Returns where part `link` (from 0) of a chained file begins, or an error. The caller says what it knows about the file
+// from its decoder: the number of parts, and the serial number of the codec's stream in this part. An error is returned
+// if the file doesn't match that. Closes the file.
+off_t oggedit_link_offset(DB_FILE *in, const char *codec, const int num_links, const int link, const uint32_t serial);
+
 /* oggedit_art.c */
 const char *oggedit_album_art_type(const uint32_t type);
 char *oggedit_album_art_tag(DB_FILE *fp, int *res);
@@ -88,6 +94,7 @@ off_t oggedit_flac_stream_info(DB_FILE *in, const off_t start_offset, const off_
 off_t oggedit_write_flac_metadata(DB_FILE *in, const char *fname, const off_t offset, const int num_tags, char **tags);
 
 /* oggedit_vorbis.c */
+// The offset of the writing functions is the start of the part of a chained file whose tags are written
 off_t oggedit_vorbis_stream_info(DB_FILE *in, const off_t start_offset, const off_t end_offset, char **codecs);
 off_t oggedit_write_vorbis_metadata(DB_FILE *in, const char *fname, const off_t offset, const size_t stream_size, const int num_tags, char **tags);
 
