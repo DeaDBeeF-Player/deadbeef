@@ -28,6 +28,7 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--add=../plugins/aac/aac_parser.c',
     '../plugins/alac/*.c',
     '--add=../plugins/converter/presetfiles.c',
+    '--add=../plugins/ffmpeg/dsd2pcm.c', # the rest of the plugin needs FFmpeg
     '--add=../plugins/gtkui/covermanager/gobjcache.c',
     '--add=../plugins/gtkui/layoutmanager.c',
     '--add=../plugins/gtkui/trkproperties_edit.c',
