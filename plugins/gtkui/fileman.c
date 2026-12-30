@@ -658,7 +658,8 @@ get_file_chooser  (const gchar          *title,
 #ifdef USE_GTK_NATIVE_FILE_CHOOSER
     GtkFileChooserNative *dlg = gtk_file_chooser_native_new (title, GTK_WINDOW (mainwin), action, NULL, NULL);
 #else
-    GtkWidget *dlg = gtk_file_chooser_dialog_new (title, GTK_WINDOW (mainwin), action, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
+    const char *accept_button = action == GTK_FILE_CHOOSER_ACTION_SAVE ? GTK_STOCK_SAVE : GTK_STOCK_OPEN;
+    GtkWidget *dlg = gtk_file_chooser_dialog_new (title, GTK_WINDOW (mainwin), action, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, accept_button, GTK_RESPONSE_ACCEPT, NULL);
 
     if (action == GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER) {
         GtkWidget *box = gtk_hbox_new (FALSE, 8);
