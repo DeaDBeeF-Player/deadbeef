@@ -22,7 +22,7 @@
 */
 
 
-// The tags of chained Opus files. The files are made by the tests: streams with the smallest possible headers, and a few
+// The tags and ReplayGain values of Opus files, also of chained ones. The files are made by the tests: streams with the smallest possible headers, and a few
 // packets of silence.
 
 // (the headers of the player define macros "min" and "max", so they come last)
@@ -93,8 +93,9 @@ protected:
     }
 
     // Returns a complete mono stream
-    static std::string stream (int serial, const Comments &comments) {
-        const std::string head = std::string ("OpusHead\x01\x01\0\0", 12) + le32 (48000) + std::string (3, '\0');
+    static std::string stream (int serial, const Comments &comments, int outputGain = 0) {
+        const std::string head = std::string ("OpusHead\x01\x01\0\0", 12) + le32 (48000)
+            + le32 ((uint16_t)outputGain).substr (0, 2) + std::string (1, '\0');
         std::string tags = "OpusTags" + le32 (6) + "vendor" + le32 ((uint32_t)comments.size ());
         for (const std::string &comment : comments) {
             tags += le32 ((uint32_t)comment.size ()) + comment;
@@ -211,4 +212,77 @@ TEST_F(OpusTagTests, test_writeTags_partWhichTheFileDoesNotHave_fails) {
     pl_set_meta_int (it, ":TRACKNUM", 2);
     EXPECT_NE(writeTags (), 0);
     EXPECT_TRUE(fileContent () == data);
+}
+
+// ReplayGain: the output gain of the header, and the R128 tags which are relative to it, both in 1/256 dB.
+// The reference level of ReplayGain is 5 dB above the one of R128.
+class OpusGainTests: public OpusTagTests {
+protected:
+    // Makes a file and loads its tags into the track
+    void load (int outputGain, const Comments &comments = {}) {
+        writeFile (stream (1, comments, outputGain));
+        reload ();
+    }
+
+    void reload () {
+        ASSERT_EQ(plugin->read_metadata ((DB_playItem_t *)it), 0);
+    }
+
+    void editTitleAndSave () {
+        pl_replace_meta (it, "title", "New");
+        ASSERT_EQ(writeTags (), 0);
+    }
+
+    int outputGain () {
+        int error = 0;
+        OggOpusFile *file = op_open_file (path.c_str (), &error);
+        if (!file) {
+            ADD_FAILURE() << "not an Opus file: " << error;
+            return 0;
+        }
+        const int res = op_head (file, 0)->output_gain;
+        op_free (file);
+        return res;
+    }
+
+    // The value of the tag in the file, or "none"
+    std::string tag (const std::string &name) {
+        std::string res;
+        for (const std::string &comment : readComments (0)) {
+            if (!strncasecmp (comment.c_str (), (name + "=").c_str (), name.size () + 1)) {
+                res += (res.empty () ? "" : ";") + comment.substr (name.size () + 1);
+            }
+        }
+        return res.empty () ? "none" : res;
+    }
+
+    // The ReplayGain value of the track, or "none"
+    std::string gain (const char *key) {
+        const char *value = pl_find_meta (it, key);
+        return value ? value : "none";
+    }
+    std::string trackGain () {
+        return gain (":REPLAYGAIN_TRACKGAIN");
+    }
+    std::string albumGain () {
+        return gain (":REPLAYGAIN_ALBUMGAIN");
+    }
+};
+
+TEST_F(OpusGainTests, writeAlbumGain_differenceIsRoundedToTheFraction) {
+    load (0);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, -6.5f);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, -4.32f);
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "558"); // (-4.32 + 6.5) * 256 = 558.08
+    reload ();
+    EXPECT_EQ(albumGain (), "-4.32 dB");
+}
+
+TEST_F(OpusGainTests, writeAlbumGain_farFromTrackGain_staysInTheRangeOfTheTag) {
+    load (0);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, 100);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, -100);
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "-32768");
 }

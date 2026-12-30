@@ -23,6 +23,8 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <stdint.h>
 #include <limits.h>
 #include <opusfile.h>
 #include <deadbeef/deadbeef.h>
@@ -773,7 +775,10 @@ opusdec_write_metadata (DB_playItem_t *it) {
     float value = deadbeef->pl_get_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN);
     if (value != 0) {
         char s[100];
-        snprintf (s, sizeof (s), "%d", (int)(album_gain - track_gain) * 256);
+        // in 1/256 dB, the tag is a 16-bit value
+        long gain = lroundf ((album_gain - track_gain) * 256);
+        gain = gain < INT16_MIN ? INT16_MIN : gain > INT16_MAX ? INT16_MAX : gain;
+        snprintf (s, sizeof (s), "%ld", gain);
         split_tag (tags, oggedit_map_tag (strdupa ("R128_ALBUM_GAIN"), "meta2tag"), s, (int)strlen (s) + 1);
     }
 
