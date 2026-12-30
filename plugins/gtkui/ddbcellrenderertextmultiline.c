@@ -345,6 +345,11 @@ ddb_cell_renderer_text_multiline_popup_unmap (GtkMenu *menu,
 
     priv->in_entry_menu = FALSE;
 
+    // The edit can end while the menu is open, which destroys the menu: nothing is left to do then. The renderer can be
+    // destroyed right after, so there must be no timeout which uses it.
+    if (priv->entry == NULL)
+        return;
+
     if (priv->entry_menu_popdown_timeout)
         return;
 
@@ -370,8 +375,9 @@ ddb_cell_renderer_text_multiline_populate_popup (GtkEntry *entry,
 
     priv->in_entry_menu = TRUE;
 
-    g_signal_connect (menu, "unmap",
-            G_CALLBACK (ddb_cell_renderer_text_multiline_popup_unmap), data);
+    // disconnected if the renderer is destroyed before the menu
+    g_signal_connect_object (menu, "unmap",
+            G_CALLBACK (ddb_cell_renderer_text_multiline_popup_unmap), data, 0);
 }
 
 static GtkCellEditable* ddb_cell_renderer_text_multiline_real_start_editing (

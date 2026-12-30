@@ -43,6 +43,7 @@ struct FakeState {
 };
 
 static std::map<std::string, FakeState> stored;
+static int setterCalls;
 
 static FakeItem *
 fakeItem (const ddb_medialib_item_t *item) {
@@ -61,6 +62,7 @@ fakeIsExpanded (ddb_mediasource_source_t *source, const ddb_medialib_item_t *ite
 
 static void
 fakeSetSelected (ddb_mediasource_source_t *source, const ddb_medialib_item_t *item, int selected) {
+    setterCalls++;
     stored[fakeItem (item)->path].selected = fakeItem (item)->selected = selected;
 }
 
@@ -79,13 +81,21 @@ struct Row {
     bool filled = false; // false: the group only has a placeholder
 };
 
+using Library = std::map<std::string, std::vector<std::string>>;
+
 // The groups and tracks of the library, by the path of their parent
-static const std::map<std::string, std::vector<std::string>> library = {
+static const Library library = {
     { "", { "Jazz", "Rock" } },
     { "Jazz", { "Jazz/Late Room" } },
     { "Jazz/Late Room", { "Jazz/Late Room/Glass" } },
     { "Rock", { "Rock/Low Tide" } },
     { "Rock/Low Tide", { "Rock/Low Tide/Harbor", "Rock/Low Tide/River" } },
+};
+
+// The same tracks with another preset: the paths differ
+static const Library libraryByFolder = {
+    { "", { "music" } },
+    { "music", { "music/Glass", "music/Harbor", "music/River" } },
 };
 
 class GtkMedialibTreeStateTests : public ::testing::Test {
@@ -95,9 +105,11 @@ protected:
     Row root;
     bool searching = false;
     int has_changed_selection = 0;
+    const Library *shown = &library;
 
     void SetUp() override {
         stored.clear ();
+        setterCalls = 0;
         plugin.is_tree_item_selected = fakeIsSelected;
         plugin.is_tree_item_expanded = fakeIsExpanded;
         plugin.set_tree_item_selected = fakeSetSelected;
@@ -132,8 +144,8 @@ protected:
     }
 
     void fill (Row &row) {
-        auto it = library.find (row.path);
-        if (row.filled || it == library.end ()) {
+        auto it = shown->find (row.path);
+        if (row.filled || it == shown->end ()) {
             return;
         }
         for (auto &path : it->second) {
@@ -150,7 +162,7 @@ protected:
 
     void expand (Row &row) {
         fill (row);
-        row.expanded = library.count (row.path) != 0;
+        row.expanded = shown->count (row.path) != 0;
     }
 
     // Like GtkTreeView, which forgets the state of the rows below
@@ -169,17 +181,31 @@ protected:
         }
     }
 
-    // The steps of the widget's reload
-    void reload () {
-        root.children.clear ();
-        root.filled = false;
-        if (searching) {
-            expandAll (root);
+    // Stands in for the widget, which frees the old items, and adds the rows of the new ones
+    static void replaceRows (void *ctx) {
+        GtkMedialibTreeStateTests *test = (GtkMedialibTreeStateTests *)ctx;
+        test->root.children.clear ();
+        test->root.filled = false;
+        if (test->searching) {
+            test->expandAll (test->root);
         }
         else {
-            expand (root);
+            test->expand (test->root);
         }
-        ml_tree_state_restore (&view, &plugin, nullptr, &root, searching);
+    }
+
+    void reload (int *has_changes = nullptr) {
+        ml_tree_state_reload (&view, &plugin, nullptr, &root, searching, has_changes, replaceRows);
+    }
+
+    // The content of the library changed
+    void contentDidChange () {
+        reload (&has_changed_selection);
+    }
+
+    void selectPreset (const Library &preset) {
+        shown = &preset;
+        reload (&has_changed_selection);
     }
 
     void setSearching (bool value) {
@@ -289,4 +315,65 @@ TEST_F (GtkMedialibTreeStateTests, test_noSearch_appliesStoredState) {
     EXPECT_FALSE (isExpanded ("Jazz"));
     EXPECT_FALSE (isExpanded ("Rock/Low Tide"));
     EXPECT_TRUE (find ("Rock/Low Tide")->selected);
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_contentChange_keepsExpandedAndSelected) {
+    reload ();
+    userExpands ("Rock");
+    userExpands ("Rock/Low Tide");
+    userSelects ("Rock/Low Tide/River");
+
+    contentDidChange ();
+
+    EXPECT_TRUE (isExpanded ("Rock"));
+    EXPECT_TRUE (isExpanded ("Rock/Low Tide"));
+    EXPECT_FALSE (isExpanded ("Jazz"));
+    ASSERT_NE (find ("Rock/Low Tide/River"), nullptr);
+    EXPECT_TRUE (find ("Rock/Low Tide/River")->selected);
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_contentChange_keepsGroupCollapsedByUser) {
+    stored["Rock"].expanded = 1;
+    reload ();
+    collapse (*find ("Rock"));
+    has_changed_selection = 1;
+
+    contentDidChange ();
+
+    EXPECT_FALSE (isExpanded ("Rock"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_presetChange_keepsStateOfThePresetBefore) {
+    reload ();
+    userExpands ("Rock");
+
+    selectPreset (libraryByFolder);
+    userExpands ("music");
+    selectPreset (library);
+    EXPECT_TRUE (isExpanded ("Rock"));
+
+    selectPreset (libraryByFolder);
+    EXPECT_TRUE (isExpanded ("music"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_contentChangeDuringSearch_keepsSelectionButNotExpansion) {
+    reload ();
+    setSearching (true);
+    userSelects ("Rock/Low Tide/River");
+
+    contentDidChange ();
+
+    EXPECT_TRUE (find ("Rock/Low Tide/River")->selected);
+    EXPECT_TRUE (isExpanded ("Jazz"));
+    EXPECT_EQ (stored["Jazz"].expanded, 0);
+    EXPECT_EQ (stored["Rock"].expanded, 0);
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_contentChange_withoutChanges_storesNothing) {
+    reload ();
+
+    contentDidChange ();
+    selectPreset (libraryByFolder);
+
+    EXPECT_EQ (setterCalls, 0);
 }

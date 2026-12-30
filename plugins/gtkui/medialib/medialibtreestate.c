@@ -103,6 +103,25 @@ ml_tree_state_restore (
 }
 
 void
+ml_tree_state_reload (
+    const ml_tree_view_t *view,
+    DB_mediasource_t *plugin,
+    ddb_mediasource_source_t *source,
+    void *root_row,
+    int is_searching,
+    int *has_changes,
+    void (*replace_rows) (void *ctx)) {
+    // Save from the shown items, before they're freed; with another preset the new ones have different paths.
+    // Without changes there's nothing to save, and no need to walk the whole tree.
+    if (has_changes != NULL && *has_changes) {
+        ml_tree_state_save (view, plugin, source, root_row, is_searching);
+        *has_changes = 0;
+    }
+    replace_rows (view->ctx);
+    ml_tree_state_restore (view, plugin, source, root_row, is_searching);
+}
+
+void
 ml_tree_state_search_will_change (
     const ml_tree_view_t *view,
     DB_mediasource_t *plugin,
