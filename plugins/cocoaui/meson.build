@@ -101,7 +101,7 @@ install_data(
 # (on Windows everything is next to the executable, see the root meson.build)
 cocoaui_resdir = is_windows ? 'cocoaui' : ddb_pkgdatadir / 'cocoaui'
 install_data(
-    files('help-cocoa.txt', '../../osx/Credits.rtf', '../../ChangeLog', '../../COPYING.GPLv2',
+    files('help-cocoa.txt', 'Credits.rtf', '../../ChangeLog', '../../COPYING.GPLv2',
         '../../COPYING.LGPLv2.1'),
     install_dir: cocoaui_resdir)
 install_subdir('DesignMode/UILayouts', install_dir: cocoaui_resdir)

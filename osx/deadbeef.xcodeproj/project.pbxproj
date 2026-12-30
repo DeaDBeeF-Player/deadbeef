@@ -7167,7 +7167,7 @@
 		2DB96A9A19ABB50300E318A8 /* src_zoh.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = src_zoh.c; path = "deps/libsamplerate-0.2.1/src/src_zoh.c"; sourceTree = "<group>"; };
 		2DBC62D424CCDEFC00AA20BF /* SpectrumAnalyzerVisualizationViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SpectrumAnalyzerVisualizationViewController.h; sourceTree = "<group>"; };
 		2DBC62D524CCDEFC00AA20BF /* SpectrumAnalyzerVisualizationViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SpectrumAnalyzerVisualizationViewController.m; sourceTree = "<group>"; };
-		2DBCA6952794492D00D7432F /* Credits.rtf */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = SOURCE_ROOT; };
+		2DBCA6952794492D00D7432F /* Credits.rtf */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = "<group>"; };
 		2DBCA69827944B2200D7432F /* COPYING.GPLv2 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = COPYING.GPLv2; path = ../../COPYING.GPLv2; sourceTree = "<group>"; };
 		2DBCA69927944B2200D7432F /* COPYING.LGPLv2.1 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.man; name = COPYING.LGPLv2.1; path = ../../COPYING.LGPLv2.1; sourceTree = "<group>"; };
 		2DBCA69C27944BB600D7432F /* ChangeLog */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = ChangeLog; path = ../../ChangeLog; sourceTree = "<group>"; };
@@ -9719,6 +9719,7 @@
 			isa = PBXGroup;
 			children = (
 				2DDF00A42EA565D000E03C13 /* AppIcon.icon */,
+				2DBCA6952794492D00D7432F /* Credits.rtf */,
 				2DD5262E2062F1DF002609C5 /* help-cocoa.txt */,
 				4DA72BE61838EAAB00A98C62 /* main.m */,
 				4DA72BDE1838EAAB00A98C62 /* deadbeef-Info.plist */,
@@ -12398,7 +12399,6 @@
 			isa = PBXGroup;
 			children = (
 				2DBCA69C27944BB600D7432F /* ChangeLog */,
-				2DBCA6952794492D00D7432F /* Credits.rtf */,
 				2DBCA69827944B2200D7432F /* COPYING.GPLv2 */,
 				2DBCA69927944B2200D7432F /* COPYING.LGPLv2.1 */,
 			);
