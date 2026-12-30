@@ -16,6 +16,7 @@ endforeach
 
 shared_library('mp3',
     files(run_command(glob_cmd, meson.current_source_dir(), '*.c', mp3_exclude, check: true).stdout().split()),
+    files('../../shared/tagpriority.c'),
     kwargs: plugin_kwargs,
     c_args: mp3_args,
     include_directories: ddb_inc,

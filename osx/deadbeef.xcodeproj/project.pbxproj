@@ -1578,6 +1578,10 @@
 		2D7DE4A51E64CD7700AA0F83 /* streamreader.c in Sources */ = {isa = PBXBuildFile; fileRef = 4D62C0C51E4C9ACA005F9482 /* streamreader.c */; };
 		2D7DE4A61E64CD7700AA0F83 /* dsp.c in Sources */ = {isa = PBXBuildFile; fileRef = 4DC96E6D1E4CC9670093CFD3 /* dsp.c */; };
 		2D7F38031B2858AC00692A7B /* JunklibTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D7F38021B2858AC00692A7B /* JunklibTests.cpp */; };
+		2DA76010310A000100A0B0D1 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0D2 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0D3 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0D4 /* Mp3TagPriorityTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */; };
 		2D8030CD24B261A400539F9F /* MediaLibraryItem.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D8030CC24B261A400539F9F /* MediaLibraryItem.h */; };
 		2D828E5B19E56B4D00EE874F /* SearchViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D828E5919E56B4D00EE874F /* SearchViewController.h */; };
 		2D828E5C19E56B4D00EE874F /* SearchViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D828E5A19E56B4D00EE874F /* SearchViewController.m */; };
@@ -6368,6 +6372,9 @@
 		2D7C37EC1B2C40520029DE0A /* libogglib.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libogglib.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D7C37F41B2C40580029DE0A /* libvorbislib.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libvorbislib.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D7F38021B2858AC00692A7B /* JunklibTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = JunklibTests.cpp; sourceTree = "<group>"; };
+		2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Mp3TagPriorityTests.cpp; sourceTree = "<group>"; };
+		2DA76010310A000100A0B0C1 /* tagpriority.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = tagpriority.c; sourceTree = "<group>"; };
+		2DA76010310A000100A0B0C2 /* tagpriority.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = tagpriority.h; sourceTree = "<group>"; };
 		2D8030CC24B261A400539F9F /* MediaLibraryItem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MediaLibraryItem.h; sourceTree = "<group>"; };
 		2D828E5919E56B4D00EE874F /* SearchViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SearchViewController.h; sourceTree = "<group>"; };
 		2D828E5A19E56B4D00EE874F /* SearchViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SearchViewController.m; sourceTree = "<group>"; };
@@ -11374,6 +11381,8 @@
 				2D92D1FA29B92DF900218F1D /* pluginsettings.h */,
 				2DFF260030960001004C03E7 /* relocate.c */,
 				2DFF260830960001004C03E7 /* relocate.h */,
+				2DA76010310A000100A0B0C1 /* tagpriority.c */,
+				2DA76010310A000100A0B0C2 /* tagpriority.h */,
 				2D92D1F329B92DF900218F1D /* tftintutil.c */,
 				2D92D21629B92DF900218F1D /* tftintutil.h */,
 				2D92D1F129B92DF900218F1D /* trkproperties_shared.c */,
@@ -12155,6 +12164,7 @@
 				2D0214072DA12CA300BAEA12 /* MetacacheTests.cpp */,
 				4D6CF18C20EB788A00811034 /* MP3DecoderTests.cpp */,
 				4D6CF17D20EB783900811034 /* MP3ParserTests.cpp */,
+				2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */,
 				2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */,
 				2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */,
 				2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */,
@@ -17523,6 +17533,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2DA76010310A000100A0B0D3 /* tagpriority.c in Sources */,
 				07021F901C27464000FC9AF9 /* ttadec.c in Sources */,
 				07021F921C27464000FC9AF9 /* ttaplug.c in Sources */,
 			);
@@ -18661,6 +18672,7 @@
 				2DC6C621294DE70F00A63CEB /* GTMGoogleTestRunner.mm in Sources */,
 				2DFF400331000001004C03E7 /* LongPathTests.cpp in Sources */,
 				2DA59D9125D00A8E00947C19 /* M3UTests.cpp in Sources */,
+				2DA76010310A000100A0B0D4 /* Mp3TagPriorityTests.cpp in Sources */,
 				2DFF400531000001004C03E7 /* ReplayGainTests.cpp in Sources */,
 				2D78C55627568B0800F96F9D /* medialibcommon.c in Sources */,
 				2D0A6B0B2376E12200252E6D /* TrackSwitchingTests.cpp in Sources */,
@@ -19501,6 +19513,7 @@
 			files = (
 				4D32F9F619A63518000FFDE0 /* ffap.c in Sources */,
 				4D32F9FA19A63518000FFDE0 /* ffap_apple_intrin.c in Sources */,
+				2DA76010310A000100A0B0D2 /* tagpriority.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -19530,6 +19543,7 @@
 				4D8FEDD020EA54D4008EB080 /* mp3parser.c in Sources */,
 				2D92B7802C48340B002BAF88 /* mp3_mpg123.c in Sources */,
 				2D6EC2C21A422E8200DD1C72 /* mp3_mad.c in Sources */,
+				2DA76010310A000100A0B0D1 /* tagpriority.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
