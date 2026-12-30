@@ -3757,6 +3757,7 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
                     }
                     *s++ = '\'';
                     n--;
+                    const char *start = s;
                     while (n > 2 && *value) {
                         if (strchr (escape_chars, *value)) {
                             *s++ = '\\';
@@ -3781,10 +3782,34 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
                             stderr,
                             "pl_format_title_int: got unpredicted state while formatting escaped string. please report a bug.\n");
                         *ss = 0; // should never happen
+                        UNLOCK;
                         return -1;
                     }
-                    *s++ = '\'';
-                    n--;
+                    int backslashes = 0;
+                    while (s - backslashes > start && s[-1 - backslashes] == '\\') {
+                        backslashes++;
+                    }
+                    if (backslashes == 0) {
+                        *s++ = '\'';
+                        n--;
+                    }
+                    else {
+                        // A backslash before the closing quote would look like the escaped quote \', and the quotes
+                        // would end at the wrong place. So the backslashes go after the quotes, as '...'"\\"
+                        int length = 2 * backslashes + 3;
+                        if (n + backslashes < length) {
+                            *ss = 0;
+                            UNLOCK;
+                            return -1;
+                        }
+                        s -= backslashes;
+                        *s++ = '\'';
+                        *s++ = '"';
+                        memset (s, '\\', 2 * backslashes);
+                        s += 2 * backslashes;
+                        *s++ = '"';
+                        n -= length - backslashes;
+                    }
                 }
                 else {
                     while (n > 0 && *value) {

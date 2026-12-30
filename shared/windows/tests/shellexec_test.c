@@ -63,6 +63,13 @@ fake_format_title_escaped (DB_playItem_t *it, int idx, char *s, int size, int id
     return (int)strlen (s);
 }
 
+// pl_format_title, only for the field %F
+static int
+fake_format_title (DB_playItem_t *it, int idx, char *s, int size, int id, const char *fmt) {
+    snprintf (s, size, "%s", strcmp (fmt, "%F") ? "" : track_path);
+    return (int)strlen (s);
+}
+
 static void
 fake_log (const char *fmt, ...) {
     va_list args;
@@ -84,6 +91,7 @@ fake_item_unref (DB_playItem_t *it) {
 }
 
 static DB_functions_t api = {
+    .pl_format_title = fake_format_title,
     .pl_format_title_escaped = fake_format_title_escaped,
     .log = fake_log,
     .streamer_get_playing_track_safe = fake_get_playing_track,

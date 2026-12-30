@@ -72,7 +72,7 @@ static int shx_exec_track_cmd (Shx_action_t *action, DB_playItem_t *it) {
     }
 
     trace ("%s\n", cmd);
-    shellexec_system (cmd);
+    shellexec_system_background (cmd);
     return 0;
 }
 
