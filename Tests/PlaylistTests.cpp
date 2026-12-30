@@ -11,6 +11,7 @@
 #include "conf.h"
 #include "logger.h"
 #include "messagepump.h"
+#include "playlist.h"
 #include "plmeta.h"
 #include "plpaste.h"
 #include "pltmeta.h"
@@ -942,4 +943,44 @@ TEST_F(PlaylistPasteTests, test_EmptyItems_DoesNothing) {
     EXPECT_THAT (Titles (), ::testing::ElementsAre ("A", "B"));
     EXPECT_EQ (deadbeef->plt_getselcount (_plt), 1);
     EXPECT_EQ (deadbeef->plt_get_cursor (_plt, PL_MAIN), 0);
+}
+
+// longer than any buffer of a path
+TEST(PlaylistTests, test_FormatTitle_LongPathWithBackslashes_IsComplete) {
+    std::string path;
+    for (int i = 0; i < 1000; i++) {
+        path += "folder name/";
+    }
+    path += "file.mp3";
+    std::string expected = path;
+    for (char &c : expected) {
+        if (c == '/') {
+            c = '\\';
+        }
+    }
+
+    playItem_t *it = pl_item_alloc ();
+    pl_add_meta (it, ":URI", path.c_str ());
+    int windows_paths = pl_format_title_windows_paths;
+    pl_format_title_windows_paths = 1;
+    std::vector<char> output (2 * path.size () + 100);
+    pl_format_title (it, -1, output.data (), (int)output.size (), -1, "%F|%F");
+    EXPECT_EQ (std::string (output.data ()), expected + "|" + expected);
+    pl_format_title_escaped (it, -1, output.data (), (int)output.size (), -1, "%F");
+    EXPECT_EQ (std::string (output.data ()), "'" + expected + "'");
+    char small[10];
+    pl_format_title (it, -1, small, sizeof (small), -1, "%F");
+    EXPECT_EQ (std::string (small), expected.substr (0, 9));
+    pl_format_title_windows_paths = windows_paths;
+    pl_item_unref (it);
+}
+
+TEST(PlaylistTests, test_FormatTitle_NumberColumnLongerThanTheBuffer_IsCutAndTerminated) {
+    playItem_t *it = pl_item_alloc ();
+    char output[8];
+    memset (output, 'x', sizeof (output));
+    EXPECT_EQ (pl_format_title (it, 12344, output, 3, DB_COLUMN_FILENUMBER, NULL), 2);
+    EXPECT_EQ (std::string (output), "12");
+    EXPECT_EQ (output[3], 'x');
+    pl_item_unref (it);
 }

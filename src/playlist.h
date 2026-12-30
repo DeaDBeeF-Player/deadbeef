@@ -366,6 +366,9 @@ pl_format_title (playItem_t *it, int idx, char *s, int size, int id, const char 
 int
 pl_format_title_escaped (playItem_t *it, int idx, char *s, int size, int id, const char *fmt);
 
+// Nonzero when %F of pl_format_title gives a path with backslashes: on Windows. A variable for the tests.
+extern int pl_format_title_windows_paths;
+
 void
 pl_format_time (float t, char *dur, int size);
 

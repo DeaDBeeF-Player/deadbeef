@@ -3354,6 +3354,12 @@ pl_format_elapsed (const char *ret, char *elapsed, int size) {
     return elapsed;
 }
 
+#ifdef __MINGW32__
+int pl_format_title_windows_paths = 1;
+#else
+int pl_format_title_windows_paths = 0;
+#endif
+
 // this function allows to escape special chars substituted for conversions
 // @escape_chars: list of escapable characters terminated with 0, or NULL if none
 static int
@@ -3383,7 +3389,7 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
             return pl_format_item_queue (it, s, size);
         }
         if (text) {
-            strncpy (s, text, size);
+            snprintf (s, size, "%s", text);
             UNLOCK;
             for (ss = s; *ss; ss++) {
                 if (*ss == '\n') {
@@ -3407,6 +3413,7 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
         else {
             fmt++;
             const char *meta = NULL;
+            int backslashes_for_slashes = 0; // the field is a Windows path
             if (*fmt == 0) {
                 break;
             }
@@ -3596,17 +3603,8 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
             }
             else if (*fmt == 'F') {
                 meta = pl_find_meta_raw (it, ":URI");
-#ifdef __MINGW32__
-                int len = strlen (meta);
-                strncpy (dirname, meta, len);
-                dirname[len] = 0;
-                // Convert to backslashes on windows
-                char *str_p = dirname;
-                while (str_p = strchr (str_p, '/')) {
-                    *str_p = '\\';
-                }
-                meta = dirname;
-#endif
+                // converted while it is copied: a path can be longer than any buffer here
+                backslashes_for_slashes = pl_format_title_windows_paths;
             }
             else if (*fmt == 'T') {
                 char *t = tags;
@@ -3765,6 +3763,11 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
                             *s++ = *value++;
                             n--;
                         }
+                        else if (backslashes_for_slashes && *value == '/') {
+                            *s++ = '\\';
+                            n--;
+                            value++;
+                        }
                         else if (escape_slash && *value == '/') {
                             *s++ = '\\';
                             n--;
@@ -3813,7 +3816,7 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
                 }
                 else {
                     while (n > 0 && *value) {
-                        if (escape_slash && *value == '/') {
+                        if ((escape_slash || backslashes_for_slashes) && *value == '/') {
                             *s++ = '\\';
                             n--;
                             value++;
