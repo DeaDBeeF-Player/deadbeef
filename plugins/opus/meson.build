@@ -2,7 +2,7 @@ if not build['opus']
     subdir_done()
 endif
 
-opus_deps = [plugin_export['opus'], liboggedit_dep, deps['opus']]
+opus_deps = [plugin_export['opus'], liboggedit_dep, deps['opus'], deps['m']]
 # a DLL has to resolve everything: liboggedit needs libogg
 if is_windows
     opus_deps += deps['ogg']

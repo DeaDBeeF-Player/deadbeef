@@ -198,23 +198,21 @@ update_vorbis_comments (DB_playItem_t *it, OggOpusFile *opusfile, const int trac
         }
     }
 
+    // The R128 tags are relative to the output gain of the header (RFC 7845), and the reference level of ReplayGain is
+    // 5 dB above that of R128. Without an album tag the gain of the header is used as album gain.
+    const int output_gain = op_head (opusfile, tracknum)->output_gain;
     const char *r128_trackgain = deadbeef->pl_find_meta (it, "R128_TRACK_GAIN");
     if (r128_trackgain) {
-        int trackgain = atoi (r128_trackgain) + op_head (opusfile, tracknum)->output_gain;
-        if (trackgain != 0) {
-            deadbeef->pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, trackgain / 256.0f + 5.0f);
-            deadbeef->pl_delete_meta (it, "R128_TRACK_GAIN");
-        }
+        int trackgain = atoi (r128_trackgain) + output_gain;
+        deadbeef->pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, trackgain / 256.0f + 5.0f);
+        deadbeef->pl_delete_meta (it, "R128_TRACK_GAIN");
     }
 
-    int albumgain = op_head (opusfile, tracknum)->output_gain;
     const char *r128_albumgain = deadbeef->pl_find_meta (it, "R128_ALBUM_GAIN");
-    if (r128_albumgain) {
-        albumgain += atoi (r128_albumgain);
-        deadbeef->pl_delete_meta (it, "R128_ALBUM_GAIN");
-    }
-    if (albumgain != 0) {
+    if (r128_albumgain || output_gain != 0) {
+        int albumgain = output_gain + (r128_albumgain ? atoi (r128_albumgain) : 0);
         deadbeef->pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, albumgain / 256.0f + 5.0f);
+        deadbeef->pl_delete_meta (it, "R128_ALBUM_GAIN");
     }
 
     set_header_gain (it, op_head (opusfile, tracknum)->output_gain);
@@ -692,6 +690,60 @@ tags_list(DB_playItem_t *it, OggOpusFile *opusfile, int link)
     return tags;
 }
 
+// The gains which the file has, in 1/256 dB. Track and album gain are relative to the R128 reference level.
+typedef struct {
+    int output_gain;
+    int has_track;
+    int track;
+    int has_album_tag;
+    int has_album;
+    int album;
+} opus_gains_t;
+
+static opus_gains_t
+_file_gains (OggOpusFile *opusfile, int link) {
+    opus_gains_t gains = {0};
+    gains.output_gain = op_head (opusfile, link)->output_gain;
+
+    const OpusTags *tags = op_tags (opusfile, link);
+    const char *track = opus_tags_query (tags, "R128_TRACK_GAIN", 0);
+    if (track) {
+        gains.has_track = 1;
+        gains.track = gains.output_gain + atoi (track);
+    }
+    const char *album = opus_tags_query (tags, "R128_ALBUM_GAIN", 0);
+    gains.has_album_tag = album != NULL;
+    gains.has_album = album || gains.output_gain != 0;
+    gains.album = gains.output_gain + (album ? atoi (album) : 0);
+    return gains;
+}
+
+// The output gain of the header and the R128 tags are 16-bit values
+static int
+_clamp_gain (long gain) {
+    return gain < INT16_MIN ? INT16_MIN : gain > INT16_MAX ? INT16_MAX : (int)gain;
+}
+
+// Gets a ReplayGain value of the track in 1/256 dB, relative to the R128 reference level. Returns 0 if it has none.
+// "changed" is set when the value is another one than in the file. An unchanged value is taken from the file, since the
+// track has it rounded to 0.01 dB, and a track which was loaded from a playlist file doesn't have a value of 0 dB.
+static int
+_track_gain (DB_playItem_t *it, const char *key, int file_has, int file_gain, int *gain, int *changed) {
+    const char *str = deadbeef->pl_find_meta (it, key);
+    const double value = str ? atof (str) : 0;
+    *changed = 0;
+    if (file_has && fabs (value - (file_gain / 256.0 + 5)) < 0.006) {
+        *gain = file_gain;
+        return 1;
+    }
+    if (!str) {
+        return 0;
+    }
+    *gain = _clamp_gain (lround ((value - 5) * 256));
+    *changed = 1;
+    return 1;
+}
+
 static int
 opusdec_write_metadata (DB_playItem_t *it) {
     char fname[PATH_MAX];
@@ -728,8 +780,10 @@ opusdec_write_metadata (DB_playItem_t *it) {
 
     OpusTags *tags = NULL;
     uint32_t serial = 0;
+    opus_gains_t file_gains = {0};
     if (link >= 0 && link < num_links) {
         serial = op_serialno (opusfile, link);
+        file_gains = _file_gains (opusfile, link);
         tags = tags_list(it, opusfile, link);
     }
 
@@ -754,37 +808,39 @@ opusdec_write_metadata (DB_playItem_t *it) {
     deadbeef->pl_lock();
 
     // RG info
-    const char *track_gain_str = deadbeef->pl_find_meta (it, ddb_internal_rg_keys[DDB_REPLAYGAIN_TRACKGAIN]);
-    float track_gain = 0;
-    if (track_gain_str) {
-        track_gain = atof (track_gain_str);
+    int track_gain = 0;
+    int track_changed = 0;
+    const int has_track = _track_gain (it, ddb_internal_rg_keys[DDB_REPLAYGAIN_TRACKGAIN], file_gains.has_track,
+        file_gains.track, &track_gain, &track_changed);
+    int album_gain = 0;
+    int album_changed = 0;
+    const int has_album = _track_gain (it, ddb_internal_rg_keys[DDB_REPLAYGAIN_ALBUMGAIN], file_gains.has_album,
+        file_gains.album, &album_gain, &album_changed);
+
+    // A new track gain goes into the header, for players which don't read the tags. Else the output gain of the file
+    // stays. A file with an output gain has ReplayGain values in the player, so without any the user has removed them.
+    int header_gain = 0;
+    if (track_changed) {
+        header_gain = track_gain;
+    }
+    else if (has_track || has_album) {
+        header_gain = file_gains.output_gain;
     }
 
-    const char *album_gain_str = deadbeef->pl_find_meta (it, ddb_internal_rg_keys[DDB_REPLAYGAIN_ALBUMGAIN]);
-    float album_gain = 0;
-    if (album_gain_str) {
-        album_gain = atof (album_gain_str);
-    }
-
-    if (track_gain_str) {
+    if (has_track) {
         char s[100];
-        snprintf (s, sizeof (s), "%d", 0);
+        snprintf (s, sizeof (s), "%d", _clamp_gain (track_gain - header_gain));
         split_tag (tags, oggedit_map_tag (strdupa ("R128_TRACK_GAIN"), "meta2tag"), s, (int)strlen (s) + 1);
     }
 
-    float value = deadbeef->pl_get_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN);
-    if (value != 0) {
-        char s[100];
-        // in 1/256 dB, the tag is a 16-bit value
-        long gain = lroundf ((album_gain - track_gain) * 256);
-        gain = gain < INT16_MIN ? INT16_MIN : gain > INT16_MAX ? INT16_MAX : gain;
-        snprintf (s, sizeof (s), "%ld", gain);
-        split_tag (tags, oggedit_map_tag (strdupa ("R128_ALBUM_GAIN"), "meta2tag"), s, (int)strlen (s) + 1);
-    }
-
-    int header_gain = 0;
-    if (track_gain_str) {
-        header_gain = (track_gain - 5.f) * 256;
+    if (has_album) {
+        const int value = _clamp_gain (album_gain - header_gain);
+        // don't add a tag which only repeats the output gain of the file
+        if (file_gains.has_album_tag || header_gain != file_gains.output_gain || header_gain == 0 || value != 0) {
+            char s[100];
+            snprintf (s, sizeof (s), "%d", value);
+            split_tag (tags, oggedit_map_tag (strdupa ("R128_ALBUM_GAIN"), "meta2tag"), s, (int)strlen (s) + 1);
+        }
     }
 
     const char *stream_size_string = deadbeef->pl_find_meta(it, ":STREAM SIZE");

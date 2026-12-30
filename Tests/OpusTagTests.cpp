@@ -286,3 +286,114 @@ TEST_F(OpusGainTests, writeAlbumGain_farFromTrackGain_staysInTheRangeOfTheTag) {
     ASSERT_EQ(writeTags (), 0);
     EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "-32768");
 }
+
+TEST_F(OpusGainTests, editTitle_headerGainWithoutR128Tags_keepsHeaderAndValues) {
+    load (-2000);
+    EXPECT_EQ(trackGain (), "none");
+    EXPECT_EQ(albumGain (), "-2.81 dB");
+    for (int i = 0; i < 2; i++) {
+        editTitleAndSave ();
+        EXPECT_EQ(outputGain (), -2000);
+        EXPECT_EQ(tag ("R128_TRACK_GAIN"), "none");
+        EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "none");
+        reload ();
+        EXPECT_EQ(trackGain (), "none");
+        EXPECT_EQ(albumGain (), "-2.81 dB");
+    }
+}
+
+TEST_F(OpusGainTests, editTitle_headerGainAndR128Tags_keepsThemAll) {
+    load (512, {"R128_TRACK_GAIN=-1001", "R128_ALBUM_GAIN=-301"});
+    const std::string track = trackGain (), album = albumGain ();
+    for (int i = 0; i < 2; i++) {
+        editTitleAndSave ();
+        EXPECT_EQ(outputGain (), 512);
+        EXPECT_EQ(tag ("R128_TRACK_GAIN"), "-1001");
+        EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "-301");
+        reload ();
+        EXPECT_EQ(trackGain (), track);
+        EXPECT_EQ(albumGain (), album);
+    }
+}
+
+// The sum of header and tag is 0 here, which is a value as any other: 5 dB of ReplayGain
+TEST_F(OpusGainTests, editTitle_r128TagWhichCancelsTheHeaderGain_keepsBoth) {
+    load (256, {"R128_TRACK_GAIN=-256"});
+    EXPECT_EQ(trackGain (), "5.00 dB");
+    editTitleAndSave ();
+    EXPECT_EQ(outputGain (), 256);
+    EXPECT_EQ(tag ("R128_TRACK_GAIN"), "-256");
+    reload ();
+    EXPECT_EQ(trackGain (), "5.00 dB");
+}
+
+// The playlist file doesn't keep a gain of 0 dB, so a track which was loaded from it lacks that value
+TEST_F(OpusGainTests, editTitle_valueOfZeroWhichThePlaylistDidNotKeep_keepsTheHeader) {
+    load (-1280);
+    EXPECT_EQ(albumGain (), "0.00 dB");
+    pl_delete_meta (it, ":REPLAYGAIN_ALBUMGAIN");
+    editTitleAndSave ();
+    EXPECT_EQ(outputGain (), -1280);
+}
+
+// As the ReplayGain scanner does it: the track gain goes into the header, for the players which don't read the tags
+TEST_F(OpusGainTests, writeNewValues_trackGainGoesIntoTheHeader) {
+    load (512, {"R128_TRACK_GAIN=-1001"});
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, -6.5f);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, -4.32f);
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(outputGain (), -2944); // (-6.5 - 5) * 256
+    EXPECT_EQ(tag ("R128_TRACK_GAIN"), "0");
+    EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "558"); // (-4.32 + 6.5) * 256 = 558.08
+    for (int i = 0; i < 2; i++) {
+        reload ();
+        EXPECT_EQ(trackGain (), "-6.50 dB");
+        EXPECT_EQ(albumGain (), "-4.32 dB");
+        editTitleAndSave ();
+        EXPECT_EQ(outputGain (), -2944);
+        EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "558");
+    }
+}
+
+TEST_F(OpusGainTests, writeNewAlbumGain_keepsHeaderAndTrackGain) {
+    load (512, {"R128_TRACK_GAIN=-1001"});
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, -4.32f);
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(outputGain (), 512);
+    EXPECT_EQ(tag ("R128_TRACK_GAIN"), "-1001");
+    EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "-2898"); // (-4.32 - 5) * 256 - 512 = -2897.92
+    reload ();
+    EXPECT_EQ(albumGain (), "-4.32 dB");
+}
+
+TEST_F(OpusGainTests, writeAlbumGainWithoutTrackGain_readsTheSameValue) {
+    load (0);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, -4.32f);
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(outputGain (), 0);
+    reload ();
+    EXPECT_EQ(trackGain (), "none");
+    EXPECT_EQ(albumGain (), "-4.32 dB");
+}
+
+TEST_F(OpusGainTests, writeHugeValues_staysInTheRangeOfTheFields) {
+    load (0);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, 200);
+    pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, -200);
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(outputGain (), 32767);
+    EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "-32768");
+}
+
+TEST_F(OpusGainTests, writeRemovedValues_removesHeaderGainAndTags) {
+    load (512, {"R128_TRACK_GAIN=-1001", "R128_ALBUM_GAIN=-301"});
+    pl_delete_meta (it, ":REPLAYGAIN_TRACKGAIN");
+    pl_delete_meta (it, ":REPLAYGAIN_ALBUMGAIN");
+    ASSERT_EQ(writeTags (), 0);
+    EXPECT_EQ(outputGain (), 0);
+    EXPECT_EQ(tag ("R128_TRACK_GAIN"), "none");
+    EXPECT_EQ(tag ("R128_ALBUM_GAIN"), "none");
+    reload ();
+    EXPECT_EQ(trackGain (), "none");
+    EXPECT_EQ(albumGain (), "none");
+}
