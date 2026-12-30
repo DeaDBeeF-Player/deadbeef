@@ -242,4 +242,68 @@
     XCTAssertEqual(self.controller.requests.count, 2);
 }
 
+#pragma mark - While the service has not answered
+
+- (void)test_newTrack_beforeTheAnswer_showsItsHeadingWithoutTheOldText {
+    [self addTrack:@"One" lyrics:@"Words of One"];
+    [self addTrack:@"Two" lyrics:nil];
+    [self moveCursorToRow:0];
+    [self moveCursorToRow:1];
+    XCTAssertEqualObjects(self.shownText, @"Artist - Two\n\n");
+}
+
+- (void)test_newTrack_withoutTitle_dropsTheOldText {
+    [self addTrack:@"One" lyrics:@"Words of One"];
+    playItem_t *it = [self addTrack:@"Two" lyrics:nil];
+    pl_delete_meta (it, "title");
+    [self moveCursorToRow:0];
+    [self moveCursorToRow:1];
+    XCTAssertEqualObjects(self.shownText, @"Lyrics Not Available");
+    XCTAssertEqual(self.controller.requests.count, 0);
+}
+
+- (void)test_quickChangesOfTheTrack_cancelTheEarlierRequest_andIgnoreItsAnswer {
+    [self addTrack:@"One" lyrics:nil];
+    [self addTrack:@"Two" lyrics:nil];
+    [self moveCursorToRow:0];
+    [self moveCursorToRow:1];
+    XCTAssertEqual(self.controller.requests.count, 2);
+    XCTAssertTrue(self.controller.requests[0].cancelled);
+    XCTAssertFalse(self.controller.requests[1].cancelled);
+    [self failRequest:0];
+    XCTAssertEqualObjects(self.shownText, @"Artist - Two\n\n");
+    [self answer:1 lyrics:@"Words of Two"];
+    XCTAssertEqualObjects(self.shownText, @"Artist - Two\n\nWords of Two");
+}
+
+// The cancelled request has nothing to do with the track when it is selected again
+- (void)test_backToTheEarlierTrack_cancelledRequestIsNotItsAnswer {
+    [self addTrack:@"One" lyrics:nil];
+    [self addTrack:@"Two" lyrics:nil];
+    [self moveCursorToRow:0];
+    [self moveCursorToRow:1];
+    [self moveCursorToRow:0];
+    [self failRequest:0];
+    XCTAssertEqualObjects(self.shownText, @"Artist - One\n\n");
+    [self answer:2 lyrics:@"Words of One"];
+    XCTAssertEqualObjects(self.shownText, @"Artist - One\n\nWords of One");
+}
+
+- (void)test_cursorOnTheSameTrackAgain_keepsTheRequest {
+    [self addTrack:@"One" lyrics:nil];
+    [self moveCursorToRow:0];
+    [self moveCursorToRow:0];
+    XCTAssertEqual(self.controller.requests.count, 1);
+    XCTAssertFalse(self.controller.requests[0].cancelled);
+}
+
+- (void)test_titleChangedBeforeTheAnswer_oldAnswerIsNotShownUnderTheNewTitle {
+    playItem_t *it = [self addTrack:@"One" lyrics:nil];
+    [self moveCursorToRow:0];
+    pl_replace_meta (it, "title", "Two");
+    [self trackInfoChanged:it];
+    [self answer:0 lyrics:@"Words of One"];
+    XCTAssertEqualObjects(self.shownText, @"Artist - Two\n\n");
+}
+
 @end

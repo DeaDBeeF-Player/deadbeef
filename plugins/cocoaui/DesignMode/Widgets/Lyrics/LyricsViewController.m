@@ -23,11 +23,18 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
 // What the shown text was made of
 @property (nonatomic) NSString *shownSource;
 
+// The request which is waiting for its answer: its artist and title, and how to cancel it
+@property (nonatomic) NSString *requestKey;
+@property (nonatomic) dispatch_block_t cancelRequestBlock;
+// Increases with each new or cancelled request, so that the answers of earlier ones are ignored
+@property (nonatomic) NSUInteger requestNumber;
+
 @end
 
 @implementation LyricsViewController
 
 - (void)dealloc {
+    [self cancelRequest];
     if (_track != NULL) {
         deadbeef->pl_item_unref (_track);
         _track = NULL;
@@ -97,31 +104,56 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
     return lyrics;
 }
 
+- (void)cancelRequest {
+    if (self.cancelRequestBlock != nil) {
+        self.cancelRequestBlock ();
+        self.cancelRequestBlock = nil;
+    }
+    self.requestKey = nil;
+    self.requestNumber++;
+}
+
 - (void)fetchFromLyricsOvh {
-    NSString *artist = [self currentArtist];
-    NSString *title = [self currentTitle];
+    NSString *key = [self currentKey];
+    if ([key isEqualToString:self.requestKey]) {
+        return; // the answer is on its way
+    }
+    [self cancelRequest];
+    self.requestKey = key;
+    NSUInteger requestNumber = self.requestNumber;
 
-    if (artist != nil && title != nil) {
-        ddb_playItem_t *track = self.track;
-        deadbeef->pl_item_ref (track);
+    NSURL *url = [[[NSURL URLWithString:@"https://api.lyrics.ovh/v1"] URLByAppendingPathComponent:[self currentArtist]] URLByAppendingPathComponent:[self currentTitle]];
+    NSURLRequest *request = [NSURLRequest requestWithURL:url];
 
-        NSURL *url = [[[NSURL URLWithString:@"https://api.lyrics.ovh/v1"] URLByAppendingPathComponent:artist] URLByAppendingPathComponent:title];
-        NSURLRequest *request = [NSURLRequest requestWithURL:url];
+    weakify(self);
+    self.cancelRequestBlock = [self startRequest:request completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {
+        strongify(self);
+
+        NSString *lyrics = [self parseLyricsFromData:data response:response];
 
         weakify(self);
-        NSString *key = [self currentKey];
-        [self startRequest:request completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
             strongify(self);
+            [self didReceiveLyrics:lyrics key:key requestNumber:requestNumber];
+        });
+    }];
+}
 
-            NSString *lyrics = [self parseLyricsFromData:data response:response];
+- (void)didReceiveLyrics:(NSString * _Nullable)lyrics key:(NSString *)key requestNumber:(NSUInteger)requestNumber {
+    if (requestNumber != self.requestNumber) {
+        return;
+    }
+    self.requestKey = nil;
+    self.cancelRequestBlock = nil;
 
-            weakify(self);
-            dispatch_async(dispatch_get_main_queue(), ^{
-                strongify(self);
-                [self.lyricsCache setObject:lyrics ?: _(lyricsNotAvailableString) forKey:key];
-                [self updateWithLyrics:lyrics track:track];
-            });
-        }];
+    if (lyrics == nil) {
+        lyrics = _(lyricsNotAvailableString);
+    }
+    [self.lyricsCache setObject:lyrics forKey:key];
+
+    // The tags may have changed, with the message about it still on its way
+    if ([key isEqualToString:[self currentKey]]) {
+        [self showLyrics:lyrics];
     }
 }
 
@@ -176,21 +208,7 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
     return [NSString stringWithFormat:@"artist:%@;title:%@", artist ?: @"null", title ?: @"null"];
 }
 
-- (void)updateWithLyrics:(NSString * _Nullable)lyrics track:(ddb_playItem_t * _Nullable)track {
-    if (track != self.track) {
-        deadbeef->pl_item_unref(track);
-        return;
-    }
-
-    if (track != NULL) {
-        deadbeef->pl_item_unref(track);
-        track = NULL;
-    }
-
-    if (lyrics == nil) {
-        lyrics = _(lyricsNotAvailableString);
-    }
-
+- (void)showLyrics:(NSString *)lyrics {
     NSString *artist = [self currentArtist];
     NSString *title = [self currentTitle];
 
@@ -278,19 +296,20 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
 - (void)update {
     self.shownSource = [self currentSource];
 
-    if (self.track == NULL) {
-        return [self updateWithLyrics:nil track:nil];
+    NSString *lyrics = nil;
+    if (self.track != NULL) {
+        // The tags go before the cache, which has what the service has answered
+        lyrics = [self lyricsFromTags] ?: [self.lyricsCache objectForKey:[self currentKey]];
+
+        if (lyrics == nil && [self currentArtist] != nil && [self currentTitle] != nil) {
+            [self showLyrics:@""]; // the heading only, until the service answers
+            [self fetchFromLyricsOvh];
+            return;
+        }
     }
 
-    // The tags go before the cache, which has what the service has answered
-    NSString *lyrics = [self lyricsFromTags] ?: [self.lyricsCache objectForKey:[self currentKey]];
-    if (lyrics == nil) {
-        [self fetchFromLyricsOvh];
-        return;
-    }
-
-    deadbeef->pl_item_ref (self.track);
-    [self updateWithLyrics:lyrics track:self.track];
+    [self cancelRequest];
+    [self showLyrics:lyrics ?: _(lyricsNotAvailableString)];
 }
 
 - (void)trackInfoDidChange {
