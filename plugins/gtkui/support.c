@@ -231,7 +231,8 @@ gtk_menu_popup_at_pointer_fallback (GtkMenu *menu, const GdkEvent *trigger_event
     static gboolean did_check = FALSE;
     if (!did_check) {
         did_check = TRUE;
-        void *handle = dlopen (NULL, RTLD_LAZY);
+        // GTK is loaded as a dependency of this plugin, which isn't in the global scope that dlopen (NULL) gives
+        void *handle = dlopen ("libgtk-3.so.0", RTLD_LAZY | RTLD_NOLOAD);
         if (handle != NULL) {
             gtk_menu_popup_at_pointer_fn = dlsym (handle, "gtk_menu_popup_at_pointer");
             dlclose (handle);
