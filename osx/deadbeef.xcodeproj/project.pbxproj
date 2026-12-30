@@ -1582,6 +1582,7 @@
 		2DA76010310A000100A0B0D2 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
 		2DA76010310A000100A0B0D3 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
 		2DA76010310A000100A0B0D4 /* Mp3TagPriorityTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */; };
+		2DA76010310A000100A0B0D5 /* ApeTtaTagPriorityTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C4 /* ApeTtaTagPriorityTests.cpp */; };
 		2D8030CD24B261A400539F9F /* MediaLibraryItem.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D8030CC24B261A400539F9F /* MediaLibraryItem.h */; };
 		2D828E5B19E56B4D00EE874F /* SearchViewController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D828E5919E56B4D00EE874F /* SearchViewController.h */; };
 		2D828E5C19E56B4D00EE874F /* SearchViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D828E5A19E56B4D00EE874F /* SearchViewController.m */; };
@@ -6373,6 +6374,7 @@
 		2D7C37F41B2C40580029DE0A /* libvorbislib.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = libvorbislib.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D7F38021B2858AC00692A7B /* JunklibTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = JunklibTests.cpp; sourceTree = "<group>"; };
 		2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Mp3TagPriorityTests.cpp; sourceTree = "<group>"; };
+		2DA76010310A000100A0B0C4 /* ApeTtaTagPriorityTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ApeTtaTagPriorityTests.cpp; sourceTree = "<group>"; };
 		2DA76010310A000100A0B0C1 /* tagpriority.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = tagpriority.c; sourceTree = "<group>"; };
 		2DA76010310A000100A0B0C2 /* tagpriority.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = tagpriority.h; sourceTree = "<group>"; };
 		2D8030CC24B261A400539F9F /* MediaLibraryItem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MediaLibraryItem.h; sourceTree = "<group>"; };
@@ -12104,6 +12106,7 @@
 		2DAA4C091AAF88DE00519559 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				2DA76010310A000100A0B0C4 /* ApeTtaTagPriorityTests.cpp */,
 				2DC6C61F294DE6F300A63CEB /* GoogleTestRunner */,
 				4D9272CF214156E300E7B4D0 /* PresetManagerData */,
 				2DAA4C0A1AAF88DE00519559 /* Supporting Files */,
@@ -18667,6 +18670,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2DA76010310A000100A0B0D5 /* ApeTtaTagPriorityTests.cpp in Sources */,
 				2DA59DD125D00A9A00947C19 /* m3u.c in Sources */,
 				2D78C55427568B0800F96F9D /* medialibdb.c in Sources */,
 				2DC6C621294DE70F00A63CEB /* GTMGoogleTestRunner.mm in Sources */,

@@ -30,6 +30,7 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--add=../plugins/alsa/alsaformat.c',
     '--add=../plugins/artwork/cachepath.c', # artworkplugin.c has the rest of the plugin
     '--add=../plugins/artwork/coverinfo.c',
+    '--add=../plugins/ffap/ffap.c', # without HAVE_CONFIG_H it needs no assembler code
     '--add=../plugins/gtkui/converter/presetselection.c',
     '--add=../plugins/gtkui/covermanager/gobjcache.c',
     '--add=../plugins/gtkui/layoutmanager.c',
@@ -41,6 +42,8 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '../plugins/nullout/*.c',
     '../plugins/shellexec/*.c',
     '--add=../plugins/sid/sldb.c',
+    '../plugins/tta/*.c',
+    '../plugins/tta/libtta/*.c',
     '../plugins/vfs_curl/*.c',
     '../plugins/vfs_zip/*.c',
     '../shared/**/*.c',
@@ -90,7 +93,8 @@ test_inc = include_directories(
     '../include',
     '../src/ConvertUTF',
     '../src/scriptable',
-    '../plugins/coreaudio')
+    '../plugins/coreaudio',
+    '../plugins/tta/libtta')
 
 test_args = [
     # undo the arguments of all targets
