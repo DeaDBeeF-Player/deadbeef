@@ -114,6 +114,23 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     [self reloadData];
 }
 
+- (void)loadTracks:(ddb_playItem_t **)tracks count:(int)count flags:(NSUInteger)flags {
+    [self dropEdits];
+    self.flags = flags;
+    [self freeTrackList];
+
+    if (tracks != NULL) {
+        _tracks = calloc (MAX (count, 1), sizeof (DB_playItem_t *));
+        for (int i = 0; i < count; i++) {
+            deadbeef->pl_item_ref (tracks[i]);
+            _tracks[i] = tracks[i];
+        }
+        _numtracks = count;
+    }
+
+    [self reloadData];
+}
+
 - (void)loadFromMediaLibraryItems:(NSArray<MediaLibraryItem *> *)mediaLibraryItems flags:(NSUInteger)flags {
     [self dropEdits];
     self.flags = flags;
