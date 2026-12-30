@@ -978,6 +978,9 @@
 		2D51A50F7F914CD649B7DFC1 /* dragTracksTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D5B33141C3A723742335DD3 /* dragTracksTemplate.pdf */; };
 		2DBBC373CFC4D7ECF5ED56C4 /* iconWarning.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DD3757BB52E8DD67B23DF8F /* iconWarning.pdf */; };
 		2D988FCDE60DD7DCD3173640 /* btnCancelTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DBDA4A6DBE1593821C204F5 /* btnCancelTemplate.pdf */; };
+		2D5C7B303200000100A0B0C1 /* btnCollapseTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D5C7B303200000100A0B0C2 /* btnCollapseTemplate.pdf */; };
+		2D5C7B303200000100A0B0C3 /* btnCollapseTemplate.png in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2D5C7B303200000100A0B0C5 /* btnCollapseTemplate.png */; };
+		2D5C7B303200000100A0B0C4 /* btnCollapseTemplate.png in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2D5C7B303200000100A0B0C5 /* btnCollapseTemplate.png */; };
 		2D9DE6DB12DE8EFB25A72A8B /* btnPresetsTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DE2F5851792A825DBCB9CBB /* btnPresetsTemplate.pdf */; };
 		2D7097F3FFEC49C9D0F7518A /* btnConfigureTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D4F662A1979A59AD92ECF4E /* btnConfigureTemplate.pdf */; };
 		2DF6EA1E5BD1A5D477BC527D /* btnRemoveTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D946F475098F0D118BAC9E8 /* btnRemoveTemplate.pdf */; };
@@ -2839,6 +2842,7 @@
 		2DE7A7B119A689E600F8C0B8 /* bufferingTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DE7A7B019A689E600F8C0B8 /* bufferingTemplate.pdf */; };
 		2DE92F561BAFFBEE00F37154 /* wavpack.dylib in Copy Plugins */ = {isa = PBXBuildFile; fileRef = 2DE92F2F1BAFFB4F00F37154 /* wavpack.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		2DEAA7CE2789A256005416CA /* MediaLibTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAA405A269B6308006D2754 /* MediaLibTests.m */; };
+		2D5C7B203200000100A0B0C1 /* MedialibTFQueryTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B203200000100A0B0C2 /* MedialibTFQueryTests.cpp */; };
 		2DEBA1D223E207A3000E4135 /* EqualizerWindowController.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DEBA1CF23E207A3000E4135 /* EqualizerWindowController.h */; };
 		2DEBA1D323E207A3000E4135 /* EqualizerWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA1D023E207A3000E4135 /* EqualizerWindowController.m */; };
 		2DEE302829BC8D1900A293AD /* coreaudio.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DEE302729BC8D1900A293AD /* coreaudio.c */; };
@@ -4793,6 +4797,7 @@
 			dstPath = pixmaps;
 			dstSubfolderSpec = 7;
 			files = (
+				2D5C7B303200000100A0B0C3 /* btnCollapseTemplate.png in CopyFiles */,
 				2DC6577E274428F200583E14 /* buffering_16.png in CopyFiles */,
 				2DC6577F274428F200583E14 /* play_16.png in CopyFiles */,
 				2DC65780274428F200583E14 /* pause_16.png in CopyFiles */,
@@ -4870,6 +4875,7 @@
 			dstPath = pixmaps;
 			dstSubfolderSpec = 7;
 			files = (
+				2D5C7B303200000100A0B0C4 /* btnCollapseTemplate.png in CopyFiles */,
 				2DD81CFD25152DC5008C716C /* buffering_16.png in CopyFiles */,
 				2DD81CBB25152DC0008C716C /* play_16.png in CopyFiles */,
 				2DD81CFB25152DC1008C716C /* pause_16.png in CopyFiles */,
@@ -5886,6 +5892,8 @@
 		2DD3757BB52E8DD67B23DF8F /* iconWarning.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = iconWarning.pdf; sourceTree = "<group>"; };
 		2DBDA4A6DBE1593821C204F5 /* btnCancelTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnCancelTemplate.pdf; sourceTree = "<group>"; };
 		2DE2F5851792A825DBCB9CBB /* btnPresetsTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnPresetsTemplate.pdf; sourceTree = "<group>"; };
+		2D5C7B303200000100A0B0C2 /* btnCollapseTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnCollapseTemplate.pdf; sourceTree = "<group>"; };
+		2D5C7B303200000100A0B0C5 /* btnCollapseTemplate.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = btnCollapseTemplate.png; sourceTree = "<group>"; };
 		2D4F662A1979A59AD92ECF4E /* btnConfigureTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnConfigureTemplate.pdf; sourceTree = "<group>"; };
 		2D946F475098F0D118BAC9E8 /* btnRemoveTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnRemoveTemplate.pdf; sourceTree = "<group>"; };
 		2DEB26C52F4AFDF6A3D93A57 /* btnAddTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnAddTemplate.pdf; sourceTree = "<group>"; };
@@ -7058,6 +7066,7 @@
 		2DAA402B269AF864006D2754 /* TrackPositionFormatter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackPositionFormatter.h; sourceTree = "<group>"; };
 		2DAA402C269AF864006D2754 /* TrackPositionFormatter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TrackPositionFormatter.m; sourceTree = "<group>"; };
 		2DAA405A269B6308006D2754 /* MediaLibTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MediaLibTests.m; sourceTree = "<group>"; };
+		2D5C7B203200000100A0B0C2 /* MedialibTFQueryTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MedialibTFQueryTests.cpp; sourceTree = "<group>"; };
 		2DAA4C081AAF88DE00519559 /* Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DAA4C0B1AAF88DE00519559 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2DAA4C131AAF88FF00519559 /* TitleFormattingTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = TitleFormattingTests.cpp; sourceTree = "<group>"; };
@@ -12158,6 +12167,7 @@
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
 				2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */,
+				2D5C7B203200000100A0B0C2 /* MedialibTFQueryTests.cpp */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
 				2D5C7B103200000100A0B0C2 /* MediaLibraryOutlineViewControllerTests.m */,
 				2DAC72A03100000100A0B0A5 /* MenuBarVisibilityTests.m */,
@@ -12834,6 +12844,7 @@
 				2DD81C2F25152D86008C716C /* pause_16.png */,
 				2DD81C3125152D86008C716C /* noartwork.png */,
 				2DD81C3325152D86008C716C /* buffering_16.png */,
+				2D5C7B303200000100A0B0C5 /* btnCollapseTemplate.png */,
 			);
 			name = pixmaps;
 			path = ../../pixmaps;
@@ -13441,6 +13452,7 @@
 				2DEB26C52F4AFDF6A3D93A57 /* btnAddTemplate.pdf */,
 				2D3E0E1B1B39AAC20007ECC3 /* btnBrowseTemplate.pdf */,
 				2DBDA4A6DBE1593821C204F5 /* btnCancelTemplate.pdf */,
+				2D5C7B303200000100A0B0C2 /* btnCollapseTemplate.pdf */,
 				2D4F662A1979A59AD92ECF4E /* btnConfigureTemplate.pdf */,
 				2DDBDA2B2436678700C12A75 /* btnDuplicateTemplate.pdf */,
 				2D29AE032B72C682001648B0 /* btnKeyboardTemplate.pdf */,
@@ -17335,6 +17347,7 @@
 				2D51A50F7F914CD649B7DFC1 /* dragTracksTemplate.pdf in Resources */,
 				2DBBC373CFC4D7ECF5ED56C4 /* iconWarning.pdf in Resources */,
 				2D988FCDE60DD7DCD3173640 /* btnCancelTemplate.pdf in Resources */,
+				2D5C7B303200000100A0B0C1 /* btnCollapseTemplate.pdf in Resources */,
 				2D9DE6DB12DE8EFB25A72A8B /* btnPresetsTemplate.pdf in Resources */,
 				2D7097F3FFEC49C9D0F7518A /* btnConfigureTemplate.pdf in Resources */,
 				2DF6EA1E5BD1A5D477BC527D /* btnRemoveTemplate.pdf in Resources */,
@@ -18855,6 +18868,7 @@
 				2DB521172AAC68C200B6250A /* scriptable.c in Sources */,
 				2DA1C72131A0000000D1B0A5 /* MainStatusBarController.m in Sources */,
 				2DA1C72231A0000000D1B0A5 /* MainStatusBarTests.m in Sources */,
+				2D5C7B203200000100A0B0C1 /* MedialibTFQueryTests.cpp in Sources */,
 				2DEAA7CE2789A256005416CA /* MediaLibTests.m in Sources */,
 				2D5C7B103200000100A0B0C4 /* MediaLibraryItem.m in Sources */,
 				2D5C7B103200000100A0B0C3 /* MediaLibraryOutlineViewController.m in Sources */,

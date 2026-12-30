@@ -27,6 +27,9 @@
 #include <deadbeef/deadbeef.h>
 #include "scriptable/scriptable.h"
 
+// A property of a preset, set when a search shows only the top groups of the results, and not set otherwise
+#define SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS "collapse_search_results"
+
 scriptableItem_t *
 scriptableTFQueryRootCreate (void);
 

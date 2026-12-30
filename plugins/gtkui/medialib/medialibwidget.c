@@ -12,6 +12,7 @@
 #include <deadbeef/deadbeef.h>
 #include "../../../shared/localization.h"
 #include "../../artwork/artwork.h"
+#include "../../medialib/scriptable_tfquery.h"
 #include "../covermanager/covermanager.h"
 #include "../prefwin/prefwin.h"
 #include "../support.h"
@@ -53,6 +54,9 @@ typedef struct {
     gtkScriptableSelectViewControllerDelegate_t scriptableSelectDelegate;
     GtkTreeView *tree;
     GtkEntry *search_entry;
+    GtkToggleButton *collapse_button;
+    GtkWidget *collapse_image;
+    GdkPixbuf *collapse_icon; // the drawing, without the color of the theme
     ddb_mediasource_source_t *source;
     char *search_text;
     int listener_id;
@@ -203,6 +207,40 @@ _medialib_state_did_change (void *user_data) {
     return FALSE;
 }
 
+// The selected filter, or the first one
+static scriptableItem_t *
+_current_preset (w_medialib_viewer_t *mlv) {
+    scriptableItem_t *presets = plugin->get_queries_scriptable (mlv->source);
+    if (presets == NULL) {
+        return NULL;
+    }
+    scriptableModel_t *model = gtkui_medialib_get_model ();
+    scriptableItem_t *preset = NULL;
+    char *name = scriptableModelGetAPI (model)->get_active_name (model);
+    if (name) {
+        preset = scriptableItemSubItemForName (presets, name);
+    }
+    free (name);
+    return preset != NULL ? preset : scriptableItemChildren (presets);
+}
+
+static int
+_preset_collapses_search_results (scriptableItem_t *preset) {
+    return preset != NULL
+        && scriptableItemPropertyValueForKey (preset, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS) != NULL;
+}
+
+static void
+_collapse_button_did_toggle (GtkToggleButton *button, gpointer user_data);
+
+// Shows the state in the button, which is not a click of the user
+static void
+_set_collapse_button_state (w_medialib_viewer_t *mlv, gboolean active) {
+    g_signal_handlers_block_by_func (mlv->collapse_button, _collapse_button_did_toggle, mlv);
+    gtk_toggle_button_set_active (mlv->collapse_button, active);
+    g_signal_handlers_unblock_by_func (mlv->collapse_button, _collapse_button_did_toggle, mlv);
+}
+
 // Frees the shown items, and adds the rows of the new ones
 static void
 _replace_rows (void *ctx) {
@@ -219,21 +257,8 @@ _replace_rows (void *ctx) {
         mlv->item_tree = NULL;
     }
 
-    scriptableItem_t *preset = NULL;
-
-    scriptableItem_t *presets = plugin->get_queries_scriptable (mlv->source);
-    if (presets) {
-        scriptableModel_t *model = gtkui_medialib_get_model ();
-
-        char *curr_preset = scriptableModelGetAPI (model)->get_active_name (model);
-        if (curr_preset) {
-            preset = scriptableItemSubItemForName (presets, curr_preset);
-        }
-        if (preset == NULL) {
-            preset = scriptableItemChildren (presets);
-        }
-        mlv->item_tree = plugin->create_item_tree (mlv->source, preset, mlv->search_text);
-        free (curr_preset);
+    if (plugin->get_queries_scriptable (mlv->source)) {
+        mlv->item_tree = plugin->create_item_tree (mlv->source, _current_preset (mlv), mlv->search_text);
     }
 
     // clear
@@ -244,11 +269,11 @@ _replace_rows (void *ctx) {
     }
 
     GtkTreePath *root_path = gtk_tree_path_new_from_indices (0, -1);
-    // Search results are expanded with open_all below, which doesn't emit test-expand-row for the
+    // Search results are expanded with open_all, which doesn't emit test-expand-row for the
     // rows it expands, so add all their rows now.
     _add_items (mlv, &mlv->root_iter, mlv->item_tree, root_path, mlv->search_text == NULL);
 
-    gtk_tree_view_expand_row (mlv->tree, root_path, mlv->search_text != NULL);
+    gtk_tree_view_expand_row (mlv->tree, root_path, FALSE);
     gtk_tree_path_free (root_path);
 
     _medialib_state_did_change (mlv);
@@ -259,6 +284,8 @@ _replace_rows (void *ctx) {
 static void
 _reload_content (w_medialib_viewer_t *mlv, gboolean save_changes) {
     ml_tree_view_t view = _tree_view (mlv);
+    int collapse = _preset_collapses_search_results (_current_preset (mlv));
+    _set_collapse_button_state (mlv, collapse);
     // The signals of the tree which come from the reload are not changes of the user
     mlv->is_reloading = TRUE;
     ml_tree_state_reload (
@@ -267,9 +294,47 @@ _reload_content (w_medialib_viewer_t *mlv, gboolean save_changes) {
         mlv->source,
         &mlv->root_iter,
         mlv->search_text != NULL,
+        collapse,
         save_changes ? &mlv->has_changed_selection : NULL,
         _replace_rows);
     mlv->is_reloading = FALSE;
+}
+
+// Opens or closes the shown results of a search, without making the tree again
+static void
+_apply_collapse_search_results (w_medialib_viewer_t *mlv, int collapse) {
+    if (mlv->search_text == NULL) {
+        return;
+    }
+    ml_tree_view_t view = _tree_view (mlv);
+    int has_changes = mlv->has_changed_selection;
+    mlv->is_reloading = TRUE;
+    ml_tree_state_set_collapse_search_results (
+        &view,
+        plugin,
+        mlv->source,
+        &mlv->root_iter,
+        collapse,
+        &has_changes);
+    mlv->has_changed_selection = has_changes;
+    mlv->is_reloading = FALSE;
+}
+
+static void
+_collapse_button_did_toggle (GtkToggleButton *button, gpointer user_data) {
+    w_medialib_viewer_t *mlv = user_data;
+    scriptableItem_t *preset = _current_preset (mlv);
+    if (preset == NULL) {
+        return;
+    }
+    int collapse = gtk_toggle_button_get_active (button);
+    scriptableItemSetPropertyValueForKey (preset, collapse ? "1" : NULL, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS);
+    scriptableItemSave (scriptableItemParent (preset));
+
+    _apply_collapse_search_results (mlv, collapse);
+
+    // for the other media library widgets
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
 static gboolean
@@ -374,6 +439,14 @@ _set_row_expanded (void *ctx, void *row, int expanded) {
     gtk_tree_path_free (path);
 }
 
+static void
+_expand_all (void *ctx, void *row) {
+    w_medialib_viewer_t *mlv = ctx;
+    GtkTreePath *path = gtk_tree_model_get_path (GTK_TREE_MODEL (mlv->store), row);
+    gtk_tree_view_expand_row (mlv->tree, path, TRUE);
+    gtk_tree_path_free (path);
+}
+
 static ml_tree_view_t
 _tree_view (w_medialib_viewer_t *mlv) {
     ml_tree_view_t view = {
@@ -384,6 +457,7 @@ _tree_view (w_medialib_viewer_t *mlv) {
         .is_row_expanded = _is_row_expanded,
         .select_row = _select_row,
         .set_row_expanded = _set_row_expanded,
+        .expand_all = _expand_all,
     };
     return view;
 }
@@ -509,11 +583,29 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
         g_object_unref (mlv->folder_icon);
         mlv->folder_icon = NULL;
     }
+    if (mlv->collapse_icon) {
+        g_object_unref (mlv->collapse_icon);
+        mlv->collapse_icon = NULL;
+    }
+}
+
+// The setting of the filter can be changed by another media library widget
+static void
+_update_collapse_search_results (w_medialib_viewer_t *mlv) {
+    if (mlv->source == NULL) {
+        return;
+    }
+    int collapse = _preset_collapses_search_results (_current_preset (mlv));
+    if (collapse != gtk_toggle_button_get_active (mlv->collapse_button)) {
+        _set_collapse_button_state (mlv, collapse);
+        _apply_collapse_search_results (mlv, collapse);
+    }
 }
 
 static gboolean
-_update_art_mode (void *user_data) {
+_config_did_change (void *user_data) {
     w_medialib_viewer_t *mlv = user_data;
+    _update_collapse_search_results (mlv);
     int new_value = deadbeef->conf_get_int ("gtkui.show_medialib_covers", MEDIALIB_ART_FOLDERS);
     if (new_value != mlv->art_mode) {
         mlv->art_mode = new_value;
@@ -528,7 +620,7 @@ static int
 w_medialib_viewer_message (ddb_gtkui_widget_t *w, uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
     switch (id) {
     case DB_EV_CONFIGCHANGED:
-        g_idle_add (_update_art_mode, w);
+        g_idle_add (_config_did_change, w);
         break;
     }
     return 0;
@@ -1124,6 +1216,68 @@ _setup_columns (w_medialib_viewer_t *mlv) {
 
 }
 
+// Draws the icon in the text color of the button, so that it fits light and dark themes
+static void
+_tint_collapse_icon (w_medialib_viewer_t *mlv) {
+    if (mlv->collapse_icon == NULL) {
+        return;
+    }
+#if GTK_CHECK_VERSION(3, 0, 0)
+    GdkRGBA color;
+    gtk_style_context_get_color (
+        gtk_widget_get_style_context (mlv->collapse_image),
+        gtk_widget_get_state_flags (mlv->collapse_image),
+        &color);
+    guchar red = color.red * 255;
+    guchar green = color.green * 255;
+    guchar blue = color.blue * 255;
+#else
+    GdkColor color = gtk_widget_get_style (mlv->collapse_image)->fg[GTK_WIDGET_STATE (mlv->collapse_image)];
+    guchar red = color.red >> 8;
+    guchar green = color.green >> 8;
+    guchar blue = color.blue >> 8;
+#endif
+    GdkPixbuf *pixbuf = gdk_pixbuf_add_alpha (mlv->collapse_icon, FALSE, 0, 0, 0);
+    int width = gdk_pixbuf_get_width (pixbuf);
+    int height = gdk_pixbuf_get_height (pixbuf);
+    for (int y = 0; y < height; y++) {
+        guchar *pixel = gdk_pixbuf_get_pixels (pixbuf) + y * gdk_pixbuf_get_rowstride (pixbuf);
+        for (int x = 0; x < width; x++, pixel += 4) {
+            pixel[0] = red;
+            pixel[1] = green;
+            pixel[2] = blue;
+        }
+    }
+    gtk_image_set_from_pixbuf (GTK_IMAGE (mlv->collapse_image), pixbuf);
+    g_object_unref (pixbuf);
+}
+
+static void
+_add_collapse_button (w_medialib_viewer_t *mlv, GtkWidget *box) {
+    const char *title = _("Show only top groups in search results");
+
+    mlv->collapse_button = GTK_TOGGLE_BUTTON (gtk_toggle_button_new ());
+    GtkWidget *button = GTK_WIDGET (mlv->collapse_button);
+    gtk_widget_set_tooltip_text (button, title);
+    atk_object_set_name (gtk_widget_get_accessible (button), title);
+
+    mlv->collapse_image = gtk_image_new ();
+    mlv->collapse_icon = create_pixbuf ("btnCollapseTemplate.png");
+    gtk_widget_show (mlv->collapse_image);
+    gtk_container_add (GTK_CONTAINER (button), mlv->collapse_image);
+#if GTK_CHECK_VERSION(3, 0, 0)
+    g_signal_connect_swapped (mlv->collapse_image, "style-updated", G_CALLBACK (_tint_collapse_icon), mlv);
+    g_signal_connect_swapped (mlv->collapse_image, "state-flags-changed", G_CALLBACK (_tint_collapse_icon), mlv);
+#else
+    g_signal_connect_swapped (mlv->collapse_image, "style-set", G_CALLBACK (_tint_collapse_icon), mlv);
+    g_signal_connect_swapped (mlv->collapse_image, "state-changed", G_CALLBACK (_tint_collapse_icon), mlv);
+#endif
+    _tint_collapse_icon (mlv);
+
+    gtk_widget_show (button);
+    gtk_box_pack_start (GTK_BOX (box), button, FALSE, FALSE, 0);
+}
+
 ddb_gtkui_widget_t *
 w_medialib_viewer_create (void) {
     w_medialib_viewer_t *w = calloc (1, sizeof (w_medialib_viewer_t));
@@ -1171,16 +1325,21 @@ w_medialib_viewer_create (void) {
     gtk_widget_show (configure_button);
     gtk_box_pack_start (GTK_BOX (buttons_container_hbox), configure_button, FALSE, FALSE, 0);
 
-    GtkWidget *search_hbox = gtk_hbox_new (FALSE, 0);
+    GtkWidget *search_padding_hbox = gtk_hbox_new (FALSE, 0);
+    gtk_widget_show (search_padding_hbox);
+    gtk_box_pack_start (GTK_BOX (headerbox), search_padding_hbox, FALSE, TRUE, 0);
+
+    GtkWidget *search_hbox = gtk_hbox_new (FALSE, 8);
     gtk_widget_show (search_hbox);
-    gtk_box_pack_start (GTK_BOX (headerbox), search_hbox, FALSE, TRUE, 0);
+    gtk_box_pack_start (GTK_BOX (search_padding_hbox), search_hbox, TRUE, TRUE, 20);
 
     w->search_entry = GTK_ENTRY (gtk_entry_new ());
 #if GTK_CHECK_VERSION(3, 2, 0)
     gtk_entry_set_placeholder_text (w->search_entry, _ ("Search"));
 #endif
     gtk_widget_show (GTK_WIDGET (w->search_entry));
-    gtk_box_pack_start (GTK_BOX (search_hbox), GTK_WIDGET (w->search_entry), TRUE, TRUE, 20);
+    gtk_box_pack_start (GTK_BOX (search_hbox), GTK_WIDGET (w->search_entry), TRUE, TRUE, 0);
+    _add_collapse_button (w, search_hbox);
 
     GtkWidget *scroll = gtk_scrolled_window_new (NULL, NULL);
     gtk_widget_set_can_focus (scroll, FALSE);
@@ -1240,6 +1399,7 @@ w_medialib_viewer_create (void) {
     g_signal_connect ((gpointer)w->tree, "test-expand-row", G_CALLBACK (_treeview_test_expand_row), w);
     g_signal_connect ((gpointer)w->tree, "button_press_event", G_CALLBACK (_treeview_row_mousedown), w);
     g_signal_connect ((gpointer)configure_button, "clicked", G_CALLBACK (_configure_did_activate), w);
+    g_signal_connect ((gpointer)w->collapse_button, "toggled", G_CALLBACK (_collapse_button_did_toggle), w);
 
     GtkTargetEntry entry = { .target = TARGET_PLAYITEM_POINTERS, .flags = GTK_TARGET_SAME_APP, .info = 0 };
     gtk_drag_source_set (GTK_WIDGET (w->tree), GDK_BUTTON1_MASK, &entry, 1, GDK_ACTION_COPY);

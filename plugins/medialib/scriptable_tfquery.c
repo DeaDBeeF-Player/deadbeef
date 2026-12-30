@@ -60,6 +60,7 @@ static const char _default_config[] =
 //    - presets: List<Preset>
 //       - preset: {
 //             name: String
+//             collapse_search_results: "1", or not set
 //             tfStrings: List<String>
 //       }
 
@@ -158,6 +159,13 @@ _loadPreset (scriptableItem_t *scriptableQuery, json_t *query, scriptableItem_t 
     }
 
     scriptableItemSetPropertyValueForKey (scriptableQuery, json_string_value (name), "name");
+
+    // also removes it, when a preset is reset
+    json_t *collapse = json_object_get (query, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS);
+    scriptableItemSetPropertyValueForKey (
+        scriptableQuery,
+        json_is_true (collapse) ? "1" : NULL,
+        SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS);
 
     for (size_t item_index = 0; item_index < item_count; item_index++) {
         json_t *item = json_array_get (items, item_index);
@@ -304,6 +312,9 @@ _saveRoot (scriptableItem_t *root) {
         }
 
         json_object_set (jsonQuery, "items", jsonItems);
+        if (scriptableItemPropertyValueForKey (query, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS) != NULL) {
+            json_object_set_new (jsonQuery, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS, json_true ());
+        }
         json_array_append (queries, jsonQuery);
     }
 

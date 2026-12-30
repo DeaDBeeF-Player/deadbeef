@@ -63,6 +63,7 @@ Added later, by "Adding new icons":
 | `btnConfigureTemplate` | 16 x 16 | solid gear | DSP and encoder editor |
 | `btnPresetsTemplate` | 16 x 16 | list | `Scriptable/ScriptableSelectViewController.m` |
 | `btnCancelTemplate` | 16 x 16 | cross in a circle | progress panel of the Converter |
+| `btnCollapseTemplate` | 16 x 16 | two solid triangles pressing on a line | media library: the button beside the search field; GTKUI has it as `pixmaps/btnCollapseTemplate.png`, made with `rsvg-convert -w 16 -h 16` |
 | `iconWarning` | 16 x 16 | yellow warning triangle, in colour | conflicts of shortcuts in the hotkeys |
 | `dragTracksTemplate` | 32 x 32 | card with a music note, another behind it | tracks dragged from a playlist |
 | `crSidebarTemplate` | 16 x 16 | window with a list at the left | Linux and Windows only, drawn by ApeKitten: the sidebar button |

@@ -44,7 +44,25 @@ typedef struct {
     int (*is_row_expanded) (void *ctx, void *row);
     void (*select_row) (void *ctx, void *row);
     void (*set_row_expanded) (void *ctx, void *row, int expanded);
+    // Expands the row and all rows below it
+    void (*expand_all) (void *ctx, void *row);
 } ml_tree_view_t;
+
+// Opens the rows of a search's results: all of them, or with collapse only the top groups, closed. A single top group
+// is opened, down to the first level which has more than one row. All rows of the results have to be in the tree.
+void
+ml_tree_state_expand_search_results (const ml_tree_view_t *view, void *root_row, int collapse);
+
+// Call during a search, when the user has changed whether only the top groups of the results are shown. The rows are
+// opened and closed without replacing them, and the selection is kept.
+void
+ml_tree_state_set_collapse_search_results (
+    const ml_tree_view_t *view,
+    DB_mediasource_t *plugin,
+    ddb_mediasource_source_t *source,
+    void *root_row,
+    int collapse,
+    int *has_changes);
 
 // Gives the state of the row and of all rows below it to the plugin.
 void
@@ -67,7 +85,8 @@ ml_tree_state_restore (
 // Reloads the tree: replace_rows frees the shown items and adds the rows of the new ones, then the plugin's state is
 // applied to them. has_changes points to the flag of the changes which the user made in the shown tree, they are
 // kept across the reload. Pass NULL after a changed search text, see ml_tree_state_search_will_change.
-// is_searching is for both the shown tree and the new one.
+// is_searching is for both the shown tree and the new one. collapse_search_results is for the new one, see
+// ml_tree_state_expand_search_results.
 void
 ml_tree_state_reload (
     const ml_tree_view_t *view,
@@ -75,6 +94,7 @@ ml_tree_state_reload (
     ddb_mediasource_source_t *source,
     void *root_row,
     int is_searching,
+    int collapse_search_results,
     int *has_changes,
     void (*replace_rows) (void *ctx));
 

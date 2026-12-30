@@ -52,6 +52,38 @@ _save_row (void *data, void *row) {
 }
 
 static void
+_count_row (void *data, void *row) {
+    (*(int *)data)++;
+}
+
+static int
+_count_children (const ml_tree_view_t *view, void *row) {
+    int count = 0;
+    view->foreach_child (view->ctx, row, _count_row, &count);
+    return count;
+}
+
+// For the only row of its parent: opens it, and each only row below
+static void
+_open_single_group (void *data, void *row) {
+    const ml_tree_view_t *view = data;
+    int count = _count_children (view, row);
+    if (count == 0) {
+        return;
+    }
+    view->set_row_expanded (view->ctx, row, 1);
+    if (count == 1) {
+        view->foreach_child (view->ctx, row, _open_single_group, data);
+    }
+}
+
+static void
+_collapse_row (void *data, void *row) {
+    const ml_tree_view_t *view = data;
+    view->set_row_expanded (view->ctx, row, 0);
+}
+
+static void
 _restore_row (void *data, void *row) {
     ml_tree_walk_t *walk = data;
     const ml_tree_view_t *view = walk->view;
@@ -61,8 +93,11 @@ _restore_row (void *data, void *row) {
     if (item != NULL) {
         int selected = walk->plugin->is_tree_item_selected (walk->source, item);
 
-        // The widget has expanded all search results, leave them so
-        if (!walk->is_searching) {
+        // The rows of search results are opened already, leave them so
+        if (walk->is_searching) {
+            expanded = view->is_row_expanded (view->ctx, row);
+        }
+        else {
             expanded = walk->plugin->is_tree_item_expanded (walk->source, item);
             view->set_row_expanded (view->ctx, row, expanded);
         }
@@ -109,6 +144,7 @@ ml_tree_state_reload (
     ddb_mediasource_source_t *source,
     void *root_row,
     int is_searching,
+    int collapse_search_results,
     int *has_changes,
     void (*replace_rows) (void *ctx)) {
     // Save from the shown items, before they're freed; with another preset the new ones have different paths.
@@ -118,7 +154,40 @@ ml_tree_state_reload (
         *has_changes = 0;
     }
     replace_rows (view->ctx);
+    if (is_searching) {
+        ml_tree_state_expand_search_results (view, root_row, collapse_search_results);
+    }
     ml_tree_state_restore (view, plugin, source, root_row, is_searching);
+}
+
+void
+ml_tree_state_expand_search_results (const ml_tree_view_t *view, void *root_row, int collapse) {
+    if (!collapse) {
+        view->expand_all (view->ctx, root_row);
+        return;
+    }
+    view->set_row_expanded (view->ctx, root_row, 1);
+    view->foreach_child (view->ctx, root_row, _collapse_row, (void *)view);
+    if (_count_children (view, root_row) == 1) {
+        view->foreach_child (view->ctx, root_row, _open_single_group, (void *)view);
+    }
+}
+
+void
+ml_tree_state_set_collapse_search_results (
+    const ml_tree_view_t *view,
+    DB_mediasource_t *plugin,
+    ddb_mediasource_source_t *source,
+    void *root_row,
+    int collapse,
+    int *has_changes) {
+    // Closing rows removes the selection below them
+    if (*has_changes) {
+        ml_tree_state_save (view, plugin, source, root_row, 1);
+        *has_changes = 0;
+    }
+    ml_tree_state_expand_search_results (view, root_row, collapse);
+    ml_tree_state_restore (view, plugin, source, root_row, 1);
 }
 
 void

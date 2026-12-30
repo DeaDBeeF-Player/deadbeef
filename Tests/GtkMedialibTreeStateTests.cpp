@@ -98,6 +98,22 @@ static const Library libraryByFolder = {
     { "music", { "music/Glass", "music/Harbor", "music/River" } },
 };
 
+// A single top group, with more groups below it
+static const Library librarySingleTop = {
+    { "", { "Demo" } },
+    { "Demo", { "Demo/Music" } },
+    { "Demo/Music", { "Demo/Music/Folk", "Demo/Music/Jazz" } },
+    { "Demo/Music/Folk", { "Demo/Music/Folk/Low" } },
+    { "Demo/Music/Jazz", { "Demo/Music/Jazz/Late" } },
+};
+
+// A single group on each level, down to the track
+static const Library librarySingleTrack = {
+    { "", { "Jazz" } },
+    { "Jazz", { "Jazz/Late Room" } },
+    { "Jazz/Late Room", { "Jazz/Late Room/Glass" } },
+};
+
 class GtkMedialibTreeStateTests : public ::testing::Test {
 protected:
     DB_mediasource_t plugin = {};
@@ -105,6 +121,8 @@ protected:
     Row root;
     bool searching = false;
     int has_changed_selection = 0;
+    int collapse_results = 0;
+    int replaceCount = 0;
     const Library *shown = &library;
 
     void SetUp() override {
@@ -140,6 +158,9 @@ protected:
             else {
                 ((GtkMedialibTreeStateTests *)ctx)->collapse (*(Row *)row);
             }
+        };
+        view.expand_all = [] (void *ctx, void *row) {
+            ((GtkMedialibTreeStateTests *)ctx)->expandAll (*(Row *)row);
         };
     }
 
@@ -181,21 +202,40 @@ protected:
         }
     }
 
-    // Stands in for the widget, which frees the old items, and adds the rows of the new ones
-    static void replaceRows (void *ctx) {
-        GtkMedialibTreeStateTests *test = (GtkMedialibTreeStateTests *)ctx;
-        test->root.children.clear ();
-        test->root.filled = false;
-        if (test->searching) {
-            test->expandAll (test->root);
-        }
-        else {
-            test->expand (test->root);
+    // With a search, the widget adds all rows
+    void fillAll (Row &row) {
+        fill (row);
+        for (auto &child : row.children) {
+            fillAll (*child);
         }
     }
 
+    // Stands in for the widget, which frees the old items, and adds the rows of the new ones
+    static void replaceRows (void *ctx) {
+        GtkMedialibTreeStateTests *test = (GtkMedialibTreeStateTests *)ctx;
+        test->replaceCount++;
+        test->root.children.clear ();
+        test->root.filled = false;
+        if (test->searching) {
+            test->fillAll (test->root);
+        }
+        test->expand (test->root);
+    }
+
     void reload (int *has_changes = nullptr) {
-        ml_tree_state_reload (&view, &plugin, nullptr, &root, searching, has_changes, replaceRows);
+        ml_tree_state_reload (&view, &plugin, nullptr, &root, searching, collapse_results, has_changes, replaceRows);
+    }
+
+    // The button beside the search field, clicked during a search
+    void clickCollapseButton () {
+        collapse_results = !collapse_results;
+        ml_tree_state_set_collapse_search_results (
+            &view,
+            &plugin,
+            nullptr,
+            &root,
+            collapse_results,
+            &has_changed_selection);
     }
 
     // The content of the library changed
@@ -376,4 +416,111 @@ TEST_F (GtkMedialibTreeStateTests, test_contentChange_withoutChanges_storesNothi
     selectPreset (libraryByFolder);
 
     EXPECT_EQ (setterCalls, 0);
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_search_collapseResults_showsTopGroupsOnly) {
+    collapse_results = 1;
+    stored["Rock"].expanded = 1;
+    reload ();
+
+    setSearching (true);
+
+    EXPECT_TRUE (root.expanded);
+    EXPECT_NE (find ("Jazz"), nullptr);
+    EXPECT_FALSE (isExpanded ("Jazz"));
+    EXPECT_FALSE (isExpanded ("Rock"));
+    EXPECT_FALSE (isExpanded ("Rock/Low Tide"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_search_collapseResultsSingleTopGroup_opensToFirstChoice) {
+    collapse_results = 1;
+    shown = &librarySingleTop;
+    reload ();
+
+    setSearching (true);
+
+    EXPECT_TRUE (isExpanded ("Demo"));
+    EXPECT_TRUE (isExpanded ("Demo/Music"));
+    EXPECT_FALSE (isExpanded ("Demo/Music/Folk"));
+    EXPECT_FALSE (isExpanded ("Demo/Music/Jazz"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_search_collapseResultsSingleGroups_opensDownToTheTrack) {
+    collapse_results = 1;
+    shown = &librarySingleTrack;
+    reload ();
+
+    setSearching (true);
+
+    EXPECT_TRUE (isExpanded ("Jazz"));
+    EXPECT_TRUE (isExpanded ("Jazz/Late Room"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_contentChangeDuringCollapsedSearch_staysCollapsed) {
+    collapse_results = 1;
+    reload ();
+    setSearching (true);
+
+    contentDidChange ();
+
+    EXPECT_FALSE (isExpanded ("Jazz"));
+    EXPECT_FALSE (isExpanded ("Rock"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_clickDuringSearch_closesAndOpensTheShownRows) {
+    reload ();
+    setSearching (true);
+    int count = replaceCount;
+
+    clickCollapseButton ();
+
+    EXPECT_FALSE (isExpanded ("Jazz"));
+    EXPECT_FALSE (isExpanded ("Rock"));
+    EXPECT_TRUE (root.expanded);
+
+    clickCollapseButton ();
+
+    EXPECT_TRUE (isExpanded ("Jazz/Late Room"));
+    EXPECT_TRUE (isExpanded ("Rock/Low Tide"));
+    EXPECT_EQ (replaceCount, count);
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_clickDuringSearch_singleTopGroup_opensToFirstChoice) {
+    shown = &librarySingleTop;
+    reload ();
+    setSearching (true);
+
+    clickCollapseButton ();
+
+    EXPECT_TRUE (isExpanded ("Demo/Music"));
+    EXPECT_FALSE (isExpanded ("Demo/Music/Folk"));
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_clickDuringSearch_keepsSelectionOfHiddenRow) {
+    reload ();
+    setSearching (true);
+    userSelects ("Rock/Low Tide/River");
+
+    clickCollapseButton ();
+    clickCollapseButton ();
+
+    ASSERT_NE (find ("Rock/Low Tide/River"), nullptr);
+    EXPECT_TRUE (find ("Rock/Low Tide/River")->selected);
+}
+
+TEST_F (GtkMedialibTreeStateTests, test_clickDuringSearch_storesNoExpansion) {
+    reload ();
+    userExpands ("Rock");
+    setSearching (true);
+
+    clickCollapseButton ();
+    clickCollapseButton ();
+    clickCollapseButton ();
+    userExpands ("Jazz");
+    contentDidChange ();
+    setSearching (false);
+
+    EXPECT_TRUE (isExpanded ("Rock"));
+    EXPECT_FALSE (isExpanded ("Rock/Low Tide"));
+    EXPECT_FALSE (isExpanded ("Jazz"));
 }
