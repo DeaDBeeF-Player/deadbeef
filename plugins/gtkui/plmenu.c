@@ -287,7 +287,8 @@ on_remove2_activate                    (GtkMenuItem     *menuitem,
     for (int i = 0; i < count; i++) {
         deadbeef->plt_remove_item (plt, tracks[i]);
     }
-    deadbeef->pl_save_current();
+    // (the playlist of the menu may be another one than the current)
+    deadbeef->plt_save_config (plt);
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 }
 
