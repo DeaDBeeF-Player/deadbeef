@@ -59,7 +59,6 @@ typedef struct {
     GtkTreeIter root_iter;
     GtkTreeStore *store;
     ddb_medialib_item_t *item_tree;
-    gint collapse_expand_select_timeout;
     gboolean is_reloading;
     gboolean has_changed_selection;
     MlCellRendererPixbufDelegate pixbuf_cell_delegate;
@@ -92,8 +91,8 @@ enum {
     COL_PATH,
 };
 
-static void
-_restore_tree_state (w_medialib_viewer_t *mlv);
+static ml_tree_view_t
+_tree_view (w_medialib_viewer_t *mlv);
 static void
 _setup_columns (w_medialib_viewer_t *mlv);
 static void
@@ -204,8 +203,11 @@ _medialib_state_did_change (void *user_data) {
     return FALSE;
 }
 
+// Frees the shown items, and adds the rows of the new ones
 static void
-_reload_content (w_medialib_viewer_t *mlv) {
+_replace_rows (void *ctx) {
+    w_medialib_viewer_t *mlv = ctx;
+
     // populate the tree
     mlv->reload_index++;
     g_hash_table_remove_all (mlv->art_requested);
@@ -234,7 +236,6 @@ _reload_content (w_medialib_viewer_t *mlv) {
         free (curr_preset);
     }
 
-    mlv->is_reloading = TRUE;
     // clear
     GtkTreeIter iter;
     if (gtk_tree_model_iter_children (GTK_TREE_MODEL (store), &iter, &mlv->root_iter)) {
@@ -251,10 +252,23 @@ _reload_content (w_medialib_viewer_t *mlv) {
     gtk_tree_path_free (root_path);
 
     _medialib_state_did_change (mlv);
+}
 
-    // restore selected/expanded state
-    _restore_tree_state (mlv);
-
+// save_changes: whether to keep what the user has selected and expanded since the last reload, which is not wanted
+// after a changed search text
+static void
+_reload_content (w_medialib_viewer_t *mlv, gboolean save_changes) {
+    ml_tree_view_t view = _tree_view (mlv);
+    // The signals of the tree which come from the reload are not changes of the user
+    mlv->is_reloading = TRUE;
+    ml_tree_state_reload (
+        &view,
+        plugin,
+        mlv->source,
+        &mlv->root_iter,
+        mlv->search_text != NULL,
+        save_changes ? &mlv->has_changed_selection : NULL,
+        _replace_rows);
     mlv->is_reloading = FALSE;
 }
 
@@ -264,7 +278,7 @@ _medialib_content_did_change (void *user_data) {
     if (plugin == NULL) {
         return FALSE;
     }
-    _reload_content (mlv);
+    _reload_content (mlv, TRUE);
     return FALSE;
 }
 
@@ -384,46 +398,24 @@ _save_tree_state (w_medialib_viewer_t *mlv) {
 }
 
 static void
-_restore_tree_state (w_medialib_viewer_t *mlv) {
-    ml_tree_view_t view = _tree_view (mlv);
-    ml_tree_state_restore (&view, plugin, mlv->source, &mlv->root_iter, mlv->search_text != NULL);
-}
-
-static gboolean
-_row_collapse_expand_selection_did_change (void *user_data) {
-    w_medialib_viewer_t *mlv = user_data;
-    mlv->has_changed_selection = TRUE;
-    mlv->collapse_expand_select_timeout = 0;
-    return FALSE;
-}
-
-static void
 _selection_did_change (GtkTreeSelection *self, w_medialib_viewer_t *mlv) {
-    if (mlv->collapse_expand_select_timeout != 0) {
-        g_source_remove (mlv->collapse_expand_select_timeout);
+    if (!mlv->is_reloading) {
+        mlv->has_changed_selection = TRUE;
     }
-    if (mlv->is_reloading) {
-        return;
-    }
-    mlv->collapse_expand_select_timeout = g_timeout_add (50, _row_collapse_expand_selection_did_change, mlv);
 }
 
 static void
 _row_did_collapse_expand (GtkTreeView *self, GtkTreeIter *iter, GtkTreePath *path, w_medialib_viewer_t *mlv) {
-    if (mlv->collapse_expand_select_timeout != 0) {
-        g_source_remove (mlv->collapse_expand_select_timeout);
+    if (!mlv->is_reloading) {
+        mlv->has_changed_selection = TRUE;
     }
-    if (mlv->is_reloading) {
-        return;
-    }
-    mlv->collapse_expand_select_timeout = g_timeout_add (50, _row_collapse_expand_selection_did_change, mlv);
 }
 
 static void
 _scriptableSelectSelectionDidChange (gtkScriptableSelectViewController_t *vc, scriptableItem_t *item, void *context) {
     w_medialib_viewer_t *mlv = context;
 
-    _reload_content (mlv);
+    _reload_content (mlv, TRUE);
 }
 
 static void
@@ -473,7 +465,7 @@ w_medialib_viewer_init (struct ddb_gtkui_widget_s *w) {
     g_signal_connect (mlv->tree, "row-collapsed", G_CALLBACK (_row_did_collapse_expand), w);
     g_signal_connect (mlv->tree, "row-expanded", G_CALLBACK (_row_did_collapse_expand), w);
 
-    _reload_content (mlv);
+    _reload_content (mlv, TRUE);
 }
 
 static void
@@ -491,8 +483,7 @@ w_medialib_viewer_destroy (struct ddb_gtkui_widget_s *w) {
         // Waits for a running notification, so the listener adds no idle callbacks after this
         plugin->remove_listener (mlv->source, mlv->listener_id);
     }
-    // The idle callbacks which the listener and the messages added, and the timeout of the selection:
-    // each call removes one of them
+    // The idle callbacks which the listener and the messages added: each call removes one of them
     while (g_source_remove_by_user_data (mlv)) {
     }
     if (mlv->store != NULL) {
@@ -571,7 +562,7 @@ _search_text_did_change (GtkEditable *editable, gpointer user_data) {
         GTK_ENTRY_ICON_SECONDARY,
         *text ? "edit-clear-symbolic" : NULL);
 
-    _reload_content (mlv);
+    _reload_content (mlv, FALSE);
 }
 
 static void

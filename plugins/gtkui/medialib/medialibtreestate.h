@@ -64,6 +64,20 @@ ml_tree_state_restore (
     void *row,
     int is_searching);
 
+// Reloads the tree: replace_rows frees the shown items and adds the rows of the new ones, then the plugin's state is
+// applied to them. has_changes points to the flag of the changes which the user made in the shown tree, they are
+// kept across the reload. Pass NULL after a changed search text, see ml_tree_state_search_will_change.
+// is_searching is for both the shown tree and the new one.
+void
+ml_tree_state_reload (
+    const ml_tree_view_t *view,
+    DB_mediasource_t *plugin,
+    ddb_mediasource_source_t *source,
+    void *root_row,
+    int is_searching,
+    int *has_changes,
+    void (*replace_rows) (void *ctx));
+
 // Call before the tree is reloaded for a changed search text.
 void
 ml_tree_state_search_will_change (
