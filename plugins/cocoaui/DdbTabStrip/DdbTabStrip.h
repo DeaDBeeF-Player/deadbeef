@@ -23,10 +23,16 @@
 
 #import <AppKit/AppKit.h>
 
+@class PlaylistCommands;
+
 @interface DdbTabStrip : NSView<NSMenuDelegate>
 
 - (int)clickedTab;
 @property (weak) IBOutlet NSBox *hiddenVertLine;
+/// Renames the playlist for the F2 key: the shared one, unless a test sets another
+@property (nonatomic) PlaylistCommands *playlistCommands;
+/// The capsule of the current tab, as far as it shows: the focus frame is around it
+- (NSRect)focusRingMaskBounds;
 //- (IBAction)renamePlaylistCancelAction:(id)sender;
 //- (IBAction)renamePlaylistOKAction:(id)sender;
 

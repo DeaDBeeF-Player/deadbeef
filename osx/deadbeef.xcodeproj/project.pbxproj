@@ -2257,6 +2257,9 @@
 		2DAC72A03100000100A0B033 /* PlaylistCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B032 /* PlaylistCommands.m */; };
 		2DAC72A03100000100A0B034 /* PlaylistCommands.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B032 /* PlaylistCommands.m */; };
 		2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */; };
+		2DA1C7A231A0000000D1B0A5 /* PlaylistTabStripTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1C7A131A0000000D1B0A5 /* PlaylistTabStripTests.m */; };
+		2DA1C7A331A0000000D1B0A5 /* DdbTabStrip.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D61723019B7A1BE008D4A26 /* DdbTabStrip.m */; };
+		2DA1C7A431A0000000D1B0A5 /* PlaylistDropHandler.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF7D39430CBDD2D0036A807 /* PlaylistDropHandler.m */; };
 		2DAC72A03100000100A0B037 /* DeletePlaylistConfirmationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */; };
 		2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657F6274A7C4600583E14 /* RenamePlaylistViewController.m */; };
 		2DAC72A03100000100A0B092 /* RenameTabViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC657BD2746F67600583E14 /* RenameTabViewController.m */; };
@@ -7160,6 +7163,7 @@
 		2DAC72A03100000100A0B031 /* PlaylistCommands.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistCommands.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B032 /* PlaylistCommands.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistCommands.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistCommandsTests.m; sourceTree = "<group>"; };
+		2DA1C7A131A0000000D1B0A5 /* PlaylistTabStripTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistTabStripTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B091 /* RenameTabViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenameTabViewControllerTests.m; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B041 /* CocoaUIActions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CocoaUIActions.h; sourceTree = "<group>"; };
 		2DAC72A03100000100A0B042 /* CocoaUIActions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CocoaUIActions.m; sourceTree = "<group>"; };
@@ -12208,6 +12212,7 @@
 				2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */,
 				2DA77010310A000100A0B0C3 /* Dsd2PcmTests.cpp */,
 				2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */,
+				2DA1C7A131A0000000D1B0A5 /* PlaylistTabStripTests.m */,
 				2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */,
 				2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */,
 				2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */,
@@ -18840,6 +18845,9 @@
 				2DAC72A03100000100A0B071 /* PlaylistBrowserViewController.m in Sources */,
 				2DAC72A03100000100A0B034 /* PlaylistCommands.m in Sources */,
 				2DAC72A03100000100A0B036 /* PlaylistCommandsTests.m in Sources */,
+				2DA1C7A231A0000000D1B0A5 /* PlaylistTabStripTests.m in Sources */,
+				2DA1C7A331A0000000D1B0A5 /* DdbTabStrip.m in Sources */,
+				2DA1C7A431A0000000D1B0A5 /* PlaylistDropHandler.m in Sources */,
 				2DAC72A03100000100A0B064 /* PlaylistContextMenu.m in Sources */,
 				2DAC72A03100000100A0B038 /* RenamePlaylistViewController.m in Sources */,
 				2DAC72A03100000100A0B092 /* RenameTabViewController.m in Sources */,

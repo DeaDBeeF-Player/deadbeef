@@ -25,6 +25,7 @@
 #import "DdbPlatformKeys.h"
 #import "DdbShared.h"
 #import "DdbTabStrip.h"
+#import "Localization.h"
 #import "PlaylistCommands.h"
 #import "PlaylistContextMenu.h"
 #import "PlaylistDropHandler.h"
@@ -63,6 +64,9 @@ static const int tab_close_btn_size = 12;
     NSRect _closeTabButtonRect;
     BOOL _closeTabCapture;
 
+#ifdef __APPLE__
+    NSMutableArray<NSAccessibilityElement *> *_accessibilityTabElements;
+#endif
 }
 
 @property (nonatomic,readonly) NSColor *tabTextColor;
@@ -85,6 +89,13 @@ static const int tab_close_btn_size = 12;
 @property (nonatomic) NSTimer *pickDragTimer;
 @property (nonatomic) int dropTabIndex;
 
+@end
+
+// The protocol by which the system asks where to open a context menu which the keyboard asks for
+#ifdef __APPLE__
+API_AVAILABLE(macos(15.0))
+#endif
+@interface DdbTabStrip (ContentSelection) <NSViewContentSelectionInfo>
 @end
 
 @implementation DdbTabStrip
@@ -274,6 +285,7 @@ static const int tab_close_btn_size = 12;
 
 - (void)setScrollPos:(CGFloat)scrollPos {
     _scrollPos = MAX(0, MIN(self.fullWidth - NSWidth(self.bounds), scrollPos));
+    [self focusRingChanged];
 }
 
 - (void)scrollToTabInt:(int)tab redraw:(BOOL)redraw {
@@ -287,14 +299,15 @@ static const int tab_close_btn_size = 12;
             tab_w += 3;
         }
         if (idx == tab) {
-            if (w < self.scrollPos) {
-                self.scrollPos = w;
+            // (with the margin, so that the focus frame around the tab is not cut off)
+            if (w - tabs_left_margin < self.scrollPos) {
+                self.scrollPos = w - tabs_left_margin;
                 if (redraw) {
                     self.needsDisplay = YES;
                 }
             }
-            else if (w + tab_w >= boundary) {
-                self.scrollPos = self.scrollPos + (w + tab_w) - boundary;
+            else if (w + tab_w + tabs_left_margin >= boundary) {
+                self.scrollPos = self.scrollPos + (w + tab_w + tabs_left_margin) - boundary;
                 if (redraw) {
                     self.needsDisplay = YES;
                 }
@@ -518,7 +531,211 @@ static const int tab_close_btn_size = 12;
     }
 
     [NSGraphicsContext.currentContext restoreGraphicsState];
+
+#ifndef __APPLE__
+    // macOS draws its own focus ring, see drawFocusRingMask
+    if (self.window.firstResponder == self && self.window.isKeyWindow) {
+        NSBezierPath *frame = [self currentTabPath];
+        frame.lineWidth = 2;
+        [self.accentColor set];
+        [frame stroke];
+    }
+#endif
 }
+
+#pragma mark - Keyboard focus
+
+/// The event which is being handled
+- (NSEvent *)currentEvent {
+    return NSApp.currentEvent;
+}
+
+- (BOOL)acceptsFirstResponder {
+    // The keyboard gives the focus to the strip, a click never does: it stays where it is, in the track list for example
+    switch (self.currentEvent.type) {
+    case NSEventTypeLeftMouseDown:
+    case NSEventTypeRightMouseDown:
+    case NSEventTypeOtherMouseDown:
+        return NO;
+    default:
+        return YES;
+    }
+}
+
+#ifdef __APPLE__
+- (BOOL)canBecomeKeyView {
+    // A Tab stop only with "Keyboard navigation" in the system settings, as buttons are
+    return NSApp.fullKeyboardAccessEnabled && [super canBecomeKeyView];
+}
+#endif
+
+- (BOOL)becomeFirstResponder {
+    if (![super becomeFirstResponder]) {
+        return NO;
+    }
+    [self scrollToTab:deadbeef->plt_get_curr_idx ()];
+    self.needsDisplay = YES;
+    return YES;
+}
+
+- (BOOL)resignFirstResponder {
+    self.needsDisplay = YES;
+    return [super resignFirstResponder];
+}
+
+- (NSRect)currentTabCapsuleRect {
+    int current = deadbeef->plt_get_curr_idx ();
+    if (current < 0 || current >= deadbeef->plt_get_count ()) {
+        return NSZeroRect;
+    }
+    int x = tabs_left_margin - (int)self.scrollPos;
+    for (int idx = 0; idx < current; idx++) {
+        x += [self tabWidthForIndex:idx] - tab_overlap_size;
+    }
+    if (_dragging == current && !_prepare) {
+        x = _movepos; // drawn where it is dragged to
+    }
+    NSRect rect = [self tabRectForXPos:x width:[self tabWidthForIndex:current] height:self.bounds.size.height];
+    return NSInsetRect(rect, 0, 2);
+}
+
+- (NSBezierPath *)currentTabPath {
+    NSRect rect = self.currentTabCapsuleRect;
+    CGFloat radius = NSHeight(rect) / 2;
+    return [NSBezierPath bezierPathWithRoundedRect:rect xRadius:radius yRadius:radius];
+}
+
+- (NSRect)focusRingMaskBounds {
+    return NSIntersectionRect(self.currentTabCapsuleRect, self.bounds);
+}
+
+- (void)drawFocusRingMask {
+    [self.currentTabPath fill];
+}
+
+- (void)focusRingChanged {
+#ifdef __APPLE__
+    [self noteFocusRingMaskChanged];
+#endif
+}
+
+- (void)keyDown:(NSEvent *)event {
+    NSString *characters = event.charactersIgnoringModifiers;
+    NSEventModifierFlags modifiers = event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagShift);
+    if (modifiers == 0 && characters.length == 1) {
+        int current = deadbeef->plt_get_curr_idx ();
+        switch ([characters characterAtIndex:0]) {
+        case NSLeftArrowFunctionKey:
+            [self switchToTab:current - 1];
+            return;
+        case NSRightArrowFunctionKey:
+            [self switchToTab:current + 1];
+            return;
+        case NSHomeFunctionKey:
+            [self switchToTab:0];
+            return;
+        case NSEndFunctionKey:
+            [self switchToTab:deadbeef->plt_get_count () - 1];
+            return;
+        case NSF2FunctionKey:
+            [self renameCurrentPlaylist];
+            return;
+        }
+    }
+    // Everything else goes on: shortcuts and the context menu keys
+    [super keyDown:event];
+}
+
+- (void)switchToTab:(int)tab {
+    if (_dragging != no_tab) {
+        return; // the mouse is moving a tab
+    }
+    if (tab >= 0 && tab < deadbeef->plt_get_count ()) {
+        deadbeef->plt_set_curr_idx (tab);
+    }
+    [self scrollToTab:deadbeef->plt_get_curr_idx ()];
+    [self focusRingChanged];
+    self.needsDisplay = YES;
+}
+
+- (void)renameCurrentPlaylist {
+    int current = deadbeef->plt_get_curr_idx ();
+    if (current < 0) {
+        return;
+    }
+    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (current);
+    if (plt == NULL) {
+        return;
+    }
+    [self scrollToTab:current];
+    weakify(self);
+    [self.playlistCommands renamePlaylist:plt relativeToRect:self.focusRingMaskBounds ofView:self preferredEdge:NSRectEdgeMaxY completion:^{
+        strongify(self);
+        [self scrollToTab:deadbeef->plt_get_curr_idx ()];
+    }];
+    deadbeef->plt_unref (plt);
+}
+
+- (PlaylistCommands *)playlistCommands {
+    return _playlistCommands ?: PlaylistCommands.sharedInstance;
+}
+
+/// Where the context menu opens which the keyboard asks for. menuForEvent: gets a right click in its middle.
+- (NSRect)selectionAnchorRect {
+    int current = deadbeef->plt_get_curr_idx ();
+    if (current < 0) {
+        return NSRectFromCGRect(CGRectNull);
+    }
+    [self scrollToTab:current];
+    return self.focusRingMaskBounds;
+}
+
+#ifdef __APPLE__
+#pragma mark - Accessibility
+
+- (BOOL)isAccessibilityElement {
+    return YES;
+}
+
+- (NSAccessibilityRole)accessibilityRole {
+    return NSAccessibilityTabGroupRole;
+}
+
+- (NSString *)accessibilityLabel {
+    return _(@"Playlists");
+}
+
+- (NSArray *)accessibilityChildren {
+    if (_accessibilityTabElements == nil) {
+        _accessibilityTabElements = [NSMutableArray new];
+    }
+    int cnt = deadbeef->plt_get_count ();
+    while ((int)_accessibilityTabElements.count > cnt) {
+        [_accessibilityTabElements removeLastObject];
+    }
+    while ((int)_accessibilityTabElements.count < cnt) {
+        [_accessibilityTabElements addObject:[NSAccessibilityElement accessibilityElementWithRole:NSAccessibilityRadioButtonRole frame:NSZeroRect label:@"" parent:self]];
+    }
+    int current = deadbeef->plt_get_curr_idx ();
+    int x = tabs_left_margin - (int)self.scrollPos;
+    for (int idx = 0; idx < cnt; idx++) {
+        int width = [self tabWidthForIndex:idx];
+        NSAccessibilityElement *element = _accessibilityTabElements[idx];
+        element.accessibilityLabel = plt_get_title_wrapper (idx);
+        element.accessibilityValue = @(idx == current);
+        element.accessibilitySelected = idx == current;
+        element.accessibilityFrame = NSAccessibilityFrameInView(self, [self tabRectForXPos:x width:width height:self.bounds.size.height]);
+        x += width - tab_overlap_size;
+    }
+    return _accessibilityTabElements;
+}
+
+- (NSArray *)accessibilityTabs {
+    return self.accessibilityChildren;
+}
+#endif
+
+#pragma mark -
 
 -(NSRect)tabRectForIndex:(int)tab {
     int width = 0;
@@ -723,9 +940,11 @@ static const int tab_close_btn_size = 12;
 - (NSMenu *)menuForEvent:(NSEvent *)theEvent {
     NSPoint coord = [self convertPoint:theEvent.locationInWindow fromView:nil];
     _clickedTabIndex = [self tabUnderCursor:coord];
-    if ((theEvent.type == NSEventTypeRightMouseDown || theEvent.type == NSEventTypeLeftMouseDown)
-        && (theEvent.buttonNumber == 1
-            || (DdbControlClickOpensContextMenu && theEvent.buttonNumber == 0 && (theEvent.modifierFlags & NSEventModifierFlagControl)))) {
+    // (a menu which the keyboard asks for gets a right mouse down too, with the button number 0 on macOS)
+    if (theEvent.type == NSEventTypeRightMouseDown
+        || (theEvent.type == NSEventTypeLeftMouseDown
+            && (theEvent.buttonNumber == 1
+                || (DdbControlClickOpensContextMenu && theEvent.buttonNumber == 0 && (theEvent.modifierFlags & NSEventModifierFlagControl))))) {
         PlaylistContextMenu *menu = [[PlaylistContextMenu alloc] initWithView:self];
         menu.parentView = self;
         menu.clickPoint = coord;
@@ -783,6 +1002,7 @@ static const int tab_close_btn_size = 12;
             int dragged = _dragging;
             _dragging = no_tab;
             _prepare = 0;
+            [self focusRingChanged];
             if (dragged != no_tab) {
                 [self updatePointedTab:dragged];
             }
@@ -820,6 +1040,7 @@ static const int tab_close_btn_size = 12;
     [self recalculateNeedScroll];
     [self adjustHScroll];
     [self setupTrackingArea];
+    [self focusRingChanged];
 }
 
 - (void)mouseDragged:(NSEvent *)event {
@@ -868,6 +1089,7 @@ static const int tab_close_btn_size = 12;
             deadbeef->plt_set_curr_idx (_dragging);
             deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_POSITION, 0);
         }
+        [self focusRingChanged];
         self.needsDisplay = YES;
     }
 }
@@ -998,6 +1220,7 @@ static const int tab_close_btn_size = 12;
                 self.needsDisplay = YES;
                 break;
             case DB_EV_PLAYLISTCHANGED:
+                [self focusRingChanged];
                 self.needsDisplay = YES;
                 break;
             }
