@@ -8,6 +8,7 @@
 
 #include <deadbeef/deadbeef.h>
 #include "scriptable/scriptable.h"
+#include "../../medialib/scriptable_tfquery.h"
 #import "DdbShared.h"
 #import "medialib.h"
 #import "artwork.h"
@@ -80,6 +81,9 @@ _album_art_mode_from_conf (void) {
 @property (nonatomic) NSInteger artworkGeneration;
 
 @property (nonatomic) BOOL hasChangedSelection;
+
+// The setting of the current filter: whether a search shows only the top groups of the results
+@property (nonatomic) BOOL collapsesSearchResults;
 
 // The items of the current tree which are stored as selected (so that saving the selection does not visit them all)
 @property (nonatomic) NSMutableArray<MediaLibraryItem *> *storedSelectedItems;
@@ -270,6 +274,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
 
     scriptableItem_t *preset = [self currentPreset];
+    self.collapsesSearchResults = [self presetCollapsesSearchResults:preset];
 
     self.medialibItemTree = self.medialibPlugin->create_item_tree (self.medialibSource, preset, self.searchString ? self.searchString.UTF8String : NULL);
     [self showItemTree];
@@ -303,7 +308,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     self.storedSelectedItems = [NSMutableArray new];
     NSMutableIndexSet *selectedRowIndexes = [NSMutableIndexSet new];
     [self.outlineView beginUpdates];
-    [self restoreSelectedExpandedStateForItem:self.medialibRootItem selectedRows:selectedRowIndexes];
+    [self restoreSelectedExpandedStateForItem:self.medialibRootItem isOnlyRow:NO selectedRows:selectedRowIndexes];
     // Restoring the stored selection is not a change which has to be stored again
     BOOL hadChangedSelection = self.hasChangedSelection;
     [self.outlineView selectRowIndexes:selectedRowIndexes byExtendingSelection:NO];
@@ -340,15 +345,23 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     self.storedSelectedItems = selectedNow;
 }
 
-- (void)restoreSelectedExpandedStateForItem:(MediaLibraryItem *)item selectedRows:(NSMutableIndexSet *)selectedRows {
+// isOnlyRow: whether the item is the only one below its parent
+- (void)restoreSelectedExpandedStateForItem:(MediaLibraryItem *)item isOnlyRow:(BOOL)isOnlyRow selectedRows:(NSMutableIndexSet *)selectedRows {
     const ddb_medialib_item_t *medialibItem = item.medialibItem;
     if (medialibItem == NULL) {
         return;
     }
 
     int selected = self.medialibPlugin->is_tree_item_selected (self.medialibSource, medialibItem);
-    // All results of a search are shown, whatever is stored
-    BOOL expanded = self.searchString != nil || self.medialibPlugin->is_tree_item_expanded (self.medialibSource, medialibItem);
+    BOOL expanded;
+    if (self.searchString != nil) {
+        // Whatever is stored, a search shows all results, or only the top groups: then a single group is opened,
+        // down to the first level which has more than one row (a collapsed row isn't visited below)
+        expanded = !self.collapsesSearchResults || item == self.medialibRootItem || isOnlyRow;
+    }
+    else {
+        expanded = self.medialibPlugin->is_tree_item_expanded (self.medialibSource, medialibItem);
+    }
 
     if (expanded) {
         [self.outlineView expandItem:item expandChildren:NO];
@@ -371,9 +384,62 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
         return;
     }
 
+    BOOL isOnlyChild = item.numberOfChildren == 1;
     for (NSUInteger i = 0; i < item.numberOfChildren; i++) {
-        [self restoreSelectedExpandedStateForItem:item.children[i] selectedRows:selectedRows];
+        [self restoreSelectedExpandedStateForItem:item.children[i] isOnlyRow:isOnlyChild selectedRows:selectedRows];
     }
+}
+
+- (BOOL)presetCollapsesSearchResults:(scriptableItem_t *)preset {
+    return preset != NULL && scriptableItemPropertyValueForKey (preset, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS) != NULL;
+}
+
+- (void)setCollapsesSearchResults:(BOOL)collapsesSearchResults {
+    _collapsesSearchResults = collapsesSearchResults;
+    self.collapseSearchResultsButton.state = collapsesSearchResults ? NSControlStateValueOn : NSControlStateValueOff;
+}
+
+- (void)setCollapseSearchResultsButton:(NSButton *)button {
+    _collapseSearchResultsButton = button;
+    button.target = self;
+    button.action = @selector(collapseSearchResultsAction:);
+    button.state = self.collapsesSearchResults ? NSControlStateValueOn : NSControlStateValueOff;
+}
+
+// Opens or closes the shown results of a search, without making the tree again
+- (void)applyCollapsesSearchResults {
+    if (self.searchString == nil) {
+        return;
+    }
+    // Closing rows removes the selection below them
+    if (self.hasChangedSelection) {
+        [self saveSelectionState];
+    }
+    if (self.collapsesSearchResults) {
+        for (NSUInteger i = 0; i < self.medialibRootItem.numberOfChildren; i++) {
+            [self.outlineView collapseItem:[self.medialibRootItem childAtIndex:i] collapseChildren:YES];
+        }
+    }
+    else {
+        [self.outlineView expandItem:self.medialibRootItem expandChildren:YES];
+    }
+    [self applyStoredState];
+    self.hasChangedSelection = NO;
+}
+
+- (void)collapseSearchResultsAction:(NSButton *)sender {
+    scriptableItem_t *preset = [self currentPreset];
+    if (preset == NULL) {
+        return;
+    }
+    BOOL collapse = sender.state == NSControlStateValueOn;
+    scriptableItemSetPropertyValueForKey (preset, collapse ? "1" : NULL, SCRIPTABLE_TFQUERY_COLLAPSE_SEARCH_RESULTS);
+    scriptableItemSave (scriptableItemParent (preset));
+    self.collapsesSearchResults = collapse;
+    [self applyCollapsesSearchResults];
+
+    // for other media library views
+    deadbeef->sendmessage (DB_EV_CONFIGCHANGED, 0, 0, 0);
 }
 
 - (void)updateMedialibStatusForView:(NSTableCellView *)view {
@@ -546,7 +612,7 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
 
 - (void)filterChanged {
     [self initializeTreeView];
-    [self.outlineView expandItem:self.medialibRootItem expandChildren:self.searchString!=nil];
+    [self.outlineView expandItem:self.medialibRootItem expandChildren:self.searchString!=nil && !self.collapsesSearchResults];
 }
 
 - (void)arrayOfPlayableItemsForItem:(MediaLibraryItem *)item outputArray:(out NSMutableArray<MediaLibraryItem *> *)items {
@@ -563,6 +629,14 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     if (_id == DB_EV_CONFIGCHANGED) {
         MediaLibraryAlbumArtMode albumArtMode = _album_art_mode_from_conf ();
         dispatch_async (dispatch_get_main_queue (), ^{
+            // The setting of the filter can be changed by another view
+            if (self.medialibPlugin != NULL) {
+                BOOL collapse = [self presetCollapsesSearchResults:[self currentPreset]];
+                if (collapse != self.collapsesSearchResults) {
+                    self.collapsesSearchResults = collapse;
+                    [self applyCollapsesSearchResults];
+                }
+            }
             if (albumArtMode != self.albumArtMode) {
                 self.albumArtMode = albumArtMode;
                 // Items which were requested under the previous mode may have no cover

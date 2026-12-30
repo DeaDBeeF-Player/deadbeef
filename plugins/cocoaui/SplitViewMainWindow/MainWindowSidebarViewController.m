@@ -14,6 +14,7 @@
 
 @property (weak) NSOutlineView *outlineView;
 @property (weak) NSSearchField *searchField;
+@property (weak) NSButton *collapseButton;
 @property (weak, readwrite) NSView *tfQueryContainer;
 
 @end
@@ -41,6 +42,14 @@
     searchField.bezelStyle = NSTextFieldRoundedBezel;
     searchField.sendsSearchStringImmediately = YES;
     [searchField setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
+
+    // Looks pressed while on: a search shows only the top groups of the results
+    NSButton *collapseButton = [NSButton buttonWithImage:[NSImage imageNamed:@"btnCollapseTemplate"] target:nil action:nil];
+    collapseButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [collapseButton setButtonType:NSButtonTypePushOnPushOff];
+    collapseButton.bezelStyle = NSBezelStyleRegularSquare; // can be as high as the search field
+    collapseButton.toolTip = _(@"Show only top groups in search results");
+    collapseButton.cell.accessibilityLabel = _(@"Show only top groups in search results");
 
     NSScrollView *scrollView = [[NSScrollView alloc] initWithFrame:NSMakeRect (0, 0, 285, 216)];
     scrollView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -78,6 +87,7 @@
     [rootView addSubview:tfQueryContainer];
     [rootView addSubview:configureButton];
     [rootView addSubview:searchField];
+    [rootView addSubview:collapseButton];
     [rootView addSubview:scrollView];
 
     NSLayoutGuide *safeArea = rootView.safeAreaLayoutGuide;
@@ -92,7 +102,12 @@
 
         [searchField.topAnchor constraintEqualToAnchor:configureButton.bottomAnchor constant:8],
         [searchField.leadingAnchor constraintEqualToAnchor:tfQueryContainer.leadingAnchor],
-        [searchField.trailingAnchor constraintEqualToAnchor:configureButton.trailingAnchor],
+
+        [collapseButton.leadingAnchor constraintEqualToAnchor:searchField.trailingAnchor constant:8],
+        [collapseButton.trailingAnchor constraintEqualToAnchor:configureButton.trailingAnchor],
+        [collapseButton.centerYAnchor constraintEqualToAnchor:searchField.centerYAnchor],
+        [collapseButton.heightAnchor constraintEqualToAnchor:searchField.heightAnchor],
+        [collapseButton.widthAnchor constraintEqualToConstant:30],
 
         [scrollView.topAnchor constraintEqualToAnchor:searchField.bottomAnchor constant:8],
         [scrollView.leadingAnchor constraintEqualToAnchor:safeArea.leadingAnchor],
@@ -104,6 +119,7 @@
 
     self.tfQueryContainer = tfQueryContainer;
     self.searchField = searchField;
+    self.collapseButton = collapseButton;
     self.outlineView = outlineView;
     self.view = rootView;
 }
@@ -117,6 +133,7 @@
     [super viewDidLoad];
 
     self.mediaLibraryOutlineViewController = [[MediaLibraryOutlineViewController alloc] initWithOutlineView:self.outlineView searchField:self.searchField];
+    self.mediaLibraryOutlineViewController.collapseSearchResultsButton = self.collapseButton;
 }
 
 - (void)viewDidLayout {

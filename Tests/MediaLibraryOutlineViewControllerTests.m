@@ -331,6 +331,153 @@ _plug_get_for_id (const char *id) {
     XCTAssertTrue([self.outlineView isItemExpanded:[self itemOf:@"Folk"]]);
 }
 
+#pragma mark - Only the top groups in search results
+
+- (scriptableItem_t *)preset {
+    return scriptableItemSubItemForName (_presets, "Genres");
+}
+
+- (BOOL)presetCollapsesSearchResults {
+    return scriptableItemPropertyValueForKey ([self preset], "collapse_search_results") != NULL;
+}
+
+/// As loaded from the settings
+- (void)setPresetCollapsesSearchResults {
+    scriptableItemSetPropertyValueForKey ([self preset], "1", "collapse_search_results");
+}
+
+/// The button beside the search field, set by name, so that the tests compile without it
+- (NSButton *)addCollapseButton {
+    NSButton *button = [NSButton new];
+    [button setButtonType:NSButtonTypePushOnPushOff];
+    [self.controller setValue:button forKey:@"collapseSearchResultsButton"];
+    return button;
+}
+
+- (void)assertOnlyTopGroups {
+    XCTAssertEqual(self.outlineView.numberOfRows, 3);
+    XCTAssertFalse([self.outlineView isItemExpanded:[self itemOf:@"Folk"]]);
+    XCTAssertFalse([self.outlineView isItemExpanded:[self itemOf:@"Jazz"]]);
+}
+
+- (void)test_Search_CollapseResults_OnlyTopGroups {
+    [self setPresetCollapsesSearchResults];
+
+    [self search:@"track"];
+
+    [self assertOnlyTopGroups];
+}
+
+- (void)test_Search_CollapseResultsSingleGroups_OpenedDownToTheTrack {
+    // Without Jazz
+    _items[FakeItemJazz].parent = -2;
+    [self setPresetCollapsesSearchResults];
+
+    [self search:@"track"];
+
+    XCTAssertEqual(self.outlineView.numberOfRows, 4);
+}
+
+- (void)test_Search_CollapseResultsSingleTopGroup_OpensToFirstChoice {
+    // Jazz is below Folk, beside the Folk album
+    _items[FakeItemJazz].parent = FakeItemFolk;
+    [self setPresetCollapsesSearchResults];
+
+    [self search:@"track"];
+
+    XCTAssertEqual(self.outlineView.numberOfRows, 4);
+    XCTAssertTrue([self.outlineView isItemExpanded:[self itemOf:@"Folk"]]);
+    XCTAssertFalse([self.outlineView isItemExpanded:[self itemOf:@"Folk Album"]]);
+    XCTAssertFalse([self.outlineView isItemExpanded:[self itemOf:@"Jazz"]]);
+}
+
+- (void)test_ClickDuringSearch_RowsClosedAndOpenedAgain {
+    NSButton *button = [self addCollapseButton];
+    [self search:@"track"];
+
+    [button performClick:nil];
+
+    [self assertOnlyTopGroups];
+    XCTAssertEqual(button.state, NSControlStateValueOn);
+    XCTAssertTrue([self presetCollapsesSearchResults]);
+
+    [button performClick:nil];
+
+    XCTAssertEqual(self.outlineView.numberOfRows, FakeItemCount);
+    XCTAssertEqual(button.state, NSControlStateValueOff);
+    XCTAssertFalse([self presetCollapsesSearchResults]);
+}
+
+- (void)test_ClickDuringSearch_HiddenRowSelected_SelectedAgain {
+    NSButton *button = [self addCollapseButton];
+    [self search:@"track"];
+    [self.outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:[self rowOf:@"Jazz Track"]] byExtendingSelection:NO];
+
+    [button performClick:nil];
+    [button performClick:nil];
+
+    XCTAssertTrue([self.outlineView isRowSelected:[self rowOf:@"Jazz Track"]]);
+}
+
+- (void)test_ClickDuringSearch_ExpansionNotStored {
+    NSButton *button = [self addCollapseButton];
+    [self.outlineView expandItem:[self itemOf:@"Folk"]];
+    [self search:@"track"];
+
+    [button performClick:nil];
+    [button performClick:nil];
+    [button performClick:nil];
+    [self.outlineView expandItem:[self itemOf:@"Jazz"]];
+    [self search:@""];
+
+    XCTAssertTrue(_items[FakeItemFolk].expanded);
+    XCTAssertFalse(_items[FakeItemFolkAlbum].expanded);
+    XCTAssertFalse(_items[FakeItemJazz].expanded);
+    XCTAssertEqual(self.outlineView.numberOfRows, 4);
+}
+
+- (void)test_ClickWithoutSearch_OnlyStored {
+    NSButton *button = [self addCollapseButton];
+
+    [button performClick:nil];
+
+    XCTAssertTrue([self presetCollapsesSearchResults]);
+    XCTAssertEqual(self.outlineView.numberOfRows, 3);
+
+    [self search:@"track"];
+
+    [self assertOnlyTopGroups];
+}
+
+- (void)test_PresetChange_ButtonShowsItsState {
+    scriptableItem_t *folders = scriptableItemAlloc ();
+    scriptableItemSetPropertyValueForKey (folders, "Folders", "name");
+    scriptableItemAddSubItem (_presets, folders);
+    [self setPresetCollapsesSearchResults];
+    NSButton *button = [self addCollapseButton];
+    scriptableModelAPI_t *model = scriptableModelGetAPI (self.appDelegate.model);
+
+    model->set_active_name (self.appDelegate.model, "Folders");
+    [self runMainQueue];
+    XCTAssertEqual(button.state, NSControlStateValueOff);
+
+    model->set_active_name (self.appDelegate.model, "Genres");
+    [self runMainQueue];
+    XCTAssertEqual(button.state, NSControlStateValueOn);
+}
+
+- (void)test_ConfigChanged_SettingChangedElsewhere_Applied {
+    NSButton *button = [self addCollapseButton];
+    [self search:@"track"];
+    [self setPresetCollapsesSearchResults];
+
+    [self.controller widgetMessage:DB_EV_CONFIGCHANGED ctx:0 p1:0 p2:0];
+    [self runMainQueue];
+
+    XCTAssertEqual(button.state, NSControlStateValueOn);
+    [self assertOnlyTopGroups];
+}
+
 - (void)test_ExpandWithoutSearch_StateStored {
     [self.outlineView expandItem:[self itemOf:@"Jazz"]];
     XCTAssertTrue(_items[FakeItemJazz].expanded);
