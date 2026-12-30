@@ -142,7 +142,8 @@ off_t oggedit_write_opus_metadata(DB_FILE *in, const char *fname, const off_t of
     int64_t padding = tags_packet_size - metadata_size;
     const off_t file_size_k = in->vfs->getlength(in) / 1000;
     const off_t stream_size_k = stream_size ? stream_size / 1000 : file_size_k;
-    if (file_size_k < 100 || padding < 0 || padding > file_size_k/10+stream_size_k+metadata_size) {
+    /* A later part of a chained file is always written to a new file */
+    if (offset > 0 || file_size_k < 100 || padding < 0 || padding > file_size_k/10+stream_size_k+metadata_size) {
         res = open_temp_file(fname, tempname, &out);
         if (res) {
             goto cleanup;

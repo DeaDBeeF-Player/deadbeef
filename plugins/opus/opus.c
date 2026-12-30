@@ -710,18 +710,26 @@ opusdec_write_metadata (DB_playItem_t *it) {
 
     int res = 0;
 
-    OggOpusFile *opusfile = op_test_callbacks(fp, &opcb, NULL, 0, &res);
+    // a full open, which finds the parts of a chained file
+    OggOpusFile *opusfile = op_open_callbacks(fp, &opcb, NULL, 0, &res);
     if (!opusfile) {
         deadbeef->fclose (fp);
         return -1;
     }
 
+    // The track of a chained file is one part of it, and its tags belong there
+    int num_links = op_link_count (opusfile);
     int link = 0;
-    if (deadbeef->pl_get_item_flags (it) & DDB_IS_SUBTRACK) {
+    if (num_links > 1) {
         link = deadbeef->pl_find_meta_int (it, ":TRACKNUM", 0);
     }
 
-    OpusTags *tags = tags_list(it, opusfile, link);
+    OpusTags *tags = NULL;
+    uint32_t serial = 0;
+    if (link >= 0 && link < num_links) {
+        serial = op_serialno (opusfile, link);
+        tags = tags_list(it, opusfile, link);
+    }
 
     // Windows doesn't replace an open file
     op_free (opusfile);
@@ -729,6 +737,16 @@ opusdec_write_metadata (DB_playItem_t *it) {
 
     if (!tags) {
         return -1;
+    }
+
+    off_t offset = 0;
+    if (link > 0) {
+        offset = oggedit_link_offset (deadbeef->fopen (fname), "Opus", num_links, link, serial);
+        if (offset <= 0) {
+            opus_tags_clear (tags);
+            free (tags);
+            return -1;
+        }
     }
 
     deadbeef->pl_lock();
@@ -767,7 +785,7 @@ opusdec_write_metadata (DB_playItem_t *it) {
     const char *stream_size_string = deadbeef->pl_find_meta(it, ":STREAM SIZE");
     const size_t stream_size = stream_size_string ? (off_t)atoll(stream_size_string) : 0;
     deadbeef->pl_unlock();
-    const off_t file_size = oggedit_write_opus_metadata (deadbeef->fopen(fname), fname, 0, stream_size, header_gain, tags->comments, tags->user_comments);
+    const off_t file_size = oggedit_write_opus_metadata (deadbeef->fopen(fname), fname, offset, stream_size, header_gain, tags->comments, tags->user_comments);
     opus_tags_clear(tags);
 
     res = 0;

@@ -54,9 +54,10 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--exclude=../src/main.c',
     '--exclude=OggFlacTests.cpp', # below
     '--exclude=VorbisTagTests.cpp',
+    '--exclude=OpusTagTests.cpp',
     check: true).stdout().split())
 
-# The tests of the vorbis and flac plugins are left out without their libraries
+# The tests of the vorbis, opus and flac plugins are left out without their libraries
 test_libs = []
 flac_test_args = []
 if build['liboggedit'] and build['flac']
@@ -68,6 +69,11 @@ endif
 if build['liboggedit'] and deps['vorbis'].found()
     test_sources += files('VorbisTagTests.cpp', '../plugins/vorbis/vorbis.c')
     test_deps += [deps['vorbis'], deps['ogg']]
+    test_libs += liboggedit_lib
+endif
+if build['liboggedit'] and deps['opus'].found()
+    test_sources += files('OpusTagTests.cpp', '../plugins/opus/opus.c')
+    test_deps += [deps['opus'], deps['ogg']]
     test_libs += liboggedit_lib
 endif
 
