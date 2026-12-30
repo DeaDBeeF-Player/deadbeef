@@ -3700,6 +3700,7 @@ pl_format_title_int (const char *escape_chars, playItem_t *it, int idx, char *s,
                         }
                         else {
                             *s++ = *value++;
+                            n--;
                         }
                     }
                     if (n < 1) {

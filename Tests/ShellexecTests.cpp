@@ -10,6 +10,7 @@
 #include "playlist.h"
 #include "../plugins/shellexec/shellexecutil.h"
 #include <gtest/gtest.h>
+#include <string>
 
 TEST(ShellexecTests, test_EvalCommand_FilePathNoSpecialChars_OutputsDirectory) {
     char output[_POSIX_ARG_MAX];
@@ -31,3 +32,13 @@ TEST(ShellexecTests, test_EvalCommand_DirectoryWithSpecialChars_OutputsDirectory
     pl_item_unref (it);
 }
 
+
+TEST(ShellexecTests, test_EvalCommand_TooLong_IsRefusedWithoutWritingPastTheBuffer) {
+    char output[300];
+    memset (output, 'x', sizeof (output));
+    playItem_t *it = pl_item_alloc ();
+    pl_add_meta (it, ":URI", ("/storage/" + std::string (200, 'a') + "/file.mp3").c_str ());
+    EXPECT_EQ(shellexec_eval_command ("%D", output, 100, (DB_playItem_t *)it), -1);
+    EXPECT_EQ(std::string (output + 100, sizeof (output) - 100), std::string (sizeof (output) - 100, 'x'));
+    pl_item_unref (it);
+}
