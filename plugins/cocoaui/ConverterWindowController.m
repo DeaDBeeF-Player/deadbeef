@@ -401,7 +401,7 @@ static NSMutableArray *g_converterControllers;
     progressOutText.usesSingleLineMode = YES;
     progressOutText.allowsEditingTextAttributes = NO;
 
-    NSButton *progressCancelButton = [NSButton buttonWithImage:[NSImage imageNamed:NSImageNameStopProgressTemplate] target:self action:@selector(progressCancelAction:)];
+    NSButton *progressCancelButton = [NSButton buttonWithImage:[NSImage imageNamed:@"btnCancelTemplate"] target:self action:@selector(progressCancelAction:)];
     progressCancelButton.translatesAutoresizingMaskIntoConstraints = NO;
     progressCancelButton.bezelStyle = NSBezelStyleInline;
     progressCancelButton.imagePosition = NSImageOnly;

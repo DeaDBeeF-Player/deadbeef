@@ -45,6 +45,7 @@ portable_out
 static
 /static-deps
 osx/build
+osx/icons/pdf/
 .vscode/c_cpp_properties.json
 *.make
 Makefile

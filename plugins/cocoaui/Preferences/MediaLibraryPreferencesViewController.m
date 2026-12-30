@@ -91,8 +91,8 @@ extern DB_functions_t *deadbeef;
     barBg.enabled = NO;
 
     NSSegmentedControl *addRemove = [NSSegmentedControl segmentedControlWithImages:@[
-        [NSImage imageNamed:NSImageNameAddTemplate],
-        [NSImage imageNamed:NSImageNameRemoveTemplate],
+        [NSImage imageNamed:@"btnAddTemplate"],
+        [NSImage imageNamed:@"btnRemoveTemplate"],
     ] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(addRemoveAction:)];
     addRemove.translatesAutoresizingMaskIntoConstraints = NO;
     addRemove.segmentStyle = NSSegmentStyleSmallSquare;

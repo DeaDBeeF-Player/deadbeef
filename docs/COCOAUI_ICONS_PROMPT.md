@@ -5,7 +5,7 @@ text alone.
 
 ---
 
-You are an icon designer who writes SVG by hand. Draw 17 monochrome UI icons for a music player and save each as one SVG
+You are an icon designer who writes SVG by hand. Draw 15 monochrome UI icons for a music player and save each as one SVG
 file in `osx/icons/svg/`. Each icon is described only by what it shows: use your own judgement for the shapes, and make
 them look like a well-designed, uniform set. Do not try to reproduce any particular existing artwork.
 
@@ -36,7 +36,7 @@ them look like a well-designed, uniform set. Do not try to reproduce any particu
    - no `<title>`, `<desc>`, metadata, comments or editor attributes;
    - round numbers to at most 2 decimals; as few points as possible; use arcs or circles for circles, not many Bézier
      segments. A hand-drawn look is not wanted: geometric, clean shapes.
-7. Output the 17 files only (file name plus its complete content each). No explanation is needed.
+7. Output the 15 files only (file name plus its complete content each). No explanation is needed.
 
 ## Style system: one look for the whole set
 
@@ -46,7 +46,7 @@ per-icon values.
 
 | Icon group | Canvas | Line weight `S` (every stroke, every thin bar and gap-defining part) | Corner radius where the icon is rounded (see "Sharp or rounded" below) | Margin to the canvas edge |
 |---|---|---|---|---|
-| Small icons: `btnBrowse`, `btnduplicate`, `btnKeyboard` | 12 to 26 pt | **1.8** | 0.5 (keyboard keys), 3 (keyboard frame) | 0 for Browse and Keyboard, 4 for Duplicate |
+| Small icon: `btnKeyboard` | 25 pt | **1.8** | 0.5 (keyboard keys), 3 (keyboard frame) | 0 |
 | Transport glyphs: `btnprev`, `btnplay`, `btnpause`, `btnnext`, `btnstop`, `buffering` | 74.47 x 74.65 | solid shapes, no strokes | none: all sharp | glyph sizes in "Transport glyphs" below, centred |
 | Toolbar icons: `iconAppearance`, `iconDSP`, `iconGUISettings`, `iconLibrary`, `iconNetwork`, `iconPlayback`, `iconPlugins` | 72 x 72 | **4** | 3 on solid shapes | 2 |
 | Toolbar icon `iconSound` | 50 x 50 | **2.8** (the same look as 4 on a 72 canvas, scaled by 50/72) | none: sharp | 1.5 |
@@ -60,7 +60,7 @@ solid shapes). Never mix the two in one icon, and never round a sharp icon or sh
 
 | Character | Icons |
 |---|---|
-| **Sharp** | `btnBrowse`, `btnduplicate`, `btnprev`, `btnplay`, `btnpause`, `btnnext`, `btnstop`, `buffering`, `iconSound` (the speaker has square corners, the arcs have pointed ends) |
+| **Sharp** | `btnprev`, `btnplay`, `btnpause`, `btnnext`, `btnstop`, `buffering`, `iconSound` (the speaker has square corners, the arcs have pointed ends) |
 | **Rounded** | `btnKeyboard`, `iconAppearance` (round head, circle outline and lens; the bust and handle stay flat-cut), `iconDSP`, `iconGUISettings`, `iconLibrary`, `iconNetwork`, `iconPlayback` (the play triangle has softly rounded corners), `iconPlugins` |
 
 (`iconAppearance` is rounded in its circles, head and lens, with the shoulder base and the handle end cut straight: that
@@ -85,8 +85,6 @@ Each icon has its own size; never use one size for all.
 
 | File | width | height |
 |---|---|---|
-| `btnBrowseTemplate.svg` | 12 | 10 |
-| `btnduplicateTemplate.svg` | 26 | 26 |
 | `btnKeyboardTemplate.svg` | 24.9414 | 15.4395 |
 | `btnnextTemplate.svg` | 74.47022 | 74.65225 |
 | `btnpauseTemplate.svg` | 74.47022 | 74.65225 |
@@ -107,9 +105,6 @@ Each icon has its own size; never use one size for all.
 
 ### Small icons
 
-- **`btnBrowseTemplate`**: a solid folder with a small tab at the upper left, filling the canvas.
-- **`btnduplicateTemplate`**: "duplicate": two overlapping square outlines, one offset to the lower left of the other;
-  the front square hides the part of the back square that it covers.
 - **`btnKeyboardTemplate`**: a keyboard from above: a rounded rectangle outline filling the canvas, with solid small
   rounded keys inside: two rows of six, and a third row with a short key, a long space bar and a short key.
 
@@ -176,3 +171,28 @@ For each file: width, height and viewBox match the table, only black is used, no
 every line in the icon uses the group's line weight `S`, the corners and line ends are sharp or rounded exactly as the
 "Sharp or rounded" table says for that icon, the glyph is centred, and the
 file is as short as you can make it.
+
+---
+
+# Icons added later
+
+Not part of the prompt above: these were drawn one group at a time, by the workflow "Adding new icons" in `COCOAUI_ICONS.md`. The hard
+rules above apply, with these differences: canvas 16 x 16 unless stated, lines **1.5**, rounded (round caps and joins, outer corners
+with radius 1.5), margin 1.5 unless a size is given, centred. `iconWarning` and `crFolder` have colours or greys and aren't templates.
+
+| Icon | Description |
+|---|---|
+| `btnAddTemplate` | A plus sign: one horizontal and one vertical line of equal length, crossing in the centre. 10 x 10. |
+| `btnRemoveTemplate` | A minus sign: one horizontal line, exactly the horizontal line of the plus. 10 wide. |
+| `btnConfigureTemplate` | A solid gear with 8 evenly spaced trapezoid teeth, one at the top, their corners slightly rounded, and a round hole in the centre of about a third of the diameter, cut out. 13 x 13. |
+| `btnPresetsTemplate` | A list: three rows, each a round dot at the left and a horizontal line to the right of it. Rows evenly spaced, all lines equally long. 13 wide, 10 tall. |
+| `btnCancelTemplate` | Cancel: a diagonal cross inside a circle outline. The cross takes about 40 % of the diameter and doesn't touch the circle. 13 x 13. |
+| `iconWarning` | In colour, not tinted. A traffic warning sign: a solid warm yellow triangle, point up, with softly rounded corners, a white outline around it, and a white exclamation mark in it (a short thick line, slightly wider at the top, and a round dot below, with a clear gap). A tiny soft grey shadow below, just enough to separate the white outline from a white background. All of it within 16 x 16, the triangle with its outline about 15 x 13.5. |
+| `dragTracksTemplate` | A music note cut out of a solid rounded card, a second card behind it as a line. 32 x 32, line 2. |
+| `btnBrowseTemplate` | A solid folder with rounded corners, in two parts with a gap of 1 across: above it the back, a flat strip of 1 with a low tab of 1 at the upper left, joined by a soft slope; below it the tall front panel. 14 x 12. |
+| `btnDuplicateTemplate` | Two overlapping rounded squares, the front one solid, the back one as an outline, a gap between them. 16 x 16. |
+| `crFolder` | A detailed folder in several shades of grey, in the style of the folders of desktop systems: back panel with a tab, a strip of white paper, a shaded front panel, light upper and dark lower edge, a hardly visible shadow. 28 x 28. Opaque greys in 8 to 14 flat steps; the program recolours them: `#808080` becomes the accent colour, lighter greys are mixed with white, darker ones with black. |
+| `crSidebarTemplate` | A window outline, divided by a vertical line at about 42 % from the left; in the left part three short rows, like a list; the right part empty. 15 x 12, rows 1 thick and 2 long. |
+| `crSearchTemplate` | A magnifying glass: a circle outline at the upper left and a straight handle to the lower right at 45 degrees. The glyph fills the canvas without a margin, since each place sets its own size. Canvas 12.5 x 12.5, line 1.3. |
+| `crClearTemplate` | Clear: a solid disc with a diagonal cross cut out of it. The cross takes about 40 % of the diameter and has round ends. The disc fills the canvas without a margin. Canvas 13 x 13, cross line 1.3. |
+| `crEyedropperTemplate` | A pipette as an outline, diagonal, tip at the lower left: hollow rounded bulb, a short collar across, a tube with a blunt, rounded tip. 16 x 16. |

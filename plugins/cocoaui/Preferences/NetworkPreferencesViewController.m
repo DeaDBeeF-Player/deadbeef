@@ -160,8 +160,8 @@ static const CGFloat kResetTextMargin = 10;
     barBg.enabled = NO;
 
     NSSegmentedControl *addRemove = [NSSegmentedControl segmentedControlWithImages:@[
-        [NSImage imageNamed:NSImageNameAddTemplate],
-        [NSImage imageNamed:NSImageNameRemoveTemplate],
+        [NSImage imageNamed:@"btnAddTemplate"],
+        [NSImage imageNamed:@"btnRemoveTemplate"],
     ] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(segmentedControlAction:)];
     addRemove.translatesAutoresizingMaskIntoConstraints = NO;
     addRemove.segmentStyle = NSSegmentStyleSmallSquare;

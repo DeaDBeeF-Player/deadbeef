@@ -132,8 +132,8 @@ enum {
     scrollView.documentView = outlineView;
 
     NSSegmentedControl *addRemoveControl = [NSSegmentedControl segmentedControlWithImages:@[
-        [NSImage imageNamed:NSImageNameAddTemplate],
-        [NSImage imageNamed:NSImageNameRemoveTemplate],
+        [NSImage imageNamed:@"btnAddTemplate"],
+        [NSImage imageNamed:@"btnRemoveTemplate"],
     ] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(addRemoveAction:)];
     addRemoveControl.translatesAutoresizingMaskIntoConstraints = NO;
     [addRemoveControl setToolTip:_(@"Add") forSegment:SegmentAdd];
@@ -142,7 +142,7 @@ enum {
     NSImageView *conflictImageView = [[NSImageView alloc] initWithFrame:NSMakeRect (0, 0, 16, 16)];
     conflictImageView.translatesAutoresizingMaskIntoConstraints = NO;
     conflictImageView.imageScaling = NSImageScaleProportionallyDown;
-    conflictImageView.image = [NSImage imageNamed:@"NSCaution"];
+    conflictImageView.image = [NSImage imageNamed:@"iconWarning"];
 
     NSTextField *conflictTextField = [NSTextField labelWithString:@""];
     conflictTextField.translatesAutoresizingMaskIntoConstraints = NO;
@@ -604,7 +604,7 @@ enum {
         }
         else if ([tableColumn.identifier isEqualToString:@"ImageCell"]) {
             if ([self.model shortcutsInConflictWithShortcut:viewItem.shortcut].count != 0) {
-                view.imageView.image = [NSImage imageNamed:@"NSCaution"];
+                view.imageView.image = [NSImage imageNamed:@"iconWarning"];
             }
             else {
                 view.imageView.image = nil;

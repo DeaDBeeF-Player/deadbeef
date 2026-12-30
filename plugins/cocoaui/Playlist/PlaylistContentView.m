@@ -7,6 +7,7 @@
 //
 
 #import "Localization.h"
+#import "NSImage+Additions.h"
 #import "PinnedGroupTitleView.h"
 #import "PlaylistContentView.h"
 #import "PlaylistGroup.h"
@@ -1163,7 +1164,8 @@ typedef struct {
                 [objects addObject:data];
             }
 
-            NSImage *img = [NSImage imageNamed:NSImageNameMultipleDocuments];
+            // The image of a drag isn't tinted by the system
+            NSImage *img = [[NSImage imageNamed:@"dragTracksTemplate"] imageTintedWithColor:NSColor.labelColor appearance:self.effectiveAppearance];
             NSRect frame = NSMakeRect(pt.x - img.size.width/2, pt.y - img.size.height/2, img.size.width, img.size.height);
 
             // One dragging item per pasteboard item, only the first one has an image

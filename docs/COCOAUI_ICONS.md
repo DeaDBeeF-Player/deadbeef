@@ -2,7 +2,7 @@
 
 ## Goal
 
-The 17 vector icons in `plugins/cocoaui/images/*.pdf` become reproducible from simple SVG sources:
+The first 17 vector icons in `plugins/cocoaui/images/*.pdf` become reproducible from simple SVG sources:
 
 1. An AI model draws each icon as SVG from a written description only (it never sees the existing icons).
 2. The SVG files live in `osx/icons/svg/`, one per icon, with the original base name and the original dimensions.
@@ -21,7 +21,7 @@ The 17 vector icons in `plugins/cocoaui/images/*.pdf` become reproducible from s
 
 ## Inventory: all PDF icons
 
-Found with `find . -name '*.pdf'` outside `osx/deps` and `external`: exactly 17 icons, all in
+The first 17, found with `find . -name '*.pdf'` outside `osx/deps` and `external`: exactly 17 icons, all in
 `plugins/cocoaui/images/` and all registered in `osx/deadbeef.xcodeproj` (Resources); GTK builds install all of them
 (`plugins/cocoaui/meson.build`). The other PDFs in the tree (`plugins/fdk/documentation/*.pdf`, `osx/deps/**`) are
 documentation, not icons.
@@ -34,8 +34,8 @@ has exactly one page). "Shown at" is the size the code sets when it draws the im
 
 | # | SVG file / original PDF | Size (W x H, pt) | What it shows | Used in `plugins/cocoaui` | Shown at |
 |---|---|---|---|---|---|
-| 1 | `btnBrowseTemplate` | 12 x 10 | solid folder with a tab | `Utility/BrowseButton.m`, `ConverterWindowController.m` | image size |
-| 2 | `btnduplicateTemplate` | 26 x 26 | two overlapping square outlines | `Scriptable/ScriptableNodeEditorViewController.m` | segmented control |
+| 1 | `btnBrowseTemplate` | 16 x 16 (first: 12 x 10) | solid rounded folder, a gap between back and front; drawn anew like the icons below | `Utility/BrowseButton.m`, `ConverterWindowController.m` | image size |
+| 2 | `btnDuplicateTemplate` | 16 x 16 (first: 26 x 26) | two overlapping rounded squares, the front one solid; drawn anew with the icons below | `Scriptable/ScriptableNodeEditorViewController.m` | segmented control |
 | 3 | `btnKeyboardTemplate` | 24.9414 x 15.4395 | keyboard: rounded outline, 3 rows of keys, space bar | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 4 | `btnnextTemplate` | 74.47022 x 74.65225 | next track: two triangles and a bar | `MainWindowController.m` | transport button |
 | 5 | `btnpauseTemplate` | 74.47022 x 74.65225 | two vertical bars | `MainWindowController.m`, `Playlist/PlaylistViewController.m`, `DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m` | transport button, playlist column |
@@ -51,6 +51,25 @@ has exactly one page). "Shown at" is the size the code sets when it draws the im
 | 15 | `iconPlaybackTemplate` | 72 x 72.00001 | play triangle in a ring | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 16 | `iconPluginsTemplate` | 71.99999 x 71.99999 | jigsaw puzzle piece | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 17 | `iconSoundTemplate` | 50.05757 x 50.2219 | loudspeaker with three waves | `Preferences/PreferencesWindowController.m` | 17 x 22 toolbar |
+
+Added later, by the workflow in "Adding new icons":
+
+| SVG file / PDF | Size (pt) | What it shows | Used in |
+|---|---|---|---|
+| `btnAddTemplate` | 16 x 16 | plus | tab strip, settings, hotkeys, DSP and encoder editor |
+| `btnRemoveTemplate` | 16 x 16 | minus | the same, except the tab strip |
+| `btnConfigureTemplate` | 16 x 16 | solid gear | DSP and encoder editor |
+| `btnPresetsTemplate` | 16 x 16 | list | `Scriptable/ScriptableSelectViewController.m` |
+| `btnCancelTemplate` | 16 x 16 | cross in a circle | progress panel of the Converter |
+| `iconWarning` | 16 x 16 | yellow warning triangle, in colour | conflicts of shortcuts in the hotkeys |
+| `dragTracksTemplate` | 32 x 32 | card with a music note, another behind it | tracks dragged from a playlist |
+| `crSidebarTemplate` | 16 x 16 | window with a list at the left | Linux and Windows only: for ApeKitten, not used yet |
+| `crSearchTemplate` | 12.5 x 12.5 | magnifying glass | the same |
+| `crClearTemplate` | 13 x 13 | cross cut out of a disc | the same |
+| `crEyedropperTemplate` | 16 x 16 | pipette | the same |
+| `crFolder` | 28 x 28 | folder in shades of grey, to be recoloured | the same |
+
+Those for ApeKitten aren't in the Xcode project, since macOS has its own.
 
 Notes on the originals:
 - `btnKeyboardTemplate` is drawn in dark gray (about 85 percent black) in the original; the SVG is pure black as required
@@ -107,7 +126,34 @@ the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` su
    preferences toolbar, the transport buttons and the playlist play-state column in the running app. This step changes
    shipped resources, so it needs the maintainer's go-ahead and is not part of generating the SVGs.
 
+## Adding new icons
+
+For an icon which replaces one of the system, or one drawn in code. The rules for the files are the same as above; the
+process differs, since there is no original PDF to compare with.
+
+1. **Describe.** Agree with the maintainer on a text for each icon: what it shows, canvas size, line weight, sharp or
+   rounded, margin, file name. The agreed text goes into `docs/COCOAUI_ICONS_PROMPT.md`.
+2. **Draft.** A model which has seen neither the present icons nor those of any system draws the SVGs from the text
+   alone. Drafts stay outside of the repository.
+3. **Check** each draft against the rules (step 2 of "Process").
+4. **Review the drafts.** The maintainer sees each icon at its real size and enlarged, in light and dark, next to the
+   existing icons it appears with. For a rejected one, correct the text, never by a picture, and draw it again.
+5. **Save** the approved SVGs in `osx/icons/svg/`.
+6. **Convert** only the new ones, by name: `osx/icons/icons2pdf.sh NAME...`. Without names all PDFs are made again.
+7. **Check the PDFs** with ApeKitten's reader: the acceptance test above must pass.
+8. **Review the PDFs.** The maintainer sees them as drawn by ApeKitten and by macOS, whose renderers differ.
+9. **Adopt.** After the maintainer's go-ahead move the PDFs to `plugins/cocoaui/images/`, where Meson finds them. Icons
+   which macOS shows too are also added to `osx/deadbeef.xcodeproj` (Resources). Add the icons to the inventory.
+10. **Use** the new names in the code, and check each place in the running app: GTK3, GTK4, Windows and macOS, light and
+    dark.
+
+Names: an image with the name of a system image (such as `NSAddTemplate`) replaces it in ApeKitten, but not on macOS, so
+icons for all platforms need names of our own. Only names which end in "Template" are tinted. A hole in a shape (such as
+the cross in a disc) is cut out with `evenodd`, not drawn in white.
+
 ## Status
+
+Of the first 17 icons:
 
 - [x] Inventory of the PDF icons
 - [x] Prompt written (`COCOAUI_ICONS_PROMPT.md`)

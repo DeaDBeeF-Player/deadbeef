@@ -38,7 +38,7 @@
     [nameList setContentHuggingPriority:249 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [nameList setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationVertical];
 
-    NSButton *browseButton = [NSButton buttonWithImage:[NSImage imageNamed:NSImageNameListViewTemplate] target:self action:@selector(browseButtonAction:)];
+    NSButton *browseButton = [NSButton buttonWithImage:[NSImage imageNamed:@"btnPresetsTemplate"] target:self action:@selector(browseButtonAction:)];
     browseButton.translatesAutoresizingMaskIntoConstraints = NO;
     browseButton.bezelStyle = NSBezelStyleRegularSquare;
     browseButton.bordered = NO;

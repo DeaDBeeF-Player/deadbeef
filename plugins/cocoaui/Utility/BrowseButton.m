@@ -12,8 +12,8 @@
 @implementation BrowseButton
 
 - (instancetype)initWithFrame:(NSRect)frameRect {
-    frameRect.size.width = 12;
-    frameRect.size.height = 10;
+    frameRect.size.width = 16;
+    frameRect.size.height = 16;
     self = [super initWithFrame:frameRect];
     self.image = [NSImage imageNamed:@"btnBrowseTemplate"];
     self.target = self;

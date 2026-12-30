@@ -17,6 +17,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSImage *)flippedImage;
 
+/// A copy of a template image filled with a color, for places which draw images as they are, such as the image of a drag.
+/// The color is resolved for the given appearance.
+- (NSImage *)imageTintedWithColor:(NSColor *)color appearance:(NSAppearance *)appearance;
+
 @end
 
 NS_ASSUME_NONNULL_END

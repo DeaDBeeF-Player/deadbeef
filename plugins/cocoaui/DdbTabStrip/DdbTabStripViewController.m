@@ -35,7 +35,7 @@ extern DB_functions_t *deadbeef;
     [tabStripView addSubview:hiddenVertLine];
     tabStripView.hiddenVertLine = hiddenVertLine;
 
-    NSButton *tabButton = [NSButton buttonWithImage:[NSImage imageNamed:NSImageNameAddTemplate] target:self action:@selector(createNewPlaylistAction:)];
+    NSButton *tabButton = [NSButton buttonWithImage:[NSImage imageNamed:@"btnAddTemplate"] target:self action:@selector(createNewPlaylistAction:)];
     tabButton.translatesAutoresizingMaskIntoConstraints = NO;
     tabButton.bezelStyle = NSBezelStyleCircular;
     tabButton.imagePosition = NSImageOnly;

@@ -24,4 +24,21 @@
     return fi;
 }
 
+- (NSImage *)imageTintedWithColor:(NSColor *)color appearance:(NSAppearance *)appearance {
+#ifdef __APPLE__
+    NSImage *tinted = [NSImage imageWithSize:self.size flipped:NO drawingHandler:^BOOL(NSRect dstRect) {
+        [self drawInRect:dstRect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1];
+        [appearance performAsCurrentDrawingAppearance:^{
+            [color set];
+            NSRectFillUsingOperation(dstRect, NSCompositingOperationSourceIn);
+        }];
+        return YES;
+    }];
+    return tinted;
+#else
+    // Template images are always drawn in the label color of the theme
+    return self;
+#endif
+}
+
 @end

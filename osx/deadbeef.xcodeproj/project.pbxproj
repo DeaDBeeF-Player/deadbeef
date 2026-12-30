@@ -972,6 +972,13 @@
 		2D3CD9372409A091005875A9 /* PinnedGroupTitleView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D3CD9352409A091005875A9 /* PinnedGroupTitleView.h */; };
 		2D3CD9382409A091005875A9 /* PinnedGroupTitleView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D3CD9362409A091005875A9 /* PinnedGroupTitleView.m */; };
 		2D3E0E1C1B39AAC20007ECC3 /* btnBrowseTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D3E0E1B1B39AAC20007ECC3 /* btnBrowseTemplate.pdf */; };
+		2D51A50F7F914CD649B7DFC1 /* dragTracksTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D5B33141C3A723742335DD3 /* dragTracksTemplate.pdf */; };
+		2DBBC373CFC4D7ECF5ED56C4 /* iconWarning.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DD3757BB52E8DD67B23DF8F /* iconWarning.pdf */; };
+		2D988FCDE60DD7DCD3173640 /* btnCancelTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DBDA4A6DBE1593821C204F5 /* btnCancelTemplate.pdf */; };
+		2D9DE6DB12DE8EFB25A72A8B /* btnPresetsTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DE2F5851792A825DBCB9CBB /* btnPresetsTemplate.pdf */; };
+		2D7097F3FFEC49C9D0F7518A /* btnConfigureTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D4F662A1979A59AD92ECF4E /* btnConfigureTemplate.pdf */; };
+		2DF6EA1E5BD1A5D477BC527D /* btnRemoveTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2D946F475098F0D118BAC9E8 /* btnRemoveTemplate.pdf */; };
+		2DA78B9CEDDF38DFB3D77B35 /* btnAddTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DEB26C52F4AFDF6A3D93A57 /* btnAddTemplate.pdf */; };
 		2D40208F1F27BD7200D4EA4F /* cueutil.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D40208D1F27BD7200D4EA4F /* cueutil.c */; };
 		2D4020901F27BD7200D4EA4F /* cueutil.h in Headers */ = {isa = PBXBuildFile; fileRef = 2D40208E1F27BD7200D4EA4F /* cueutil.h */; };
 		2D4458DF1C04F1FF00230939 /* vfs_zip.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D4458DE1C04F1FF00230939 /* vfs_zip.c */; };
@@ -2686,7 +2693,7 @@
 		2DDBA26123E5EA3800051320 /* PlaylistLocalDragDropHolder.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDBA25F23E5EA3800051320 /* PlaylistLocalDragDropHolder.m */; };
 		2DDBA26423E5F14A00051320 /* PlaylistHeaderView.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDBA26223E5F14A00051320 /* PlaylistHeaderView.h */; };
 		2DDBA26523E5F14A00051320 /* PlaylistHeaderView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DDBA26323E5F14A00051320 /* PlaylistHeaderView.m */; };
-		2DDBDA392436678700C12A75 /* btnduplicateTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DDBDA2B2436678700C12A75 /* btnduplicateTemplate.pdf */; };
+		2DDBDA392436678700C12A75 /* btnDuplicateTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 2DDBDA2B2436678700C12A75 /* btnDuplicateTemplate.pdf */; };
 		2DDD76C825E152BF00FA6FE5 /* DesignModeDefs.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDD76C625E152BF00FA6FE5 /* DesignModeDefs.h */; };
 		2DDD76C925E152BF00FA6FE5 /* DesignModeDefs.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDD76C625E152BF00FA6FE5 /* DesignModeDefs.h */; };
 		2DDD778E25E153D000FA6FE5 /* WidgetFactory.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DDD778C25E153D000FA6FE5 /* WidgetFactory.h */; };
@@ -5862,6 +5869,13 @@
 		2D3CD9362409A091005875A9 /* PinnedGroupTitleView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PinnedGroupTitleView.m; sourceTree = "<group>"; };
 		2D3CD9462409A1B7005875A9 /* DdbListviewDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DdbListviewDelegate.h; sourceTree = "<group>"; };
 		2D3E0E1B1B39AAC20007ECC3 /* btnBrowseTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnBrowseTemplate.pdf; sourceTree = "<group>"; };
+		2D5B33141C3A723742335DD3 /* dragTracksTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = dragTracksTemplate.pdf; sourceTree = "<group>"; };
+		2DD3757BB52E8DD67B23DF8F /* iconWarning.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = iconWarning.pdf; sourceTree = "<group>"; };
+		2DBDA4A6DBE1593821C204F5 /* btnCancelTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnCancelTemplate.pdf; sourceTree = "<group>"; };
+		2DE2F5851792A825DBCB9CBB /* btnPresetsTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnPresetsTemplate.pdf; sourceTree = "<group>"; };
+		2D4F662A1979A59AD92ECF4E /* btnConfigureTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnConfigureTemplate.pdf; sourceTree = "<group>"; };
+		2D946F475098F0D118BAC9E8 /* btnRemoveTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnRemoveTemplate.pdf; sourceTree = "<group>"; };
+		2DEB26C52F4AFDF6A3D93A57 /* btnAddTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnAddTemplate.pdf; sourceTree = "<group>"; };
 		2D40208D1F27BD7200D4EA4F /* cueutil.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = cueutil.c; sourceTree = "<group>"; };
 		2D40208E1F27BD7200D4EA4F /* cueutil.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = cueutil.h; sourceTree = "<group>"; };
 		2D4458D91C04F1C000230939 /* vfs_zip.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = vfs_zip.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -7360,7 +7374,7 @@
 		2DDBA25F23E5EA3800051320 /* PlaylistLocalDragDropHolder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistLocalDragDropHolder.m; sourceTree = "<group>"; };
 		2DDBA26223E5F14A00051320 /* PlaylistHeaderView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistHeaderView.h; sourceTree = "<group>"; };
 		2DDBA26323E5F14A00051320 /* PlaylistHeaderView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistHeaderView.m; sourceTree = "<group>"; };
-		2DDBDA2B2436678700C12A75 /* btnduplicateTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnduplicateTemplate.pdf; sourceTree = "<group>"; };
+		2DDBDA2B2436678700C12A75 /* btnDuplicateTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = btnDuplicateTemplate.pdf; sourceTree = "<group>"; };
 		2DDD76C625E152BF00FA6FE5 /* DesignModeDefs.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DesignModeDefs.h; sourceTree = "<group>"; };
 		2DDD778C25E153D000FA6FE5 /* WidgetFactory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WidgetFactory.h; sourceTree = "<group>"; };
 		2DDD778D25E153D000FA6FE5 /* WidgetFactory.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WidgetFactory.m; sourceTree = "<group>"; };
@@ -13396,15 +13410,21 @@
 		4D2362B218395D0300C9E818 /* images */ = {
 			isa = PBXGroup;
 			children = (
+				2DEB26C52F4AFDF6A3D93A57 /* btnAddTemplate.pdf */,
 				2D3E0E1B1B39AAC20007ECC3 /* btnBrowseTemplate.pdf */,
-				2DDBDA2B2436678700C12A75 /* btnduplicateTemplate.pdf */,
+				2DBDA4A6DBE1593821C204F5 /* btnCancelTemplate.pdf */,
+				2D4F662A1979A59AD92ECF4E /* btnConfigureTemplate.pdf */,
+				2DDBDA2B2436678700C12A75 /* btnDuplicateTemplate.pdf */,
 				2D29AE032B72C682001648B0 /* btnKeyboardTemplate.pdf */,
 				4D2A6C9D183BC29400AC6BF5 /* btnnextTemplate.pdf */,
 				4D2A6C9E183BC29400AC6BF5 /* btnpauseTemplate.pdf */,
 				4D877B35183BBF1F008A114B /* btnplayTemplate.pdf */,
+				2DE2F5851792A825DBCB9CBB /* btnPresetsTemplate.pdf */,
 				4D2A6C9F183BC29400AC6BF5 /* btnprevTemplate.pdf */,
+				2D946F475098F0D118BAC9E8 /* btnRemoveTemplate.pdf */,
 				4D2A6CA0183BC29400AC6BF5 /* btnstopTemplate.pdf */,
 				2DE7A7B019A689E600F8C0B8 /* bufferingTemplate.pdf */,
+				2D5B33141C3A723742335DD3 /* dragTracksTemplate.pdf */,
 				2DB05EF8252E4A9C0090635E /* iconAppearanceTemplate.pdf */,
 				2DB05FBB252E50FC0090635E /* iconDSPTemplate.pdf */,
 				2DB05FFC252E53220090635E /* iconGUISettingsTemplate.pdf */,
@@ -13413,6 +13433,7 @@
 				2DB05F39252E4DDB0090635E /* iconPlaybackTemplate.pdf */,
 				2DB05E76252E3F3E0090635E /* iconPluginsTemplate.pdf */,
 				2DB05E26252E3CF10090635E /* iconSoundTemplate.pdf */,
+				2DD3757BB52E8DD67B23DF8F /* iconWarning.pdf */,
 				2D8D96B01D1091F900A5C7E6 /* noartwork.png */,
 			);
 			path = images;
@@ -17279,10 +17300,17 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2DDBDA392436678700C12A75 /* btnduplicateTemplate.pdf in Resources */,
+				2DDBDA392436678700C12A75 /* btnDuplicateTemplate.pdf in Resources */,
 				2DB05F7B252E4F170090635E /* iconLibraryTemplate.pdf in Resources */,
 				2DBCA69B27944B2200D7432F /* COPYING.LGPLv2.1 in Resources */,
 				2D3E0E1C1B39AAC20007ECC3 /* btnBrowseTemplate.pdf in Resources */,
+				2D51A50F7F914CD649B7DFC1 /* dragTracksTemplate.pdf in Resources */,
+				2DBBC373CFC4D7ECF5ED56C4 /* iconWarning.pdf in Resources */,
+				2D988FCDE60DD7DCD3173640 /* btnCancelTemplate.pdf in Resources */,
+				2D9DE6DB12DE8EFB25A72A8B /* btnPresetsTemplate.pdf in Resources */,
+				2D7097F3FFEC49C9D0F7518A /* btnConfigureTemplate.pdf in Resources */,
+				2DF6EA1E5BD1A5D477BC527D /* btnRemoveTemplate.pdf in Resources */,
+				2DA78B9CEDDF38DFB3D77B35 /* btnAddTemplate.pdf in Resources */,
 				4D877B36183BBF1F008A114B /* btnplayTemplate.pdf in Resources */,
 				4D2A6CA3183BC29400AC6BF5 /* btnprevTemplate.pdf in Resources */,
 				2D29AE042B72C682001648B0 /* btnKeyboardTemplate.pdf in Resources */,
