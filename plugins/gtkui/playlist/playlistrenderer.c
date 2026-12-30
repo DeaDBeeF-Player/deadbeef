@@ -528,6 +528,10 @@ _group_art (DdbListview *listview, DB_playItem_t *it, int art_width, int art_hei
 
     int generation = playlist_thumb_generation;
     deadbeef->pl_item_ref (it);
+    // cleared when the playlist is destroyed while the cover is loading
+    GtkWidget **listview_ref = g_new (GtkWidget *, 1);
+    *listview_ref = GTK_WIDGET (listview);
+    g_object_add_weak_pointer (G_OBJECT (listview), (gpointer *)listview_ref);
     GdkPixbuf *image = covermanager_cover_for_track (covermanager_shared (), it, 0, ^(GdkPixbuf *img) { // img only valid in this block
         deadbeef->pl_item_unref (it);
 
@@ -538,10 +542,16 @@ _group_art (DdbListview *listview, DB_playItem_t *it, int art_width, int art_hei
                 && (group_art_cache == NULL || !gobj_cache_try_get (group_art_cache, key, NULL))) {
                 gobj_unref (_add_group_art (key, img, available_pixels));
             }
-            gtk_widget_queue_draw (GTK_WIDGET (listview));
         }
         g_free (key);
-        // FIXME: redraw only the group rect
+        if (*listview_ref != NULL) {
+            if (img != NULL) {
+                // FIXME: redraw only the group rect
+                gtk_widget_queue_draw (*listview_ref);
+            }
+            g_object_remove_weak_pointer (G_OBJECT (*listview_ref), (gpointer *)listview_ref);
+        }
+        g_free (listview_ref);
     });
     if (image == NULL) {
         return NULL;
@@ -549,6 +559,8 @@ _group_art (DdbListview *listview, DB_playItem_t *it, int art_width, int art_hei
 
     // completion block won't be called
     deadbeef->pl_item_unref (it);
+    g_object_remove_weak_pointer (G_OBJECT (listview), (gpointer *)listview_ref);
+    g_free (listview_ref);
     GdkPixbuf *scaled = _add_group_art (key, image, available_pixels);
     gobj_unref (image);
     g_free (key);
