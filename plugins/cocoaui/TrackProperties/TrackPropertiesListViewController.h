@@ -73,6 +73,9 @@ typedef NS_ENUM(NSUInteger, TrackPropertiesListFlag) {
 - (void)loadFromPlaylist:(ddb_playlist_t *)playlist context:(ddb_action_context_t)context flags:(NSUInteger)flags;
 - (void)loadFromMediaLibraryItems:(NSArray<MediaLibraryItem *> *)mediaLibraryItems flags:(NSUInteger)flags;
 
+/// The list keeps its own references to the tracks
+- (void)loadTracks:(ddb_playItem_t **)tracks count:(int)count flags:(NSUInteger)flags;
+
 - (void)reloadData;
 
 /// Ends the edit in the table, if there is one, and puts the typed text in the store

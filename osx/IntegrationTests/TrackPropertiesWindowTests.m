@@ -24,6 +24,7 @@
 #import <XCTest/XCTest.h>
 #import "AddNewFieldWindowController.h"
 #import "EditMultipleValuesWindowController.h"
+#import "MediaLibraryItem.h"
 #import "TrackPropertiesListViewController.h"
 #import "TrackPropertiesWindowController.h"
 
@@ -57,17 +58,21 @@ extern DB_functions_t *deadbeef;
 
 @property (nonatomic) TrackPropertiesListViewController *metadataListViewController;
 @property (nonatomic) NSButton *applyButton;
+@property (nonatomic) NSTextField *filename;
 
+- (void)askToSaveChanges:(void (^)(NSModalResponse returnCode))completion;
+- (IBAction)reloadTrackPropertiesAction:(id)sender;
 - (IBAction)applyTrackPropertiesAction:(id)sender;
 - (IBAction)okTrackPropertiesAction:(id)sender;
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths;
 
 @end
 
-/// Keeps the reports instead of showing them
+/// Keeps the reports instead of showing them, and counts the questions
 @interface TestTrackPropertiesWindowController : TrackPropertiesWindowController
 
 @property (nonatomic) NSArray<NSString *> *notWritten;
+@property (nonatomic) int questionCount;
 
 @end
 
@@ -75,6 +80,26 @@ extern DB_functions_t *deadbeef;
 
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths {
     self.notWritten = paths;
+}
+
+- (void)askToSaveChanges:(void (^)(NSModalResponse returnCode))completion {
+    self.questionCount++;
+    [super askToSaveChanges:completion];
+}
+
+@end
+
+/// An item of the media library with a track which is given to it
+@interface TestMediaLibraryItem : MediaLibraryItem
+
+@property (nonatomic) ddb_playItem_t *testTrack;
+
+@end
+
+@implementation TestMediaLibraryItem
+
+- (ddb_playItem_t *)playItem {
+    return self.testTrack;
 }
 
 @end
@@ -189,6 +214,8 @@ _log (const char *fmt, ...) {
         }];
     }
     [window orderOut:nil];
+    [self.list.tableView abortEditing];
+    self.list.isModified = NO; // otherwise the window asks
     [self.controller setPlaylist:NULL context:DDB_ACTION_CTX_PLAYLIST];
     self.controller = nil;
     deadbeef = self.originalApi;
@@ -380,10 +407,15 @@ _log (const char *fmt, ...) {
     XCTAssertTrue ([self.controller windowShouldClose:self.controller.window]);
 }
 
-- (void)test_showOtherTracks_whileTyping_doesNotChangeThem {
+- (void)test_showOtherTracks_whileTyping_asksAndTypedTextDoesNotGetToThem {
     [self showTracksWithTitles:@[@"One"]];
     [self typeText:@"Typed" forKey:@"title"];
     [self showTracksWithTitles:@[@"Two"]];
+    XCTAssertEqual (self.controller.questionCount, 1);
+    XCTAssertEqualObjects ([self itemForKey:@"title"].values, @[@"Typed"]);
+    if (![self answerQuestion:NSAlertSecondButtonReturn]) {
+        return;
+    }
     XCTAssertEqual (self.list.tableView.editedRow, -1);
     [self.controller.window makeFirstResponder:nil];
     XCTAssertEqualObjects ([self itemForKey:@"title"].values, @[@"Two"]);
@@ -407,6 +439,225 @@ _log (const char *fmt, ...) {
     [self typeText:@"Typed" inEditor:[self editFieldInRow:1 ofDialog:dialog].currentEditor];
     [dialog okEditMultipleValuesAction:nil];
     XCTAssertEqualObjects ([self itemForKey:@"title"].values, (@[@"One", @"Typed"]));
+}
+
+#pragma mark - Other tracks while there are unsaved changes
+
+/// Shows a playlist with three tracks, of which those of the given titles are selected
+- (ddb_playlist_t *)playlistOfThreeTracks {
+    ddb_playlist_t *plt = deadbeef->plt_alloc ("test");
+    ddb_playItem_t *after = NULL;
+    for (NSString *title in @[@"One", @"Two", @"Three"]) {
+        ddb_playItem_t *track = deadbeef->pl_item_alloc_init ([self pathForTitle:title].UTF8String, "tagtest");
+        deadbeef->pl_add_meta (track, "title", title.UTF8String);
+        deadbeef->plt_insert_item (plt, after, track);
+        deadbeef->pl_item_unref (track); // the playlist has a reference
+        after = track;
+    }
+    return plt;
+}
+
+/// Selects one track of the playlist, and asks the window to show the selection
+- (void)showTrack:(int)index ofPlaylist:(ddb_playlist_t *)plt {
+    [self selectTrack:index ofPlaylist:plt];
+    [self.controller setPlaylist:plt context:DDB_ACTION_CTX_SELECTION];
+}
+
+- (void)selectTrack:(int)index ofPlaylist:(ddb_playlist_t *)plt {
+    deadbeef->plt_deselect_all (plt);
+    DB_playItem_t *track = deadbeef->plt_get_item_for_idx (plt, index, PL_MAIN);
+    deadbeef->pl_set_selected (track, 1);
+    deadbeef->pl_item_unref (track);
+}
+
+/// Answers the question which the window shows, and waits until it is gone
+- (BOOL)answerQuestion:(NSModalResponse)response {
+    NSWindow *window = self.controller.window;
+    NSWindow *question = window.attachedSheet;
+    XCTAssertNotNil (question, @"no question");
+    if (question == nil) {
+        return NO;
+    }
+    __block BOOL ended = NO;
+    id observer = [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidEndSheetNotification object:window queue:nil usingBlock:^(NSNotification *note) {
+        ended = YES;
+    }];
+    [window endSheet:question returnCode:response];
+    XCTAssertTrue ([self waitUntil:^{
+        return ended;
+    }]);
+    [NSNotificationCenter.defaultCenter removeObserver:observer];
+    return YES;
+}
+
+- (void)assertShowsTitle:(NSString *)title path:(NSString *)path modified:(BOOL)modified {
+    XCTAssertEqual (self.list.numtracks, 1);
+    XCTAssertEqualObjects ([self itemForKey:@"title"].values, @[title]);
+    XCTAssertEqualObjects (self.controller.filename.stringValue, [self pathForTitle:path]);
+    XCTAssertEqual (self.list.isModified, modified);
+}
+
+/// Shows the first of three tracks, changes its title, and asks to show the second one
+- (ddb_playlist_t *)showSecondTrackWithUnsavedChanges {
+    ddb_playlist_t *plt = [self playlistOfThreeTracks];
+    [self showTrack:0 ofPlaylist:plt];
+    [self setValue:@"Edited" forKeyInTable:@"title"];
+    [self showTrack:1 ofPlaylist:plt];
+    return plt;
+}
+
+- (void)test_showOtherTracks_noChanges_doesNotAsk {
+    ddb_playlist_t *plt = [self playlistOfThreeTracks];
+    [self showTrack:0 ofPlaylist:plt];
+    [self showTrack:1 ofPlaylist:plt];
+    XCTAssertEqual (self.controller.questionCount, 0);
+    [self assertShowsTitle:@"Two" path:@"Two" modified:NO];
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_unsavedChanges_asksAndKeepsEverything {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    XCTAssertEqual (self.controller.questionCount, 1);
+    XCTAssertNotNil (self.controller.window.attachedSheet);
+    [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_cancel_keepsEverythingAndAsksAgain {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    if ([self answerQuestion:NSAlertThirdButtonReturn]) {
+        [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+        [self showTrack:2 ofPlaylist:plt];
+        XCTAssertEqual (self.controller.questionCount, 2);
+        [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+    }
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_dontSave_showsThemWithoutWriting {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    if ([self answerQuestion:NSAlertSecondButtonReturn]) {
+        [self assertShowsTitle:@"Two" path:@"Two" modified:NO];
+        XCTAssertEqual (_written.count, 0);
+    }
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_save_writesAndThenShowsThem {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    if ([self answerQuestion:NSAlertFirstButtonReturn]) {
+        [self waitUntilWritten];
+        XCTAssertEqualObjects (_written, @[[self pathForTitle:@"One"]]);
+        [self assertShowsTitle:@"Two" path:@"Two" modified:NO];
+        XCTAssertFalse (self.closed);
+    }
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_saveFails_keepsTracksAndChanges {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    _failing = [NSSet setWithObject:[self pathForTitle:@"One"]];
+    if ([self answerQuestion:NSAlertFirstButtonReturn]) {
+        [self waitUntilWritten];
+        XCTAssertEqualObjects (self.controller.notWritten, @[[self pathForTitle:@"One"]]);
+        [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+
+        // writing them later doesn't switch to the tracks which were asked for then
+        _failing = [NSSet new];
+        [self.controller applyTrackPropertiesAction:nil];
+        [self waitUntilWritten];
+        [self assertShowsTitle:@"Edited" path:@"One" modified:NO];
+    }
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_selectionChangesWhileAsked_showsTheRequestedOnes {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    [self selectTrack:2 ofPlaylist:plt];
+    if ([self answerQuestion:NSAlertSecondButtonReturn]) {
+        [self assertShowsTitle:@"Two" path:@"Two" modified:NO];
+    }
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_requestedAgainWhileAsked_oneQuestionAndTheLatestAreShown {
+    ddb_playlist_t *plt = [self showSecondTrackWithUnsavedChanges];
+    [self showTrack:2 ofPlaylist:plt];
+    XCTAssertEqual (self.controller.questionCount, 1);
+    if ([self answerQuestion:NSAlertSecondButtonReturn]) {
+        [self assertShowsTitle:@"Three" path:@"Three" modified:NO];
+    }
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showSameTracks_unsavedChanges_keepsThemWithoutQuestion {
+    ddb_playlist_t *plt = [self playlistOfThreeTracks];
+    [self showTrack:0 ofPlaylist:plt];
+    [self setValue:@"Edited" forKeyInTable:@"title"];
+    [self showTrack:0 ofPlaylist:plt];
+    XCTAssertEqual (self.controller.questionCount, 0);
+    XCTAssertNil (self.controller.window.attachedSheet);
+    [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+    deadbeef->plt_unref (plt);
+}
+
+- (void)test_showOtherTracks_unsavedChangesAndDialogIsOpen_keepsEverything {
+    ddb_playlist_t *plt = [self playlistOfThreeTracks];
+    [self showTrack:0 ofPlaylist:plt];
+    [self setValue:@"Edited" forKeyInTable:@"title"];
+    [self.list addNewField:nil];
+    NSWindow *dialog = self.list.addNewFieldWindowController.window;
+    [self showTrack:1 ofPlaylist:plt];
+    XCTAssertEqual (self.controller.questionCount, 0);
+    XCTAssertEqual (self.controller.window.attachedSheet, dialog);
+    [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+    deadbeef->plt_unref (plt);
+}
+
+- (TestMediaLibraryItem *)libraryItem:(DB_playItem_t *)track {
+    TestMediaLibraryItem *item = [[TestMediaLibraryItem alloc] initWithItem:NULL];
+    item.testTrack = track;
+    return item;
+}
+
+- (void)test_showLibraryItems_unsavedChanges_asksOnlyForOtherTracks {
+    ddb_playlist_t *plt = [self playlistOfThreeTracks];
+    DB_playItem_t *first = deadbeef->plt_get_item_for_idx (plt, 0, PL_MAIN);
+    DB_playItem_t *second = deadbeef->plt_get_item_for_idx (plt, 1, PL_MAIN);
+
+    [self.controller setMediaLibraryItems:@[[self libraryItem:first]]];
+    [self setValue:@"Edited" forKeyInTable:@"title"];
+
+    [self.controller setMediaLibraryItems:@[[self libraryItem:first]]];
+    XCTAssertEqual (self.controller.questionCount, 0);
+    [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+
+    [self.controller setMediaLibraryItems:@[[self libraryItem:second]]];
+    XCTAssertEqual (self.controller.questionCount, 1);
+    [self assertShowsTitle:@"Edited" path:@"One" modified:YES];
+    if ([self answerQuestion:NSAlertSecondButtonReturn]) {
+        [self assertShowsTitle:@"Two" path:@"Two" modified:NO];
+    }
+
+    deadbeef->pl_item_unref (first);
+    deadbeef->pl_item_unref (second);
+    deadbeef->plt_unref (plt);
+}
+
+#pragma mark - Reload
+
+- (void)test_reload_afterChangeOfSelection_keepsTheTracksOfTheWindow {
+    ddb_playlist_t *plt = [self playlistOfThreeTracks];
+    [self showTrack:0 ofPlaylist:plt];
+    [self setValue:@"Edited" forKeyInTable:@"title"];
+    [self selectTrack:1 ofPlaylist:plt];
+    _decoder.read_metadata = _read_metadata; // every file has the title "Read"
+
+    [self.controller reloadTrackPropertiesAction:nil];
+
+    XCTAssertEqual (self.controller.questionCount, 0);
+    [self assertShowsTitle:@"Read" path:@"One" modified:NO];
+    deadbeef->plt_unref (plt);
 }
 
 #pragma mark - Values which are shown shortened
