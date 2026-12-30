@@ -708,6 +708,42 @@ TEST_F(VorbisTagTests, test_writeTags_partOfChainedFile_changesOnlyThatPart) {
     }
 }
 
+TEST_F(VorbisTagTests, test_writeTags_partOfChainedFileAfterPlaying_changesOnlyThatPart) {
+    const std::string first = stream (1, {"TITLE=One"});
+    writeFile (first + stream (2, {"TITLE=Two"}));
+    setLink (it, 1);
+    pl_item_set_startsample (it, 1);
+
+    DB_fileinfo_t *info = plugin->open (0);
+    ASSERT_EQ(plugin->init (info, (DB_playItem_t *)it), 0);
+    plugin->free (info);
+
+    editTitle ("New");
+    EXPECT_TRUE(fileContent ().compare (0, first.size (), first) == 0);
+    EXPECT_EQ(readComments (0), Comments ({"TITLE=One"}));
+    EXPECT_EQ(readComments (1), Comments ({"TITLE=New"}));
+}
+
+// Former versions set the number of the part to 0 when it was played
+TEST_F(VorbisTagTests, test_tags_partOfChainedFileWithLostNumber_foundByItsStart) {
+    const std::string first = stream (1, {"TITLE=One"});
+    writeFile (first + stream (2, {"TITLE=Two"}) + stream (3, {"TITLE=Three"}));
+    OggVorbis_File file;
+    ASSERT_EQ(ov_fopen (path.c_str (), &file), 0);
+    const int64_t start = ov_pcm_total (&file, 0);
+    ov_clear (&file);
+    ASSERT_GT(start, 0);
+    setLink (it, 0);
+    pl_item_set_startsample (it, start);
+
+    ASSERT_EQ(readTags (), 0);
+    EXPECT_STREQ(pl_find_meta (it, "title"), "Two");
+    editTitle ("New");
+    EXPECT_TRUE(fileContent ().compare (0, first.size (), first) == 0);
+    EXPECT_EQ(readComments (1), Comments ({"TITLE=New"}));
+    EXPECT_EQ(readComments (2), Comments ({"TITLE=Three"}));
+}
+
 TEST_F(VorbisTagTests, test_writeTags_partOfLargeChainedFileWithRoomForTags_changesOnlyThatPart) {
     // a file of this size whose tags fit into the old packet could be changed in place
     const std::string first = stream (1, {"TITLE=One", front});

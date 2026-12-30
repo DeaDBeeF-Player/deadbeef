@@ -351,7 +351,10 @@ cvorbis_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
         _info->fmt.channelmask |= 1 << i;
     }
 
-    deadbeef->pl_set_meta_int (it, ":TRACKNUM", 0);
+    // the track of a chained file keeps the number of its part
+    if (ov_streams (&info->vorbis_file) <= 1) {
+        deadbeef->pl_set_meta_int (it, ":TRACKNUM", 0);
+    }
     deadbeef->pl_set_meta_int (it, ":CHANNELS", vi->channels);
     deadbeef->pl_set_meta_int (it, ":SAMPLERATE", (int)vi->rate);
     deadbeef->pl_replace_meta (it, "!FILETYPE", "Ogg Vorbis");
@@ -687,6 +690,27 @@ static int
 vorbis_stop (void) {
     return 0;
 }
+
+// Returns the number of the part of a chained file which the track is
+static int
+link_of_track (DB_playItem_t *it, OggVorbis_File *vorbis_file) {
+    int link = deadbeef->pl_find_meta_int (it, ":TRACKNUM", 0);
+    int64_t startsample = deadbeef->pl_item_get_startsample (it);
+    if (link != 0 || startsample <= 0) {
+        return link;
+    }
+    // Former versions set the number to 0 when the track was played, and playlists have that stored
+    int64_t end = 0;
+    int num_links = (int)ov_streams (vorbis_file);
+    for (int i = 0; i < num_links; i++) {
+        end += ov_pcm_total (vorbis_file, i);
+        if (startsample < end) {
+            return i;
+        }
+    }
+    return link;
+}
+
 int
 cvorbis_read_metadata (DB_playItem_t *it) {
     DB_FILE *fp = NULL;
@@ -718,7 +742,8 @@ cvorbis_read_metadata (DB_playItem_t *it) {
         deadbeef->fclose(fp);
         return -1;
     }
-    int tracknum = deadbeef->pl_find_meta_int (it, ":TRACKNUM", -1);
+    int tracknum = ov_streams (&vorbis_file) > 1 ? link_of_track (it, &vorbis_file)
+                                                 : deadbeef->pl_find_meta_int (it, ":TRACKNUM", -1);
     vi = ov_info (&vorbis_file, tracknum);
     if (!vi) {
         trace ("cvorbis_read_metadata: failed to ov_open %s\n", uri);
@@ -826,7 +851,7 @@ cvorbis_write_metadata (DB_playItem_t *it) {
     int num_links = (int)ov_streams (&vorbis_file);
     int link = 0;
     if (num_links > 1) {
-        link = deadbeef->pl_find_meta_int (it, ":TRACKNUM", 0);
+        link = link_of_track (it, &vorbis_file);
     }
     if (link < 0 || link >= num_links) {
         trace ("cvorbis_write_metadata: %s has no part %d\n", fname, link);
