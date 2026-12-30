@@ -305,10 +305,12 @@ on_update_progress_cancel_btn (GtkWidget *button, void *user_data) {
     ctl->_abortTagWriting = 1;
 }
 
-static void
+static gboolean
 on_update_progress_delete_event (GtkWidget *window, GdkEvent *event, void *user_data) {
     rgs_controller_t *ctl = user_data;
     ctl->_abortTagWriting = 1;
+    // the thread is still writing, and the window is used until it has finished
+    return TRUE;
 }
 
 static void
@@ -442,10 +444,12 @@ on_progress_cancel_btn (GtkButton *button, gpointer user_data) {
     ctl->_abort_flag = 1;
 }
 
-static void
+static gboolean
 on_progress_delete_event (GtkWidget *widget, GdkEvent *event, gpointer user_data) {
     rgs_controller_t *ctl = user_data;
     ctl->_abort_flag = 1;
+    // the scanner is still running, and the window is used until it has finished
+    return TRUE;
 }
 
 static int
@@ -735,6 +739,13 @@ action_rg_remove_info_handler (struct DB_plugin_action_s *action, ddb_action_con
     ctl->_rg_settings.tracks = tracks;
     ctl->_rg_settings.num_tracks = count;
     ctl->update_progress_window = create_rg_scan_progress ();
+    GtkWidget *cancel_btn = lookup_widget (ctl->update_progress_window, "rg_scan_progress_cancel");
+    g_signal_connect ((gpointer) cancel_btn, "clicked",
+            G_CALLBACK (on_update_progress_cancel_btn),
+            ctl);
+    g_signal_connect ((gpointer) ctl->update_progress_window, "delete-event",
+            G_CALLBACK (on_update_progress_delete_event),
+            ctl);
 
     gtk_widget_show (ctl->update_progress_window);
     ctl->_abortTagWriting = 0;
