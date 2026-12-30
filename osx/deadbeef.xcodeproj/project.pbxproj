@@ -2966,6 +2966,10 @@
 		2DFF2F1130E00001004C03E7 /* trkproperties_write.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2F0030E00001004C03E7 /* trkproperties_write.c */; };
 		2DFF2F1230E00001004C03E7 /* trkproperties_write.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2F0030E00001004C03E7 /* trkproperties_write.c */; };
 		2DFF2F1330E00001004C03E7 /* GtkTrackPropertiesWriteTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2F0230E00001004C03E7 /* GtkTrackPropertiesWriteTests.cpp */; };
+		2DFF311031000001004C03E7 /* medialibtreestate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF310031000001004C03E7 /* medialibtreestate.c */; };
+		2DFF311131000001004C03E7 /* medialibtreestate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF310031000001004C03E7 /* medialibtreestate.c */; };
+		2DFF311231000001004C03E7 /* medialibtreestate.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF310031000001004C03E7 /* medialibtreestate.c */; };
+		2DFF311331000001004C03E7 /* GtkMedialibTreeStateTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF310231000001004C03E7 /* GtkMedialibTreeStateTests.cpp */; };
 		2DFF2E1030D00001004C03E7 /* CommandLineFiles.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */; };
 		2DFF2E1130D00001004C03E7 /* CommandLineFiles.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2E0030D00001004C03E7 /* CommandLineFiles.m */; };
 		2DFF2E1230D00001004C03E7 /* CommandLineFilesTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF2E0230D00001004C03E7 /* CommandLineFilesTests.m */; };
@@ -7487,6 +7491,8 @@
 		2DE3B84F2269CA1500AFF9AE /* hotkeys.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = hotkeys.c; sourceTree = "<group>"; };
 		2DE55ACC26C5A47F008F33FF /* medialibmanager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = medialibmanager.h; sourceTree = "<group>"; };
 		2DE55ACD26C5A47F008F33FF /* medialibmanager.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = medialibmanager.c; sourceTree = "<group>"; };
+		2DFF310031000001004C03E7 /* medialibtreestate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = medialibtreestate.c; sourceTree = "<group>"; };
+		2DFF310131000001004C03E7 /* medialibtreestate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = medialibtreestate.h; sourceTree = "<group>"; };
 		2DE7747D275E89DD00890350 /* converterui.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = converterui.c; sourceTree = "<group>"; };
 		2DE7747E275E89DE00890350 /* converteruiinterface.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = converteruiinterface.c; sourceTree = "<group>"; };
 		2DE77481275E89DE00890350 /* converteruiinterface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = converteruiinterface.h; sourceTree = "<group>"; };
@@ -7549,6 +7555,7 @@
 		2DFF2560309524A6004C03E7 /* LayoutManagerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LayoutManagerTests.m; sourceTree = "<group>"; };
 		2DD6A3F03100C4A2004C03E7 /* SplitterWidgetTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SplitterWidgetTests.m; sourceTree = "<group>"; };
 		2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GtkLayoutManagerTests.cpp; sourceTree = "<group>"; };
+		2DFF310231000001004C03E7 /* GtkMedialibTreeStateTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GtkMedialibTreeStateTests.cpp; sourceTree = "<group>"; };
 		2DFF258030952A10004C03E7 /* layoutmanager.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = layoutmanager.c; sourceTree = "<group>"; };
 		2DFF258130952A10004C03E7 /* layoutmanager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = layoutmanager.h; sourceTree = "<group>"; };
 		2DFF258230952A10004C03E7 /* layoutmenu.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = layoutmenu.c; sourceTree = "<group>"; };
@@ -12117,6 +12124,7 @@
 				2DD464013120000100E0A0B2 /* GObjectCacheTests.cpp */,
 				2D04C3D02433B3B9003C2AAC /* GrowableBufferTests.cpp */,
 				2DFF256C30952990004C03E7 /* GtkLayoutManagerTests.cpp */,
+				2DFF310231000001004C03E7 /* GtkMedialibTreeStateTests.cpp */,
 				2DFF2D0230C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp */,
 				2DFF2F0230E00001004C03E7 /* GtkTrackPropertiesWriteTests.cpp */,
 				2D7F38021B2858AC00692A7B /* JunklibTests.cpp */,
@@ -12472,6 +12480,8 @@
 				2DCCCF7D26C43D080034F4BB /* medialibwidget.c */,
 				2DE55ACC26C5A47F008F33FF /* medialibmanager.h */,
 				2DE55ACD26C5A47F008F33FF /* medialibmanager.c */,
+				2DFF310031000001004C03E7 /* medialibtreestate.c */,
+				2DFF310131000001004C03E7 /* medialibtreestate.h */,
 				2DC5A2A12B05449800CBDA66 /* mlcellrendererpixbuf.h */,
 				2DC5A2A22B05449800CBDA66 /* mlcellrendererpixbuf.c */,
 			);
@@ -18686,7 +18696,9 @@
 				2DD464013120000100E0A0B1 /* GObjectCacheTests.cpp in Sources */,
 				2DFF258630952A10004C03E7 /* layoutmanager.c in Sources */,
 				2DFF256D30952990004C03E7 /* GtkLayoutManagerTests.cpp in Sources */,
+				2DFF311331000001004C03E7 /* GtkMedialibTreeStateTests.cpp in Sources */,
 				2DFF2D1330C00001004C03E7 /* GtkTrackPropertiesEditTests.cpp in Sources */,
+				2DFF311231000001004C03E7 /* medialibtreestate.c in Sources */,
 				2DFF2D1230C00001004C03E7 /* trkproperties_edit.c in Sources */,
 				2DFF2F1330E00001004C03E7 /* GtkTrackPropertiesWriteTests.cpp in Sources */,
 				2DFF2F1230E00001004C03E7 /* trkproperties_write.c in Sources */,
@@ -18907,6 +18919,7 @@
 				2DC656B32744289C00583E14 /* gdkdrawing.c in Sources */,
 				2DC656B42744289C00583E14 /* prefwinplayback.c in Sources */,
 				2DC656B52744289C00583E14 /* medialibmanager.c in Sources */,
+				2DFF311031000001004C03E7 /* medialibtreestate.c in Sources */,
 				2DC656B62744289C00583E14 /* plcommon.c in Sources */,
 				2D2C515B2B6BE15900EAC44E /* undostack.c in Sources */,
 				2D9793F3276F6D2F0062585E /* albumartwidget.c in Sources */,
@@ -19066,6 +19079,7 @@
 				2DE3B7F12269BF3100AFF9AE /* gdkdrawing.c in Sources */,
 				2D715C0F26C835E90022A8F0 /* prefwinplayback.c in Sources */,
 				2DE55ADF26C5A580008F33FF /* medialibmanager.c in Sources */,
+				2DFF311131000001004C03E7 /* medialibtreestate.c in Sources */,
 				2DE3B7D52269BF1700AFF9AE /* plcommon.c in Sources */,
 				2D2C515C2B6BE15900EAC44E /* undostack.c in Sources */,
 				2D9793F4276F6D2F0062585E /* albumartwidget.c in Sources */,

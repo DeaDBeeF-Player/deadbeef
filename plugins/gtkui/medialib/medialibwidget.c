@@ -18,6 +18,7 @@
 #include "../playlist/ddblistview.h"
 #include "medialibwidget.h"
 #include "medialibmanager.h"
+#include "medialibtreestate.h"
 #include "plmenu.h"
 #include "../../../shared/scriptable/scriptable.h"
 #include "../scriptable/gtkScriptableSelectViewController.h"
@@ -92,7 +93,7 @@ enum {
 };
 
 static void
-_restore_selected_expanded_state_for_iter (w_medialib_viewer_t *mlv, GtkTreeStore *store, GtkTreeIter *iter);
+_restore_tree_state (w_medialib_viewer_t *mlv);
 static void
 _setup_columns (w_medialib_viewer_t *mlv);
 static void
@@ -252,7 +253,7 @@ _reload_content (w_medialib_viewer_t *mlv) {
     _medialib_state_did_change (mlv);
 
     // restore selected/expanded state
-    _restore_selected_expanded_state_for_iter (mlv, store, &mlv->root_iter);
+    _restore_tree_state (mlv);
 
     mlv->is_reloading = FALSE;
 }
@@ -301,76 +302,91 @@ _selection_func (
     return TRUE;
 }
 
-static void
-_save_selection_state_with_iter (w_medialib_viewer_t *mlv, GtkTreeStore *store, GtkTreeIter *iter) {
-    if (mlv->is_reloading) {
-        return;
-    }
-    GtkTreeModel *model = GTK_TREE_MODEL (store);
+// The callbacks of ml_tree_view_t; a row is a GtkTreeIter
 
+static const ddb_medialib_item_t *
+_row_item (void *ctx, void *row) {
+    w_medialib_viewer_t *mlv = ctx;
     GValue value = { 0 };
-    gtk_tree_model_get_value (model, iter, COL_ITEM, &value);
-    ddb_medialib_item_t *medialibItem = g_value_get_pointer (&value);
+    gtk_tree_model_get_value (GTK_TREE_MODEL (mlv->store), row, COL_ITEM, &value);
+    const ddb_medialib_item_t *item = g_value_get_pointer (&value);
     g_value_unset (&value);
+    return item;
+}
 
-    if (medialibItem != NULL) {
-        GtkTreePath *path = gtk_tree_model_get_path (model, iter);
-        if (path != NULL) {
-            GtkTreeSelection *selection = gtk_tree_view_get_selection (mlv->tree);
-            gboolean selected = gtk_tree_selection_iter_is_selected (selection, iter);
-            gboolean expanded = gtk_tree_view_row_expanded (mlv->tree, path);
-            plugin->set_tree_item_selected (mlv->source, medialibItem, selected ? 1 : 0);
-            plugin->set_tree_item_expanded (mlv->source, medialibItem, expanded ? 1 : 0);
-        }
-    }
-
+static void
+_foreach_child (void *ctx, void *row, void (*callback) (void *data, void *child), void *data) {
+    w_medialib_viewer_t *mlv = ctx;
+    GtkTreeModel *model = GTK_TREE_MODEL (mlv->store);
     GtkTreeIter child;
-    if (gtk_tree_model_iter_children (model, &child, iter)) {
+    if (gtk_tree_model_iter_children (model, &child, row)) {
         do {
-            _save_selection_state_with_iter (mlv, store, &child);
+            callback (data, &child);
         } while (gtk_tree_model_iter_next (model, &child));
     }
 }
 
+static int
+_is_row_selected (void *ctx, void *row) {
+    w_medialib_viewer_t *mlv = ctx;
+    return gtk_tree_selection_iter_is_selected (gtk_tree_view_get_selection (mlv->tree), row);
+}
+
+static int
+_is_row_expanded (void *ctx, void *row) {
+    w_medialib_viewer_t *mlv = ctx;
+    GtkTreePath *path = gtk_tree_model_get_path (GTK_TREE_MODEL (mlv->store), row);
+    int expanded = gtk_tree_view_row_expanded (mlv->tree, path);
+    gtk_tree_path_free (path);
+    return expanded;
+}
+
 static void
-_restore_selected_expanded_state_for_iter (w_medialib_viewer_t *mlv, GtkTreeStore *store, GtkTreeIter *iter) {
-    GtkTreeModel *model = GTK_TREE_MODEL (store);
+_select_row (void *ctx, void *row) {
+    w_medialib_viewer_t *mlv = ctx;
+    gtk_tree_selection_select_iter (gtk_tree_view_get_selection (mlv->tree), row);
+}
 
-    GValue value = { 0 };
-    gtk_tree_model_get_value (model, iter, COL_ITEM, &value);
-    ddb_medialib_item_t *medialibItem = g_value_get_pointer (&value);
-    g_value_unset (&value);
-
-    int expanded = 1; // the root row has no item, and is always expanded
-    if (medialibItem != NULL) {
-        int selected = plugin->is_tree_item_selected (mlv->source, medialibItem);
-        expanded = plugin->is_tree_item_expanded (mlv->source, medialibItem);
-
-        GtkTreePath *path = gtk_tree_model_get_path (model, iter);
-        if (expanded) {
-            gtk_tree_view_expand_row (mlv->tree, path, FALSE);
-        }
-        else {
-            gtk_tree_view_collapse_row (mlv->tree, path);
-        }
-
-        GtkTreeSelection *selection = gtk_tree_view_get_selection (mlv->tree);
-        if (selected) {
-            gtk_tree_selection_select_iter (selection, iter);
-        }
+static void
+_set_row_expanded (void *ctx, void *row, int expanded) {
+    w_medialib_viewer_t *mlv = ctx;
+    GtkTreePath *path = gtk_tree_model_get_path (GTK_TREE_MODEL (mlv->store), row);
+    if (expanded) {
+        gtk_tree_view_expand_row (mlv->tree, path, FALSE);
     }
+    else {
+        gtk_tree_view_collapse_row (mlv->tree, path);
+    }
+    gtk_tree_path_free (path);
+}
 
-    // Rows below a collapsed row can't be expanded or selected in the view
-    if (!expanded) {
+static ml_tree_view_t
+_tree_view (w_medialib_viewer_t *mlv) {
+    ml_tree_view_t view = {
+        .ctx = mlv,
+        .row_item = _row_item,
+        .foreach_child = _foreach_child,
+        .is_row_selected = _is_row_selected,
+        .is_row_expanded = _is_row_expanded,
+        .select_row = _select_row,
+        .set_row_expanded = _set_row_expanded,
+    };
+    return view;
+}
+
+static void
+_save_tree_state (w_medialib_viewer_t *mlv) {
+    if (mlv->is_reloading) {
         return;
     }
+    ml_tree_view_t view = _tree_view (mlv);
+    ml_tree_state_save (&view, plugin, mlv->source, &mlv->root_iter, mlv->search_text != NULL);
+}
 
-    GtkTreeIter child;
-    if (gtk_tree_model_iter_children (model, &child, iter)) {
-        do {
-            _restore_selected_expanded_state_for_iter (mlv, store, &child);
-        } while (gtk_tree_model_iter_next (model, &child));
-    }
+static void
+_restore_tree_state (w_medialib_viewer_t *mlv) {
+    ml_tree_view_t view = _tree_view (mlv);
+    ml_tree_state_restore (&view, plugin, mlv->source, &mlv->root_iter, mlv->search_text != NULL);
 }
 
 static gboolean
@@ -532,6 +548,16 @@ _search_text_did_change (GtkEditable *editable, gpointer user_data) {
     w_medialib_viewer_t *mlv = user_data;
 
     const gchar *text = gtk_entry_get_text (mlv->search_entry);
+
+    ml_tree_view_t view = _tree_view (mlv);
+    ml_tree_state_search_will_change (
+        &view,
+        plugin,
+        mlv->source,
+        &mlv->root_iter,
+        mlv->search_text != NULL,
+        *text != 0,
+        &mlv->has_changed_selection);
 
     free (mlv->search_text);
     mlv->search_text = NULL;
@@ -794,8 +820,7 @@ _select_at_position (GtkTreeView *treeview, gint x, gint y) {
 static void
 _refresh_mediasource(w_medialib_viewer_t *mlv) {
     if (mlv->has_changed_selection) {
-        GtkTreeStore *store = mlv->store;
-        _save_selection_state_with_iter (mlv, store, &mlv->root_iter);
+        _save_tree_state (mlv);
         mlv->has_changed_selection = FALSE;
     }
 
