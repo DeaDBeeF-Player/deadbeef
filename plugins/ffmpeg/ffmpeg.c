@@ -30,6 +30,7 @@
 #include <libavcodec/avcodec.h>
 #include <libavutil/avutil.h>
 #include <libavutil/avstring.h>
+#include "dsd2pcm.h"
 #include "localfile.h"
 
 
@@ -71,6 +72,7 @@ typedef struct {
     AVPacket pkt;
     AVFrame *frame;
     int stream_id;
+    dsd2pcm_t *dsd; // one for each channel, NULL if the decoder gives samples
 
     int left_in_packet;
     int have_packet;
@@ -111,6 +113,35 @@ int is_codec_dsd(enum AVCodecID codec_id) {
         break;
     default:
         return 0;
+    }
+}
+
+// Since FFmpeg 9.1 its decoders give the bits of DSD as they are, unless it was built with libswresample
+static int
+gives_raw_dsd (AVCodecContext *codec_context) {
+#if LIBAVUTIL_VERSION_INT >= AV_VERSION_INT(61, 7, 100)
+    return codec_context->sample_fmt == AV_SAMPLE_FMT_DSD;
+#else
+    return 0;
+#endif
+}
+
+// The format of the samples which the plugin makes of the frames of the decoder (without DoP)
+static int
+get_output_bps (AVCodecContext *codec_context) {
+    return gives_raw_dsd (codec_context) ? 32 : av_get_bytes_per_sample (codec_context->sample_fmt) * 8;
+}
+
+static int
+is_output_float (AVCodecContext *codec_context) {
+    return gives_raw_dsd (codec_context) || codec_context->sample_fmt == AV_SAMPLE_FMT_FLT ||
+        codec_context->sample_fmt == AV_SAMPLE_FMT_FLTP;
+}
+
+static void
+reset_dsd (ffmpeg_info_t *info) {
+    for (int i = 0; info->dsd && i < info->info.fmt.channels; i++) {
+        dsd2pcm_reset (&info->dsd[i]);
     }
 }
 
@@ -242,7 +273,7 @@ ffmpeg_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
 
     deadbeef->pl_replace_meta (it, "!FILETYPE", info->codec->name);
 
-    int bps = av_get_bytes_per_sample (info->codec_context->sample_fmt)*8;
+    int bps = get_output_bps (info->codec_context);
     int samplerate = info->codec_context->sample_rate;
 
 #if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 0, 0)
@@ -272,8 +303,15 @@ ffmpeg_init (DB_fileinfo_t *_info, DB_playItem_t *it) {
     _info->fmt.channels = info->codec_context->channels;
 #endif
     _info->fmt.samplerate = samplerate;
-    if (info->codec_context->sample_fmt == AV_SAMPLE_FMT_FLT || info->codec_context->sample_fmt == AV_SAMPLE_FMT_FLTP) {
+    if (is_output_float (info->codec_context)) {
         _info->fmt.is_float = 1;
+    }
+    if (gives_raw_dsd (info->codec_context)) {
+        info->dsd = calloc (_info->fmt.channels, sizeof (dsd2pcm_t));
+        if (!info->dsd) {
+            return -1;
+        }
+        reset_dsd (info);
     }
 
     if (enable_dop && is_codec_dsd(info->codec_context->codec_id)) {
@@ -317,6 +355,8 @@ _free_info_data(ffmpeg_info_t *info) {
         free (info->buffer);
 #endif
     }
+    free (info->dsd);
+    info->dsd = NULL;
     // free everything allocated in _init and _read
     if (info->have_packet) {
         av_packet_unref (&info->pkt);
@@ -360,8 +400,8 @@ ffmpeg_read (DB_fileinfo_t *_info, char *bytes, int size) {
         _info->fmt.flags |= DDB_WAVEFORMAT_FLAG_IS_DOP;
     } else {
         _info->fmt.samplerate = info->codec_context->sample_rate;
-        _info->fmt.bps = av_get_bytes_per_sample (info->codec_context->sample_fmt) * 8;
-        _info->fmt.is_float = (info->codec_context->sample_fmt == AV_SAMPLE_FMT_FLT || info->codec_context->sample_fmt == AV_SAMPLE_FMT_FLTP);
+        _info->fmt.bps = get_output_bps (info->codec_context);
+        _info->fmt.is_float = is_output_float (info->codec_context);
         _info->fmt.flags &= ~DDB_WAVEFORMAT_FLAG_IS_DOP;
     }
 
@@ -495,7 +535,15 @@ ffmpeg_read (DB_fileinfo_t *_info, char *bytes, int size) {
                     if (ensure_buffer (info, info->frame->nb_samples * (_info->fmt.bps >> 3))) {
                         return -1;
                     }
-                    if (av_sample_fmt_is_planar(info->codec_context->sample_fmt)) {
+                    if (info->dsd) {
+                        int chCnt = _info->fmt.channels;
+                        for (int c = 0; c < chCnt; c++) {
+                            dsd2pcm_convert (&info->dsd[c], info->frame->nb_samples, info->frame->data[0] + c, chCnt,
+                                (float *)info->buffer + c, chCnt);
+                        }
+                        out_size = info->frame->nb_samples * sizeof (float) * chCnt;
+                    }
+                    else if (av_sample_fmt_is_planar(info->codec_context->sample_fmt)) {
 #if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 0, 0)
                         int chCnt = info->codec_context->ch_layout.nb_channels;
 #else
@@ -627,6 +675,7 @@ ffmpeg_seek_sample64 (DB_fileinfo_t *_info, int64_t sample) {
         trace ("ffmpeg: seek error\n");
         return -1;
     }
+    reset_dsd (info);
     
     // update readpos
     info->currentsample = sample;
@@ -815,7 +864,7 @@ ffmpeg_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
         goto error;
     }
 
-    int bps = av_get_bytes_per_sample (info.codec_context->sample_fmt) * 8;
+    int bps = get_output_bps (info.codec_context);
     int samplerate = info.codec_context->sample_rate;
     float duration = info.format_context->duration / (float)AV_TIME_BASE;
 //    float duration = stream->duration * stream->time_base.num / (float)stream->time_base.den;
@@ -1022,6 +1071,7 @@ ffmpeg_message (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) {
 static int
 ffmpeg_start (void) {
     _init_from_config();
+    dsd2pcm_init ();
 #if LIBAVFORMAT_VERSION_MAJOR < 58
     av_register_all ();
 #endif

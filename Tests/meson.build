@@ -31,6 +31,7 @@ test_sources = files(run_command(glob_cmd, meson.current_source_dir(),
     '--add=../plugins/artwork/cachepath.c', # artworkplugin.c has the rest of the plugin
     '--add=../plugins/artwork/coverinfo.c',
     '--add=../plugins/ffap/ffap.c', # without HAVE_CONFIG_H it needs no assembler code
+    '--add=../plugins/ffmpeg/dsd2pcm.c', # the rest of the plugin needs FFmpeg
     '--add=../plugins/gtkui/converter/presetselection.c',
     '--add=../plugins/gtkui/covermanager/gobjcache.c',
     '--add=../plugins/gtkui/layoutmanager.c',
