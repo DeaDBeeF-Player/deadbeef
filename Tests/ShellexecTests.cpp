@@ -22,6 +22,7 @@
 #    include <windows.h>
 #    include <shellapi.h>
 #else
+#    include "logger.h"
 #    include "playlist.h"
 #    include <unistd.h>
 #endif
@@ -104,6 +105,14 @@ private:
 };
 
 #endif
+
+// Other tests leave the program without a logger, and a refused command is logged
+static void
+start_log (void) {
+#ifndef __MINGW32__
+    ddb_logger_init ();
+#endif
+}
 
 static std::string
 win_command (const char *shcommand, const std::string &title, const std::string &artist = "artist") {
@@ -264,6 +273,7 @@ TEST(ShellexecWinFormatTests, test_ApostrophesOfTheUser_OnlyPairsAroundAnArgumen
 }
 
 TEST(ShellexecWinFormatTests, test_TooLong_IsRefused) {
+    start_log ();
     Item item (std::string (200, 'a'));
     char output[300];
     memset (output, 'x', sizeof (output));
@@ -446,7 +456,9 @@ run_and_read (const char *shcommand, Item &item) {
 // "%/" ends a value at "/" with a backslash
 TEST(ShellexecTests, test_EvalCommand_SlashAfterEscapeSlash_DoesntEndTheQuotes) {
     Item item ("AC/DC", "; touch injected; ");
-    EXPECT_EQ(run_and_read ("printf '%%s\\n' %/%t %a %t", item), "AC\\\\\n; touch injected; \nAC\\\\\n");
+    EXPECT_EQ(run_and_read ("printf %%s,%%s,%%s %/%t %a %t", item), "AC\\\\,; touch injected; ,AC\\\\");
+    // a command with quotes gets the whole value
+    EXPECT_EQ(run_and_read ("printf '%%s\\n' %/%t %a %t", item), "AC\\DC\n; touch injected; \nAC\\DC\n");
 }
 
 TEST(ShellexecTests, test_EvalCommand_TagEndingWithBackslash_DoesntEndTheQuotes) {
@@ -457,6 +469,58 @@ TEST(ShellexecTests, test_EvalCommand_TagEndingWithBackslash_DoesntEndTheQuotes)
     EXPECT_EQ(run_and_read ("printf '%%s\\n' %t %a", comment), "x\\\n; touch injected #\n");
     Item two ("y\\\\", "a\\'b");
     EXPECT_EQ(run_and_read ("printf '%%s\\n' %t %a", two), "y\\\\\na\\'b\n");
+}
+
+// Quotes of the user around a field don't make its value a part of the command
+TEST(ShellexecTests, test_EvalCommand_FieldInQuotesOfTheUser_RunsNothing) {
+    const char *values[] = {
+        "$(touch injected)", "`touch injected`", "\"; touch injected; \"", "'; touch injected; '", "x\\'; touch injected #",
+        "x\\\"; touch injected #", "\\", "; touch injected;", "\"$(touch injected)\"", "'$(touch injected)'", "${_ddb1}", "a  *",
+    };
+    const char *commands[] = {
+        "printf %%s \"%t\"", "printf %%s '%t'", "printf %%s \"now: %a - %t\"", "printf %%s 'now: %a - %t'", "printf %%s \"\\\"%t\\\"\"",
+        "printf %%s \\%t", "printf %%s \"\\%t\"", "printf %%s \\'%t", "printf %%s \"$(printf %%s %t)\"", "printf %%s \"$(printf %%s \"%t\")\"",
+        "printf %%s \"`printf %%s %t`\"", "printf %%s \"(\" %t \")\"", "printf %%s \"'%t'\"", "printf %%s 'a\\'b' %t",
+        "sh -c \"printf %%s %t\"", "sh -c \"printf %%s '%t'\"",
+        // quotes which are followed wrongly
+        "printf %%s \"$(case a in a) printf %%s \"%t\" ;; esac)\" '%t'",
+    };
+    for (const char *command : commands) {
+        for (const char *value : values) {
+            Item item (value, value);
+            EXPECT_EQ(run_and_read (command, item).find ("<injected>"), std::string::npos) << command << " with " << value;
+        }
+    }
+}
+
+TEST(ShellexecTests, test_EvalCommand_FieldInQuotesOfTheUser_GetsTheValue) {
+    Item item ("it's $5 \\ \"x\"  *", "a b");
+    const std::string title = "it's $5 \\ \"x\"  *\n";
+    EXPECT_EQ(run_and_read ("printf '%%s\\n' %t", item), title);
+    EXPECT_EQ(run_and_read ("printf '%%s\\n' '%t'", item), title);
+    EXPECT_EQ(run_and_read ("printf '%%s\\n' \"$(printf %%s %t)\"", item), title);
+    // a command for another shell
+    EXPECT_EQ(run_and_read ("sh -c \"printf '%%s\\n' %t\"", item), title);
+    EXPECT_EQ(run_and_read ("sh -c \"printf '%%s\\n' '%t'\"", item), title);
+    // the apostrophes in double quotes were always there
+    EXPECT_EQ(run_and_read ("printf '%%s\\n' \"%a\"", item), "'a b'\n");
+    EXPECT_EQ(run_and_read ("printf '%%s\\n' \"now: %a\" 'it\\'s' \\\"", item), "now: 'a b'\nit's\n\"\n");
+}
+
+TEST(ShellexecTests, test_EvalCommand_QuotedCommandTooLong_IsRefusedWithoutWritingPastTheBuffer) {
+    start_log ();
+    Item item (std::string (60, 'a'));
+    char whole[1000];
+    ASSERT_EQ(shellexec_eval_command ("echo \"%t\" '%t'", whole, sizeof (whole), item.get ()), 0);
+    const int needed = (int)strlen (whole) + 1;
+    ASSERT_LT(needed, 250);
+    for (int size = 1; size < 250; size++) {
+        char output[300];
+        memset (output, 'x', sizeof (output));
+        int res = shellexec_eval_command ("echo \"%t\" '%t'", output, size, item.get ());
+        EXPECT_EQ(res, size < needed ? -1 : 0) << size;
+        EXPECT_EQ(std::string (output + size, sizeof (output) - size), std::string (sizeof (output) - size, 'x'));
+    }
 }
 
 TEST(ShellexecTests, test_EvalCommand_FilePathNoSpecialChars_OutputsDirectory) {
