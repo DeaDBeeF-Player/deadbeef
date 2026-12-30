@@ -78,6 +78,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 
 @property (nonatomic) NSMenuItem *editItem;
 @property (nonatomic) NSMenuItem *editInPlaceItem;
+@property (nonatomic) NSMenuItem *cropItem;
 
 @property (nonatomic) AddNewFieldWindowController *addNewFieldWindowController;
 @property (nonatomic) EditSingleValueWindowController *editSingleValueWindowController;
@@ -215,8 +216,8 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     NSMenuItem *removeItem = [menu addItemWithTitle:_(@"Remove") action:@selector(delete:) keyEquivalent:@""];
     removeItem.target = self;
 
-    NSMenuItem *cropItem = [menu addItemWithTitle:_(@"Crop") action:@selector(editCropAction:) keyEquivalent:@""];
-    cropItem.target = self;
+    self.cropItem = [menu addItemWithTitle:_(@"Crop") action:@selector(editCropAction:) keyEquivalent:@""];
+    self.cropItem.target = self;
 
     //    [menu addItem:NSMenuItem.separatorItem];
     //
@@ -548,6 +549,9 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
     [self takeOverTypedText];
 
     NSIndexSet *ind = self.tableView.selectedRowIndexes;
+    if (ind.count == 0) {
+        return; // there is nothing to keep, every field would be emptied
+    }
 
     for (NSUInteger i = 0; i < self.store.count; i++) {
         if (![ind containsIndex:i]) {
@@ -706,6 +710,7 @@ add_field (NSMutableArray<TrackPropertiesListItem *> *store, const char *key, co
 - (void)menuNeedsUpdate:(NSMenu *)menu {
     self.editItem.enabled = self.tableView.selectedRowIndexes.count == 1;
     self.editInPlaceItem.enabled = self.tableView.selectedRowIndexes.count == 1;
+    self.cropItem.enabled = self.tableView.selectedRowIndexes.count > 0;
 }
 
 #pragma mark - AddNewFieldWindowControllerDelegate

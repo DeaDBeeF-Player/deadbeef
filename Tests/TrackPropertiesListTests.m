@@ -27,7 +27,7 @@
 #import "TrackPropertiesMultipleFieldsTableData.h"
 #import "TrackPropertiesSingleLineFormatter.h"
 
-@interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource, EditMultipleValuesWindowControllerDelegate>
+@interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource, NSMenuDelegate, EditMultipleValuesWindowControllerDelegate>
 
 @property (nonatomic) NSTableView *tableView;
 @property (nonatomic) EditMultipleValuesWindowController *editMultipleValuesWindowController;
@@ -35,6 +35,7 @@
 
 - (IBAction)editInPlaceAction:(id)sender;
 - (IBAction)delete:(id)sender;
+- (IBAction)editCropAction:(id)sender;
 
 @end
 
@@ -301,6 +302,48 @@
     [self.list delete:nil];
     NSArray *expected = @[@"", @"", @""];
     XCTAssertEqualObjects (self.list.store[0].values, expected);
+    XCTAssertTrue (self.list.isModified);
+}
+
+#pragma mark - Crop
+
+/// The "Crop" item of the context menu, as it is when the menu opens
+- (NSMenuItem *)updatedCropItem {
+    NSMenu *menu = self.list.tableView.menu;
+    [self.list menuNeedsUpdate:menu];
+    for (NSMenuItem *item in menu.itemArray) {
+        // (sel_isEqual, not ==: see TrackPropertiesListViewController.m)
+        if (item.action != NULL && sel_isEqual (item.action, @selector (editCropAction:))) {
+            return item;
+        }
+    }
+    XCTFail (@"no Crop item");
+    return nil;
+}
+
+- (void)test_cropItem_noSelection_isDisabled {
+    XCTAssertFalse ([self updatedCropItem].enabled);
+}
+
+- (void)test_cropItem_selection_isEnabled {
+    [self.list.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+    XCTAssertTrue ([self updatedCropItem].enabled);
+}
+
+- (void)test_crop_noSelection_keepsAllValues {
+    [self.list editCropAction:nil];
+    NSArray *expected = @[@"Same", @"Same", @"Same"];
+    XCTAssertEqualObjects (self.list.store[1].values, expected);
+    [self assertDifferingValuesAreKept];
+}
+
+- (void)test_crop_selection_emptiesTheOtherFields {
+    [self.list.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:1] byExtendingSelection:NO];
+    [self.list editCropAction:nil];
+    NSArray *emptied = @[@"", @"", @""];
+    NSArray *kept = @[@"Same", @"Same", @"Same"];
+    XCTAssertEqualObjects (self.list.store[0].values, emptied);
+    XCTAssertEqualObjects (self.list.store[1].values, kept);
     XCTAssertTrue (self.list.isModified);
 }
 
