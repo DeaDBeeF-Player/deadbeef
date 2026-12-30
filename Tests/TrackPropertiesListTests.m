@@ -26,6 +26,7 @@
 #import "TrackPropertiesListViewController.h"
 #import "TrackPropertiesMultipleFieldsTableData.h"
 #import "TrackPropertiesSingleLineFormatter.h"
+#include <objc/runtime.h>
 
 @interface TrackPropertiesListViewController (Tests) <NSTableViewDataSource, NSMenuDelegate, EditMultipleValuesWindowControllerDelegate>
 
