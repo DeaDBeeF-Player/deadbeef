@@ -6,6 +6,7 @@
 //  Copyright © 2018 Oleksiy Yakovenko. All rights reserved.
 //
 
+#import <AppKit/AppKit.h>
 #import "DDBTestInitializer.h"
 #import "GoogleTestRunner/GTMGoogleTestRunner.h"
 #include "conf.h"
@@ -18,8 +19,31 @@
 #include "tf.h"
 #include "metacache.h"
 
+// Keeps the images, since a name doesn't
+static NSMutableArray<NSImage *> *_images;
+
 @implementation DDBTestInitializer
+
+/// The icons are in the application, which isn't there in the tests, and AppKit throws for a control with a nil image.
+- (void)registerPlaceholderImages {
+    _images = [NSMutableArray new];
+    for (NSString *name in @[
+        @"btnAddTemplate",
+        @"btnConfigureTemplate",
+        @"btnDuplicateTemplate",
+        @"btnPresetsTemplate",
+        @"btnRemoveTemplate",
+        @"iconWarning",
+    ]) {
+        NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize (16, 16)];
+        image.name = name;
+        [_images addObject:image];
+    }
+}
+
 - (instancetype)init {
+    [self registerPlaceholderImages];
+
     NSString *resPath = [NSBundle bundleForClass:self.class].resourcePath;
     const char *str = resPath.UTF8String;
     strcpy (dbplugindir, str);
