@@ -765,6 +765,9 @@
 		2D5C7B103100000300A0B0C4 /* ScriptablePropertySheetDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C422270FF7E002C44DC /* ScriptablePropertySheetDataSource.m */; };
 		2D5C7B103100000200A0B0C1 /* ScriptableSelectViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DF55C282270F415002C44DC /* ScriptableSelectViewController.m */; };
 		2D5C7B103100000200A0B0C2 /* ScriptableSelectViewControllerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */; };
+		2D5C7B103200000100A0B0C1 /* MediaLibraryOutlineViewControllerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103200000100A0B0C2 /* MediaLibraryOutlineViewControllerTests.m */; };
+		2D5C7B103200000100A0B0C3 /* MediaLibraryOutlineViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D8EE27324D03601005C5B4B /* MediaLibraryOutlineViewController.m */; };
+		2D5C7B103200000100A0B0C4 /* MediaLibraryItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D887BE424B1C86D0078392F /* MediaLibraryItem.m */; };
 		2D5C7B103100000100A0B0C1 /* ScriptableTableDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D71C2691DC88E5C00247CEF /* ScriptableTableDataSource.m */; };
 		2D5C7B103100000100A0B0C2 /* ScriptableTableDataSourceTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */; };
 		2D135EF4226E47CE00BAAE84 /* ScriptableTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */; };
@@ -5692,6 +5695,7 @@
 		2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistSelectionTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000300A0B0C3 /* ScriptableNodeEditorTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableNodeEditorTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000200A0B0C3 /* ScriptableSelectViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableSelectViewControllerTests.m; sourceTree = "<group>"; };
+		2D5C7B103200000100A0B0C2 /* MediaLibraryOutlineViewControllerTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MediaLibraryOutlineViewControllerTests.m; sourceTree = "<group>"; };
 		2D5C7B103100000100A0B0C3 /* ScriptableTableDataSourceTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScriptableTableDataSourceTests.m; sourceTree = "<group>"; };
 		2D135EF3226E47CE00BAAE84 /* ScriptableTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ScriptableTests.cpp; sourceTree = "<group>"; };
 		2D15721523785BD900985E47 /* VfsCurlTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VfsCurlTests.cpp; sourceTree = "<group>"; };
@@ -12143,6 +12147,7 @@
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
 				2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */,
 				2DAA405A269B6308006D2754 /* MediaLibTests.m */,
+				2D5C7B103200000100A0B0C2 /* MediaLibraryOutlineViewControllerTests.m */,
 				2DAC72A03100000100A0B0A5 /* MenuBarVisibilityTests.m */,
 				2DAC71E03200000100A0B0C1 /* GuiPluginOrderTests.cpp */,
 				2DE9A47031F0000100A0B0C1 /* MergedPluginsTests.cpp */,
@@ -18835,6 +18840,9 @@
 				2DA1C72131A0000000D1B0A5 /* MainStatusBarController.m in Sources */,
 				2DA1C72231A0000000D1B0A5 /* MainStatusBarTests.m in Sources */,
 				2DEAA7CE2789A256005416CA /* MediaLibTests.m in Sources */,
+				2D5C7B103200000100A0B0C4 /* MediaLibraryItem.m in Sources */,
+				2D5C7B103200000100A0B0C3 /* MediaLibraryOutlineViewController.m in Sources */,
+				2D5C7B103200000100A0B0C1 /* MediaLibraryOutlineViewControllerTests.m in Sources */,
 				2DBF3DC5270A101400023138 /* medialibstate.c in Sources */,
 				2D7F38031B2858AC00692A7B /* JunklibTests.cpp in Sources */,
 				4D0B0CEE20162D95004162DA /* FormatConversionTests.cpp in Sources */,

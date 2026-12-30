@@ -347,7 +347,8 @@ _medialib_listener (ddb_mediasource_event_type_t event, void *user_data) {
     }
 
     int selected = self.medialibPlugin->is_tree_item_selected (self.medialibSource, medialibItem);
-    int expanded = self.medialibPlugin->is_tree_item_expanded (self.medialibSource, medialibItem);
+    // All results of a search are shown, whatever is stored
+    BOOL expanded = self.searchString != nil || self.medialibPlugin->is_tree_item_expanded (self.medialibSource, medialibItem);
 
     if (expanded) {
         [self.outlineView expandItem:item expandChildren:NO];
@@ -965,6 +966,11 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
 }
 
 - (void)outlineViewItemDidExpand:(NSNotification *)notification {
+    // A search expands its results. The stored state is the one to return to after the search.
+    if (self.searchString != nil) {
+        return;
+    }
+
     NSObject *object = notification.userInfo[@"NSObject"];
     if (![object isKindOfClass:MediaLibraryItem.class]) {
         return;
@@ -981,6 +987,10 @@ static void cover_get_callback (int error, ddb_cover_query_t *query, ddb_cover_i
 }
 
 - (void)outlineViewItemDidCollapse:(NSNotification *)notification {
+    if (self.searchString != nil) {
+        return;
+    }
+
     NSObject *object = notification.userInfo[@"NSObject"];
     if (![object isKindOfClass:MediaLibraryItem.class]) {
         return;
