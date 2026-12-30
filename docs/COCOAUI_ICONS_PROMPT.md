@@ -176,7 +176,7 @@ file is as short as you can make it.
 
 # Icons added later
 
-Not part of the prompt above: these were drawn one group at a time, by the workflow "Adding new icons" in `COCOAUI_ICONS.md`. The hard
+Not part of the prompt above: these were drawn one group at a time, by "Adding new icons" in `COCOAUI_ICONS.md`. The hard
 rules above apply, with these differences: canvas 16 x 16 unless stated, lines **1.5**, rounded (round caps and joins, outer corners
 with radius 1.5), margin 1.5 unless a size is given, centred. `iconWarning` and `crFolder` have colours or greys and aren't templates.
 

@@ -16,6 +16,8 @@ The first 17 vector icons in `plugins/cocoaui/images/*.pdf` become reproducible 
 | `docs/COCOAUI_ICONS.md` | this document: inventory and process |
 | `docs/COCOAUI_ICONS_PROMPT.md` | the prompt for the generating model, with a description of every icon |
 | `osx/icons/icons2pdf.sh` | SVG to PDF converter (needs `rsvg-convert`: `brew install librsvg`) |
+| `osx/icons/check_icons.py` | checks SVGs against the rules, and PDFs with ApeKitten's reader |
+| `osx/icons/review_page.py` | makes an HTML page for comparing drafts |
 | `osx/icons/svg/` | generated SVG sources (step 2) |
 | `osx/icons/pdf/` | generated PDFs (step 3); not kept in git, recreate with the script |
 
@@ -52,7 +54,7 @@ has exactly one page). "Shown at" is the size the code sets when it draws the im
 | 16 | `iconPluginsTemplate` | 71.99999 x 71.99999 | jigsaw puzzle piece | `Preferences/PreferencesWindowController.m` | 22 x 22 toolbar |
 | 17 | `iconSoundTemplate` | 50.05757 x 50.2219 | loudspeaker with three waves | `Preferences/PreferencesWindowController.m` | 17 x 22 toolbar |
 
-Added later, by the workflow in "Adding new icons":
+Added later, by "Adding new icons":
 
 | SVG file / PDF | Size (pt) | What it shows | Used in |
 |---|---|---|---|
@@ -105,9 +107,12 @@ On Linux the PDFs are drawn by `external/ApeKitten/ApeKitten/PDF/` (`pdficon.c`,
 
 So the prompt allows strokes, transforms, clip paths, `<use>`, dashes and all basic shapes, and forbids only what is in
 the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` succeeds, `ignored_text`,
-`ignored_operators` and `ignored_resources` are all 0 and `is_monochrome_black` is 1.
+`ignored_operators` and `ignored_resources` are all 0 and, for a template, `is_monochrome_black` is 1.
+`osx/icons/check_icons.py NAME...` does this.
 
-## Process
+## Process of the first 17 icons
+
+How the existing PDFs were redrawn from SVG. For new icons, or to replace a drawing, see "Adding new icons".
 
 1. **Generate.** Run an AI model with the prompt in `docs/COCOAUI_ICONS_PROMPT.md` (everything below its `---` line).
    Do not attach the original icons or PDFs: the model works from the descriptions only. Save its output as
@@ -130,28 +135,106 @@ the "avoid" rows. The acceptance test for a converted PDF is: `pdficon_parse` su
 
 ## Adding new icons
 
-For an icon which replaces one of the system, or one drawn in code. The rules for the files are the same as above; the
-process differs, since there is no original PDF to compare with.
+For a new icon, one which replaces an icon of the system or a drawing in code, or a new drawing of an existing one. First
+used in December 2026 for the icons "Added later".
 
-1. **Describe.** Agree with the maintainer on a text for each icon: what it shows, canvas size, line weight, sharp or
-   rounded, margin, file name. The agreed text goes into `docs/COCOAUI_ICONS_PROMPT.md`.
-2. **Draft.** A model which has seen neither the present icons nor those of any system draws the SVGs from the text
-   alone. Drafts stay outside of the repository.
-3. **Check** each draft against the rules (step 2 of "Process").
-4. **Review the drafts.** The maintainer sees each icon at its real size and enlarged, in light and dark, next to the
-   existing icons it appears with. For a rejected one, correct the text, never by a picture, and draw it again.
-5. **Save** the approved SVGs in `osx/icons/svg/`.
-6. **Convert** only the new ones, by name: `osx/icons/icons2pdf.sh NAME...`. Without names all PDFs are made again.
-7. **Check the PDFs** with ApeKitten's reader: the acceptance test above must pass.
-8. **Review the PDFs.** The maintainer sees them as drawn by ApeKitten and by macOS, whose renderers differ.
-9. **Adopt.** After the maintainer's go-ahead move the PDFs to `plugins/cocoaui/images/`, where Meson finds them. Icons
-   which macOS shows too are also added to `osx/deadbeef.xcodeproj` (Resources). Add the icons to the inventory.
-10. **Use** the new names in the code, and check each place in the running app: GTK3, GTK4, Windows and macOS, light and
-    dark.
+Drafts, prompts and review pages stay outside of this repository, in `../deadbeef-attachments/designs/icons/`. They are
+kept, also the rejected ones: a later round often starts from one of them.
 
-Names: an image with the name of a system image (such as `NSAddTemplate`) replaces it in ApeKitten, but not on macOS, so
-icons for all platforms need names of our own. Only names which end in "Template" are tinted. A hole in a shape (such as
-the cross in a disc) is cut out with `evenodd`, not drawn in white.
+### 1. Find out what is needed
+
+- Search the code for every place where the icon is shown, and note the size, the background, whether a row can be
+  selected there, and which icons are next to it.
+- Decide for each platform where the image comes from:
+
+| Case | macOS | Linux and Windows | Name |
+|---|---|---|---|
+| Our icon everywhere | our PDF | our PDF | `btn...Template`, `icon...Template` |
+| macOS keeps its own icon, or AppKit draws it | the system's | our PDF, used by ApeKitten | `cr...Template` |
+
+- A name of the system (such as `NSAddTemplate`) works for ApeKitten, but macOS ignores such a file. So use names of our
+  own.
+- A name which ends in "Template" is tinted: dark mode, selection. An icon with its own colours has a name without it.
+- No SF Symbols, Apple fonts or copies of them, not even as a starting point: their licence doesn't allow it on other
+  systems.
+- ApeKitten has no system images. An icon without a PDF appears as a face with crosses for eyes, so that it's noticed.
+
+### 2. Describe
+
+Agree with the maintainer on a text for each icon: what it shows, canvas and glyph size, line weight, sharp or rounded,
+margin, name. The style of the set: canvas 16 x 16, lines 1.5, rounded, margin 1.5.
+
+- The page size of the PDF is the size of the icon in points.
+- If it is drawn in several sizes, one PDF is enough: let the glyph fill the canvas, without a margin.
+- To get the size of an icon of macOS right, measure it in a screenshot. Only the size, not the shape.
+
+### 3. Draw and review, in rounds
+
+1. Write `prompt-N.md`: the texts, the place where the icon is shown, and "the hard rules of
+   `docs/COCOAUI_ICONS_PROMPT.md` apply". Ask for about five variants which differ clearly in idea or construction, each
+   good enough to ship.
+2. A fresh agent draws them into `drafts-N/`, from the text alone. It must not see the present icons, those of any system,
+   or pictures of them. The same agent can go on in later rounds.
+3. Check: `osx/icons/check_icons.py ../deadbeef-attachments/designs/icons/drafts-N/*.svg`
+4. Make the page, with the present icon and its neighbours for comparison, and show it to the maintainer:
+
+   ```sh
+   D=../deadbeef-attachments/designs/icons
+   osx/icons/review_page.py $D/review-N.html "Browse button" $D/drafts-N/*.svg \
+       "osx/icons/svg/btnAddTemplate.svg=plus, for comparison"
+   ```
+
+5. The maintainer picks one, or asks for the next round: other ideas, or one variant as the baseline with a single
+   change ("the cut a little higher"). Small changes need only two or three variants, with the baseline beside them. Correct
+   the text, never by a picture. Each round has its own number; nothing is overwritten.
+
+Look at the real size first. What is good when enlarged can be a blot at 16 points: put straight edges on whole or half
+points, and leave gaps of at least 1.
+
+### 4. Make the PDF
+
+1. Save the approved SVG as `osx/icons/svg/NAME.svg`, and its final text in `docs/COCOAUI_ICONS_PROMPT.md`, "Icons added
+   later".
+2. `osx/icons/icons2pdf.sh NAME...`, then `osx/icons/check_icons.py NAME...`. Give the names: without them all PDFs are
+   made again, and each run gives different bytes for the same picture.
+3. Copy the PDF from `osx/icons/pdf/` to `plugins/cocoaui/images/`. Meson installs every PDF there, but notices a new file
+   only after `meson setup --reconfigure BUILD`.
+4. If macOS shows it too, add it to `osx/deadbeef.xcodeproj` (four entries, as for `btnAddTemplate.pdf`). Not the `cr...`
+   icons.
+5. Add it to the inventory above.
+
+If only the case of a name changes, rename through another name (`git mv a tmp`, `git mv tmp A`): the disks of Macs ignore
+the case. Check with `git ls-files`.
+
+### 5. Use it
+
+In CocoaUI: `[NSImage imageNamed:@"NAME"]`. AppKit tints a template only in controls. Where the image is drawn or dragged
+by itself, use `-imageTintedWithColor:appearance:` (`Utility/NSImage+Additions.h`), or it is black in dark mode.
+
+In ApeKitten, for what it draws itself (its repository has no names or plans of this project in texts and commits):
+
+1. Add the name as `CR_ICON_...` in `AppKit/backend/_crb_image.h`.
+2. Draw it with `_CRDrawIcon`, which makes it sharp at every scale, or use `+imageNamed:` for a control.
+3. Copy the PDF to `tests/data/icons/`, add it to the table in its `docs/ARCHITECTURE.md`, "Icons of the program", and write
+   a test which fails without the change.
+
+An icon in shades of grey can get the accent colour at run time, as `crFolder` does (`_CRBuiltinImages.m`): `#808080`
+becomes the accent colour, lighter greys are mixed with white, darker ones with black. It is drawn again when the theme
+changes.
+
+### 6. Test
+
+- macOS: a build with Xcode, since only that shows warnings and missing resources. Linux: GTK3 and GTK4. Windows: a real
+  one, not Wine.
+- Each place from step 1, in light and dark, and in a selected row if there can be one.
+- GTK4 draws the icons in search fields itself.
+- ApeKitten's tests, compared with a run of the unchanged version in the same setup, since some tests fail there anyway.
+- Send the maintainer screenshots.
+
+### 7. Finish
+
+Commit after the maintainer's go-ahead: ApeKitten first, then here the icons, the code and the submodule. ApeKitten is also
+pushed first, or `master` points to a commit which nobody has.
 
 ## Status
 
