@@ -1,10 +1,13 @@
-# Windows cross-build, Wine and the shared test queue: the `ddb-windows-cross` repository
+# Windows cross-build, test machines and the shared test queue: the `ddb-windows-cross` repository
+
+**Windows tests run only on real Windows in a virtual machine, never under Wine** (see
+[AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)). The repository still has Wine helpers; agents don't use them for tests.
 
 The tools that are not part of the DeaDBeeF build itself live in a separate repository, a sibling of the main checkout:
 `ddb-windows-cross` (no remote yet; a local git repository). Below, `WC` stands for its path (`../ddb-windows-cross` seen
 from the main checkout; from a worktree somewhere else use its absolute path). It holds the **test queue** for several
-workers (people or agents) that share a test tree, and helpers to build the Windows version with the cross toolchain and
-to run it under Wine in a sandboxed prefix. It is not specific to DeaDBeeF: everything project-specific is in a
+workers (people or agents) that share a test tree, helpers to build the Windows version with the cross toolchain, and the
+test machines. It is not specific to DeaDBeeF: everything project-specific is in a
 **profile**, and `$WC/config.example.sh` is the DeaDBeeF/ApeKitten profile.
 
 The CI and build scripts used by the Windows build stay in this repository (`ci_scripts/windows_*.sh`,
@@ -54,20 +57,23 @@ queue again inside the test tree (`$WC/docs/WORKTREES.md`).
 
 ## The test queue, in short
 
-All workers use the test tree, containers and Wine setup; the daemon runs the jobs **one at a time, oldest first** (also
-across two test trees of the project). A worker works in its own git worktrees and never runs make, docker or wine for
+All workers use the test tree and containers; the daemon runs the jobs **one at a time, oldest first** (also
+across two test trees of the project). A worker works in its own git worktrees and never runs make or docker for
 tests itself.
+
+The `win` platform of the queue still runs the tests under Wine. Until its hook uses the virtual machine, don't submit `--win`
+or `--kind full`: a full run is `--gtk3 all --gtk4 all`, and the main agent runs the Windows suites in the virtual machine.
 
 ```
 # from inside the worker's worktree: send its commits + uncommitted changes, run the scope, wait for the result
 ID=$("$WC/testq/submit.sh" --worker myname --ddb "$PWD" --ak /abs/path/to/ak/worktree \
-        --win SUITES[:ONLY] --gtk3 SUITES[:ONLY] --gtk4 SUITES[:ONLY] --kind tests --note "what is tested")
+        --gtk3 SUITES[:ONLY] --gtk4 SUITES[:ONLY] --kind tests --note "what is tested")
 "$WC/testq/wait.sh" "$ID" --timeout 1800     # prints result.txt; exit 0 PASS, 1 FAIL, 2 timeout, 3 ERROR
 ```
 
 | Command (in `$WC/testq/`) | What it does |
 |---|---|
-| `submit.sh` | queues a job; `--kind tests` (named platforms and scopes), `full` (everything), `script` (a bash script run with the patches applied) |
+| `submit.sh` | queues a job; `--kind tests` (named platforms and scopes), `full` (everything, also Wine: not used, see above), `script` (a bash script run with the patches applied) |
 | `wait.sh ID [--timeout S]` | waits and prints the result (finds the job in any queue of the project) |
 | `status.sh [--last N]` / `status.sh --all` | the profile, tree, daemon state, hold, queued and running jobs, the last results / every queue |
 | `hold.sh "reason"` / `release.sh` | run inside the test tree: no new job starts while held; use around merges, commits and builds in the test tree |
@@ -77,27 +83,23 @@ A scope is `SUITES[:ONLY]`: a comma list of suite names (or `all`) and an option
 Suite names differ per platform; an unknown name lists the valid ones. If the tree moved, a job fails with
 `patch does not apply`: rebase and submit again. The tree must be clean (also its submodule) for a job to start.
 
-## Windows build and Wine helpers
+## Windows build
 
 Run from inside a checkout or worktree of DeaDBeeF:
 
 ```
 "$WC/bin/setup-cross.sh"                          # toolchain and libraries (calls scripts/setup_windows_cross.sh)
 "$WC/bin/build-windows.sh" debug                  # build into bin/debug of the current worktree
-"$WC/bin/new-prefix.sh" automation                # once per project: a sandboxed Wine prefix and home, Z: = the
-                                                  # project's run folder, no links to real Documents, Downloads,
-                                                  # Desktop or Trash; shared by all worktrees
-"$WC/bin/run-in-wine.sh" --dir bin/debug [-- args]   # copy into the run folder, start under Wine, log, print the pid
-"$WC/bin/wine-stop.sh" --pid PID                  # quit the instance this tool started
 ```
 
-Rules (never relaxed, also in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)): the test suites run under Wine; agents use only
-the automation prefix; a prefix that maps real user folders or a music drive is refused for automation and used only when
-the maintainer asks for a hands-on run; only the instance you started is quit. Details: `$WC/docs/WINDOWS_CROSS.md`.
+Run and test the result in the Windows test machine (below), never with the Wine helpers of `$WC/bin`. Details of the build:
+`$WC/docs/WINDOWS_CROSS.md`.
 
-## UI test machines
+## Test machines
 
-For the stabilization phase at the end of a cycle. During development use Wine, which is much cheaper (above).
+The Windows machine is for all Windows tests, at any time: the test suites, trial runs and UI checks. The Linux one, and the
+UI test plan, are for the stabilization phase at the end of a cycle. In the MirrorHall container `uilab` can't start machines:
+use `mirror vm` there (`mirror vm baselines`, `mirror vm help`).
 
 `$WC/uilab` runs real desktops without a window: Windows 11 (`win11`) and Ubuntu with GNOME (`ubuntu`) in QEMU, macOS (`mac`)
 in Tart, with screenshots, mouse and keyboard for an agent. Run from inside a checkout of DeaDBeeF:

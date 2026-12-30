@@ -1,6 +1,6 @@
 ---
 name: ui-test
-description: Check DeaDBeeF by mouse and keyboard on a real Windows, Linux (GNOME) or macOS desktop in the throwaway test machines of ../ddb-windows-cross/uilab, and record the results in ../deadbeef-attachments/plans/task_history.md. Use in the stabilization phase at the end of a cycle (when all approved items are finished), when the user asks for UI tests, or to see how something looks or behaves on a real system. During development use Wine and the containers instead.
+description: Check DeaDBeeF by mouse and keyboard on a real Windows, Linux (GNOME) or macOS desktop in the throwaway test machines of ../ddb-windows-cross/uilab, and record the results in ../deadbeef-attachments/plans/task_history.md. Use in the stabilization phase at the end of a cycle (when all approved items are finished), when the user asks for UI tests, or to see how something looks or behaves on a real system. Windows is tested only on a real Windows machine, never under Wine; for Linux use the containers during development.
 ---
 
 # UI tests in the test machines
@@ -13,8 +13,10 @@ current cycle changed on that system. Write these points into a test plan in the
 - Read `../ddb-windows-cross/docs/UILAB.md` (commands, traps) and the safety rules in `docs/AGENT_WORKFLOW.md`. Both are
   binding. In short: main agent only, throwaway runs only (`start`, never `prepare`), only generated files, never the
   maintainer's virtual machines in UTM, real deletes only on files made for that check.
-- `win11` and `ubuntu` are for the end of a cycle, after the merge and the full test suite. If that isn't where the work is,
-  say so and use Wine or the containers, unless the user asked for the machine.
+- `win11` may be used at any time, because Windows tests never run under Wine; keep runs during development short and scoped.
+  `ubuntu` is for the end of a cycle, after the merge and the full test suite. If that isn't where the work is, say so and use
+  the containers, unless the user asked for the machine.
+- In the MirrorHall container `uilab` can't start machines: use `mirror vm` instead (`mirror vm help`).
 - `vm.sh status`: if a QEMU machine runs and you didn't start it, another agent uses it. Ask that agent, don't stop it. Only
   one QEMU machine runs at a time; `mac` may run next to it.
 

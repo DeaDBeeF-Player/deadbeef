@@ -64,6 +64,11 @@ GTK UI:
   functions: they don't see DeaDBeeF's translations.
 - All code dependent on GTK must be buildable with GTK 2.16 and GLib 2.19.7 (matching `static-deps/lib-x86-64/gtk-2.16.0`; GTK3 static deps use GTK 3.10.8 / GLib 2.40.0). Newer GTK or GLib API usage is allowed, but must be guarded with version conditionals (`GTK_CHECK_VERSION` / `GLIB_CHECK_VERSION`) and implemented via compatibility shims in `support.c`/`support.h` in the relevant modules.
 
+Windows:
+- The player must work on Windows and on Wine. Avoid Windows features which are unavailable on Wine. This applies to
+  ApeKitten's Windows backend too. It is a rule for the choice of features, not for testing: agents run Windows tests only
+  on real Windows (see [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)).
+
 ## Adding and removing source files
 
 When adding or removing source files, update **every** relevant build system: Meson (Linux, Windows), and the Xcode

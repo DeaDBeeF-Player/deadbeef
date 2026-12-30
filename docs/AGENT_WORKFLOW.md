@@ -44,10 +44,10 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - A **cycle** is the work on the whole list of approved items, from the maintainer's go to the final tests. Items which are
   approved while it runs belong to it. A **batch** is one group of up to 5 parallel workers, on disjoint areas where
   possible. A cycle has as many batches as its list needs.
-- **After each batch**: pause, merge everything, run **one full test suite** on the merged tree (all Windows/Wine, GTK3 and
-  GTK4 suites: `--kind full` of the test queue, which runs the GTK suites in parallel), and post the table. If a regression
-  or a problem shows up, **bisect and fix it as one task**. Then start the next batch if approved items are left. The test
-  machines aren't used between batches.
+- **After each batch**: pause, merge everything, run **one full test suite** on the merged tree (all GTK3 and GTK4 suites
+  through the test queue, `--gtk3 all --gtk4 all`, and all Windows suites in the Windows virtual machine), and post the table.
+  If a regression or a problem shows up, **bisect and fix it as one task**. Then start the next batch if approved items are
+  left. The UI test plan for the test machines isn't run between batches.
 - **At the end of a cycle**, when every approved item is finished and merged and the full suite of the last batch has
   passed, **update the translations first**: add the texts which are new or changed since the last cycle to the `po` files of
   the **fully translated languages**, and translate them there. A language counts as fully translated when nothing in its
@@ -72,11 +72,13 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   same test or application run to raise the odds of a failure, no long loops of actions, no load or endurance runs. One run
   without the fix and one with it are enough evidence. If a problem seems to need a stress test, say why and how long it
   would take, and run it only after the maintainer has agreed; a permission is for that one case.
-- **Cheap tests during development, expensive ones at the end.** While items are being worked on, use Wine (and the Linux
-  containers) freely: it's the recommended way to try a change on Windows, with scoped tests and short runs of the
-  application. The real Windows and Linux desktops in the test machines are expensive; they are used only in the
-  stabilization phase at the end of a cycle, for what Wine and the containers can't show. A fault found there is fixed with
-  the cheap tests again, and checked once more in the test machine.
+- **Windows tests run only on real Windows, in a virtual machine, never under Wine.** This covers the test suites, trial runs
+  of the application and UI checks, during development too (see "Safety rules"). Collect the Windows checks of several items
+  into one run of the machine where possible, with scoped tests and short runs of the application.
+- **Cheap tests during development, expensive ones at the end.** For Linux, use the containers freely while items are being
+  worked on; the real Linux desktop in the test machines is used only in the stabilization phase at the end of a cycle, for
+  what the containers can't show. The UI test plan for Windows also belongs to that phase. A fault found there is fixed with
+  scoped tests again, and checked once more in the test machine.
 - A regression caused by an already merged change is fixed as one task by one worker (reproduce, bisect by measurement, fix
   with a test that fails without the fix); the culprit is reported to the maintainer as soon as it is known.
 - A new cycle starts only at the maintainer's word. Do not start new items after the current batch when the maintainer has
@@ -102,11 +104,14 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 ## The shared test queue
 
-- There is one shared test tree (the feature-branch checkout and its ApeKitten submodule), two Linux containers (GTK3/GTK4
-  build and tests for ApeKitten, the DeaDBeeF CI build) and one Wine setup. Everything that builds or runs tests goes through
+- There is one shared test tree (the feature-branch checkout and its ApeKitten submodule) and two Linux containers (GTK3/GTK4
+  build and tests for ApeKitten, the DeaDBeeF CI build). Everything that builds or runs tests goes through
   the **test queue**, which runs jobs strictly one at a time, oldest first. Workers submit jobs and read result files; they
-  do not run make, docker or wine themselves. The queue, the Wine helpers and their documentation are in the sibling
+  do not run make or docker themselves. The queue and its documentation are in the sibling
   repository `../ddb-windows-cross`; how to set it up and use it: [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md).
+- **Windows tests are the exception**: they run in the Windows virtual machine, by the main agent. The queue's Windows
+  platform still runs the tests under Wine, so don't submit `--win` or `--kind full` until its hook uses the virtual machine.
+  A worker names the Windows tests of its item (`SUITES:ONLY`) in its report; the main agent runs them before the merge.
 - A job sends the worker's commits (a patch against the tree's HEAD) and runs the chosen suites per platform. If the tree
   moved (`patch does not apply`), rebase the worker branch and submit again.
 - Suite names differ per platform (Windows names differ from the GTK names); the unknown-suite error lists the valid ones.
@@ -131,21 +136,20 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 
 ## Safety rules (never relaxed)
 
-- **Wine for tests during development**: the test suites and trial runs of the application use Wine with the dedicated
-  automation prefix. The prefix and its
-  home are sandboxed and have no links to the real documents, downloads, desktop or trash folders. Agents never use the
-  maintainer's own prefix or music drive; only the main agent starts the maintainer's own Wine runs, on request, and quits
-  only the instance it started.
-- **Test machines for UI checks**: what needs a real Windows, GNOME or macOS desktop is checked in the test machines of
-  `../ddb-windows-cross/uilab` (see [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md)), and in no other virtual machine. Only a
-  main agent uses them, not a worker, and the Windows and Linux ones only in the stabilization phase of a cycle (see
+- **No Wine for tests**: agents never run the test suites or the application under Wine, on the Mac or anywhere else, also not
+  as a quick check or when no virtual machine is available. Without one, report the Windows part as not verified. A result
+  from Wine doesn't count as a Windows test.
+- **Test machines**: all Windows tests, and what needs a real GNOME or macOS desktop, run in the test machines of
+  `../ddb-windows-cross/uilab` (see [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md)), or in the MirrorHall container in those
+  of `mirror vm`, and in no other virtual machine. Only a main agent uses them, not a worker. The Windows one may be used at
+  any time for Windows tests, the Linux one only in the stabilization phase of a cycle (see
   "Cycles and batches"). Runs are throwaway (`vm.sh start`); `prepare`, which keeps the
   changes, is only for setting a machine up. No shared folders, and only generated files go in. Never stop a machine that
   another agent started. The maintainer's own virtual machines in UTM are never started, changed or used.
 - **Deleting / trashing files**: no automatic test ever executes the real delete or recycle-bin path. Such code is tested
   with mocks only (assert that the correct API is called). Cleaning up a test's own temporary files is fine. The one
   exception: in a throwaway run of a test machine a UI check may really delete or trash files, and only files generated for
-  that check. It never applies under Wine, in the containers, on the Mac itself, or in a `prepare` run.
+  that check. It never applies in the containers, on the Mac itself, or in a `prepare` run.
 - **Private data**: the maintainer's media library database and any real music are private. They are used only inside the
   container or a scratch folder, are never committed, never pasted whole into logs or screenshots, and the copies are deleted
   after each job. **No audio test files are added to the repository**, nothing like that is ever pushed; generate silent
