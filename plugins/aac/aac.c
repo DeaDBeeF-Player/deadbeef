@@ -35,6 +35,7 @@
 #include "aac_decoder_faad2.h"
 
 #include "../../shared/mp4tagutil.h"
+#include "../../shared/tagpriority.h"
 
 #define min(x,y) ((x)<(y)?(x):(y))
 #define max(x,y) ((x)>(y)?(x):(y))
@@ -917,9 +918,7 @@ _mp4_insert(DB_playItem_t **after, const char *fname, DB_FILE *fp, ddb_playlist_
     deadbeef->plt_set_item_duration (plt, it, duration);
 
     deadbeef->rewind (fp);
-    (void)deadbeef->junk_apev2_read (it, fp);
-    (void)deadbeef->junk_id3v2_read (it, fp);
-    (void)deadbeef->junk_id3v1_read (it, fp);
+    ddb_tags_read_by_priority (deadbeef, it, fp, 0);
 
     int64_t fsize = deadbeef->fgetlength (fp);
 

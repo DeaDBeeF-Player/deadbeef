@@ -1584,6 +1584,11 @@
 		2DA76010310A000100A0B0D1 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
 		2DA76010310A000100A0B0D2 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
 		2DA76010310A000100A0B0D3 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0E5 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0E4 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0E3 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0E2 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
+		2DA76010310A000100A0B0E1 /* tagpriority.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C1 /* tagpriority.c */; };
 		2DA76010310A000100A0B0D4 /* Mp3TagPriorityTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA76010310A000100A0B0C3 /* Mp3TagPriorityTests.cpp */; };
 		2DA77010310A000100A0B0D1 /* dsd2pcm.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA77010310A000100A0B0C1 /* dsd2pcm.c */; };
 		2DA77010310A000100A0B0D2 /* dsd2pcm.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DA77010310A000100A0B0C1 /* dsd2pcm.c */; };
@@ -17869,6 +17874,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2D92D30E29B92F7B00218F1D /* mp4tagutil.c in Sources */,
+				2DA76010310A000100A0B0E1 /* tagpriority.c in Sources */,
 				2D2351251B138F3200A62936 /* converter.c in Sources */,
 				2DFF281130980001004C03E7 /* platformfile.c in Sources */,
 				2DFF281630980001004C03E7 /* platformprocess.c in Sources */,
@@ -17888,6 +17894,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2D92D31029B92F7D00218F1D /* mp4tagutil.c in Sources */,
+				2DA76010310A000100A0B0E2 /* tagpriority.c in Sources */,
 				2DFF281330980001004C03E7 /* platformfile.c in Sources */,
 				2D28F0481C283BF7004A6E7B /* aac_parser.c in Sources */,
 				2D28F04A1C283BF7004A6E7B /* aac.c in Sources */,
@@ -18164,6 +18171,7 @@
 				2D621FCD1CD92CCA00EB6D22 /* artwork.c in Sources */,
 				2DAF900526A4533600C1CA25 /* coverinfo.c in Sources */,
 				2D92D31129B92F8000218F1D /* mp4tagutil.c in Sources */,
+				2DA76010310A000100A0B0E3 /* tagpriority.c in Sources */,
 				2DFF281430980001004C03E7 /* platformfile.c in Sources */,
 				2DF489A830C1FC4700955F39 /* musicbrainz.c in Sources */,
 			);
@@ -18390,6 +18398,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2D92D30F29B92F7C00218F1D /* mp4tagutil.c in Sources */,
+				2DA76010310A000100A0B0E4 /* tagpriority.c in Sources */,
 				2DFF281230980001004C03E7 /* platformfile.c in Sources */,
 				2DF1ED6A1DAA376B00E23298 /* alac.c in Sources */,
 				2D1DC09F1DCB3B7500441A08 /* alac_plugin.c in Sources */,
@@ -18868,6 +18877,7 @@
 				2DFF410531000001004C03E7 /* cachepath.c in Sources */,
 				2DFF410831000001004C03E7 /* coverinfo.c in Sources */,
 				2DFF411331000001004C03E7 /* mp4tagutil.c in Sources */,
+				2DA76010310A000100A0B0E5 /* tagpriority.c in Sources */,
 				2DA15AF03120000100A0B0C4 /* alsaformat.c in Sources */,
 				2DA15AF03120000100A0B0C5 /* AlsaFormatTests.cpp in Sources */,
 				2DB521192AAC694700B6250A /* scriptable_tfquery.c in Sources */,

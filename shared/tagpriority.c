@@ -81,6 +81,19 @@ _copy_replaygain (DB_functions_t *api, DB_playItem_t *to, DB_playItem_t *from) {
 }
 
 void
+ddb_tags_add_missing (DB_functions_t *api, DB_playItem_t *it, DB_playItem_t *tag) {
+    static const char prefix[] = ":REPLAYGAIN_";
+    api->pl_lock ();
+    for (DB_metaInfo_t *meta = api->pl_get_metadata_head (tag); meta; meta = meta->next) {
+        if (!strncasecmp (meta->key, prefix, sizeof (prefix) - 1) && !api->pl_meta_for_key (it, meta->key)) {
+            api->pl_replace_meta (it, meta->key, meta->value);
+        }
+    }
+    _add_missing_fields (api, it, tag);
+    api->pl_unlock ();
+}
+
+void
 ddb_tags_read_by_priority (DB_functions_t *api, DB_playItem_t *it, DB_FILE *fp, int apev2_first) {
     DB_playItem_t *id3v2 = api->pl_item_alloc ();
     DB_playItem_t *apev2 = api->pl_item_alloc ();

@@ -22,6 +22,7 @@
 */
 
 #include "conf.h"
+#include "junklib.h"
 #include "logger.h"
 #include "playlist.h"
 #include "plmeta.h"
@@ -715,4 +716,130 @@ TEST_P (Mp4ChapterTests, writeTrack_playlistOfOlderVersion_tagsOfFileStay) {
     EXPECT_EQ (readValues ("artist"), List ({ "Artist" }));
     EXPECT_EQ (readValues ("album"), List ({ "New" }));
     EXPECT_EQ (readValues ("genre"), List ({ "Genre" }));
+}
+
+// MP4 files which have APEv2 or ID3 tags too. Each field is taken from the MP4 tag, and the other tags only add the
+// fields which it doesn't have.
+class Mp4OtherTagsTests : public Mp4ChapterTests {
+protected:
+    typedef std::vector<std::pair<const char *, const char *>> Fields;
+
+    // Makes a file with these fields in the MP4 tag, or without that tag
+    void writeMp4 (const std::string &fields, int chapters = 0) {
+        bool is_aac = !strcmp (GetParam (), "aac");
+        writeFileWithChapters ({ "One", "Two", "Six" }, chapters, audioMdia (is_aac), fields.empty () ? "" : tags (fields));
+    }
+
+    // Adds a tag of another kind to the file
+    void addTag (uint32_t flags, const Fields &fields, float trackgain = 0, float albumgain = 0) {
+        playItem_t *it = pl_item_alloc_init (_path, "aac");
+        for (auto &field : fields) {
+            pl_append_meta (it, field.first, field.second);
+        }
+        if (trackgain != 0) {
+            pl_set_item_replaygain (it, DDB_REPLAYGAIN_TRACKGAIN, trackgain);
+        }
+        if (albumgain != 0) {
+            pl_set_item_replaygain (it, DDB_REPLAYGAIN_ALBUMGAIN, albumgain);
+        }
+        ASSERT_EQ (junk_rewrite_tags (it, flags, 4, "cp1252"), 0);
+        pl_item_unref (it);
+    }
+
+    // The first track which the plugin adds to the playlist
+    playItem_t *insert () {
+        DB_decoder_t *decoder = (DB_decoder_t *)(!strcmp (GetParam (), "aac") ? aac_load (deadbeef) : alac_load (deadbeef));
+        decoder->insert ((ddb_playlist_t *)_plt, NULL, _path);
+        return firstTrack ();
+    }
+
+    static std::string value (playItem_t *it, const char *key) {
+        std::string res;
+        for (const std::string &v : values (it, key)) {
+            res += (res.empty () ? "" : ";") + v;
+        }
+        return res;
+    }
+
+    static std::string field (const char *type, const char *value) {
+        return atom (type, text (value));
+    }
+
+    static std::string customField (const std::string &name, const std::string &value) {
+        return atom ("----", atom ("mean", int32 (0) + "org.example") + atom ("name", int32 (0) + name) + text (value));
+    }
+
+    std::string mp4Fields () {
+        return field ("\xa9nam", "Mp4") + field ("\xa9" "ART", "Mp4 artist")
+            + atom ("trkn", atom ("data", int32 (0) + int32 (0) + int16 (0) + int16 (7) + int16 (0) + int16 (0)))
+            + customField ("replaygain_track_gain", "-1.00 dB");
+    }
+
+    const Fields otherFields = { { "title", "Other" }, { "artist", "Other artist" }, { "composer", "Composer" },
+                                 { "track", "3" }, { "numtracks", "9" } };
+
+    void expectMergedTags (playItem_t *it) {
+        EXPECT_EQ (value (it, "title"), "Mp4");
+        EXPECT_EQ (value (it, "artist"), "Mp4 artist");
+        EXPECT_EQ (value (it, "composer"), "Composer");
+        // the number and the total are one field
+        EXPECT_EQ (value (it, "track"), "7");
+        EXPECT_EQ (value (it, "numtracks"), "");
+        EXPECT_STREQ (pl_find_meta (it, ":REPLAYGAIN_TRACKGAIN"), "-1.00 dB");
+        EXPECT_STREQ (pl_find_meta (it, ":REPLAYGAIN_ALBUMGAIN"), "-3.00 dB");
+    }
+};
+
+INSTANTIATE_TEST_SUITE_P (, Mp4OtherTagsTests, ::testing::Values ("aac", "alac"));
+
+TEST_P (Mp4OtherTagsTests, insertFile_mp4AndApeTag_mp4TagWins) {
+    writeMp4 (mp4Fields ());
+    addTag (JUNK_WRITE_APEV2, otherFields, -2, -3);
+    expectMergedTags (insert ());
+    EXPECT_EQ (plt_get_item_count (_plt, PL_MAIN), 1);
+}
+
+TEST_P (Mp4OtherTagsTests, insertFile_mp4AndId3Tags_mp4TagWins) {
+    writeMp4 (mp4Fields ());
+    addTag (JUNK_WRITE_ID3V1, { { "title", "V1" }, { "album", "V1 album" } });
+    addTag (JUNK_WRITE_ID3V2, otherFields, -2, -3);
+    playItem_t *it = insert ();
+    expectMergedTags (it);
+    EXPECT_EQ (value (it, "album"), "V1 album");
+}
+
+TEST_P (Mp4OtherTagsTests, readTags_mp4AndApeTag_mp4TagWins) {
+    writeMp4 (mp4Fields ());
+    addTag (JUNK_WRITE_APEV2, otherFields, -2, -3);
+    pl_replace_meta (_it, "comment", "Old");
+    ASSERT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
+    expectMergedTags (_it);
+    EXPECT_EQ (value (_it, "comment"), "");
+}
+
+TEST_P (Mp4OtherTagsTests, insertFileWithChapters_mp4AndApeTag_mp4TagWins) {
+    writeMp4 (mp4Fields (), 3);
+    addTag (JUNK_WRITE_APEV2, otherFields);
+    playItem_t *it = insert ();
+    ASSERT_EQ (plt_get_item_count (_plt, PL_MAIN), 3);
+    EXPECT_EQ (value (it, "title"), "One");
+    EXPECT_EQ (value (it, "artist"), "Mp4 artist");
+    EXPECT_EQ (value (it, "composer"), "Composer");
+
+    ASSERT_EQ (mp4_read_metadata ((DB_playItem_t *)it), 0);
+    EXPECT_EQ (value (it, "title"), "One");
+    EXPECT_EQ (value (it, "artist"), "Mp4 artist");
+}
+
+TEST_P (Mp4OtherTagsTests, insertAndReadTags_apeTagWithoutMp4Tag_showsItsValues) {
+    writeMp4 ("");
+    addTag (JUNK_WRITE_APEV2, otherFields, -2);
+    playItem_t *it = insert ();
+    EXPECT_EQ (value (it, "title"), "Other");
+    EXPECT_EQ (value (it, "composer"), "Composer");
+
+    ASSERT_EQ (mp4_read_metadata ((DB_playItem_t *)_it), 0);
+    EXPECT_EQ (value (_it, "title"), "Other");
+    EXPECT_EQ (value (_it, "numtracks"), "9");
+    EXPECT_STREQ (pl_find_meta (_it, ":REPLAYGAIN_TRACKGAIN"), "-2.00 dB");
 }

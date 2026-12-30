@@ -30,6 +30,7 @@
 #include <stdio.h>
 #include "mp4tagutil.h"
 #include "platformfile.h"
+#include "tagpriority.h"
 #include <mp4p/mp4p.h>
 #include <deadbeef/strdupa.h>
 #include <deadbeef/common.h>
@@ -785,8 +786,8 @@ _append_text_values (DB_playItem_t *it, const char *key, mp4p_atom_t *meta_atom,
     free (buffer);
 }
 
-void
-mp4_load_tags (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
+static void
+_load_mp4_tag (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
     int got_itunes_tags = 0;
     mp4p_atom_t *moov = mp4p_atom_find(mp4file, "moov");
 
@@ -908,31 +909,15 @@ mp4_load_tags (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t 
 
 
 
-int
-mp4_read_metadata_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb) {
-    mp4p_atom_t *mp4file = mp4p_open (cb);
-    if (!mp4p_atom_find (mp4file, "moov")) {
-        mp4p_atom_free_list (mp4file);
-        return -1;
-    }
-
-    DB_playItem_t *chapter = NULL;
-    if (_is_chapter (it)) {
-        chapter = deadbeef->pl_item_alloc ();
-        deadbeef->pl_item_copy (chapter, it);
-    }
-
+void
+mp4_load_tags (mp4p_atom_t *mp4file, mp4p_file_callbacks_t *file, DB_playItem_t *it) {
+    // the MP4 tag wins over the APEv2 and ID3 tags, whose fields the track may have already
+    DB_playItem_t *other = deadbeef->pl_item_alloc ();
+    deadbeef->pl_item_copy (other, it);
     deadbeef->pl_delete_all_meta (it);
-
-    // convert
-    mp4_load_tags (mp4file, cb, it);
-    mp4p_atom_free_list (mp4file);
-
-    if (chapter) {
-        _replace_fields_of_chapter (it, chapter);
-        deadbeef->pl_item_unref (chapter);
-    }
-    return 0;
+    _load_mp4_tag (mp4file, file, it);
+    ddb_tags_add_missing (deadbeef, it, other);
+    deadbeef->pl_item_unref (other);
 }
 
 static ssize_t
@@ -957,6 +942,34 @@ mp4_init_ddb_file_callbacks (mp4p_file_callbacks_t *cb) {
     cb->tell = _file_tell;
 }
 
+static int
+_read_metadata_of_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb, DB_FILE *fp) {
+    mp4p_atom_t *mp4file = mp4p_open (cb);
+    if (!mp4p_atom_find (mp4file, "moov")) {
+        mp4p_atom_free_list (mp4file);
+        return -1;
+    }
+
+    DB_playItem_t *chapter = NULL;
+    if (_is_chapter (it)) {
+        chapter = deadbeef->pl_item_alloc ();
+        deadbeef->pl_item_copy (chapter, it);
+    }
+
+    deadbeef->pl_delete_all_meta (it);
+
+    // APEv2 and ID3 tags add what the MP4 tag doesn't have
+    ddb_tags_read_by_priority (deadbeef, it, fp, 0);
+    mp4_load_tags (mp4file, cb, it);
+    mp4p_atom_free_list (mp4file);
+
+    if (chapter) {
+        _replace_fields_of_chapter (it, chapter);
+        deadbeef->pl_item_unref (chapter);
+    }
+    return 0;
+}
+
 int
 mp4_read_metadata (DB_playItem_t *it) {
     char fname[PATH_MAX];
@@ -976,7 +989,7 @@ mp4_read_metadata (DB_playItem_t *it) {
     cb.ptrhandle = fp;
     mp4_init_ddb_file_callbacks(&cb);
 
-    int res = mp4_read_metadata_file(it, &cb);
+    int res = _read_metadata_of_file (it, &cb, fp);
     deadbeef->fclose (fp);
 
     return res;

@@ -34,9 +34,6 @@ int
 mp4_read_metadata (DB_playItem_t *it);
 
 int
-mp4_read_metadata_file (DB_playItem_t *it, mp4p_file_callbacks_t *cb);
-
-int
 mp4_write_metadata (DB_playItem_t *it);
 
 /// @param file The file from which mp4file was loaded.

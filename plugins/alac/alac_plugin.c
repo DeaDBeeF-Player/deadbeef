@@ -39,6 +39,7 @@
 #include "decomp.h"
 
 #include "../../shared/mp4tagutil.h"
+#include "../../shared/tagpriority.h"
 
 #include <mp4p/mp4p.h>
 
@@ -406,9 +407,7 @@ alacplug_insert (ddb_playlist_t *plt, DB_playItem_t *after, const char *fname) {
 
     deadbeef->rewind (fp);
 
-    (void)deadbeef->junk_apev2_read (it, fp);
-    (void)deadbeef->junk_id3v2_read (it, fp);
-    (void)deadbeef->junk_id3v1_read (it, fp);
+    ddb_tags_read_by_priority (deadbeef, it, fp, 0);
 
     int64_t fsize = deadbeef->fgetlength (fp);
 

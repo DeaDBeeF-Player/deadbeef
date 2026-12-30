@@ -39,6 +39,10 @@ extern "C" {
 void
 ddb_tags_read_by_priority (DB_functions_t *api, DB_playItem_t *it, DB_FILE *fp, int apev2_first);
 
+// Adds the fields and the ReplayGain values of "tag", which "it" doesn't have, as the tags after the first one do above
+void
+ddb_tags_add_missing (DB_functions_t *api, DB_playItem_t *it, DB_playItem_t *tag);
+
 #ifdef __cplusplus
 }
 #endif
