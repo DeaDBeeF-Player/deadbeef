@@ -710,8 +710,6 @@ plt_process_cue_track (playlist_t *plt, cueparser_t *cue) {
     }
     *p = 0;
 
-    float f_pregap = cue->cuefields[CUE_FIELD_PREGAP][0] ? pl_cue_parse_time (cue->cuefields[CUE_FIELD_PREGAP]) : 0;
-
     if (cue->prev) {
         // knowing the startsample of the current track,
         // now it's possible to calculate startsample and duration of the previous one.
@@ -724,7 +722,9 @@ plt_process_cue_track (playlist_t *plt, cueparser_t *cue) {
 
     playItem_t *it = pl_item_alloc_init (cue->embedded_origin ? cue->fname : cue->fullpath, cue->dec);
     pl_set_meta_int (it, ":TRACKNUM", atoi (cue->cuefields[CUE_FIELD_TRACK]));
-    pl_item_set_startsample (it, cue->currsample + (int64_t)(f_pregap * cue->samplerate));
+    // The length of a PREGAP is not added: it's silence which isn't in the audio file, so there is nothing to skip.
+    // The silence isn't played.
+    pl_item_set_startsample (it, cue->currsample);
     pl_item_set_endsample (it, -1); // will be filled by next read, or by decoder
     pl_replace_meta (it, ":FILETYPE", cue->filetype);
 

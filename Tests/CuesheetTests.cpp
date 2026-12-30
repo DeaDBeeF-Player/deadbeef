@@ -317,6 +317,49 @@ TEST_F(CuesheetTests, test_EmbeddedCueInFileWithLongPath_TracksHaveWholePath) {
     plt_free (plt);
 }
 
+// A PREGAP is silence which isn't in the audio file, so none of the file is skipped for it
+TEST_F(CuesheetTests, test_Pregap_TracksStartAtIndex01AndPreviousTrackEndsThere) {
+    const char cue[] =
+        "FILE \"file.wav\" WAVE\n"
+        "TRACK 01 AUDIO\n"
+        "PREGAP 00:02:00\n"
+        "INDEX 01 00:00:00\n"
+        "TRACK 02 AUDIO\n"
+        "PREGAP 00:03:00\n"
+        "INDEX 01 05:00:00\n"
+        "TRACK 03 AUDIO\n"
+        "PREGAP 00:02:00\n"
+        "INDEX 00 06:58:00\n"
+        "INDEX 01 07:00:00\n";
+
+    playlist_t *plt = plt_alloc ("test");
+    playItem_t *it = pl_item_alloc_init ("testfile.flac", "stdflac");
+    pl_add_meta (it, "cuesheet", cue);
+    plt_process_cue (plt, NULL, it, 60*10*44100, 44100);
+    pl_item_unref (it);
+    ASSERT_EQ(plt_get_item_count (plt, PL_MAIN), 3);
+
+    playItem_t *first = plt_get_first (plt, PL_MAIN);
+    playItem_t *second = first->next[PL_MAIN];
+    playItem_t *third = second->next[PL_MAIN];
+
+    EXPECT_EQ(pl_item_get_startsample (first), 0);
+    EXPECT_EQ(pl_item_get_endsample (first), 300*44100 - 1);
+    EXPECT_FLOAT_EQ(pl_get_item_duration (first), 300);
+
+    EXPECT_EQ(pl_item_get_startsample (second), 300*44100);
+    // the gap of INDEX 00 is in the file, it stays at the end of the previous track
+    EXPECT_EQ(pl_item_get_endsample (second), 420*44100 - 1);
+    EXPECT_FLOAT_EQ(pl_get_item_duration (second), 120);
+
+    EXPECT_EQ(pl_item_get_startsample (third), 420*44100);
+    EXPECT_EQ(pl_item_get_endsample (third), 600*44100 - 1);
+    EXPECT_FLOAT_EQ(pl_get_item_duration (third), 180);
+
+    pl_item_unref (first);
+    plt_free (plt);
+}
+
 TEST_F(CuesheetTests, testCueWithoutTitles) {
     const char cue[] =
         "FILE \"file.wav\" WAVE\n"
