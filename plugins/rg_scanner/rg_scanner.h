@@ -90,6 +90,9 @@ typedef struct {
 
     int (*scan) (ddb_rg_scanner_settings_t *settings);
 
+    // apply and remove return 0 on success, and -1 when the tags couldn't be written to the file: then the track keeps
+    // the values which it had. A track which shares its file with others gets the values only in the playlist.
+
     // flags specify which fields must be set / added
     // each bit is 1 shifted left by DDB_REPLAYGAIN_* constant
     // Example (1<<DDB_REPLAYGAIN_ALBUMGAIN)|(1<<DDB_REPLAYGAIN_ALBUMPEAK) would set album values, but not track values

@@ -631,9 +631,9 @@ trkproperties_set_delegate (trkproperties_delegate_t *delegate) {
 // The number of files which are named in the message about tags which couldn't be written
 #define MAX_FAILED_FILE_NAMES 5
 
-static void
-_report_failed_files (const char *names, int count) {
-    GtkWidget *dlg = gtk_message_dialog_new (GTK_WINDOW (trackproperties), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, P_("The tags of %ld file couldn't be written.", "The tags of %ld files couldn't be written.", count), (long)count);
+GtkWidget *
+trkproperties_create_failed_files_dialog (GtkWindow *parent, const char *names, int count) {
+    GtkWidget *dlg = gtk_message_dialog_new (parent, GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_OK, P_("The tags of %ld file couldn't be written.", "The tags of %ld files couldn't be written.", count), (long)count);
     int more = count - MAX_FAILED_FILE_NAMES;
     if (more > 0) {
         char text[200];
@@ -644,6 +644,12 @@ _report_failed_files (const char *names, int count) {
         gtk_message_dialog_format_secondary_text (GTK_MESSAGE_DIALOG (dlg), "%s", names);
     }
     gtk_window_set_title (GTK_WINDOW (dlg), _("Warning"));
+    return dlg;
+}
+
+static void
+_report_failed_files (const char *names, int count) {
+    GtkWidget *dlg = trkproperties_create_failed_files_dialog (GTK_WINDOW (trackproperties), names, count);
     _run_dialog (dlg);
     gtk_widget_destroy (dlg);
 }

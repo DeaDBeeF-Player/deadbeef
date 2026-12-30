@@ -22,6 +22,7 @@
 */
 
 #import "DdbShared.h"
+#import "FilesNotWrittenAlert.h"
 #import "Localization.h"
 #import "ReplayGainScannerController.h"
 #import "Weakify.h"
@@ -408,6 +409,33 @@ static NSMutableArray *g_rgControllers;
     });
 }
 
+- (NSString *)pathOfTrack:(DB_playItem_t *)track {
+    deadbeef->pl_lock ();
+    NSString *path = @(deadbeef->pl_find_meta_raw (track, ":URI") ?: "");
+    deadbeef->pl_unlock ();
+    return path;
+}
+
+/// One message for all files of the run which couldn't be written, after the windows of the run are gone
+- (void)reportFilesNotWritten:(NSArray<NSString *> *)paths {
+    if (paths.count == 0) {
+        return;
+    }
+
+    // the list may show the values which were being written
+    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+
+    NSAlert *alert = DdbAlertForFilesNotWritten (paths);
+    NSWindow *window = NSApp.mainWindow;
+    if (window != nil && window != self.window && window.isVisible) {
+        [alert beginSheetModalForWindow:window completionHandler:^(NSModalResponse returnCode) {
+        }];
+    }
+    else {
+        [alert runModal];
+    }
+}
+
 - (void)removeRgTagsFromTracks:(DB_playItem_t **)tracks count:(int)count {
     memset (&_rg_settings, 0, sizeof (ddb_rg_scanner_settings_t));
     _rg_settings._size = sizeof (ddb_rg_scanner_settings_t);
@@ -425,8 +453,11 @@ static NSMutableArray *g_rgControllers;
         if (self == nil) {
             return;
         }
+        NSMutableOrderedSet<NSString *> *failedFiles = [NSMutableOrderedSet new];
         for (int i = 0; i < self->_rg_settings.num_tracks; i++) {
-            _rg->remove (self->_rg_settings.tracks[i]);
+            if (_rg->remove (self->_rg_settings.tracks[i]) != 0) {
+                [failedFiles addObject:[self pathOfTrack:self->_rg_settings.tracks[i]]];
+            }
             if (self.abortTagWriting) {
                 break;
             }
@@ -444,6 +475,7 @@ static NSMutableArray *g_rgControllers;
         dispatch_async(dispatch_get_main_queue(), ^{
             [self.updateTagsProgressWindow close];
             [self dismissController:self];
+            [self reportFilesNotWritten:failedFiles.array];
         });
     });
 }
@@ -529,15 +561,14 @@ static NSMutableArray *g_rgControllers;
         if (self == nil) {
             return;
         }
+        NSMutableOrderedSet<NSString *> *failedFiles = [NSMutableOrderedSet new];
         for (int i = 0; i < self->_rg_settings.num_tracks; i++) {
             if (self.abortTagWriting) {
                 break;
             }
 
             if (self->_rg_settings.results[i].scan_result == DDB_RG_SCAN_RESULT_SUCCESS) {
-                deadbeef->pl_lock ();
-                NSString *path = @(deadbeef->pl_find_meta_raw (self->_rg_settings.tracks[i], ":URI"));
-                deadbeef->pl_unlock ();
+                NSString *path = [self pathOfTrack:self->_rg_settings.tracks[i]];
                 dispatch_async(dispatch_get_main_queue(), ^{
                     self.updateTagsProgressText.stringValue = path;
                     self.updateTagsProgressIndicator.doubleValue = (double)i/self->_rg_settings.num_tracks*100;
@@ -547,7 +578,9 @@ static NSMutableArray *g_rgControllers;
                 if (self->_rg_settings.mode != DDB_RG_SCAN_MODE_TRACK) {
                     flags |= (1<<DDB_REPLAYGAIN_ALBUMGAIN)|(1<<DDB_REPLAYGAIN_ALBUMPEAK);
                 }
-                _rg->apply (self->_rg_settings.tracks[i], flags, self->_rg_settings.results[i].track_gain, self->_rg_settings.results[i].track_peak, self->_rg_settings.results[i].album_gain, self->_rg_settings.results[i].album_peak);
+                if (_rg->apply (self->_rg_settings.tracks[i], flags, self->_rg_settings.results[i].track_gain, self->_rg_settings.results[i].track_peak, self->_rg_settings.results[i].album_gain, self->_rg_settings.results[i].album_peak) != 0) {
+                    [failedFiles addObject:path];
+                }
             }
         }
         deadbeef->pl_save_all ();
@@ -555,6 +588,7 @@ static NSMutableArray *g_rgControllers;
         dispatch_async(dispatch_get_main_queue(), ^{
             [self.window endSheet:self.updateTagsProgressWindow returnCode:NSModalResponseOK];
             [self dismissController:self];
+            [self reportFilesNotWritten:failedFiles.array];
         });
     });
 }

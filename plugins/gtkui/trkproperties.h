@@ -24,6 +24,7 @@
 #ifndef __TRKPROPERTIES_H
 #define __TRKPROPERTIES_H
 
+#include <gtk/gtk.h>
 #include <deadbeef/deadbeef.h>
 
 // list store column meanings (for Metadata and Properties, also used by Selection properties widget)
@@ -78,5 +79,10 @@ add_field_section(GtkListStore *store, const char *title, const char *value);
 
 void
 show_track_properties_dlg_with_track_list (ddb_playItem_t **track_list, int count);
+
+/// The message about files whose tags couldn't be written, for the caller to show and to destroy.
+/// @c names and @c count as @c trkproperties_failed_file_names gives them.
+GtkWidget *
+trkproperties_create_failed_files_dialog (GtkWindow *parent, const char *names, int count);
 
 #endif

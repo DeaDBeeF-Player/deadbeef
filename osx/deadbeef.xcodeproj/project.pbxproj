@@ -1997,6 +1997,12 @@
 		2DA3721B2370B854005E64A3 /* NowPlayable.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA372192370B854005E64A3 /* NowPlayable.h */; };
 		2DA3721C2370B854005E64A3 /* NowPlayable.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA3721A2370B854005E64A3 /* NowPlayable.m */; };
 		2DFF400331000001004C03E7 /* LongPathTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF400231000001004C03E7 /* LongPathTests.cpp */; };
+		2DFF40053300000100A0B004 /* FilesNotWrittenAlert.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DFF40053300000100A0B001 /* FilesNotWrittenAlert.h */; };
+		2DFF40053300000100A0B005 /* FilesNotWrittenAlert.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF40053300000100A0B002 /* FilesNotWrittenAlert.m */; };
+		2DFF40053300000100A0B006 /* FilesNotWrittenAlert.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF40053300000100A0B002 /* FilesNotWrittenAlert.m */; };
+		2DFF40053300000100A0B007 /* ReplayGainScannerTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF40053300000100A0B003 /* ReplayGainScannerTests.cpp */; };
+		2DFF40053300000100A0B008 /* rg_scanner.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D27AEE61D9D871600842D76 /* rg_scanner.c */; };
+		2DFF40053300000100A0B009 /* ebur128.c in Sources */ = {isa = PBXBuildFile; fileRef = 2D27AEEB1D9D873E00842D76 /* ebur128.c */; };
 		2DFF400531000001004C03E7 /* ReplayGainTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DFF400431000001004C03E7 /* ReplayGainTests.cpp */; };
 		2DA59D9125D00A8E00947C19 /* M3UTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DA59D9025D00A8E00947C19 /* M3UTests.cpp */; };
 		2DA59DD125D00A9A00947C19 /* m3u.c in Sources */ = {isa = PBXBuildFile; fileRef = 2DCB281919E86183008E9DF6 /* m3u.c */; };
@@ -6913,6 +6919,9 @@
 		2DFF410931000001004C03E7 /* artworkplugin.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = artworkplugin.c; sourceTree = "<group>"; };
 		2DFF410B31000001004C03E7 /* ArtworkPluginTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ArtworkPluginTests.cpp; sourceTree = "<group>"; };
 		2DFF400231000001004C03E7 /* LongPathTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LongPathTests.cpp; sourceTree = "<group>"; };
+		2DFF40053300000100A0B001 /* FilesNotWrittenAlert.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FilesNotWrittenAlert.h; sourceTree = "<group>"; };
+		2DFF40053300000100A0B002 /* FilesNotWrittenAlert.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FilesNotWrittenAlert.m; sourceTree = "<group>"; };
+		2DFF40053300000100A0B003 /* ReplayGainScannerTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ReplayGainScannerTests.cpp; sourceTree = "<group>"; };
 		2DFF400431000001004C03E7 /* ReplayGainTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ReplayGainTests.cpp; sourceTree = "<group>"; };
 		2DFF500130F70001004C03E7 /* SaveFiles.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SaveFiles.h; sourceTree = "<group>"; };
 		2DFF500230F70001004C03E7 /* SaveFilesTests.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SaveFilesTests.cpp; sourceTree = "<group>"; };
@@ -10057,6 +10066,8 @@
 				2DC65806274A876300583E14 /* DeletePlaylistConfirmationController.m */,
 				2DAC72A03100000100A0B081 /* FileManagerOpener.h */,
 				2DAC72A03100000100A0B082 /* FileManagerOpener.m */,
+				2DFF40053300000100A0B001 /* FilesNotWrittenAlert.h */,
+				2DFF40053300000100A0B002 /* FilesNotWrittenAlert.m */,
 				2D46221B226DBA57003997E9 /* FlippedClipView.h */,
 				2D46221C226DBA57003997E9 /* FlippedClipView.m */,
 				2D7E5C223100000100C0FFEE /* Localization.h */,
@@ -12181,6 +12192,7 @@
 				2DFF400131000001004C03E7 /* LongPath.h */,
 				2DFF400231000001004C03E7 /* LongPathTests.cpp */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
+				2DFF40053300000100A0B003 /* ReplayGainScannerTests.cpp */,
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
 				2DA1C70331A0000000D1B0A5 /* MainStatusBarTests.m */,
 				2D5C7B203200000100A0B0C2 /* MedialibTFQueryTests.cpp */,
@@ -15493,6 +15505,7 @@
 				2D932AA13092896C00933201 /* cocoaui_api.h in Headers */,
 				2DDD781625E1578C00FA6FE5 /* SplitterWidget.h in Headers */,
 				2DFF260330960001004C03E7 /* RelocateWindowController.h in Headers */,
+				2DFF40053300000100A0B004 /* FilesNotWrittenAlert.h in Headers */,
 				2D1A564A1D9FFB10005E5CDD /* ReplayGainScannerController.h in Headers */,
 				2DFF270330960001004C03E7 /* ShellExecWindowController.h in Headers */,
 				2DA5E341238DB1A8005832B7 /* EditColumnWindowController.h in Headers */,
@@ -18715,6 +18728,9 @@
 				2DA77010310A000100A0B0D2 /* dsd2pcm.c in Sources */,
 				2DA77010310A000100A0B0D3 /* Dsd2PcmTests.cpp in Sources */,
 				2DFF400531000001004C03E7 /* ReplayGainTests.cpp in Sources */,
+				2DFF40053300000100A0B007 /* ReplayGainScannerTests.cpp in Sources */,
+				2DFF40053300000100A0B008 /* rg_scanner.c in Sources */,
+				2DFF40053300000100A0B009 /* ebur128.c in Sources */,
 				2D78C55627568B0800F96F9D /* medialibcommon.c in Sources */,
 				2D0A6B0B2376E12200252E6D /* TrackSwitchingTests.cpp in Sources */,
 				2D15722423785BEC00985E47 /* vfs_curl.c in Sources */,
@@ -18832,6 +18848,7 @@
 				2DE1A30A3110000100D0C0B1 /* PlaylistHeaderViewTests.m in Sources */,
 				2DDF87D83100000100A0B0C6 /* PluginActionMenuTests.m in Sources */,
 				2DDF87D83100000100A0B0C4 /* PluginActionRunner.m in Sources */,
+				2DFF40053300000100A0B006 /* FilesNotWrittenAlert.m in Sources */,
 				2DAC72A03100000100A0B065 /* ReplayGainScannerController.m in Sources */,
 				2DAC72A03100000100A0B067 /* ReplayGainScannerControllerTests.m in Sources */,
 				2DDF87D83200000200A0B0C4 /* ReplayGainTrackFilter.m in Sources */,
@@ -19383,6 +19400,7 @@
 				2DD062CA2EC1162C006F3223 /* TrackPropertiesMultipleFieldsTableData.m in Sources */,
 				2DA1C61231A0000000D1B0A5 /* KeyViewLoop.m in Sources */,
 				2DFF260530960001004C03E7 /* RelocateWindowController.m in Sources */,
+				2DFF40053300000100A0B005 /* FilesNotWrittenAlert.m in Sources */,
 				2D1A564B1D9FFB10005E5CDD /* ReplayGainScannerController.m in Sources */,
 				2DFF270430960001004C03E7 /* ShellExecWindowController.m in Sources */,
 				2DC657D62749581900583E14 /* DdbTabStripViewController.m in Sources */,

@@ -25,6 +25,7 @@
 #import "DdbShared.h"
 #import "EditSingleValueWindowController.h"
 #import "EditMultipleValuesWindowController.h"
+#import "FilesNotWrittenAlert.h"
 #import "Localization.h"
 #import "MediaLibraryItem.h"
 #import "TrackPropertiesListViewController.h"
@@ -1065,9 +1066,6 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     [self reloadArtwork];
 }
 
-// The number of files which are named in the message about tags which couldn't be written
-#define MAX_NAMED_FILES 5
-
 // editedTracks: copies of the tracks with the new values. The tracks of the playlist get them when the file is written.
 // sharedCueTracks: tracks which are never written, because they share their file through a CUE sheet.
 - (void)writeMetaWorker:(DB_playItem_t **)editedTracks exceptTracks:(NSIndexSet *)sharedCueTracks {
@@ -1165,21 +1163,7 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
 }
 
 - (void)reportFilesNotWritten:(NSArray<NSString *> *)paths {
-    NSInteger count = paths.count;
-    NSMutableArray<NSString *> *lines = [NSMutableArray new];
-    for (NSInteger i = 0; i < MIN (count, MAX_NAMED_FILES); i++) {
-        [lines addObject:paths[i].lastPathComponent];
-    }
-    NSInteger more = count - MAX_NAMED_FILES;
-    if (more > 0) {
-        [lines addObject:[NSString stringWithFormat:P_(@"+ %ld more item", @"+ %ld more items", more), (long)more]];
-    }
-
-    NSAlert *alert = [NSAlert new];
-    alert.messageText = [NSString stringWithFormat:P_(@"The tags of %ld file couldn't be written.", @"The tags of %ld files couldn't be written.", count), (long)count];
-    alert.informativeText = [lines componentsJoinedByString:@"\n"];
-    alert.alertStyle = NSAlertStyleWarning;
-    [alert addButtonWithTitle:_(@"OK")];
+    NSAlert *alert = DdbAlertForFilesNotWritten (paths);
     [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse returnCode) {
     }];
 }

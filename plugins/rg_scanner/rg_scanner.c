@@ -440,9 +440,10 @@ _rg_write_meta (DB_playItem_t *track) {
     path = strdupa (deadbeef->pl_find_meta_raw (track, ":URI"));
     int is_subtrack = deadbeef->pl_get_item_flags (track) & DDB_IS_SUBTRACK;
     if (is_subtrack) {
+        // the values of a subtrack are only in the playlist
         trace ("rg_scanner: Can't write to subtrack of file: %s\n", path);
         deadbeef->pl_unlock ();
-        return -1;
+        return 0;
     }
     decoder_id = deadbeef->pl_find_meta_raw (track, ":DECODER");
     if (!decoder_id) {
@@ -486,16 +487,56 @@ _rg_write_meta (DB_playItem_t *track) {
     return 0;
 }
 
+static const char *_rg_keys[] = {
+    ":REPLAYGAIN_ALBUMGAIN",
+    ":REPLAYGAIN_ALBUMPEAK",
+    ":REPLAYGAIN_TRACKGAIN",
+    ":REPLAYGAIN_TRACKPEAK",
+};
+
+#define RG_KEY_COUNT (sizeof (_rg_keys) / sizeof (_rg_keys[0]))
+
 static void
 _rg_remove_meta (DB_playItem_t *track) {
-    deadbeef->pl_delete_meta (track, ":REPLAYGAIN_ALBUMGAIN");
-    deadbeef->pl_delete_meta (track, ":REPLAYGAIN_ALBUMPEAK");
-    deadbeef->pl_delete_meta (track, ":REPLAYGAIN_TRACKGAIN");
-    deadbeef->pl_delete_meta (track, ":REPLAYGAIN_TRACKPEAK");
+    for (int i = 0; i < RG_KEY_COUNT; i++) {
+        deadbeef->pl_delete_meta (track, _rg_keys[i]);
+    }
+}
+
+// Remembers the values which the track has, which are those of the file
+static void
+_rg_get_meta (DB_playItem_t *track, char **values) {
+    deadbeef->pl_lock ();
+    for (int i = 0; i < RG_KEY_COUNT; i++) {
+        const char *value = deadbeef->pl_find_meta_raw (track, _rg_keys[i]);
+        values[i] = value ? strdup (value) : NULL;
+    }
+    deadbeef->pl_unlock ();
+}
+
+// Writes the changed values of the track to its file. When that fails, the track gets the old values back,
+// because the playlist must not show values which are not in the file.
+static int
+_rg_write_or_restore (DB_playItem_t *track, char **old_values) {
+    int res = _rg_write_meta (track);
+
+    if (res != 0) {
+        _rg_remove_meta (track);
+    }
+    for (int i = 0; i < RG_KEY_COUNT; i++) {
+        if (res != 0 && old_values[i]) {
+            deadbeef->pl_replace_meta (track, _rg_keys[i], old_values[i]);
+        }
+        free (old_values[i]);
+    }
+
+    return res;
 }
 
 int
 rg_apply (DB_playItem_t *track, uint32_t flags, float track_gain, float track_peak, float album_gain, float album_peak) {
+    char *old_values[RG_KEY_COUNT];
+    _rg_get_meta (track, old_values);
     _rg_remove_meta(track);
 
     if (flags & (1<<DDB_REPLAYGAIN_TRACKGAIN)) {
@@ -511,14 +552,16 @@ rg_apply (DB_playItem_t *track, uint32_t flags, float track_gain, float track_pe
         deadbeef->pl_set_item_replaygain (track, DDB_REPLAYGAIN_ALBUMPEAK, album_peak);
     }
 
-    return _rg_write_meta (track);
+    return _rg_write_or_restore (track, old_values);
 }
 
 int
 rg_remove (DB_playItem_t *track) {
+    char *old_values[RG_KEY_COUNT];
+    _rg_get_meta (track, old_values);
     _rg_remove_meta (track);
 
-    return _rg_write_meta (track);
+    return _rg_write_or_restore (track, old_values);
 }
 
 // plugin structure and info
