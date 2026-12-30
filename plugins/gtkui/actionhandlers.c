@@ -503,6 +503,44 @@ suggest_playlist_file_name (void) {
     return *title ? g_strdup_printf ("%s.dbpl", title) : NULL;
 }
 
+// The file which a tab was loaded from or last saved to: Save Playlist writes back to it.
+// It belongs to the tab, and must not get into the playlist files which the user saves: another tab would take it over
+// when such a file is added to it, and Save Playlist would overwrite the wrong file.
+#define PLAYLIST_PATH_META "gui.playlist_path"
+
+// Returns a copy of the tab's file path (free with free), or NULL if it has none
+static char *
+playlist_path_get (ddb_playlist_t *plt) {
+    deadbeef->pl_lock ();
+    const char *path = deadbeef->plt_find_meta (plt, PLAYLIST_PATH_META);
+    char *res = path ? strdup (path) : NULL;
+    deadbeef->pl_unlock ();
+    return res;
+}
+
+// Sets the tab's file path, or removes it when path is NULL
+static void
+playlist_path_set (ddb_playlist_t *plt, const char *path) {
+    deadbeef->pl_lock ();
+    if (path) {
+        deadbeef->plt_replace_meta (plt, PLAYLIST_PATH_META, path);
+    }
+    else {
+        for (DB_metaInfo_t *m = deadbeef->plt_get_metadata_head (plt); m; m = m->next) {
+            if (!strcasecmp (m->key, PLAYLIST_PATH_META)) {
+                deadbeef->plt_delete_metadata (plt, m);
+                break;
+            }
+        }
+    }
+    deadbeef->pl_unlock ();
+}
+
+void
+gtkui_playlist_unlink_file (ddb_playlist_t *plt) {
+    playlist_path_set (plt, NULL);
+}
+
 static void
 load_playlist_thread (void *data) {
     char *fname = data;
@@ -515,6 +553,8 @@ load_playlist_thread (void *data) {
             if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
                 set_playlist_title_from_file (plt, fname);
             }
+            // the old tracks are gone, so after a failed load Save Playlist must not write to the old file
+            playlist_path_set (plt, last ? fname : NULL);
             deadbeef->plt_save_config (plt);
             deadbeef->plt_add_files_end (plt, 0);
         }
@@ -614,37 +654,68 @@ confirm_playlist_format (ddb_playlist_t *plt, const char *fname) {
     return response == GTK_RESPONSE_YES;
 }
 
+// Writes the playlist to fname, which becomes the tab's file. Shows an error message on failure.
+static void
+save_playlist_to_file (ddb_playlist_t *plt, const char *fname) {
+    if (!confirm_playlist_format (plt, fname)) {
+        return;
+    }
+
+    deadbeef->pl_lock ();
+    char *old_path = playlist_path_get (plt);
+    playlist_path_set (plt, NULL);
+    int res = deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL);
+    playlist_path_set (plt, res < 0 ? old_path : fname);
+    deadbeef->pl_unlock ();
+    free (old_path);
+
+    if (res < 0) {
+        show_save_playlist_error (fname);
+        return;
+    }
+    // keep the path after a restart
+    deadbeef->plt_save_config (plt);
+}
+
 gboolean
-action_save_playlist_handler_cb (void *data) {
+action_save_playlist_as_handler_cb (void *data) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return FALSE;
+    }
     gchar *name = suggest_playlist_file_name ();
     GSList *lst = show_file_chooser_with_name (_("Save Playlist As"), GTKUI_FILECHOOSER_SAVEPLAYLIST, FALSE, name);
     g_free (name);
-
-
-    if (lst)
-    {
-        gchar *fname = g_slist_nth_data (lst, 0);
-
-        if (fname) {
-            ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-            if (plt && !confirm_playlist_format (plt, fname)) {
-                deadbeef->plt_unref (plt);
-                plt = NULL;
-            }
-            if (plt) {
-                int res = deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL);
-                if (res < 0) {
-                    show_save_playlist_error (fname);
-                }
-                else if (strlen (fname) < 1024) {
-                    deadbeef->conf_set_str ("gtkui.last_playlist_save_name", fname);
-                }
-                deadbeef->plt_unref (plt);
-            }
-            g_free (fname);
-            g_slist_free(lst);
-        }
+    if (lst) {
+        save_playlist_to_file (plt, lst->data);
+        g_free (lst->data);
+        g_slist_free (lst);
     }
+    deadbeef->plt_unref (plt);
+    return FALSE;
+}
+
+int
+action_save_playlist_as_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
+    gdk_threads_add_idle (action_save_playlist_as_handler_cb, NULL);
+    return 0;
+}
+
+gboolean
+action_save_playlist_handler_cb (void *data) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return FALSE;
+    }
+    char *path = playlist_path_get (plt);
+    if (path) {
+        save_playlist_to_file (plt, path);
+        free (path);
+    }
+    else {
+        action_save_playlist_as_handler_cb (NULL);
+    }
+    deadbeef->plt_unref (plt);
     return FALSE;
 }
 

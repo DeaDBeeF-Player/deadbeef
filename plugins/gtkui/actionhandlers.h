@@ -147,6 +147,16 @@ int
 action_save_playlist_handler (DB_plugin_action_t *act, ddb_action_context_t ctx);
 
 gboolean
+action_save_playlist_as_handler_cb (void *data);
+
+int
+action_save_playlist_as_handler (DB_plugin_action_t *act, ddb_action_context_t ctx);
+
+// Makes the playlist forget its file. The file itself is not touched.
+void
+gtkui_playlist_unlink_file (ddb_playlist_t *plt);
+
+gboolean
 action_toggle_menu_handler_cb (void *data);
 
 int

@@ -683,6 +683,8 @@ gtkui_remove_playlist (ddb_playlist_t *plt) {
         }
     }
 
+    // the last playlist is emptied instead of removed: Save Playlist must not write it to the file of the closed one
+    gtkui_playlist_unlink_file (plt);
     deadbeef->plt_remove (plt_idx);
     return 0;
 }
@@ -804,6 +806,11 @@ outputchanged_cb (gpointer nothing) {
 
 void
 save_playlist_as (void) {
+    gdk_threads_add_idle (action_save_playlist_as_handler_cb, NULL);
+}
+
+void
+on_playlist_save_activate (GtkMenuItem *menuitem, gpointer user_data) {
     gdk_threads_add_idle (action_save_playlist_handler_cb, NULL);
 }
 
@@ -2203,11 +2210,17 @@ static DB_plugin_action_t action_relocate = { .title = "File/Relocate",
                                               .callback2 = action_relocate_handler,
                                               .next = &action_remove_from_playlist };
 
+static DB_plugin_action_t action_save_playlist_as = { .title = "File/Save Playlist As",
+                                                      .name = "save_playlist_as",
+                                                      .flags = DB_ACTION_COMMON,
+                                                      .callback2 = action_save_playlist_as_handler,
+                                                      .next = &action_relocate };
+
 static DB_plugin_action_t action_save_playlist = { .title = "File/Save Playlist",
                                                    .name = "save_playlist",
                                                    .flags = DB_ACTION_COMMON,
                                                    .callback2 = action_save_playlist_handler,
-                                                   .next = &action_relocate };
+                                                   .next = &action_save_playlist_as };
 
 static DB_plugin_action_t action_load_playlist = { .title = "File/Load Playlist",
                                                    .name = "load_playlist",

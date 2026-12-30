@@ -240,6 +240,8 @@ _("Remove Track(s) from Playlist");
 // xgettext:no-c-format
 _("Relocate");
 // xgettext:no-c-format
+_("Save Playlist As");
+// xgettext:no-c-format
 _("Save Playlist");
 // xgettext:no-c-format
 _("Load Playlist");
