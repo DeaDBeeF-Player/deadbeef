@@ -1,6 +1,6 @@
 ---
 name: ui-test
-description: Check DeaDBeeF by mouse and keyboard on a real Windows, Linux (GNOME) or macOS desktop in the throwaway test machines of ../ddb-windows-cross/uilab, and record the results in ../deadbeef-attachments/plans/task_history.md. Use in the stabilization phase at the end of a cycle (when all approved items are finished), when the user asks for UI tests, or to see how something looks or behaves on a real system. Windows is tested only on a real Windows machine, never under Wine; for Linux use the containers during development.
+description: Check DeaDBeeF by mouse and keyboard on a real Windows, Linux (GNOME) or macOS desktop in the throwaway test machines of ../ddb-windows-cross/uilab (in a MirrorHall container with "mirror vm"), and record the results in ../deadbeef-attachments/plans/task_history.md. Use in the stabilization phase at the end of a cycle (when all approved items are finished), when the user asks for UI tests, or to see how something looks or behaves on a real system. Windows is tested only on a real Windows machine, never under Wine; for Linux use the containers during development.
 ---
 
 # UI tests in the test machines
@@ -16,7 +16,8 @@ current cycle changed on that system. Write these points into a test plan in the
 - `win11` may be used at any time, because Windows tests never run under Wine; keep runs during development short and scoped.
   `ubuntu` is for the end of a cycle, after the merge and the full test suite. If that isn't where the work is, say so and use
   the containers, unless the user asked for the machine.
-- In the MirrorHall container `uilab` can't start machines: use `mirror vm` instead (`mirror vm help`).
+- Directly on the Mac, use `uilab` and JetRunner (skill `jetrunner`) as described in the steps. In a MirrorHall container (the
+  command `mirror` exists) they aren't available: do the same steps with the commands of "In a MirrorHall container" below.
 - `vm.sh status`: if a QEMU machine runs and you didn't start it, another agent uses it. Ask that agent, don't stop it. Only
   one QEMU machine runs at a time; `mac` may run next to it.
 
@@ -27,7 +28,8 @@ current cycle changed on that system. Write these points into a test plan in the
 1. **Choose the points.** Write down for each the steps and the expected result. Leave out what the machine can't
    show (sound, smoothness, real graphics cards, several monitors, media keys) and matters of taste: those get "needs you",
    with screenshots. Never test GTK4, Narrator or `GDK_BACKEND=x11`.
-2. **Get the build.** Use the skill `jetrunner`: look for a finished build of the exact commit first, and start one only if
+2. **Get the build.** Outside of a container, or whenever it's available, use JetRunner directly, with the skill `jetrunner`. Only in
+   a MirrorHall container without it use `mirror jet` (see below). Either way: look for a finished build of the exact commit first, and start one only if
    there is none. Note the commit and the build number. Windows: the x86_64 zip. Linux: the aarch64 archive. Mac: the
    universal zip.
 3. **Make the test files.** Silent tracks, generated in the data folder or a scratch folder (Python's `wave`, then `afconvert`
@@ -47,6 +49,33 @@ current cycle changed on that system. Write these points into a test plan in the
 7. **For a fix**, run the same steps on a build without it, if there is one. They must fail there; if they don't, the check
    proves nothing, and that belongs in the report.
 8. **Stop the machine** when you're done, also after a failure: `$WC/uilab/vm.sh stop NAME`.
+
+## In a MirrorHall container
+
+The steps and rules are the same, only the commands differ. `mirror vm help COMMAND` and `mirror jet help COMMAND` have the details.
+
+| On the Mac | In the container |
+|---|---|
+| skill `jetrunner`, `jetctl` | `mirror jet projects`, then `mirror jet builds PROJECT --commit HASH`, `mirror jet artifacts ID`, `mirror jet get ID ARTIFACT NEW_FOLDER` |
+| `win11`, `ubuntu`, `mac` | the names in `mirror vm baselines`, with notes about each. If the one you need is missing, ask the maintainer to allow it |
+| `vm.sh status` | `mirror vm list` (only your own machines) |
+| `vm.sh start NAME`, `wait NAME` | `vm=$(mirror vm start BASELINE)`, then `mirror vm wait $vm --desktop`. Never `--keep` |
+| `vm.sh put`, `get` | `mirror vm put $vm FILE PATH`, `mirror vm get $vm PATH FILE`. The folder of PATH has to exist: make it first |
+| `vm.sh desktop`, `exec` on Linux and the Mac | `mirror vm run $vm --desktop -- PROGRAM ARGUMENTS` |
+| `vm.sh exec` on Windows | `mirror vm run $vm -- PROGRAM ARGUMENTS` |
+| `vm.sh spawn` | `mirror vm run $vm --desktop --timeout 3600 -- PROGRAM ARGUMENTS`, kept running in the background: the player ends with it |
+| `ui.sh NAME click … , shot FILE` | `mirror vm input $vm click … , key …`, then `mirror vm shot $vm FILE`. `input` has no `shot` and no `sleep`: one call for each state that matters |
+| `vm.sh stop NAME` | `mirror vm stop $vm` |
+
+- **A build that doesn't exist yet** is requested with `mirror jet run`, and starts only after the maintainer has approved it in
+  MirrorHall. A denial is final. The commit has to be on a branch that JetRunner knows, so it may have to be pushed first.
+- One machine with Linux or Windows and one with macOS run at a time on the whole Mac. If `start` is refused because another one
+  runs, wait or ask.
+- The machines have no network. Copy everything in, and copy the results out before the stop.
+- Shell variables may be gone in the next command: `mirror vm list` shows the name again.
+- Real deletes: ask the maintainer before the first one in such a machine, also with generated files.
+- If `../deadbeef-attachments` isn't mapped, put the results into the report, in the form of "Recording the results", and save the
+  screenshots in a mapped folder outside of the repository.
 
 ## False alarms, and how to avoid them
 
