@@ -793,16 +793,19 @@ plug_init_plugin (DB_plugin_t* (*loadfunc)(DB_functions_t *), void *handle) {
             if (plugin_api->version_major > p->plugin->version_major || (plugin_api->version_major == p->plugin->version_major && plugin_api->version_minor > p->plugin->version_minor)) {
                 trace_err ("found newer version of plugin \"%s\" (%s), replacing\n", plugin_api->id, plugin_api->name);
                 // unload older plugin before replacing
-                dlclose (p->handle);
                 if (prev) {
                     prev->next = p->next;
                 }
                 else {
                     plugins = p->next;
                 }
+                if (p == plugins_tail) {
+                    plugins_tail = prev;
+                }
                 if (p->handle) {
                     dlclose (p->handle);
                 }
+                free (p->filepath);
                 free (p);
                 break;
             }
