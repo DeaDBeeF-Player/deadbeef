@@ -2508,6 +2508,9 @@
 		2DC65827274AB03800583E14 /* LyricsWidget.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC65822274AB03700583E14 /* LyricsWidget.h */; };
 		2DC65829274AB03800583E14 /* LyricsWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65824274AB03700583E14 /* LyricsWidget.m */; };
 		2DC6582A274AB03800583E14 /* LyricsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65825274AB03700583E14 /* LyricsViewController.m */; };
+		2DA1D70133000000A0B0C1D0 /* LyricsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65825274AB03700583E14 /* LyricsViewController.m */; };
+		2DA1D70233000000A0B0C1D0 /* LyricsWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC65824274AB03700583E14 /* LyricsWidget.m */; };
+		2DA1D70333000000A0B0C1D0 /* LyricsWidgetTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1D70033000000A0B0C1D0 /* LyricsWidgetTests.m */; };
 		2DC6583D274C361C00583E14 /* HolderWidget.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC6583B274C361C00583E14 /* HolderWidget.h */; };
 		2DC6583E274C361C00583E14 /* HolderWidget.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DC6583B274C361C00583E14 /* HolderWidget.h */; };
 		2DC6583F274C361C00583E14 /* HolderWidget.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DC6583C274C361C00583E14 /* HolderWidget.m */; };
@@ -7235,6 +7238,7 @@
 		2DC65822274AB03700583E14 /* LyricsWidget.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LyricsWidget.h; sourceTree = "<group>"; };
 		2DC65824274AB03700583E14 /* LyricsWidget.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LyricsWidget.m; sourceTree = "<group>"; };
 		2DC65825274AB03700583E14 /* LyricsViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LyricsViewController.m; sourceTree = "<group>"; };
+		2DA1D70033000000A0B0C1D0 /* LyricsWidgetTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LyricsWidgetTests.m; sourceTree = "<group>"; };
 		2DC6583B274C361C00583E14 /* HolderWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HolderWidget.h; sourceTree = "<group>"; };
 		2DC6583C274C361C00583E14 /* HolderWidget.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HolderWidget.m; sourceTree = "<group>"; };
 		2DC6C5DF294CE06B00A63CEB /* ChiptuneVoicesWidget.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ChiptuneVoicesWidget.h; sourceTree = "<group>"; };
@@ -12195,6 +12199,7 @@
 				2D5C7B103100000500A0B0C3 /* LogWindowTests.m */,
 				2DFF400131000001004C03E7 /* LongPath.h */,
 				2DFF400231000001004C03E7 /* LongPathTests.cpp */,
+				2DA1D70033000000A0B0C1D0 /* LyricsWidgetTests.m */,
 				2DA59D9025D00A8E00947C19 /* M3UTests.cpp */,
 				2DFF40053300000100A0B003 /* ReplayGainScannerTests.cpp */,
 				2DFF400431000001004C03E7 /* ReplayGainTests.cpp */,
@@ -18891,6 +18896,9 @@
 				2DA1C50A31A0000000D1B0A5 /* TrkPropertiesSharedTests.cpp in Sources */,
 				2DFF25623095260AA04C03E7 /* LayoutManager.m in Sources */,
 				2DFF2561309524A6004C03E7 /* LayoutManagerTests.m in Sources */,
+				2DA1D70133000000A0B0C1D0 /* LyricsViewController.m in Sources */,
+				2DA1D70233000000A0B0C1D0 /* LyricsWidget.m in Sources */,
+				2DA1D70333000000A0B0C1D0 /* LyricsWidgetTests.m in Sources */,
 				2DD6A3F03100C4A1004C03E7 /* SplitterWidgetTests.m in Sources */,
 				2DD6A3F03100C4A3004C03E7 /* SplitterWidget.m in Sources */,
 				2DD6A3F03100C4A4004C03E7 /* WidgetBase.m in Sources */,

@@ -15,6 +15,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic,nullable) ddb_playItem_t *track;
 
+// Shows the track again if what the text is made of (artist, title, lyrics tag) has changed
+- (void)trackInfoDidChange;
+
+// Asks the lyrics service, and returns a block which cancels the request. Tests override this, to not use the network.
+- (dispatch_block_t)startRequest:(NSURLRequest *)request
+               completionHandler:(void (^)(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error))completionHandler;
 
 @end
 

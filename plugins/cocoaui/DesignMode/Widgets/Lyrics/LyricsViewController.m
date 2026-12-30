@@ -20,6 +20,9 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
 
 @property (unsafe_unretained) IBOutlet NSTextView *textView;
 
+// What the shown text was made of
+@property (nonatomic) NSString *shownSource;
+
 @end
 
 @implementation LyricsViewController
@@ -106,7 +109,8 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
         NSURLRequest *request = [NSURLRequest requestWithURL:url];
 
         weakify(self);
-        NSURLSessionDataTask *task = [NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {
+        NSString *key = [self currentKey];
+        [self startRequest:request completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {
             strongify(self);
 
             NSString *lyrics = [self parseLyricsFromData:data response:response];
@@ -114,11 +118,20 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
             weakify(self);
             dispatch_async(dispatch_get_main_queue(), ^{
                 strongify(self);
+                [self.lyricsCache setObject:lyrics ?: _(lyricsNotAvailableString) forKey:key];
                 [self updateWithLyrics:lyrics track:track];
             });
         }];
-        [task resume];
     }
+}
+
+- (dispatch_block_t)startRequest:(NSURLRequest *)request
+               completionHandler:(void (^)(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error))completionHandler {
+    NSURLSessionDataTask *task = [NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:completionHandler];
+    [task resume];
+    return ^{
+        [task cancel];
+    };
 }
 
 - (NSString *)currentArtist {
@@ -178,9 +191,6 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
         lyrics = _(lyricsNotAvailableString);
     }
 
-    NSString *key = [self currentKey];
-    [self.lyricsCache setObject:lyrics forKey:key];
-
     NSString *artist = [self currentArtist];
     NSString *title = [self currentTitle];
 
@@ -216,18 +226,10 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
     self.textView.selectedRange = NSMakeRange(0, 0);
 }
 
-- (void)update {
+// The text of the lyrics tag, or nil if the track has none
+- (NSString *)lyricsFromTags {
     if (self.track == NULL) {
-        return [self updateWithLyrics:nil track:nil];
-    }
-
-    NSString *key = [self currentKey];
-    NSString *cachedLyrics = [self.lyricsCache objectForKey:key];
-    if (cachedLyrics != nil) {
-        if (self.track != nil) {
-            deadbeef->pl_item_ref(self.track);
-        }
-        return [self updateWithLyrics:cachedLyrics track:self.track];
+        return nil;
     }
 
     deadbeef->pl_lock();
@@ -240,8 +242,7 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
     }
     if (meta == NULL) {
         deadbeef->pl_unlock();
-        [self fetchFromLyricsOvh];
-        return;
+        return nil;
     }
 
     // get lyrics from tags
@@ -267,8 +268,35 @@ static NSString * const lyricsNotAvailableString = N_(@"Lyrics Not Available");
 
     deadbeef->pl_unlock();
 
+    return lyrics;
+}
+
+- (NSString *)currentSource {
+    return [NSString stringWithFormat:@"%@;lyrics:%@", [self currentKey], [self lyricsFromTags] ?: @""];
+}
+
+- (void)update {
+    self.shownSource = [self currentSource];
+
+    if (self.track == NULL) {
+        return [self updateWithLyrics:nil track:nil];
+    }
+
+    // The tags go before the cache, which has what the service has answered
+    NSString *lyrics = [self lyricsFromTags] ?: [self.lyricsCache objectForKey:[self currentKey]];
+    if (lyrics == nil) {
+        [self fetchFromLyricsOvh];
+        return;
+    }
+
     deadbeef->pl_item_ref (self.track);
     [self updateWithLyrics:lyrics track:self.track];
+}
+
+- (void)trackInfoDidChange {
+    if (![[self currentSource] isEqualToString:self.shownSource]) {
+        [self update];
+    }
 }
 
 - (void)setTrack:(ddb_playItem_t *)track {

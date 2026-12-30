@@ -66,6 +66,9 @@ extern DB_functions_t *deadbeef;
     if (!onlyIfTrackChanged || track != self.viewController.track) {
         self.viewController.track = track;
     }
+    else {
+        [self.viewController trackInfoDidChange];
+    }
 
     if (track != NULL) {
         deadbeef->pl_item_unref (track);
@@ -74,11 +77,16 @@ extern DB_functions_t *deadbeef;
 
 - (void)message:(uint32_t)_id ctx:(uintptr_t)ctx p1:(uint32_t)p1 p2:(uint32_t)p2 {
     BOOL onlyIfTrackChanged = NO;
+    weakify(self);
 
     switch (_id) {
     case DB_EV_CURSOR_MOVED:
         break;
     case DB_EV_PLAYLISTSWITCHED:
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    case DB_EV_PLAYLIST_REFRESH: // deprecated, but the action "Reload Metadata" still sends it
+#pragma clang diagnostic pop
         onlyIfTrackChanged = YES;
         break;
     case DB_EV_PLAYLISTCHANGED:
@@ -88,11 +96,21 @@ extern DB_functions_t *deadbeef;
         }
         onlyIfTrackChanged = YES;
         break;
+    case DB_EV_TRACKINFOCHANGED: {
+        // Also sent during playback, and for any track: only the shown one matters
+        ddb_playItem_t *track = ((ddb_event_track_t *)ctx)->track;
+        dispatch_async (dispatch_get_main_queue(), ^{
+            strongify(self);
+            if (track != NULL && track == self.viewController.track) {
+                [self.viewController trackInfoDidChange];
+            }
+        });
+        return;
+    }
     default:
         return;
     }
 
-    weakify(self);
     dispatch_async (dispatch_get_main_queue(), ^{
         strongify(self);
         [self updateOnlyIfTrackChanged:onlyIfTrackChanged];
