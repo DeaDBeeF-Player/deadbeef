@@ -63,13 +63,15 @@ Added later, by the workflow in "Adding new icons":
 | `btnCancelTemplate` | 16 x 16 | cross in a circle | progress panel of the Converter |
 | `iconWarning` | 16 x 16 | yellow warning triangle, in colour | conflicts of shortcuts in the hotkeys |
 | `dragTracksTemplate` | 32 x 32 | card with a music note, another behind it | tracks dragged from a playlist |
-| `crSidebarTemplate` | 16 x 16 | window with a list at the left | Linux and Windows only: for ApeKitten, not used yet |
-| `crSearchTemplate` | 12.5 x 12.5 | magnifying glass | the same |
-| `crClearTemplate` | 13 x 13 | cross cut out of a disc | the same |
-| `crEyedropperTemplate` | 16 x 16 | pipette | the same |
-| `crFolder` | 28 x 28 | folder in shades of grey, to be recoloured | the same |
+| `crSidebarTemplate` | 16 x 16 | window with a list at the left | Linux and Windows only, drawn by ApeKitten: the sidebar button |
+| `crSearchTemplate` | 12.5 x 12.5 | magnifying glass | the same: search fields (not with GTK4), search in the Help menu |
+| `crClearTemplate` | 13 x 13 | cross cut out of a disc | the same: clears these fields |
+| `crEyedropperTemplate` | 16 x 16 | pipette | the same: the color panel |
+| `crFolder` | 28 x 28 | folder in shades of grey, ApeKitten gives them the accent colour | the same: folders in the media library |
 
 Those for ApeKitten aren't in the Xcode project, since macOS has its own.
+
+ApeKitten has no system images: an icon without a PDF is shown as a face with crosses for eyes.
 
 Notes on the originals:
 - `btnKeyboardTemplate` is drawn in dark gray (about 85 percent black) in the original; the SVG is pure black as required
