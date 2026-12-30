@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DeaDBeeF Player\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:35+0000\n"
+"POT-Creation-Date: 2026-12-30 17:16+0000\n"
 "PO-Revision-Date: 2013-08-15 06:35+0000\n"
 "Last-Translator: pingplug <pingplug@foxmail.com>, 2016-2018,2021,2025\n"
 "Language-Team: Chinese (China)\n"
@@ -145,7 +145,7 @@ msgstr "重新定位…"
 #. Edit menu
 #: plugins/cocoaui/AppDelegate.m:371
 #: plugins/cocoaui/ShellExecWindowController.m:107
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:209
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:227
 #: plugins/gtkui/deadbeef.glade:10831 plugins/gtkui/interface.c:5402
 #: plugins/gtkui/shellexecui/shellexec.glade:108
 #: plugins/gtkui/shellexecui/shellexecuiinterface.c:70
@@ -216,7 +216,7 @@ msgid "Invert Selection"
 msgstr "反选"
 
 #: plugins/cocoaui/AppDelegate.m:386
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:165
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:255
 #: plugins/cocoaui/Utility/TrackContextMenu.m:181
 #: plugins/gtkui/deadbeef.glade:1195 plugins/gtkui/interface.c:1081
 #: plugins/gtkui/plmenu.c:638 translation/plugins.c:193
@@ -268,7 +268,7 @@ msgstr "专辑"
 #: plugins/cocoaui/AppDelegate.m:396
 #: plugins/cocoaui/EditColumnWindowController.m:71
 #: plugins/cocoaui/Playlist/PlaylistViewController.m:665
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:657
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:747
 #: plugins/gtkui/deadbeef.glade:361 plugins/gtkui/interface.c:285
 #: plugins/gtkui/playlist/plcommon.c:78 plugins/gtkui/playlist/plcommon.c:941
 #: plugins/gtkui/trkproperties_artwork.c:109 translation/extra.c:2
@@ -394,7 +394,7 @@ msgid "Make Lower Case"
 msgstr "变为小写"
 
 #: plugins/cocoaui/AppDelegate.m:442
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:234
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:252
 msgid "Capitalize"
 msgstr "首字母大写"
 
@@ -493,7 +493,7 @@ msgstr "打乱顺序"
 #. The tags are the values of "autosort_enabled"
 #. The indexes are the values of "autosort_enabled"
 #: plugins/cocoaui/AppDelegate.m:471 plugins/cocoaui/AppDelegate.m:477
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:59
 #: plugins/gtkui/deadbeef.glade:491 plugins/gtkui/deadbeef.glade:568
 #: plugins/gtkui/interface.c:347 plugins/gtkui/interface.c:390
 #: plugins/gtkui/pltmenu.c:108
@@ -654,9 +654,9 @@ msgstr "在此输入 URL"
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:80
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:164
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:97
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:213
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:273
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1173
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:303
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:363
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1282
 #: plugins/cocoaui/Utility/FileManagerOpener.m:108
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:40
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:220
@@ -709,8 +709,8 @@ msgstr "按降序排序"
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:85
 #: plugins/cocoaui/TrackProperties/EditMultipleValues/EditMultipleValuesWindowController.m:169
 #: plugins/cocoaui/TrackProperties/EditSingleValue/EditSingleValueWindowController.m:102
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:217
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1093
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:307
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1182
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:35
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:115
 #: plugins/gtkui/relocatedlg.c:119
@@ -762,9 +762,9 @@ msgstr ""
 #: plugins/cocoaui/AppDelegate.m:865
 #: plugins/cocoaui/ConverterWindowController.m:934
 #: plugins/cocoaui/ShellExecWindowController.m:252
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1171
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1280
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:19
-#: src/playlist.c:4215
+#: src/playlist.c:4216
 msgid "No"
 msgstr "否"
 
@@ -772,9 +772,9 @@ msgstr "否"
 #: plugins/cocoaui/ConverterWindowController.m:935
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:121
 #: plugins/cocoaui/ShellExecWindowController.m:251
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1170
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1279
 #: plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m:20
-#: src/playlist.c:4215
+#: src/playlist.c:4216
 msgid "Yes"
 msgstr "是"
 
@@ -785,8 +785,8 @@ msgid ""
 msgstr "DeaDBeeF 正在执行后台任务，这些任务将会被取消或中断。"
 
 #: plugins/cocoaui/AppDelegate.m:1136
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:538
-#: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:701
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:605
+#: plugins/gtkui/fileman.c:137 plugins/gtkui/medialib/medialibwidget.c:810
 #: plugins/gtkui/playlist/mainplaylist.c:118
 #: plugins/gtkui/playlist/mainplaylist.c:161
 msgid "Add Files"
@@ -1039,8 +1039,8 @@ msgid "Please select one of the encoders from the list."
 msgstr "请从列表中选择一个编码器。"
 
 #: plugins/cocoaui/ConverterWindowController.m:918
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:674
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1086
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:749
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1175
 #: plugins/cocoaui/Utility/TrackFileDeleter.m:108
 #: plugins/gtkui/converter/converterui.c:209
 #: plugins/gtkui/gtkui_deletefromdisk.c:130 plugins/gtkui/trkproperties.c:640
@@ -1230,8 +1230,8 @@ msgstr "歌词不可用"
 
 #: plugins/cocoaui/DesignMode/Widgets/PlaylistBrowser/PlaylistBrowserViewController.m:76
 #: plugins/cocoaui/ReplayGainScannerController.m:246
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:162
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:576
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:180
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:666
 #: plugins/gtkui/rg.c:309 plugins/gtkui/selpropertieswidget.c:330
 #: plugins/gtkui/trkproperties.c:526 plugins/gtkui/trkproperties_artwork.c:498
 #: plugins/gtkui/widgets/w_pltbrowser.c:837 src/actionhelp.c:72
@@ -1546,7 +1546,7 @@ msgstr "添加操作"
 #: plugins/cocoaui/KeyboardShortcuts/AddShortcutActionWindowController.m:71
 #: plugins/cocoaui/KeyboardShortcuts/KeyboardShortcutEditorViewController.m:75
 #: plugins/gtkui/deadbeef.glade:806 plugins/gtkui/interface.c:754
-#: plugins/gtkui/medialib/medialibwidget.c:1164
+#: plugins/gtkui/medialib/medialibwidget.c:1338
 msgid "Search"
 msgstr "搜索"
 
@@ -1730,7 +1730,7 @@ msgstr "恢复默认值"
 #: plugins/cocoaui/Preferences/NetworkPreferencesViewController.m:171
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:102
 #: plugins/cocoaui/ShellExecWindowController.m:106
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:215
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:233
 #: plugins/gtkui/deadbeef.glade:10849 plugins/gtkui/interface.c:5410
 #: plugins/gtkui/shellexecui/shellexec.glade:91
 #: plugins/gtkui/shellexecui/shellexecuiinterface.c:66
@@ -1855,41 +1855,41 @@ msgid "selection playtime"
 msgstr "选中项播放时间"
 
 #. The number of the rows directly below: with a search, only those which were found
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:385
-#: plugins/gtkui/medialib/medialibwidget.c:182
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:452
+#: plugins/gtkui/medialib/medialibwidget.c:186
 msgid "All Music"
 msgstr "全部音乐"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:388
-#: plugins/gtkui/medialib/medialibwidget.c:186
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:455
+#: plugins/gtkui/medialib/medialibwidget.c:190
 msgid "Media library is disabled"
 msgstr "媒体库已禁用"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:392
-#: plugins/gtkui/medialib/medialibwidget.c:190
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:459
+#: plugins/gtkui/medialib/medialibwidget.c:194
 #: plugins/gtkui/trkproperties_artwork.c:526
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:395
-#: plugins/gtkui/medialib/medialibwidget.c:193
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:462
+#: plugins/gtkui/medialib/medialibwidget.c:197
 msgid "Scanning…"
 msgstr "正在扫描…"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:398
-#: plugins/gtkui/medialib/medialibwidget.c:196
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:465
+#: plugins/gtkui/medialib/medialibwidget.c:200
 msgid "Indexing…"
 msgstr "正在建立索引…"
 
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:401
-#: plugins/gtkui/medialib/medialibwidget.c:199
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:468
+#: plugins/gtkui/medialib/medialibwidget.c:203
 msgid "Saving…"
 msgstr "正在保存…"
 
 #. the same name as that of the first playlist, see pl_load_all
-#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:468
+#: plugins/cocoaui/MediaLibrary/MediaLibraryOutlineViewController.m:535
 #: plugins/cocoaui/Preferences/PlaybackPreferencesViewController.m:159
-#: plugins/gtkui/medialib/medialibwidget.c:716
+#: plugins/gtkui/medialib/medialibwidget.c:825
 #: plugins/gtkui/prefwin/prefwinplayback.c:90 src/main.c:603 src/playlist.c:590
 #: src/playlist.c:2974
 msgid "Default"
@@ -1931,7 +1931,7 @@ msgstr "文件将移到回收站。"
 msgid "The files will be moved to the Recycle Bin."
 msgstr "文件将移到回收站。"
 
-#: plugins/cocoaui/Playlist/PlaylistContentView.m:219
+#: plugins/cocoaui/Playlist/PlaylistContentView.m:247
 #: plugins/cocoaui/Playlist/PlaylistDropHandler.m:63
 #: plugins/cocoaui/Playlist/PlaylistDropHandler.m:208
 #: plugins/gtkui/fileman.c:375
@@ -2611,10 +2611,10 @@ msgid "This name is not allowed."
 msgstr "不允许使用该名称。"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:105
-#: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:29
-#: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:31
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:204
-#: plugins/gtkui/medialib/medialibwidget.c:1154
+#: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:30
+#: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:32
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:294
+#: plugins/gtkui/medialib/medialibwidget.c:1324
 msgid "Configure"
 msgstr "配置"
 
@@ -2623,8 +2623,8 @@ msgid "Duplicate"
 msgstr "复制"
 
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:154
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:346
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:198
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:364
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:288
 #: plugins/gtkui/deadbeef.glade:1736 plugins/gtkui/interface.c:1237
 #: plugins/gtkui/selpropertieswidget.c:94
 #: plugins/gtkui/selpropertieswidget.c:346
@@ -2634,7 +2634,7 @@ msgstr "属性"
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorViewController.m:179
 #: plugins/cocoaui/Scriptable/ScriptableNodeEditorWindowController.m:56
 #: plugins/cocoaui/ShellExecWindowController.m:108
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:371
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:461
 #: plugins/gtkui/scriptable/gtkScriptableListEditWindowController.c:108
 #: plugins/gtkui/scriptable/gtkScriptablePropertySheetEditWindowController.c:109
 #: plugins/gtkui/shellexecui/shellexec.glade:41
@@ -2815,6 +2815,13 @@ msgstr "shell 命令不能为空。\n"
 msgid "Invalid Values"
 msgstr "无效的值"
 
+#. can be as high as the search field
+#: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:51
+#: plugins/cocoaui/SplitViewMainWindow/MainWindowSidebarViewController.m:52
+#: plugins/gtkui/medialib/medialibwidget.c:1257
+msgid "Show only top groups in search results"
+msgstr "在搜索结果中仅显示顶层组"
+
 #: plugins/cocoaui/TrackProperties/AddField/AddNewFieldWindowController.m:51
 msgid "New Field"
 msgstr "新建字段"
@@ -2870,270 +2877,270 @@ msgstr "使用“;”分隔多个值。"
 msgid "Field value:"
 msgstr "字段值:"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:170
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:188
 #: plugins/gtkui/selpropertieswidget.c:332 plugins/gtkui/trkproperties.c:527
 #: plugins/gtkui/trkproperties.c:540
 msgid "Value"
 msgstr "值"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:212
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:230
 #: plugins/gtkui/deadbeef.glade:10840 plugins/gtkui/interface.c:5406
 msgid "Edit in Place"
 msgstr "就地编辑"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:218
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:236
 #: plugins/gtkui/deadbeef.glade:303 plugins/gtkui/deadbeef.glade:10858
 #: plugins/gtkui/interface.c:258 plugins/gtkui/interface.c:5414
 msgid "Crop"
 msgstr "仅保留所选"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:244
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:262
 #: plugins/gtkui/deadbeef.glade:10867 plugins/gtkui/interface.c:5418
 msgid "Add New Field…"
 msgstr "添加新字段…"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:337
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:191
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:355
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:281
 #: plugins/gtkui/deadbeef.glade:1582 plugins/gtkui/interface.c:1191
 #: plugins/gtkui/selpropertieswidget.c:98
 #: plugins/gtkui/selpropertieswidget.c:348
 msgid "Metadata"
 msgstr "元数据"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:421
+#: plugins/cocoaui/TrackProperties/TrackPropertiesListViewController.m:439
 #: plugins/gtkui/trkproperties.c:318
 msgid "[Multiple Values] "
 msgstr "[多个值] "
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:207
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:297
 msgid "Reload"
 msgstr "重新加载"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:210
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:300
 msgid "Apply"
 msgstr "应用"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:261
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:351
 msgid "Writing Progress"
 msgstr "写入进度"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:296
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:386
 #: plugins/gtkui/deadbeef.glade:8986 plugins/gtkui/interface.c:4567
 msgid "Tag Writer Settings"
 msgstr "标签编辑器设置"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:309
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:399
 #: plugins/gtkui/deadbeef.glade:9076 plugins/gtkui/interface.c:4598
 msgid "Write ID3v2"
 msgstr "写 ID3v2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:311
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:366
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:401
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:456
 #: plugins/gtkui/deadbeef.glade:9096 plugins/gtkui/deadbeef.glade:9586
 #: plugins/gtkui/interface.c:4602 plugins/gtkui/interface.c:4729
 msgid "Write ID3v1"
 msgstr "写 ID3v1"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:313
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:353
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:362
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:403
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:443
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:452
 #: plugins/gtkui/deadbeef.glade:9116 plugins/gtkui/deadbeef.glade:9420
 #: plugins/gtkui/deadbeef.glade:9566 plugins/gtkui/interface.c:4606
 #: plugins/gtkui/interface.c:4685 plugins/gtkui/interface.c:4725
 msgid "Write APEv2"
 msgstr "写 APEv2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:316
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:351
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:406
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:441
 #: plugins/gtkui/deadbeef.glade:9149 plugins/gtkui/deadbeef.glade:9453
 #: plugins/gtkui/interface.c:4614 plugins/gtkui/interface.c:4693
 msgid "Strip ID3v2"
 msgstr "清除 ID3v2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:318
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:368
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:408
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:458
 #: plugins/gtkui/deadbeef.glade:9169 plugins/gtkui/deadbeef.glade:9639
 #: plugins/gtkui/interface.c:4618 plugins/gtkui/interface.c:4741
 msgid "Strip ID3v1"
 msgstr "清除 ID3v1"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:320
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:355
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:364
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:410
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:445
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:454
 #: plugins/gtkui/deadbeef.glade:9189 plugins/gtkui/deadbeef.glade:9473
 #: plugins/gtkui/deadbeef.glade:9619 plugins/gtkui/interface.c:4622
 #: plugins/gtkui/interface.c:4697 plugins/gtkui/interface.c:4737
 msgid "Strip APEv2"
 msgstr "清除 APEv2"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:323
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:413
 #: plugins/gtkui/deadbeef.glade:9221 plugins/gtkui/interface.c:4630
 #: translation/plugins.c:454
 #, no-c-format
 msgid "ID3v2 version"
 msgstr "ID3v2 版本"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:329
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:419
 #: plugins/gtkui/interface.c:4637
 msgid "2.3 (Recommended)"
 msgstr "2.3 (推荐)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:333
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:423
 #: plugins/gtkui/deadbeef.glade:9275 plugins/gtkui/interface.c:4644
 msgid "ID3v1 character encoding (default is iso8859-1)"
 msgstr "ID3v1 字符编码(默认为 iso8859-1)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:349
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:439
 #: plugins/gtkui/deadbeef.glade:9400 plugins/gtkui/interface.c:4681
 msgid "Write ID3v2.4"
 msgstr "写 ID3v2.4"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:582
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:672
 #: plugins/gtkui/trkproperties_artwork.c:507
 msgid "Picture"
 msgstr "图片"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:627
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:717
 #: plugins/gtkui/trkproperties_artwork.c:559
 msgid "Artwork"
 msgstr "封面"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:641
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:731
 #: plugins/gtkui/trkproperties_artwork.c:93
 msgid "Other"
 msgstr "其他"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:643
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:733
 #: plugins/gtkui/trkproperties_artwork.c:95
 msgid "File Icon (32x32 PNG)"
 msgstr "文件图标(32x32 PNG)"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:645
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:735
 #: plugins/gtkui/trkproperties_artwork.c:97
 msgid "Other File Icon"
 msgstr "其他文件图标"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:647
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:737
 #: plugins/gtkui/trkproperties_artwork.c:99
 msgid "Front Cover"
 msgstr "封面"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:649
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:739
 #: plugins/gtkui/trkproperties_artwork.c:101
 msgid "Back Cover"
 msgstr "封底"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:651
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:741
 #: plugins/gtkui/trkproperties_artwork.c:103
 msgid "Leaflet Page"
 msgstr "内页"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:653
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:743
 #: plugins/gtkui/trkproperties_artwork.c:105
 msgid "Media"
 msgstr "介质"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:655
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:745
 #: plugins/gtkui/trkproperties_artwork.c:107
 msgid "Lead Artist"
 msgstr "主艺人"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:659
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:749
 #: plugins/gtkui/trkproperties_artwork.c:111
 msgid "Conductor"
 msgstr "指挥"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:661
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:751
 #: plugins/gtkui/trkproperties_artwork.c:113
 msgid "Band / Orchestra"
 msgstr "乐队 / 管弦乐团"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:663
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:753
 #: plugins/gtkui/trkproperties_artwork.c:115 translation/extra.c:15
 msgid "Composer"
 msgstr "作曲"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:665
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:755
 #: plugins/gtkui/trkproperties_artwork.c:117
 msgid "Lyricist"
 msgstr "作词"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:667
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:757
 #: plugins/gtkui/trkproperties_artwork.c:119
 msgid "Recording Location"
 msgstr "录音地点"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:669
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:759
 #: plugins/gtkui/trkproperties_artwork.c:121
 msgid "During Recording"
 msgstr "录音时"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:671
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:761
 #: plugins/gtkui/trkproperties_artwork.c:123
 msgid "During Performance"
 msgstr "演出时"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:673
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:763
 #: plugins/gtkui/trkproperties_artwork.c:125
 msgid "Video Screen Capture"
 msgstr "视频截图"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:675
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:765
 #: plugins/gtkui/trkproperties_artwork.c:127
 msgid "A Bright Coloured Fish"
 msgstr "一条色彩鲜艳的鱼"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:677
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:767
 #: plugins/gtkui/trkproperties_artwork.c:129
 msgid "Illustration"
 msgstr "插图"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:679
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:769
 #: plugins/gtkui/trkproperties_artwork.c:131
 msgid "Band / Artist Logotype"
 msgstr "乐队 / 艺人标志"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:681
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:771
 #: plugins/gtkui/trkproperties_artwork.c:133
 msgid "Publisher / Studio Logotype"
 msgstr "发行商 / 工作室标志"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:685
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:775
 #: plugins/gtkui/trkproperties_artwork.c:137
 msgid "Cover"
 msgstr "封面"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:740
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:830
 #: plugins/gtkui/trkproperties_artwork.c:425
 msgid "Artwork can't be shown for multiple tracks. Select a single track."
 msgstr "无法为多个音轨显示封面。请选择单个音轨。"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:746
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:793
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:826
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:836
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:883
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:916
 #: plugins/gtkui/trkproperties_artwork.c:284
 #: plugins/gtkui/trkproperties_artwork.c:370
 #: plugins/gtkui/trkproperties_artwork.c:431
 msgid "No artwork found."
 msgstr "未找到封面。"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:969
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1055
 #: plugins/gtkui/trkproperties.c:557
 msgid "[Multiple Values]"
 msgstr "[多个值]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:972
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1058
 msgid "[Nothing Selected]"
 msgstr "[未选择任何项目]"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1090
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1179
 #: plugins/gtkui/trkproperties.c:636
 #, c-format
 msgid "The tags of %ld file couldn't be written."
 msgid_plural "The tags of %ld files couldn't be written."
 msgstr[0] "无法写入 %ld 个文件的标签。"
 
-#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1174
+#: plugins/cocoaui/TrackProperties/TrackPropertiesWindowController.m:1283
 msgid "Save changes?"
 msgstr "保存更改吗？"
 
@@ -3178,12 +3185,12 @@ msgid_plural ""
 "Do you really want to show %u folders? Each folder opens a window of its own."
 msgstr[0] "您确定要显示 %u 个文件夹吗？每个文件夹都会打开一个单独的窗口。"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:170
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:49 plugins/gtkui/pltmenu.c:174
 msgid "Add New Playlist"
 msgstr "添加新播放列表"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:51 plugins/gtkui/gtkui.c:640
-#: plugins/gtkui/pltmenu.c:155
+#: plugins/gtkui/pltmenu.c:159
 msgid "Rename Playlist"
 msgstr "重命名播放列表"
 
@@ -3192,23 +3199,24 @@ msgid "Delete Playlist"
 msgstr "删除播放列表"
 
 #: plugins/cocoaui/Utility/PlaylistContextMenu.m:56
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:58 plugins/gtkui/pltmenu.c:179
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:183
 msgid "Autosort"
 msgstr "自动排序"
 
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:57 plugins/gtkui/pltmenu.c:180
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:60 plugins/gtkui/pltmenu.c:108
+msgid "Entire Playlist"
+msgstr "整个播放列表"
+
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
+msgid "Only New Tracks"
+msgstr "仅新音轨"
+
+#. (not on the item with the submenu, which it would cover)
+#: plugins/cocoaui/Utility/PlaylistContextMenu.m:79 plugins/gtkui/pltmenu.c:122
 msgid ""
 "Re-apply the last sort you chose every time when adding new files to this "
 "playlist"
 msgstr "每次将新文件添加到此播放列表时，重新应用上次选择的排序"
-
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:61 plugins/gtkui/pltmenu.c:108
-msgid "Entire Playlist"
-msgstr "整个播放列表"
-
-#: plugins/cocoaui/Utility/PlaylistContextMenu.m:62 plugins/gtkui/pltmenu.c:108
-msgid "Only New Tracks"
-msgstr "仅新音轨"
 
 #: plugins/cocoaui/Utility/RenamePlaylistViewController.m:23
 msgid "Rename playlist:"
@@ -4617,7 +4625,7 @@ msgstr "打开文件管理器失败"
 msgid "Browse User Layouts in File Manager"
 msgstr "在文件管理器中浏览用户布局"
 
-#: plugins/gtkui/medialib/medialibwidget.c:1127
+#: plugins/gtkui/medialib/medialibwidget.c:1297
 msgid "Media Library plugin is unavailable."
 msgstr "媒体库插件不可用。"
 
@@ -4649,7 +4657,7 @@ msgstr "复制(_C)"
 msgid "_Paste"
 msgstr "粘贴(_P)"
 
-#: plugins/gtkui/pltmenu.c:162
+#: plugins/gtkui/pltmenu.c:166
 msgid "Remove Playlist"
 msgstr "移除播放列表"
 
