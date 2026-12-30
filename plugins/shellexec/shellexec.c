@@ -66,13 +66,13 @@ shellexec_load (DB_functions_t *api) {
 }
 
 static int shx_exec_track_cmd (Shx_action_t *action, DB_playItem_t *it) {
-    char cmd[_POSIX_ARG_MAX];
+    char cmd[SHELLEXEC_CMD_SIZE];
     if (shellexec_eval_command(action->shcommand, cmd, sizeof (cmd), it) < 0) {
         return -1;
     }
 
     trace ("%s\n", cmd);
-    system (cmd);
+    shellexec_system (cmd);
     return 0;
 }
 
@@ -83,7 +83,7 @@ shx_callback (Shx_action_t *action, int ctx)
     switch (ctx) {
     case DDB_ACTION_CTX_MAIN:
         trace ("%s\n", action->shcommand);
-        int res = system (action->shcommand);
+        int res = shellexec_system (action->shcommand);
         break;
     case DDB_ACTION_CTX_SELECTION:
         {

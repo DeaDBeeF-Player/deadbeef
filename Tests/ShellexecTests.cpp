@@ -11,6 +11,7 @@
 #include "../plugins/shellexec/shellexecutil.h"
 #include <gtest/gtest.h>
 #include <string>
+#include <unistd.h>
 
 TEST(ShellexecTests, test_EvalCommand_FilePathNoSpecialChars_OutputsDirectory) {
     char output[_POSIX_ARG_MAX];
@@ -32,6 +33,19 @@ TEST(ShellexecTests, test_EvalCommand_DirectoryWithSpecialChars_OutputsDirectory
     pl_item_unref (it);
 }
 
+
+TEST(ShellexecTests, test_System_NamesInOtherScripts_CreatesTheFiles) {
+    char folder[] = "/tmp/ddb_shellexec_test_XXXXXX";
+    ASSERT_TRUE(mkdtemp (folder));
+    for (const char *name : { "日本語 テスト", "Привет мир" }) {
+        const std::string path = std::string (folder) + "/" + name;
+        const std::string command = "touch '" + path + "'";
+        EXPECT_EQ(shellexec_system (command.c_str ()), 0);
+        EXPECT_EQ(access (path.c_str (), F_OK), 0);
+        unlink (path.c_str ());
+    }
+    rmdir (folder);
+}
 
 TEST(ShellexecTests, test_EvalCommand_TooLong_IsRefusedWithoutWritingPastTheBuffer) {
     char output[300];
