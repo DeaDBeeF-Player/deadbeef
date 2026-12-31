@@ -125,8 +125,8 @@ gtkui_add_dirs (GSList *lst) {
     });
 }
 
-void
-gtkui_add_files (struct _GSList *lst) {
+static void
+_add_files (struct _GSList *lst, int clear) {
     ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
     ddb_playlist_t *plt = deadbeef->plt_alloc ("add-files");
 
@@ -140,6 +140,10 @@ gtkui_add_files (struct _GSList *lst) {
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         gtkpl_add_files (plt, lst);
         gtkui_dispatch_on_main (^{
+            // here, to have it in the same undo step
+            if (clear) {
+                deadbeef->plt_clear (plt_curr);
+            }
             ddb_playItem_t *tail = deadbeef->plt_get_tail_item (plt_curr, PL_MAIN);
             ddb_undo->set_action_name (_("Add Files"));
             deadbeef->plt_move_all_items (plt_curr, plt, tail);
@@ -157,14 +161,13 @@ gtkui_add_files (struct _GSList *lst) {
 }
 
 void
+gtkui_add_files (struct _GSList *lst) {
+    _add_files (lst, 0);
+}
+
+void
 gtkui_open_files (struct _GSList *lst) {
-    ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
-    deadbeef->plt_clear (plt_curr);
-    deadbeef->plt_unref (plt_curr);
-
-    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-
-    gtkui_add_files(lst);
+    _add_files (lst, 1);
 }
 
 void
