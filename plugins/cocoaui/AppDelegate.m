@@ -1115,10 +1115,6 @@ main_cleanup_and_quit (void);
         NSArray* files = openDlg.URLs;
         ddb_playlist_t *plt = deadbeef->plt_alloc("open-files");
         ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
-        if (clear) {
-            deadbeef->plt_clear(plt_curr);
-            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-        }
         if (!deadbeef->plt_add_files_begin (plt_curr, 0)) {
             dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
                 for (NSUInteger i = 0; i < files.count; i++) {
@@ -1132,6 +1128,10 @@ main_cleanup_and_quit (void);
                 }
                 if (!fileadd_cancelled) {
                     dispatch_async(dispatch_get_main_queue(), ^{
+                        // here, to have it in the same undo step
+                        if (clear) {
+                            deadbeef->plt_clear (plt_curr);
+                        }
                         ddb_playItem_t *tail = deadbeef->plt_get_tail_item(plt_curr, PL_MAIN);
                         ddb_undo->set_action_name (_("Add Files"));
                         deadbeef->plt_move_all_items(plt_curr, plt, tail);
@@ -1627,6 +1627,12 @@ main_cleanup_and_quit (void);
                         ddb_undo->set_action_name (_("Load Playlist"));
                         deadbeef->plt_clear (plt_curr);
                         deadbeef->plt_move_all_items(plt_curr, plt, NULL);
+                        // the metadata of the loaded playlist (autosort settings and such) that the current one doesn't have
+                        deadbeef->pl_lock ();
+                        for (DB_metaInfo_t *m = deadbeef->plt_get_metadata_head (plt); m != NULL; m = m->next) {
+                            deadbeef->plt_add_meta (plt_curr, m->key, m->value);
+                        }
+                        deadbeef->pl_unlock ();
                         if (title.length > 0) {
                             deadbeef->plt_set_title (plt_curr, title.UTF8String);
                         }
