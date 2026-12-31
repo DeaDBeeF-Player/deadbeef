@@ -22,6 +22,7 @@
 */
 
 #import "DdbPlatformKeys.h"
+#import "DdbTabStrip.h"
 #import "KeyboardShortcutConverter.h"
 #import "KeyboardShortcutDispatcher.h"
 #import "KeyboardShortcutTextField.h"
@@ -138,7 +139,7 @@ _latin_key_of_event (NSEvent *event) {
 + (BOOL)isOperatedWithKeys:(nullable NSResponder *)responder {
     return [responder isKindOfClass:NSButton.class] || [responder isKindOfClass:NSPopUpButton.class]
            || [responder isKindOfClass:NSSegmentedControl.class] || [responder isKindOfClass:NSSlider.class]
-           || [responder isKindOfClass:NSColorWell.class];
+           || [responder isKindOfClass:NSColorWell.class] || [responder isKindOfClass:DdbTabStrip.class];
 }
 
 + (BOOL)canEditSelectedRowOfTable:(NSTableView *)table {

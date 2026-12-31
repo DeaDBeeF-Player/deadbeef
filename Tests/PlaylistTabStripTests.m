@@ -23,6 +23,7 @@
 
 #import <XCTest/XCTest.h>
 #import "DdbTabStrip.h"
+#import "KeyboardShortcutDispatcher.h"
 #import "PlaylistCommands.h"
 #import "PlaylistContextMenu.h"
 #include <deadbeef/common.h>
@@ -36,6 +37,10 @@ extern DB_functions_t *deadbeef;
 @interface DdbTabStrip (Tests)
 // (of NSViewContentSelectionInfo, which not every system has)
 - (NSRect)selectionAnchorRect;
+@end
+
+@interface KeyboardShortcutDispatcher (TabStripTests)
++ (BOOL)isOperatedWithKeys:(nullable NSResponder *)responder;
 @end
 
 /// The view around the strip: it gets the keys which the strip passes on
@@ -135,6 +140,13 @@ extern DB_functions_t *deadbeef;
     [self.window.contentView addSubview:self.container];
 }
 
+- (void)removePlaylist:(int)index {
+    plt_remove (index);
+    if (self.ownPlaylists > 0) {
+        self.ownPlaylists--;
+    }
+}
+
 - (void)press:(unichar)key modifiers:(NSEventModifierFlags)modifiers {
     NSString *characters = [NSString stringWithCharacters:&key length:1];
     NSEvent *event = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:modifiers timestamp:0 windowNumber:self.window.windowNumber context:nil characters:characters charactersIgnoringModifiers:characters isARepeat:NO keyCode:0];
@@ -145,7 +157,7 @@ extern DB_functions_t *deadbeef;
     [self press:key modifiers:0];
 }
 
-/// The capsule of the current tab, around which the focus frame is
+/// The capsule of the tab around which the focus frame is
 - (NSRect)frameRect {
     return self.strip.focusRingMaskBounds;
 }
@@ -154,6 +166,21 @@ extern DB_functions_t *deadbeef;
     NSRect frame = self.frameRect;
     XCTAssertGreaterThan(NSWidth (frame), 0);
     XCTAssertTrue(NSContainsRect (self.strip.bounds, frame), @"%@ is not in the strip", NSStringFromRect (frame));
+}
+
+- (NSEvent *)mouseEvent:(NSEventType)type inMiddleOf:(NSRect)rect {
+    NSPoint point = [self.strip convertPoint:NSMakePoint (NSMidX (rect), NSMidY (rect)) toView:nil];
+    return [NSEvent mouseEventWithType:type location:point modifierFlags:0 timestamp:0 windowNumber:self.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1];
+}
+
+/// Checks which tab has the frame, and that the frame is drawn at that tab
+- (void)assertFrameIsOnTab:(int)tab {
+    XCTAssertEqual(self.strip.highlightedTab, tab);
+    XCTAssertGreaterThan(NSWidth (self.frameRect), 0);
+    // A right click in the middle of the frame is about the tab which is there
+    XCTAssertNotNil([self.strip menuForEvent:[self mouseEvent:NSEventTypeRightMouseDown inMiddleOf:self.frameRect]]);
+    XCTAssertEqual(self.strip.clickedTab, tab);
+    deadbeef->action_set_playlist (NULL);
 }
 
 - (void)test_stripTakesTheFocus_byKeyboard {
@@ -178,48 +205,84 @@ extern DB_functions_t *deadbeef;
     XCTAssertTrue(self.strip.acceptsFirstResponder);
 }
 
-- (void)test_leftAndRight_switchToTheNeighbour {
+- (void)test_leftAndRight_moveTheFrameOnly {
     [self makeStripWithPlaylists:4 width:600];
     int last = plt_get_count () - 1;
     [self press:NSLeftArrowFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), 0);
+    [self assertFrameIsOnTab:0];
     [self press:NSRightArrowFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), 1);
+    [self assertFrameIsOnTab:1];
     [self press:NSRightArrowFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), 2);
+    [self assertFrameIsOnTab:2];
     [self press:NSLeftArrowFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), 1);
-    plt_set_curr_idx (last);
-    [self press:NSRightArrowFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), last);
+    [self assertFrameIsOnTab:1];
+    XCTAssertEqual(plt_get_curr_idx (), 0);
+    for (int i = 0; i <= last; i++) {
+        [self press:NSRightArrowFunctionKey];
+    }
+    XCTAssertEqual(self.strip.highlightedTab, last);
+    XCTAssertEqual(plt_get_curr_idx (), 0);
     XCTAssertEqualObjects(self.container.keys, @[]);
 }
 
-- (void)test_homeAndEnd_switchToTheFirstAndLast {
+- (void)test_homeAndEnd_moveTheFrameOnly {
     [self makeStripWithPlaylists:4 width:600];
+    plt_set_curr_idx (1);
     [self press:NSEndFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), plt_get_count () - 1);
+    XCTAssertEqual(self.strip.highlightedTab, plt_get_count () - 1);
+    XCTAssertEqual(plt_get_curr_idx (), 1);
     [self press:NSHomeFunctionKey];
-    XCTAssertEqual(plt_get_curr_idx (), 0);
+    [self assertFrameIsOnTab:0];
+    XCTAssertEqual(plt_get_curr_idx (), 1);
     XCTAssertEqualObjects(self.container.keys, @[]);
+}
+
+- (void)test_space_switchesToTheTabWithTheFrame {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSRightArrowFunctionKey];
+    [self press:NSRightArrowFunctionKey];
+    [self press:' '];
+    XCTAssertEqual(plt_get_curr_idx (), 2);
+    [self assertFrameIsOnTab:2];
+    [self press:' '];
+    XCTAssertEqual(plt_get_curr_idx (), 2);
+    XCTAssertEqualObjects(self.container.keys, @[]);
+}
+
+- (void)test_enter_doesNotSwitch {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSRightArrowFunctionKey];
+    [self press:'\r'];
+    [self press:0x03]; // the keypad's Enter
+    XCTAssertEqual(plt_get_curr_idx (), 0);
+    [self assertFrameIsOnTab:1];
+    XCTAssertEqual(self.container.keys.count, 2u);
+}
+
+/// Space and the arrows work the strip, also when one of them is a shortcut
+- (void)test_shortcuts_leaveTheKeysToTheStrip {
+    [self makeStripWithPlaylists:4 width:600];
+    XCTAssertTrue([KeyboardShortcutDispatcher isOperatedWithKeys:self.strip]);
 }
 
 - (void)test_otherKeys_goOn {
     [self makeStripWithPlaylists:4 width:600];
     NSMutableArray<NSString *> *expected = [NSMutableArray new];
-    unichar keys[] = { ' ', '\r', 0x7f, 'a', NSDownArrowFunctionKey, NSUpArrowFunctionKey, NSF10FunctionKey };
-    for (int i = 0; i < 7; i++) {
+    unichar keys[] = { '\r', 0x7f, 'a', NSDownArrowFunctionKey, NSUpArrowFunctionKey, NSF10FunctionKey };
+    for (int i = 0; i < 6; i++) {
         [self press:keys[i]];
         [expected addObject:[NSString stringWithCharacters:&keys[i] length:1]];
     }
     unichar right = NSRightArrowFunctionKey;
     [self press:right modifiers:NSEventModifierFlagCommand];
     [expected addObject:[NSString stringWithCharacters:&right length:1]];
+    [self press:' ' modifiers:NSEventModifierFlagShift];
+    [expected addObject:@" "];
     XCTAssertEqualObjects(self.container.keys, expected);
     XCTAssertEqual(plt_get_curr_idx (), 0);
 }
 
-- (void)test_frame_isOnTheCurrentTab_andScrolledIntoView {
+- (void)test_frame_isScrolledIntoView {
     [self makeStripWithPlaylists:12 width:300];
     [self assertFrameIsInside];
     NSRect first = self.frameRect;
@@ -246,7 +309,38 @@ extern DB_functions_t *deadbeef;
     [self assertFrameIsInside];
 }
 
-- (void)test_frame_followsAnotherSwitch {
+- (void)test_focus_startsOnTheCurrentTab {
+    [self makeStripWithPlaylists:4 width:600];
+    [self.window makeFirstResponder:self.strip];
+    [self press:NSEndFunctionKey];
+    [self.window makeFirstResponder:nil];
+    [self.window makeFirstResponder:self.strip];
+    [self assertFrameIsOnTab:0];
+}
+
+- (void)test_frame_returnsToTheCurrentTab_afterAnotherSwitch {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSEndFunctionKey];
+    plt_set_curr_idx (1); // (a hotkey, or another view)
+    [self assertFrameIsOnTab:1];
+    // It stays there, also when the playlist which was current before is current again
+    plt_set_curr_idx (0);
+    [self assertFrameIsOnTab:0];
+}
+
+- (void)test_frame_returnsToTheCurrentTab_afterAClick {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSRightArrowFunctionKey];
+    [self press:NSRightArrowFunctionKey];
+    NSRect third = self.frameRect;
+    [self press:NSRightArrowFunctionKey];
+    [self.strip mouseDown:[self mouseEvent:NSEventTypeLeftMouseDown inMiddleOf:third]];
+    [self.strip mouseUp:[self mouseEvent:NSEventTypeLeftMouseUp inMiddleOf:third]];
+    XCTAssertEqual(plt_get_curr_idx (), 2);
+    [self assertFrameIsOnTab:2];
+}
+
+- (void)test_frame_followsAnotherSwitch_andScrolls {
     [self makeStripWithPlaylists:12 width:300];
     NSRect first = self.frameRect;
     plt_set_curr_idx (plt_get_count () - 1);
@@ -256,7 +350,35 @@ extern DB_functions_t *deadbeef;
     XCTAssertGreaterThan(NSMinX (self.frameRect), NSMinX (first));
 }
 
-- (void)test_f2_renamesTheCurrentPlaylist {
+- (void)test_frame_staysWithItsTab_whenTabsAreMoved {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSRightArrowFunctionKey];
+    [self press:NSRightArrowFunctionKey];
+    ddb_playlist_t *highlighted = deadbeef->plt_get_for_idx (2);
+    plt_move (2, 0);
+    XCTAssertNotEqual(deadbeef->plt_get_idx (highlighted), 2);
+    [self assertFrameIsOnTab:deadbeef->plt_get_idx (highlighted)];
+    deadbeef->plt_unref (highlighted);
+}
+
+- (void)test_frame_staysWithItsTab_whenAnotherTabIsClosed {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSRightArrowFunctionKey];
+    [self press:NSRightArrowFunctionKey];
+    [self removePlaylist:1];
+    [self assertFrameIsOnTab:1];
+    XCTAssertEqual(plt_get_curr_idx (), 0);
+}
+
+- (void)test_frame_goesToTheCurrentTab_whenItsTabIsClosed {
+    [self makeStripWithPlaylists:4 width:600];
+    [self press:NSRightArrowFunctionKey];
+    [self press:NSRightArrowFunctionKey];
+    [self removePlaylist:2];
+    [self assertFrameIsOnTab:0];
+}
+
+- (void)test_f2_renamesTheTabWithTheFrame {
     [self makeStripWithPlaylists:4 width:600];
     TabStripTestCommands *commands = [TabStripTestCommands new];
     commands.renamedIndex = -1;
@@ -264,22 +386,23 @@ extern DB_functions_t *deadbeef;
     [self press:NSRightArrowFunctionKey];
     [self press:NSF2FunctionKey];
     XCTAssertEqual(commands.renamedIndex, 1);
+    XCTAssertEqual(plt_get_curr_idx (), 0);
     XCTAssertEqualObjects(commands.renameView, self.strip);
     XCTAssertTrue(NSEqualRects (commands.renameRect, self.frameRect));
 }
 
-- (void)test_contextMenuByKeyboard_isThatOfTheCurrentTab {
+- (void)test_contextMenuByKeyboard_isThatOfTheTabWithTheFrame {
     [self makeStripWithPlaylists:12 width:300];
-    plt_set_curr_idx (plt_get_count () - 2);
+    [self press:NSEndFunctionKey];
+    [self press:NSLeftArrowFunctionKey];
     NSRect anchor = [self.strip selectionAnchorRect];
     XCTAssertTrue(NSEqualRects (anchor, self.frameRect));
     [self assertFrameIsInside];
     // What AppKit passes for a menu which the keyboard asks for
-    NSPoint middle = [self.strip convertPoint:NSMakePoint (NSMidX (anchor), NSMidY (anchor)) toView:nil];
-    NSEvent *event = [NSEvent mouseEventWithType:NSEventTypeRightMouseDown location:middle modifierFlags:0 timestamp:0 windowNumber:self.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1];
-    NSMenu *menu = [self.strip menuForEvent:event];
+    NSMenu *menu = [self.strip menuForEvent:[self mouseEvent:NSEventTypeRightMouseDown inMiddleOf:anchor]];
     XCTAssertTrue([menu isKindOfClass:PlaylistContextMenu.class]);
-    XCTAssertEqual(self.strip.clickedTab, plt_get_curr_idx ());
+    XCTAssertEqual(self.strip.clickedTab, plt_get_count () - 2);
+    XCTAssertEqual(plt_get_curr_idx (), 0);
     deadbeef->action_set_playlist (NULL);
 }
 
@@ -291,6 +414,7 @@ extern DB_functions_t *deadbeef;
     [self.window makeFirstResponder:self.strip];
     [self press:NSRightArrowFunctionKey];
     [self press:NSEndFunctionKey];
+    [self press:' '];
     [self press:NSF2FunctionKey];
     XCTAssertTrue(NSIsEmptyRect (self.frameRect));
     XCTAssertTrue(NSIsEmptyRect ([self.strip selectionAnchorRect]));
@@ -300,13 +424,28 @@ extern DB_functions_t *deadbeef;
 
 - (void)test_accessibility_tabGroupWithTheTabs {
     [self makeStripWithPlaylists:4 width:600];
+    [self.window makeFirstResponder:self.strip];
     [self press:NSRightArrowFunctionKey];
     XCTAssertEqualObjects(self.strip.accessibilityRole, NSAccessibilityTabGroupRole);
     NSArray<NSAccessibilityElement *> *tabs = self.strip.accessibilityChildren;
     XCTAssertEqual(tabs.count, (NSUInteger)plt_get_count ());
+    // The current playlist is the selected tab, the one with the frame has the focus
+    XCTAssertEqualObjects(tabs[0].accessibilityValue, @YES);
+    XCTAssertEqualObjects(tabs[1].accessibilityValue, @NO);
+    XCTAssertTrue(tabs[0].isAccessibilitySelected);
+    XCTAssertFalse(tabs[0].isAccessibilityFocused);
+    XCTAssertTrue(tabs[1].isAccessibilityFocused);
+    XCTAssertEqualObjects([self.strip accessibilityFocusedUIElement], tabs[1]);
+    XCTAssertGreaterThan(tabs[1].accessibilityLabel.length, 0u);
+
+    [self press:' '];
+    tabs = self.strip.accessibilityChildren;
     XCTAssertEqualObjects(tabs[0].accessibilityValue, @NO);
     XCTAssertEqualObjects(tabs[1].accessibilityValue, @YES);
-    XCTAssertGreaterThan(tabs[1].accessibilityLabel.length, 0u);
+
+    [self.window makeFirstResponder:nil];
+    tabs = self.strip.accessibilityChildren;
+    XCTAssertFalse(tabs[1].isAccessibilityFocused);
 }
 
 #endif

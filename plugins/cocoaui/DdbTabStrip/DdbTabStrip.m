@@ -64,6 +64,11 @@ static const int tab_close_btn_size = 12;
     NSRect _closeTabButtonRect;
     BOOL _closeTabCapture;
 
+    // The tab which the keys moved the focus frame to, and the playlist which was current then (both referenced).
+    // NULL: the frame is on the current tab.
+    ddb_playlist_t *_highlightedPlaylist;
+    ddb_playlist_t *_highlightedWhileCurrent;
+
 #ifdef __APPLE__
     NSMutableArray<NSAccessibilityElement *> *_accessibilityTabElements;
 #endif
@@ -103,6 +108,7 @@ API_AVAILABLE(macos(15.0))
 - (void)dealloc {
     [self.trkProperties close];
     self.trkProperties = nil;
+    [self resetHighlight];
     [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
@@ -535,7 +541,7 @@ API_AVAILABLE(macos(15.0))
 #ifndef __APPLE__
     // macOS draws its own focus ring, see drawFocusRingMask
     if (self.window.firstResponder == self && self.window.isKeyWindow) {
-        NSBezierPath *frame = [self currentTabPath];
+        NSBezierPath *frame = [self highlightedTabPath];
         frame.lineWidth = 2;
         [self.accentColor set];
         [frame stroke];
@@ -573,44 +579,128 @@ API_AVAILABLE(macos(15.0))
     if (![super becomeFirstResponder]) {
         return NO;
     }
+    // The frame starts on the current tab
+    [self resetHighlight];
     [self scrollToTab:deadbeef->plt_get_curr_idx ()];
+    [self focusRingChanged];
     self.needsDisplay = YES;
     return YES;
 }
 
 - (BOOL)resignFirstResponder {
+    [self resetHighlight];
     self.needsDisplay = YES;
     return [super resignFirstResponder];
 }
 
-- (NSRect)currentTabCapsuleRect {
-    int current = deadbeef->plt_get_curr_idx ();
-    if (current < 0 || current >= deadbeef->plt_get_count ()) {
+- (void)resetHighlight {
+    if (_highlightedPlaylist != NULL) {
+        deadbeef->plt_unref (_highlightedPlaylist);
+        _highlightedPlaylist = NULL;
+    }
+    if (_highlightedWhileCurrent != NULL) {
+        deadbeef->plt_unref (_highlightedWhileCurrent);
+        _highlightedWhileCurrent = NULL;
+    }
+}
+
+/// The tab with the focus frame. It stays with its playlist when tabs are moved. It is the current one again when the
+/// current playlist has changed or its own tab is closed.
+- (int)highlightedTab {
+    if (_highlightedPlaylist != NULL) {
+        ddb_playlist_t *current = deadbeef->plt_get_curr ();
+        if (current != NULL) {
+            deadbeef->plt_unref (current);
+        }
+        int tab = deadbeef->plt_get_idx (_highlightedPlaylist);
+        if (tab >= 0 && current == _highlightedWhileCurrent) {
+            return tab;
+        }
+        [self resetHighlight];
+    }
+    return deadbeef->plt_get_curr_idx ();
+}
+
+/// Moves the focus frame, without switching the playlist
+- (void)highlightTab:(int)tab {
+    if (_dragging != no_tab) {
+        return; // the mouse is moving a tab
+    }
+    if (tab >= 0 && tab < deadbeef->plt_get_count ()) {
+        [self resetHighlight];
+        if (tab != deadbeef->plt_get_curr_idx ()) {
+            _highlightedPlaylist = deadbeef->plt_get_for_idx (tab);
+            _highlightedWhileCurrent = deadbeef->plt_get_curr ();
+        }
+    }
+    [self scrollToTab:self.highlightedTab];
+    [self focusRingChanged];
+    self.needsDisplay = YES;
+    [self postAccessibilityFocusChange];
+}
+
+- (void)switchToHighlightedTab {
+    if (_dragging != no_tab) {
+        return; // the mouse is moving a tab
+    }
+    int tab = self.highlightedTab;
+    if (tab < 0 || tab == deadbeef->plt_get_curr_idx ()) {
+        return;
+    }
+    deadbeef->plt_set_curr_idx (tab);
+    [self resetHighlight];
+    [self scrollToTab:tab];
+    [self focusRingChanged];
+    self.needsDisplay = YES;
+#ifdef __APPLE__
+    NSArray *tabs = self.accessibilityChildren;
+    if (tab < (int)tabs.count) {
+        NSAccessibilityPostNotification (tabs[tab], NSAccessibilityValueChangedNotification);
+    }
+#endif
+}
+
+- (void)postAccessibilityFocusChange {
+#ifdef __APPLE__
+    if (self.window.firstResponder != self) {
+        return;
+    }
+    int tab = self.highlightedTab;
+    NSArray *tabs = self.accessibilityChildren;
+    if (tab >= 0 && tab < (int)tabs.count) {
+        NSAccessibilityPostNotification (tabs[tab], NSAccessibilityFocusedUIElementChangedNotification);
+    }
+#endif
+}
+
+- (NSRect)highlightedTabCapsuleRect {
+    int highlighted = self.highlightedTab;
+    if (highlighted < 0 || highlighted >= deadbeef->plt_get_count ()) {
         return NSZeroRect;
     }
     int x = tabs_left_margin - (int)self.scrollPos;
-    for (int idx = 0; idx < current; idx++) {
+    for (int idx = 0; idx < highlighted; idx++) {
         x += [self tabWidthForIndex:idx] - tab_overlap_size;
     }
-    if (_dragging == current && !_prepare) {
+    if (_dragging == highlighted && !_prepare) {
         x = _movepos; // drawn where it is dragged to
     }
-    NSRect rect = [self tabRectForXPos:x width:[self tabWidthForIndex:current] height:self.bounds.size.height];
+    NSRect rect = [self tabRectForXPos:x width:[self tabWidthForIndex:highlighted] height:self.bounds.size.height];
     return NSInsetRect(rect, 0, 2);
 }
 
-- (NSBezierPath *)currentTabPath {
-    NSRect rect = self.currentTabCapsuleRect;
+- (NSBezierPath *)highlightedTabPath {
+    NSRect rect = self.highlightedTabCapsuleRect;
     CGFloat radius = NSHeight(rect) / 2;
     return [NSBezierPath bezierPathWithRoundedRect:rect xRadius:radius yRadius:radius];
 }
 
 - (NSRect)focusRingMaskBounds {
-    return NSIntersectionRect(self.currentTabCapsuleRect, self.bounds);
+    return NSIntersectionRect(self.highlightedTabCapsuleRect, self.bounds);
 }
 
 - (void)drawFocusRingMask {
-    [self.currentTabPath fill];
+    [self.highlightedTabPath fill];
 }
 
 - (void)focusRingChanged {
@@ -623,22 +713,25 @@ API_AVAILABLE(macos(15.0))
     NSString *characters = event.charactersIgnoringModifiers;
     NSEventModifierFlags modifiers = event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagShift);
     if (modifiers == 0 && characters.length == 1) {
-        int current = deadbeef->plt_get_curr_idx ();
         switch ([characters characterAtIndex:0]) {
         case NSLeftArrowFunctionKey:
-            [self switchToTab:current - 1];
+            [self highlightTab:self.highlightedTab - 1];
             return;
         case NSRightArrowFunctionKey:
-            [self switchToTab:current + 1];
+            [self highlightTab:self.highlightedTab + 1];
             return;
         case NSHomeFunctionKey:
-            [self switchToTab:0];
+            [self highlightTab:0];
             return;
         case NSEndFunctionKey:
-            [self switchToTab:deadbeef->plt_get_count () - 1];
+            [self highlightTab:deadbeef->plt_get_count () - 1];
+            return;
+        case ' ':
+            // As a segmented control: only Space switches, not Return
+            [self switchToHighlightedTab];
             return;
         case NSF2FunctionKey:
-            [self renameCurrentPlaylist];
+            [self renameHighlightedPlaylist];
             return;
         }
     }
@@ -646,32 +739,20 @@ API_AVAILABLE(macos(15.0))
     [super keyDown:event];
 }
 
-- (void)switchToTab:(int)tab {
-    if (_dragging != no_tab) {
-        return; // the mouse is moving a tab
-    }
-    if (tab >= 0 && tab < deadbeef->plt_get_count ()) {
-        deadbeef->plt_set_curr_idx (tab);
-    }
-    [self scrollToTab:deadbeef->plt_get_curr_idx ()];
-    [self focusRingChanged];
-    self.needsDisplay = YES;
-}
-
-- (void)renameCurrentPlaylist {
-    int current = deadbeef->plt_get_curr_idx ();
-    if (current < 0) {
+- (void)renameHighlightedPlaylist {
+    int highlighted = self.highlightedTab;
+    if (highlighted < 0) {
         return;
     }
-    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (current);
+    ddb_playlist_t *plt = deadbeef->plt_get_for_idx (highlighted);
     if (plt == NULL) {
         return;
     }
-    [self scrollToTab:current];
+    [self scrollToTab:highlighted];
     weakify(self);
     [self.playlistCommands renamePlaylist:plt relativeToRect:self.focusRingMaskBounds ofView:self preferredEdge:NSRectEdgeMaxY completion:^{
         strongify(self);
-        [self scrollToTab:deadbeef->plt_get_curr_idx ()];
+        [self scrollToTab:self.highlightedTab];
     }];
     deadbeef->plt_unref (plt);
 }
@@ -682,11 +763,11 @@ API_AVAILABLE(macos(15.0))
 
 /// Where the context menu opens which the keyboard asks for. menuForEvent: gets a right click in its middle.
 - (NSRect)selectionAnchorRect {
-    int current = deadbeef->plt_get_curr_idx ();
-    if (current < 0) {
+    int highlighted = self.highlightedTab;
+    if (highlighted < 0) {
         return NSRectFromCGRect(CGRectNull);
     }
-    [self scrollToTab:current];
+    [self scrollToTab:highlighted];
     return self.focusRingMaskBounds;
 }
 
@@ -717,13 +798,16 @@ API_AVAILABLE(macos(15.0))
         [_accessibilityTabElements addObject:[NSAccessibilityElement accessibilityElementWithRole:NSAccessibilityRadioButtonRole frame:NSZeroRect label:@"" parent:self]];
     }
     int current = deadbeef->plt_get_curr_idx ();
+    int focused = self.window.firstResponder == self ? self.highlightedTab : no_tab;
     int x = tabs_left_margin - (int)self.scrollPos;
     for (int idx = 0; idx < cnt; idx++) {
         int width = [self tabWidthForIndex:idx];
         NSAccessibilityElement *element = _accessibilityTabElements[idx];
         element.accessibilityLabel = plt_get_title_wrapper (idx);
+        // The current playlist is the selected tab, the focus is on the one with the frame
         element.accessibilityValue = @(idx == current);
         element.accessibilitySelected = idx == current;
+        element.accessibilityFocused = idx == focused;
         element.accessibilityFrame = NSAccessibilityFrameInView(self, [self tabRectForXPos:x width:width height:self.bounds.size.height]);
         x += width - tab_overlap_size;
     }
@@ -732,6 +816,15 @@ API_AVAILABLE(macos(15.0))
 
 - (NSArray *)accessibilityTabs {
     return self.accessibilityChildren;
+}
+
+- (id)accessibilityFocusedUIElement {
+    int highlighted = self.window.firstResponder == self ? self.highlightedTab : no_tab;
+    NSArray *tabs = self.accessibilityChildren;
+    if (highlighted >= 0 && highlighted < (int)tabs.count) {
+        return tabs[highlighted];
+    }
+    return self;
 }
 #endif
 
@@ -1203,10 +1296,16 @@ API_AVAILABLE(macos(15.0))
             switch (_id) {
             case DB_EV_PLAYLISTSWITCHED:
                 [self frameDidChange];
-                [self scrollToTab:deadbeef->plt_get_curr_idx()];
+                [self scrollToTab:self.highlightedTab];
                 self.needsDisplay = YES;
+                [self postAccessibilityFocusChange];
                 break;
             case DB_EV_PLAYLISTCHANGED:
+                // (the frame leaves a closed tab for the current one, which may be out of sight)
+                if (p1 == DDB_PLAYLIST_CHANGE_DELETED && self.window.firstResponder == self) {
+                    [self scrollToTab:self.highlightedTab];
+                    [self postAccessibilityFocusChange];
+                }
                 [self focusRingChanged];
                 self.needsDisplay = YES;
                 break;

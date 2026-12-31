@@ -31,7 +31,9 @@
 @property (weak) IBOutlet NSBox *hiddenVertLine;
 /// Renames the playlist for the F2 key: the shared one, unless a test sets another
 @property (nonatomic) PlaylistCommands *playlistCommands;
-/// The capsule of the current tab, as far as it shows: the focus frame is around it
+/// The tab with the focus frame: the current one, unless the keys have moved the frame. -1 without playlists.
+- (int)highlightedTab;
+/// The capsule of the highlighted tab, as far as it shows: the focus frame is around it
 - (NSRect)focusRingMaskBounds;
 //- (IBAction)renamePlaylistCancelAction:(id)sender;
 //- (IBAction)renamePlaylistOKAction:(id)sender;
