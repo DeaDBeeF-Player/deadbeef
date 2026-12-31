@@ -283,3 +283,38 @@ undo_change_title(ddb_undobuffer_t *undobuffer, playlist_t *plt) {
     op->_super.deinit = _undo_operation_title_deinit;
     ddb_undobuffer_append_operation (undobuffer, &op->_super);
 }
+
+typedef struct {
+    ddb_undo_operation_t _super;
+    playlist_t *plt;
+    char *path; // NULL: the playlist had no file
+} undo_operation_file_path_t;
+
+static void
+_undo_operation_file_path_deinit (ddb_undo_operation_t *_op) {
+    undo_operation_file_path_t *op = (undo_operation_file_path_t *)_op;
+    plt_unref (op->plt);
+    free (op->path);
+}
+
+static void
+_undo_perform_change_file_path (ddb_undobuffer_t *undobuffer, ddb_undo_operation_t *_op) {
+    undo_operation_file_path_t *op = (undo_operation_file_path_t *)_op;
+    // the opposite operation, also when nothing else has been recorded yet
+    undo_change_file_path (undobuffer, op->plt);
+    plt_restore_file_path (op->plt, op->path);
+}
+
+void
+undo_change_file_path(ddb_undobuffer_t *undobuffer, playlist_t *plt) {
+    if (undobuffer == NULL || !plt->undo_enabled) {
+        return;
+    }
+    undo_operation_file_path_t *op = calloc (1, sizeof (undo_operation_file_path_t));
+    plt_ref (plt);
+    op->plt = plt;
+    op->path = plt->file_path != NULL ? strdup (plt->file_path) : NULL;
+    op->_super.perform = _undo_perform_change_file_path;
+    op->_super.deinit = _undo_operation_file_path_deinit;
+    ddb_undobuffer_append_operation (undobuffer, &op->_super);
+}

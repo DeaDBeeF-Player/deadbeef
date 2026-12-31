@@ -74,6 +74,7 @@ extern "C" {
 // that there's a better replacement in the newer deadbeef versions.
 
 // API version history:
+// 1.22 -- deadbeef-1.11.1
 // 1.21 -- deadbeef-1.11.0
 // 1.20 -- deadbeef-1.10.4
 // 1.19 -- deadbeef-1.10.1
@@ -108,7 +109,7 @@ extern "C" {
 // 0.1 -- deadbeef-0.2.0
 
 #define DB_API_VERSION_MAJOR 1
-#define DB_API_VERSION_MINOR 21
+#define DB_API_VERSION_MINOR 22
 
 #if defined(__clang__)
 
@@ -1868,6 +1869,16 @@ typedef struct {
     /// @return a bit for each value: 1<<DDB_REPLAYGAIN_ALBUMGAIN, 1<<DDB_REPLAYGAIN_TRACKGAIN, and so on;
     /// 0 if the track has none.
     uint32_t (*pl_get_item_replaygain_flags) (ddb_playItem_t *it);
+#endif
+
+#if (DDB_API_LEVEL >= 22)
+    /// Remember the playlist file which the playlist was loaded from, or last saved to, so that saving can offer it again.
+    /// NULL forgets it. It's kept in the settings, with the playlist, and never written into a playlist file. To have it
+    /// restored by undo, call this after the other changes of the same step, like after filling the playlist.
+    void (*plt_set_file_path) (ddb_playlist_t *plt, const char *path);
+
+    /// @return 1 and the file in @c buffer, or 0 and an empty string if there is none, or it doesn't fit
+    int (*plt_get_file_path) (ddb_playlist_t *plt, char *buffer, int size);
 #endif
 } DB_functions_t;
 

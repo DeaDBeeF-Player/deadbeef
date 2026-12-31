@@ -654,6 +654,114 @@ TEST_F (SaveAllPlaylistsTests, saved_copy_does_not_count_as_saved) {
     EXPECT_EQ (tracksIn (file (2)), 4);
 }
 
+// MARK: - The playlist file of a playlist
+
+// Starts with a single empty playlist, and can start again like the player does
+class PlaylistFilePathTests : public SaveFilesTests {
+protected:
+    void SetUp () override {
+        SaveFilesTests::SetUp ();
+        conf_enable_saving (1);
+        pl_free ();
+        pl_init ();
+        plt_add2 (0, "one");
+        plt_set_curr_idx (0);
+    }
+
+    void TearDown () override {
+        pl_free ();
+        pl_init ();
+        conf_enable_saving (0);
+        SaveFilesTests::TearDown ();
+    }
+
+    void restart () {
+        ASSERT_EQ (pl_save_all (), 0);
+        ASSERT_EQ (conf_save (), 0);
+        pl_free ();
+        pl_init ();
+        conf_free ();
+        conf_init ();
+        ASSERT_EQ (conf_load (), 0);
+        ASSERT_EQ (pl_load_all (), 0);
+    }
+
+    static void setPath (int idx, const char *value) {
+        playlist_t *plt = plt_get_for_idx (idx);
+        plt_set_file_path (plt, value);
+        plt_unref (plt);
+    }
+
+    static std::string pathOf (int idx) {
+        playlist_t *plt = plt_get_for_idx (idx);
+        char value[PATH_MAX] = "unchanged";
+        const int res = plt_get_file_path (plt, value, sizeof (value));
+        plt_unref (plt);
+        EXPECT_EQ (res, *value ? 1 : 0);
+        return value;
+    }
+};
+
+TEST_F (PlaylistFilePathTests, is_kept_after_a_restart) {
+    plt_add2 (1, "two");
+    plt_add2 (2, "three");
+    setPath (0, "/music/My Lists/first list.m3u8");
+    setPath (2, "/music/third.dbpl");
+    restart ();
+    EXPECT_EQ (pathOf (0), "/music/My Lists/first list.m3u8");
+    EXPECT_EQ (pathOf (1), "");
+    EXPECT_EQ (pathOf (2), "/music/third.dbpl");
+}
+
+TEST_F (PlaylistFilePathTests, stays_with_its_playlist_when_tabs_move) {
+    plt_add2 (1, "two");
+    plt_add2 (2, "three");
+    setPath (0, "/music/first.dbpl");
+    plt_move (0, 2);
+    restart ();
+    EXPECT_EQ (pathOf (0), "");
+    EXPECT_EQ (pathOf (2), "/music/first.dbpl");
+    plt_remove (0);
+    restart ();
+    EXPECT_EQ (pathOf (1), "/music/first.dbpl");
+}
+
+TEST_F (PlaylistFilePathTests, is_forgotten_when_the_last_playlist_is_emptied) {
+    setPath (0, "/music/first.dbpl");
+    plt_remove (0);
+    ASSERT_EQ (plt_get_count (), 1);
+    EXPECT_EQ (pathOf (0), "");
+    restart ();
+    EXPECT_EQ (pathOf (0), "");
+}
+
+TEST_F (PlaylistFilePathTests, is_forgotten_with_NULL) {
+    setPath (0, "/music/first.dbpl");
+    setPath (0, NULL);
+    EXPECT_EQ (pathOf (0), "");
+    restart ();
+    EXPECT_EQ (pathOf (0), "");
+}
+
+// The settings can't hold a line break; a part of the name would be a different file
+TEST_F (PlaylistFilePathTests, with_a_line_break_is_not_stored) {
+    setPath (0, "/music/first\nsecond.dbpl");
+    EXPECT_EQ (pathOf (0), "/music/first\nsecond.dbpl");
+    restart ();
+    EXPECT_EQ (pathOf (0), "");
+}
+
+TEST_F (PlaylistFilePathTests, is_not_in_a_saved_playlist) {
+    setPath (0, "/music/secret folder/first.dbpl");
+    EXPECT_EQ (pathOf (0), "/music/secret folder/first.dbpl");
+    playlist_t *plt = plt_get_for_idx (0);
+    ASSERT_EQ (plt_save (plt, NULL, NULL, path ("other/copy.dbpl").c_str (), NULL, NULL, NULL), 0);
+    plt_unref (plt);
+    ASSERT_EQ (pl_save_all (), 0);
+    EXPECT_EQ (read ("other/copy.dbpl").find ("secret folder"), std::string::npos);
+    EXPECT_EQ (read ("conf/playlists/0.dbpl").find ("secret folder"), std::string::npos);
+}
+
 // MARK: - Old temporary files and empty playlists
 
 TEST_F (SavePlaylistTests, empty_playlist_as_m3u_and_pls) {

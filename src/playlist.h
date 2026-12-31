@@ -101,6 +101,7 @@ typedef struct playlist_s {
     int adding_dir_depth;
     struct cue_used_file_s *cue_used_files;
     unsigned undo_enabled: 1;
+    char *file_path; // see plt_set_file_path
 } playlist_t;
 
 // global playlist control functions
@@ -427,6 +428,19 @@ plt_move_items (playlist_t *to, int iter, playlist_t *from, playItem_t *drop_bef
 // Undo treats this as one step, if `from` was filled without recording, like a playlist from `plt_alloc`.
 void
 plt_replace_contents (playlist_t *to, playlist_t *from);
+
+// The playlist file which the playlist was loaded from, or last saved to (NULL: none). It's kept in the settings, never in
+// a playlist file. A change which is made together with other changes of an undo step is a part of it.
+void
+plt_set_file_path (playlist_t *plt, const char *path);
+
+// Returns 1 and the path, or 0 and an empty string when there is none, or it doesn't fit into the buffer
+int
+plt_get_file_path (playlist_t *plt, char *buffer, int size);
+
+// For undo: sets the file without recording anything
+void
+plt_restore_file_path (playlist_t *plt, const char *path);
 
 void
 plt_move_all_items (playlist_t *to, playlist_t *from, playItem_t *insert_after);

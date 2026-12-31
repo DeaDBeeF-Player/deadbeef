@@ -37,4 +37,8 @@ undo_insert_items(ddb_undobuffer_t *undobuffer, playlist_t *plt, playItem_t **it
 void
 undo_change_title(ddb_undobuffer_t *undobuffer, playlist_t *plt);
 
+// Records the current playlist file of the playlist, to be called before it changes.
+void
+undo_change_file_path(ddb_undobuffer_t *undobuffer, playlist_t *plt);
+
 #endif /* undo_playlist_h */

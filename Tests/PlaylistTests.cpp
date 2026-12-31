@@ -173,6 +173,37 @@ TEST_F(PlaylistUndoTests, test_ReplaceContentsAndTitle_IsOneStep) {
     ddb_undobuffer_free (undo);
 }
 
+static std::string
+filePath (playlist_t *plt) {
+    char path[PATH_MAX];
+    plt_get_file_path (plt, path, sizeof (path));
+    return path;
+}
+
+TEST_F(PlaylistUndoTests, test_SetFilePathWithOtherChanges_UndoAndRedoChangeIt) {
+    plt_set_file_path (plt, "/music/first.dbpl");
+    ddb_undobuffer_free (consume ());
+
+    plt_clear (plt);
+    append (plt, "/loaded");
+    plt_set_file_path (plt, "/music/second.m3u");
+
+    ddb_undobuffer_t *redo = execute (consume ());
+    EXPECT_EQ (filePath (plt), "/music/first.dbpl");
+
+    ddb_undobuffer_t *undo = execute (redo);
+    EXPECT_EQ (filePath (plt), "/music/second.m3u");
+
+    ddb_undobuffer_free (undo);
+}
+
+// Saving changes nothing else, and must not become a step of its own
+TEST_F(PlaylistUndoTests, test_SetFilePathAlone_RecordsNothing) {
+    plt_set_file_path (plt, "/music/first.dbpl");
+    EXPECT_EQ (filePath (plt), "/music/first.dbpl");
+    EXPECT_FALSE (ddb_undobuffer_has_operations (ddb_undomanager_get_buffer (ddb_undomanager_shared ())));
+}
+
 TEST(PlaylistTests, test_SearchForValueInSingleValueItems_FindsTheItem) {
     playlist_t *plt = plt_alloc("test");
     playItem_t *it = pl_item_alloc();

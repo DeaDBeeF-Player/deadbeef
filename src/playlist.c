@@ -276,6 +276,16 @@ pl_unlock (void) {
 static void
 pl_item_free (playItem_t *it);
 
+static int
+_has_control_chars (const char *str) {
+    for (const uint8_t *p = (const uint8_t *)str; *p; p++) {
+        if (*p < 0x20) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static void
 plt_gen_conf (void) {
     if (_plt_loading) {
@@ -285,12 +295,18 @@ plt_gen_conf (void) {
     int cnt = plt_get_count ();
     int i;
     conf_remove_items ("playlist.tab.");
+    conf_remove_items ("playlist.file.");
 
     playlist_t *p = _playlists_head;
     for (i = 0; i < cnt; i++, p = p->next) {
         char s[100];
         snprintf (s, sizeof (s), "playlist.tab.%05d", i);
         conf_set_str (s, p->title);
+        // A value of the settings ends at a control character: a shortened path would name another file
+        if (p->file_path != NULL && !_has_control_chars (p->file_path)) {
+            snprintf (s, sizeof (s), "playlist.file.%05d", i);
+            conf_set_str (s, p->file_path);
+        }
         snprintf (s, sizeof (s), "playlist.cursor.%d", i);
         conf_set_int (s, p->current_row[PL_MAIN]);
         snprintf (s, sizeof (s), "playlist.scroll.%d", i);
@@ -586,6 +602,9 @@ plt_remove (int plt) {
 
     if (!_plt_loading && (_playlists_head && !_playlists_head->next)) {
         pl_clear ();
+        // the emptied playlist is a new one: saving it must not offer to overwrite the file of the removed one
+        free (p->file_path);
+        p->file_path = NULL;
         free (_current_playlist->title);
         _current_playlist->title = strdup (_ ("Default"));
         UNLOCK;
@@ -790,6 +809,8 @@ plt_free (playlist_t *plt) {
     if (plt->title) {
         free (plt->title);
     }
+    free (plt->file_path);
+    plt->file_path = NULL;
 
     while (plt->meta) {
         DB_metaInfo_t *m = plt->meta;
@@ -3081,6 +3102,11 @@ pl_load_all (void) {
             plt->current_row[PL_MAIN] = deadbeef->conf_get_int (conf, -1);
             snprintf (conf, sizeof (conf), "playlist.scroll.%d", i);
             plt->scroll = deadbeef->conf_get_int (conf, 0);
+            snprintf (conf, sizeof (conf), "playlist.file.%05d", i);
+            conf_lock ();
+            const char *file_path = conf_get_str_fast (conf, NULL);
+            plt->file_path = file_path != NULL ? strdup (file_path) : NULL;
+            conf_unlock ();
             plt->last_save_modification_idx = plt->modification_idx = 0;
             plt_unref (plt);
 
@@ -4115,6 +4141,45 @@ plt_replace_contents (playlist_t *to, playlist_t *from) {
         plt_add_meta (to, m->key, m->value);
     }
     UNLOCK;
+}
+
+void
+plt_restore_file_path (playlist_t *plt, const char *path) {
+    LOCK;
+    free (plt->file_path);
+    plt->file_path = path != NULL && *path ? strdup (path) : NULL;
+    plt_gen_conf ();
+    UNLOCK;
+    conf_save ();
+}
+
+void
+plt_set_file_path (playlist_t *plt, const char *path) {
+    LOCK;
+    // Together with other changes, like loading a file, this is a part of their undo step. Alone, like after saving, it's
+    // not something to undo.
+    ddb_undobuffer_t *undobuffer = ddb_undomanager_get_buffer (ddb_undomanager_shared ());
+    if (undobuffer != NULL && ddb_undobuffer_has_operations (undobuffer)) {
+        undo_change_file_path (undobuffer, plt);
+    }
+    plt_restore_file_path (plt, path);
+    UNLOCK;
+}
+
+int
+plt_get_file_path (playlist_t *plt, char *buffer, int size) {
+    if (size <= 0) {
+        return 0;
+    }
+    *buffer = 0;
+    int res = 0;
+    LOCK;
+    if (plt->file_path != NULL && strlen (plt->file_path) < (size_t)size) {
+        strcpy (buffer, plt->file_path);
+        res = 1;
+    }
+    UNLOCK;
+    return res;
 }
 
 void

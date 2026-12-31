@@ -661,6 +661,8 @@ static DB_functions_t deadbeef_api = {
     .plt_sort_v3 = plt_sort_v3,
     .get_shared_scriptable_root = _get_shared_scriptable_root,
     .pl_append_meta_full = (void (*) (ddb_playItem_t *it, const char *key, const char *value, int size))pl_append_meta_full,
+    .plt_set_file_path = (void (*) (ddb_playlist_t *plt, const char *path))plt_set_file_path,
+    .plt_get_file_path = (int (*) (ddb_playlist_t *plt, char *buffer, int size))plt_get_file_path,
 };
 
 DB_functions_t *deadbeef = &deadbeef_api;

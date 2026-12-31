@@ -620,7 +620,10 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
     }
     // Load into a temporary playlist first, so that all changes of the current one are a single undo step
     playlist_t *temp_plt = plt_alloc ("add-paths");
+    int path_count = 0;
+    char playlist_file[PATH_MAX] = ""; // the last path which was loaded as a playlist file
     while (parg < pend) {
+        path_count++;
         char resolved[PATH_MAX];
         const char *pname;
         if (realpath (parg, resolved)) {
@@ -640,6 +643,9 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
                 if (!it) {
                     trace_err ("failed to add file or folder %s\n", pname);
                 }
+                else if (pname == resolved) {
+                    snprintf (playlist_file, sizeof (playlist_file), "%s", pname);
+                }
             }
         }
         parg += strlen (parg);
@@ -656,6 +662,10 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
         }
     }
     plt_unref (temp_plt);
+    // The playlist which now is the contents of a single playlist file is loaded from that file
+    if (!queue && path_count == 1 && playlist_file[0]) {
+        plt_set_file_path (curr_plt, playlist_file);
+    }
     pl_save_current ();
     messagepump_push (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
     plt_add_files_end (curr_plt, 0);
