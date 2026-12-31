@@ -737,19 +737,6 @@ API_AVAILABLE(macos(15.0))
 
 #pragma mark -
 
--(NSRect)tabRectForIndex:(int)tab {
-    int width = 0;
-    int cnt = deadbeef->plt_get_count ();
-    for (int idx = 0; idx < cnt; idx++) {
-        int w = [self tabWidthForIndex:tab];
-        if (idx == tab) {
-            return NSMakeRect(width - self.scrollPos, 0, w, self.frame.size.height);
-        }
-        width += w - tab_overlap_size;
-    }
-    return NSMakeRect(0, 0, 0, 0);
-}
-
 -(int)tabUnderCursor:(NSPoint)point {
     if (NSEqualPoints(point, no_point)) {
         return no_tab;
