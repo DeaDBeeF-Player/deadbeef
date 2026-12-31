@@ -73,6 +73,7 @@ gtkui_add_dirs (GSList *lst) {
     }
 
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        char *new_title = NULL;
         int is_empty = 0 == deadbeef->plt_get_item_count (plt_curr, PL_MAIN);
         int is_single_item = g_slist_length (lst) == 1;
         int is_autorename_enabled = deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1);
@@ -92,7 +93,7 @@ gtkui_add_dirs (GSList *lst) {
                 if (!folder) {
                     folder = lst->data;
                 }
-                deadbeef->plt_set_title (plt_curr, folder+1);
+                new_title = strdup (folder+1);
             }
         }
         g_slist_foreach(lst, gtkpl_adddir_cb, plt);
@@ -107,6 +108,12 @@ gtkui_add_dirs (GSList *lst) {
             deadbeef->plt_move_all_items (plt_curr, plt, tail);
             if (tail != NULL) {
                 deadbeef->pl_item_unref (tail);
+            }
+
+            // here, to have it in the same undo step
+            if (new_title != NULL) {
+                deadbeef->plt_set_title (plt_curr, new_title);
+                free (new_title);
             }
 
             deadbeef->plt_save_config (plt_curr);

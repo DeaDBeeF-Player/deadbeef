@@ -648,6 +648,7 @@ gtkui_rename_playlist (ddb_playlist_t *plt) {
     int res = gtk_dialog_run (GTK_DIALOG (dlg));
     if (res == GTK_RESPONSE_OK) {
         const char *text = gtk_entry_get_text (GTK_ENTRY (e));
+        ddb_undo->set_action_name (_ ("Rename Playlist"));
         deadbeef->plt_set_title (plt, text);
     }
     gtk_widget_destroy (dlg);

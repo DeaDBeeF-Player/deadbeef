@@ -24,6 +24,7 @@
 #  include <config.h>
 #endif
 
+#include <dispatch/dispatch.h>
 #include <gio/gio.h>
 #include <gtk/gtk.h>
 #include <stdlib.h>
@@ -45,6 +46,7 @@
 #include "support.h"
 #include "trkproperties.h"
 #include "wingeom.h"
+#include "undointegration.h"
 #include "undostack.h"
 #include "medialib/medialibmanager.h"
 
@@ -503,25 +505,51 @@ suggest_playlist_file_name (void) {
     return *title ? g_strdup_printf ("%s.dbpl", title) : NULL;
 }
 
+// Adds the metadata of the loaded playlist (autosort settings and such) that plt doesn't have
 static void
-load_playlist_thread (void *data) {
-    char *fname = data;
+add_playlist_metadata (ddb_playlist_t *plt, ddb_playlist_t *loaded) {
+    deadbeef->pl_lock ();
+    for (DB_metaInfo_t *m = deadbeef->plt_get_metadata_head (loaded); m != NULL; m = m->next) {
+        deadbeef->plt_add_meta (plt, m->key, m->value);
+    }
+    deadbeef->pl_unlock ();
+}
+
+static void
+load_playlist (char *fname) {
     ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (plt) {
-        if (!deadbeef->plt_add_files_begin (plt, 0)) {
+    if (!plt) {
+        g_free (fname);
+        return;
+    }
+    if (deadbeef->plt_add_files_begin (plt, 0) != 0) {
+        deadbeef->plt_unref (plt);
+        g_free (fname);
+        return;
+    }
+
+    // Loading isn't recorded for undo, so it goes to a temporary playlist. Then everything is changed in one undo step.
+    ddb_playlist_t *loaded = deadbeef->plt_alloc ("load-playlist");
+
+    dispatch_async (dispatch_get_global_queue (DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        int abort = 0;
+        ddb_playItem_t *last = deadbeef->plt_load2 (0, loaded, NULL, fname, &abort, NULL, NULL);
+
+        gtkui_dispatch_on_main (^{
+            ddb_undo->set_action_name (_("Load Playlist"));
             deadbeef->plt_clear (plt);
-            int abort = 0;
-            ddb_playItem_t *last = deadbeef->plt_load2 (0, plt, NULL, fname, &abort, NULL, NULL);
+            deadbeef->plt_move_all_items (plt, loaded, NULL);
+            add_playlist_metadata (plt, loaded);
             if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
                 set_playlist_title_from_file (plt, fname);
             }
             deadbeef->plt_save_config (plt);
             deadbeef->plt_add_files_end (plt, 0);
-        }
-        deadbeef->plt_unref (plt);
-    }
-    g_free (fname);
-    deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
+            deadbeef->plt_unref (loaded);
+            deadbeef->plt_unref (plt);
+            g_free (fname);
+        });
+    });
 }
 
 gboolean
@@ -532,8 +560,7 @@ action_load_playlist_handler_cb (void *data) {
     {
         gchar *fname = g_slist_nth_data (lst, 0);
         if (fname) {
-            uintptr_t tid = deadbeef->thread_start (load_playlist_thread, fname);
-            deadbeef->thread_detach (tid);
+            load_playlist (fname);
         }
         g_slist_free(lst);
     }
