@@ -178,7 +178,7 @@ update_vorbis_comments (DB_playItem_t *it, OggVorbis_File *vorbis_file, const in
 static void
 set_meta_ll(DB_playItem_t *it, const char *key, const int64_t value)
 {
-    char string[11];
+    char string[21]; // any int64, with its sign and the final 0
     snprintf(string, sizeof(string), "%lld", (long long)value);
     deadbeef->pl_replace_meta(it, key, string);
 }

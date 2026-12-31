@@ -397,3 +397,27 @@ TEST_F(OpusGainTests, writeRemovedValues_removesHeaderGainAndTags) {
     EXPECT_EQ(trackGain (), "none");
     EXPECT_EQ(albumGain (), "none");
 }
+
+// A file of 10 GB or more. The size is reported by the player, so the file doesn't have to be that large.
+static DB_functions_t largeFileApi;
+
+static int64_t largeFileLength (DB_FILE *stream) {
+    return INT64_MAX;
+}
+
+TEST_F(OpusTagTests, test_insert_hugeFile_hasTheWholeFileSize) {
+    largeFileApi = *plug_get_api ();
+    largeFileApi.fgetlength = largeFileLength;
+    plugin = (DB_decoder_t *)opus_load (&largeFileApi);
+    writeFile (stream (1, {"TITLE=One"}));
+
+    playlist_t *plt = plt_alloc ("test");
+    plugin->insert ((ddb_playlist_t *)plt, nullptr, path.c_str ());
+    playItem_t *first = plt_get_first (plt, PL_MAIN);
+    ASSERT_NE(first, nullptr);
+    EXPECT_STREQ(pl_find_meta (first, ":FILE_SIZE"), "9223372036854775807");
+    pl_item_unref (first);
+    plt_unref (plt);
+
+    opus_load (plug_get_api ()); // the plugin keeps the pointer
+}
