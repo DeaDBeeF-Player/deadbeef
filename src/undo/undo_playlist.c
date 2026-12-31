@@ -248,3 +248,38 @@ undo_change_selection(ddb_undobuffer_t *undobuffer, playlist_t *plt) {
     op->_super.perform = _undo_perform_change_selection;
     ddb_undobuffer_append_operation(undobuffer, &op->_super);
 }
+
+typedef struct {
+    ddb_undo_operation_t _super;
+    playlist_t *plt;
+    char *title;
+} undo_operation_title_t;
+
+static void
+_undo_operation_title_deinit (ddb_undo_operation_t *_op) {
+    undo_operation_title_t *op = (undo_operation_title_t *)_op;
+    plt_unref (op->plt);
+    free (op->title);
+}
+
+static void
+_undo_perform_change_title (ddb_undobuffer_t *undobuffer, ddb_undo_operation_t *_op) {
+    undo_operation_title_t *op = (undo_operation_title_t *)_op;
+    // this records the opposite operation
+    plt_set_title (op->plt, op->title);
+}
+
+void
+undo_change_title(ddb_undobuffer_t *undobuffer, playlist_t *plt) {
+    if (undobuffer == NULL || !plt->undo_enabled) {
+        return;
+    }
+    // The selection isn't recorded: undo of a new title leaves it as it is
+    undo_operation_title_t *op = calloc (1, sizeof (undo_operation_title_t));
+    plt_ref (plt);
+    op->plt = plt;
+    op->title = strdup (plt->title);
+    op->_super.perform = _undo_perform_change_title;
+    op->_super.deinit = _undo_operation_title_deinit;
+    ddb_undobuffer_append_operation (undobuffer, &op->_super);
+}

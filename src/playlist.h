@@ -423,6 +423,11 @@ pl_set_cursor (int iter, int cursor);
 void
 plt_move_items (playlist_t *to, int iter, playlist_t *from, playItem_t *drop_before, uint32_t *indexes, int count);
 
+// Replaces the tracks of `to` with those of `from`, which becomes empty, and adds the metadata of `from` that `to` doesn't have.
+// Undo treats this as one step, if `from` was filled without recording, like a playlist from `plt_alloc`.
+void
+plt_replace_contents (playlist_t *to, playlist_t *from);
+
 void
 plt_move_all_items (playlist_t *to, playlist_t *from, playItem_t *insert_after);
 

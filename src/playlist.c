@@ -751,8 +751,12 @@ plt_get_title (playlist_t *p, char *buffer, int bufsize) {
 int
 plt_set_title (playlist_t *p, const char *title) {
     LOCK;
+    char *new_title = strdup (title);
+    if (strcmp (p->title, new_title)) {
+        undo_change_title (ddb_undomanager_get_buffer (ddb_undomanager_shared ()), p);
+    }
     free (p->title);
-    p->title = strdup (title);
+    p->title = new_title;
     plt_gen_conf ();
     UNLOCK;
     conf_save ();
@@ -4097,6 +4101,19 @@ plt_move_all_items (playlist_t *to, playlist_t *from, playItem_t *insert_after) 
         it = next;
     }
     ddb_undobuffer_group_end (ddb_undomanager_get_buffer (ddb_undomanager_shared ()));
+    UNLOCK;
+}
+
+void
+plt_replace_contents (playlist_t *to, playlist_t *from) {
+    plt_clear (to);
+    plt_reset_cursor (to);
+    plt_move_all_items (to, from, NULL);
+
+    LOCK;
+    for (DB_metaInfo_t *m = from->meta; m != NULL; m = m->next) {
+        plt_add_meta (to, m->key, m->value);
+    }
     UNLOCK;
 }
 

@@ -618,12 +618,8 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
             "it's not allowed to add files to playlist right now, because another file adding operation is in progress. please try again later.");
         return 1;
     }
-    // add files
-    if (!queue && !new_playlist) {
-        plt_clear (curr_plt);
-        messagepump_push (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
-        plt_reset_cursor (curr_plt);
-    }
+    // Load into a temporary playlist first, so that all changes of the current one are a single undo step
+    playlist_t *temp_plt = plt_alloc ("add-paths");
     while (parg < pend) {
         char resolved[PATH_MAX];
         const char *pname;
@@ -633,11 +629,11 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
         else {
             pname = parg;
         }
-        if (deadbeef->plt_add_dir2 (0, (ddb_playlist_t *)curr_plt, pname, NULL, NULL) < 0) {
-            if (deadbeef->plt_add_file2 (0, (ddb_playlist_t *)curr_plt, pname, NULL, NULL) < 0) {
+        if (deadbeef->plt_add_dir2 (0, (ddb_playlist_t *)temp_plt, pname, NULL, NULL) < 0) {
+            if (deadbeef->plt_add_file2 (0, (ddb_playlist_t *)temp_plt, pname, NULL, NULL) < 0) {
                 int ab = 0;
-                playItem_t *after = plt_get_last (curr_plt, PL_MAIN);
-                playItem_t *it = plt_load2 (0, curr_plt, after, pname, &ab, NULL, NULL);
+                playItem_t *after = plt_get_last (temp_plt, PL_MAIN);
+                playItem_t *it = plt_load2 (0, temp_plt, after, pname, &ab, NULL, NULL);
                 if (after) {
                     pl_item_unref (after);
                 }
@@ -649,6 +645,17 @@ add_paths (const char *paths, int len, int queue, char *sendback, int sbsize) {
         parg += strlen (parg);
         parg++;
     }
+    if (!queue && !new_playlist) {
+        plt_replace_contents (curr_plt, temp_plt);
+    }
+    else {
+        playItem_t *tail = plt_get_last (curr_plt, PL_MAIN);
+        plt_move_all_items (curr_plt, temp_plt, tail);
+        if (tail) {
+            pl_item_unref (tail);
+        }
+    }
+    plt_unref (temp_plt);
     pl_save_current ();
     messagepump_push (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
     plt_add_files_end (curr_plt, 0);
