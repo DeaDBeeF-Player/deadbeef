@@ -1561,3 +1561,7 @@ on_combobox_cli_incoming_playlist_changed
 void
 on_load_playlist_in_new_tab_changed    (GtkComboBox     *combobox,
                                         gpointer         user_data);
+
+void
+on_close_playlist_behaviour_changed    (GtkComboBox     *combobox,
+                                        gpointer         user_data);

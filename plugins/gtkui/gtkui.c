@@ -61,6 +61,7 @@
 #include "medialib/medialibmanager.h"
 #include "medialib/medialibwidget.h"
 #include "playlist/plcommon.h"
+#include "playlistfile.h"
 #include "pluginconf.h"
 #include "prefwin/prefwin.h"
 #include "progress.h"
@@ -655,47 +656,58 @@ gtkui_rename_playlist (ddb_playlist_t *plt) {
     return 0;
 }
 
+static gtkui_close_playlist_answer_t
+ask_to_remove_playlist (void *ctx, ddb_playlist_t *plt, int offer_save) {
+    char title[500];
+    deadbeef->plt_get_title (plt, title, sizeof (title));
+    GtkWidget *dlg = gtk_message_dialog_new (
+        GTK_WINDOW (mainwin),
+        GTK_DIALOG_MODAL,
+        GTK_MESSAGE_WARNING,
+        offer_save ? GTK_BUTTONS_NONE : GTK_BUTTONS_YES_NO,
+        _ ("Removing Playlist"));
+    gtk_message_dialog_format_secondary_text (
+        GTK_MESSAGE_DIALOG (dlg),
+        _ ("Do you really want to remove the playlist '%s'?"),
+        title);
+    gtk_window_set_title (GTK_WINDOW (dlg), _ ("Warning"));
+    if (offer_save) {
+        gtk_dialog_add_button (GTK_DIALOG (dlg), GTK_STOCK_SAVE, GTK_RESPONSE_APPLY);
+        GtkWidget *no = gtk_dialog_add_button (GTK_DIALOG (dlg), GTK_STOCK_NO, GTK_RESPONSE_NO);
+        gtk_dialog_add_button (GTK_DIALOG (dlg), GTK_STOCK_YES, GTK_RESPONSE_YES);
+        gtk_widget_grab_focus (no); // Enter keeps the playlist, like without the Save button
+    }
+    int response = gtk_dialog_run (GTK_DIALOG (dlg));
+    gtk_widget_destroy (dlg);
+    if (response == GTK_RESPONSE_APPLY) {
+        return GTKUI_CLOSE_PLAYLIST_ANSWER_SAVE;
+    }
+    return response == GTK_RESPONSE_YES ? GTKUI_CLOSE_PLAYLIST_ANSWER_CLOSE : GTKUI_CLOSE_PLAYLIST_ANSWER_KEEP;
+}
+
+static int
+save_removed_playlist (void *ctx, ddb_playlist_t *plt) {
+    return gtkui_save_playlist_with_dialog (plt);
+}
+
+static const gtkui_close_playlist_dialogs_t close_playlist_dialogs = {
+    .ask = ask_to_remove_playlist,
+    .save = save_removed_playlist,
+};
+
+static int
+close_playlist_behaviour (void) {
+    return deadbeef->conf_get_int ("gtkui.close_playlist_behaviour", GTKUI_CLOSE_PLAYLIST_WARN);
+}
+
 int
 gtkui_remove_playlist (ddb_playlist_t *plt) {
-    int plt_idx = deadbeef->plt_get_idx (plt);
-    if (plt_idx == -1) {
-        return -1;
-    }
-
-    char title[500];
-    if (deadbeef->plt_get_first (plt, PL_MAIN) != NULL) {
-        // playlist not empty, confirm first.
-        deadbeef->plt_get_title (plt, title, sizeof (title));
-        GtkWidget *dlg = gtk_message_dialog_new (
-            GTK_WINDOW (mainwin),
-            GTK_DIALOG_MODAL,
-            GTK_MESSAGE_WARNING,
-            GTK_BUTTONS_YES_NO,
-            _ ("Removing Playlist"));
-        gtk_message_dialog_format_secondary_text (
-            GTK_MESSAGE_DIALOG (dlg),
-            _ ("Do you really want to remove the playlist '%s'?"),
-            title);
-        gtk_window_set_title (GTK_WINDOW (dlg), _ ("Warning"));
-        int response = gtk_dialog_run (GTK_DIALOG (dlg));
-        gtk_widget_destroy (dlg);
-        if (response != GTK_RESPONSE_YES) {
-            return -1;
-        }
-    }
-
-    deadbeef->plt_remove (plt_idx);
-    return 0;
+    return gtkui_playlist_close (deadbeef, plt, close_playlist_behaviour (), &close_playlist_dialogs);
 }
 
 int
 gtkui_remove_playlist_at_index (int plt_idx) {
-    int res = -1;
-    ddb_playlist_t *p = deadbeef->plt_get_for_idx (plt_idx);
-    if (p != NULL) {
-        res = gtkui_remove_playlist (p);
-    }
-    return res;
+    return gtkui_playlist_close_at_index (deadbeef, plt_idx, close_playlist_behaviour (), &close_playlist_dialogs);
 }
 
 int

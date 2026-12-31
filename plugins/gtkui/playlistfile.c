@@ -91,3 +91,50 @@ gtkui_playlist_save_to_file (DB_functions_t *api, ddb_playlist_t *plt, const cha
     api->plt_set_file_path (plt, fname);
     return 0;
 }
+
+int
+gtkui_playlist_close (
+    DB_functions_t *api,
+    ddb_playlist_t *plt,
+    int behaviour,
+    const gtkui_close_playlist_dialogs_t *dialogs) {
+    if (api->plt_get_idx (plt) == -1) {
+        return -1;
+    }
+
+    // the dialogs run the main loop, in which anything can happen to the playlists
+    api->plt_ref (plt);
+    int res = -1;
+    if (behaviour != GTKUI_CLOSE_PLAYLIST_JUST_CLOSE && api->plt_get_item_count (plt, PL_MAIN) != 0) {
+        const int offer_save = behaviour == GTKUI_CLOSE_PLAYLIST_WARN_AND_OFFER_SAVE;
+        const gtkui_close_playlist_answer_t answer = dialogs->ask (dialogs->ctx, plt, offer_save);
+        if (answer == GTKUI_CLOSE_PLAYLIST_ANSWER_KEEP
+            || (answer == GTKUI_CLOSE_PLAYLIST_ANSWER_SAVE && dialogs->save (dialogs->ctx, plt) != 0)) {
+            goto out;
+        }
+    }
+
+    const int idx = api->plt_get_idx (plt);
+    if (idx != -1) {
+        api->plt_remove (idx);
+        res = 0;
+    }
+out:
+    api->plt_unref (plt);
+    return res;
+}
+
+int
+gtkui_playlist_close_at_index (
+    DB_functions_t *api,
+    int idx,
+    int behaviour,
+    const gtkui_close_playlist_dialogs_t *dialogs) {
+    ddb_playlist_t *plt = api->plt_get_for_idx (idx);
+    if (plt == NULL) {
+        return -1;
+    }
+    const int res = gtkui_playlist_close (api, plt, behaviour, dialogs);
+    api->plt_unref (plt);
+    return res;
+}

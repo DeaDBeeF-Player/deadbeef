@@ -732,7 +732,7 @@ on_pltbrowser_button_press_end_event        (GtkWidget       *widget,
             }
             else if (deadbeef->conf_get_int ("gtkui.pltbrowser.mmb_delete_playlist", 0)) {
                 if (row_clicked != -1) {
-                    deadbeef->plt_remove (row_clicked);
+                    gtkui_remove_playlist_at_index (row_clicked);
                 }
             }
         }

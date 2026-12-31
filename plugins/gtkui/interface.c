@@ -1672,6 +1672,10 @@ create_prefwin (void)
   GtkWidget *label_load_in_new_tab;
   GtkWidget *load_playlist_in_new_tab;
   GtkWidget *load_playlist_in_new_tab_hint;
+  GtkWidget *hbox_close_playlist;
+  GtkWidget *label_close_playlist;
+  GtkWidget *close_playlist_behaviour;
+  GtkWidget *close_playlist_behaviour_hint;
   GtkWidget *label148;
   GtkWidget *label2;
   GtkWidget *notebook4;
@@ -2405,6 +2409,27 @@ create_prefwin (void)
   gtk_box_pack_start (GTK_BOX (vbox44), load_playlist_in_new_tab_hint, FALSE, FALSE, 0);
   gtk_label_set_line_wrap (GTK_LABEL (load_playlist_in_new_tab_hint), TRUE);
   gtk_misc_set_alignment (GTK_MISC (load_playlist_in_new_tab_hint), 0, 0.5);
+
+  hbox_close_playlist = gtk_hbox_new (FALSE, 8);
+  gtk_widget_show (hbox_close_playlist);
+  gtk_box_pack_start (GTK_BOX (vbox44), hbox_close_playlist, FALSE, FALSE, 0);
+
+  label_close_playlist = gtk_label_new (_("When closing playlist:"));
+  gtk_widget_show (label_close_playlist);
+  gtk_box_pack_start (GTK_BOX (hbox_close_playlist), label_close_playlist, FALSE, FALSE, 0);
+
+  close_playlist_behaviour = gtk_combo_box_text_new ();
+  gtk_widget_show (close_playlist_behaviour);
+  gtk_box_pack_start (GTK_BOX (hbox_close_playlist), close_playlist_behaviour, FALSE, FALSE, 0);
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (close_playlist_behaviour), _("Just close"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (close_playlist_behaviour), _("Warn"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (close_playlist_behaviour), _("Warn and offer to save"));
+
+  close_playlist_behaviour_hint = gtk_label_new ("");
+  gtk_widget_show (close_playlist_behaviour_hint);
+  gtk_box_pack_start (GTK_BOX (vbox44), close_playlist_behaviour_hint, FALSE, FALSE, 0);
+  gtk_label_set_line_wrap (GTK_LABEL (close_playlist_behaviour_hint), TRUE);
+  gtk_misc_set_alignment (GTK_MISC (close_playlist_behaviour_hint), 0, 0.5);
 
   label148 = gtk_label_new (_("Playlist"));
   gtk_widget_show (label148);
@@ -3499,6 +3524,9 @@ create_prefwin (void)
   g_signal_connect ((gpointer) load_playlist_in_new_tab, "changed",
                     G_CALLBACK (on_load_playlist_in_new_tab_changed),
                     NULL);
+  g_signal_connect ((gpointer) close_playlist_behaviour, "changed",
+                    G_CALLBACK (on_close_playlist_behaviour_changed),
+                    NULL);
   g_signal_connect ((gpointer) override_bar_colors, "toggled",
                     G_CALLBACK (on_override_bar_colors_toggled),
                     NULL);
@@ -3803,6 +3831,10 @@ create_prefwin (void)
   GLADE_HOOKUP_OBJECT (prefwin, label_load_in_new_tab, "label_load_in_new_tab");
   GLADE_HOOKUP_OBJECT (prefwin, load_playlist_in_new_tab, "load_playlist_in_new_tab");
   GLADE_HOOKUP_OBJECT (prefwin, load_playlist_in_new_tab_hint, "load_playlist_in_new_tab_hint");
+  GLADE_HOOKUP_OBJECT (prefwin, hbox_close_playlist, "hbox_close_playlist");
+  GLADE_HOOKUP_OBJECT (prefwin, label_close_playlist, "label_close_playlist");
+  GLADE_HOOKUP_OBJECT (prefwin, close_playlist_behaviour, "close_playlist_behaviour");
+  GLADE_HOOKUP_OBJECT (prefwin, close_playlist_behaviour_hint, "close_playlist_behaviour_hint");
   GLADE_HOOKUP_OBJECT (prefwin, label148, "label148");
   GLADE_HOOKUP_OBJECT (prefwin, label2, "label2");
   GLADE_HOOKUP_OBJECT (prefwin, notebook4, "notebook4");

@@ -65,6 +65,44 @@ gtkui_playlist_finish_loading (
 int
 gtkui_playlist_save_to_file (DB_functions_t *api, ddb_playlist_t *plt, const char *fname);
 
+// The setting "When closing playlist"
+enum {
+    GTKUI_CLOSE_PLAYLIST_JUST_CLOSE = 0,
+    GTKUI_CLOSE_PLAYLIST_WARN = 1, // the default
+    GTKUI_CLOSE_PLAYLIST_WARN_AND_OFFER_SAVE = 2,
+};
+
+typedef enum {
+    GTKUI_CLOSE_PLAYLIST_ANSWER_KEEP,
+    GTKUI_CLOSE_PLAYLIST_ANSWER_CLOSE,
+    GTKUI_CLOSE_PLAYLIST_ANSWER_SAVE,
+} gtkui_close_playlist_answer_t;
+
+// The dialogs of closing
+typedef struct {
+    void *ctx;
+    gtkui_close_playlist_answer_t (*ask) (void *ctx, ddb_playlist_t *plt, int offer_save);
+    // returns 0 when the playlist was saved
+    int (*save) (void *ctx, ddb_playlist_t *plt);
+} gtkui_close_playlist_dialogs_t;
+
+// Removes the playlist, after the questions which the setting behaviour asks for; empty playlists are removed without any.
+// Returns 0 when it was removed, -1 when it stays, or was removed in the meantime by something else.
+int
+gtkui_playlist_close (
+    DB_functions_t *api,
+    ddb_playlist_t *plt,
+    int behaviour,
+    const gtkui_close_playlist_dialogs_t *dialogs);
+
+// The same for the playlist at this position
+int
+gtkui_playlist_close_at_index (
+    DB_functions_t *api,
+    int idx,
+    int behaviour,
+    const gtkui_close_playlist_dialogs_t *dialogs);
+
 #ifdef __cplusplus
 }
 #endif

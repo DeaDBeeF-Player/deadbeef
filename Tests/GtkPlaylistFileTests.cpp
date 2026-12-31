@@ -23,6 +23,7 @@
 
 
 // (the headers of the player define macros "min" and "max", so they come last)
+#include <functional>
 #include "SaveFiles.h"
 #include "playlist.h"
 #include "plmeta.h"
@@ -208,4 +209,122 @@ TEST_F (GtkPlaylistLoadTabTests, failed_loading_adds_no_playlist) {
     fillCurrent ();
     finishLoading (0, 1, 1);
     EXPECT_EQ (playlists (), (std::vector<std::string>{ "*one:1:" }));
+}
+
+// MARK: - Closing
+
+// The playlists "one" and "two", each with a track, and dialogs which answer what the test sets
+class GtkPlaylistCloseTests : public GtkPlaylistFileTests {
+protected:
+    void SetUp () override {
+        GtkPlaylistFileTests::SetUp ();
+        plt_add2 (1, "two");
+        for (int i = 0; i < 2; i++) {
+            playlist_t *plt = plt_get_for_idx (i);
+            addTracks (plt, 1, "own");
+            plt_unref (plt);
+        }
+    }
+
+    static gtkui_close_playlist_answer_t ask (void *ctx, ddb_playlist_t *plt, int offerSave) {
+        GtkPlaylistCloseTests *test = (GtkPlaylistCloseTests *)ctx;
+        test->_asked++;
+        test->_offeredSave = offerSave;
+        if (test->_whileAsking) {
+            test->_whileAsking ();
+        }
+        return test->_answer;
+    }
+
+    static int saveDialog (void *ctx, ddb_playlist_t *plt) {
+        GtkPlaylistCloseTests *test = (GtkPlaylistCloseTests *)ctx;
+        test->_saved.push_back (titleOf ((playlist_t *)plt));
+        return test->_saveResult;
+    }
+
+    int close (int idx, int behaviour) {
+        const gtkui_close_playlist_dialogs_t dialogs = { this, ask, saveDialog };
+        return gtkui_playlist_close_at_index (deadbeef, idx, behaviour, &dialogs);
+    }
+
+    static std::vector<std::string> titles () {
+        std::vector<std::string> result;
+        for (int i = 0; i < plt_get_count (); i++) {
+            playlist_t *plt = plt_get_for_idx (i);
+            result.push_back (titleOf (plt));
+            plt_unref (plt);
+        }
+        return result;
+    }
+
+    gtkui_close_playlist_answer_t _answer = GTKUI_CLOSE_PLAYLIST_ANSWER_KEEP;
+    int _saveResult = 0;
+    std::function<void ()> _whileAsking;
+    int _asked = 0;
+    int _offeredSave = -1;
+    std::vector<std::string> _saved;
+};
+
+static const std::vector<std::string> both = { "one", "two" };
+static const std::vector<std::string> onlyOne = { "one" };
+
+TEST_F (GtkPlaylistCloseTests, just_close_does_not_ask) {
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_JUST_CLOSE), 0);
+    EXPECT_EQ (_asked, 0);
+    EXPECT_EQ (titles (), onlyOne);
+}
+
+TEST_F (GtkPlaylistCloseTests, warning_keeps_or_closes) {
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN), -1);
+    EXPECT_EQ (_offeredSave, 0);
+    EXPECT_EQ (titles (), both);
+    _answer = GTKUI_CLOSE_PLAYLIST_ANSWER_CLOSE;
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN), 0);
+    EXPECT_EQ (titles (), onlyOne);
+}
+
+TEST_F (GtkPlaylistCloseTests, empty_playlist_closes_without_asking) {
+    plt_add2 (2, "empty");
+    EXPECT_EQ (close (2, GTKUI_CLOSE_PLAYLIST_WARN_AND_OFFER_SAVE), 0);
+    EXPECT_EQ (_asked, 0);
+    EXPECT_EQ (titles (), both);
+}
+
+// The second playlist is closed while the first one is the current one
+TEST_F (GtkPlaylistCloseTests, saves_the_closed_playlist_and_closes_it) {
+    _answer = GTKUI_CLOSE_PLAYLIST_ANSWER_SAVE;
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN_AND_OFFER_SAVE), 0);
+    EXPECT_EQ (_offeredSave, 1);
+    EXPECT_EQ (_saved, (std::vector<std::string>{ "two" }));
+    EXPECT_EQ (titles (), onlyOne);
+}
+
+TEST_F (GtkPlaylistCloseTests, stays_open_after_cancelled_or_failed_saving) {
+    _answer = GTKUI_CLOSE_PLAYLIST_ANSWER_SAVE;
+    _saveResult = -1;
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN_AND_OFFER_SAVE), -1);
+    EXPECT_EQ (titles (), both);
+}
+
+TEST_F (GtkPlaylistCloseTests, closes_the_right_one_when_playlists_move_during_the_question) {
+    _answer = GTKUI_CLOSE_PLAYLIST_ANSWER_CLOSE;
+    _whileAsking = [] { plt_move (1, 0); };
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN), 0);
+    EXPECT_EQ (titles (), onlyOne);
+}
+
+TEST_F (GtkPlaylistCloseTests, removes_nothing_when_it_is_gone_after_the_question) {
+    plt_add2 (2, "three");
+    _answer = GTKUI_CLOSE_PLAYLIST_ANSWER_CLOSE;
+    _whileAsking = [] { plt_remove (1); };
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN), -1);
+    EXPECT_EQ (titles (), (std::vector<std::string>{ "one", "three" }));
+}
+
+TEST_F (GtkPlaylistCloseTests, releases_the_playlist) {
+    playlist_t *plt = plt_get_for_idx (1);
+    const int refc = plt->refc;
+    EXPECT_EQ (close (1, GTKUI_CLOSE_PLAYLIST_WARN), -1);
+    EXPECT_EQ (plt->refc, refc);
+    plt_unref (plt);
 }
