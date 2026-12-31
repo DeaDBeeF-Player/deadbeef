@@ -35,6 +35,10 @@
 #include <string.h>
 #include <sys/types.h>
 
+#ifndef ESTRPIPE
+#define ESTRPIPE 86 // only Linux has it
+#endif
+
 typedef struct fake_snd_pcm snd_pcm_t;
 typedef struct fake_snd_pcm_hw_params snd_pcm_hw_params_t;
 typedef struct fake_snd_pcm_sw_params snd_pcm_sw_params_t;
