@@ -274,3 +274,35 @@ TEST_F(Mp3TagPriorityTests, addedFile_hasTheSameValuesAsAReloadedOne) {
     EXPECT_EQ(value ((playItem_t *)it, "title"), "New");
     plt_unref (plt);
 }
+
+static std::string fileSize (const std::string &path) {
+    struct stat st = {};
+    stat (path.c_str (), &st);
+    return std::to_string ((long long)st.st_size);
+}
+
+TEST_F(Mp3TagPriorityTests, writeTags_shownFileSizeIsTheNewOne) {
+    settings (1, 0);
+    const std::string before = fileSize (path);
+    playItem_t *it = pl_item_alloc_init (path.c_str (), "stdmpg");
+    pl_add_meta (it, ":FILE_SIZE", before.c_str ());
+    pl_add_meta (it, "title", "Title");
+    EXPECT_EQ(plugin->write_metadata ((DB_playItem_t *)it), 0);
+    EXPECT_NE(fileSize (path), before);
+    EXPECT_EQ(value (it, ":FILE_SIZE"), fileSize (path));
+    pl_item_unref (it);
+}
+
+TEST_F(Mp3TagPriorityTests, writeTags_failed_keepsTheShownFileSize) {
+    playItem_t *it = pl_item_alloc_init (path.c_str (), "stdmpg");
+    pl_add_meta (it, ":FILE_SIZE", "1");
+    pl_add_meta (it, "title", "Title");
+    ASSERT_EQ(chmod (path.c_str (), 0444), 0);
+    if (access (path.c_str (), W_OK) == 0) {
+        pl_item_unref (it);
+        GTEST_SKIP() << "root can write to all files";
+    }
+    EXPECT_NE(plugin->write_metadata ((DB_playItem_t *)it), 0);
+    EXPECT_EQ(value (it, ":FILE_SIZE"), "1");
+    pl_item_unref (it);
+}

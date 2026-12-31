@@ -264,3 +264,23 @@ TEST_F(ApeTtaTagPriorityTests, ttaEdit_reloadHasOnlyTheNewValue) {
     expectValue ("title", "New title");
     expectValue ("album", "Ape album");
 }
+
+TEST_F(ApeTtaTagPriorityTests, writeTags_shownFileSizeIsTheNewOne) {
+    for (int i = 0; i < 2; i++) {
+        if (i == 0) {
+            makeApeFile ();
+        }
+        else {
+            unlink (path.c_str ());
+            makeTtaFile ();
+        }
+        SCOPED_TRACE(path);
+        playItem_t *it = pl_item_alloc_init (path.c_str (), plugin->plugin.id);
+        pl_add_meta (it, ":FILE_SIZE", "1");
+        pl_add_meta (it, "title", "Title");
+        ASSERT_EQ(plugin->write_metadata ((DB_playItem_t *)it), 0);
+        std::ifstream in (path, std::ios::binary | std::ios::ate);
+        EXPECT_EQ(std::string (pl_find_meta (it, ":FILE_SIZE")), std::to_string ((long long)in.tellg ()));
+        pl_item_unref (it);
+    }
+}

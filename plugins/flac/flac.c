@@ -1249,6 +1249,22 @@ cflac_write_metadata_ogg (DB_playItem_t *it, FLAC__StreamMetadata_VorbisComment 
 }
 #endif
 
+// The size of the file changes with its tags
+static void
+_update_file_size (DB_playItem_t *it, const char *fname) {
+    DB_FILE *fp = deadbeef->fopen (fname);
+    if (!fp) {
+        return;
+    }
+    int64_t size = deadbeef->fgetlength (fp);
+    deadbeef->fclose (fp);
+    if (size >= 0) {
+        char s[100];
+        snprintf (s, sizeof (s), "%lld", (long long)size);
+        deadbeef->pl_replace_meta (it, ":FILE_SIZE", s);
+    }
+}
+
 int
 cflac_write_metadata (DB_playItem_t *it) {
     int err = -1;
@@ -1456,6 +1472,8 @@ cflac_write_metadata (DB_playItem_t *it) {
         fprintf (stderr, "cflac_write_metadata: failed to write tags: code %d\n", res);
         goto error;
     }
+
+    _update_file_size (it, fname);
 
     err = 0;
 error:

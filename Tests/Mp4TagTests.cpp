@@ -843,3 +843,20 @@ TEST_P (Mp4OtherTagsTests, insertAndReadTags_apeTagWithoutMp4Tag_showsItsValues)
     EXPECT_EQ (value (_it, "numtracks"), "9");
     EXPECT_STREQ (pl_find_meta (_it, ":REPLAYGAIN_TRACKGAIN"), "-2.00 dB");
 }
+
+TEST_F (Mp4MultiValueTagTests, writeTags_shownFileSizeIsTheNewOne) {
+    writeFile (atom ("\xa9nam", text ("Title")));
+    pl_add_meta (_it, ":FILE_SIZE", "1");
+    pl_add_meta (_it, "title", "A title which makes the file larger");
+    ASSERT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), 0);
+    EXPECT_EQ (std::string (pl_find_meta (_it, ":FILE_SIZE")), std::to_string (fileContent ().size ()));
+}
+
+TEST_F (Mp4MultiValueTagTests, writeTags_failed_keepsTheShownFileSize) {
+    writeFile (atom ("\xa9nam", text ("Title")));
+    std::ofstream (_path, std::ios::binary | std::ios::trunc) << "not an mp4 file";
+    pl_add_meta (_it, ":FILE_SIZE", "1");
+    pl_add_meta (_it, "title", "New");
+    EXPECT_EQ (mp4_write_metadata ((DB_playItem_t *)_it), -1);
+    EXPECT_STREQ (pl_find_meta (_it, ":FILE_SIZE"), "1");
+}

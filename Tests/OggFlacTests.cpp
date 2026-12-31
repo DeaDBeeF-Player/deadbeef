@@ -345,3 +345,26 @@ TEST_F(OggFlacTests, test_seek_noSampleCount_playsFromThereToTheEnd) {
     plugin->free (info);
     pl_item_unref (it);
 }
+
+TEST_F(OggFlacTests, test_writeTags_shownFileSizeIsTheNewOne_orStaysWhenItFails) {
+    const std::string plain = std::string ("fLaC\x80\0\0\x22\x10\0\x10\0\0\0\0\0\0\0\x0a\xc4\x42\xf0", 22) + std::string (20, '\0');
+    for (const std::string &data : { plain, stream (1, 5000, 5000) }) {
+        std::ofstream (path, std::ios::binary | std::ios::trunc) << data;
+        playItem_t *it = pl_item_alloc_init (path.c_str (), "stdflac");
+        pl_add_meta (it, ":FILE_SIZE", "1");
+        pl_add_meta (it, "title", "A title which makes the file larger");
+
+        ASSERT_EQ(chmod (path.c_str (), 0444), 0);
+        if (access (path.c_str (), W_OK) != 0) { // root can write to all files
+            EXPECT_EQ(plugin->write_metadata ((DB_playItem_t *)it), -1);
+            EXPECT_STREQ(pl_find_meta (it, ":FILE_SIZE"), "1");
+        }
+        ASSERT_EQ(chmod (path.c_str (), 0644), 0);
+
+        ASSERT_EQ(plugin->write_metadata ((DB_playItem_t *)it), 0);
+        struct stat st;
+        ASSERT_EQ(stat (path.c_str (), &st), 0);
+        EXPECT_EQ(std::string (pl_find_meta (it, ":FILE_SIZE")), std::to_string ((long long)st.st_size));
+        pl_item_unref (it);
+    }
+}

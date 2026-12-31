@@ -685,6 +685,22 @@ _track_for_file (DB_playItem_t *it, mp4p_atom_t *mp4file, mp4p_file_callbacks_t 
     return res;
 }
 
+// The size of the file changes with its tags
+static void
+_update_file_size (DB_playItem_t *it, const char *fname) {
+    DB_FILE *fp = deadbeef->fopen (fname);
+    if (!fp) {
+        return;
+    }
+    int64_t size = deadbeef->fgetlength (fp);
+    deadbeef->fclose (fp);
+    if (size >= 0) {
+        char s[100];
+        snprintf (s, sizeof (s), "%lld", (long long)size);
+        deadbeef->pl_replace_meta (it, ":FILE_SIZE", s);
+    }
+}
+
 int
 mp4_write_metadata (DB_playItem_t *it) {
     char fname[PATH_MAX];
@@ -735,6 +751,7 @@ mp4_write_metadata (DB_playItem_t *it) {
     if (close_err < 0) {
         return -1;
     }
+    _update_file_size (it, fname);
     return 0;
 }
 

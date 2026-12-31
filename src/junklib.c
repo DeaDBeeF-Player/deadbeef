@@ -5150,6 +5150,20 @@ _has_own_id3v2_frame (playItem_t *it, const char *key) {
     return 0;
 }
 
+// The size of the file changes with its tags
+static void
+_update_file_size (playItem_t *it, const char *fname) {
+    DB_FILE *fp = deadbeef->fopen (fname);
+    if (!fp) {
+        return;
+    }
+    int64_t size = deadbeef->fgetlength (fp);
+    deadbeef->fclose (fp);
+    if (size >= 0) {
+        pl_set_meta_int64 (it, ":FILE_SIZE", size);
+    }
+}
+
 int
 junk_rewrite_tags (playItem_t *it, uint32_t junk_flags, int id3v2_version, const char *id3v1_encoding) {
     if (id3v2_version != 3 && id3v2_version != 4) {
@@ -5770,6 +5784,7 @@ error:
     }
     else {
         pl_set_item_flags (it, item_flags);
+        _update_file_size (it, fname);
     }
     return err;
 }
