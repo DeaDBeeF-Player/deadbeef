@@ -40,9 +40,18 @@
 #include "plugins.h"
 #include <deadbeef/deadbeef.h>
 #include "../plugins/converter/converter.h"
+extern "C" {
+#include "../shared/platformprocess.h"
+}
 
 extern "C" DB_plugin_t *
 converter_load (DB_functions_t *api);
+
+extern "C" int
+converter_test_encoder_cmdline (const char *encoder, char *enc, size_t size, const char *input, const char *output);
+
+extern "C" int
+converter_win_format_command (const char *encoder, const char *escaped_in, const char *escaped_out, char *enc, size_t size);
 
 extern DB_functions_t *deadbeef;
 
@@ -562,4 +571,98 @@ TEST_F (ConverterCopyTests, tags_are_written_before_old_file_is_replaced) {
     EXPECT_EQ (copy (), 0);
     EXPECT_EQ (_output_while_tagging, "old");
     EXPECT_EQ (read ("new.out"), _data + "tag");
+}
+
+#pragma mark - File names in the command line of the encoder
+
+// The command lines are run by the shell. "args" writes each of its arguments to a file.
+class ConverterCommandTests : public ConverterTests {
+protected:
+    std::string run (const char *encoder, const std::string &input, const std::string &output) {
+        char enc[PLATFORM_CMDLINE_MAX];
+        if (converter_test_encoder_cmdline (encoder, enc, sizeof (enc), input.c_str (), output.c_str ())) {
+            return "(no command)";
+        }
+        const std::string command = "args() { for a; do printf '<%s>' \"$a\"; done > '" + path ("args") + "'; }\n" + enc;
+        unlink (path ("args").c_str ());
+        platform_process_t *process = platform_process_start (command.c_str ());
+        if (!process || platform_process_finish (process) != 0) {
+            return "(failed)";
+        }
+        return read ("args");
+    }
+
+    // Each name runs "touch" when the shell reads it as a part of the command
+    Strings names () {
+        const std::string touch = "touch " + path ("run");
+        return { "a b.wav", "a;" + touch + ";.wav", "a&" + touch + "&.wav", "$(" + touch + ").wav", "`" + touch + "`.wav",
+                 "';" + touch + ";'.wav", "\";" + touch + ";\".wav", "it's \"a\" $HOME \\ * (1).wav" };
+    }
+
+    void expectArguments (const char *encoder, const std::string &before_in, const std::string &after_in, const std::string &before_out, const std::string &after_out) {
+        for (const std::string &name : names ()) {
+            const std::string in = "/in/" + name;
+            const std::string out = "/out/" + name;
+            EXPECT_EQ (run (encoder, in, out), "<" + before_in + in + after_in + "><" + before_out + out + after_out + ">") << encoder << " " << name;
+            EXPECT_NE (access (path ("run").c_str (), F_OK), 0) << "executed: " << encoder << " " << name;
+            unlink (path ("run").c_str ());
+        }
+    }
+};
+
+TEST_F (ConverterCommandTests, fields_without_quotes) {
+    expectArguments ("args %i %o", "", "", "", "");
+    expectArguments ("args --in=%i --out=%o", "--in=", "", "--out=", "");
+}
+
+TEST_F (ConverterCommandTests, fields_in_double_quotes) {
+    expectArguments ("args \"%i\" \"%o\"", "", "", "", "");
+    expectArguments ("args \"--in=%i\" \"--out=%o.part\"", "--in=", "", "--out=", ".part");
+    expectArguments ("args \"a b %i c\" x=\"$(printf %s \"%o\")\"", "a b ", " c", "x=", "");
+}
+
+TEST_F (ConverterCommandTests, fields_in_apostrophes) {
+    expectArguments ("args '%i' '%o'", "", "", "", "");
+    expectArguments ("args '--in=%i' '--out=%o.part'", "--in=", "", "--out=", ".part");
+    expectArguments ("args 'say \"%i\"' \"it's %o\"", "say \"", "\"", "it's ", "");
+}
+
+TEST_F (ConverterCommandTests, fields_after_backslashes_and_other_quotes) {
+    expectArguments ("args \\'%i \\\"%o", "'", "", "\"", "");
+}
+
+TEST_F (ConverterCommandTests, command_without_quotes_is_not_changed) {
+    char enc[PLATFORM_CMDLINE_MAX];
+    ASSERT_EQ (converter_test_encoder_cmdline ("flac %% -%x -o %o %i", enc, sizeof (enc), "-in$.wav", "o ut.flac"), 0);
+    EXPECT_STREQ (enc, "flac %% -%x -o \"o ut.flac\" \"./-in\\$.wav\"");
+}
+
+TEST_F (ConverterCommandTests, too_long_command_is_empty) {
+    char enc[40];
+    EXPECT_NE (converter_test_encoder_cmdline ("args \"%i\" '%o'", enc, sizeof (enc), "/in/file.wav", "/out/file.wav"), 0);
+    EXPECT_STREQ (enc, "");
+}
+
+// Windows starts the encoder without a shell; the command line is made the same way on all systems
+TEST (ConverterWindowsCommandTests, fields_get_quotes_only_where_preset_has_none) {
+    const struct {
+        const char *encoder;
+        const char *command;
+    } presets[] = {
+        { "enc %i -o %o %% %x", "enc \"C:\\a b\" -o \"D:\\c d\" %% %x" },
+        { "enc \"%i\" \"--out=%o.part\"", "enc \"C:\\a b\" \"--out=D:\\c d.part\"" },
+        { "enc '%i' '--out=%o'", "enc \"C:\\a b\" \"--out=D:\\c d\"" },
+        { "enc it's \"'%i'\" %o", "enc it's \"'C:\\a b'\" \"D:\\c d\"" },
+        { "enc \\\"%i\\\" %o", "enc \\\"\"C:\\a b\"\\\" \"D:\\c d\"" },
+        { "cmd /c \"enc %i %o\"", "cmd /c \"enc \"C:\\a b\" \"D:\\c d\"\"" },
+        { "cmd /c \"enc \"%i\" %o\"", "cmd /c \"enc \"C:\\a b\" \"D:\\c d\"\"" },
+    };
+    for (const auto &preset : presets) {
+        char enc[200];
+        EXPECT_EQ (converter_win_format_command (preset.encoder, "C:\\a b", "D:\\c d", enc, sizeof (enc)), 0);
+        EXPECT_STREQ (enc, preset.command) << preset.encoder;
+    }
+    char enc[10];
+    EXPECT_NE (converter_win_format_command ("enc %i", "C:\\a b", "D:\\c d", enc, sizeof (enc)), 0);
+    EXPECT_STREQ (enc, "");
 }

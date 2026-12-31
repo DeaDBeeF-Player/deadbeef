@@ -29,3 +29,14 @@
 #define dsp_preset_save converter_dsp_preset_save
 
 #include "../plugins/converter/converter.c"
+
+// The command line of an encoder, as the conversion makes it
+int
+converter_test_encoder_cmdline (const char *encoder, char *enc, size_t size, const char *input, const char *output) {
+    ddb_encoder_preset_t preset = { .encoder = (char *)encoder };
+    char escaped_out[PLATFORM_ESCAPED_PATH_MAX];
+    if (_escape_path (output, escaped_out, sizeof (escaped_out)) < 0) {
+        return -1;
+    }
+    return _get_encoder_cmdline (&preset, enc, size, escaped_out, output, input);
+}

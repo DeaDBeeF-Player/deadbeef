@@ -1139,9 +1139,213 @@ _escape_path (const char *path, char *out, size_t size) {
     return platform_escape_path_arg (path, out, size);
 }
 
+typedef struct {
+    char *s;
+    size_t size;
+    size_t len;
+    int overflow;
+} _cmdline_t;
+
+static void
+_cmdline_append (_cmdline_t *cmd, const char *str, size_t len) {
+    if (cmd->overflow || len >= cmd->size - cmd->len) {
+        cmd->overflow = 1;
+        return;
+    }
+    memcpy (cmd->s + cmd->len, str, len);
+    cmd->len += len;
+    cmd->s[cmd->len] = 0;
+}
+
+static void
+_cmdline_append_str (_cmdline_t *cmd, const char *str) {
+    _cmdline_append (cmd, str, strlen (str));
+}
+
+static int
+_is_field (const char *e) {
+    return e[0] == '%' && (e[1] == 'i' || e[1] == 'o');
+}
+
+// Apostrophes don't quote on Windows. A pair of them around a field means double quotes.
+static void
+_win_convert_apostrophes (char *encoder) {
+    int quoted = 0;
+    for (char *p = encoder; *p; p++) {
+        if (*p == '"') {
+            quoted = !quoted;
+        }
+        else if (!quoted && *p == '\'' && (p == encoder || strchr (" \t=", p[-1]))) {
+            int has_field = 0;
+            for (char *end = p + 1; *end && *end != '"'; end++) {
+                has_field |= _is_field (end);
+                if (*end == '\'' && (!end[1] || strchr (" \t", end[1]))) {
+                    if (has_field) {
+                        *p = *end = '"';
+                        p = end;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// The command line for Windows, which starts the program without a shell. The paths are escaped for a place between
+// double quotes; the quotes are added here unless the preset has them already. When it fails, the command line is empty.
+int
+converter_win_format_command (const char *encoder, const char *escaped_in, const char *escaped_out, char *enc, size_t size) {
+    *enc = 0;
+    char *command = strdup (encoder);
+    if (!command) {
+        return -1;
+    }
+    _win_convert_apostrophes (command);
+
+    // In cmd /c "..." the outer quotes are removed by cmd.exe, so the fields in them still need their own
+    const char *wrapper = NULL;
+    const size_t length = strlen (command);
+    for (const char *p = command; (p = strchr (p, '/')); p++) {
+        if (p[1] && strchr ("cCkK", p[1]) && p[2] == ' ' && p[3] == '"' && command[length - 1] == '"') {
+            wrapper = p + 3;
+            break;
+        }
+    }
+
+    _cmdline_t cmd = { .s = enc, .size = size };
+    int quoted = 0;
+    size_t backslashes = 0;
+    for (const char *e = command; *e; e++) {
+        if (e[0] == '%' && e[1] == '%') {
+            _cmdline_append (&cmd, e, 2);
+            e++;
+        }
+        else if (_is_field (e)) {
+            const char *quote = quoted ? "" : "\"";
+            _cmdline_append_str (&cmd, quote);
+            _cmdline_append_str (&cmd, e[1] == 'i' ? escaped_in : escaped_out);
+            _cmdline_append_str (&cmd, quote);
+            e++;
+        }
+        else {
+            const int is_wrapper = wrapper && (e == wrapper || e == command + length - 1);
+            if (*e == '"' && !(backslashes & 1) && !is_wrapper) {
+                quoted = !quoted;
+            }
+            backslashes = *e == '\\' ? backslashes + 1 : 0;
+            _cmdline_append (&cmd, e, 1);
+            continue;
+        }
+        backslashes = 0;
+    }
+    free (command);
+
+    if (cmd.overflow) {
+        *enc = 0;
+        return -1;
+    }
+    return 0;
+}
+
+#ifndef __MINGW32__
+// Appends the string in apostrophes, where sh reads nothing of it
+static void
+_cmdline_append_apostrophes (_cmdline_t *cmd, const char *str) {
+    _cmdline_append_str (cmd, "'");
+    for (const char *p = str; *p; p++) {
+        if (*p == '\'') {
+            _cmdline_append_str (cmd, "'\"'\"'");
+        }
+        else {
+            _cmdline_append (cmd, p, 1);
+        }
+    }
+    _cmdline_append_str (cmd, "'");
+}
+
+#define MAX_NESTING 32
+
+// The command line for sh, when the preset has quotes or backslashes.
+//
+// Quotes added around a path would cancel quotes of the preset. So the paths are put into variables in front of the
+// command: sh never reads the value of a variable as a part of the command, also where the quotes of the preset are
+// followed wrongly here. A field gets the quotes which are missing at its place.
+static void
+_format_quoted_command (_cmdline_t *cmd, const char *encoder, const char *in, const char *out) {
+    // A relative path which starts with "-" would be taken for an option, see _escape_path
+    _cmdline_append_str (cmd, "_ddbi=");
+    if (in[0] == '-' && in[1]) {
+        _cmdline_append_str (cmd, "./");
+    }
+    _cmdline_append_apostrophes (cmd, in);
+    _cmdline_append_str (cmd, ";_ddbo=");
+    if (out[0] == '-' && out[1]) {
+        _cmdline_append_str (cmd, "./");
+    }
+    _cmdline_append_apostrophes (cmd, out);
+    _cmdline_append_str (cmd, ";");
+
+    int apostrophes = 0;
+    int depth = 0;
+    char contexts[MAX_NESTING] = { 0 }; // '"', '`', '(' and 0 for the command itself
+    for (const char *e = encoder; *e; e++) {
+        const char context = contexts[depth];
+        if (e[0] == '%' && e[1] == '%') {
+            _cmdline_append (cmd, e, 2);
+            e++;
+            continue;
+        }
+        if (_is_field (e)) {
+            const char *name = e[1] == 'i' ? "${_ddbi}" : "${_ddbo}";
+            const char *before = apostrophes ? "'\"" : context == '"' ? "" : "\"";
+            const char *after = apostrophes ? "\"'" : context == '"' ? "" : "\"";
+            _cmdline_append_str (cmd, before);
+            _cmdline_append_str (cmd, name);
+            _cmdline_append_str (cmd, after);
+            e++;
+            continue;
+        }
+
+        char enter = 0;
+        if (apostrophes) {
+            apostrophes = *e != '\'';
+        }
+        else if (*e == '\\' && e[1]) {
+            // before a field it would take the meaning from the "$" of the variable
+            if (!_is_field (e + 1)) {
+                _cmdline_append (cmd, e, 2);
+                e++;
+            }
+            continue;
+        }
+        else if (*e == '"' || *e == '`') {
+            if (context == *e) {
+                depth--;
+            }
+            else {
+                enter = *e;
+            }
+        }
+        else if (*e == '\'' && context != '"') {
+            apostrophes = 1;
+        }
+        else if (*e == '(' && (context != '"' || (e > encoder && e[-1] == '$'))) {
+            enter = '(';
+        }
+        else if (*e == ')' && context == '(') {
+            depth--;
+        }
+        if (enter && depth + 1 < MAX_NESTING) {
+            contexts[++depth] = enter;
+        }
+        _cmdline_append (cmd, e, 1);
+    }
+}
+#endif
+
 // When it fails, the command line is empty: a command which was cut must not run
 static int
-_get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, size_t size, const char *escaped_out, const char *input_file_name) {
+_get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, size_t size, const char *escaped_out, const char *out, const char *input_file_name) {
     *enc = 0;
 
     char escaped_in[PLATFORM_ESCAPED_PATH_MAX];
@@ -1152,32 +1356,39 @@ _get_encoder_cmdline (ddb_encoder_preset_t *encoder_preset, char *enc, size_t si
 
     // formatting: %o = outfile, %i = infile
     const char *e = encoder_preset->encoder;
-    size_t n = 0;
+    if (!e) {
+        return 0;
+    }
 
-    while (e && *e) {
-        int l;
-        if (e[0] == '%' && e[1]) {
-            if (e[1] == 'o') {
-                l = snprintf (enc + n, size - n, "\"%s\"", escaped_out);
+    _cmdline_t cmd = { .s = enc, .size = size };
+#ifdef __MINGW32__
+    cmd.overflow = converter_win_format_command (e, escaped_in, escaped_out, enc, size) != 0;
+#else
+    if (strpbrk (e, "\"'`\\")) {
+        _format_quoted_command (&cmd, e, input_file_name, out);
+    }
+    else {
+        for (; *e; e++) {
+            if (e[0] == '%' && e[1] == '%') {
+                _cmdline_append (&cmd, e, 2);
+                e++;
             }
-            else if (e[1] == 'i') {
-                l = snprintf (enc + n, size - n, "\"%s\"", escaped_in);
+            else if (_is_field (e)) {
+                _cmdline_append_str (&cmd, "\"");
+                _cmdline_append_str (&cmd, e[1] == 'i' ? escaped_in : escaped_out);
+                _cmdline_append_str (&cmd, "\"");
+                e++;
             }
             else {
-                l = snprintf (enc + n, size - n, "%c%c", e[0], e[1]);
+                _cmdline_append (&cmd, e, 1);
             }
-            e += 2;
         }
-        else {
-            l = snprintf (enc + n, size - n, "%c", *e);
-            e++;
-        }
-        if (l < 0 || (size_t)l >= size - n) {
-            trace_err ("Failed to assemble encoder command line - buffer is not big enough, try to shorten your parameters. max allowed length is %u characters\n", (unsigned)(size - 1));
-            *enc = 0;
-            return -1;
-        }
-        n += l;
+    }
+#endif
+    if (cmd.overflow) {
+        trace_err ("Failed to assemble encoder command line - buffer is not big enough, try to shorten your parameters. max allowed length is %u characters\n", (unsigned)(size - 1));
+        *enc = 0;
+        return -1;
     }
 
     return 0;
@@ -1560,7 +1771,7 @@ _convert_file (ddb_converter_settings_t *settings, DB_playItem_t *it, const char
                         goto error;
                 }
 
-                if (_get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, input_file_name) < 0) {
+                if (_get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, out, input_file_name) < 0) {
                     goto error;
                 }
 
@@ -1625,7 +1836,7 @@ _convert_file (ddb_converter_settings_t *settings, DB_playItem_t *it, const char
         }
     }
     else if (encoder_preset->method == DDB_ENCODER_METHOD_FILENAME) {
-        if (_get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, fname) < 0) {
+        if (_get_encoder_cmdline (encoder_preset, enc, sizeof (enc), escaped_out, out, fname) < 0) {
             goto error;
         }
     }
