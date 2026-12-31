@@ -487,7 +487,7 @@ list_handle_keypress (DdbListview *ps, int keyval, int state, int iter) {
             }
 
             // select all between shift_sel_anchor and deadbeef->pl_get_cursor (ps->iterator)
-            int shift_sel_anchor = ddb_listview_get_shift_sel_anchor(ps);
+            int shift_sel_anchor = ddb_listview_range_anchor (ps, prev);
             int start = min (cursor, shift_sel_anchor);
             int end = max (cursor, shift_sel_anchor);
 

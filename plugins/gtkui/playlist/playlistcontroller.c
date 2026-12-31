@@ -214,6 +214,7 @@ songstarted_cb (gpointer data) {
             if (deadbeef->conf_get_int ("playlist.scroll.cursorfollowplayback", 1)) {
                 ddb_listview_select_single (d->listview, idx);
                 deadbeef->pl_set_cursor (PL_MAIN, idx);
+                ddb_listview_set_shift_sel_anchor (d->listview, -1);
             }
             if (deadbeef->conf_get_int ("playlist.scroll.followplayback", 1)) {
                 ddb_listview_scroll_to (d->listview, idx);
@@ -234,6 +235,7 @@ playlist_set_cursor (DdbListview *listview, DB_playItem_t *it) {
         int cursor = deadbeef->pl_get_cursor (PL_MAIN);
         if (new_cursor != cursor) {
             deadbeef->pl_set_cursor (PL_MAIN, new_cursor);
+            ddb_listview_set_shift_sel_anchor (listview, -1);
             ddb_listview_draw_row (listview, new_cursor, NULL);
             if (cursor != -1) {
                 ddb_listview_draw_row (listview, cursor, NULL);
@@ -292,6 +294,7 @@ trackfocus_cb (gpointer data) {
         if (cursor != -1) {
             ddb_listview_select_single (data, cursor);
             deadbeef->pl_set_cursor (PL_MAIN, cursor);
+            ddb_listview_set_shift_sel_anchor (data, -1);
             ddb_listview_scroll_to (data, cursor);
         }
         deadbeef->pl_unlock ();
@@ -314,6 +317,7 @@ playlist_list_refresh_cb (gpointer data) {
     if (_is_detached (DDB_LISTVIEW(data))) {
         return FALSE;
     }
+    ddb_listview_validate_shift_sel_anchor (DDB_LISTVIEW(data));
     ddb_listview_refresh (DDB_LISTVIEW(data), DDB_REFRESH_LIST);
     return FALSE;
 }
@@ -351,7 +355,7 @@ playlist_setup_cb (gpointer data) {
             }
         }
         // the row number of the last click belongs to the other playlist
-        ddb_listview_set_shift_sel_anchor (listview, cursor);
+        ddb_listview_switch_shift_sel_anchor (listview, plt);
         deadbeef->plt_unref (plt);
 
         if (scroll < 0) {

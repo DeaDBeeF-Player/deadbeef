@@ -264,11 +264,22 @@ ddb_listview_schedule_draw_tf(DdbListview *listview, int row_idx, guint source_i
 int
 ddb_listview_get_list_height (DdbListview *listview);
 
+// The row where the range starts which Shift selects; the one with the cursor if there is none yet.
 int
-ddb_listview_get_shift_sel_anchor (DdbListview *listview);
+ddb_listview_range_anchor (DdbListview *listview, int cursor);
 
+// -1: the next range starts at the cursor
 void
 ddb_listview_set_shift_sel_anchor(DdbListview *listview, int anchor);
+
+// To be called when rows or the selection may have changed: the anchor stays only if everything from there to the cursor
+// is selected.
+void
+ddb_listview_validate_shift_sel_anchor (DdbListview *listview);
+
+// Each playlist keeps its own anchor
+void
+ddb_listview_switch_shift_sel_anchor (DdbListview *listview, ddb_playlist_t *plt);
 
 DdbListviewGroupFormat *
 ddb_listview_get_group_formats (DdbListview *listview);

@@ -107,7 +107,9 @@ struct _DdbListviewPrivate {
     int areaselect_y; // y pixel-coordinate of anchor click relative to playlist origin
     int dragwait; // set to 1 when mouse was pressed down on already selected track, but not moved since (so we're waiting for dnd to begin)
     int drag_source_playlist;
-    int shift_sel_anchor;
+    int shift_sel_anchor; // row where the range starts which Shift selects, -1: the one with the cursor
+    ddb_playlist_t *shift_sel_plt; // the playlist of that row, only compared, not referenced
+    GHashTable *shift_sel_anchors; // the rows of the playlists which were shown before
 
     // header
     int col_autoresize;
@@ -608,6 +610,7 @@ ddb_listview_init (DdbListview *listview) {
     priv->dragwait = 0;
     priv->drag_source_playlist = -1;
     priv->shift_sel_anchor = -1;
+    priv->shift_sel_anchors = g_hash_table_new (g_direct_hash, g_direct_equal);
 
     priv->fwidth = -1;
 
@@ -661,6 +664,7 @@ ddb_listview_destroy (GObject *object) {
 
     draw_free (&priv->listctx);
     draw_free (&priv->grpctx);
+    g_hash_table_destroy (priv->shift_sel_anchors);
 
     // must be last, because the code above uses the datasource and the delegate
     if (listview->owner_destroy != NULL) {
@@ -2212,7 +2216,6 @@ ddb_listview_click_selection (
             priv->areaselect = 1;
             priv->areaselect_x = ex + priv->hscrollpos;
             priv->areaselect_y = ey + priv->scrollpos;
-            priv->shift_sel_anchor = pick_ctx->item_idx;
         }
         else if (selected && pick_ctx->type != PICK_EMPTY_SPACE && listview->delegate->drag_n_drop) {
             priv->dragwait = 1;
@@ -2314,6 +2317,9 @@ ddb_listview_list_mouse1_pressed (DdbListview *listview, int state, int ex, int 
             new_cursor = pick_ctx.item_idx;
         }
         ddb_listview_update_cursor (listview, new_cursor);
+    }
+    // a click without Shift is where the next range starts
+    if (!(state & GDK_SHIFT_MASK)) {
         priv->shift_sel_anchor = listview->datasource->cursor ();
     }
 
@@ -2354,12 +2360,13 @@ ddb_listview_list_mouse1_pressed (DdbListview *listview, int state, int ex, int 
         }
         else if (pick_ctx.type == PICK_ITEM || pick_ctx.type == PICK_EMPTY_SPACE) {
             // select range
+            int anchor = ddb_listview_range_anchor (listview, prev);
             int cursor = pick_ctx.item_idx;
-            if (prev > cursor && pick_ctx.type == PICK_EMPTY_SPACE) {
+            if (anchor > cursor && pick_ctx.type == PICK_EMPTY_SPACE) {
                 cursor++;
             }
-            int start = min (prev, cursor);
-            int end = max (prev, cursor);
+            int start = min (anchor, cursor);
+            int end = max (anchor, cursor);
 
             ddb_listview_select_range (listview, start, end);
             ddb_listview_update_cursor (listview, cursor);
@@ -2512,6 +2519,7 @@ ddb_listview_select_tracks_within_region (DdbListview *listview, int x, int star
     DdbListviewPickContext pick_ctx_start;
     DdbListviewPickContext pick_ctx_end;
 
+    DdbListviewPrivate *priv = DDB_LISTVIEW_GET_PRIVATE (listview);
     int start_idx = -1;
     int end_idx = -1;
 
@@ -2532,6 +2540,7 @@ ddb_listview_select_tracks_within_region (DdbListview *listview, int x, int star
         if (pick_ctx_start.type != PICK_EMPTY_SPACE || pick_ctx_end.type != PICK_EMPTY_SPACE) {
             ddb_listview_select_range (listview, start_idx, start_idx);
             ddb_listview_update_cursor (listview, start_idx);
+            priv->shift_sel_anchor = start_idx;
         }
         else {
             ddb_listview_deselect_all (listview);
@@ -2567,6 +2576,8 @@ ddb_listview_select_tracks_within_region (DdbListview *listview, int x, int star
 
     ddb_listview_select_range (listview, start_idx, end_idx);
     ddb_listview_update_cursor (listview, cursor);
+    // Shift continues from the row where the area selection started
+    priv->shift_sel_anchor = swapped ? end_idx : start_idx;
 }
 
 void
@@ -3022,6 +3033,9 @@ ddb_listview_list_button_press_event (GtkWidget *widget, GdkEventButton *event, 
             cursor = pick_ctx.item_grp_idx;
         }
         ddb_listview_update_cursor (listview, cursor);
+        if (cursor != -1) {
+            priv->shift_sel_anchor = cursor;
+        }
 
         ddb_playlist_t *playlist = deadbeef->plt_get_curr ();
         if (playlist != NULL) {
@@ -3750,9 +3764,67 @@ ddb_listview_get_list_height (DdbListview *listview) {
 }
 
 int
-ddb_listview_get_shift_sel_anchor (DdbListview *listview) {
+ddb_listview_range_anchor (DdbListview *listview, int cursor) {
     DdbListviewPrivate *priv = DDB_LISTVIEW_GET_PRIVATE (listview);
+    if (priv->shift_sel_anchor == -1) {
+        priv->shift_sel_anchor = max (cursor, 0);
+    }
     return priv->shift_sel_anchor;
+}
+
+void
+ddb_listview_validate_shift_sel_anchor (DdbListview *listview) {
+    DdbListviewPrivate *priv = DDB_LISTVIEW_GET_PRIVATE (listview);
+    if (priv->shift_sel_anchor == -1) {
+        return;
+    }
+    deadbeef->pl_lock ();
+    // while another playlist is being switched to, the rows aren't those of the anchor
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (plt == priv->shift_sel_plt) {
+        int cursor = listview->datasource->cursor ();
+        int start = min (priv->shift_sel_anchor, cursor);
+        int end = max (priv->shift_sel_anchor, cursor);
+        int selected = start >= 0 && end < listview->datasource->count ();
+        if (selected) {
+            DdbListviewIter it = listview->datasource->get_for_idx (start);
+            for (int idx = start; idx <= end && selected; idx++) {
+                if (it == NULL || !listview->datasource->is_selected (it)) {
+                    selected = 0;
+                }
+                else {
+                    it = next_playitem (listview, it);
+                }
+            }
+            if (it != NULL) {
+                listview->datasource->unref (it);
+            }
+        }
+        if (!selected) {
+            priv->shift_sel_anchor = -1;
+        }
+    }
+    if (plt != NULL) {
+        deadbeef->plt_unref (plt);
+    }
+    deadbeef->pl_unlock ();
+}
+
+void
+ddb_listview_switch_shift_sel_anchor (DdbListview *listview, ddb_playlist_t *plt) {
+    DdbListviewPrivate *priv = DDB_LISTVIEW_GET_PRIVATE (listview);
+    if (plt != priv->shift_sel_plt) {
+        if (priv->shift_sel_plt != NULL) {
+            // stored plus one, so that a playlist which isn't in the table gives -1
+            g_hash_table_insert (
+                priv->shift_sel_anchors,
+                priv->shift_sel_plt,
+                GINT_TO_POINTER (priv->shift_sel_anchor + 1));
+        }
+        priv->shift_sel_plt = plt;
+        priv->shift_sel_anchor = GPOINTER_TO_INT (g_hash_table_lookup (priv->shift_sel_anchors, plt)) - 1;
+    }
+    ddb_listview_validate_shift_sel_anchor (listview);
 }
 
 void

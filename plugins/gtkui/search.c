@@ -84,6 +84,8 @@ search_process (DdbListview *listview, ddb_playlist_t *plt) {
         deadbeef->pl_set_cursor (PL_SEARCH, deadbeef->pl_getcount (PL_SEARCH) - 1);
     }
     ddb_listview_list_setup (listview, ddb_listview_get_scroll_pos(listview));
+    // the rows are others now
+    ddb_listview_set_shift_sel_anchor (listview, -1);
     ddb_listview_refresh (listview, DDB_REFRESH_LIST);
 
     char title[1024] = "";
@@ -202,6 +204,7 @@ songstarted_cb (gpointer p) {
                 if (deadbeef->conf_get_int ("playlist.scroll.cursorfollowplayback", 1)) {
                     ddb_listview_select_single (listview, idx);
                     deadbeef->pl_set_cursor (PL_SEARCH, idx);
+                    ddb_listview_set_shift_sel_anchor (listview, -1);
                 }
                 if (deadbeef->conf_get_int ("playlist.scroll.followplayback", 1)) {
                     ddb_listview_scroll_to (listview, idx);
@@ -221,6 +224,7 @@ set_cursor (DdbListview *listview, DB_playItem_t *it) {
         int cursor = deadbeef->pl_get_cursor (PL_SEARCH);
         if (new_cursor != cursor) {
             deadbeef->pl_set_cursor (PL_SEARCH, new_cursor);
+            ddb_listview_set_shift_sel_anchor (listview, -1);
             ddb_listview_draw_row (listview, new_cursor, NULL);
             if (cursor != -1) {
                 ddb_listview_draw_row (listview, cursor, NULL);
@@ -269,6 +273,7 @@ trackfocus_cb (gpointer p) {
             if (idx != -1) {
                 ddb_listview_select_single (listview, idx);
                 deadbeef->pl_set_cursor (PL_SEARCH, idx);
+                ddb_listview_set_shift_sel_anchor (listview, -1);
                 ddb_listview_scroll_to (listview, idx);
             }
             deadbeef->pl_unlock ();
