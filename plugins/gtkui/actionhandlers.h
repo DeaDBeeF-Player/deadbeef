@@ -140,6 +140,10 @@ action_load_playlist_handler_cb (void *data);
 int
 action_load_playlist_handler (DB_plugin_action_t *act, ddb_action_context_t ctx);
 
+// Asks for a file, and saves plt to it. Returns 0 when it was saved, -1 when it was cancelled or failed.
+int
+gtkui_save_playlist_with_dialog (ddb_playlist_t *plt);
+
 gboolean
 action_save_playlist_handler_cb (void *data);
 

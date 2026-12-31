@@ -198,10 +198,11 @@ enum GtkuiFileChooserType {
 GSList *
 show_file_chooser (const gchar *title, enum GtkuiFileChooserType type, gboolean select_multiple);
 
-// Like show_file_chooser. initial_name, when set, is the file name a save dialog starts with.
+// Like show_file_chooser. initial_name, when set, is the file name a save dialog starts with, and chooses the file type
+// filter; initial_folder is the folder it starts in, instead of the one which was used last.
 GSList *
 show_file_chooser_with_name (const gchar *title, enum GtkuiFileChooserType type, gboolean select_multiple,
-                             const char *initial_name);
+                             const char *initial_folder, const char *initial_name);
 
 char *
 gtkui_trim_whitespace (char *p, size_t len);

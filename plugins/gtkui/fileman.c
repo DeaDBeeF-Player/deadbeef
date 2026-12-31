@@ -626,8 +626,10 @@ set_file_filter_loadplaylist(GtkFileChooser *dlg)
 
 #endif //USE_GTK_NATIVE_FILE_CHOOSER
 
+// Selects the filter of the type of initial_name, when there is one
 static void
-set_file_filter_saveplaylist (GtkFileChooser *dlg) {
+set_file_filter_saveplaylist (GtkFileChooser *dlg, const char *initial_name) {
+    const char *initial_ext = initial_name ? strrchr (initial_name, '.') : NULL;
     GtkFileFilter* flt;
     flt = gtk_file_filter_new ();
     gtk_file_filter_set_name (flt, _("DeaDBeeF playlist files (*.dbpl)"));
@@ -645,6 +647,9 @@ set_file_filter_saveplaylist (GtkFileChooser *dlg) {
                     snprintf (s, sizeof (s), "*.%s", exts[e]);
                     gtk_file_filter_add_pattern (flt, s);
                     gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (dlg), flt);
+                    if (initial_ext && !strcasecmp (initial_ext + 1, exts[e])) {
+                        gtk_file_chooser_set_filter (GTK_FILE_CHOOSER (dlg), flt);
+                    }
                 }
             }
         }
@@ -714,7 +719,7 @@ destroy_file_chooser(GtkFileChooser *dlg)
 
 GSList *
 show_file_chooser_with_name (const gchar *title, enum GtkuiFileChooserType type, gboolean select_multiple,
-                             const char *initial_name) {
+                             const char *initial_folder, const char *initial_name) {
     GtkFileChooserAction action;
     switch (type) {
     case GTKUI_FILECHOOSER_OPENFOLDER:
@@ -741,7 +746,7 @@ show_file_chooser_with_name (const gchar *title, enum GtkuiFileChooserType type,
     case GTKUI_FILECHOOSER_SAVEPLAYLIST:
         gtk_file_chooser_set_do_overwrite_confirmation (GTK_FILE_CHOOSER (dlg), TRUE);
         gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dlg), initial_name ? initial_name : "untitled.dbpl");
-        set_file_filter_saveplaylist(dlg);
+        set_file_filter_saveplaylist(dlg, initial_name);
         break;
     case GTKUI_FILECHOOSER_OPENFOLDER:
         break;
@@ -763,15 +768,19 @@ show_file_chooser_with_name (const gchar *title, enum GtkuiFileChooserType type,
     deadbeef->conf_lock ();
     gtk_file_chooser_set_current_folder_uri (GTK_FILE_CHOOSER (dlg), deadbeef->conf_get_str_fast (conf_lastdir, ""));
     deadbeef->conf_unlock ();
+    if (initial_folder) {
+        // stays at the last one when it doesn't exist anymore
+        gtk_file_chooser_set_current_folder (GTK_FILE_CHOOSER (dlg), initial_folder);
+    }
 
     int response = run_file_chooser(dlg);
 
-    // store folder
+    // store folder; not the one of initial_folder when the user only closes the dialog
     gchar *folder = gtk_file_chooser_get_current_folder_uri (GTK_FILE_CHOOSER (dlg));
-    if (folder) {
+    if (folder && (!initial_folder || response == GTK_RESPONSE_ACCEPT)) {
         deadbeef->conf_set_str (conf_lastdir, folder);
-        g_free (folder);
     }
+    g_free (folder);
     GSList *lst = NULL;
     if (response == GTK_RESPONSE_ACCEPT)
     {
@@ -791,7 +800,7 @@ show_file_chooser (const gchar          *title,
                    enum GtkuiFileChooserType type,
                    gboolean             select_multiple)
 {
-    return show_file_chooser_with_name (title, type, select_multiple, NULL);
+    return show_file_chooser_with_name (title, type, select_multiple, NULL, NULL);
 }
 
 char *

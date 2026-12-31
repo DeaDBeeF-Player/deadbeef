@@ -40,6 +40,7 @@
 #include "gtkui_api.h"
 #include "gtkui_deletefromdisk.h"
 #include "interface.h"
+#include "playlistfile.h"
 #include "prefwin/prefwin.h"
 #include "progress.h"
 #include "search.h"
@@ -478,41 +479,37 @@ action_cursor_follows_playback_handler (DB_plugin_action_t *act, ddb_action_cont
     return 0;
 }
 
-// Names the playlist after the loaded file, without its extension ("Road Trip.m3u8" -> "Road Trip")
-static void
-set_playlist_title_from_file (ddb_playlist_t *plt, const char *fname) {
+// The name of a playlist which is loaded from fname (free with g_free): without the extension,
+// "Road Trip.m3u8" -> "Road Trip"
+static gchar *
+playlist_title_from_file (const char *fname) {
     char *title = g_path_get_basename (fname);
     char *ext = strrchr (title, '.');
     if (ext && ext != title) {
         *ext = 0;
     }
-    deadbeef->plt_set_title (plt, title);
-    g_free (title);
+    return title;
 }
 
-// Returns "<tab name>.dbpl" for the current playlist (free with g_free), or NULL if it has no name
-static gchar *
-suggest_playlist_file_name (void) {
-    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-    if (!plt) {
-        return NULL;
+// Where the dialog for saving plt starts. name (free with g_free) can be NULL, and folder (too) is NULL for the one
+// which was used last.
+static void
+suggest_playlist_file (ddb_playlist_t *plt, gchar **folder, gchar **name) {
+    *folder = NULL;
+
+    // the file which it was loaded from or saved to
+    char path[PATH_MAX];
+    if (deadbeef->plt_get_file_path (plt, path, sizeof (path))) {
+        *folder = g_path_get_dirname (path);
+        *name = g_filename_display_basename (path);
+        return;
     }
+
     char title[1000];
     deadbeef->plt_get_title (plt, title, sizeof (title));
-    deadbeef->plt_unref (plt);
     // a tab name can contain characters that aren't allowed in file names
     g_strdelimit (title, "/\\:*?\"<>|", '_');
-    return *title ? g_strdup_printf ("%s.dbpl", title) : NULL;
-}
-
-// Adds the metadata of the loaded playlist (autosort settings and such) that plt doesn't have
-static void
-add_playlist_metadata (ddb_playlist_t *plt, ddb_playlist_t *loaded) {
-    deadbeef->pl_lock ();
-    for (DB_metaInfo_t *m = deadbeef->plt_get_metadata_head (loaded); m != NULL; m = m->next) {
-        deadbeef->plt_add_meta (plt, m->key, m->value);
-    }
-    deadbeef->pl_unlock ();
+    *name = *title ? g_strdup_printf ("%s.dbpl", title) : NULL;
 }
 
 static void
@@ -537,12 +534,12 @@ load_playlist (char *fname) {
 
         gtkui_dispatch_on_main (^{
             ddb_undo->set_action_name (_("Load Playlist"));
-            deadbeef->plt_clear (plt);
-            deadbeef->plt_move_all_items (plt, loaded, NULL);
-            add_playlist_metadata (plt, loaded);
+            gchar *title = NULL;
             if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
-                set_playlist_title_from_file (plt, fname);
+                title = playlist_title_from_file (fname);
             }
+            gtkui_playlist_replace_with_loaded (deadbeef, plt, loaded, fname, last != NULL, title);
+            g_free (title);
             deadbeef->plt_save_config (plt);
             deadbeef->plt_add_files_end (plt, 0);
             deadbeef->plt_unref (loaded);
@@ -641,36 +638,44 @@ confirm_playlist_format (ddb_playlist_t *plt, const char *fname) {
     return response == GTK_RESPONSE_YES;
 }
 
-gboolean
-action_save_playlist_handler_cb (void *data) {
-    gchar *name = suggest_playlist_file_name ();
-    GSList *lst = show_file_chooser_with_name (_("Save Playlist As"), GTKUI_FILECHOOSER_SAVEPLAYLIST, FALSE, name);
+int
+gtkui_save_playlist_with_dialog (ddb_playlist_t *plt) {
+    gchar *folder = NULL;
+    gchar *name = NULL;
+    suggest_playlist_file (plt, &folder, &name);
+    GSList *lst = show_file_chooser_with_name (
+        _("Save Playlist As"),
+        GTKUI_FILECHOOSER_SAVEPLAYLIST,
+        FALSE,
+        folder,
+        name);
+    g_free (folder);
     g_free (name);
 
-
-    if (lst)
-    {
+    int res = -1;
+    if (lst) {
         gchar *fname = g_slist_nth_data (lst, 0);
-
-        if (fname) {
-            ddb_playlist_t *plt = deadbeef->plt_get_curr ();
-            if (plt && !confirm_playlist_format (plt, fname)) {
-                deadbeef->plt_unref (plt);
-                plt = NULL;
+        if (fname && confirm_playlist_format (plt, fname)) {
+            res = gtkui_playlist_save_to_file (deadbeef, plt, fname);
+            if (res < 0) {
+                show_save_playlist_error (fname);
             }
-            if (plt) {
-                int res = deadbeef->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL);
-                if (res < 0) {
-                    show_save_playlist_error (fname);
-                }
-                else if (strlen (fname) < 1024) {
-                    deadbeef->conf_set_str ("gtkui.last_playlist_save_name", fname);
-                }
-                deadbeef->plt_unref (plt);
+            else if (strlen (fname) < 1024) {
+                deadbeef->conf_set_str ("gtkui.last_playlist_save_name", fname);
             }
-            g_free (fname);
-            g_slist_free(lst);
         }
+        g_free (fname);
+        g_slist_free (lst);
+    }
+    return res;
+}
+
+gboolean
+action_save_playlist_handler_cb (void *data) {
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (plt) {
+        gtkui_save_playlist_with_dialog (plt);
+        deadbeef->plt_unref (plt);
     }
     return FALSE;
 }
