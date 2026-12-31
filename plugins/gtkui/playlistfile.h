@@ -46,6 +46,21 @@ gtkui_playlist_replace_with_loaded (
     int success,
     const char *title);
 
+// Where a loaded playlist goes: it replaces the contents of the current playlist, or with open_new_tab goes to a new
+// playlist, which becomes the current one, unless the current one is empty. A new playlist is named title; the current one
+// gets this name only with rename_current. After a failure (success is 0) no new playlist is added.
+// loaded, fname and success are like in gtkui_playlist_replace_with_loaded.
+void
+gtkui_playlist_finish_loading (
+    DB_functions_t *api,
+    ddb_playlist_t *current,
+    ddb_playlist_t *loaded,
+    const char *fname,
+    int success,
+    const char *title,
+    int rename_current,
+    int open_new_tab);
+
 // Saves plt to fname, which becomes its file. Returns 0, or -1 when it can't be written; the file of plt stays then.
 int
 gtkui_playlist_save_to_file (DB_functions_t *api, ddb_playlist_t *plt, const char *fname);

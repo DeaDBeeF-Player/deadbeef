@@ -1667,6 +1667,11 @@ create_prefwin (void)
   GObject *listview_group_spacing_adj;
   GtkWidget *listview_group_spacing;
   GtkWidget *label165;
+  GtkWidget *playlist_files_separator;
+  GtkWidget *hbox_load_in_new_tab;
+  GtkWidget *label_load_in_new_tab;
+  GtkWidget *load_playlist_in_new_tab;
+  GtkWidget *load_playlist_in_new_tab_hint;
   GtkWidget *label148;
   GtkWidget *label2;
   GtkWidget *notebook4;
@@ -2376,6 +2381,30 @@ create_prefwin (void)
   label165 = gtk_label_new (_("pixels"));
   gtk_widget_show (label165);
   gtk_box_pack_start (GTK_BOX (hbox141), label165, FALSE, FALSE, 0);
+
+  playlist_files_separator = gtk_hseparator_new ();
+  gtk_widget_show (playlist_files_separator);
+  gtk_box_pack_start (GTK_BOX (vbox44), playlist_files_separator, FALSE, FALSE, 0);
+
+  hbox_load_in_new_tab = gtk_hbox_new (FALSE, 8);
+  gtk_widget_show (hbox_load_in_new_tab);
+  gtk_box_pack_start (GTK_BOX (vbox44), hbox_load_in_new_tab, FALSE, FALSE, 0);
+
+  label_load_in_new_tab = gtk_label_new (_("Loading playlist opens new tab:"));
+  gtk_widget_show (label_load_in_new_tab);
+  gtk_box_pack_start (GTK_BOX (hbox_load_in_new_tab), label_load_in_new_tab, FALSE, FALSE, 0);
+
+  load_playlist_in_new_tab = gtk_combo_box_text_new ();
+  gtk_widget_show (load_playlist_in_new_tab);
+  gtk_box_pack_start (GTK_BOX (hbox_load_in_new_tab), load_playlist_in_new_tab, FALSE, FALSE, 0);
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (load_playlist_in_new_tab), _("No"));
+  gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (load_playlist_in_new_tab), _("Yes"));
+
+  load_playlist_in_new_tab_hint = gtk_label_new ("");
+  gtk_widget_show (load_playlist_in_new_tab_hint);
+  gtk_box_pack_start (GTK_BOX (vbox44), load_playlist_in_new_tab_hint, FALSE, FALSE, 0);
+  gtk_label_set_line_wrap (GTK_LABEL (load_playlist_in_new_tab_hint), TRUE);
+  gtk_misc_set_alignment (GTK_MISC (load_playlist_in_new_tab_hint), 0, 0.5);
 
   label148 = gtk_label_new (_("Playlist"));
   gtk_widget_show (label148);
@@ -3467,6 +3496,9 @@ create_prefwin (void)
   g_signal_connect ((gpointer) listview_group_spacing, "value_changed",
                     G_CALLBACK (on_listview_group_spacing_value_changed),
                     NULL);
+  g_signal_connect ((gpointer) load_playlist_in_new_tab, "changed",
+                    G_CALLBACK (on_load_playlist_in_new_tab_changed),
+                    NULL);
   g_signal_connect ((gpointer) override_bar_colors, "toggled",
                     G_CALLBACK (on_override_bar_colors_toggled),
                     NULL);
@@ -3766,6 +3798,11 @@ create_prefwin (void)
   GLADE_HOOKUP_OBJECT (prefwin, label164, "label164");
   GLADE_HOOKUP_OBJECT (prefwin, listview_group_spacing, "listview_group_spacing");
   GLADE_HOOKUP_OBJECT (prefwin, label165, "label165");
+  GLADE_HOOKUP_OBJECT (prefwin, playlist_files_separator, "playlist_files_separator");
+  GLADE_HOOKUP_OBJECT (prefwin, hbox_load_in_new_tab, "hbox_load_in_new_tab");
+  GLADE_HOOKUP_OBJECT (prefwin, label_load_in_new_tab, "label_load_in_new_tab");
+  GLADE_HOOKUP_OBJECT (prefwin, load_playlist_in_new_tab, "load_playlist_in_new_tab");
+  GLADE_HOOKUP_OBJECT (prefwin, load_playlist_in_new_tab_hint, "load_playlist_in_new_tab_hint");
   GLADE_HOOKUP_OBJECT (prefwin, label148, "label148");
   GLADE_HOOKUP_OBJECT (prefwin, label2, "label2");
   GLADE_HOOKUP_OBJECT (prefwin, notebook4, "notebook4");

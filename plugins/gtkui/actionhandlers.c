@@ -534,14 +534,20 @@ load_playlist (char *fname) {
 
         gtkui_dispatch_on_main (^{
             ddb_undo->set_action_name (_("Load Playlist"));
-            gchar *title = NULL;
-            if (last && deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1)) {
-                title = playlist_title_from_file (fname);
-            }
-            gtkui_playlist_replace_with_loaded (deadbeef, plt, loaded, fname, last != NULL, title);
+            gchar *title = playlist_title_from_file (fname);
+            gtkui_playlist_finish_loading (
+                deadbeef,
+                plt,
+                loaded,
+                fname,
+                last != NULL,
+                title,
+                deadbeef->conf_get_int ("gtkui.name_playlist_from_folder", 1),
+                deadbeef->conf_get_int ("gtkui.load_playlist_in_new_tab", 0));
             g_free (title);
-            deadbeef->plt_save_config (plt);
             deadbeef->plt_add_files_end (plt, 0);
+            // the list of a new playlist was shown before it had tracks
+            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
             deadbeef->plt_unref (loaded);
             deadbeef->plt_unref (plt);
             g_free (fname);

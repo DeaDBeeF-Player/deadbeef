@@ -52,6 +52,37 @@ gtkui_playlist_replace_with_loaded (
     api->plt_set_file_path (plt, success ? fname : NULL);
 }
 
+void
+gtkui_playlist_finish_loading (
+    DB_functions_t *api,
+    ddb_playlist_t *current,
+    ddb_playlist_t *loaded,
+    const char *fname,
+    int success,
+    const char *title,
+    int rename_current,
+    int open_new_tab) {
+    if (!open_new_tab || api->plt_get_item_count (current, PL_MAIN) == 0) {
+        gtkui_playlist_replace_with_loaded (
+            api, current, loaded, fname, success, success && rename_current ? title : NULL);
+        api->plt_save_config (current);
+        return;
+    }
+
+    if (!success) {
+        return;
+    }
+    int idx = api->plt_add2 (api->plt_get_count (), title);
+    ddb_playlist_t *plt = idx >= 0 ? api->plt_get_for_idx (idx) : NULL;
+    if (plt == NULL) {
+        return;
+    }
+    gtkui_playlist_replace_with_loaded (api, plt, loaded, fname, success, NULL);
+    api->plt_set_curr (plt);
+    api->plt_save_config (plt);
+    api->plt_unref (plt);
+}
+
 int
 gtkui_playlist_save_to_file (DB_functions_t *api, ddb_playlist_t *plt, const char *fname) {
     if (api->plt_save (plt, NULL, NULL, fname, NULL, NULL, NULL) < 0) {

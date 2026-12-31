@@ -26,6 +26,7 @@
 #include "SaveFiles.h"
 #include "playlist.h"
 #include "plmeta.h"
+#include "pltmeta.h"
 extern "C" {
 #include "undo/undomanager.h"
 }
@@ -85,6 +86,37 @@ protected:
             deadbeef, (ddb_playlist_t *)plt, (ddb_playlist_t *)loaded, fname, success, title);
     }
 
+    // Finishes loading "/lists/new.m3u", which has 2 tracks, or nothing when it failed
+    static void finishLoading (int success, int renameCurrent, int openNewTab) {
+        playlist_t *current = plt_get_curr ();
+        playlist_t *loaded = loadedWith (success ? 2 : 0);
+        plt_add_meta (loaded, "autosort_mode", "random");
+        gtkui_playlist_finish_loading (
+            deadbeef,
+            (ddb_playlist_t *)current,
+            (ddb_playlist_t *)loaded,
+            "/lists/new.m3u",
+            success,
+            "new",
+            renameCurrent,
+            openNewTab);
+        plt_unref (loaded);
+        plt_unref (current);
+    }
+
+    // "title:number of tracks:file" of each playlist, with * for the current one
+    static std::vector<std::string> playlists () {
+        std::vector<std::string> result;
+        for (int i = 0; i < plt_get_count (); i++) {
+            playlist_t *plt = plt_get_for_idx (i);
+            result.push_back (
+                (i == plt_get_curr_idx () ? "*" : "") + titleOf (plt) + ":" +
+                std::to_string (plt_get_item_count (plt, PL_MAIN)) + ":" + pathOf (plt));
+            plt_unref (plt);
+        }
+        return result;
+    }
+
     static int save (playlist_t *plt, const std::string &fname) {
         return gtkui_playlist_save_to_file (deadbeef, (ddb_playlist_t *)plt, fname.c_str ());
     }
@@ -131,4 +163,49 @@ TEST_F (GtkPlaylistFileTests, failed_saving_keeps_the_file) {
     EXPECT_EQ (save (plt, path ("missing/first.dbpl")), -1);
     EXPECT_EQ (pathOf (plt), "/lists/old.dbpl");
     plt_unref (plt);
+}
+
+// MARK: - Loading into a new tab
+
+class GtkPlaylistLoadTabTests : public GtkPlaylistFileTests {
+protected:
+    // the playlist "one" with a track
+    void fillCurrent () {
+        playlist_t *plt = plt_get_curr ();
+        addTracks (plt, 1, "own");
+        plt_unref (plt);
+    }
+};
+
+TEST_F (GtkPlaylistLoadTabTests, without_the_setting_replaces_the_current_one) {
+    fillCurrent ();
+    finishLoading (1, 1, 0);
+    EXPECT_EQ (playlists (), (std::vector<std::string>{ "*new:2:/lists/new.m3u" }));
+}
+
+TEST_F (GtkPlaylistLoadTabTests, goes_to_a_new_current_playlist_named_after_the_file) {
+    fillCurrent ();
+    finishLoading (1, 0, 1); // the name is set even when the current one wouldn't be renamed
+    EXPECT_EQ (playlists (), (std::vector<std::string>{ "one:1:", "*new:2:/lists/new.m3u" }));
+    playlist_t *plt = plt_get_curr ();
+    pl_lock ();
+    EXPECT_STREQ (plt_find_meta (plt, "autosort_mode"), "random");
+    pl_unlock ();
+    plt_unref (plt);
+}
+
+TEST_F (GtkPlaylistLoadTabTests, uses_an_empty_current_playlist) {
+    finishLoading (1, 1, 1);
+    EXPECT_EQ (playlists (), (std::vector<std::string>{ "*new:2:/lists/new.m3u" }));
+}
+
+TEST_F (GtkPlaylistLoadTabTests, an_empty_current_playlist_keeps_its_name_without_renaming) {
+    finishLoading (1, 0, 1);
+    EXPECT_EQ (playlists (), (std::vector<std::string>{ "*one:2:/lists/new.m3u" }));
+}
+
+TEST_F (GtkPlaylistLoadTabTests, failed_loading_adds_no_playlist) {
+    fillCurrent ();
+    finishLoading (0, 1, 1);
+    EXPECT_EQ (playlists (), (std::vector<std::string>{ "*one:1:" }));
 }
