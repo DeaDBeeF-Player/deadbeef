@@ -27,6 +27,7 @@
 #import "PlaylistDropHandler.h"
 #import "PlaylistLocalDragDropHolder.h"
 #import "UndoIntegration.h"
+#include "plpaste.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -109,11 +110,8 @@ extern DB_functions_t *deadbeef;
         indices[i] = [holder.itemsIndices[i] unsignedIntValue];
     }
 
-    if (copy) {
-        deadbeef->plt_copy_items (playlist, PL_MAIN, from, NULL, indices, count);
-    }
-    else {
-        deadbeef->plt_move_items (playlist, PL_MAIN, from, NULL, indices, count);
+    plt_drop_items (playlist, NULL, from, indices, count, copy);
+    if (!copy) {
         deadbeef->plt_save_config (from);
     }
     free (indices);

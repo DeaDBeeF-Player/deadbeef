@@ -1636,12 +1636,7 @@ artwork_listener (ddb_artwork_listener_event_t event, void *user_data, int64_t p
 
     from = deadbeef->plt_get_for_idx(from_playlist);
 
-    if (copy) {
-        deadbeef->plt_copy_items (plt, PL_MAIN, from, (DB_playItem_t *)before, indices, count);
-    }
-    else {
-        deadbeef->plt_move_items (plt, PL_MAIN, from, (DB_playItem_t *)before, indices, count);
-    }
+    plt_drop_items (plt, (DB_playItem_t *)before, from, indices, count, copy);
 
     deadbeef->plt_save_config (plt);
     deadbeef->plt_save_config (from);

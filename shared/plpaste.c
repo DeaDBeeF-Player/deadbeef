@@ -92,3 +92,34 @@ plt_paste_items (ddb_playlist_t *plt, ddb_playItem_t * const *items, size_t coun
 
     return inserted_count > 0 ? 1 : 0;
 }
+
+void
+plt_drop_items (
+    ddb_playlist_t *to,
+    ddb_playItem_t *before,
+    ddb_playlist_t *from,
+    uint32_t *indices,
+    int count,
+    int copy) {
+    if (to == NULL || from == NULL) {
+        return;
+    }
+
+    // Tracks from another playlist are added like files are, then the end of the addition applies autosort to them
+    int adding = from != to && deadbeef->plt_add_files_begin (to, -1) == 0;
+
+    if (copy) {
+        deadbeef->plt_copy_items (to, PL_MAIN, from, before, indices, count);
+    }
+    else {
+        deadbeef->plt_move_items (to, PL_MAIN, from, before, indices, count);
+    }
+
+    if (adding) {
+        deadbeef->plt_add_files_end (to, -1);
+    }
+    // Files are being added already. Sorting the entire playlist needs no new tracks to be marked.
+    else if (from != to && deadbeef->plt_find_meta_int (to, "autosort_enabled", 0) == 1) {
+        deadbeef->plt_autosort (to);
+    }
+}

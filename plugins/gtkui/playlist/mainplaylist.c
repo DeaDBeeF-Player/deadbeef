@@ -28,6 +28,7 @@
 #include <string.h>
 #include "../../../shared/localization.h"
 #include "../../../shared/parser.h"
+#include "../../../shared/plpaste.h"
 #include "../drawing.h"
 #include "../gtkui.h"
 #include "../interface.h"
@@ -104,12 +105,7 @@ main_drag_n_drop_to_playlist (
     int length,
     int copy) {
     deadbeef->pl_lock ();
-    if (copy) {
-        deadbeef->plt_copy_items (plt, PL_MAIN, (ddb_playlist_t *)from_playlist, (DB_playItem_t *)before, indices, length);
-    }
-    else {
-        deadbeef->plt_move_items (plt, PL_MAIN, (ddb_playlist_t *)from_playlist, (DB_playItem_t *)before, indices, length);
-    }
+    plt_drop_items (plt, (DB_playItem_t *)before, (ddb_playlist_t *)from_playlist, indices, length, copy);
     if (!copy && from_playlist != plt) {
         deadbeef->plt_save_config (from_playlist);
     }

@@ -38,6 +38,17 @@ extern "C" {
 int
 plt_paste_items (ddb_playlist_t *plt, ddb_playItem_t * const *items, size_t count);
 
+/// Moves or copies the tracks of `from` with these indices (ascending) into `to`, before `before`, or at the end.
+/// Tracks which come from another playlist are added tracks for autosort; reordering `to` doesn't sort it.
+void
+plt_drop_items (
+    ddb_playlist_t *to,
+    ddb_playItem_t *before,
+    ddb_playlist_t *from,
+    uint32_t *indices,
+    int count,
+    int copy);
+
 #ifdef __cplusplus
 }
 #endif

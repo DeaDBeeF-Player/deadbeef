@@ -2073,6 +2073,7 @@
 		2DA1B0033200000100A0B0C7 /* PlaylistGroupFormat.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */; };
 		2DA1B0033200000100A0B0C8 /* PlaylistGroupFormat.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */; };
 		2DA1B0033200000100A0B0C9 /* PlaylistGroupTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */; };
+		2D5C7B103100000700A0B0C1 /* PlaylistDropTests.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D5C7B103100000700A0B0C3 /* PlaylistDropTests.cpp */; };
 		2DA1B0033200000100A0B0CA /* PlaylistGroupTree.h in Headers */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C4 /* PlaylistGroupTree.h */; };
 		2DA1B0033200000100A0B0CB /* PlaylistGroupTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */; };
 		2DA1B0033200000100A0B0CC /* PlaylistGroupTree.m in Sources */ = {isa = PBXBuildFile; fileRef = 2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */; };
@@ -6954,6 +6955,7 @@
 		2DA1B0033200000100A0B0C1 /* PlaylistGroupFormat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistGroupFormat.h; sourceTree = "<group>"; };
 		2DA1B0033200000100A0B0C2 /* PlaylistGroupFormat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroupFormat.m; sourceTree = "<group>"; };
 		2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroupTests.m; sourceTree = "<group>"; };
+		2D5C7B103100000700A0B0C3 /* PlaylistDropTests.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PlaylistDropTests.cpp; sourceTree = "<group>"; };
 		2DA1B0033200000100A0B0C4 /* PlaylistGroupTree.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistGroupTree.h; sourceTree = "<group>"; };
 		2DA1B0033200000100A0B0C5 /* PlaylistGroupTree.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaylistGroupTree.m; sourceTree = "<group>"; };
 		2DA8911F25FFEB9B0084860D /* PlaylistGroup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaylistGroup.h; sourceTree = "<group>"; };
@@ -12242,6 +12244,7 @@
 				2DA77010310A000100A0B0C3 /* Dsd2PcmTests.cpp */,
 				2DAC72A03100000100A0B035 /* PlaylistCommandsTests.m */,
 				2DA1C7A131A0000000D1B0A5 /* PlaylistTabStripTests.m */,
+				2D5C7B103100000700A0B0C3 /* PlaylistDropTests.cpp */,
 				2DA1B0033200000100A0B0C3 /* PlaylistGroupTests.m */,
 				2DE1A30A3110000100D0C0B2 /* PlaylistHeaderViewTests.m */,
 				2D5C7B103100000400A0B0C3 /* PlaylistSelectionTests.m */,
@@ -18843,6 +18846,7 @@
 				2D5C7B103100000400A0B0C4 /* PlaylistContentView.m in Sources */,
 				2D5C7B103100000400A0B0C5 /* PlaylistGroup.m in Sources */,
 				2DA1B0033200000100A0B0C8 /* PlaylistGroupFormat.m in Sources */,
+				2D5C7B103100000700A0B0C1 /* PlaylistDropTests.cpp in Sources */,
 				2DA1B0033200000100A0B0C9 /* PlaylistGroupTests.m in Sources */,
 				2DA1B0033200000100A0B0CC /* PlaylistGroupTree.m in Sources */,
 				2D5C7B103100000400A0B0C6 /* PlaylistLocalDragDropHolder.m in Sources */,
