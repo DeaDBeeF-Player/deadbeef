@@ -106,6 +106,7 @@ plugins/gtkui/pltmenu.c
 plugins/gtkui/pluginconf.c
 plugins/gtkui/prefwin/prefwin.c
 plugins/gtkui/prefwin/prefwinmedialib.c
+plugins/gtkui/prefwin/prefwinmisc.c
 plugins/gtkui/prefwin/prefwinplayback.c
 plugins/gtkui/prefwin/prefwinplugins.c
 plugins/gtkui/prefwin/prefwinsound.c
