@@ -127,7 +127,8 @@ test_args = [
     '-DGOOGLETEST_STATIC',
 ] + flac_test_args
 if staticlink
-    test_args += '-I' + static_deps / 'include'
+    # after the headers which stand in for those of the libraries
+    test_args += '-isystem' + static_deps / 'include'
 endif
 
 # plugin_cpp_dep: static builds link C++ with apgcc, which doesn't add the C++ library
