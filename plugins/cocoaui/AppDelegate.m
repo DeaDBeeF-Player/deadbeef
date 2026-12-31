@@ -1187,6 +1187,7 @@ main_cleanup_and_quit (void);
 
         if (!deadbeef->plt_add_files_begin (plt_curr, 0)) {
             dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+                NSString *newTitle = nil;
                 if (files.count == 1 && deadbeef->conf_get_int("cocoaui.name_playlist_from_folder", 1)) {
                     char *title = calloc(1, 1000);
                     BOOL isDefault = NO;
@@ -1201,10 +1202,7 @@ main_cleanup_and_quit (void);
                     title = NULL;
 
                     if (isEmpty || isDefault) {
-                        NSString *folder_name = files.firstObject.lastPathComponent;
-                        if (folder_name != nil) {
-                            deadbeef->plt_set_title(plt_curr, folder_name.UTF8String);
-                        }
+                        newTitle = files.firstObject.lastPathComponent;
                     }
                 }
 
@@ -1220,6 +1218,10 @@ main_cleanup_and_quit (void);
                         deadbeef->plt_move_all_items(plt_curr, plt, tail);
                         if (tail != NULL) {
                             deadbeef->pl_item_unref (tail);
+                        }
+                        // here, to have it in the same undo step
+                        if (newTitle != nil) {
+                            deadbeef->plt_set_title (plt_curr, newTitle.UTF8String);
                         }
                         deadbeef->pl_save_current();
                         ddb_undo->set_action_name (_("Add Folders"));
@@ -1611,22 +1613,24 @@ main_cleanup_and_quit (void);
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
             ddb_playlist_t *plt = deadbeef->plt_alloc ("load-playlist");
             ddb_playlist_t *plt_curr = deadbeef->plt_get_curr ();
-            deadbeef->plt_clear (plt_curr);
-            deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
             if (!deadbeef->plt_add_files_begin (plt_curr, 0)) {
                 int abort = 0;
                 ddb_playItem_t *last = deadbeef->plt_load2 (0, plt, NULL, fname.UTF8String, &abort, NULL, NULL);
+                NSString *title = nil;
                 if (last != NULL && deadbeef->conf_get_int ("cocoaui.name_playlist_from_folder", 1)) {
                     // Name the playlist after the loaded file, without its extension ("Road Trip.m3u8" -> "Road Trip")
-                    NSString *title = fname.lastPathComponent.stringByDeletingPathExtension;
-                    if (title.length > 0) {
-                        deadbeef->plt_set_title (plt_curr, title.UTF8String);
-                    }
+                    title = fname.lastPathComponent.stringByDeletingPathExtension;
                 }
                 if (!abort) {
                     dispatch_async(dispatch_get_main_queue(), ^{
+                        // All changes are made together, to have them in one undo step
+                        ddb_undo->set_action_name (_("Load Playlist"));
+                        deadbeef->plt_clear (plt_curr);
                         deadbeef->plt_move_all_items(plt_curr, plt, NULL);
-                        deadbeef->plt_save_config (plt);
+                        if (title.length > 0) {
+                            deadbeef->plt_set_title (plt_curr, title.UTF8String);
+                        }
+                        deadbeef->plt_save_config (plt_curr);
                         deadbeef->plt_add_files_end (plt_curr, 0);
                         deadbeef->plt_unref (plt);
                         deadbeef->plt_unref (plt_curr);

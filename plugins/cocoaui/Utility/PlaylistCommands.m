@@ -22,8 +22,10 @@
 */
 
 #import "DeletePlaylistConfirmationController.h"
+#import "Localization.h"
 #import "PlaylistCommands.h"
 #import "RenamePlaylistViewController.h"
+#import "UndoIntegration.h"
 
 extern DB_functions_t *deadbeef;
 
@@ -139,6 +141,7 @@ _title_of_playlist (ddb_playlist_t *playlist) {
     if (viewController.popover != self.renamePopover || plt == NULL || deadbeef->plt_get_idx (plt) == -1) {
         return;
     }
+    ddb_undo->set_action_name (_("Rename Playlist"));
     deadbeef->plt_set_title (plt, name.UTF8String);
     deadbeef->plt_save_config (plt);
     if (self.renameCompletion != nil) {

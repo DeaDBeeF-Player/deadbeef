@@ -63,6 +63,7 @@ plugins/cocoaui/Utility/BrowseButton.m
 plugins/cocoaui/Utility/DeletePlaylistConfirmationController.m
 plugins/cocoaui/Utility/FileManagerOpener.m
 plugins/cocoaui/Utility/FilesNotWrittenAlert.m
+plugins/cocoaui/Utility/PlaylistCommands.m
 plugins/cocoaui/Utility/PlaylistContextMenu.m
 plugins/cocoaui/Utility/RenamePlaylistViewController.m
 plugins/cocoaui/Utility/TrackContextMenu.m
