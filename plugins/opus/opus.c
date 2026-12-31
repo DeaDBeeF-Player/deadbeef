@@ -55,7 +55,7 @@ typedef struct {
     time_t started_timestamp;
 } opusdec_info_t;
 
-static const char * exts[] = { "ogg", "opus", "ogv", NULL };
+static const char * exts[] = { "ogg", "opus", "ogv", "oga", NULL };
 
 // opus file wrapper
 static int
