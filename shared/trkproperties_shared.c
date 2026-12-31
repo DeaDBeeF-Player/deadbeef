@@ -281,41 +281,6 @@ trkproperties_add_tags_of_file (DB_playItem_t *edited, DB_playItem_t *original) 
     deadbeef->pl_item_unref (file_track);
 }
 
-void
-trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
-    for (int i = 0; i < numtracks; i++) {
-        if (!_is_local (tracks[i]) || (deadbeef->pl_get_item_flags (tracks[i]) & DDB_IS_SUBTRACK)) {
-            continue;
-        }
-        DB_decoder_t *decoder = trkproperties_decoder_of_track (tracks[i]);
-        if (decoder && decoder->read_metadata) {
-            _read_tags_of_file (tracks[i], decoder);
-        }
-    }
-}
-
-int
-trkproperties_write_track (DB_playItem_t *track) {
-    DB_decoder_t *decoder = trkproperties_decoder_of_track (track);
-    if (!decoder || !decoder->write_metadata) {
-        return 0;
-    }
-    int is_cue_track = (deadbeef->pl_get_item_flags (track) & DDB_TAG_CUESHEET) != 0;
-    int err = decoder->write_metadata (track);
-    if (!_is_local (track)) {
-        return 0; // the tags of a stream are only in the playlist
-    }
-    if (err) {
-        return -1;
-    }
-    if (is_cue_track || !decoder->read_metadata) {
-        return 0;
-    }
-
-    _read_tags_of_file (track, decoder);
-    return 0;
-}
-
 static int
 _compare_tracks (const void *a, const void *b) {
     const DB_playItem_t *p = *(DB_playItem_t *const *)a;
@@ -323,8 +288,9 @@ _compare_tracks (const void *a, const void *b) {
     return (p > q) - (p < q);
 }
 
-void
-trkproperties_mark_playlists_modified (DB_playItem_t **tracks, int numtracks) {
+// Calls the function for each playlist which has at least one of the tracks
+static void
+_for_playlists_of_tracks (DB_playItem_t **tracks, int numtracks, void (*func) (ddb_playlist_t *plt)) {
     if (numtracks <= 0) {
         return;
     }
@@ -349,12 +315,70 @@ trkproperties_mark_playlists_modified (DB_playItem_t **tracks, int numtracks) {
             it = next;
         }
         if (found) {
-            deadbeef->plt_modified (plt);
+            func (plt);
         }
         deadbeef->plt_unref (plt);
     }
     deadbeef->pl_unlock ();
     free (sorted);
+}
+
+// Only sorting of the entire playlist (1): no tracks were added. A random order doesn't depend on the tags.
+static void
+_autosort_after_reload (ddb_playlist_t *plt) {
+    if (deadbeef->plt_find_meta_int (plt, "autosort_enabled", 0) != 1) {
+        return;
+    }
+    const char *mode = deadbeef->plt_find_meta (plt, "autosort_mode");
+    if (mode && strcmp (mode, "random")) {
+        deadbeef->plt_autosort (plt);
+    }
+}
+
+void
+trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks) {
+    for (int i = 0; i < numtracks; i++) {
+        if (!_is_local (tracks[i]) || (deadbeef->pl_get_item_flags (tracks[i]) & DDB_IS_SUBTRACK)) {
+            continue;
+        }
+        DB_decoder_t *decoder = trkproperties_decoder_of_track (tracks[i]);
+        if (decoder && decoder->read_metadata) {
+            _read_tags_of_file (tracks[i], decoder);
+        }
+    }
+    _for_playlists_of_tracks (tracks, numtracks, _autosort_after_reload);
+}
+
+int
+trkproperties_write_track (DB_playItem_t *track) {
+    DB_decoder_t *decoder = trkproperties_decoder_of_track (track);
+    if (!decoder || !decoder->write_metadata) {
+        return 0;
+    }
+    int is_cue_track = (deadbeef->pl_get_item_flags (track) & DDB_TAG_CUESHEET) != 0;
+    int err = decoder->write_metadata (track);
+    if (!_is_local (track)) {
+        return 0; // the tags of a stream are only in the playlist
+    }
+    if (err) {
+        return -1;
+    }
+    if (is_cue_track || !decoder->read_metadata) {
+        return 0;
+    }
+
+    _read_tags_of_file (track, decoder);
+    return 0;
+}
+
+static void
+_mark_playlist_modified (ddb_playlist_t *plt) {
+    deadbeef->plt_modified (plt);
+}
+
+void
+trkproperties_mark_playlists_modified (DB_playItem_t **tracks, int numtracks) {
+    _for_playlists_of_tracks (tracks, numtracks, _mark_playlist_modified);
 }
 
 void

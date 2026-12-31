@@ -41,6 +41,8 @@ trkproperties_build_track_list_for_ctx (ddb_playlist_t *plt, int ctx, DB_playIte
 
 /// Reads the tags of all the tracks from their files, whether they are selected or not. Streams and subtracks are left out.
 /// A track whose file can't be read keeps its tags.
+/// Then the playlists of the tracks whose autosort is on for the entire playlist are sorted, so don't call it while iterating
+/// over a playlist.
 void
 trkproperties_reload_tags (DB_playItem_t **tracks, int numtracks);
 

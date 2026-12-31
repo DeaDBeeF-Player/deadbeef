@@ -23,18 +23,23 @@
 
 #include "conf.h"
 #include "logger.h"
+#include "messagepump.h"
 #include "playlist.h"
 #include "plmeta.h"
+#include "pltmeta.h"
 #include <deadbeef/common.h>
 #include <gtest/gtest.h>
 #include <initializer_list>
 #include <string.h>
 #include <string>
+#include <utility>
 #include <vector>
 extern "C" {
 #include "actionhandlers.h"
 #include "cueutil.h"
 #include "trkproperties_shared.h"
+#include "undo/undobuffer.h"
+#include "undo/undomanager.h"
 }
 
 extern DB_functions_t *deadbeef;
@@ -142,7 +147,10 @@ protected:
         api.plug_get_decoder_list = recordingDecoderList;
         api.is_local_file = isPathWithoutScheme;
         // the action works on the current playlist
-        api.pl_get_first = [] (int iter) { return (DB_playItem_t *)plt_get_first (_plt, iter); };
+        api.plt_get_curr = [] {
+            plt_ref (_plt);
+            return (ddb_playlist_t *)_plt;
+        };
         api.sendmessage = [] (uint32_t id, uintptr_t ctx, uint32_t p1, uint32_t p2) { return 0; };
         deadbeef = &api;
         func ();
@@ -423,4 +431,130 @@ TEST_F (TrkPropertiesSharedTests, fieldNameAllowed_equalsSignOrControlCharacters
     for (const char *name : { "a=b", "=", "a\nb", "a\tb", "a\x7f" }) {
         EXPECT_FALSE (trkproperties_field_name_allowed (name)) << name;
     }
+}
+
+// Reloading the tags reverses the order of the titles: the first file gets the last one
+class ReloadTagsAutosortTests : public TrkPropertiesSharedTests {
+protected:
+    void SetUp () override {
+        TrkPropertiesSharedTests::SetUp ();
+        messagepump_init ();
+        ddb_undomanager_shared_init (NULL);
+        // Only the playlists of the player are searched for the tracks
+        _own = _plt;
+        _plt = plt_get_for_idx (plt_add (plt_get_count (), "reloaded"));
+        for (const char *uri : { "/a.flac", "/b.flac", "/c.flac" }) {
+            addTrack (uri, 0);
+            pl_add_meta (_plt->tail[PL_MAIN], "title", uri);
+        }
+        plt_add_meta (_plt, "autosort_mode", "tf");
+        plt_add_meta (_plt, "autosort_tf", "%title%");
+        plt_set_meta_int (_plt, "autosort_ascending", 1);
+    }
+
+    void TearDown () override {
+        plt_unref (_plt);
+        _plt = _own;
+        pl_free ();
+        pl_init ();
+        messagepump_free ();
+        TrkPropertiesSharedTests::TearDown ();
+    }
+
+    // Reads the title "z", "y", "x" for a, b, c
+    static int readReversedTitle (DB_playItem_t *it) {
+        std::string uri = deadbeef->pl_find_meta_raw (it, ":URI");
+        reloadedFiles.push_back (uri);
+        deadbeef->pl_delete_all_meta (it);
+        deadbeef->pl_add_meta (it, "title", std::string (1, (char)('z' - (uri[1] - 'a'))).c_str ());
+        return 0;
+    }
+
+    static void reloadAll () {
+        recordingDecoder.read_metadata = readReversedTitle;
+        DB_playItem_t **tracks = NULL;
+        int count = 0;
+        trkproperties_build_track_list_for_ctx ((ddb_playlist_t *)_plt, DDB_ACTION_CTX_PLAYLIST, &tracks, &count);
+        trkproperties_reload_tags (tracks, count);
+        trkproperties_free_track_list (&tracks, &count);
+    }
+
+    static std::string order () {
+        std::string result;
+        for (playItem_t *it = _plt->head[PL_MAIN]; it != NULL; it = it->next[PL_MAIN]) {
+            result += pl_find_meta_raw (it, ":URI")[1];
+        }
+        return result;
+    }
+
+    playlist_t *_own = nullptr;
+};
+
+TEST_F (ReloadTagsAutosortTests, reloadTags_autosortEntirePlaylist_sortsByTheNewTags) {
+    plt_set_meta_int (_plt, "autosort_enabled", 1);
+    withDecoder (reloadAll);
+    EXPECT_EQ (order (), "cba");
+}
+
+TEST_F (ReloadTagsAutosortTests, reloadTags_autosortOnlyNewTracks_keepsTheOrder) {
+    plt_set_meta_int (_plt, "autosort_enabled", 2);
+    withDecoder (reloadAll);
+    EXPECT_EQ (order (), "abc");
+}
+
+TEST_F (ReloadTagsAutosortTests, reloadTags_autosortOff_keepsTheOrder) {
+    plt_set_meta_int (_plt, "autosort_enabled", 0);
+    withDecoder (reloadAll);
+    EXPECT_EQ (order (), "abc");
+}
+
+TEST_F (ReloadTagsAutosortTests, reloadTags_autosortRandom_isNotShuffledAgain) {
+    plt_set_meta_int (_plt, "autosort_enabled", 1);
+    plt_replace_meta (_plt, "autosort_mode", "random");
+    for (char c = 'd'; c <= 'w'; c++) {
+        addTrack ((std::string ("/") + c + ".flac").c_str (), 0);
+    }
+    withDecoder (reloadAll);
+    EXPECT_EQ (order (), "abcdefghijklmnopqrstuvw");
+}
+
+TEST_F (ReloadTagsAutosortTests, reloadTags_otherPlaylistWithAutosort_isNotSorted) {
+    plt_set_meta_int (_plt, "autosort_enabled", 1);
+    playlist_t *reloaded = _plt;
+    _plt = plt_get_for_idx (plt_add (plt_get_count (), "other"));
+    addTrack ("/b.flac", 0);
+    addTrack ("/a.flac", 0);
+    plt_add_meta (_plt, "autosort_mode", "tf");
+    plt_add_meta (_plt, "autosort_tf", "%path%");
+    plt_set_meta_int (_plt, "autosort_ascending", 1);
+    plt_set_meta_int (_plt, "autosort_enabled", 1);
+    std::swap (_plt, reloaded);
+    withDecoder (reloadAll);
+    EXPECT_EQ (order (), "cba");
+    std::swap (_plt, reloaded);
+    EXPECT_EQ (order (), "ba");
+    std::swap (_plt, reloaded);
+    plt_unref (reloaded);
+}
+
+TEST_F (ReloadTagsAutosortTests, reloadMetadataAction_autosortEntirePlaylist_readsEachFileOnceThenSorts) {
+    plt_set_meta_int (_plt, "autosort_enabled", 1);
+    withDecoder ([] {
+        recordingDecoder.read_metadata = readReversedTitle;
+        action_reload_metadata_handler (NULL, DDB_ACTION_CTX_PLAYLIST);
+    });
+    EXPECT_EQ (reloadedFiles, (std::vector<std::string>{ "/a.flac", "/b.flac", "/c.flac" }));
+    EXPECT_EQ (order (), "cba");
+}
+
+TEST_F (ReloadTagsAutosortTests, reloadTags_autosortEntirePlaylist_undoRestoresTheOrder) {
+    plt_set_meta_int (_plt, "autosort_enabled", 1);
+    ddb_undobuffer_free (ddb_undomanager_consume_buffer (ddb_undomanager_shared ()));
+    withDecoder (reloadAll);
+    ASSERT_EQ (order (), "cba");
+
+    ddb_undobuffer_t *undo = ddb_undomanager_consume_buffer (ddb_undomanager_shared ());
+    ddb_undobuffer_execute (undo, ddb_undomanager_get_buffer (ddb_undomanager_shared ()));
+    ddb_undobuffer_free (undo);
+    EXPECT_EQ (order (), "abc");
 }

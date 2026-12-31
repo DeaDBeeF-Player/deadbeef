@@ -319,15 +319,18 @@ action_skip_to_prev_artist_handler (DB_plugin_action_t *act, ddb_action_context_
 
 int
 action_reload_metadata_handler (DB_plugin_action_t *act, ddb_action_context_t ctx) {
-    DB_playItem_t *it = deadbeef->pl_get_first (PL_MAIN);
-    while (it) {
-        if (ctx == DDB_ACTION_CTX_PLAYLIST || deadbeef->pl_is_selected (it)) {
-            trkproperties_reload_tags (&it, 1);
-        }
-        DB_playItem_t *next = deadbeef->pl_get_next (it, PL_MAIN);
-        deadbeef->pl_item_unref (it);
-        it = next;
+    ddb_playlist_t *plt = deadbeef->plt_get_curr ();
+    if (!plt) {
+        return 0;
     }
+    // All of them at once: autosort can change the order of the playlist afterwards
+    DB_playItem_t **tracks = NULL;
+    int count = 0;
+    int tracks_ctx = ctx == DDB_ACTION_CTX_PLAYLIST ? DDB_ACTION_CTX_PLAYLIST : DDB_ACTION_CTX_SELECTION;
+    trkproperties_build_track_list_for_ctx (plt, tracks_ctx, &tracks, &count);
+    trkproperties_reload_tags (tracks, count);
+    trkproperties_free_track_list (&tracks, &count);
+    deadbeef->plt_unref (plt);
     deadbeef->sendmessage (DB_EV_PLAYLIST_REFRESH, 0, 0, 0);
     return 0;
 }
