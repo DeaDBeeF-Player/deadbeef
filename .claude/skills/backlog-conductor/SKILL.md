@@ -82,9 +82,22 @@ notes, nothing else.
 
 ## 4. The status table
 
-Post the whole table each time, refreshed from the backlog file, with the columns `# | Item | Status`:
+Report the whole table each time, refreshed from the backlog file. How depends on where the session runs:
 
-- `✅` done, `⏳` running, `☐` queued (with "after X" when it depends on another one), `🔶` merged locally but not pushed.
+- **In MirrorHall** (`mirror status help` works): report with `mirror status set`, or with `mirror status update` when only states
+  change, and write the line `[mirror status]`, alone on its line, where the table belongs. Don't write the table by hand as well.
+  Only main reports, never a worker. The skill `mirrorhall` has the details.
+- **Elsewhere**: write the table into the message, with the columns `# | Item | Status`.
+
+| State | `mirror status` | By hand |
+|---|---|---|
+| done | `done` | `✅` |
+| running | `running` | `⏳` |
+| queued | `queued`, with the note "after X" when it depends on another one | `☐`, with "after X" |
+| merged locally but not pushed | `merged` | `🔶` |
+
+In both cases:
+
 - One row per item, with a sentence that says what is wrong or what changes, and where it shows. Only finished and pushed batches
   may share a row.
 - Below it, one line each: items on hold, items to refine, open questions to the maintainer.

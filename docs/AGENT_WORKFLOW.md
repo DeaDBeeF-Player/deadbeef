@@ -35,7 +35,9 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - Items are triaged by the maintainer: one question per item with the choices approve / on hold / drop / refine. Approved
   items are worked on; items on hold and untriaged items are not started. Items the maintainer drops or closes move to the history.
 - After each finished item the main agent posts the whole backlog table (`#`, item, status: done, running, queued) and the
-  lists of items that are on hold, dropped, untriaged or waiting for the maintainer.
+  lists of items that are on hold, dropped, untriaged or waiting for the maintainer. If `mirror status help` works, it reports
+  them with `mirror status set` or `mirror status update` and writes the line `[mirror status]` where the table belongs;
+  otherwise it writes the table by hand. This applies wherever these rules say to post the table.
 - Reordering and grouping of the backlog is allowed on request (for example: ApeKitten items together, build system and
   install items together).
 
