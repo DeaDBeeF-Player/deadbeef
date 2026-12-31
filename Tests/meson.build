@@ -91,6 +91,8 @@ endif
 test_inc = include_directories(
     'fakeglib', # stands in for the header of GObject
     'fakeportaudio', # stands in for the header of PortAudio
+    'fakealsa', # and the headers of ALSA and PulseAudio
+    'fakepulse',
     '../external/googletest/googletest',
     '../external/googletest/googletest/include',
     '../external/googletest/googlemock/include',

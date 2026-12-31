@@ -19,7 +19,9 @@
 #include <alsa/asoundlib.h>
 #include <stdint.h>
 #include <unistd.h>
+#ifdef __linux__
 #include <sys/prctl.h>
+#endif
 #include <pthread.h>
 #include <deadbeef/deadbeef.h>
 #include "alsaformat.h"
@@ -41,6 +43,10 @@
 
 static DB_output_t plugin;
 DB_functions_t *deadbeef;
+
+// The last error of the device, for the message of playback_failed
+static int device_error;
+static int device_refused_format;
 
 static snd_pcm_t *audio;
 static int alsa_terminate;
@@ -349,9 +355,12 @@ palsa_open (void) {
     trace ("alsa_soundcard: %s\n", conf_alsa_soundcard);
 
     snd_pcm_sw_params_t *sw_params = NULL;
+    int refused_format = 0;
     if ((err = snd_pcm_open (&audio, conf_alsa_soundcard, SND_PCM_STREAM_PLAYBACK, 0))) {
         fprintf (stderr, "could not open audio device (%s)\n",
                 snd_strerror (err));
+        device_error = err;
+        device_refused_format = 0;
         return -1;
     }
 
@@ -359,7 +368,9 @@ palsa_open (void) {
         memcpy (&plugin.fmt, &requested_fmt, sizeof (ddb_waveformat_t));
     }
 
-    if (palsa_set_hw_params (&plugin.fmt) < 0) {
+    if ((err = palsa_set_hw_params (&plugin.fmt)) < 0) {
+        // other errors say nothing about the format, for example a device which is busy
+        refused_format = err == -EINVAL;
         goto open_error;
     }
 
@@ -409,6 +420,8 @@ palsa_open (void) {
     return 0;
 
 open_error:
+    device_error = err;
+    device_refused_format = refused_format;
     if (sw_params) {
         snd_pcm_sw_params_free (sw_params);
     }
@@ -502,6 +515,8 @@ _setformat_apply (void) {
     int ret = palsa_set_hw_params (&requested_fmt);
     if (ret < 0) {
         trace ("palsa_setformat: impossible to set requested format\n");
+        device_error = ret;
+        device_refused_format = ret == -EINVAL;
         // even if it failed -- copy the format
         memcpy (&plugin.fmt, &requested_fmt, sizeof (ddb_waveformat_t));
         return -1;
@@ -598,6 +613,8 @@ palsa_resume_playback (void) {
     int err = snd_pcm_prepare (audio);
     if (err < 0) {
         fprintf (stderr, "snd_pcm_prepare: %s\n", snd_strerror (err));
+        device_error = err;
+        device_refused_format = 0;
         return err;
     }
     snd_pcm_start (audio);
@@ -608,7 +625,17 @@ palsa_resume_playback (void) {
 // track as playing until the next stop or play: ask for a stop.
 static void
 playback_failed (void) {
-    deadbeef->log ("alsa: the output device can't play the format %d Hz, %d bit, %d channels, playback stopped\n", requested_fmt.samplerate, requested_fmt.bps, requested_fmt.channels);
+    LOCK;
+    const int error = device_error;
+    const int refused_format = device_refused_format;
+    const ddb_waveformat_t fmt = requested_fmt;
+    UNLOCK;
+    if (refused_format) {
+        deadbeef->log ("alsa: the output device can't play the format %d Hz, %d bit, %d channels (%s), playback stopped\n", fmt.samplerate, fmt.bps, fmt.channels, snd_strerror (error));
+    }
+    else {
+        deadbeef->log ("alsa: can't use the output device \"%s\": %s, playback stopped\n", conf_alsa_soundcard, snd_strerror (error));
+    }
     deadbeef->sendmessage (DB_EV_STOP, 0, 0, 0);
 }
 
@@ -643,6 +670,8 @@ _play_locked (void) {
     err = snd_pcm_drop (audio);
     if (err < 0) {
         fprintf (stderr, "snd_pcm_drop: %s\n", snd_strerror (err));
+        device_error = err;
+        device_refused_format = 0;
         return err;
     }
     err = palsa_resume_playback ();
@@ -755,7 +784,9 @@ _streamer_read_unlocked (char *bytes, int size) {
 
 static void
 palsa_thread (void *context) {
+#ifdef __linux__
     prctl (PR_SET_NAME, "deadbeef-alsa", 0, 0, 0, 0);
+#endif
     const int serial = (int)(intptr_t)context;
     int avail;
     for (;;) {

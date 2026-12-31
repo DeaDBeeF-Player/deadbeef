@@ -212,6 +212,9 @@ _play_rest_locked (void) {
     return _get_latency_bytes_locked () > silence_written;
 }
 
+// The last error of the stream, for the message of playback_failed
+static int stream_error;
+
 static int pulse_set_spec(ddb_waveformat_t *fmt)
 {
     memcpy (&plugin.fmt, fmt, sizeof (ddb_waveformat_t));
@@ -264,6 +267,7 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
         }
         break;
     default:
+        stream_error = PA_ERR_NOTSUPPORTED;
         return -1;
     };
 
@@ -318,6 +322,7 @@ static int pulse_set_spec(ddb_waveformat_t *fmt)
     {
         const char *strerr = pa_strerror (error);
         fprintf (stderr, "pa_simple_new failed: %s\n", strerr);
+        stream_error = error;
         return -1;
     }
 
@@ -461,7 +466,17 @@ static int pulse_free(void)
 // track as playing until the next stop or play: ask for a stop. Call it without the mutex.
 static void
 playback_failed (void) {
-    deadbeef->log ("pulse: the format %d Hz, %d bit, %d channels can't be played, playback stopped\n", requested_fmt.samplerate, requested_fmt.bps, requested_fmt.channels);
+    deadbeef->mutex_lock (mutex);
+    const int error = stream_error;
+    const ddb_waveformat_t fmt = requested_fmt;
+    deadbeef->mutex_unlock (mutex);
+    // other errors say nothing about the format, for example a server which can't be reached
+    if (error == PA_ERR_INVALID || error == PA_ERR_NOTSUPPORTED) {
+        deadbeef->log ("pulse: the format %d Hz, %d bit, %d channels can't be played (%s), playback stopped\n", fmt.samplerate, fmt.bps, fmt.channels, pa_strerror (error));
+    }
+    else {
+        deadbeef->log ("pulse: can't play to the server: %s, playback stopped\n", pa_strerror (error));
+    }
     deadbeef->sendmessage (DB_EV_STOP, 0, 0, 0);
 }
 
