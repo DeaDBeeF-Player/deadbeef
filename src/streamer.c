@@ -834,6 +834,11 @@ get_prev_track (playItem_t *curr, ddb_shuffle_t shuffle, ddb_repeat_t repeat) {
                         plt_reshuffle (streamer_playlist, NULL, &amax);
                     }
                     it = amax;
+                    // both are the first track of the last album in the order
+                    while (shuffle == DDB_SHUFFLE_ALBUMS && it && it->next[PL_MAIN] &&
+                           pl_get_shufflerating (it) == pl_get_shufflerating (it->next[PL_MAIN])) {
+                        it = it->next[PL_MAIN];
+                    }
                 }
             }
 

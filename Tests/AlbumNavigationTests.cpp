@@ -681,3 +681,75 @@ TEST_F (AlbumNavigationTests, test_ShuffleOffRepeatAllNextAlbumWrapsAround) {
     plt_unref (plt);
     pl_item_unref (it);
 }
+
+// The last track in the list of the album with the highest shuffle rating, which is the last one in the order
+static playItem_t *
+last_track_of_last_album (playlist_t *plt) {
+    playItem_t *last = plt->head[PL_MAIN];
+    for (playItem_t *it = plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
+        if (pl_get_shufflerating (it) >= pl_get_shufflerating (last)) {
+            last = it;
+        }
+    }
+    return last;
+}
+
+TEST_F (AlbumNavigationTests, test_ShuffleAlbumsRepeatAllPrevTrackOnFirstAlbumGoesToLastTrackOfLastAlbum) {
+    reset_shuffle_ratings ();
+    streamer_set_shuffle (DDB_SHUFFLE_ALBUMS);
+
+    // the other albums have been played, and the first track of the first one in the order is playing
+    playItem_t *first = plt->head[PL_MAIN];
+    for (playItem_t *it = first; it; it = it->next[PL_MAIN]) {
+        pl_set_played (it, pl_get_shufflerating (it) != 0);
+    }
+    pl_set_played (first, 1);
+    streamer_set_last_played (first);
+
+    playItem_t *prev = streamer_get_next_track_with_direction (-1, DDB_SHUFFLE_ALBUMS, DDB_REPEAT_ALL);
+    ASSERT_TRUE (prev != NULL);
+    EXPECT_STREQ (pl_find_meta_raw (prev, "title"), "Rime of the Ancient Mariner");
+
+    // from there backwards through the same album
+    pl_set_played (prev, 1);
+    streamer_set_last_played (prev);
+    playItem_t *before = streamer_get_next_track_with_direction (-1, DDB_SHUFFLE_ALBUMS, DDB_REPEAT_ALL);
+    ASSERT_TRUE (before != NULL);
+    EXPECT_STREQ (pl_find_meta_raw (before, "title"), "Powerslave");
+
+    pl_item_unref (prev);
+    pl_item_unref (before);
+}
+
+TEST_F (AlbumNavigationTests, test_ShuffleAlbumsRepeatAllPrevTrackWithoutHistoryGoesToLastTrackOfAnAlbum) {
+    reset_shuffle_ratings ();
+    streamer_set_shuffle (DDB_SHUFFLE_ALBUMS);
+
+    for (int i = 0; i < 20; i++) {
+        reset_shuffle_ratings ();
+        streamer_set_last_played (plt->head[PL_MAIN]);
+        // nothing else was played: the albums get a new order
+        playItem_t *prev = streamer_get_next_track_with_direction (-1, DDB_SHUFFLE_ALBUMS, DDB_REPEAT_ALL);
+        ASSERT_TRUE (prev != NULL);
+        EXPECT_EQ (prev, last_track_of_last_album (plt)) << pl_find_meta_raw (prev, "title");
+        pl_item_unref (prev);
+    }
+}
+
+TEST_F (AlbumNavigationTests, test_ShuffleTracksRepeatAllPrevTrackGoesToHighestRating) {
+    int rating = 0;
+    for (playItem_t *it = plt->head[PL_MAIN]; it; it = it->next[PL_MAIN]) {
+        it->shufflerating = ++rating;
+        pl_set_played (it, 1);
+    }
+    // two neighbours with the same rating are no album here
+    playItem_t *first = plt->head[PL_MAIN];
+    playItem_t *tail = plt->tail[PL_MAIN];
+    tail->prev[PL_MAIN]->shufflerating = tail->shufflerating;
+    streamer_set_last_played (first);
+
+    playItem_t *prev = streamer_get_next_track_with_direction (-1, DDB_SHUFFLE_TRACKS, DDB_REPEAT_ALL);
+    ASSERT_TRUE (prev != NULL);
+    EXPECT_EQ (prev, tail->prev[PL_MAIN]);
+    pl_item_unref (prev);
+}
