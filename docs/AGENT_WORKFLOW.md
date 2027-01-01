@@ -35,8 +35,8 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
 - Items are triaged by the maintainer: one question per item with the choices approve / on hold / drop / refine. Approved
   items are worked on; items on hold and untriaged items are not started. Items the maintainer drops or closes move to the history.
 - After each finished item the main agent posts the whole backlog table (`#`, item, status: done, running, queued) and the
-  lists of items that are on hold, dropped, untriaged or waiting for the maintainer. If `mirror status help` works, it reports
-  them with `mirror status set` or `mirror status update` and writes the line `[mirror status]` where the table belongs;
+  lists of items that are on hold, dropped, untriaged or waiting for the maintainer. If `iron status help` works, it reports
+  them with `iron status set` or `iron status update` and writes the line `[iron status]` where the table belongs;
   otherwise it writes the table by hand. This applies wherever these rules say to post the table.
 - Reordering and grouping of the backlog is allowed on request (for example: ApeKitten items together, build system and
   install items together).
@@ -142,8 +142,8 @@ counts as third-party code is in [3RD_PARTY_CODE.md](3RD_PARTY_CODE.md).
   as a quick check or when no virtual machine is available. Without one, report the Windows part as not verified. A result
   from Wine doesn't count as a Windows test.
 - **Test machines**: all Windows tests, and what needs a real GNOME or macOS desktop, run in the test machines of
-  `../ddb-windows-cross/uilab` (see [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md)), or in the MirrorHall container in those
-  of `mirror vm`, and in no other virtual machine. Only a main agent uses them, not a worker. The Windows one may be used at
+  `../ddb-windows-cross/uilab` (see [WINDOWS_CROSS_TOOLS.md](WINDOWS_CROSS_TOOLS.md)), or in the IronLegion container in those
+  of `iron vm`, and in no other virtual machine. Only a main agent uses them, not a worker. The Windows one may be used at
   any time for Windows tests, the Linux one only in the stabilization phase of a cycle (see
   "Cycles and batches"). Runs are throwaway (`vm.sh start`); `prepare`, which keeps the
   changes, is only for setting a machine up. No shared folders, and only generated files go in. Never stop a machine that

@@ -84,12 +84,12 @@ notes, nothing else.
 
 Report the whole table each time, refreshed from the backlog file. How depends on where the session runs:
 
-- **In MirrorHall** (`mirror status help` works): report with `mirror status set`, or with `mirror status update` when only states
-  change, and write the line `[mirror status]`, alone on its line, where the table belongs. Don't write the table by hand as well.
-  Only main reports, never a worker. The skill `mirrorhall` has the details.
+- **In IronLegion** (`iron status help` works): report with `iron status set`, or with `iron status update` when only states
+  change, and write the line `[iron status]`, alone on its line, where the table belongs. Don't write the table by hand as well.
+  Only main reports, never a worker. The skill `ironlegion` has the details.
 - **Elsewhere**: write the table into the message, with the columns `# | Item | Status`.
 
-| State | `mirror status` | By hand |
+| State | `iron status` | By hand |
 |---|---|---|
 | done | `done` | `✅` |
 | running | `running` | `⏳` |

@@ -98,8 +98,8 @@ Run and test the result in the Windows test machine (below), never with the Wine
 ## Test machines
 
 The Windows machine is for all Windows tests, at any time: the test suites, trial runs and UI checks. The Linux one, and the
-UI test plan, are for the stabilization phase at the end of a cycle. In the MirrorHall container `uilab` can't start machines:
-use `mirror vm` there (`mirror vm baselines`, `mirror vm help`).
+UI test plan, are for the stabilization phase at the end of a cycle. In the IronLegion container `uilab` can't start machines:
+use `iron vm` there (`iron vm baselines`, `iron vm help`).
 
 `$WC/uilab` runs real desktops without a window: Windows 11 (`win11`) and Ubuntu with GNOME (`ubuntu`) in QEMU, macOS (`mac`)
 in Tart, with screenshots, mouse and keyboard for an agent. Run from inside a checkout of DeaDBeeF:
