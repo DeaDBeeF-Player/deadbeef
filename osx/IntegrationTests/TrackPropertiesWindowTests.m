@@ -57,6 +57,7 @@ extern DB_functions_t *deadbeef;
 @interface TrackPropertiesWindowController (Tests)
 
 @property (nonatomic) TrackPropertiesListViewController *metadataListViewController;
+@property (nonatomic) TrackPropertiesListViewController *propertiesListViewController;
 @property (nonatomic) NSButton *applyButton;
 @property (nonatomic) NSTextField *filename;
 
@@ -890,6 +891,47 @@ _log (const char *fmt, ...) {
     XCTAssertEqualObjects ([self itemForKey:@"artist"].values, @[@""]);
     XCTAssertEqualObjects ([self itemForKey:@"mood"].values, @[@"Read"]);
     XCTAssertFalse (self.list.isModified);
+}
+
+#pragma mark - The list of properties
+
+/// The values which the list of properties shows for an internal field
+- (NSArray<NSString *> *)shownPropertyForKey:(NSString *)key {
+    for (TrackPropertiesListItem *item in self.controller.propertiesListViewController.store) {
+        if ([item.key isEqualToString:key]) {
+            return item.values;
+        }
+    }
+    return nil;
+}
+
+/// Shows new tracks whose internal field has an old value, also in the list of properties
+- (void)showTracksWithOldPropertyAndTitles:(NSArray<NSString *> *)titles {
+    [self showTracksWithTitles:titles];
+    for (int i = 0; i < self.list.numtracks; i++) {
+        deadbeef->pl_replace_meta (self.list.tracks[i], ":TESTFIELD", "old");
+    }
+    [self.controller.propertiesListViewController reloadData];
+    XCTAssertEqualObjects ([self shownPropertyForKey:@":TESTFIELD"].firstObject, @"old");
+}
+
+- (void)test_apply_fileWritten_propertiesShowWhatTheWriterChanged {
+    [self showTracksWithOldPropertyAndTitles:@[@"One"]];
+    [self setValue:@"New" forKeyInTable:@"title"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self shownPropertyForKey:@":TESTFIELD"], @[@"written"]);
+}
+
+- (void)test_apply_oneFileNotWritten_propertiesShowTheWrittenOneAndEditsAreKept {
+    [self showTracksWithOldPropertyAndTitles:@[@"One", @"Two"]];
+    _failing = [NSSet setWithObject:[self pathForTitle:@"Two"]];
+    [self setValue:@"New" forKeyInTable:@"artist"];
+    [self.controller applyTrackPropertiesAction:nil];
+    [self waitUntilWritten];
+    XCTAssertEqualObjects ([self shownPropertyForKey:@":TESTFIELD"], (@[@"written", @"old"]));
+    XCTAssertEqualObjects ([self itemForKey:@"artist"].values, (@[@"New", @"New"]));
+    XCTAssertTrue (self.list.isModified);
 }
 
 #pragma mark - Tracks of a CUE sheet

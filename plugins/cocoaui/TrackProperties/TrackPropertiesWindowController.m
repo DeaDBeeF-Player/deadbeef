@@ -1141,6 +1141,9 @@ artwork_cover_callback (int error, ddb_cover_query_t *query, ddb_cover_info_t *c
     deadbeef->pl_save_all ();
     deadbeef->sendmessage (DB_EV_PLAYLISTCHANGED, 0, DDB_PLAYLIST_CHANGE_CONTENT, 0);
 
+    // Writing changes properties too, such as the tag types and the file size
+    [self.propertiesListViewController reloadData];
+
     // The list keeps the changes which are not written, so that they can be applied again.
     // Then the window stays with these tracks, and those which it was asked to show are forgotten.
     self.metadataListViewController.isModified = notWritten.count > 0;
