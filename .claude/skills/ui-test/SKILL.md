@@ -16,7 +16,7 @@ current cycle changed on that system. Write these points into a test plan in the
 - `win11` may be used at any time, because Windows tests never run under Wine; keep runs during development short and scoped.
   `ubuntu` is for the end of a cycle, after the merge and the full test suite. If that isn't where the work is, say so and use
   the containers, unless the user asked for the machine.
-- Directly on the Mac, use `uilab` and JetRunner (skill `jetrunner`) as described in the steps. In an IronLegion container (the
+- Directly on the Mac, use `uilab` and Slingshot (skill `slingshot`) as described in the steps. In an IronLegion container (the
   command `iron` exists) they aren't available: do the same steps with the commands of "In an IronLegion container" below.
 - `vm.sh status`: if a QEMU machine runs and you didn't start it, another agent uses it. Ask that agent, don't stop it. Only
   one QEMU machine runs at a time; `mac` may run next to it.
@@ -28,7 +28,7 @@ current cycle changed on that system. Write these points into a test plan in the
 1. **Choose the points.** Write down for each the steps and the expected result. Leave out what the machine can't
    show (sound, smoothness, real graphics cards, several monitors, media keys) and matters of taste: those get "needs you",
    with screenshots. Never test GTK4, Narrator or `GDK_BACKEND=x11`.
-2. **Get the build.** Outside of a container, or whenever it's available, use JetRunner directly, with the skill `jetrunner`. Only in
+2. **Get the build.** Outside of a container, or whenever it's available, use Slingshot directly, with the skill `slingshot`. Only in
    an IronLegion container without it use `iron jet` (see below). Either way: look for a finished build of the exact commit first, and start one only if
    there is none. Note the commit and the build number. Windows: the x86_64 zip. Linux: the aarch64 archive. Mac: the
    universal zip.
@@ -56,7 +56,7 @@ The steps and rules are the same, only the commands differ. `iron vm help COMMAN
 
 | On the Mac | In the container |
 |---|---|
-| skill `jetrunner`, `jetctl` | `iron jet projects`, then `iron jet builds PROJECT --commit HASH`, `iron jet artifacts ID`, `iron jet get ID ARTIFACT NEW_FOLDER` |
+| skill `slingshot`, `slingctl` | `iron jet projects`, then `iron jet builds PROJECT --commit HASH`, `iron jet artifacts ID`, `iron jet get ID ARTIFACT NEW_FOLDER` |
 | `win11`, `ubuntu`, `mac` | the names in `iron vm baselines`, with notes about each. If the one you need is missing, ask the maintainer to allow it |
 | `vm.sh status` | `iron vm list` (only your own machines) |
 | `vm.sh start NAME`, `wait NAME` | `vm=$(iron vm start BASELINE)`, then `iron vm wait $vm --desktop`. Never `--keep` |
@@ -68,7 +68,7 @@ The steps and rules are the same, only the commands differ. `iron vm help COMMAN
 | `vm.sh stop NAME` | `iron vm stop $vm` |
 
 - **A build that doesn't exist yet** is requested with `iron jet run`. It starts after the maintainer has approved it in
-  IronLegion, or at once if the maintainer allows that for the project. A denial is final. The commit has to be on a branch that JetRunner knows, so it may have to be pushed first.
+  IronLegion, or at once if the maintainer allows that for the project. A denial is final. The commit has to be on a branch that Slingshot knows, so it may have to be pushed first.
 - One machine with Linux or Windows and one with macOS run at a time on the whole Mac. `start` waits for its turn,
   possibly for hours: run it in the background and go on with other work. `iron vm queue` shows your waiting starts.
 - The machines have no network. Copy everything in, and copy the results out before the stop.
@@ -137,7 +137,7 @@ There is no checklist for the maintainer: your result counts, and the maintainer
 
 - Add the result to the item in `../deadbeef-attachments/plans/task_history.md`. Read the entry again right before the edit;
   other agents write to the file as well:
-  `Claude, 2026-12-26, mac (macOS 27.3), 96848c3ed (JetRunner 233): passed. What was done and seen, in a few words.`
+  `Claude, 2026-12-26, mac (macOS 27.3), 96848c3ed (Slingshot 233): passed. What was done and seen, in a few words.`
 - The result is `passed`, `failed` or `needs you`. Name every part that wasn't tried.
 - Screenshots which show a fault go to `../deadbeef-attachments/screenshots/`, named after the item. The rest stays in the data folder.
 - **A failure isn't fixed at once.** Check `task_history.md` and the backlogs for it first, then add it to "New" with the
