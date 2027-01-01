@@ -292,6 +292,8 @@ if not is_windows # scripts/windows_postbuild.sh copies the documents
         install_mode: 'rw-r--r--')
 endif
 
+test('app-icon', python3, args: files('scripts/app_icon_test.py'))
+
 # The public API, for building plugins (the headers of plugins are installed by their meson.build)
 install_headers('include/deadbeef/deadbeef.h', install_dir: ddb_sdkdir, install_mode: 'rw-r--r--')
 
