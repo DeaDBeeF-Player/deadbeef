@@ -127,6 +127,25 @@ aac_open (uint32_t hints) {
 static const char *
 _aac_profile_name (unsigned object_type);
 
+// Audio data can look like the header of a frame, a real one is followed by another frame of the same format.
+// The file is right after the headersize bytes which were read from the frame, and is there again afterwards.
+static int
+_is_followed_by_frame (DB_FILE *fp, int headersize, int framesize, int samplerate, int channels) {
+    uint8_t buf[ADTS_HEADER_SIZE*8];
+    if (deadbeef->fseek (fp, framesize - headersize, SEEK_CUR) == -1) {
+        return 0;
+    }
+    size_t size = deadbeef->fread (buf, 1, sizeof (buf), fp);
+    if (deadbeef->fseek (fp, headersize - framesize - (int64_t)size, SEEK_CUR) == -1 || size != sizeof (buf)) {
+        return 0;
+    }
+
+    int next_channels, next_samplerate, bitrate, samples;
+    return aac_sync (buf, &next_channels, &next_samplerate, &bitrate, &samples) != 0
+        && next_samplerate == samplerate
+        && next_channels == channels;
+}
+
 static int64_t
 parse_aac_stream(DB_FILE *fp, int *psamplerate, int *pchannels, float *pduration, int64_t *ptotalsamples, const char **pprofile)
 {
@@ -162,6 +181,9 @@ parse_aac_stream(DB_FILE *fp, int *psamplerate, int *pchannels, float *pduration
 
         int channels, samplerate, bitrate, samples;
         size = aac_sync (buf, &channels, &samplerate, &bitrate, &samples);
+        if (size != 0 && fp->vfs->is_streaming () && !_is_followed_by_frame (fp, sizeof (buf), size, samplerate, channels)) {
+            size = 0; // a stream can start in the middle of a frame
+        }
         if (size == 0) {
             memmove (buf, buf+1, sizeof (buf)-1);
             bufsize--;
