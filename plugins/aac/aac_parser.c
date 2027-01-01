@@ -101,7 +101,7 @@ aac_sync(const uint8_t *buf, int *channels, int *sample_rate, int *bit_rate, int
     if (*channels <= 0 || *sample_rate <= 0 || *samples <= 0) {
         return 0;
     }
-    *bit_rate = size * 8 * *sample_rate / *samples;
+    *bit_rate = (int)((int64_t)size * 8 * *sample_rate / *samples);
 
     return size;
 }

@@ -34,6 +34,9 @@
 extern "C" DB_plugin_t *
 aac_load (DB_functions_t *api);
 
+extern "C" int
+aac_sync (const uint8_t *buf, int *channels, int *sample_rate, int *bit_rate, int *samples);
+
 extern DB_functions_t *deadbeef;
 
 namespace {
@@ -175,4 +178,13 @@ TEST_F (AacStreamTests, test_init_audioDataLooksLikeHeader_startsAtFrame) {
 
 TEST_F (AacStreamTests, test_init_noAac_fails) {
     EXPECT_EQ (startOf (std::string (20000, 0x55)), -1);
+}
+
+TEST (AacParserTests, test_sync_largeFrameAt96kHz_bitRateDoesNotOverflow) {
+    constexpr int size = 5786;
+    const uint8_t header[] = {0xff, 0xf1, 0x40, 0x40 | (size >> 11), (size >> 3) & 0xff, (size & 7) << 5 | 0x1f, 0xfc, 0};
+    int channels, samplerate, bitrate, samples;
+    EXPECT_EQ (aac_sync (header, &channels, &samplerate, &bitrate, &samples), size);
+    EXPECT_EQ (samplerate, 96000);
+    EXPECT_EQ (bitrate, 4339500); // 5786 * 8 * 96000 / 1024
 }
