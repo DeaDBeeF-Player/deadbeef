@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The application icon for 16 to 32 pixels: a larger and bolder mark, fewer bars on the pixel grid of 16x16 (one pixel is
-     32 units), and no margin. scalable/deadbeef.svg is the icon for all other sizes. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- The application icon for 16 to 32 pixels: a larger and bolder mark, fewer bars on the pixel grid of 16x16 (one pixel is
+       32 units), and no margin. scalable/deadbeef.svg is the icon for all other sizes. -->
   <defs>
     <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="256" y1="0" x2="256" y2="512">
       <stop offset="0" stop-color="#36413d"/>

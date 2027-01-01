@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The application icon from 36 pixels on; ../deadbeef-small.svg is for smaller sizes, ../make_png_icons.sh draws the PNGs.
-     Only paths, strokes and gradients: not every icon theme renderer knows filters and clip paths. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- The application icon from 36 pixels on; ../deadbeef-small.svg is for smaller sizes, ../make_png_icons.sh draws the PNGs.
+       Only paths, strokes and gradients: not every icon theme renderer knows filters and clip paths. -->
   <defs>
     <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="256" y1="16" x2="256" y2="496">
       <stop offset="0" stop-color="#36413d"/>
