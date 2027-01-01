@@ -86,11 +86,8 @@ fi
 cp $INPLUGDIR/ddb_out_pw.so $PLUGDIR/
 cp $INPLUGDIR/ddb_dsp_libretro.so $PLUGDIR/
 
-#pixmaps
-
-for i in pause_16.png play_16.png noartwork.png buffering_16.png; do
-    cp $INDATADIR/pixmaps/$i $PIXMAPDIR/
-done
+# pixmaps: all of them, so that a new one can't be missing here
+cp $INDATADIR/pixmaps/*.png $PIXMAPDIR/
 
 # docs
 for i in ChangeLog help.txt COPYING.GPLv2 COPYING.LGPLv2.1 about.txt translators.txt; do
