@@ -51,6 +51,10 @@ version 1.11.1
 	Fixed: Shift+click selecting from the previous Shift+click, instead of the last click without Shift, in GTKUI
 	Fixed: Tracks dragged from another playlist not sorted when autosort is on
 	Fixed: Playlists with autosort not sorted again after reloading metadata
+	Fixed: Internet radio silent, or with a moment of broken sound, after the station has sent nothing for 10 seconds
+	Fixed: Some AAC radio streams not played
+	Fixed: Tag type and file size not updated in track properties after writing tags in CocoaUI
+	Fixed: Application icon not shown in the Xfce panel
 	Added: Smooth size changes of the settings window, and animated sidebar and Quick Look in CocoaUI on Windows and Linux
 	Added: Faster scrolling, drawing and resizing in CocoaUI on Windows and Linux
 	Added: Opening the context menu of the playlist with Shift+F10 or the Menu key on Windows and Linux, and with Control+Return on macOS 15 and later, in CocoaUI
