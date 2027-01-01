@@ -10,13 +10,65 @@ version 1.11.1
 	Fixed: Spectrum analyzer frozen when playback is stopped after a pause in CocoaUI
 	Fixed: Deleting the file which is playing, and writing its tags, on Windows
 	Fixed: Wrong track played next after deleting files with "Skip the currently playing track if it's deleted" switched on
-	Fixed: Memory leaks when renaming tabs in CocoaUI, and in the album art widget in GTKUI
 	Fixed: Missing or wrong album covers when several are loaded at the same time, or when artwork settings are changed
-	Fixed: Incomplete covers kept in the artwork cache when the disk is full
-	Fixed: Log window hidden behind track properties when tags can't be written in CocoaUI on Windows and Linux
+	Fixed: Lyrics of MP4, Ogg Vorbis and FLAC files not sent by MPRIS plugin
+	Fixed: No message about files which couldn't be deleted with "Delete from Disk"
+	Fixed: Crash with damaged MP3 files, and low accuracy, when libmad is used for decoding
+	Fixed: Possible crash when the output format has a much higher sample rate or more channels than the file
+	Fixed: Possible crash with damaged fields in MP4 files
+	Fixed: Edited tags lost in playlists other than the current one
+	Fixed: "Show in File Manager" and "Delete from Disk" with network paths on Windows
+	Fixed: Changed ALSA resampling setting not used until a track with another format is played
+	Fixed: Media library search results not expanded in GTKUI, and groups left expanded after a search in CocoaUI
+	Fixed: Expanded media library groups closed when the library or the filter changes in GTKUI
+	Fixed: Start of tracks with PREGAP in CUE sheets skipped. Tracks which are already in a playlist have to be added again
+	Fixed: CUE sheets not loaded when their file names differ from the disk in case, slashes, folder or extension
+	Fixed: File names and tags able to run commands in custom shell commands, and in encoder presets with quotes around %i or %o
+	Fixed: Custom shell commands failing with some characters in file names and tags on Windows
+	Fixed: Possible crashes with very long file names or tags in custom shell commands, and with very long paths on Windows
+	Fixed: Crash when editing of a tag ends while the context menu of its text field is open in GTKUI
+	Fixed: Possible crash when a playlist is removed while a cover is loading in GTKUI
+	Fixed: Joined values shown for MP3, MP4, APE and TTA files with several kinds of tags
+	Fixed: Wrong part changed when editing tags of chained Ogg Vorbis and Opus files
+	Fixed: "Crop" emptying all fields when none is selected in track properties in CocoaUI
+	Fixed: Unsaved changes dropped when track properties are opened for other tracks in CocoaUI
+	Fixed: Album gain of Opus files cut to whole dB, and their output gain reset, when tags are written
+	Fixed: Possible crash on startup when an older copy of a plugin is replaced by a newer one
+	Fixed: "Remove From Playlist" in the menu of a tab not saving that playlist when it isn't the current one in GTKUI
+	Fixed: ReplayGain values shown as written, without an error message, when the tags can't be written
+	Fixed: Possible crash when the ReplayGain progress window is closed during the scan in GTKUI
+	Fixed: Possible crash when a popover is shown again in another place in CocoaUI on Windows
+	Fixed: Outdated text in the lyrics view after editing tags or changing the track in CocoaUI
+	Fixed: Button in the dialog for saving a playlist labelled "Open" in GTKUI (Willie Maddox)
+	Fixed: Misplaced context menus on Wayland in GTKUI
+	Fixed: Undo of Load Playlist and Open File(s) taking two steps, or not restoring the previous tracks
+	Fixed: Settings in the playlist file, such as autosort, ignored by Load Playlist in CocoaUI
+	Fixed: Possible crash with Opus files of 10 GB and more
+	Fixed: Opus files with the extension .oga not played
+	Fixed: Message about failed playback always blaming the format with ALSA and PulseAudio, for example when the device is busy
+	Fixed: Previous Track with album shuffle and repeat all going to the first track of the last album, instead of its last one
+	Fixed: Playlists removed by a middle click in the playlist browser without asking in GTKUI
+	Fixed: Shift+click selecting from the previous Shift+click, instead of the last click without Shift, in GTKUI
+	Fixed: Tracks dragged from another playlist not sorted when autosort is on
+	Fixed: Playlists with autosort not sorted again after reloading metadata
 	Added: Smooth size changes of the settings window, and animated sidebar and Quick Look in CocoaUI on Windows and Linux
-	Added: Faster scrolling and drawing in CocoaUI on Windows and Linux
-	Added: Opening the context menu with Shift+F10 or the Menu key in CocoaUI on Windows and Linux
+	Added: Faster scrolling, drawing and resizing in CocoaUI on Windows and Linux
+	Added: Opening the context menu of the playlist with Shift+F10 or the Menu key on Windows and Linux, and with Control+Return on macOS 15 and later, in CocoaUI
+	Added: Nested groups in the playlist in CocoaUI, using "|||" as separator in the custom group format, as in GTKUI
+	Added: Message with the files which couldn't be converted
+	Added: Hiding the menu bar with the hotkey action "Show/Hide Menu" in CocoaUI on Windows and Linux. Alt or F10 shows it for a moment
+	Added: Button for showing only the top groups in media library search results
+	Added: Using playlist tabs with the keyboard in CocoaUI
+	Added: Undo restores the title of a playlist
+	Added: Save Playlist starts with the folder, name and format of the playlist file in GTKUI
+	Added: Settings for loading playlists into a new tab, and for asking before playlists are closed in GTKUI
+	Changed: Lyrics of MP3 files are in the field "lyrics", as in other formats, instead of "unsynced lyrics".
+		Custom columns and other title formatting with %unsynced lyrics% or $meta(unsynced lyrics) become empty
+		when the tags are read again: use %lyrics% or $meta(lyrics) instead
+	Changed: Autosort sorts the entire playlist again, as before 1.10.4.
+		Sorting only new tracks can be chosen in the context menu of the playlist
+	Changed: Converter, lyrics, playlist browser and the editor of custom shell commands are part of the GTKUI plugin.
+		Old files of these plugins are not loaded
 	Changed: CocoaUI needs less memory and disk space on Windows
 
 version 1.11.0
