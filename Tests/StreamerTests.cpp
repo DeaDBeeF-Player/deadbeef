@@ -55,7 +55,9 @@ extern "C" {
 extern "C" DB_plugin_t * fakein_load (DB_functions_t *api);
 extern "C" DB_plugin_t * fakeout_load (DB_functions_t *api);
 extern "C" DB_plugin_t * nullout_load (DB_functions_t *api);
-extern "C" int streamreader_num_blocks_ready (void);
+extern "C" {
+#include "streamreader.h"
+}
 
 
 
@@ -1321,3 +1323,87 @@ TEST_F(StreamerDspChainTests, test_NoEqualizer_FunctionsFailAndLeaveChainUnlocke
     EXPECT_EQ (value, 1);
 }
 
+#pragma mark - Reset while a block is read
+
+// A decoder which gives blocks with the numbers 1, 2, 3...
+static char _numbered_reads;
+// During this read the streamer is reset, as by vfs_curl when a radio station sends nothing any more
+static char _read_with_reset;
+
+static int
+_numbered_read (DB_fileinfo_t *info, char *buffer, int size) {
+    memset (buffer, ++_numbered_reads, size);
+    if (_numbered_reads == _read_with_reset) {
+        streamreader_reset ();
+    }
+    return size;
+}
+
+class StreamreaderTests: public ::testing::Test {
+protected:
+    void SetUp() override {
+        conf_init (); // for the settings of ReplayGain
+        conf_enable_saving (0);
+        streamreader_init ();
+        _mutex = mutex_create ();
+        _track = pl_item_alloc ();
+        _numbered_reads = 0;
+        _decoder.read = _numbered_read;
+        _info.plugin = &_decoder;
+        _info.fmt.bps = 16;
+        _info.fmt.channels = 2;
+        _info.fmt.samplerate = 44100;
+    }
+
+    void TearDown() override {
+        streamreader_free ();
+        pl_item_unref (_track);
+        mutex_free (_mutex);
+        conf_free ();
+    }
+
+    void readBlock () {
+        streamblock_t *block = streamreader_get_next_block ();
+        ASSERT_NE (block, nullptr);
+        ASSERT_EQ (streamreader_read_block (block, _track, &_info, _mutex), 0);
+        streamreader_enqueue_block (block);
+        mutex_unlock (_mutex);
+    }
+
+    void expectNextBlock (char number) {
+        streamblock_t *block = streamreader_get_curr_block ();
+        ASSERT_NE (block, nullptr);
+        EXPECT_EQ (block->pos, 0);
+        EXPECT_EQ (block->buf[0], number);
+        streamreader_next_block ();
+    }
+
+    uintptr_t _mutex;
+    playItem_t *_track;
+    DB_decoder_t _decoder = {};
+    DB_fileinfo_t _info = {};
+};
+
+TEST_F(StreamreaderTests, test_resetDuringRead_laterBlocksArePlayedInOrder) {
+    _read_with_reset = 3;
+    for (int i = 0; i < 5; i++) {
+        readBlock ();
+    }
+    EXPECT_EQ (streamreader_num_blocks_ready (), 3);
+    // the block which was read during the reset is dropped with the others, and another one is read for it
+    expectNextBlock (4);
+    expectNextBlock (5);
+    expectNextBlock (6);
+    EXPECT_EQ (streamreader_get_curr_block (), nullptr);
+}
+
+TEST_F(StreamreaderTests, test_noReset_allBlocksArePlayedInOrder) {
+    _read_with_reset = 0;
+    for (int i = 0; i < 3; i++) {
+        readBlock ();
+    }
+    expectNextBlock (1);
+    expectNextBlock (2);
+    expectNextBlock (3);
+    EXPECT_EQ (streamreader_get_curr_block (), nullptr);
+}

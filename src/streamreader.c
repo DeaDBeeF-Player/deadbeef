@@ -46,6 +46,9 @@ static playItem_t *_prev_rg_track;
 static int _rg_settingschanged = 1;
 static int _firstblock = 0;
 
+// Changes with every reset
+static unsigned _reset_count;
+
 void
 streamreader_init (void) {
     _prev_rg_track = NULL;
@@ -128,15 +131,18 @@ streamreader_read_block (streamblock_t *block, playItem_t *track, DB_fileinfo_t 
 
     // NOTE: streamer_set_bitrate may be called during decoder->read, and set immediated bitrate of the block
     curr_block_bitrate = -1;
-    int rb;
-    if (size > 0) {
-        rb = fileinfo->plugin->read (fileinfo, block->buf, size);
-    }
-    else {
-        rb = -1;
-    }
-
+    int rb = -1;
     mutex_lock (mutex);
+    if (size > 0) {
+        unsigned reset_count;
+        do {
+            reset_count = _reset_count;
+            mutex_unlock (mutex);
+            rb = fileinfo->plugin->read (fileinfo, block->buf, size);
+            mutex_lock (mutex);
+            // A reset during the read, for example by vfs_curl after a timeout, drops this block too: it's from before
+        } while (rb == size && reset_count != _reset_count);
+    }
 
     block->bitrate = curr_block_bitrate;
 
@@ -212,13 +218,13 @@ streamreader_silence_block (streamblock_t *block, playItem_t *track, DB_fileinfo
 
 void
 streamreader_enqueue_block (streamblock_t *block) {
-    // block is passed just for sanity checking
     assert (block->track);
+    // A reset since streamreader_get_next_block has moved block_next, so go on from the block which has the data
     if (!block_data) {
-        block_data = block_next;
+        block_data = block;
     }
 
-    block_next = block_next->next;
+    block_next = block->next;
     if (!block_next) {
         block_next = blocks;
     }
@@ -285,6 +291,7 @@ streamreader_reset (void) {
     block_data = NULL;
     numblocks_ready = 0;
     _firstblock = 0;
+    _reset_count++;
 }
 
 int
