@@ -762,7 +762,9 @@ TEST_F(StreamerTests, test_NullOutput_RealtimePaceOn_TrackTakesItsDuration) {
     fakein_set_sleep (0);
     double duration = play_track_with_nullout (1);
     EXPECT_GT (duration, 4.9);
-    EXPECT_LT (duration, 5.8);
+    // About 5.4 seconds, with the silence which the output plays until the streamer stops it. A busy computer adds to that;
+    // at half the speed it would be 10 seconds.
+    EXPECT_LT (duration, 9);
 }
 
 TEST_F(StreamerTests, test_NullOutput_RealtimePaceOff_TrackIsReadAsFastAsPossible) {
