@@ -99,8 +99,14 @@ case "$BUILD_OS_NAME" in
         echo "Check the libraries of the plugins ..."
         python3 scripts/check_library_paths.py osx/build/Release/DeaDBeeF.app
         cd osx/build/Release
-        zip -r deadbeef-${VERSION}-macos-universal.zip DeaDBeeF.app
-        zip -r deadbeef-${VERSION}-macos-dSYM.zip *.dSYM
+        # -y keeps the symbolic links of the frameworks: with copies in their place the signature of the app is invalid
+        zip -ry deadbeef-${VERSION}-macos-universal.zip DeaDBeeF.app
+        zip -ry deadbeef-${VERSION}-macos-dSYM.zip *.dSYM
+        echo "Check the signature of the packed app ..."
+        rm -rf package-check
+        unzip -q deadbeef-${VERSION}-macos-universal.zip -d package-check
+        codesign --verify --deep --strict package-check/DeaDBeeF.app
+        rm -rf package-check
         cd ../../..
     ;;
     windows)
