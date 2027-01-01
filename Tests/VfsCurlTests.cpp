@@ -11,6 +11,9 @@
 #include "messagepump.h"
 #include "plmeta.h"
 #include <gtest/gtest.h>
+#include <sys/time.h>
+#include <thread>
+#include <unistd.h>
 
 extern "C" DB_functions_t *deadbeef;
 extern "C" DB_plugin_t *vfs_curl_load (DB_functions_t *api);
@@ -99,6 +102,47 @@ TEST_F(VfsCurlTests, test_HandleIcyHeaders_IcyHeaderAndTitleMetaSeparatePackets_
     const char *title = pl_find_meta((playItem_t *)_file->track, "title");
     EXPECT_NE (title, nullptr);
     EXPECT_EQ (strcmp (title, "Title"), 0);
+}
+
+#pragma mark - Timeout
+
+TEST_F(VfsCurlTests, test_Read_ConnectionTimesOut_OldDataIsNotJoinedToTheNewStream) {
+    DB_vfs_t *vfs = (DB_vfs_t *)vfs_curl_load (deadbeef);
+    _file->vfs = vfs;
+    _file->mutex = deadbeef->mutex_create ();
+    _file->tid = 1; // no thread is started, the test sends the data
+    _file->status = STATUS_READING;
+    memcpy (_file->buffer, "OLD", 3);
+    _file->remaining = 3;
+    // nothing has come for a while
+    gettimeofday (&_file->last_read_time, NULL);
+    _file->last_read_time.tv_sec -= TIMEOUT + 2;
+
+    bool restarted = false;
+    std::thread connection ([&] () {
+        for (int i = 0; i < 5000 && !restarted; i++) {
+            deadbeef->mutex_lock (_file->mutex);
+            if (_file->status == STATUS_SEEK) {
+                restarted = true;
+                memcpy (_file->buffer, "NEWSTREAM", 9);
+                _file->pos = 0;
+                _file->remaining = 9;
+                _file->status = STATUS_READING;
+            }
+            deadbeef->mutex_unlock (_file->mutex);
+            usleep (1000);
+        }
+        if (!restarted) {
+            _file->status = STATUS_FINISHED;
+        }
+    });
+    char data[9] = "";
+    size_t size = vfs->read (data, 1, 8, (DB_FILE *)_file);
+    connection.join ();
+
+    EXPECT_TRUE (restarted);
+    EXPECT_EQ (size, 8);
+    EXPECT_STREQ (data, "NEWSTREA");
 }
 
 #pragma mark - Options of libcurl

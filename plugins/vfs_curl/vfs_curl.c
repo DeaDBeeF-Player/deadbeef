@@ -814,6 +814,7 @@ http_read (void *ptr, size_t size, size_t nmemb, DB_FILE *stream) {
         http_start_streamer (fp);
     }
 
+    void *const start = ptr;
     size_t sz = size * nmemb;
     while ((fp->remaining > 0 || (fp->status != STATUS_FINISHED && fp->status != STATUS_ABORTED)) && sz > 0)
     {
@@ -832,6 +833,9 @@ http_read (void *ptr, size_t size, size_t nmemb, DB_FILE *stream) {
                     fp->status = STATUS_SEEK;
                     deadbeef->mutex_unlock (fp->mutex);
                     if (fp->track) { // don't touch streamer if the stream is not assosiated with a track
+                        // the new stream must not be joined to the rest of the old one
+                        ptr = start;
+                        sz = size * nmemb;
                         deadbeef->streamer_reset (1);
                         continue;
                     }
