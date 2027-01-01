@@ -9,14 +9,14 @@ What a push to GitHub builds and uploads:
 | Pushed | Build |
 |---|---|
 | tag `1.11.0-RC1` | yes, to `Builds/1.11.0-RC1` |
-| branch `1.11` or `1.11.0` | no |
+| branch `release/...`, e.g. `release/1.11` | no |
 | tag `1.11.0`, or any other tag | no |
 | any other branch (`master`, `feature/...`, `bugfix/...`) | yes, to `Builds/<branch>` |
 
 ## 1. Prepare
 
-- Make the release branch, e.g. `1.11` (not `1.11.0`, that's the name of the tag). The next version of `master` is set
-  separately.
+- Make the release branch, e.g. `release/1.11`. Only the prefix `release/` keeps its pushes from being built and uploaded.
+  The next version of `master` is set separately.
 - Set the final version in `build_data/VERSION`: `DDB_VERSION=1.11.0`. It stays the same until the release is out.
 - Finish the `ChangeLog` and the translations. They are part of the packages, so a later change needs another RC.
 
